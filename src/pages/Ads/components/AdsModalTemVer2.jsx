@@ -7,13 +7,13 @@ import "swiper/css/pagination"; // pagination 스타일 추가
 import "./../../../styles/swiper.css";
 
 import AdsAIInstructionByTitle from './detailComponents/AdsAIInstructionByTitle';
-import AdsAlarm from './detailComponents/AdsAlarm';
+import AdsAlarm from '../../../assets/components/AdsAlarm';
 import "./../../../styles/drag.css";
 import AdsSwiper from './detailComponents/AdsSwiper';
 import "../../../styles/templateFont.css"
 import AdsSeedPrompt from './detailComponents/AdsSeedPrompt';
 import { toCanvas } from "html-to-image";
-
+import AdsHeader from '../../../assets/components/AdsHeader';
 
 
 const AdsModalTemVer2 = ({ isOpen, onClose, storeBusinessNumber }) => {
@@ -886,138 +886,19 @@ const AdsModalTemVer2 = ({ isOpen, onClose, storeBusinessNumber }) => {
 
     return (
         <div className="inset-0 flex z-50 bg-opacity-50 h-full">
-            <div className="bg-white p-6 pb-24 rounded-lg shadow-lg w-full overflow-auto" onClick={closeMenu}>
-                <div className="flex justify-between items-center">
-                    <div className="flex flex-col w-full">
-                        {/* 이미지 영역 */}
-                        <div className="flex justify-end items-center mb-2">
-                            <div className="flex items-center space-x-4">
-                                <AdsAlarm />
-                                <button>
-                                    <img
-                                        src={require("../../../assets/icon/mypage.png")}
-                                        alt="마이페이지 아이콘"
-                                        className=""
-                                    />
-                                </button>
-                            </div>
-                        </div>
-                        {/* 텍스트 영역 */}
-                        <h5 className="text-base font-bold">
-                            내 가게에 딱 ! 맞는 광고를 시작해보세요!
-                        </h5>
+            {data && (
+                <div className="bg-white p-6 pb-24 rounded-lg shadow-lg w-full overflow-auto" onClick={closeMenu}>
+                    {/* 헤더 영역 */}
+                    <div className="flex justify-between items-center">
+                        <AdsHeader/>
                     </div>
-
-
-                </div>
-                {loading && <p>로딩 중...</p>}
-                {error && <p className="text-red-500">{error}</p>}
-
-                {saveStatus === 'success' && (
-                    <div className="p-5 mb-4 rounded bg-green-100 text-green-800">
-                        {message}
-                    </div>
-                )}
-                {saveStatus === 'error' && (
-                    <div className="p-5 mb-4 rounded bg-red-100 text-red-800">
-                        {message}
-                    </div>
-                )}
-
-                {data && (
                     <div className="w-full justify-center flex-col flex">
                         <div>
                             {/* 주제 선택 영역 */}
-                            <div className="pt-6 pb-6">
-                                <p className="text-[16px] text-black font-bold leading-normal tracking-[-0.154px] font-pretendard pb-2">
-                                    어떤 홍보를 원하세요?
-                                </p>
 
-                                <div className="flex w-full bg-gray-100 rounded-lg pt-1 pb-1">
-                                    {[
-                                        { label: "매장홍보", value: "매장 소개" },
-                                        { label: "이벤트", value: "이벤트" },
-                                        { label: "상품소개", value: "상품소개" },
-                                        { label: "감사인사", value: "인사" }
-                                    ].map((option, index, array) => (
-                                        <div key={option.value} className="flex items-center flex-1">
-                                            <button
-                                                className={`flex-1 py-2 rounded-lg font-[Pretendard] font-semibold text-center text-sm transition 
-                                                    ${title === option.value ? "bg-blue-500 text-white" : "bg-gray-100 text-gray-700"}`}
-                                                onClick={() => {
-                                                    setContent(() => ""); // ✅ 먼저 초기화
-                                                    setImageTemplateList(() => []); // ✅ 그다음 이미지 템플릿 리스트 초기화
-                                                    setInstaCopyright(() => "")
-                                                    setTitle(() => option.value); // ✅ 마지막으로 title 변경
-                                                }}
-                                            >
-                                                {option.label}
-                                            </button>
-                                            {/* 마지막 요소가 아닐 때만 | 구분자 추가 */}
-                                            {index < array.length - 1 && <span className="text-gray-500">|</span>}
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
 
                             {/* 광고 채널 추천 받기 */}
-                            <button
-                                onClick={generateAdsChanTest}
-                                className={`flex items-center justify-center p-4 h-10 rounded-lg bg-[#FF1664] text-white font-bold text-sm transition`}>
-                                추천
-                            </button>
-                            <p>선택된 채널: {selectedChannel}</p>
-                            <div className="flex-col justify-center">
-                                {adsChanLoading ? (
-                                    // 로딩 상태
-                                    <div className="flex items-center justify-center">
-                                        <div className="w-6 h-6 border-4 border-[#FF1664] border-solid border-t-transparent rounded-full animate-spin"></div>
-                                    </div>
-                                ) : (
-                                    <div
-                                        className={`flex flex-col items-start rounded-md ${adsChan && adsChanVisible ? "border-2 border-gray-300" : ""
-                                            }`}
-                                    >
-                                        {/* 기본 상태: 이미지와 텍스트 */}
-                                        <div className="flex items-center" >
-                                            <img
-                                                src={require("../../../assets/icon/star_icon.png")}
-                                                alt="채널 선택"
-                                                className="w-6 h-6"
-                                            />
-                                            <p
-                                                className="text-[#FF1664] font-pretendard cursor-pointer text-[16px] font-bold leading-normal tracking-[-0.154px] ml-2"
-                                                onClick={generateAdsChan}
-                                            >
-                                                지금 나에게 가장 효과가 좋은 광고는?
-                                            </p>
 
-                                            {/* ▼ 버튼 (결과 생성 후) */}
-                                            {adsChan && (
-                                                <span
-                                                    className="ml-2 cursor-pointer"
-                                                    onClick={(e) => {
-                                                        e.stopPropagation(); // 부모 클릭 이벤트 방지
-                                                        setAdsChanVisible((prev) => !prev);
-                                                    }}
-                                                >
-                                                    {adsChanVisible ? "▼" : "▶"}
-                                                </span>
-                                            )}
-                                        </div>
-                                        {/* 결과 표시 (생성 후 펼쳐진 상태 기본) */}
-                                        {adsChan && adsChanVisible && (
-                                            <div className="text-[#333333] text-base leading-relaxed">
-                                                {adsChan.split(". ").map((sentence, index) => (
-                                                    <p key={index} className="mt-2">
-                                                        {sentence.trim()}.
-                                                    </p>
-                                                ))}
-                                            </div>
-                                        )}
-                                    </div>
-                                )}
-                            </div>
 
                             {/* 디자인 스타일 선택 영역 */}
                             <div className="pt-6">
@@ -1377,8 +1258,9 @@ const AdsModalTemVer2 = ({ isOpen, onClose, storeBusinessNumber }) => {
                             </div>
                         )}
                     </div>
-                )}
-            </div>
+
+                </div>
+            )}
         </div>
     );
 };

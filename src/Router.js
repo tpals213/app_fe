@@ -1,7 +1,7 @@
 import React from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 // import Main from "./pages/Main/Main";
-import AdsModalPage from "./pages/Ads/AdsModalPage";
+import AdsModalPage from "./pages/AdsModalPage";
 
 const Router = () => {
   return (
