@@ -45,7 +45,7 @@ const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
     };
 
     const handleSignup = () => {
-        navigate("/ads/register"); // 이동하고 싶은 경로로 수정 가능
+        navigate(`/ads/register/${storeBusinessNumber}`);
     };
 
     return (

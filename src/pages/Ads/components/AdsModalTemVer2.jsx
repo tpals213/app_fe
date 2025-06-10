@@ -1,20 +1,18 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
-
 import "swiper/css";
 import "swiper/css/pagination"; // pagination 스타일 추가
 import "./../../../styles/swiper.css";
-
-import AdsAIInstructionByTitle from './detailComponents/AdsAIInstructionByTitle';
-import AdsAlarm from '../../../assets/components/AdsAlarm';
 import "./../../../styles/drag.css";
 import AdsSwiper from './detailComponents/AdsSwiper';
 import "../../../styles/templateFont.css"
 import AdsSeedPrompt from './detailComponents/AdsSeedPrompt';
 import { toCanvas } from "html-to-image";
 import AdsHeader from '../../../assets/components/AdsHeader';
-
+import UpArrow from "../../../assets/main/up_arrow_icon.png";
+import Arrow from "../../../assets/main/arrow_icon.png";
+import AdsScrollMenu from './detailComponents/AdsScrollMenu';
 
 const AdsModalTemVer2 = ({ isOpen, onClose, storeBusinessNumber }) => {
     const navigate = useNavigate();
@@ -54,23 +52,6 @@ const AdsModalTemVer2 = ({ isOpen, onClose, storeBusinessNumber }) => {
     const [imageTemplateList, setImageTemplateList] = useState([]);
     const [isCaptured, setIsCaptured] = useState(false); // ✅ 캡처 여부 상태
 
-    const [chanNum, setChanNum] = useState(0);
-    const channelMap = {
-        1: "문자메시지",
-        2: "인스타그램 스토리",
-        3: "인스타그램 피드",
-        4: "네이버 블로그",
-        5: "카카오톡",
-        6: "네이버 밴드"
-    };
-
-    // 숫자만 뽑기 (예: "1. 문자메시지" → 1)
-    const extractNumber = (input) => {
-        const match = String(input).match(/\d+/);
-        return match ? parseInt(match[0]) : 0;
-    };
-
-    const selectedChannel = channelMap[extractNumber(chanNum)] || "채널 없음";
 
     // 디자인 스타일 선택 값
     const [designStyle, setDesignStyle] = useState('포토실사');
@@ -283,6 +264,7 @@ const AdsModalTemVer2 = ({ isOpen, onClose, storeBusinessNumber }) => {
                         null,
                         { params: { store_business_number: storeBusinessNumber } }
                     );
+                    console.log(response.data)
                     const {
                         commercial_district_max_sales_day,
                         commercial_district_max_sales_time,
@@ -319,7 +301,6 @@ const AdsModalTemVer2 = ({ isOpen, onClose, storeBusinessNumber }) => {
                     };
                     setData(updatedData);
                     setTitle('매장 소개')
-
                     // ✅ 오늘의 요일 설정
                     const daysOfWeek = ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"];
                     const today = new Date().getDay(); // 0(일) ~ 6(토)
@@ -335,37 +316,6 @@ const AdsModalTemVer2 = ({ isOpen, onClose, storeBusinessNumber }) => {
         };
         fetchInitialData();
     }, [isOpen, storeBusinessNumber]);
-
-    const generateAdsChanTest = async () => {
-
-
-        const updatedTitle = title === "" ? "매장 소개" : title;
-        const basicInfo = {
-            male_base: maleMap[data.maxSalesMale] || data.maxSalesMale || "값 없음",
-            female_base: femaleMap[data.maxSalesFemale] || data.maxSalesFemale || "값 없음",
-            store_name: data.store_name,
-            road_name: data.road_name,
-            tag: data.detail_category_name,
-            title: updatedTitle,
-        };
-        try {
-            const response = await axios.post(
-                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/suggest/channel/test`,
-                basicInfo,
-                { headers: { 'Content-Type': 'application/json' } }
-            );
-            console.log(response.data.chan)
-            setChanNum(response.data.chan); // 성공 시 서버에서 받은 데이터를 상태에 저장
-
-        } catch (err) {
-            console.error('저장 중 오류 발생:', err);
-        } finally {
-
-        }
-    };
-
-
-
 
 
     // 이미지 선택 되게끔
@@ -887,130 +837,69 @@ const AdsModalTemVer2 = ({ isOpen, onClose, storeBusinessNumber }) => {
     return (
         <div className="inset-0 flex z-50 bg-opacity-50 h-full">
             {data && (
-                <div className="bg-white p-6 pb-24 rounded-lg shadow-lg w-full overflow-auto" onClick={closeMenu}>
+                <div className="bg-white rounded-lg shadow-lg w-full overflow-auto" onClick={closeMenu}>
                     {/* 헤더 영역 */}
                     <div className="flex justify-between items-center">
-                        <AdsHeader/>
+                        <AdsHeader imageList = {data.image_list}  />
                     </div>
-                    <div className="w-full justify-center flex-col flex">
+
+                    <div className='p-4'>
                         <div>
-                            {/* 주제 선택 영역 */}
+                            <p className='font-extrabold text-2xl'>{data.store_name} 점주님 반갑습니다!</p>
+                        </div>
+                        <div className='flex flex-row items-center pt-4'>
+                            <img src={Arrow} alt='화살표' className='mr-2' />
+                            <p className=''>
+                                이용권 잔여일&nbsp;
+                                <span className="text-[#634EE8]">-3일 | ~ 2025.05.31일 까지</span>
+                            </p>
+                        </div>
+                    </div>
 
-
-                            {/* 광고 채널 추천 받기 */}
-
-
-                            {/* 디자인 스타일 선택 영역 */}
-                            <div className="pt-6">
-                                {/* 제목 & 아이콘 */}
-                                <div className="flex items-center gap-2 pb-4">
-                                    <p className="text-base text-black font-bold">디자인 스타일을 선택해주세요.</p>
-                                </div>
-
-                                {/* 디자인 스타일 선택 버튼 */}
-                                <div
-                                    ref={scrollRef}
-                                    className="w-full overflow-x-auto whitespace-nowrap no-scrollbar flex gap-2 pb-4 rounded-lg"
-                                >
-                                    {[
-                                        { label: "3D감성", value: "3D감성" },
-                                        { label: "포토실사", value: "포토실사" },
-                                        { label: "캐릭터·만화", value: "캐릭터만화" },
-                                        { label: "레트로", value: "레트로" },
-                                        { label: "AI모델", value: "AI모델" },
-                                        { label: "예술", value: "예술" },
-                                    ].map((option) => (
-                                        <button
-                                            key={option.value}
-                                            className={`flex-shrink-0 px-4 py-1 rounded-full border transition ${designStyle === option.value ? "bg-blue-500 text-white border-blue-500" : "bg-white text-gray-500 border-gray-300"
-                                                }`}
-                                            onClick={() => setDesignStyle(option.value)}
-                                        >
-                                            {option.icon ? (
-                                                <span className="flex items-center gap-1 text-sm">
-                                                    {option.label} {option.icon}
-                                                </span>
-                                            ) : (
-                                                option.label
-                                            )}
-                                        </button>
-                                    ))}
-                                </div>
-
-                                {/* 이미지 선택 영역 */}
-                                <div className="grid grid-cols-3 gap-2 pb-2">
-                                    {filteredImages.length > 0 ? (
-                                        filteredImages.map((img, index) => (
-                                            <div
-                                                key={img.src}
-                                                className={`relative w-full aspect-square transition`} // w-full + 정사각형 유지
-                                                onClick={() => handleTemplateClick(img)}
-                                            >
-                                                <img
-                                                    src={img.src}
-                                                    alt={`이미지 ${index + 1}`}
-                                                    className={`object-cover w-full h-full cursor-pointer border-4
-                                                    ${exampleImage === img.src ? "border-[#FF029A]" : "border-transparent"}`}
-                                                />
-                                            </div>
-                                        ))
-                                    ) : (
-                                        <p key="no-images" className="col-span-3 text-gray-500 text-center">
-                                            해당하는 이미지가 없습니다.
-                                        </p>
-                                    )}
-                                </div>
-
+                    <div className='flex justify-center'>
+                        <div className='flex flex-row items-center pt-8 justify-center gap-8 p-4 border-b border-gray-200'>
+                            <div className='flex flex-col items-center'>
+                                <p className='text-gray-500'>좋아요</p>
+                                <p className='font-extrabold text-2xl'>2.3K</p>
                             </div>
 
-                            {/* 주제 세부 정보 선택 영역 */}
-                            <div className="w-full pt-6">
-                                <fieldset className="border border-gray-300 rounded  w-full px-3">
-                                    <legend className="text-[14px] font-bold text-[#1D1B20] px-2 font-pretendard">세부정보입력</legend>
-                                    <input
-                                        type="text"
-                                        value={detailContent}
-                                        onChange={(e) => setDetailContent(e.target.value)}
-                                        className="rounded w-full px-3 py-2 text-sm"
-                                        placeholder="추가하실 세부정보 내용이 있다면 입력해주세요."
-                                    />
-                                </fieldset>
-                                <p className="flex items-center justify-between mb-2 pl-4 text-gray-400 text-sm">
-                                    예 : 오늘 방문하신 고객들에게 테이블당 소주 1병 서비스!!
-                                </p>
+                            <div className='flex flex-col items-center border-l border-gray-200 pl-4'>
+                                <p className='text-gray-500'>포스팅 수</p>
+                                <p className='font-extrabold text-2xl'>246</p>
                             </div>
 
-                            {/* gpt 역할 영역 */}
-                            <AdsAIInstructionByTitle
-                                useOption={useOption} title={title} setGptRole={setGptRole}
-                            />
+                            <div className='flex flex-col items-center border-l border-gray-200 pl-4'>
+                                <p className='text-gray-500'>팔로잉</p>
+                                <p className='font-extrabold text-2xl'>736</p>
+                            </div>
 
-                            {/* 광고 채널 선택 영역 */}
-                            <div className="">
-                                <fieldset className="border border-gray-300 rounded w-full px-3 py-2">
-                                    <legend className="text-[14px] font-bold text-[#1D1B20] px-2 font-pretendard">광고채널</legend>
-                                    <select
-                                        className={`border-none w-full focus:outline-none ${useOption === "" ? "text-gray-400" : "text-gray-700"
-                                            }`}
-                                        value={useOption}
-                                        onChange={(e) => setUseOption(e.target.value)}
-                                    >
-                                        <option value="" disabled>
-                                            광고를 게시할 채널을 선택해 주세요.
-                                        </option>
-                                        <option value="인스타그램 스토리">인스타그램 스토리 (9:16)</option>
-                                        <option value="인스타그램 피드">인스타그램 피드 (1:1)</option>
-                                        <option value="문자메시지">문자메시지 (9:16)</option>
-                                        <option value="네이버 블로그">네이버 블로그 (16:9)</option>
-                                        <option value="카카오톡">카카오톡 (9:16)</option>
-                                    </select>
-                                </fieldset>
+                            <div className='flex flex-col items-center border-l border-gray-200 pl-4'>
+                                <p className='text-gray-500'>조회수</p>
+                                <p className='font-extrabold text-2xl'>12</p>
+                            </div>
+
+                            <div className='flex flex-col items-center border-l border-gray-200 pl-4'>
+                                <p className='text-gray-500'>참여율</p>
+                                <div className='flex items-center'>
+                                    <p className='font-extrabold text-2xl mr-2'>14%</p>
+                                    <img src={UpArrow} alt='화살표' className='w-4 h-4' />
+                                </div>
                             </div>
                         </div>
+                    </div>
+
+
+                    <div className='p-4'>
+                        <AdsScrollMenu  data = {data} />
+                    </div>
+
+
+                    <div className="w-full justify-center flex-col flex">
+
 
 
                         {/* 생성 버튼 영역 */}
-                        <div className="w-full justify-center items-center flex-col flex pb-4">
+                        <div className="w-full justify-center items-center flex-col flex pb-4 hidden">
                             <div className="mb-4 pt-6 w-1/3 justify-center items-center">
                                 <div className="flex justify-center items-center bg-[#2196F3] rounded-full px-4 py-2 w-auto shadow-md relative">
                                     {/* 드롭 메뉴 열기 버튼 */}
@@ -1161,7 +1050,7 @@ const AdsModalTemVer2 = ({ isOpen, onClose, storeBusinessNumber }) => {
                         {/* 문구 영역 */}
                         {content && (
                             <div
-                                className="relative flex flex-col justify-center items-center p-4 rounded-[16px] text-white min-h-7 w-full"
+                                className="relative flex flex-col justify-center items-center p-4 rounded-[16px] text-white min-h-7 w-full hidden"
                                 style={{
                                     background:
                                         "var(--Primary-primary_gradient, linear-gradient(270deg, #C67AF7 0%, #6B78E8 100%))",

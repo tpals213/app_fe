@@ -6,21 +6,24 @@ import "swiper/css/pagination";
 
 // title, useOption 값에 따라 폴더명을 변환하는 매핑 객체
 const titleMap = {
-  "매장 소개": "intro",
-  "이벤트": "event",
+  1: "intro",
+  2: "intro",
+  3: "event",
 };
 
 const useOptionMap = {
-  "인스타그램 스토리": "4to7",
-  "카카오톡": "4to7",
-  "문자메시지":"4to7",
+  2: "4to7",
+  1: "4to7",
+  "문자메시지": "4to7",
   "": "4to7",
-  "인스타그램 피드": "1to1",
+  3: "1to1",
 };
 
-const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, handleImageClick, storeName, roadName, weather, tag, weekday, isCaptured  }) => {
+const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, handleImageClick, storeName, roadName, weather, tag, weekday, isCaptured }) => {
   const [templates, setTemplates] = useState([]);
 
+  console.log(title)
+  console.log(content)
   // title, useOption 값을 변환하여 템플릿 경로 결정
   const folderTitle = titleMap[title] || title;
   const folderUseOption = useOptionMap[useOption] || useOption;
@@ -60,7 +63,16 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
 
   return (
     <div className="flex flex-col justify-center items-center rounded-[16px] text-white pb-4">
-      <Swiper spaceBetween={10} slidesPerView={1} loop={true} pagination={{ clickable: true, el: ".custom-pagination" }} modules={[Pagination]} className="w-full h-full relative">
+      <Swiper
+        modules={[Pagination]}
+        pagination={{
+          el: ".custom-pagination",
+          clickable: true,
+          bulletClass: "custom-bullet",
+          bulletActiveClass: "custom-bullet-active",
+        }}
+        className="w-full h-full relative"
+      >
         {/* 원본 이미지 */}
         <SwiperSlide key={0}>
           <div className="flex justify-center items-center relative pt-4 pb-4">
@@ -75,7 +87,7 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
         {templates.map(({ id, Component }) => (
           <SwiperSlide key={id}>
             <div className="flex justify-center items-center relative pt-4 pb-4">
-            <Component imageUrl={imageTemplateList[0]} text={content} storeName={storeName} roadName={roadName} weather={weather} tag={tag} weekday={weekday} isCaptured={isCaptured}/>
+              <Component imageUrl={imageTemplateList[0]} text={content} storeName={storeName} roadName={roadName} weather={weather} tag={tag} weekday={weekday} isCaptured={isCaptured} />
               <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 flex justify-center items-center cursor-pointer w-16 h-16" onClick={() => handleImageClick(id)}>
                 <img src={checkImages.includes(id) ? require("../../../../assets/icon/check_icon.png") : require("../../../../assets/icon/non_check_icon.png")} alt={checkImages.includes(id) ? "Checked" : "Non-checked"} className="w-full h-full" />
               </div>

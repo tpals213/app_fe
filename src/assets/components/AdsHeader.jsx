@@ -1,40 +1,104 @@
-import React from "react";
-import AdsAlarm from "./AdsAlarm"; // 경로는 실제 구조에 맞게 조정
-import mypageIcon from "../icon/mypage.png"; // Webpack 방식
+import React, { useState } from "react";
+import { Swiper, SwiperSlide } from "swiper/react";
+import "swiper/css";
+import "swiper/css/pagination";
+import { Pagination } from "swiper/modules";
+import AdsAlarm from "./AdsAlarm";
+import AdsSideBar from "./AdsSideBar";
+import mypageIcon from "../icon/mypage.png";
+import AI from "../icon/star_icon.png";
 
-const AdsHeader = () => {
-    return (
-        <div className="flex justify-between items-center mb-2 w-full">
-            {/* 왼쪽: 햄버거 버튼 */}
-            <button>
-                <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="w-6 h-6 text-gray-700"
-                >
-                    <line x1="3" y1="6" x2="21" y2="6" />
-                    <line x1="3" y1="12" x2="21" y2="12" />
-                    <line x1="3" y1="18" x2="21" y2="18" />
-                </svg>
-            </button>
+const AdsHeader = ({ imageList }) => {
+  const [isSidebarOpen, setSidebarOpen] = useState(false);
 
-            {/* 오른쪽: 알람 + 마이페이지 */}
-            <div className="flex items-center space-x-4">
-                <AdsAlarm />
-                <button>
-                    <img
-                        src={mypageIcon}
-                        alt="마이페이지 아이콘"
-                        className="w-6 h-6"
-                    />
-                </button>
-            </div>
+  return (
+    <div className="relative w-full h-[60vh]">
+      {/* Swiper 영역 */}
+      <div className="relative w-full h-[60vh]">
+        <Swiper
+          modules={[Pagination]}
+          pagination={{
+            el: ".custom-pagination",
+            clickable: true,
+            bulletClass: "custom-bullet",
+            bulletActiveClass: "custom-bullet-active",
+          }}
+          className="w-full h-full relative"
+        >
+           {imageList.map((img, index) => (
+            <SwiperSlide key={index} className="relative">
+              <img
+                src={img.path}
+                alt={`추천 이미지 ${index + 1}`}
+                className="w-full h-full object-cover"
+              />
+            </SwiperSlide>
+          ))}
+        </Swiper>
+
+        {/* 페이지네이션 */}
+        <div className="custom-pagination absolute bottom-4 left-0 right-0 flex justify-center z-20"></div>
+      </div>
+
+      {/* 버튼 영역 */}
+      <div className="absolute top-0 left-0 right-0 flex justify-between items-start p-8 z-10">
+        <button
+          onClick={() => setSidebarOpen(!isSidebarOpen)}
+          className="z-10"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="w-6 h-6 text-white"
+          >
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+
+        <div className="flex items-center space-x-4 z-10">
+          <AdsAlarm />
+          <button>
+            <img
+              src={mypageIcon}
+              alt="마이페이지 아이콘"
+              className="w-6 h-6"
+            />
+          </button>
         </div>
-    );
+      </div>
+
+      {/* 마케팅하기 버튼 */}
+      <div className="absolute bottom-5 p-8 left-0 right-0 flex flex-col items-start z-10">
+        <p className="text-white text-3xl font-extrabold pb-2">AI 추천 마케팅</p>
+        <p className="text-white text-lg">청명한 오늘, 20대 고객에게</p>
+        <p className="text-white text-lg">인스타 스토리에 지브리스타일로</p>
+        <p className="text-white text-lg">마케팅해보기</p>
+        <div className="border border-[#7864F9] bg-[#7864F9] rounded-2xl px-8 py-2 flex items-center mt-4">
+          <button className="text-white text-xl">마케팅하기</button>
+          <img
+            src={AI}
+            alt="AI 아이콘"
+            className="w-8 h-8 inline-block ml-2"
+          />
+        </div>
+      </div>
+
+      {/* Sidebar */}
+      <AdsSideBar isOpen={isSidebarOpen} onClose={() => setSidebarOpen(false)} />
+      {isSidebarOpen && (
+        <div
+          onClick={() => setSidebarOpen(false)}
+          className="fixed inset-0 bg-black/50 z-40"
+        ></div>
+      )}
+    </div>
+  );
 };
 
 export default AdsHeader;

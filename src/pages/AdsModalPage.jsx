@@ -8,6 +8,9 @@ import AdsModalTemVer2 from "./Ads/components/AdsModalTemVer2";
 import AdsNotice from "./Notice/AdsNotice";
 import AdsNoticeCreate from "./Notice/components/AdsNoticeCreate";
 import AdsNoticeDetail from "./Notice/components/AdsNoticeDetail";
+import AutoMarketing from "./AutoMarketing/AutoMarketing";
+import AutoMarketingLoading from "./AutoMarketing/components/AutoMarketingLoading";
+import AutoMarketingResult from "./AutoMarketing/components/AutoMarketingResult";
 
 const AdsModalPage = ({ type }) => {
     const { storeBusinessNumber, ads_id, notice_no } = useParams();
@@ -35,6 +38,18 @@ const AdsModalPage = ({ type }) => {
             ) :type === "notice" ? (
                 <AdsNotice
                     
+                />
+            )  :type === "auto" ? (
+                <AutoMarketing
+                    storeBusinessNumber={storeBusinessNumber}
+                />
+            )  :type === "autoLoading" ? (
+                <AutoMarketingLoading
+                    storeBusinessNumber={storeBusinessNumber}
+                />
+            )  :type === "autoResult" ? (
+                <AutoMarketingResult
+                    storeBusinessNumber={storeBusinessNumber}
                 />
             )  :type === "detail" ? (
                 <AdsNoticeDetail
