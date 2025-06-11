@@ -858,7 +858,7 @@ const AdsModalTemVer2 = ({ isOpen, onClose, storeBusinessNumber }) => {
                     </div>
 
                     <div className="flex justify-center">
-                        <div className="flex flex-row items-center pt-8 justify-center gap-0 p-4 border-b border-gray-200">
+                        <div className="flex flex-row items-center pt-4 justify-center gap-0 p-4 border-b border-gray-200">
                             {[
                                 { label: "좋아요", value: "2.3K" },
                                 { label: "포스팅 수", value: "246" },
@@ -876,7 +876,7 @@ const AdsModalTemVer2 = ({ isOpen, onClose, storeBusinessNumber }) => {
                             ].map((item, index) => (
                                 <div
                                     key={index}
-                                    className={`w-28 min-w-[7rem] flex flex-col items-center ${index !== 0 ? "border-l border-gray-200" : ""
+                                    className={`w-28 min-w-[5rem] flex flex-col items-center ${index !== 0 ? "border-l border-gray-200" : ""
                                         }`}
                                 >
                                     <p className="text-gray-500 text-sm">{item.label}</p>

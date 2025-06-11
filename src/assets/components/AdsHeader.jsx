@@ -35,9 +35,9 @@ const AdsHeader = ({ imageList }) => {
   ];
 
   return (
-    <div className="relative w-full h-[50vh]">
+    <div className="relative w-full h-[55vh]">
       {/* Swiper 영역 */}
-      <div className="relative w-full h-[50vh]">
+      <div className="relative w-full h-[55vh]">
         <Swiper
           modules={[Pagination]}
           pagination={{
