@@ -841,15 +841,15 @@ const AdsModalTemVer2 = ({ isOpen, onClose, storeBusinessNumber }) => {
                 <div className="bg-white rounded-lg shadow-lg w-full overflow-auto" onClick={closeMenu}>
                     {/* 헤더 영역 */}
                     <div className="flex justify-between items-center">
-                        <AdsHeader imageList = {data.image_list}  />
+                        <AdsHeader imageList={data.image_list} />
                     </div>
 
-                    <div className='p-4'>
+                    <div className='px-8 py-2'>
                         <div>
-                            <p className='font-extrabold text-2xl'>{data.store_name} 점주님 반갑습니다!</p>
+                            <p className='font-extrabold text-xl'>{data.store_name} 점주님 반갑습니다!</p>
                         </div>
-                        <div className='flex flex-row items-center pt-4'>
-                            <img src={Arrow} alt='화살표' className='mr-2' />
+                        <div className='flex flex-row items-center pt-2'>
+                            <img src={Arrow} alt='화살표' className='pr-2' />
                             <p className=''>
                                 이용권 잔여일&nbsp;
                                 <span className="text-[#634EE8]">-3일 | ~ 2025.05.31일 까지</span>
@@ -857,41 +857,41 @@ const AdsModalTemVer2 = ({ isOpen, onClose, storeBusinessNumber }) => {
                         </div>
                     </div>
 
-                    <div className='flex justify-center'>
-                        <div className='flex flex-row items-center pt-8 justify-center gap-8 p-4 border-b border-gray-200'>
-                            <div className='flex flex-col items-center'>
-                                <p className='text-gray-500'>좋아요</p>
-                                <p className='font-extrabold text-2xl'>2.3K</p>
-                            </div>
-
-                            <div className='flex flex-col items-center border-l border-gray-200 pl-4'>
-                                <p className='text-gray-500'>포스팅 수</p>
-                                <p className='font-extrabold text-2xl'>246</p>
-                            </div>
-
-                            <div className='flex flex-col items-center border-l border-gray-200 pl-4'>
-                                <p className='text-gray-500'>팔로잉</p>
-                                <p className='font-extrabold text-2xl'>736</p>
-                            </div>
-
-                            <div className='flex flex-col items-center border-l border-gray-200 pl-4'>
-                                <p className='text-gray-500'>조회수</p>
-                                <p className='font-extrabold text-2xl'>12</p>
-                            </div>
-
-                            <div className='flex flex-col items-center border-l border-gray-200 pl-4'>
-                                <p className='text-gray-500'>참여율</p>
-                                <div className='flex items-center'>
-                                    <p className='font-extrabold text-2xl mr-2'>14%</p>
-                                    <img src={UpArrow} alt='화살표' className='w-4 h-4' />
+                    <div className="flex justify-center">
+                        <div className="flex flex-row items-center pt-8 justify-center gap-0 p-4 border-b border-gray-200">
+                            {[
+                                { label: "좋아요", value: "2.3K" },
+                                { label: "포스팅 수", value: "246" },
+                                { label: "팔로잉", value: "736" },
+                                { label: "조회수", value: "12" },
+                                {
+                                    label: "참여율",
+                                    value: (
+                                        <div className="flex items-center justify-center">
+                                            <span className="pr-1">14%</span>
+                                            <img src={UpArrow} alt="화살표" className="w-4 h-4" />
+                                        </div>
+                                    ),
+                                },
+                            ].map((item, index) => (
+                                <div
+                                    key={index}
+                                    className={`w-28 min-w-[7rem] flex flex-col items-center ${index !== 0 ? "border-l border-gray-200" : ""
+                                        }`}
+                                >
+                                    <p className="text-gray-500 text-sm">{item.label}</p>
+                                    <p className="font-extrabold text-xl flex items-center justify-center">
+                                        {item.value}
+                                    </p>
                                 </div>
-                            </div>
+                            ))}
                         </div>
                     </div>
 
 
+
                     <div className='p-4'>
-                        <AdsScrollMenu  data = {appData} />
+                        <AdsScrollMenu data={appData} />
                     </div>
 
 

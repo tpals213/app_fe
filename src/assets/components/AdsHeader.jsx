@@ -15,7 +15,7 @@ const AdsHeader = ({ imageList }) => {
   // 슬라이드 인덱스에 따라 바뀌는 문구
   const captions = [
     {
-      title: "",
+      title: "AI 추천 마케팅",
       line1: "청명한 오늘, 20대 고객에게",
       line2: "인스타 스토리에 지브리스타일로",
       line3: "마케팅해보기",
@@ -35,9 +35,9 @@ const AdsHeader = ({ imageList }) => {
   ];
 
   return (
-    <div className="relative w-full h-[60vh]">
+    <div className="relative w-full h-[50vh]">
       {/* Swiper 영역 */}
-      <div className="relative w-full h-[60vh]">
+      <div className="relative w-full h-[50vh]">
         <Swiper
           modules={[Pagination]}
           pagination={{

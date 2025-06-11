@@ -52,7 +52,7 @@ const AutoMarketing = ({ storeBusinessNumber }) => {
                     className="rounded-full object-cover"
                 />
             </button>
-            <div className="pb-32">
+            <div className="pb-24">
                 <h1 className="text-2xl font-bold mb-2">마케팅 자동화 모드입니다.</h1>
                 <p className="font-semibold">자동목록을 선택하시거나 자동화 광고만들기</p>
                 <p className="font-semibold">버튼을 눌러주세요.</p>
@@ -101,7 +101,7 @@ const AutoMarketing = ({ storeBusinessNumber }) => {
             </div>
 
             {/* 하단 버튼 */}
-            <div className="fixed bottom-8 left-0 right-0 flex justify-between py-4 px-8 bg-white">
+            <div className="pt-12 flex justify-between py-4 px-4 bg-white">
                 <button onClick={moveBack} className="bg-gray-400 text-white rounded-xl px-10 py-4">
                     <p className="text-xl">취소</p>
                 </button>
