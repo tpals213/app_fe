@@ -22,6 +22,7 @@ const AdsModalTemVer2 = ({ isOpen, onClose, storeBusinessNumber }) => {
     const [message, setMessage] = useState(''); // 기본 성공 또는 실패 메시지
 
     const [data, setData] = useState(null); // 모달창 열릴 때 가져오는 기본 정보
+    const [appData, setAppData] = useState(null)
 
     const [useOption, setUseOption] = useState("");  // 사이즈 용도
     const [title, setTitle] = useState("매장 소개");    // 주제 용도
@@ -264,7 +265,7 @@ const AdsModalTemVer2 = ({ isOpen, onClose, storeBusinessNumber }) => {
                         null,
                         { params: { store_business_number: storeBusinessNumber } }
                     );
-                    console.log(response.data)
+                    setAppData(response.data)
                     const {
                         commercial_district_max_sales_day,
                         commercial_district_max_sales_time,
@@ -890,7 +891,7 @@ const AdsModalTemVer2 = ({ isOpen, onClose, storeBusinessNumber }) => {
 
 
                     <div className='p-4'>
-                        <AdsScrollMenu  data = {data} />
+                        <AdsScrollMenu  data = {appData} />
                     </div>
 
 

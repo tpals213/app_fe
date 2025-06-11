@@ -10,6 +10,29 @@ import AI from "../icon/star_icon.png";
 
 const AdsHeader = ({ imageList }) => {
   const [isSidebarOpen, setSidebarOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  // 슬라이드 인덱스에 따라 바뀌는 문구
+  const captions = [
+    {
+      title: "",
+      line1: "청명한 오늘, 20대 고객에게",
+      line2: "인스타 스토리에 지브리스타일로",
+      line3: "마케팅해보기",
+    },
+    {
+      title: "AI 추천 마케팅",
+      line1: "비 오는 날, 30대 직장인 공략!",
+      line2: "실사 이미지로 감성 자극",
+      line3: "마케팅해보기",
+    },
+    {
+      title: "AI 추천 마케팅",
+      line1: "맑은 오후, 10대 타깃 전략",
+      line2: "키치한 3D 스타일로",
+      line3: "이목 집중 유도",
+    },
+  ];
 
   return (
     <div className="relative w-full h-[60vh]">
@@ -23,9 +46,10 @@ const AdsHeader = ({ imageList }) => {
             bulletClass: "custom-bullet",
             bulletActiveClass: "custom-bullet-active",
           }}
+          onSlideChange={(swiper) => setActiveIndex(swiper.activeIndex)}
           className="w-full h-full relative"
         >
-           {imageList.map((img, index) => (
+          {imageList.map((img, index) => (
             <SwiperSlide key={index} className="relative">
               <img
                 src={img.path}
@@ -73,12 +97,14 @@ const AdsHeader = ({ imageList }) => {
         </div>
       </div>
 
-      {/* 마케팅하기 버튼 */}
+      {/* 마케팅하기 문구 영역 */}
       <div className="absolute bottom-5 p-8 left-0 right-0 flex flex-col items-start z-10">
-        <p className="text-white text-3xl font-extrabold pb-2">AI 추천 마케팅</p>
-        <p className="text-white text-lg">청명한 오늘, 20대 고객에게</p>
-        <p className="text-white text-lg">인스타 스토리에 지브리스타일로</p>
-        <p className="text-white text-lg">마케팅해보기</p>
+        <p className="text-white text-3xl font-extrabold pb-2">
+          {captions[activeIndex]?.title}
+        </p>
+        <p className="text-white text-lg">{captions[activeIndex]?.line1}</p>
+        <p className="text-white text-lg">{captions[activeIndex]?.line2}</p>
+        <p className="text-white text-lg">{captions[activeIndex]?.line3}</p>
         <div className="border border-[#7864F9] bg-[#7864F9] rounded-2xl px-8 py-2 flex items-center mt-4">
           <button className="text-white text-xl">마케팅하기</button>
           <img
@@ -89,7 +115,7 @@ const AdsHeader = ({ imageList }) => {
         </div>
       </div>
 
-      {/* Sidebar */}
+      {/* 사이드바 및 배경 오버레이 */}
       <AdsSideBar isOpen={isSidebarOpen} onClose={() => setSidebarOpen(false)} />
       {isSidebarOpen && (
         <div

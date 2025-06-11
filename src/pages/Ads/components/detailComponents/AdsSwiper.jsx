@@ -22,8 +22,6 @@ const useOptionMap = {
 const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, handleImageClick, storeName, roadName, weather, tag, weekday, isCaptured }) => {
   const [templates, setTemplates] = useState([]);
 
-  console.log(title)
-  console.log(content)
   // title, useOption 값을 변환하여 템플릿 경로 결정
   const folderTitle = titleMap[title] || title;
   const folderUseOption = useOptionMap[useOption] || useOption;

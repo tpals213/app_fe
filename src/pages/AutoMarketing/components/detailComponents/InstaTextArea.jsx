@@ -1,5 +1,6 @@
 // InstaTextArea.jsx
 import React from "react";
+import RetryBlack from "../../../../assets/main/retry_black.png"
 
 const InstaTextArea = ({ value, onChange, onRegenerate }) => (
   <div className="relative border border-gray-300 rounded-xl p-4 h-[25vh]">

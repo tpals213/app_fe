@@ -4,6 +4,8 @@ import AdsSwiper from "../../Ads/components/detailComponents/AdsSwiper";
 import SelectOptionButton from "../components/detailComponents/SelectOptionButton"
 import OptionSelector from "../components/detailComponents/OptionSelector"
 import InstaTextArea from "../components/detailComponents/InstaTextArea"
+import RetryColor from "../../../assets/main/retry_color.png"
+
 
 const styleOptions = {
     "1": "3D 감성", "2": "포토실사", "3": "캐릭터/만화",
@@ -160,8 +162,8 @@ const AutoMarketingResult = () => {
                 />
             )}
 
-
             <SelectOptionButton selectedTags={selectedTags} onEdit={handleEdit} />
+
             <OptionSelector
                 editingKey={editingKey}
                 tagMap={tagMap}
@@ -169,12 +171,18 @@ const AutoMarketingResult = () => {
                 onChange={handleChange}
             />
             <div className="flex gap-2 w-full pt-4">
-                <button
-                    onClick={() => navigate(-1)}
-                    className="basis-[35%] py-3 border-2 border-[#7864F9] text-[#7864F9] rounded-xl text-lg"
-                >
-                    다시 생성하기 🔄
-                </button>
+                <div className="flex flex-row border-2 border-[#7864F9] rounded-xl items-center px-1">
+                    <button
+                        onClick={() => navigate(-1)}
+                        className="w-40 py-3 text-[#7864F9] text-lg"
+                    >
+                        다시 생성하기
+                    </button>
+                    <img
+                        src={RetryColor}   
+                        className="w-6 h-6" 
+                    />
+                </div>
                 <button
                     onClick={() => console.log("업로드")}
                     className="flex-grow py-4 bg-[#7864F9] text-white rounded-xl text-lg"

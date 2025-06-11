@@ -10,6 +10,7 @@ const AutoMarketingLoading = () => {
 
   useEffect(() => {
     const sendGenerateRequest = async () => {
+      console.log(data)
       try {
         const response = await axios.post(
           `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/auto/app`,
