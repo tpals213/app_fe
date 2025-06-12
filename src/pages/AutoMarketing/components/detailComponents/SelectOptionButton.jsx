@@ -7,7 +7,7 @@ const SelectOptionsButton = ({ selectedTags, onEdit }) => (
       <button
         key={key}
         onClick={() => onEdit(key)}
-        className="bg-[#55555580] text-white px-2 py-2 rounded-lg text-lg font-medium text-center"
+        className="bg-[#55555580] text-white px-2 py-2 rounded-lg text-sm font-medium text-center"
       >
         {label}
       </button>
