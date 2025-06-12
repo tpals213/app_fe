@@ -10,7 +10,7 @@ const AutoMarketingLoading = () => {
 
   useEffect(() => {
     const sendGenerateRequest = async () => {
-      console.log(data)
+
       try {
         const response = await axios.post(
           `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/auto/app`,
@@ -21,7 +21,7 @@ const AutoMarketingLoading = () => {
             },
           }
         );
-        console.log(response.data)
+
         // ✅ 성공하면 결과 페이지로 이동
         navigate(`/auto/marketing/result/${store_business_number}`, {
           state: response.data, // 필요 시 응답 데이터 전달

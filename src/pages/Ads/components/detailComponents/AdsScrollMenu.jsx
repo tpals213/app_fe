@@ -71,37 +71,37 @@ const AdsScrollMenu = ({ data }) => {
 
 
     return (
-        <div
-            className="overflow-x-auto pt-4 no-scrollbar cursor-grab active:cursor-grabbing"
+        <div className="overflow-x-auto pt-4 no-scrollbar cursor-grab active:cursor-grabbing"
             ref={containerRef}
             onMouseDown={handleMouseDown}
             onMouseLeave={handleMouseLeave}
             onMouseUp={handleMouseUp}
             onMouseMove={handleMouseMove}
         >
-            <div className="flex justify-start space-x-2">
+            <div className="flex justify-start space-x-2 px-2">
                 {menuItems.map((item) => (
                     <button
                         key={item.id}
                         onClick={() => redirect(item.id)}
-                        className="flex flex-col items-start p-4 w-36 h-36 rounded-lg shadow-md bg-gray-300 text-white flex-shrink-0
-                               hover:bg-[#B3FA60CC] active:bg-[#B3FA60CC]
-                               hover:text-black active:text-black
-                               transition-colors duration-200"
+                        className="flex flex-col items-start p-3 w-28 h-28 rounded-lg shadow-md bg-gray-300 text-white flex-shrink-0
+                           hover:bg-[#B3FA60CC] active:bg-[#B3FA60CC]
+                           hover:text-black active:text-black
+                           transition-colors duration-200"
                     >
-                        <div className="w-10 h-10 bg-gray-500 rounded-full mb-2 flex items-center justify-center ">
+                        <div className="w-8 h-8 bg-gray-500 rounded-full mb-2 flex items-center justify-center">
                             <img
                                 src={item.icon}
                                 alt={`${item.label} 아이콘`}
-                                className="rounded-full object-cover"
+                                className="rounded-full object-cover w-6 h-6"
                             />
                         </div>
-                        <div className="text-xl font-semibold">{item.label}</div>
-                        <div className="text-lg">{item.count}</div>
+                        <div className="text-sm font-semibold truncate">{item.label}</div>
+                        <div className="text-sm">{item.count}</div>
                     </button>
                 ))}
             </div>
         </div>
+
     );
 };
 

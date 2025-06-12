@@ -13,7 +13,7 @@ const AdsSideBar = ({ isOpen, onClose }) => {
 
   return (
     <div className="fixed top-0 left-0 w-[75%] h-full bg-white shadow-md z-50 flex flex-col p-8">
-      <div className="flex justify-between items-center pb-12">
+      <div className="flex justify-between items-center pb-6">
         <h2 className="text-xl font-bold">메뉴</h2>
         <button onClick={onClose}>
           <svg
@@ -30,11 +30,11 @@ const AdsSideBar = ({ isOpen, onClose }) => {
           </svg>
         </button>
       </div>
-      <div className="pb-8">
+      <div className="pb-4">
         <p>마이 페이지</p>
       </div>
-      <div className="border-y-2 py-8">
-        <ul className="space-y-12">
+      <div className="border-y-2 py-4">
+        <ul className="space-y-8">
           <li>자동 마케팅</li>
           <li>수동 마케팅</li>
           <li>이벤트 생성</li>
@@ -44,8 +44,8 @@ const AdsSideBar = ({ isOpen, onClose }) => {
           <li>내 마케팅 기록</li>
         </ul>
       </div>
-      <div className="py-8">
-        <ul className="space-y-12">
+      <div className="py-6">
+        <ul className="space-y-8">
           <div className="flex flex-row items-center">
             <img
               src={AIReport}

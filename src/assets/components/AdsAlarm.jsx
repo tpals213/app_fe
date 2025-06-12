@@ -34,7 +34,7 @@ const AdsAlarm = () => {
     // 알림 제목 클릭 시 상세페이지로 이동, notice 데이터를 state로 전달
     const handleNoticeClick = async (notice) => {
         const userId = localStorage.getItem("user_id");
-        console.log(userId, notice.notice_no)
+  
         try {
             // 읽음 기록 저장 요청
             await axios.post(`${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/notice/read`, {

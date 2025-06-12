@@ -12,11 +12,12 @@ const titleMap = {
 };
 
 const useOptionMap = {
-  2: "4to7",
   1: "4to7",
+  2: "1to1",
+  3: "4to7",
   "문자메시지": "4to7",
   "": "4to7",
-  3: "1to1",
+  
 };
 
 const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, handleImageClick, storeName, roadName, weather, tag, weekday, isCaptured }) => {

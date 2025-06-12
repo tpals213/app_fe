@@ -8,7 +8,7 @@ const AdsPromoteModal = () => {
         // ✅ URL에서 unique_id 추출
         const urlParts = window.location.pathname.split("/");
         const uniqueId = urlParts[urlParts.length - 1]; // 마지막 부분이 UUID
-        console.log("🔹 Extracted uniqueId:", uniqueId);
+
     
         // ✅ FastAPI에서 데이터 가져오기
         const fetchAdData = async () => {
