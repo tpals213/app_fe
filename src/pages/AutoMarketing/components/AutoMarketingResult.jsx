@@ -29,6 +29,7 @@ const AutoMarketingResult = () => {
     const navigate = useNavigate();
 
     const {
+        store_business_number: storeBusinessNumber,
         origin_image,
         style: initStyle,
         title: initTitle,
@@ -123,6 +124,10 @@ const AutoMarketingResult = () => {
         }
     };
 
+    const returnHome = () => {
+        navigate(`/ads/temp2/${storeBusinessNumber}`);
+    }
+
     // 인스타 텍스트 처리
     const [instaText, setInstaText] = useState(insta_copyright || "")
 
@@ -133,7 +138,7 @@ const AutoMarketingResult = () => {
     return (
         <div className="p-4 bg-white text-black min-h-screen">
             <div className="flex justify-between items-center pb-4">
-                <button onClick={() => navigate(-1)}>✕</button>
+                <button onClick={returnHome}>✕</button>
                 <h2 className="text-lg font-semibold">AI 홍보 이미지 생성</h2>
                 <span className="w-6" />
             </div>
@@ -181,6 +186,7 @@ const AutoMarketingResult = () => {
                     <img
                         src={RetryColor}   
                         className="w-6 h-6" 
+                        alt="재생성 아이콘"
                     />
                 </div>
                 <button

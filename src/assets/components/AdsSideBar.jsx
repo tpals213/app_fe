@@ -9,10 +9,14 @@ import Customer from "../sideBar/customer_center.png"
 
 
 const AdsSideBar = ({ isOpen, onClose }) => {
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed top-0 left-0 w-[75%] h-full bg-white shadow-md z-50 flex flex-col p-8">
+    <div
+      className={`
+        fixed top-0 left-0 h-full w-[75%] bg-white shadow-md z-50 flex flex-col p-8
+        transform transition-transform duration-300 ease-in-out
+        ${isOpen ? 'translate-x-0' : '-translate-x-full'}
+      `}
+    >
       <div className="flex justify-between items-center pb-6">
         <h2 className="text-xl font-bold">메뉴</h2>
         <button onClick={onClose}>
@@ -30,6 +34,8 @@ const AdsSideBar = ({ isOpen, onClose }) => {
           </svg>
         </button>
       </div>
+
+      {/* 아래부터 그대로 유지 */}
       <div className="pb-4">
         <p>마이 페이지</p>
       </div>
@@ -46,66 +52,25 @@ const AdsSideBar = ({ isOpen, onClose }) => {
       </div>
       <div className="py-6">
         <ul className="space-y-8">
-          <div className="flex flex-row items-center">
-            <img
-              src={AIReport}
-              alt="AI 아이콘"
-              className="pr-4"
-            />
-            <li>내 가게 AI 리포트 보기</li>
-          </div>
-          <div className="flex flex-row items-center">
-            <img
-              src={Analize}
-              alt="AI 아이콘"
-              className="pr-4"
-            />
-            <li>이미지 분석기</li>
-          </div>
-          <div className="flex flex-row items-center">
-            <img
-              src={ShortForm}
-              alt="AI 아이콘"
-              className="pr-4"
-            />
-            <li>숏폼 콘텐츠 제작 JCLIP STUDIO</li>
-          </div>
-          <div className="flex flex-row items-center">
-            <img
-              src={Smart}
-              alt="AI 아이콘"
-              className="pr-4"
-            />
-            <li>스마트 무선 콜백 똑똑비 사용하기</li>
-          </div>
-          <div className="flex flex-row items-center">
-            <img
-              src={ColorRing}
-              alt="AI 아이콘"
-              className="pr-4"
-            />
-            <li>통화연결음 링고비즈</li>
-          </div>
-          <div className="flex flex-row items-center">
-            <img
-              src={Security}
-              alt="AI 아이콘"
-              className="pr-4"
-            />
-            <li>안심 번호 서비스</li>
-          </div>
-          <div className="flex flex-row items-center">
-            <img
-              src={Customer}
-              alt="AI 아이콘"
-              className="pr-4"
-            />
-            <li>고객센터</li>
-          </div>
+          {[
+            { src: AIReport, label: "내 가게 AI 리포트 보기" },
+            { src: Analize, label: "이미지 분석기" },
+            { src: ShortForm, label: "숏폼 콘텐츠 제작 JCLIP STUDIO" },
+            { src: Smart, label: "스마트 무선 콜백 똑똑비 사용하기" },
+            { src: ColorRing, label: "통화연결음 링고비즈" },
+            { src: Security, label: "안심 번호 서비스" },
+            { src: Customer, label: "고객센터" },
+          ].map((item, index) => (
+            <div key={index} className="flex flex-row items-center">
+              <img src={item.src} alt="아이콘" className="pr-4" />
+              <li>{item.label}</li>
+            </div>
+          ))}
         </ul>
       </div>
     </div>
   );
 };
+
 
 export default AdsSideBar;

@@ -167,9 +167,9 @@ const AdsModalTemVer2 = ({ isOpen, storeBusinessNumber }) => {
                                     className={`w-20 flex flex-col items-center ${index !== 0 ? "border-l border-gray-200" : ""}`}
                                 >
                                     <p className="text-gray-500 text-sm">{item.label}</p>
-                                    <p className="font-extrabold text-xl flex items-center justify-center">
+                                    <div className="font-extrabold text-xl flex items-center justify-center">
                                         {item.value}
-                                    </p>
+                                    </div>
                                 </div>
                             ))}
                         </div>
