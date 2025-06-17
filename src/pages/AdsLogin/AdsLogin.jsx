@@ -14,19 +14,23 @@ const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-
         // 로그인 요청
         try {
             const response = await axios.post(
                 `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/login`,
                 {
-                    user_id: userId,
-                    password: password,
+                    email: userId,
+                    temp_pw: password,
+                },
+                {
+                    headers: {
+                        "Content-Type": "application/json",
+                    }
                 }
             );
 
             if (response.data.success) {
-                localStorage.setItem("user_id", userId); // ✅ 사용자 ID 저장
+                localStorage.setItem("user_id", response.data.user_id); // ✅ 사용자 ID 저장
                 // 로그인 성공 시, 페이지 이동
                 if (userId === "admin") {
                     navigate("/ads/notice", { state: { type: "A" } });
@@ -134,13 +138,14 @@ const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
 
                     <div className="">
                         <p className="text-center text-gray-800">
-                        아직 계정이 없으신가요?{' '}
-                        <button
-                            onClick={handleSignup}
-                            className="text-[#7864F9] font-semibold hover:underline"
-                        >
-                            회원가입하기
-                        </button>
+                            아직 계정이 없으신가요?{' '}
+                            <button
+                                type="button"
+                                onClick={handleSignup}
+                                className="text-[#7864F9] font-semibold hover:underline"
+                            >
+                                회원가입하기
+                            </button>
                         </p>
                     </div>
 

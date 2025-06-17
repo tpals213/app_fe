@@ -1,7 +1,7 @@
+// AdsModalPage.jsx
 import React from "react";
 import { useParams } from "react-router-dom";
 
-import AdsPromoteModal from "./Ads/components/AdsPromoteModal";
 import AdsLogin from "./AdsLogin/AdsLogin";
 import AdsRegister from "./AdsLogin/AdsRegister";
 import AdsModalTemVer2 from "./Ads/components/AdsModalTemVer2";
@@ -11,65 +11,31 @@ import AdsNoticeDetail from "./Notice/components/AdsNoticeDetail";
 import AutoMarketing from "./AutoMarketing/AutoMarketing";
 import AutoMarketingLoading from "./AutoMarketing/components/AutoMarketingLoading";
 import AutoMarketingResult from "./AutoMarketing/components/AutoMarketingResult";
+import AutoMarketingRegenLoading from "./AutoMarketing/components/detailComponents/AutoMarketingRegenLoading";
+import ManualMarketing from "./ManualMarketing/ManualMarketing";
+import ManualMarketingAI from "./ManualMarketing/components/ManualMarketingAI/ManualMarketingAI";
 
 const AdsModalPage = ({ type }) => {
-    const { storeBusinessNumber, ads_id, notice_no } = useParams();
+  const { storeBusinessNumber, notice_no } = useParams();
 
+  const handleClose = () => window.close();
 
-    const handleClose = () => {
-        // 새 창을 닫는 동작
-        window.close();
-    };
+  const ComponentMap = {
+    login: <AdsLogin isOpen={true} onClose={handleClose} storeBusinessNumber={storeBusinessNumber} />,
+    register: <AdsRegister />,
+    temp2: <AdsModalTemVer2 isOpen={true} onClose={handleClose} storeBusinessNumber={storeBusinessNumber} />,
+    notice: <AdsNotice />,
+    create: <AdsNoticeCreate />,
+    detail: <AdsNoticeDetail notice_no={notice_no} />,
+    auto: <AutoMarketing storeBusinessNumber={storeBusinessNumber} />,
+    autoLoading: <AutoMarketingLoading storeBusinessNumber={storeBusinessNumber} />,
+    autoResult: <AutoMarketingResult storeBusinessNumber={storeBusinessNumber} />,
+    autoRegenLoading: <AutoMarketingRegenLoading storeBusinessNumber={storeBusinessNumber} />,
+    manual: <ManualMarketing storeBusinessNumber={storeBusinessNumber} />,
+    manualAI: <ManualMarketingAI storeBusinessNumber={storeBusinessNumber} />,
+  };
 
-    return (
-        <>
-            {type === "promote" ? (
-                <AdsPromoteModal
-                    isOpen={true}
-                    onClose={handleClose}
-                    ads_id={ads_id} // 필요한 경우 전달
-                />
-            ) : type === "temp2" ? (
-                <AdsModalTemVer2
-                    isOpen={true}
-                    onClose={handleClose}
-                    storeBusinessNumber={storeBusinessNumber}
-                />
-            ) :type === "notice" ? (
-                <AdsNotice
-                    
-                />
-            )  :type === "auto" ? (
-                <AutoMarketing
-                    storeBusinessNumber={storeBusinessNumber}
-                />
-            )  :type === "autoLoading" ? (
-                <AutoMarketingLoading
-                    storeBusinessNumber={storeBusinessNumber}
-                />
-            )  :type === "autoResult" ? (
-                <AutoMarketingResult
-                    storeBusinessNumber={storeBusinessNumber}
-                />
-            )  :type === "detail" ? (
-                <AdsNoticeDetail
-                    notice_no = {notice_no}
-                />
-            ) : type === "create" ? (
-                <AdsNoticeCreate
-                    
-                />
-            ) : type === "register" ? (
-                <AdsRegister/>
-            ) : type === "login" ? (
-                <AdsLogin
-                    isOpen={true}
-                    onClose={handleClose}
-                    storeBusinessNumber={storeBusinessNumber}
-                />
-            ): null}
-        </>
-    );
+  return ComponentMap[type] ?? null;  // 없으면 null 반환
 };
 
 export default AdsModalPage;

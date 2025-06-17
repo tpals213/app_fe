@@ -10,7 +10,6 @@ const AutoMarketingLoading = () => {
 
   useEffect(() => {
     const sendGenerateRequest = async () => {
-
       try {
         const response = await axios.post(
           `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/auto/app`,
@@ -21,7 +20,7 @@ const AutoMarketingLoading = () => {
             },
           }
         );
-
+        const store_business_number = response.data.store_business_number
         // ✅ 성공하면 결과 페이지로 이동
         navigate(`/auto/marketing/result/${store_business_number}`, {
           state: response.data, // 필요 시 응답 데이터 전달
@@ -32,7 +31,6 @@ const AutoMarketingLoading = () => {
         navigate(-1); // 이전 페이지로
       }
     };
-
     sendGenerateRequest();
   }, [data, navigate, store_business_number]);
 
@@ -50,6 +48,14 @@ const AutoMarketingLoading = () => {
       <div className="flex items-center space-x-2 text-gray-400 text-sm">
         <div className="w-4 h-4 rounded-full border-2 border-gray-300 border-t-purple-500 animate-spin"></div>
         <span>홍보메뉴를 분석중이에요</span>
+      </div>
+      <div className="flex items-center space-x-2 text-gray-400 text-sm">
+        <div className="w-4 h-4 rounded-full border-2 border-gray-300 border-t-purple-500 animate-spin"></div>
+        <span>맞춤광고를 분석중이에요</span>
+      </div>
+      <div className="flex items-center space-x-2 text-gray-400 text-sm">
+        <div className="w-4 h-4 rounded-full border-2 border-gray-300 border-t-purple-500 animate-spin"></div>
+        <span>스타일을 분석중이에요</span>
       </div>
     </div>
   );

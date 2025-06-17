@@ -1,10 +1,14 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import AdsSwiper from "../../Ads/components/detailComponents/AdsSwiper";
 import SelectOptionButton from "../components/detailComponents/SelectOptionButton"
-import OptionSelector from "../components/detailComponents/OptionSelector"
 import InstaTextArea from "../components/detailComponents/InstaTextArea"
 import RetryColor from "../../../assets/main/retry_color.png"
+import BottomSheet from "./detailComponents/BottomSheet/BottomSheet";
+import AgeOptionSheet from "./detailComponents/BottomSheet/AgeOptinSheet";
+import TitleOptionShhet from "./detailComponents/BottomSheet/TitleOptionSheet"
+import ChannelOptionSheet from "./detailComponents/BottomSheet/ChannelOptionSheet";
+import StyleOptionSheet from "./detailComponents/BottomSheet/StyleOptionSheet";
 
 
 const styleOptions = {
@@ -17,7 +21,7 @@ const titleOptions = {
 };
 
 const channelOptions = {
-    "1": "카카오톡", "2": "인스타스토리", "3": "인스타 피드",
+    "1": "카카오톡", "2": "인스타스토리", "3": "인스타그램",
 };
 
 const ageOptions = {
@@ -28,6 +32,7 @@ const AutoMarketingResult = () => {
     const { state } = useLocation();
     const navigate = useNavigate();
 
+    // 초기 값
     const {
         store_business_number: storeBusinessNumber,
         origin_image,
@@ -40,36 +45,73 @@ const AutoMarketingResult = () => {
         store_name,
         road_name,
         main,
+        temp,
         detail_category_name
     } = state || {};
 
+
     const imageSrc = `data:image/png;base64,${origin_image?.[0]}`;
 
+    const [weekday, setWeekday] = useState('');
+
+    useEffect(() => {
+        const daysOfWeek = ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"];
+        const today = new Date().getDay();
+        setWeekday(daysOfWeek[today]);
+    }, []);
+
+    // 바텀 시트 설정 값
+    const [activeOption, setActiveOption] = useState(null);
+
+    const openOption = (key) => {
+        setActiveOption(key);
+    };
+
+    const closeSheet = () => {
+        setActiveOption(null);
+    };
+
+    const sheetHeights = {
+        channel: "h-[35%]",
+        title: "h-[58%]",
+        style: "h-[70%]",
+        age: "h-[35%]",
+    };
+
+    // 바텀 시트 초기 값 설정
+    // 나이
     const defaultAge = core_f?.match(/\d{2}/)?.[0] || "30"; // 예: "50" 추출
+    const recommendedAgeRef = useRef(core_f?.match(/\d{2}/)?.[0] || "30");
+    const [selectedAge, setSelectedAge] = useState(recommendedAgeRef.current);
+
+    // 주제
+    const defaultTitle = initTitle || "1"; // 문자열 "1"로 고정해야 titleOptions 키와 일치
+    const recommendedTitleRef = useRef(defaultTitle);
+    const [selectedTitle, setSelectedTitle] = useState(defaultTitle);
+
+    // 채널
+    const defaultChannel = initChannel || "1";
+    const recommendedChannelRef = useRef(defaultChannel)
+    const [selectedChannel, setSelectedChannel] = useState(defaultChannel)
+
+    // 스타일
+    const defaultStyle = initStyle || "1";
+    const recommendedStyleRef = useRef(defaultStyle)
+    const [selectedStyle, setSelectedStyle] = useState(defaultStyle)
 
     const [selections, setSelections] = useState({
         style: initStyle,
-        title: initTitle,
-        channel: initChannel,
+        title: defaultTitle,
+        channel: defaultChannel,
         age: defaultAge,
     });
 
     const [editingKey, setEditingKey] = useState(null);
 
+    // 시트 열기
     const handleEdit = (key) => {
         setEditingKey(editingKey === key ? null : key);
-    };
-
-    const handleChange = (key, value) => {
-        setSelections((prev) => ({ ...prev, [key]: value }));
-        setEditingKey(null);
-    };
-
-    const tagMap = {
-        style: styleOptions,
-        title: titleOptions,
-        channel: channelOptions,
-        age: ageOptions,
+        openOption(key); // ✅ 바텀시트 열기
     };
 
     const selectedTags = [
@@ -80,18 +122,11 @@ const AutoMarketingResult = () => {
     ];
 
 
+
+    // 생성된 이미지 처리
     const [checkImages, setCheckImages] = useState([]); // 선택된 이미지들의 인덱스
     const [uploadImages, setUploadImages] = useState([]); // 선택된 이미지들
     const [isCaptured, setIsCaptured] = useState(false); // ✅ 캡처 여부 상태
-
-    const [weekday, setWeekday] = useState('');
-
-    useEffect(() => {
-        const daysOfWeek = ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"];
-        const today = new Date().getDay();
-        setWeekday(daysOfWeek[today]);
-    }, []);
-
 
     // 이미지 선택 되게끔
     const handleImageClick = (index) => {
@@ -135,6 +170,29 @@ const AutoMarketingResult = () => {
         setInstaText(e.target.value);
     };
 
+
+    // 재생성하기
+    const [prompt, setPrompt] = useState("")
+
+
+    const reGenerate = () => {
+        navigate(`/auto/marketing/regen/loading/${storeBusinessNumber}`, {
+            state: {
+                style: selectedStyle,
+                title: selectedTitle,
+                channel: selectedChannel,
+                age: selectedAge,
+                prompt: prompt, // ✅ 선택한 프롬프트
+                main: main,
+                temp: temp,
+                store_name: store_name,
+                detail_category_name: detail_category_name,
+                road_name: road_name,
+                store_business_number: storeBusinessNumber
+            },
+        });
+    }
+
     return (
         <div className="p-4 bg-white text-black min-h-screen">
             <div className="flex justify-between items-center pb-4">
@@ -146,8 +204,8 @@ const AutoMarketingResult = () => {
             <AdsSwiper
                 imageTemplateList={[imageSrc]}
                 content={copyright.replace(/["']/g, "").trim()}
-                title={selections.title}
-                useOption={selections.channel}
+                title={defaultTitle}
+                useOption={defaultChannel}
                 checkImages={checkImages}
                 handleImageClick={handleImageClick}
                 storeName={store_name}
@@ -158,7 +216,6 @@ const AutoMarketingResult = () => {
                 isCaptured={isCaptured}
             />
 
-            
             {instaText && (
                 <InstaTextArea
                     value={instaText}
@@ -169,23 +226,73 @@ const AutoMarketingResult = () => {
 
             <SelectOptionButton selectedTags={selectedTags} onEdit={handleEdit} />
 
-            <OptionSelector
-                editingKey={editingKey}
-                tagMap={tagMap}
-                selections={selections}
-                onChange={handleChange}
-            />
+            <BottomSheet
+                isOpen={!!activeOption}
+                onClose={closeSheet}
+                height={sheetHeights[activeOption] || "h-[50%]"}
+            >
+                {activeOption === "channel" && (
+                    <ChannelOptionSheet
+                        selected={selectedChannel}
+                        recommended={recommendedChannelRef.current}
+                        onSelect={(value) => {
+                            setSelectedChannel(value);
+                            setSelections(prev => ({ ...prev, channel: value }));
+                            closeSheet();
+                        }}
+                    />
+                )}
+                {activeOption === "title" && (
+                    <TitleOptionShhet
+                        selected={selectedTitle}
+                        recommended={recommendedTitleRef.current}
+                        onSelect={(value) => {
+                            setSelectedTitle(value);
+                            setSelections(prev => ({ ...prev, title: value }));
+                            closeSheet();
+                        }}
+                    />
+                )}
+                {activeOption === "age" && (
+                    <AgeOptionSheet
+                        selected={selectedAge}
+                        recommended={recommendedAgeRef.current}
+                        onSelect={(value) => {
+                            setSelectedAge(value);
+                            setSelections(prev => ({ ...prev, age: value }));
+                            closeSheet();
+                        }}
+                    />
+                )}
+                {activeOption === "style" && (
+                    <StyleOptionSheet
+                        selected={selectedStyle}
+                        recommended={recommendedStyleRef.current}
+                        onSelect={(value) => {
+                            setSelectedStyle(value);
+                            setSelections(prev => ({ ...prev, style: value }));
+
+                        }}
+                        onImageClick={(img) => {
+                            setPrompt(img)
+                            closeSheet(); // ✅ 여기서만 닫힘
+                        }}
+                    />
+                )}
+            </BottomSheet>
+
+
             <div className="flex gap-2 w-full pt-4">
                 <div className="flex flex-row border-2 border-[#7864F9] rounded-xl items-center px-1">
                     <button
-                        onClick={() => navigate(-1)}
+                        onClick={reGenerate}
                         className="w-40 py-3 text-[#7864F9] text-lg"
                     >
                         다시 생성하기
                     </button>
                     <img
-                        src={RetryColor}   
-                        className="w-6 h-6" 
+                        src={RetryColor}
+                        className="w-6 h-6"
                         alt="재생성 아이콘"
                     />
                 </div>

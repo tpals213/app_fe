@@ -18,6 +18,9 @@ const Router = () => {
         <Route path="/auto/marketing/:storeBusinessNumber" element={<AdsModalPage type="auto" />}/>
         <Route path="/auto/marketing/loading/:storeBusinessNumber" element={<AdsModalPage type="autoLoading" />}/>
         <Route path="/auto/marketing/result/:storeBusinessNumber" element={<AdsModalPage type="autoResult" />}/>
+        <Route path="/auto/marketing/regen/loading/:storeBusinessNumber" element={<AdsModalPage type="autoRegenLoading" />}/>
+        <Route path="/manual/marketing/:storeBusinessNumber" element={<AdsModalPage type="manual" />}/>
+        <Route path="/manual/marketing/ai/:storeBusinessNumber" element={<AdsModalPage type="manualAI" />}/>
       </Routes>
     </BrowserRouter>
   );

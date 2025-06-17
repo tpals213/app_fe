@@ -27,13 +27,13 @@ const AdsScrollMenu = ({ data }) => {
                 navigate(`/auto/marketing/${data.store_business_number}`, { state: data });
                 break;
             case 2:
-                navigate("/manual-marketing");
+                navigate(`/manual/marketing/${data.store_business_number}`, { state: data });
                 break;
             case 3:
                 navigate("/event");
                 break;
             default:
-                navigate("/");
+                navigate("/manual");
                 break;
         }
     };
