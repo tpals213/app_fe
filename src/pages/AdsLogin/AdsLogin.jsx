@@ -55,14 +55,14 @@ const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
     return (
         <div className="p-8">
             <div className="w-full bg-white ">
-                <div className="py-12">
+                <div className="py-6">
                     <img
                         src={Icon}
                         alt="아이콘"
                         className=""
                     />
                 </div>
-                <div className="pb-24">
+                <div className="pb-16">
                     <h1 className="text-3xl font-bold pb-8">Log In</h1>
                     <h1 className="text-gray-400">로그인을 하시면 wizAD 서비스를 모두 이용하실 수 있습니다.</h1>
                 </div>
@@ -158,11 +158,6 @@ const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
                         </button>
                     </div>
                 </form>
-                <div>
-                    <h2 className="text-2xl font-semibold text-center">로그인 페이지 예시</h2>
-                    <h2 className="text-lg text-center">관리자 아이디 : admin, 비번 : admin</h2>
-                    <h2 className="text-lg pb-6 text-center">일반 아이디 : jyes, 비번 : 0622</h2>
-                </div>
             </div>
         </div>
     );

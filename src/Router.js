@@ -27,6 +27,7 @@ const Router = () => {
 
 
         <Route path="/mypage/:storeBusinessNumber" element={<AdsModalPage type="mypage" />} />
+        <Route path="/myrecord" element={<AdsModalPage type="myrecord" />} />
       </Routes>
     </BrowserRouter>
   );

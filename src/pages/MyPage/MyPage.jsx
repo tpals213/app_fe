@@ -1,128 +1,220 @@
-import React, {useState, useEffect} from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { FiEdit2 } from "react-icons/fi";
 import { useLocation } from "react-router-dom";
 import axios from "axios";
+import { FiChevronRight } from "react-icons/fi";
 
 const MyPage = () => {
     const navigate = useNavigate();
     const location = useLocation();
     const data = location.state; // 여기서 data 꺼내기!
-
     const userId = localStorage.getItem("user_id")
 
-    const handleLogout = () => {
-        // 로그아웃 로직
-        navigate("/login");
-    };
+    const [name, setName] = useState("")
+    const [phone, setPhone] = useState("")
+    const [birth, setBirth] = useState("")
+    const [gender, setGender] = useState("")
+
+    const [records, setRecords] = useState([]);
+    const [channelCounts, setChannelCounts] = useState({
+        kakao: 0,
+        instagram: 0,
+        blog: 0,
+        band: 0,
+    });
 
     useEffect(() => {
         const sendGenerateRequest = async () => {
             try {
                 const response = await axios.post(
                     `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/get/user/info`,
-                    userId, // 넘어온 data 사용
+                    { userId },
                     {
                         headers: {
                             "Content-Type": "application/json",
                         },
                     }
                 );
-                
-                
+                setName(response.data.info.nickname);
+                setPhone(response.data.info.phone);
+                setBirth(response.data.info.birth_year);
+                setGender(response.data.info.gender);
+
+                const rawRecords = response.data.record || [];
+                const normalized = Array.isArray(rawRecords) ? rawRecords : [rawRecords];
+                setRecords(normalized);
+
+                const counts = { kakao: 0, instagram: 0, blog: 0, band: 0 };
+                normalized.forEach((rec) => {
+                    switch (rec.channel) {
+                        case 1: counts.kakao += 1; break;
+                        case 2:
+                        case 3: counts.instagram += 1; break;
+                        case 4: counts.blog += 1; break;
+                        case 5: counts.band += 1; break;
+                    }
+                });
+                setChannelCounts(counts);
             } catch (error) {
                 console.error("자동화 광고 생성 중 오류:", error);
                 alert("광고 생성에 실패했습니다. 다시 시도해주세요.");
-
             }
         };
         sendGenerateRequest();
-    }, []);
+    }, [userId]);
 
 
 
+    const handleLogout = () => {
+        // 로그아웃 로직
+        navigate("/login");
+    };
 
+    const formatPhone = (rawPhone) => {
+        if (!rawPhone) return "000-0000-0000";
 
+        const digits = rawPhone.replace(/\D/g, "");
+
+        if (digits.length === 11) {
+            // 01012345678 -> 010-1234-5678
+            return `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7)}`;
+        } else if (digits.length === 10) {
+            // 0212345678 -> 02-1234-5678 or 0311234567 -> 031-123-4567
+            return `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`;
+        } else {
+            return "000-0000-0000"; // fallback
+        }
+    };
 
     return (
-        <div className="min-h-screen bg-white px-4 pt-12">
+        <div className="min-h-screen bg-white px-3 pt-6">
             {/* 상단 헤더 */}
             <div className="flex items-center justify-between mb-6">
                 <h1 className="text-xl font-bold">마이 페이지</h1>
             </div>
 
             {/* 매장 정보 */}
-            <div className="border-b pb-4 mb-4">
+            <div className="border-b pb-4 ">
                 <div className="flex justify-between items-center">
                     <div>
                         <h2 className="text-lg font-semibold">{data.store_name}</h2>
-                        <p className="text-sm text-gray-500">홍길동</p>
-                        <p className="text-sm text-gray-500">010-2222-1111</p>
+                        <p className="text-sm text-gray-500">{name}</p>
+                        <p className="text-sm text-gray-500">
+                            {formatPhone(phone)}
+                        </p>
                         <p className="text-sm text-gray-500">{data.detail_category_name}</p>
                     </div>
-                    <FiEdit2 className="text-xl text-gray-500" />
+                    <div className="pr-8">
+                        <FiEdit2 className="text-xl text-gray-500" />
+                    </div>
                 </div>
 
                 {/* 채널별 숫자 */}
-                <div className="flex justify-around mt-6 text-center text-sm text-gray-500">
-                    <div>
-                        <p className="text-xl font-semibold text-black">23</p>
+                <div className="flex justify-around pt-6 text-center text-sm text-gray-500">
+                    <div onClick={() => navigate("/myrecord", {
+                        state: { title: "인스타그램", recordList: records, channelType: "instagram" }
+                    })}>
+                        <p className="text-xl font-semibold text-black">{channelCounts.instagram}</p>
                         인스타그램
                     </div>
-                    <div>
-                        <p className="text-xl font-semibold text-black">11</p>
+                    <div onClick={() => navigate("/myrecord", {
+                        state: { title: "블로그", recordList: records, channelType: "blog" }
+                    })}>
+                        <p className="text-xl font-semibold text-black">{channelCounts.blog}</p>
                         블로그
                     </div>
-                    <div>
-                        <p className="text-xl font-semibold text-black">8</p>
+                    <div onClick={() => navigate("/myrecord", {
+                        state: { title: "밴드", recordList: records, channelType: "band" }
+                    })}>
+                        <p className="text-xl font-semibold text-black">{channelCounts.band}</p>
                         밴드
                     </div>
-                    <div>
-                        <p className="text-xl font-semibold text-black">56</p>
+                    <div onClick={() => navigate("/myrecord", {
+                        state: { title: "카카오톡", recordList: records, channelType: "kakao" }
+                    })}>
+                        <p className="text-xl font-semibold text-black">{channelCounts.kakao}</p>
                         카카오톡
                     </div>
                 </div>
+
+
             </div>
 
             {/* 이용권 정보 */}
-            <div className="border-t border-b py-4 mb-6">
+            <div className="py-4 pb-6">
                 <div className="flex justify-between items-center">
                     <div>
-                        <p className="text-sm text-gray-500">이용권 정보</p>
-                        <p className="text-base font-bold text-blue-500">12개월 이용권</p>
-                        <p className="text-sm">
-                            이용 기간이{" "}
-                            <span className="text-blue-500 font-semibold">78</span>일 남았어요! 😊
+                        <p className="text-sm text-gray-500 pb-4">이용권 정보</p>
+                        <p className="text-3xl font-bold text-blue-500 pb-2">12개월 이용권</p>
+                        <p className="text-xl">
+                            이용 기간이<br />
+                            <span className="text-blue-500 text-xl font-semibold">78</span> 일 남았어요! 😊
                         </p>
+
                     </div>
-                    <button className="text-sm px-3 py-1 bg-blue-100 text-blue-600 rounded-md">
-                        이용권 관리
-                    </button>
+                    <div className="pt-8">
+                        <button className="text-sm px-3 py-1 bg-[#E6F4FF] text-[#0095FE] rounded-md">
+                            이용권 관리
+                        </button>
+                    </div>
                 </div>
             </div>
 
             {/* 메뉴 리스트 */}
-            <ul className="space-y-3 text-sm text-gray-700">
-                <li className="cursor-pointer">이메일 문의</li>
-                <li className="cursor-pointer">카카오톡 문의</li>
-                <li className="cursor-pointer">자주 묻는 질문</li>
-                <li className="cursor-pointer">wizMarket 홈페이지</li>
-                <li className="cursor-pointer">환경설정</li>
-                <li className="cursor-pointer">공지사항</li>
-                <li className="cursor-pointer">서비스 이용약관</li>
-                <li className="cursor-pointer">개인정보처리방침</li>
-                <li className="text-right text-xs text-gray-400">v0.00.00</li>
+            <ul className="text-sm text-gray-700">
+                {[
+                    "고객 센터",
+                    "이메일 문의",
+                    "카카오톡 문의",
+                    "자주 묻는 질문",
+                    "wizMarket 홈페이지",
+                    "환경설정",
+                    "공지사항",
+                    "서비스 이용약관",
+                    "개인정보처리방침",
+                ].map((item, index, array) => {
+                    const isFirst = index === 0;
+                    const isLast = index === array.length - 1;
+                    return (
+                        <li
+                            key={index}
+                            className={`
+          ${!isFirst ? 'border-t' : ''} 
+          ${!isLast ? 'border-b' : ''} 
+          border-gray-100
+        `}
+                        >
+                            <button className="w-full flex justify-between items-center hover:bg-gray-100 px-2 py-3">
+                                <span>{item}</span>
+                                <FiChevronRight className="text-lg text-black" />
+                            </button>
+                        </li>
+                    );
+                })}
+
+                {/* 버전 항목 - 마지막 줄 border 제거 */}
+                <li className="border-t border-gray-200">
+                    <div className="w-full flex justify-between items-center px-2 py-3">
+                        <span className="text-sm text-gray-700">버전 정보</span>
+                        <span className="text-sm font-bold text-[#0095FE]">v0.00.00</span>
+                    </div>
+                </li>
             </ul>
 
+
+
             {/* 로그아웃 */}
-            <div className="mt-6 border-t pt-4">
+            <div className="pt-4">
                 <button
                     onClick={handleLogout}
-                    className="w-full text-left text-sm text-black"
+                    className="w-full flex justify-between items-center text-sm text-black px-2 py-2"
                 >
-                    로그아웃
+                    <span>로그아웃</span>
+                    <FiChevronRight className="text-lg text-black" />
                 </button>
             </div>
+
         </div>
     );
 };

@@ -113,7 +113,7 @@ const AutoMarketingFinal = () => {
 
     return (
         <div className="p-6">
-            <h1 className="text-3xl font-bold pb-10 pt-16">
+            <h1 className="text-3xl font-bold pb-10 pt-6">
                 {channelName}에 {titleName}를 포스팅했습니다.
             </h1>
 
@@ -149,7 +149,7 @@ const AutoMarketingFinal = () => {
 
             <button className="pb-2 w-full" onClick={() => setIsSheetOpen(true)}>
                 <div className="bg-[#55555580] py-4 px-4 rounded-xl flex items-center">
-                    <p className="text-white text-lg font-medium text-left">
+                    <p className="text-white text-sm font-medium text-left">
                         {repeat === "없음" ? (
                             dateRange[0] ? formatDate(dateRange[0]) : "날짜 미설정"
                         ) : (
@@ -172,17 +172,17 @@ const AutoMarketingFinal = () => {
                 </div>
             </button>
 
-            <p className="text-base text-gray-600 pb-6">
+            <p className="text-sm text-gray-600 pb-6">
                 이벤트 기간을 설정하시면 이벤트 기간 내에 최대 효과를 낼 수 있도록
                 포스팅 빈도수를 조절하여 자동으로 홍보합니다.
             </p>
 
-            <button className="w-full bg-[#7864F9] text-white py-4 rounded-xl text-lg font-semibold" onClick={onSave}>
+            <button className="w-full bg-[#7864F9] text-white py-4 rounded-xl text-sm font-semibold" onClick={onSave}>
                 저장 후 홈으로 돌아가기
             </button>
 
             {/* ✅ BottomSheet 안에 콘텐츠만 렌더링 */}
-            <BottomSheet isOpen={isSheetOpen} onClose={() => setIsSheetOpen(false)} height="h-[72%]">
+            <BottomSheet isOpen={isSheetOpen} onClose={() => setIsSheetOpen(false)} height="h-[75%]">
                 <ReserveOptionSheet
                     onClose={() => setIsSheetOpen(false)}
                     channel={channelName}

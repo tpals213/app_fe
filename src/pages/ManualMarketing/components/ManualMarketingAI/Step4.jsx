@@ -157,7 +157,7 @@ const Step4 = ({ data, exData, updateData, aiTitle, onBack, onNext }) => {
 
 
       {/* 버튼 */}
-      <div className="pt-auto pt-40 flex gap-4 bg-white">
+      <div className="pt-auto pt-20 flex gap-4 bg-white">
         <button
           className="w-24 py-4 rounded-lg bg-gray-400 text-white"
           onClick={onBack}
