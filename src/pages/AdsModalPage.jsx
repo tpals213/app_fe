@@ -22,6 +22,7 @@ import ManualMarketingAIResult from "./ManualMarketing/components/ManualMarketin
 
 import MyPage from "./MyPage/MyPage";
 import MyRecord from "./MyPage/components/MyRecord";
+import MyTicket from "./MyPage/components/MyTicket";
 
 const AdsModalPage = ({ type }) => {
   const { storeBusinessNumber, notice_no } = useParams();
@@ -46,6 +47,7 @@ const AdsModalPage = ({ type }) => {
     manualAIResult: <ManualMarketingAIResult storeBusinessNumber={storeBusinessNumber} />,
     mypage: <MyPage storeBusinessNumber={storeBusinessNumber}/>,
     myrecord: <MyRecord storeBusinessNumber={storeBusinessNumber}/>,
+    myticket: <MyTicket storeBusinessNumber={storeBusinessNumber}/>,
   };
 
   return ComponentMap[type] ?? null;  // 없으면 null 반환

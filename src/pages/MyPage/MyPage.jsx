@@ -4,6 +4,7 @@ import { FiEdit2 } from "react-icons/fi";
 import { useLocation } from "react-router-dom";
 import axios from "axios";
 import { FiChevronRight } from "react-icons/fi";
+import { FiArrowLeft } from "react-icons/fi";
 
 const MyPage = () => {
     const navigate = useNavigate();
@@ -48,11 +49,22 @@ const MyPage = () => {
                 const counts = { kakao: 0, instagram: 0, blog: 0, band: 0 };
                 normalized.forEach((rec) => {
                     switch (rec.channel) {
-                        case 1: counts.kakao += 1; break;
+                        case 1:
+                            counts.kakao += 1;
+                            break;
                         case 2:
-                        case 3: counts.instagram += 1; break;
-                        case 4: counts.blog += 1; break;
-                        case 5: counts.band += 1; break;
+                        case 3:
+                            counts.instagram += 1;
+                            break;
+                        case 4:
+                            counts.blog += 1;
+                            break;
+                        case 5:
+                            counts.band += 1;
+                            break;
+                        default:
+                            console.warn("알 수 없는 채널 값:", rec.channel);
+                            break;
                     }
                 });
                 setChannelCounts(counts);
@@ -71,6 +83,11 @@ const MyPage = () => {
         navigate("/login");
     };
 
+    const moveTicket= () => {
+        // 로그아웃 로직
+        navigate("/myticket");
+    };
+
     const formatPhone = (rawPhone) => {
         if (!rawPhone) return "000-0000-0000";
 
@@ -87,23 +104,44 @@ const MyPage = () => {
         }
     };
 
+    const formatBirth = (birth) => {
+        const birthStr = String(birth);  // 숫자여도 문자열로 변환
+        if (!birthStr || birthStr.length !== 6) return "";
+
+        const yearPrefix = parseInt(birthStr.slice(0, 2), 10) <= 25 ? "20" : "19";
+        const year = yearPrefix + birthStr.slice(0, 2);
+        const month = birthStr.slice(2, 4);
+        const day = birthStr.slice(4, 6);
+
+        return `${year}년 ${month}월 ${day}일`;
+    };
+
+
     return (
         <div className="min-h-screen bg-white px-3 pt-6">
             {/* 상단 헤더 */}
-            <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center justify-start pb-6">
+                <div className="pr-4">
+                    <button onClick={() => navigate(-1)}>
+                        <FiArrowLeft className="text-xl text-black" />
+                    </button>
+                </div>
                 <h1 className="text-xl font-bold">마이 페이지</h1>
             </div>
+
 
             {/* 매장 정보 */}
             <div className="border-b pb-4 ">
                 <div className="flex justify-between items-center">
                     <div>
-                        <h2 className="text-lg font-semibold">{data.store_name}</h2>
-                        <p className="text-sm text-gray-500">{name}</p>
-                        <p className="text-sm text-gray-500">
+                        <h2 className="text-2xl font-semibold pb-1">{data.store_name}</h2>
+                        <p className="text-sm text-gray-600">{name}님 안녕하세요</p>
+                        <p className="text-sm text-gray-700">
                             {formatPhone(phone)}
                         </p>
-                        <p className="text-sm text-gray-500">{data.detail_category_name}</p>
+                        <p className="text-sm text-gray-700">{gender}</p>
+                        <p className="text-sm text-gray-700">{formatBirth(birth)}</p>
+                        <p className="text-sm text-gray-700">{data.detail_category_name}</p>
                     </div>
                     <div className="pr-8">
                         <FiEdit2 className="text-xl text-gray-500" />
@@ -146,15 +184,15 @@ const MyPage = () => {
                 <div className="flex justify-between items-center">
                     <div>
                         <p className="text-sm text-gray-500 pb-4">이용권 정보</p>
-                        <p className="text-3xl font-bold text-blue-500 pb-2">12개월 이용권</p>
+                        <p className="text-3xl font-bold text-[#0095FE] pb-2">12개월 이용권</p>
                         <p className="text-xl">
                             이용 기간이<br />
-                            <span className="text-blue-500 text-xl font-semibold">78</span> 일 남았어요! 😊
+                            <span className="text-[#0095FE] text-xl font-semibold">78</span> 일 남았어요! 😊
                         </p>
 
                     </div>
                     <div className="pt-8">
-                        <button className="text-sm px-3 py-1 bg-[#E6F4FF] text-[#0095FE] rounded-md">
+                        <button onClick={moveTicket} className="text-sm px-3 py-1 bg-[#E6F4FF] text-[#0095FE] rounded-md">
                             이용권 관리
                         </button>
                     </div>
