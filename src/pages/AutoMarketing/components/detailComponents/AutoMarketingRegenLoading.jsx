@@ -21,7 +21,6 @@ const AutoMarketingRegenLoading = () => {
         store_business_number
     } = state || {};
 
-
     useEffect(() => {
         const sendReGenerateRequest = async () => {
             const data = {

@@ -1,11 +1,16 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Step1 from "./Step1";
 import Step2 from "./Step2";
 import Step3 from "./Step3";
 import Step4 from "./Step4";
+import Step5 from "./Step5";
 import { useLocation } from "react-router-dom";
+import axios from "axios";
+import { useNavigate } from "react-router-dom";
 
-const ManualMarketingAI = () => {
+const ManualMarketingAI = ({storeBusinessNumber}) => {
+
+    const navigate = useNavigate();
     const [step, setStep] = useState(1);
     const [formData, setFormData] = useState({
         category: "",
@@ -15,24 +20,65 @@ const ManualMarketingAI = () => {
         theme: "",
         customMenu: "",
         customText: "",
+        prompt : "",
+        style : ""
     });
 
     const updateFormData = (newData) => {
         setFormData((prev) => ({ ...prev, ...newData }));
     };
 
-    const goNext = () => setStep((prev) => Math.min(prev + 1, 4));
+    const goNext = () => setStep((prev) => Math.min(prev + 1, 5));
     const goBack = () => setStep((prev) => Math.max(prev - 1, 1));
-
-    const finalCategory = formData.category || formData.customMenu;
-    const finalFormData = {
-        ...formData,
-        category: finalCategory,
-        customMenu: "", // 전송 안 함
-    };
 
     const location = useLocation();
     const data = location.state;
+    
+    const [aiChannel, setAiChannel] = useState("")
+    const [aiTitle, setAiTitle] = useState("")
+    const [aiAge, setAiAge] = useState("")
+
+    // AI 추천 가져오기
+    useEffect(() => {
+        const sendGenerateRequest = async () => {
+            try {
+                const response = await axios.post(
+                    `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/manual/ai/reco`,
+                    data, // 넘어온 data 사용
+                    {
+                        headers: {
+                            "Content-Type": "application/json",
+                        },
+                    }
+                );
+                setAiChannel(response.data.channel)
+                setAiTitle(response.data.title)
+                setAiAge(response.data.female_text)
+            } catch (error) {
+                console.error("자동화 광고 생성 중 오류:", error);
+                alert("광고 생성에 실패했습니다. 다시 시도해주세요.");
+            }
+        };
+        sendGenerateRequest();
+    }, [data]);
+
+    const manualData = {
+        ...formData,
+        store_name : data.store_name,
+        road_name : data.road_name,
+        detail_category_name : data.detail_category_name,
+        store_business_number: data.store_business_number,
+        main: data.main,
+        temp: data.temp
+    }
+
+    // 최종 로딩창으로 넘기기
+    const handleNewAdCreation = () => {
+        navigate(`/manual/marketing/ai/loading/${storeBusinessNumber}`, { state: manualData });
+    };
+
+
+
 
     return (
         <div className="w-full h-screen bg-white">
@@ -48,6 +94,7 @@ const ManualMarketingAI = () => {
                 <Step2
                     data={formData}
                     updateData={updateFormData}
+                    aiAge = {aiAge}
                     onNext={goNext}
                     onBack={goBack}
                 />
@@ -56,6 +103,7 @@ const ManualMarketingAI = () => {
                 <Step3
                     data={formData}
                     updateData={updateFormData}
+                    aiChannel={aiChannel}
                     onNext={goNext}
                     onBack={goBack}
                 />
@@ -65,10 +113,19 @@ const ManualMarketingAI = () => {
                     data={formData}
                     exData={data}
                     updateData={updateFormData}
+                    aiTitle={aiTitle}
+                    onBack={goBack}
+                    onNext={goNext}
+                />
+            )}
+            {step === 5 && (
+                <Step5
+                    data={formData}
+                    exData={data}
+                    updateData={updateFormData}
                     onBack={goBack}
                     onSubmit={() => {
-                        console.log("최종 데이터:", finalFormData);
-                        // → 서버 요청 or 이동 처리
+                        handleNewAdCreation()
                     }}
                 />
             )}

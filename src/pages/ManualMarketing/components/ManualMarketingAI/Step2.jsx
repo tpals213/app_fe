@@ -1,11 +1,11 @@
-import React, {useState} from "react";
+import React, { useState } from "react";
 import Back from "../../../../assets/login/back_icon.png"
 
-const Step2 = ({ data, updateData, onNext, onBack }) => {
-  
+const Step2 = ({ data, updateData, aiAge, onNext, onBack }) => {
+
   const options = ["20대", "30대", "40대", "50대", "60대이상"];
   const [attempted, setAttempted] = useState(false);
-  const isValid = !!data.age 
+  const isValid = !!data.age
 
   return (
     <div className="p-6">
@@ -28,17 +28,36 @@ const Step2 = ({ data, updateData, onNext, onBack }) => {
         </p>
       )}
 
-      <div className="grid grid-cols-3 gap-3 py-6">
-        {options.map((age) => (
-          <button
-            key={age}
-            onClick={() => updateData({ age })}
-            className={`border rounded-xl px-3 py-4 text-lg ${data.age === age ? "bg-[#654AEE] text-white" : "bg-white text-gray-300"
-              }`}
-          >
-            {age}
-          </button>
-        ))}
+      <div className="grid grid-cols-3 gap-x-3 gap-y-6 py-6">
+        {options.map((age) => {
+          const isSelected = data.age === age;
+
+          const getNormalizedAge = (age) => {
+            return age === "60대이상" ? "60대" : age;
+          };
+          const isRecommended = aiAge?.includes(getNormalizedAge(age));
+
+          return (
+            <div key={age} className="relative">
+              {isRecommended && (
+                <div className="absolute -top-2 left-1/2 -translate-x-1/2 -translate-y-full z-10">
+                  <div className="bg-[#7864F9] text-white text-[10px] font-bold px-3 py-0.5 rounded-full relative whitespace-nowrap">
+                    AI추천
+                    <div className="absolute left-1/2 -bottom-1 w-1 h-1 -translate-x-1/2 
+              border-l-4 border-r-4 border-t-4 border-l-transparent border-r-transparent border-t-[#7864F9]" />
+                  </div>
+                </div>
+              )}
+              <button
+                onClick={() => updateData({ age })}
+                className={`border rounded-xl px-3 py-4 text-lg w-full ${isSelected ? "bg-[#654AEE] text-white" : "bg-white text-gray-300"
+                  }`}
+              >
+                {age}
+              </button>
+            </div>
+          );
+        })}
       </div>
 
       <div className="fixed bottom-6 left-0 w-full px-6 flex gap-4">
@@ -59,7 +78,7 @@ const Step2 = ({ data, updateData, onNext, onBack }) => {
             onNext();
           }}
         >
-          저장하고 다음으로
+          다음
         </button>
       </div>
     </div>

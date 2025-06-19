@@ -5,47 +5,46 @@ import axios from "axios";
 
 const themes = ["매장홍보", "상품소개", "이벤트", "감사인사"];
 
-const Step4 = ({ data, exData, updateData, onBack, onSubmit }) => {
+const Step4 = ({ data, exData, updateData, aiTitle, onBack, onNext }) => {
 
   const [attempted, setAttempted] = useState(false);
-  const isValid = !!data.theme
+  const isValid =
+    data.theme &&
+    (data.theme !== "상품소개" || (data.customText && data.customText.trim() !== ""));
+
   const [isLoading, setIsLoading] = useState(false); // 로딩 상태 추가
 
-  const choiceData = {
-    category: data.category || data.customMenu,
-    age: data.age,
-    channel: data.channel,
-    subChannel: data.subChannel,
-    theme: data.theme,
-  }
-
-  const copyData = {
-    store_name: exData.store_name,
-    main: exData.main,
-    temp: exData.temp,
-    road_name: exData.road_name,
-    ...choiceData
-  }
-
+  // 자동생성 요청
   const genMarketingCopy = async () => {
-    setIsLoading(true); // 로딩 시작
+    if (!data.theme) {
+      alert("주제를 선택해 주세요.");
+      return;
+    }
+    setIsLoading(true);
     try {
       const response = await axios.post(
         `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/manual/gen/copy`,
-        copyData,
         {
-          headers: {
-            "Content-Type": "application/json",
-          },
+          store_name: exData.store_name,
+          main: exData.main,
+          temp: exData.temp,
+          road_name: exData.road_name,
+          category: data.category || data.customMenu,
+          age: data.age,
+          channel: data.channel,
+          subChannel: data.subChannel,
+          theme: data.theme,
+        },
+        {
+          headers: { "Content-Type": "application/json" },
         }
       );
-      const generated = response.data.copyright;
-      updateData({ customText: generated });
+      updateData({ customText: response.data.copyright });
     } catch (error) {
       console.error("자동화 광고 생성 중 오류:", error);
       alert("광고 생성에 실패했습니다. 다시 시도해주세요.");
     } finally {
-      setIsLoading(false); // 로딩 종료
+      setIsLoading(false);
     }
   };
 
@@ -64,34 +63,68 @@ const Step4 = ({ data, exData, updateData, onBack, onSubmit }) => {
 
       {attempted && !isValid && (
         <p className="text-lg text-red-500 mt-2">
-          주제를 선택해주세요.
+          주제 혹은 상세 내용을 작성해주세요.
         </p>
       )}
 
       {/* 버튼 영역 */}
       <div className="flex flex-wrap gap-3 justify-start">
-        {themes.map((th) => (
-          <div key={th} className="w-[30%]">
-            <button
-              onClick={() => updateData({ theme: th })}
-              className={`w-full px-4 py-4 rounded-lg text-center text-lg ${data.theme === th
-                ? "bg-[#654AEE] text-white"
-                : "bg-white border border-gray-300 text-gray-400"
-                }`}
-            >
-              {th}
-            </button>
-          </div>
-        ))}
+        {themes.map((th, idx) => {
+          const isSelected = data.theme === th;
+          const aiThemeIndex = Number(aiTitle); // 문자열 "1" → 숫자 1
+
+          // idx === 0 → "매장홍보", idx === 1 → "상품소개", ...
+          const isRecommended = aiThemeIndex === idx + 1;
+
+          return (
+            <div key={th} className="w-[30%] relative">
+              {isRecommended && (
+                <div className="absolute -top-2 left-1/2 -translate-x-1/2 -translate-y-full z-10">
+                  <div className="bg-[#7864F9] text-white text-[10px] font-bold px-3 py-0.5 rounded-full whitespace-nowrap">
+                    AI추천
+                    <div className="absolute left-1/2 -bottom-1 w-1 h-1 -translate-x-1/2 
+                border-l-4 border-r-4 border-t-4 border-l-transparent border-r-transparent border-t-[#7864F9]" />
+                  </div>
+                </div>
+              )}
+              <button
+                onClick={() => updateData({ theme: th })}
+                className={`w-full px-4 py-4 rounded-lg text-center text-lg ${isSelected
+                    ? "bg-[#654AEE] text-white"
+                    : "bg-white border border-gray-300 text-gray-400"
+                  }`}
+              >
+                {th}
+              </button>
+            </div>
+          );
+        })}
       </div>
+
 
       {/* 텍스트 입력 */}
       <div className="pt-6 pb-2">
-        <p className="text-xl pb-1">(선택사항) 광고 내용</p>
-        <p className="text-base">광고에 사용하고 싶은 내용이 있나요?</p>
-        <p className="text-base ">최종 광고문구는 AI가 생성해드립니다. 최종 이미지 선택시 텍스트 문구는 수정하실 수 있습니다.</p>
+        {data.theme === "상품소개" ? (
+          <>
+            <p className="text-xl pb-1">(필수사항) 상품소개 내용</p>
+            <p className="text-base">어떤 상품을 홍보하실 건가요?</p>
+            <p className="text-base">홍보하실 상품내용을 구체적으로 알려주세요.</p>
+            <p className="text-base">
+              최종 광고문구는 AI가 생성해드립니다. 최종 이미지 선택시 텍스트 문구는 수정하실 수 있습니다.
+            </p>
+          </>
+        ) : (
+          <>
+            <p className="text-xl pb-1">(선택사항) 광고 내용</p>
+            <p className="text-base">광고에 사용하고 싶은 내용이 있나요?</p>
+            <p className="text-base">
+              최종 광고문구는 AI가 생성해드립니다. 최종 이미지 선택시 텍스트 문구는 수정하실 수 있습니다.
+            </p>
+          </>
+        )}
       </div>
-      <div>
+      {/* 텍스트 입력 영역 */}
+      <div className="">
         <textarea
           className="w-full border border-[#654AEE] px-3 py-2 rounded-lg"
           maxLength={100}
@@ -101,12 +134,30 @@ const Step4 = ({ data, exData, updateData, onBack, onSubmit }) => {
           onChange={(e) => updateData({ customText: e.target.value })}
         />
       </div>
-      <div className="text-right text-sm pt-1 text-gray-400">
+      <div className="text-right text-sm pt-1 pb-4 text-gray-400">
         {(data.customText || "").length} / 100자 이내
       </div>
 
+      <div className="flex justify-end">
+        <button
+          className="py-3 px-6 rounded-lg bg-[#654AEE] text-white text-lg flex justify-center items-center"
+          onClick={genMarketingCopy}
+          disabled={isLoading}
+        >
+          {isLoading ? (
+            <>
+              <span className="invisible">AI 홍보문구 생성하기</span>
+              <div className="absolute w-6 h-6 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
+            </>
+          ) : (
+            "AI 홍보문구 생성하기"
+          )}
+        </button>
+      </div>
+
+
       {/* 버튼 */}
-      <div className="pt-auto pt-10 flex gap-4 bg-white">
+      <div className="pt-auto pt-40 flex gap-4 bg-white">
         <button
           className="w-24 py-4 rounded-lg bg-gray-400 text-white"
           onClick={onBack}
@@ -115,23 +166,11 @@ const Step4 = ({ data, exData, updateData, onBack, onSubmit }) => {
         </button>
 
         <button
-          className="flex-1 py-4 rounded-lg bg-gray-400 text-white flex justify-center items-center"
-          onClick={genMarketingCopy}
-          disabled={isLoading}
-        >
-          {isLoading ? (
-            <div className="w-6 h-6 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
-          ) : (
-            "자동생성"
-          )}
-        </button>
-
-        <button
           className="flex-1 py-4 rounded-lg bg-[#654AEE] text-white"
           onClick={() => {
             setAttempted(true);
             if (!isValid) return;
-            onSubmit();
+            onNext();
           }}
         >
           다음

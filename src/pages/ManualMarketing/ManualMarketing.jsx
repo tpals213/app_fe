@@ -37,66 +37,68 @@ const ManualMarketing = ({ storeBusinessNumber }) => {
             </div>
 
             {/* 중앙 텍스트 */}
-            <div className="flex flex-col items-center justify-center flex-grow">
+            <div className="flex flex-col items-center justify-center flex-grow pt-96">
                 <h1 className="text-2xl font-bold pb-2">홍보이미지를 제작합니다.</h1>
                 <p className="text-xl text-gray-500">직접 사진촬영 혹은 AI모드 중 선택해주세요</p>
             </div>
 
             {/* 하단 버튼 영역 */}
-            <div className="flex flex-row gap-3 bg-gray-200 rounded-lg px-1 py-2">
-                {/* 갤러리 버튼 */}
-                <div className="relative">
-                    {hoveredButton === "gallery" && (
-                        <div className="absolute -top-20 -right-14 bg-purple-500 text-white text-sm px-3 py-4 rounded-xl z-10 whitespace-nowrap w-max">
-                            저장된 이미지로 콘텐츠 제작
-                            <div className="absolute bottom-[-2px] right-20 w-2 h-2 bg-purple-500 rotate-45" />
-                        </div>
-                    )}
-                    <button
-                        className="flex flex-col items-center"
-                        onMouseEnter={() => setHoveredButton("gallery")}
-                        onMouseLeave={() => setHoveredButton(null)}
-                    >
-                        <img src={gallery} alt="갤러리" />
-                    </button>
-                </div>
+            <div className="pb-32">
+                <div className="flex flex-row gap-3 bg-gray-200 rounded-lg px-1 py-2">
+                    {/* 갤러리 버튼 */}
+                    <div className="relative">
+                        {hoveredButton === "gallery" && (
+                            <div className="absolute -top-20 -right-14 bg-purple-500 text-white text-sm px-3 py-4 rounded-xl z-10 whitespace-nowrap w-max">
+                                저장된 이미지로 콘텐츠 제작
+                                <div className="absolute bottom-[-2px] right-20 w-2 h-2 bg-purple-500 rotate-45" />
+                            </div>
+                        )}
+                        <button
+                            className="flex flex-col items-center"
+                            onMouseEnter={() => setHoveredButton("gallery")}
+                            onMouseLeave={() => setHoveredButton(null)}
+                        >
+                            <img src={gallery} alt="갤러리" />
+                        </button>
+                    </div>
 
-                {/* 카메라 버튼 */}
-                <div className="relative">
-                    {hoveredButton === "camera" && (
-                        <div className="absolute -top-12 -right-6 bg-purple-500 text-white text-sm px-3 py-1 rounded-xl z-10 whitespace-nowrap w-max">
-                            직접 이미지를 촬영하여 컨텐츠 제작
-                            <div className="absolute bottom-[-2px] right-12 w-2 h-2 bg-purple-500 rotate-45" />
-                        </div>
-                    )}
-                    <button
-                        className="flex flex-col items-center"
-                        onMouseEnter={() => setHoveredButton("camera")}
-                        onMouseLeave={() => setHoveredButton(null)}
-                    >
-                        <img src={camera} alt="카메라" />
-                    </button>
-                </div>
+                    {/* 카메라 버튼 */}
+                    <div className="relative">
+                        {hoveredButton === "camera" && (
+                            <div className="absolute -top-12 -right-6 bg-purple-500 text-white text-sm px-3 py-1 rounded-xl z-10 whitespace-nowrap w-max">
+                                직접 이미지를 촬영하여 컨텐츠 제작
+                                <div className="absolute bottom-[-2px] right-12 w-2 h-2 bg-purple-500 rotate-45" />
+                            </div>
+                        )}
+                        <button
+                            className="flex flex-col items-center"
+                            onMouseEnter={() => setHoveredButton("camera")}
+                            onMouseLeave={() => setHoveredButton(null)}
+                        >
+                            <img src={camera} alt="카메라" />
+                        </button>
+                    </div>
 
-                {/* AI 버튼 */}
-                <div className="relative">
-                    {hoveredButton === "ai" && (
-                        <div className="absolute -top-12 -right-6 bg-purple-500 text-white text-sm px-3 py-1 rounded-xl z-10 whitespace-nowrap w-max">
-                            AI로 콘텐츠 제작
-                            <div className="absolute bottom-[-2px] right-12 w-2 h-2 bg-purple-500 rotate-45" />
-                        </div>
-                    )}
-                    <button
-                        className="flex flex-col items-center group"
-                        onClick={redirect}
-                        onMouseEnter={() => setHoveredButton("ai")}
-                        onMouseLeave={() => setHoveredButton(null)}
-                    >
-                        <img
-                            src={hoveredButton === "ai" ? aiChoice : ai}
-                            alt="AI 생성"
-                        />
-                    </button>
+                    {/* AI 버튼 */}
+                    <div className="relative">
+                        {hoveredButton === "ai" && (
+                            <div className="absolute -top-12 -right-6 bg-purple-500 text-white text-sm px-3 py-1 rounded-xl z-10 whitespace-nowrap w-max">
+                                AI로 콘텐츠 제작
+                                <div className="absolute bottom-[-2px] right-12 w-2 h-2 bg-purple-500 rotate-45" />
+                            </div>
+                        )}
+                        <button
+                            className="flex flex-col items-center group"
+                            onClick={redirect}
+                            onMouseEnter={() => setHoveredButton("ai")}
+                            onMouseLeave={() => setHoveredButton(null)}
+                        >
+                            <img
+                                src={hoveredButton === "ai" ? aiChoice : ai}
+                                alt="AI 생성"
+                            />
+                        </button>
+                    </div>
                 </div>
             </div>
 

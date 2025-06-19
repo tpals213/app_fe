@@ -6,10 +6,10 @@ import InstaTextArea from "../components/detailComponents/InstaTextArea"
 import RetryColor from "../../../assets/main/retry_color.png"
 import BottomSheet from "./detailComponents/BottomSheet/BottomSheet";
 import AgeOptionSheet from "./detailComponents/BottomSheet/AgeOptinSheet";
-import TitleOptionShhet from "./detailComponents/BottomSheet/TitleOptionSheet"
+import TitleOptionSheet from "./detailComponents/BottomSheet/TitleOptionSheet"
 import ChannelOptionSheet from "./detailComponents/BottomSheet/ChannelOptionSheet";
 import StyleOptionSheet from "./detailComponents/BottomSheet/StyleOptionSheet";
-
+import { toCanvas } from "html-to-image";
 
 const styleOptions = {
     "1": "3D 감성", "2": "포토실사", "3": "캐릭터/만화",
@@ -126,7 +126,7 @@ const AutoMarketingResult = () => {
     // 생성된 이미지 처리
     const [checkImages, setCheckImages] = useState([]); // 선택된 이미지들의 인덱스
     const [uploadImages, setUploadImages] = useState([]); // 선택된 이미지들
-    const [isCaptured, setIsCaptured] = useState(false); // ✅ 캡처 여부 상태
+
 
     // 이미지 선택 되게끔
     const handleImageClick = (index) => {
@@ -174,7 +174,6 @@ const AutoMarketingResult = () => {
     // 재생성하기
     const [prompt, setPrompt] = useState("")
 
-
     const reGenerate = () => {
         navigate(`/auto/marketing/regen/loading/${storeBusinessNumber}`, {
             state: {
@@ -192,6 +191,51 @@ const AutoMarketingResult = () => {
             },
         });
     }
+
+
+    // 업로드
+    const onUpload = async () => {
+        const index = checkImages[0];
+
+        let useOptionPath = "";
+        let titlePath = "";
+
+        if (selections.title === "1") {
+            titlePath = "intro";
+        } else if (selections.title === "3") {
+            titlePath = "event";
+        }
+
+        if (selections.channel === "2" || selections.channel === "1") {
+            useOptionPath = "4to7";
+        } else if (selections.channel === "3") {
+            useOptionPath = "1to1";
+        }
+
+        const templateElement = document.getElementById(`template_${titlePath}_${useOptionPath}_${index}`);
+        if (templateElement) {
+            try {
+                // ✅ 1. HTML 요소를 캔버스로 변환
+                const canvas = await toCanvas(templateElement, {
+                    cacheBust: true,
+                });
+
+                const imageData = canvas.toDataURL("image/png", 1.0); // 100% 품질 유지
+                navigate(`/auto/marketing/final/${storeBusinessNumber}`, {
+                    state: {
+                        image: imageData,
+                        selections: selections,
+                        instaText: instaText,
+                        storeBusinessNumber: storeBusinessNumber
+                    },
+                });
+            } catch (error) {
+                console.error("Error capturing high-quality image:", error);
+            }
+        }
+    };
+
+    
 
     return (
         <div className="p-4 bg-white text-black min-h-screen">
@@ -213,14 +257,12 @@ const AutoMarketingResult = () => {
                 weather={main}
                 tag={detail_category_name}
                 weekday={weekday}
-                isCaptured={isCaptured}
             />
 
             {instaText && (
                 <InstaTextArea
                     value={instaText}
                     onChange={handleTextChange}
-                // onRegenerate={handleRegenerate}
                 />
             )}
 
@@ -243,7 +285,7 @@ const AutoMarketingResult = () => {
                     />
                 )}
                 {activeOption === "title" && (
-                    <TitleOptionShhet
+                    <TitleOptionSheet
                         selected={selectedTitle}
                         recommended={recommendedTitleRef.current}
                         onSelect={(value) => {
@@ -297,7 +339,7 @@ const AutoMarketingResult = () => {
                     />
                 </div>
                 <button
-                    onClick={() => console.log("업로드")}
+                    onClick={onUpload}
                     className="flex-grow py-4 bg-[#7864F9] text-white rounded-xl text-lg"
                 >
                     채널 업로드

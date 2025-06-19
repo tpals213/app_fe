@@ -12,8 +12,16 @@ import AutoMarketing from "./AutoMarketing/AutoMarketing";
 import AutoMarketingLoading from "./AutoMarketing/components/AutoMarketingLoading";
 import AutoMarketingResult from "./AutoMarketing/components/AutoMarketingResult";
 import AutoMarketingRegenLoading from "./AutoMarketing/components/detailComponents/AutoMarketingRegenLoading";
+import AutoMarketingFinal from "./AutoMarketing/components/AutoMarketingFinal";
+
+
 import ManualMarketing from "./ManualMarketing/ManualMarketing";
 import ManualMarketingAI from "./ManualMarketing/components/ManualMarketingAI/ManualMarketingAI";
+import ManualMarketingAILoading from "./ManualMarketing/components/ManualMarketingAI/ManualMarketingAILoading";
+import ManualMarketingAIResult from "./ManualMarketing/components/ManualMarketingAI/ManualMarketingAIResult";
+
+import MyPage from "./MyPage/MyPage";
+
 
 const AdsModalPage = ({ type }) => {
   const { storeBusinessNumber, notice_no } = useParams();
@@ -31,8 +39,12 @@ const AdsModalPage = ({ type }) => {
     autoLoading: <AutoMarketingLoading storeBusinessNumber={storeBusinessNumber} />,
     autoResult: <AutoMarketingResult storeBusinessNumber={storeBusinessNumber} />,
     autoRegenLoading: <AutoMarketingRegenLoading storeBusinessNumber={storeBusinessNumber} />,
+    autoFinal : <AutoMarketingFinal storeBusinessNumber={storeBusinessNumber} />,
     manual: <ManualMarketing storeBusinessNumber={storeBusinessNumber} />,
     manualAI: <ManualMarketingAI storeBusinessNumber={storeBusinessNumber} />,
+    manualAILoading: <ManualMarketingAILoading storeBusinessNumber={storeBusinessNumber} />,
+    manualAIResult: <ManualMarketingAIResult storeBusinessNumber={storeBusinessNumber} />,
+    mypage: <MyPage storeBusinessNumber={storeBusinessNumber}/>,
   };
 
   return ComponentMap[type] ?? null;  // 없으면 null 반환

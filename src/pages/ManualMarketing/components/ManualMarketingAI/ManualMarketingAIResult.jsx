@@ -1,0 +1,353 @@
+import React, { useState, useEffect, useRef } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import AdsSwiper from "../../../Ads/components/detailComponents/AdsSwiper";
+import SelectOptionButton from "../../../AutoMarketing/components/detailComponents/SelectOptionButton";
+import InstaTextArea from "../../../AutoMarketing/components/detailComponents/InstaTextArea";
+import RetryColor from "../../../../assets/main/retry_color.png"
+import BottomSheet from "../../../AutoMarketing/components/detailComponents/BottomSheet/BottomSheet";
+import AgeOptionSheet from "../../../AutoMarketing/components/detailComponents/BottomSheet/AgeOptinSheet";
+import TitleOptionSheet from "../../../AutoMarketing/components/detailComponents/BottomSheet/TitleOptionSheet";
+import ChannelOptionSheet from "../../../AutoMarketing/components/detailComponents/BottomSheet/ChannelOptionSheet";
+import StyleOptionSheet from "../../../AutoMarketing/components/detailComponents/BottomSheet/StyleOptionSheet";
+import { toCanvas } from "html-to-image";
+
+
+const styleOptions = {
+    "1": "3D 감성", "2": "포토실사", "3": "캐릭터/만화",
+    "4": "레트로", "5": "AI모델", "6": "예술",
+};
+
+const titleOptions = {
+    "1": "매장홍보", "2": "상품소개", "3": "이벤트", "4": "감사 인사",
+};
+
+const channelOptions = {
+    "1": "카카오톡", "2": "인스타스토리", "3": "인스타그램",
+};
+
+const ageOptions = {
+    "10": "10대", "20": "20대", "30": "30대", "40": "40대", "50": "50대", "60": "60대 이상",
+};
+
+const ManualMarketingAIResult = () => {
+    const { state } = useLocation();
+    const navigate = useNavigate();
+
+    // 초기 값
+    const {
+        store_business_number: storeBusinessNumber,
+        origin_image,
+        style: initStyle,
+        title: initTitle,
+        channel: initChannel,
+        insta_copyright,
+        copyright,
+        core_f,
+        store_name,
+        road_name,
+        main,
+        temp,
+        detail_category_name
+    } = state || {};
+
+
+    const imageSrc = `data:image/png;base64,${origin_image?.[0]}`;
+
+    const [weekday, setWeekday] = useState('');
+
+    useEffect(() => {
+        const daysOfWeek = ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"];
+        const today = new Date().getDay();
+        setWeekday(daysOfWeek[today]);
+    }, []);
+
+    // 바텀 시트 설정 값
+    const [activeOption, setActiveOption] = useState(null);
+
+    const openOption = (key) => {
+        setActiveOption(key);
+    };
+
+    const closeSheet = () => {
+        setActiveOption(null);
+    };
+
+    const sheetHeights = {
+        channel: "h-[35%]",
+        title: "h-[58%]",
+        style: "h-[70%]",
+        age: "h-[35%]",
+    };
+
+    // 바텀 시트 초기 값 설정
+    // 나이
+    const defaultAge = core_f?.match(/\d{2}/)?.[0] || "30"; // 예: "50" 추출
+    const recommendedAgeRef = useRef(core_f?.match(/\d{2}/)?.[0] || "30");
+    const [selectedAge, setSelectedAge] = useState(recommendedAgeRef.current);
+
+    // 주제
+    const defaultTitle = initTitle || "1"; // 문자열 "1"로 고정해야 titleOptions 키와 일치
+    const recommendedTitleRef = useRef(defaultTitle);
+    const [selectedTitle, setSelectedTitle] = useState(defaultTitle);
+
+    // 채널
+    const defaultChannel = initChannel || "1";
+    const recommendedChannelRef = useRef(defaultChannel)
+    const [selectedChannel, setSelectedChannel] = useState(defaultChannel)
+
+    // 스타일
+    const defaultStyle = initStyle || "1";
+    const recommendedStyleRef = useRef(defaultStyle)
+    const [selectedStyle, setSelectedStyle] = useState(defaultStyle)
+
+    const [selections, setSelections] = useState({
+        style: initStyle,
+        title: defaultTitle,
+        channel: defaultChannel,
+        age: defaultAge,
+    });
+
+    const [editingKey, setEditingKey] = useState(null);
+
+    // 시트 열기
+    const handleEdit = (key) => {
+        setEditingKey(editingKey === key ? null : key);
+        openOption(key); // ✅ 바텀시트 열기
+    };
+
+    const selectedTags = [
+        { key: "channel", label: channelOptions[selections.channel] },
+        { key: "title", label: titleOptions[selections.title] },
+        { key: "age", label: ageOptions[selections.age] },
+        { key: "style", label: styleOptions[selections.style] },
+    ];
+
+
+
+    // 생성된 이미지 처리
+    const [checkImages, setCheckImages] = useState([]); // 선택된 이미지들의 인덱스
+    const [uploadImages, setUploadImages] = useState([]); // 선택된 이미지들
+
+
+    // 이미지 선택 되게끔
+    const handleImageClick = (index) => {
+        if (initChannel === 3) {
+            // 다수 선택 가능
+            if (checkImages.includes(index)) {
+                // 이미 선택된 이미지를 다시 클릭 → 선택 해제
+                const updatedCheckImages = checkImages.filter((i) => i !== index);
+                const updatedUploadImages = uploadImages.filter(
+                    (_, i) => checkImages[i] !== index
+                );
+                setCheckImages(updatedCheckImages);
+                setUploadImages(updatedUploadImages);
+            } else {
+                // 새로운 이미지를 추가로 선택
+                setCheckImages([...checkImages, index]);
+                setUploadImages([...uploadImages, [imageSrc][index]]);
+            }
+        } else {
+            // 단일 선택만 가능
+            if (checkImages.includes(index)) {
+                // 이미 선택된 이미지를 클릭하면 선택 해제
+                setCheckImages([]);
+                setUploadImages([]);
+            } else {
+                // 새로운 이미지를 선택
+                setCheckImages([index]);
+                setUploadImages([[imageSrc][index]]);
+            }
+        }
+    };
+
+    const returnHome = () => {
+        navigate(`/ads/temp2/${storeBusinessNumber}`);
+    }
+
+    // 인스타 텍스트 처리
+    const [instaText, setInstaText] = useState(insta_copyright || "")
+
+    const handleTextChange = (e) => {
+        setInstaText(e.target.value);
+    };
+
+
+    // 재생성하기
+    const [prompt, setPrompt] = useState("")
+
+    const reGenerate = () => {
+        navigate(`/auto/marketing/regen/loading/${storeBusinessNumber}`, {
+            state: {
+                style: selectedStyle,
+                title: selectedTitle,
+                channel: selectedChannel,
+                age: selectedAge,
+                prompt: prompt, // ✅ 선택한 프롬프트
+                main: main,
+                temp: temp,
+                store_name: store_name,
+                detail_category_name: detail_category_name,
+                road_name: road_name,
+                store_business_number: storeBusinessNumber
+            },
+        });
+    }
+
+
+    // 업로드
+    const onUpload = async () => {
+        const index = checkImages[0];
+
+        let useOptionPath = "";
+        let titlePath = "";
+
+        if (selections.title === "1") {
+            titlePath = "intro";
+        } else if (selections.title === "3") {
+            titlePath = "event";
+        }
+
+        if (selections.channel === "2" || selections.channel === "1") {
+            useOptionPath = "4to7";
+        } else if (selections.channel === "3") {
+            useOptionPath = "1to1";
+        }
+
+        const templateElement = document.getElementById(`template_${titlePath}_${useOptionPath}_${index}`);
+        if (templateElement) {
+            try {
+                // ✅ 1. HTML 요소를 캔버스로 변환
+                const canvas = await toCanvas(templateElement, {
+                    cacheBust: true,
+                });
+
+                const imageData = canvas.toDataURL("image/png", 1.0); // 100% 품질 유지
+                navigate(`/auto/marketing/final/${storeBusinessNumber}`, {
+                    state: {
+                        image: imageData,
+                        selections: selections,
+                        instaText: instaText,
+                        storeBusinessNumber: storeBusinessNumber
+                    },
+                });
+            } catch (error) {
+                console.error("Error capturing high-quality image:", error);
+            }
+        }
+    };
+
+    
+
+    return (
+        <div className="p-4 bg-white text-black min-h-screen">
+            <div className="flex justify-between items-center pb-4">
+                <button onClick={returnHome}>✕</button>
+                <h2 className="text-lg font-semibold">AI 홍보 이미지 생성</h2>
+                <span className="w-6" />
+            </div>
+
+            <AdsSwiper
+                imageTemplateList={[imageSrc]}
+                content={copyright.replace(/["']/g, "").trim()}
+                title={defaultTitle}
+                useOption={defaultChannel}
+                checkImages={checkImages}
+                handleImageClick={handleImageClick}
+                storeName={store_name}
+                roadName={road_name}
+                weather={main}
+                tag={detail_category_name}
+                weekday={weekday}
+            />
+
+            {instaText && (
+                <InstaTextArea
+                    value={instaText}
+                    onChange={handleTextChange}
+                />
+            )}
+
+            <SelectOptionButton selectedTags={selectedTags} onEdit={handleEdit} />
+
+            <BottomSheet
+                isOpen={!!activeOption}
+                onClose={closeSheet}
+                height={sheetHeights[activeOption] || "h-[50%]"}
+            >
+                {activeOption === "channel" && (
+                    <ChannelOptionSheet
+                        selected={selectedChannel}
+                        recommended={recommendedChannelRef.current}
+                        onSelect={(value) => {
+                            setSelectedChannel(value);
+                            setSelections(prev => ({ ...prev, channel: value }));
+                            closeSheet();
+                        }}
+                    />
+                )}
+                {activeOption === "title" && (
+                    <TitleOptionSheet
+                        selected={selectedTitle}
+                        recommended={recommendedTitleRef.current}
+                        onSelect={(value) => {
+                            setSelectedTitle(value);
+                            setSelections(prev => ({ ...prev, title: value }));
+                            closeSheet();
+                        }}
+                    />
+                )}
+                {activeOption === "age" && (
+                    <AgeOptionSheet
+                        selected={selectedAge}
+                        recommended={recommendedAgeRef.current}
+                        onSelect={(value) => {
+                            setSelectedAge(value);
+                            setSelections(prev => ({ ...prev, age: value }));
+                            closeSheet();
+                        }}
+                    />
+                )}
+                {activeOption === "style" && (
+                    <StyleOptionSheet
+                        selected={selectedStyle}
+                        recommended={recommendedStyleRef.current}
+                        onSelect={(value) => {
+                            setSelectedStyle(value);
+                            setSelections(prev => ({ ...prev, style: value }));
+
+                        }}
+                        onImageClick={(img) => {
+                            setPrompt(img)
+                            closeSheet(); // ✅ 여기서만 닫힘
+                        }}
+                    />
+                )}
+            </BottomSheet>
+
+
+            <div className="flex gap-2 w-full pt-4">
+                <div className="flex flex-row border-2 border-[#7864F9] rounded-xl items-center px-1">
+                    <button
+                        onClick={reGenerate}
+                        className="w-40 py-3 text-[#7864F9] text-lg"
+                    >
+                        다시 생성하기
+                    </button>
+                    <img
+                        src={RetryColor}
+                        className="w-6 h-6"
+                        alt="재생성 아이콘"
+                    />
+                </div>
+                <button
+                    onClick={onUpload}
+                    className="flex-grow py-4 bg-[#7864F9] text-white rounded-xl text-lg"
+                >
+                    채널 업로드
+                </button>
+            </div>
+        </div>
+    );
+};
+
+export default ManualMarketingAIResult;

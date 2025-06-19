@@ -21,6 +21,7 @@ const AutoMarketingLoading = () => {
           }
         );
         const store_business_number = response.data.store_business_number
+
         // ✅ 성공하면 결과 페이지로 이동
         navigate(`/auto/marketing/result/${store_business_number}`, {
           state: response.data, // 필요 시 응답 데이터 전달

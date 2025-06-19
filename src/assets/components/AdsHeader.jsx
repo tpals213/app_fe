@@ -8,7 +8,7 @@ import AdsSideBar from "./AdsSideBar";
 import mypageIcon from "../icon/mypage.png";
 import AI from "../icon/star_icon.png";
 
-const AdsHeader = ({ imageList }) => {
+const AdsHeader = ({ imageList, data }) => {
   const [isSidebarOpen, setSidebarOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -116,7 +116,7 @@ const AdsHeader = ({ imageList }) => {
       </div>
 
       {/* 사이드바 및 배경 오버레이 */}
-      <AdsSideBar isOpen={isSidebarOpen} onClose={() => setSidebarOpen(false)} />
+      <AdsSideBar isOpen={isSidebarOpen} onClose={() => setSidebarOpen(false)} data={data} />
       {isSidebarOpen && (
         <div
           onClick={() => setSidebarOpen(false)}

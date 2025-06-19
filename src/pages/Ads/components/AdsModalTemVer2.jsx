@@ -129,7 +129,7 @@ const AdsModalTemVer2 = ({ isOpen, storeBusinessNumber }) => {
                 <div className="bg-white rounded-lg shadow-lg w-full overflow-auto" onClick={closeMenu}>
                     {/* 헤더 영역 */}
                     <div className="flex justify-between items-center">
-                        <AdsHeader imageList={data.image_list} />
+                        <AdsHeader imageList={data.image_list} data={appData} />
                     </div>
 
                     <div className='px-8 py-2'>

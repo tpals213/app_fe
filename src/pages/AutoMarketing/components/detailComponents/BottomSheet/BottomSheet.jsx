@@ -12,7 +12,7 @@ const Backdrop = ({ onClick }) => (
   />
 );
 
-const BottomSheet = ({ isOpen, onClose, children, height = "h-[50%]" }) => (
+const BottomSheet = ({ isOpen, onClose, children, height = "h-[70%]" }) => (
   <AnimatePresence>
     {isOpen && (
       <>
