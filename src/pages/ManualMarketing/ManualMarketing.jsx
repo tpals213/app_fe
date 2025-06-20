@@ -14,10 +14,14 @@ const ManualMarketing = ({ storeBusinessNumber }) => {
     const location = useLocation();
     const data = location.state; // 여기서 data 꺼내기!
 
-    const redirect = () => {
-        navigate(`/manual/marketing/ai/${storeBusinessNumber}`, { state: data });
+    
+    const redirectCamera = () => {
+        navigate(`/manual/marketing/camera/${storeBusinessNumber}`, { state: data });
     };
 
+    const redirectAI = () => {
+        navigate(`/manual/marketing/ai/${storeBusinessNumber}`, { state: data });
+    };
 
     const returnHome = () => {
         navigate(`/ads/temp2/${storeBusinessNumber}`);
@@ -65,18 +69,20 @@ const ManualMarketing = ({ storeBusinessNumber }) => {
                     {/* 카메라 버튼 */}
                     <div className="relative">
                         {hoveredButton === "camera" && (
-                            <div className="absolute -top-12 -right-6 bg-purple-500 text-white text-sm px-3 py-1 rounded-xl z-10 whitespace-nowrap w-max">
+                            <div className="absolute -top-12 -right-20 bg-purple-500 text-white text-sm px-3 py-1 rounded-xl z-10 whitespace-nowrap w-max">
                                 직접 이미지를 촬영하여 컨텐츠 제작
-                                <div className="absolute bottom-[-2px] right-12 w-2 h-2 bg-purple-500 rotate-45" />
+                                <div className="absolute bottom-[-2px] right-24 w-2 h-2 bg-purple-500 rotate-45" />
                             </div>
                         )}
                         <button
                             className="flex flex-col items-center"
+                            onClick={redirectCamera}  
                             onMouseEnter={() => setHoveredButton("camera")}
                             onMouseLeave={() => setHoveredButton(null)}
                         >
                             <img src={camera} alt="카메라" />
                         </button>
+                        
                     </div>
 
                     {/* AI 버튼 */}
@@ -89,7 +95,7 @@ const ManualMarketing = ({ storeBusinessNumber }) => {
                         )}
                         <button
                             className="flex flex-col items-center group"
-                            onClick={redirect}
+                            onClick={redirectAI}
                             onMouseEnter={() => setHoveredButton("ai")}
                             onMouseLeave={() => setHoveredButton(null)}
                         >

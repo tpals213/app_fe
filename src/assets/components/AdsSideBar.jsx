@@ -16,7 +16,10 @@ const AdsSideBar = ({ isOpen, onClose, data }) => {
       navigate(`/auto/marketing/${data.store_business_number}`, { state: data });
     } else if (label === "수동 마케팅") {
       navigate(`/manual/marketing/${data.store_business_number}`, { state: data });
+    } else if (label === "내 마케팅 기록") {
+      navigate(`/myhistory/${data.store_business_number}`, { state: data });
     }
+
     onClose(); // 메뉴 닫기
   };
 
@@ -25,7 +28,6 @@ const AdsSideBar = ({ isOpen, onClose, data }) => {
     navigate(`/mypage/${data.store_business_number}`, { state: data });
     onClose();
   }
-
 
 
   const navItems1 = [
@@ -51,7 +53,7 @@ const AdsSideBar = ({ isOpen, onClose, data }) => {
   return (
     <div
       className={`
-        fixed top-0 left-0 h-full w-[75%] bg-white shadow-md z-50 flex flex-col p-8
+        fixed top-0 left-0 h-screen overflow-y-auto w-[75%] bg-white shadow-md z-50 flex flex-col p-6
         transform transition-transform duration-300 ease-in-out
         ${isOpen ? "translate-x-0" : "-translate-x-full"}
       `}
@@ -97,7 +99,7 @@ const AdsSideBar = ({ isOpen, onClose, data }) => {
           {navItems2.map((item, idx) => (
             <button
               key={idx}
-              className="w-full flex flex-row items-center py-2 rounded-md hover:bg-[#1976D214] active:bg-[#1976D214] transition-colors"
+              className="w-full flex text-sm flex-row items-center py-2 rounded-md hover:bg-[#1976D214] active:bg-[#1976D214] transition-colors"
             >
               <img src={item.src} alt="아이콘" className="pr-4" />
               {item.label}

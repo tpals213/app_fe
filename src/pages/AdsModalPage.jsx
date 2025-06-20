@@ -20,9 +20,12 @@ import ManualMarketingAI from "./ManualMarketing/components/ManualMarketingAI/Ma
 import ManualMarketingAILoading from "./ManualMarketing/components/ManualMarketingAI/ManualMarketingAILoading";
 import ManualMarketingAIResult from "./ManualMarketing/components/ManualMarketingAI/ManualMarketingAIResult";
 
+import ManualMarketingCamera from "./ManualMarketing/components/ManualMarketingCamera/ManualMarketingCamera";
+
 import MyPage from "./MyPage/MyPage";
 import MyRecord from "./MyPage/components/MyRecord";
 import MyTicket from "./MyPage/components/MyTicket";
+import MyHistory from "./MyPage/components/MyHistroy";
 
 const AdsModalPage = ({ type }) => {
   const { storeBusinessNumber, notice_no } = useParams();
@@ -45,9 +48,11 @@ const AdsModalPage = ({ type }) => {
     manualAI: <ManualMarketingAI storeBusinessNumber={storeBusinessNumber} />,
     manualAILoading: <ManualMarketingAILoading storeBusinessNumber={storeBusinessNumber} />,
     manualAIResult: <ManualMarketingAIResult storeBusinessNumber={storeBusinessNumber} />,
+    camera: <ManualMarketingCamera storeBusinessNumber={storeBusinessNumber} />,
     mypage: <MyPage storeBusinessNumber={storeBusinessNumber}/>,
     myrecord: <MyRecord storeBusinessNumber={storeBusinessNumber}/>,
     myticket: <MyTicket storeBusinessNumber={storeBusinessNumber}/>,
+    myhistory: <MyHistory storeBusinessNumber={storeBusinessNumber}/>,
   };
 
   return ComponentMap[type] ?? null;  // 없으면 null 반환

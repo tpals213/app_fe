@@ -88,6 +88,10 @@ const MyPage = () => {
         navigate("/myticket");
     };
 
+    const moveMyInfo = () => {
+        navigate(`/myInfo/${data.store_business_number}`, { state: data });
+    }
+
     const formatPhone = (rawPhone) => {
         if (!rawPhone) return "000-0000-0000";
 

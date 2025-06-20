@@ -24,11 +24,12 @@ const Router = () => {
         <Route path="/manual/marketing/ai/:storeBusinessNumber" element={<AdsModalPage type="manualAI" />}/>
         <Route path="/manual/marketing/ai/loading/:storeBusinessNumber" element={<AdsModalPage type="manualAILoading" />}/>
         <Route path="/manual/marketing/ai/result/:storeBusinessNumber" element={<AdsModalPage type="manualAIResult" />}/>
-
+        <Route path="/manual/marketing/camera/:storeBusinessNumber" element={<AdsModalPage type="camera" />}/>
 
         <Route path="/mypage/:storeBusinessNumber" element={<AdsModalPage type="mypage" />} />
         <Route path="/myrecord" element={<AdsModalPage type="myrecord" />} />
         <Route path="/myticket" element={<AdsModalPage type="myticket" />} />
+        <Route path="/myhistory/:storeBusinessNumber" element={<AdsModalPage type="myhistory" />} />
       </Routes>
     </BrowserRouter>
   );

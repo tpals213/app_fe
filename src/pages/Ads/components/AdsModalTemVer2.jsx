@@ -132,7 +132,7 @@ const AdsModalTemVer2 = ({ isOpen, storeBusinessNumber }) => {
                         <AdsHeader imageList={data.image_list} data={appData} />
                     </div>
 
-                    <div className='px-8 py-2'>
+                    <div className='px-4 py-2'>
                         <div>
                             <p className='font-extrabold text-xl'>{data.store_name} 점주님 반갑습니다!</p>
                         </div>
@@ -146,7 +146,7 @@ const AdsModalTemVer2 = ({ isOpen, storeBusinessNumber }) => {
                     </div>
 
                     <div className="flex justify-center w-full max-w-screen-sm overflow-x-hidden">
-                        <div className="flex flex-row items-center py-4 justify-center gap-0 border-b border-gray-200 w-full">
+                        <div className="flex flex-row items-center py-4 justify-center gap-0  w-full">
                             {[
                                 { label: "좋아요", value: "2.3K" },
                                 { label: "포스팅 수", value: "246" },
@@ -174,7 +174,7 @@ const AdsModalTemVer2 = ({ isOpen, storeBusinessNumber }) => {
                             ))}
                         </div>
                     </div>
-                    <div className='p-4'>
+                    <div className='p-2'>
                         <AdsScrollMenu data={appData} />
                     </div>
                 </div>

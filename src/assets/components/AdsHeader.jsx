@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import "swiper/css";
 import "swiper/css/pagination";
@@ -7,10 +7,38 @@ import AdsAlarm from "./AdsAlarm";
 import AdsSideBar from "./AdsSideBar";
 import mypageIcon from "../icon/mypage.png";
 import AI from "../icon/star_icon.png";
+import { useNavigate } from "react-router-dom";
+import axios from "axios";
 
 const AdsHeader = ({ imageList, data }) => {
+  const navigate = useNavigate();
   const [isSidebarOpen, setSidebarOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
+
+  const userId = localStorage.getItem("user_id");
+  const [profile, setProfile] = useState(null);
+
+  useEffect(() => {
+    const sendGenerateRequest = async () => {
+      try {
+        const response = await axios.post(
+          `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/get/user/profile`,
+          { userId },
+          {
+            headers: {
+              "Content-Type": "application/json",
+            },
+          }
+        );
+        setProfile(response.data.info.profile_image);
+      } catch (error) {
+        console.error("자동화 광고 생성 중 오류:", error);
+        alert("광고 생성에 실패했습니다. 다시 시도해주세요.");
+      }
+    };
+    sendGenerateRequest();
+  }, [userId]);
+
 
   // 슬라이드 인덱스에 따라 바뀌는 문구
   const captions = [
@@ -33,6 +61,10 @@ const AdsHeader = ({ imageList, data }) => {
       line3: "이목 집중 유도",
     },
   ];
+
+  const navMyPage = () => {
+    navigate(`/mypage/${data.store_business_number}`, { state: data });
+  }
 
   return (
     <div className="relative w-full h-[55vh]">
@@ -87,7 +119,7 @@ const AdsHeader = ({ imageList, data }) => {
 
         <div className="flex items-center space-x-4 z-10">
           <AdsAlarm />
-          <button>
+          <button onClick={navMyPage}>
             <img
               src={mypageIcon}
               alt="마이페이지 아이콘"
