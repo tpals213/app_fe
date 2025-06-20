@@ -41,7 +41,7 @@ const titleMap = {
 };
 
 
-const MyHistory = () => {
+const MyCalendar = () => {
     const navigate = useNavigate();
     const userId = localStorage.getItem("user_id");
 
@@ -327,14 +327,13 @@ const MyHistory = () => {
                         <p className="text-sm font-semibold mb-2">
                             {selectedDay.format("YYYY년 M월 D일")} - 게시물 {getRecordsForSelectedDay().length}개
                         </p>
-
                         <div className="grid grid-cols-3">
                             {getRecordsForSelectedDay().map((rec, idx) => (
-                                <div key={idx} className="w-full relative">
+                                <div key={idx} className="w-full aspect-square relative overflow-hidden">
                                     <img
                                         src={rec.image_path}
                                         alt="기록 이미지"
-                                        className="w-full h-auto object-cover border"
+                                        className="w-full h-full object-cover border"
                                     />
                                     <div className="absolute bottom-1 left-1 bg-black/50 text-center rounded pr-1 flex flex-row items-center">
                                         <img
@@ -350,9 +349,8 @@ const MyHistory = () => {
                     </>
                 )}
             </div>
-
         </div>
     );
 };
 
-export default MyHistory;
+export default MyCalendar;

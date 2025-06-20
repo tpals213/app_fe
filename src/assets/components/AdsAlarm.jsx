@@ -51,7 +51,7 @@ const AdsAlarm = () => {
     
 
     return (
-        <div className="relative">
+        <div className="relative pt-1">
             {/* 알람 버튼 */}
             <button onClick={() => setOpen(!open)}>
                 <img

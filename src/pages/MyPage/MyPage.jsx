@@ -16,7 +16,7 @@ const MyPage = () => {
     const [phone, setPhone] = useState("")
     const [birth, setBirth] = useState("")
     const [gender, setGender] = useState("")
-
+    const [info, setInfo] = useState([])
     const [records, setRecords] = useState([]);
     const [channelCounts, setChannelCounts] = useState({
         kakao: 0,
@@ -41,7 +41,7 @@ const MyPage = () => {
                 setPhone(response.data.info.phone);
                 setBirth(response.data.info.birth_year);
                 setGender(response.data.info.gender);
-
+                setInfo(response.data.info);
                 const rawRecords = response.data.record || [];
                 const normalized = Array.isArray(rawRecords) ? rawRecords : [rawRecords];
                 setRecords(normalized);
@@ -76,6 +76,22 @@ const MyPage = () => {
         sendGenerateRequest();
     }, [userId]);
 
+    const handleBackToList = () => {
+        navigate('/ads/notice');  // 목록 페이지로 이동
+    };
+
+    const menuItems = [
+        "고객 센터",
+        "이메일 문의",
+        "카카오톡 문의",
+        "자주 묻는 질문",
+        "wizMarket 홈페이지",
+        "환경설정",
+        "공지사항", // 이 항목만 별도 처리
+        "서비스 이용약관",
+        "개인정보처리방침",
+    ];
+
 
 
     const handleLogout = () => {
@@ -83,14 +99,16 @@ const MyPage = () => {
         navigate("/login");
     };
 
-    const moveTicket= () => {
+    const moveTicket = () => {
         // 로그아웃 로직
         navigate("/myticket");
     };
 
     const moveMyInfo = () => {
-        navigate(`/myInfo/${data.store_business_number}`, { state: data });
+        navigate(`/myInfo/${data.store_business_number}`, { state: info });
     }
+
+
 
     const formatPhone = (rawPhone) => {
         if (!rawPhone) return "000-0000-0000";
@@ -136,7 +154,7 @@ const MyPage = () => {
 
             {/* 매장 정보 */}
             <div className="border-b pb-4 ">
-                <div className="flex justify-between items-center">
+                <div className="flex justify-between items-center px-2">
                     <div>
                         <h2 className="text-2xl font-semibold pb-1">{data.store_name}</h2>
                         <p className="text-sm text-gray-600">{name}님 안녕하세요</p>
@@ -147,49 +165,59 @@ const MyPage = () => {
                         <p className="text-sm text-gray-700">{formatBirth(birth)}</p>
                         <p className="text-sm text-gray-700">{data.detail_category_name}</p>
                     </div>
-                    <div className="pr-8">
+                    <div className="pr-4" onClick={moveMyInfo}>
                         <FiEdit2 className="text-xl text-gray-500" />
                     </div>
                 </div>
 
                 {/* 채널별 숫자 */}
                 <div className="flex justify-around pt-6 text-center text-sm text-gray-500">
-                    <div onClick={() => navigate("/myrecord", {
-                        state: { title: "인스타그램", recordList: records, channelType: "instagram" }
-                    })}>
+                    <div
+                        className="cursor-pointer"
+                        onClick={() => navigate("/myrecord", {
+                            state: { title: "인스타그램", recordList: records, channelType: "instagram" }
+                        })}
+                    >
                         <p className="text-xl font-semibold text-black">{channelCounts.instagram}</p>
                         인스타그램
                     </div>
-                    <div onClick={() => navigate("/myrecord", {
-                        state: { title: "블로그", recordList: records, channelType: "blog" }
-                    })}>
+                    <div
+                        className="cursor-pointer"
+                        onClick={() => navigate("/myrecord", {
+                            state: { title: "블로그", recordList: records, channelType: "blog" }
+                        })}
+                    >
                         <p className="text-xl font-semibold text-black">{channelCounts.blog}</p>
                         블로그
                     </div>
-                    <div onClick={() => navigate("/myrecord", {
-                        state: { title: "밴드", recordList: records, channelType: "band" }
-                    })}>
+                    <div
+                        className="cursor-pointer"
+                        onClick={() => navigate("/myrecord", {
+                            state: { title: "밴드", recordList: records, channelType: "band" }
+                        })}
+                    >
                         <p className="text-xl font-semibold text-black">{channelCounts.band}</p>
                         밴드
                     </div>
-                    <div onClick={() => navigate("/myrecord", {
-                        state: { title: "카카오톡", recordList: records, channelType: "kakao" }
-                    })}>
+                    <div
+                        className="cursor-pointer"
+                        onClick={() => navigate("/myrecord", {
+                            state: { title: "카카오톡", recordList: records, channelType: "kakao" }
+                        })}
+                    >
                         <p className="text-xl font-semibold text-black">{channelCounts.kakao}</p>
                         카카오톡
                     </div>
                 </div>
-
-
             </div>
 
             {/* 이용권 정보 */}
-            <div className="py-4 pb-6">
+            <div className="py-4 pb-6 px-2">
                 <div className="flex justify-between items-center">
                     <div>
                         <p className="text-sm text-gray-500 pb-4">이용권 정보</p>
-                        <p className="text-3xl font-bold text-[#0095FE] pb-2">12개월 이용권</p>
-                        <p className="text-xl">
+                        <p className="text-2xl font-bold text-[#0095FE] ">12개월 이용권</p>
+                        <p className="text-lg">
                             이용 기간이<br />
                             <span className="text-[#0095FE] text-xl font-semibold">78</span> 일 남았어요! 😊
                         </p>
@@ -205,29 +233,25 @@ const MyPage = () => {
 
             {/* 메뉴 리스트 */}
             <ul className="text-sm text-gray-700">
-                {[
-                    "고객 센터",
-                    "이메일 문의",
-                    "카카오톡 문의",
-                    "자주 묻는 질문",
-                    "wizMarket 홈페이지",
-                    "환경설정",
-                    "공지사항",
-                    "서비스 이용약관",
-                    "개인정보처리방침",
-                ].map((item, index, array) => {
+                {menuItems.map((item, index, array) => {
                     const isFirst = index === 0;
                     const isLast = index === array.length - 1;
+
+                    const handleClick = item === "공지사항" ? handleBackToList : undefined;
+
                     return (
                         <li
                             key={index}
                             className={`
-          ${!isFirst ? 'border-t' : ''} 
-          ${!isLast ? 'border-b' : ''} 
-          border-gray-100
-        `}
+              ${!isFirst ? "border-t" : ""}
+              ${!isLast ? "border-b" : ""}
+              border-gray-100
+            `}
                         >
-                            <button className="w-full flex justify-between items-center hover:bg-gray-100 px-2 py-3">
+                            <button
+                                onClick={handleClick}
+                                className="w-full flex justify-between items-center hover:bg-gray-100 px-2 py-3"
+                            >
                                 <span>{item}</span>
                                 <FiChevronRight className="text-lg text-black" />
                             </button>
@@ -235,7 +259,7 @@ const MyPage = () => {
                     );
                 })}
 
-                {/* 버전 항목 - 마지막 줄 border 제거 */}
+                {/* 버전 정보 */}
                 <li className="border-t border-gray-200">
                     <div className="w-full flex justify-between items-center px-2 py-3">
                         <span className="text-sm text-gray-700">버전 정보</span>

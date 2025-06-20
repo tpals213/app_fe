@@ -5,7 +5,6 @@ import "swiper/css/pagination";
 import { Pagination } from "swiper/modules";
 import AdsAlarm from "./AdsAlarm";
 import AdsSideBar from "./AdsSideBar";
-import mypageIcon from "../icon/mypage.png";
 import AI from "../icon/star_icon.png";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
@@ -30,7 +29,7 @@ const AdsHeader = ({ imageList, data }) => {
             },
           }
         );
-        setProfile(response.data.info.profile_image);
+        setProfile(response.data.profile_image.profile_image);
       } catch (error) {
         console.error("자동화 광고 생성 중 오류:", error);
         alert("광고 생성에 실패했습니다. 다시 시도해주세요.");
@@ -80,6 +79,7 @@ const AdsHeader = ({ imageList, data }) => {
           }}
           onSlideChange={(swiper) => setActiveIndex(swiper.activeIndex)}
           className="w-full h-full relative"
+          touchEventsTarget="container"
         >
           {imageList.map((img, index) => (
             <SwiperSlide key={index} className="relative">
@@ -121,28 +121,31 @@ const AdsHeader = ({ imageList, data }) => {
           <AdsAlarm />
           <button onClick={navMyPage}>
             <img
-              src={mypageIcon}
+              src={profile}
               alt="마이페이지 아이콘"
-              className="w-6 h-6"
+              className="w-6 h-6 rounded-full"
             />
           </button>
         </div>
       </div>
 
       {/* 마케팅하기 문구 영역 */}
-      <div className="absolute bottom-5 p-8 left-0 right-0 flex flex-col items-start z-10">
+      <div className="absolute bottom-5 p-8 left-0 right-0 flex flex-col items-start z-10 pointer-events-none">
         <p className="text-white text-3xl font-extrabold pb-2">
           {captions[activeIndex]?.title}
         </p>
         <p className="text-white text-lg">{captions[activeIndex]?.line1}</p>
         <p className="text-white text-lg">{captions[activeIndex]?.line2}</p>
         <p className="text-white text-lg">{captions[activeIndex]?.line3}</p>
-        <div className="border border-[#7864F9] bg-[#7864F9] rounded-2xl px-8 py-2 flex items-center mt-4">
-          <button className="text-white text-xl">마케팅하기</button>
+        <div
+          onClick={navMyPage} // 또는 원하는 클릭 함수
+          className="cursor-pointer border border-[#7864F9] bg-[#7864F9] rounded-2xl px-8 py-2 flex items-center pointer-events-auto"
+        >
+          <span className="text-white text-xl">마케팅하기</span>
           <img
             src={AI}
             alt="AI 아이콘"
-            className="w-8 h-8 inline-block ml-2"
+            className="w-8 h-8 inline-block pl-2"
           />
         </div>
       </div>

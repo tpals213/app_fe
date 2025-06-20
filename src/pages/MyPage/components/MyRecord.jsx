@@ -60,24 +60,19 @@ const MyRecord = () => {
             </div>
 
             {/* 이미지 그리드 */}
-            <div className="grid grid-cols-3 gap-1 pt-4">
-                {filteredRecords.map((item, index) => {
-                    const isKakao = item.channel === 1;
-
-                    return (
-                        <div
-                            key={index}
-                            className={`relative w-full overflow-hidden ${isKakao ? "" : "aspect-square"
-                                }`}
-                        >
-                            <img
-                                src={item.image_path}
-                                alt={`record-${index}`}
-                                className={`w-full ${isKakao ? "h-auto" : "h-full"} object-cover`}
-                            />
-                        </div>
-                    );
-                })}
+            <div className="grid grid-cols-3 pt-4">
+                {filteredRecords.map((item, index) => (
+                    <div
+                        key={index}
+                        className="relative w-full aspect-square overflow-hidden"
+                    >
+                        <img
+                            src={item.image_path}
+                            alt={`record-${index}`}
+                            className="w-full h-full object-cover"
+                        />
+                    </div>
+                ))}
             </div>
         </div>
     );
