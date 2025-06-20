@@ -50,7 +50,7 @@ const Step1 = ({ data, exData, updateData, onNext }) => {
       </div>
 
       {attempted && !isValid && (
-        <p className="text-lg text-red-500 mt-2">
+        <p className="text-lg text-red-500 pt-2">
           메뉴를 선택하거나 입력해주세요.
         </p>
       )}

@@ -21,7 +21,7 @@ const AdsRegistStep5 = ({ onNext, storeBusinessNumber }) => {
                     <img src={Gif} alt="축하" className="" />
                 </div>
                 <div className="flex flex-col items-center justify-center">
-                    <p className="font-pretendard text-[20px] leading-[100%] tracking-[-0.15px] pb-6 font-extrabold">
+                    <p className="font-pretendard text-xl leading-none tracking-tight pb-6">
                         회원가입 완료
                     </p>
                     <p className="text-gray-500">
@@ -37,12 +37,13 @@ const AdsRegistStep5 = ({ onNext, storeBusinessNumber }) => {
 
             <div className="pt-8 flex flex-row gap-4 relative">
                 {/* 매장정보 입력 버튼 위 말풍선 */}
-                <div className="text-center absolute -top-10 right-10 w-[220px] bg-[#E7DEFF] text-[#7864F9] text-sm font-medium px-4 py-3 rounded-lg">
+                <div className="text-center absolute -top-10 right-10 w-56 bg-[#E7DEFF] text-[#7864F9] text-sm font-medium px-4 py-3 rounded-lg">
                     광고 이미지 생성을 위해 <br />
                     나의 가게 정보를 입력해볼까요?
                     {/* 말풍선 꼬리 */}
-                    <div className="absolute -bottom-2 right-6 w-0 h-0 border-t-[10px] border-t-[#E7DEFF] border-x-[10px] border-x-transparent"></div>
+                    <div className="absolute -bottom-2 right-6 w-0 h-0 border-t-8 border-t-[#E7DEFF] border-x-8 border-x-transparent"></div>
                 </div>
+
 
                 {/* 왼쪽: 홈으로 버튼 */}
                 <button

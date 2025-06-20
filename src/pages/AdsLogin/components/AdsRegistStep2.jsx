@@ -42,7 +42,7 @@ const AdsRegistStep2 = ({ onNext }) => {
                     <StepIndicator currentStep={2} />
                 </div>
 
-                <p className="font-pretendard text-[20px] leading-[100%] tracking-[-0.15px] pb-6">
+                <p className="font-pretendard text-xl leading-none tracking-tight pb-6">
                     {step === 1 && "본인인증을 위한 이름을 입력해주세요."}
                     {step === 2 && "주민등록번호를 입력해주세요."}
                     {step === 3 && "휴대폰 번호를 입력해주세요."}

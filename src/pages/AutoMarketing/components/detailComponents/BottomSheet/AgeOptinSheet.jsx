@@ -33,7 +33,7 @@ const AgeOptionSheet = ({ selected, recommended, onSelect }) => {
                         {/* ✅ AI 추천 뱃지는 recommended 값과 같을 때만 표시 */}
                         {recommended === option.key && (
                             <div className="absolute -top-8 left-1/2 -translate-x-1/2 z-10">
-                                <div className="bg-[#7864F9] text-white text-[10px] font-bold px-2 py-0.5 rounded-full relative">
+                                <div className="bg-[#7864F9] text-white text-2xs font-bold px-2 py-0.5 rounded-full relative">
                                     AI추천
                                     <div className="absolute left-1/2 -bottom-1 w-1 h-1 -translate-x-1/2 border-l-4 border-r-4 border-t-4 border-l-transparent border-r-transparent border-t-[#7864F9]" />
                                 </div>

@@ -31,13 +31,13 @@ const AdsNotice = () => {
 
     return (
         <div className="mx-auto p-6">
-            <h2 className="text-2xl font-bold mb-6">공지사항</h2>
+            <h2 className="text-2xl font-bold pb-6">공지사항</h2>
             
             {/* 글쓰기 버튼 */}
             {type === "A" && (
                 <button 
                     onClick={handleCreateNotice}
-                    className="mb-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+                    className="pb-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
                 >
                     글쓰기
                 </button>

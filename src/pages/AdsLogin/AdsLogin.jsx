@@ -62,7 +62,7 @@ const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
                         className=""
                     />
                 </div>
-                <div className="pb-16">
+                <div className="pb-12">
                     <h1 className="text-3xl font-bold pb-8">Log In</h1>
                     <h1 className="text-gray-400">로그인을 하시면 wizAD 서비스를 모두 이용하실 수 있습니다.</h1>
                 </div>

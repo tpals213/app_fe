@@ -23,7 +23,7 @@ const Step2 = ({ data, updateData, aiAge, onNext, onBack }) => {
         </h2>
       </div>
       {attempted && !isValid && (
-        <p className="text-lg text-red-500 mt-2">
+        <p className="text-lg text-red-500 pt-2">
           연령을 선택해주세요.
         </p>
       )}

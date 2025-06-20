@@ -32,12 +32,13 @@ const AdsRegistStep1 = ({ setIsNextEnabled, onNext }) => {
                 {/* 타이틀 및 설명 */}
 
                 <div>
-                    <p className="font-pretendard font-bold text-[24px] leading-[100%] tracking-[-0.15px] pb-6">
+                    <p className="font-pretendard font-bold text-xl leading-none tracking-tight pb-6">
                         위즈마켓 회원가입하기
                     </p>
-                    <p className="font-pretendard text-[16px] leading-[100%] tracking-[-0.15px] pb-16 text-gray-400">
+                    <p className="font-pretendard text-sm leading-none tracking-tight pb-16 text-gray-400">
                         회원가입을 위하여 아래 필수 약관에 동의해주세요.
                     </p>
+
                 </div>
 
                 {/* 전체 동의 */}
@@ -49,9 +50,10 @@ const AdsRegistStep1 = ({ setIsNextEnabled, onNext }) => {
                         checked={agreeAll}
                         onChange={handleAgreeAll}
                     />
-                    <label htmlFor="agreeAll" className="text-[16px] text-gray-800">
+                    <label htmlFor="agreeAll" className="text-base text-gray-800">
                         전체 동의
                     </label>
+
                 </div>
 
                 {/* 약관 항목 리스트 */}
@@ -59,8 +61,7 @@ const AdsRegistStep1 = ({ setIsNextEnabled, onNext }) => {
                     {terms.map((label, i) => (
                         <div
                             key={i}
-                            className={`flex items-center ${i < 2 ? "justify-between w-full" : "space-x-4"
-                                }`}
+                            className="flex items-center justify-between w-full"
                         >
                             {/* 좌측: 아이콘 + 텍스트 */}
                             <div className="flex items-center space-x-4">
@@ -70,8 +71,7 @@ const AdsRegistStep1 = ({ setIsNextEnabled, onNext }) => {
                                     className="w-5 h-5"
                                 />
                                 <p
-                                    className={`text-sm ${agreeAll ? "text-gray-800" : "text-gray-400"
-                                        }`}
+                                    className={`text-xs whitespace-nowrap ${agreeAll ? "text-gray-800" : "text-gray-400"}`}
                                 >
                                     {label}
                                 </p>
@@ -79,13 +79,14 @@ const AdsRegistStep1 = ({ setIsNextEnabled, onNext }) => {
 
                             {/* 우측: 자세히 버튼 (앞의 2개 항목만 표시) */}
                             {i < 2 && (
-                                <button className="text-base text-[#7864F9] font-semibold hover:underline px-20">
+                                <button className="text-xs text-[#7864F9] font-semibold hover:underline ml-4">
                                     자세히
                                 </button>
                             )}
                         </div>
                     ))}
                 </div>
+
             </div>
             <div className="pt-8">
                 <button

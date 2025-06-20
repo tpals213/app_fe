@@ -11,6 +11,10 @@ module.exports = {
       fontFamily: {
         sans: ['Pretendard', 'sans-serif'], // Pretendard 적용
       },
+      fontSize: {
+        '2xs': '10px',  // 사용: text-2xs
+        '3xs': '8px',   // 사용: text-3xs
+      },
     },
   },
   plugins: [],

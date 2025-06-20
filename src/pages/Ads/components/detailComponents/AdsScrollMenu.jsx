@@ -88,7 +88,7 @@ const AdsScrollMenu = ({ data }) => {
                            hover:text-black active:text-black
                            transition-colors duration-200"
                     >
-                        <div className="w-8 h-8 bg-gray-500 rounded-full mb-2 flex items-center justify-center">
+                        <div className="w-8 h-8 bg-gray-500 rounded-full pb-2 flex items-center justify-center">
                             <img
                                 src={item.icon}
                                 alt={`${item.label} 아이콘`}

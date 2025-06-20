@@ -64,7 +64,7 @@ const AdsNoticeCreate = () => {
                         id="title"
                         value={title}
                         onChange={handleTitleChange}
-                        className="mt-1 block w-full p-2 border border-gray-300 rounded-lg"
+                        className="pt-1 block w-full p-2 border border-gray-300 rounded-lg"
                         placeholder="공지사항 제목을 입력하세요"
                     />
                 </div>
@@ -75,7 +75,7 @@ const AdsNoticeCreate = () => {
                         id="content"
                         value={content}
                         onChange={handleContentChange}
-                        className="mt-1 block w-full p-2 border border-gray-300 rounded-lg"
+                        className="pt-1 block w-full p-2 border border-gray-300 rounded-lg"
                         rows="4"
                         placeholder="공지사항 내용을 입력하세요"
                     />

@@ -299,7 +299,7 @@ const MyCalendar = () => {
                         >
                             {item.date && <span className="text-xs">{item.date.date()}</span>}
 
-                            <div className="w-full flex flex-col gap-1 text-[8px] ">
+                            <div className="w-full flex flex-col gap-1 text-3xs ">
                                 {displayChannels.map((channel, i) => (
                                     <div key={i} className="flex items-center gap-1 bg-gray-100 ">
                                         <div
@@ -311,7 +311,7 @@ const MyCalendar = () => {
                                 ))}
 
                                 {hiddenCount > 0 && (
-                                    <div className="text-[8px] text-gray-500 pl-1 font-semibold">+{hiddenCount}</div>
+                                    <div className="text-3xs text-gray-500 pl-1 font-semibold">+{hiddenCount}</div>
                                 )}
                             </div>
                         </div>
@@ -324,7 +324,7 @@ const MyCalendar = () => {
             <div className="pt-4">
                 {selectedDay && (
                     <>
-                        <p className="text-sm font-semibold mb-2">
+                        <p className="text-sm font-semibold pb-2">
                             {selectedDay.format("YYYY년 M월 D일")} - 게시물 {getRecordsForSelectedDay().length}개
                         </p>
                         <div className="grid grid-cols-3">

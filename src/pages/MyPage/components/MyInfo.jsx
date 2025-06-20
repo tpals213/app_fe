@@ -77,7 +77,7 @@ const MyInfo = () => {
   return (
     <div className="p-4 min-h-screen bg-white">
       {/* 헤더 */}
-      <div className="flex items-center space-x-2 mb-6">
+      <div className="flex items-center space-x-2 pb-6">
         <button onClick={() => navigate(-1)}>
           <FiArrowLeft className="text-xl text-black" />
         </button>
@@ -85,7 +85,7 @@ const MyInfo = () => {
       </div>
 
       {/* 프로필 이미지 */}
-      <div className="flex justify-center mb-6">
+      <div className="flex justify-center pb-6">
         <label htmlFor="profile-upload" className="cursor-pointer">
           <img
             src={profile}

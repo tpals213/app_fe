@@ -17,14 +17,14 @@ const AdsNoticeDetail = () => {
 
     return (
         <div className="p-6">
-            <h2 className="text-2xl font-bold mb-4">{notice.notice_title}</h2>
-            <p className="text-gray-600 mb-4">{notice.notice_content}</p>
+            <h2 className="text-2xl font-bold pb-4">{notice.notice_title}</h2>
+            <p className="text-gray-600 pb-4">{notice.notice_content}</p>
             <p className="text-gray-400 text-sm">{notice.created_at}</p>
 
             {/* 목록으로 돌아가는 버튼 */}
             <button 
                 onClick={handleBackToList}
-                className="mt-4 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition"
+                className="pb-4 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition"
             >
                 목록
             </button>

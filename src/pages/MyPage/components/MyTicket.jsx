@@ -131,7 +131,7 @@ const MyTicket = () => {
                         ))}
                     </AdsScroll>
 
-                    <div className="mt-6 text-xs text-gray-600 border-t pt-4">
+                    <div className="pt-6 text-xs text-gray-600 border-t pt-4">
                         <button
                             className="w-full flex justify-between items-center font-semibold text-black"
                             onClick={() => setShowBizInfo(!showBizInfo)}
@@ -140,7 +140,7 @@ const MyTicket = () => {
                             {showBizInfo ? <FiChevronUp className="text-sm" /> : <FiChevronDown className="text-sm" />}
                         </button>
                         {showBizInfo && (
-                            <div className="mt-2 space-y-0.5 text-sm text-gray-600">
+                            <div className="pt-2 space-y-0.5 text-sm text-gray-600">
                                 <p> · 대표이사 : 정용관 | 사업자등록번호 : 113-86-30615</p>
                                 <p> · 주소 : 서울시 영등포구 영등포동8가 92 knk 디지털타워 606호</p>
                                 <p> · 상호명 : 제이에스 주식회사 | 법인번호 : 110111-4121143</p>

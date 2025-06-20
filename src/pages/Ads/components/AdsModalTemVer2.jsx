@@ -107,7 +107,7 @@ const AdsModalTemVer2 = ({ isOpen, storeBusinessNumber }) => {
     if (loading) {
         return (
             <div className="inset-0 flex flex-col items-center justify-center h-screen bg-white z-50">
-                <div className="animate-spin rounded-full h-12 w-12 border-t-4 border-b-4 border-purple-500 mb-6"></div>
+                <div className="animate-spin rounded-full h-12 w-12 border-t-4 border-b-4 border-purple-500 pb-6"></div>
                 <p className="text-xl font-bold text-gray-700 animate-pulse">
                     로딩 중입니다<span className="loading-dots"></span>
                 </p>

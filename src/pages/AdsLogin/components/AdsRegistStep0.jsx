@@ -46,12 +46,13 @@ const AdsRegistStep0 = ({ setIsNextEnabled, onNext }) => {
                         <SwiperSlide key={i}>
                             <div className="flex flex-col items-center text-center px-4 py-12">
                                 <img src={step.image} alt="gif" className="pb-24" />
-                                <p className="text-[24px] font-bold font-pretendard tracking-[-0.15px] pb-3">
+                                <p className="text-2xl font-bold font-pretendard tracking-tight pb-3">
                                     {step.title}
                                 </p>
-                                <p className="text-[14px] font-pretendard tracking-[-0.15px] pb-4">
+                                <p className="text-sm font-pretendard tracking-tight pb-4">
                                     {step.subtitle}
                                 </p>
+
                             </div>
                         </SwiperSlide>
                     ))}

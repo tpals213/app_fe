@@ -59,7 +59,7 @@ const AutoMarketing = ({ storeBusinessNumber }) => {
                 />
             </button>
             <div className="pb-10">
-                <h1 className="text-2xl font-bold mb-2">마케팅 자동화 모드입니다.</h1>
+                <h1 className="text-2xl font-bold pb-2">마케팅 자동화 모드입니다.</h1>
                 <p className="font-semibold">자동목록을 선택하시거나 자동화 광고만들기</p>
                 <p className="font-semibold">버튼을 눌러주세요.</p>
             </div>

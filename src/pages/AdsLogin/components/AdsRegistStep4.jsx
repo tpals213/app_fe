@@ -15,7 +15,7 @@ const AdsRegistStep4 = ({ onNext }) => {
                     <StepIndicator currentStep={3} />
                 </div>
                 <div className="pb-64">
-                    <p className="font-pretendard text-[20px] leading-[100%] tracking-[-0.15px] pb-6">
+                    <p className="font-pretendard text-xl leading-none tracking-tight pb-6">
                         로그인에 사용할 소셜계정을 선택해주세요.
                     </p>
                 </div>

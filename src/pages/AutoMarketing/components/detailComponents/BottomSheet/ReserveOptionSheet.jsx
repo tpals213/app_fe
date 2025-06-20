@@ -31,7 +31,7 @@ const ReserveOptionSheet = ({
                 <p className="text-base text-gray-600 leading-relaxed">
                     {channel}의 마케팅 포인트를 잡아 자동으로 최적의 효과를 위해 예약시스템을 사용합니다.
                 </p>
-                <ul className="list-disc list-inside text-base text-gray-600 pb-8 mt-2">
+                <ul className="list-disc list-inside text-base text-gray-600 pb-8 pt-2">
                     <li>업로드 채널 : {channel}</li>
                     <li>홍보내용 : {title}, {age} 고객</li>
                 </ul>
@@ -133,7 +133,7 @@ const ReserveOptionSheet = ({
                         type="checkbox"
                         checked={alertCheck}
                         onChange={() => setAlertCheck((prev) => !prev)}
-                        className="w-5 h-5 text-purple-500 mr-2"
+                        className="w-5 h-5 text-purple-500 pr-2"
                     />
                     <label className="text-lg text-gray-700">
                         업로드 전 알림을 받고 이미지를 확인하고 싶어요!

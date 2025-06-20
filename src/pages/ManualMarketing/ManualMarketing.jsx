@@ -52,9 +52,9 @@ const ManualMarketing = ({ storeBusinessNumber }) => {
                     {/* 갤러리 버튼 */}
                     <div className="relative">
                         {hoveredButton === "gallery" && (
-                            <div className="absolute -top-20 -right-14 bg-purple-500 text-white text-sm px-3 py-4 rounded-xl z-10 whitespace-nowrap w-max">
+                            <div className="absolute -top-12 -right-14 bg-purple-500 text-white text-sm px-3 py-1 rounded-xl z-10 whitespace-nowrap w-max">
                                 저장된 이미지로 콘텐츠 제작
-                                <div className="absolute bottom-[-2px] right-20 w-2 h-2 bg-purple-500 rotate-45" />
+                                <div className="absolute -bottom-0.5 right-20 w-2 h-2 bg-purple-500 rotate-45" />
                             </div>
                         )}
                         <button
@@ -71,7 +71,7 @@ const ManualMarketing = ({ storeBusinessNumber }) => {
                         {hoveredButton === "camera" && (
                             <div className="absolute -top-12 -right-20 bg-purple-500 text-white text-sm px-3 py-1 rounded-xl z-10 whitespace-nowrap w-max">
                                 직접 이미지를 촬영하여 컨텐츠 제작
-                                <div className="absolute bottom-[-2px] right-24 w-2 h-2 bg-purple-500 rotate-45" />
+                                <div className="absolute -bottom-0.5 right-24 w-2 h-2 bg-purple-500 rotate-45" />
                             </div>
                         )}
                         <button
@@ -90,7 +90,7 @@ const ManualMarketing = ({ storeBusinessNumber }) => {
                         {hoveredButton === "ai" && (
                             <div className="absolute -top-12 -right-6 bg-purple-500 text-white text-sm px-3 py-1 rounded-xl z-10 whitespace-nowrap w-max">
                                 AI로 콘텐츠 제작
-                                <div className="absolute bottom-[-2px] right-12 w-2 h-2 bg-purple-500 rotate-45" />
+                                <div className="absolute -bottom-0.5 right-12 w-2 h-2 bg-purple-500 rotate-45" />
                             </div>
                         )}
                         <button

@@ -75,7 +75,7 @@ const AdsRegistStep3 = ({ setIsNextEnabled, onNext }) => {
                 </div>
 
                 {/* 안내 메시지 + 타이머 */}
-                <div className="mt-2 px-1 flex justify-between items-center">
+                <div className="pt-2 px-1 flex justify-between items-center">
                     <span>인증번호가 발송되었습니다.</span>
                     <span className="text-red-500 font-medium">
                         유효시간 {formatTime(remainingTime)}
@@ -84,7 +84,7 @@ const AdsRegistStep3 = ({ setIsNextEnabled, onNext }) => {
 
                 {/* 에러 메시지 */}
                 {errorMessage && (
-                    <p className="text-sm text-red-500 mt-1 px-1">{errorMessage}</p>
+                    <p className="text-sm text-red-500 pt-1 px-1">{errorMessage}</p>
                 )}
 
                 <div className="pt-8 items-center justify-center flex flex-col text-gray-400">

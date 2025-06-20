@@ -96,7 +96,7 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
       </Swiper>
 
       {/* 페이지네이션 */}
-      <div className="custom-pagination mt-4 flex justify-center items-center"></div>
+      <div className="custom-pagination pt-4 flex justify-center items-center"></div>
     </div>
   );
 };
