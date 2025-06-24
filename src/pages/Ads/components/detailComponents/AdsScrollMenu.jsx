@@ -1,23 +1,69 @@
-import React, { useRef } from "react";
+import React, { useRef, useEffect, useState } from "react";
 import "../../../../styles/drag.css";
 import Auto from "../../../../assets/main/auto_icon.png";
 import Passive from "../../../../assets/main/camera_icon.png";
 import Event from "../../../../assets/main/event_icon.png";
 import OneToOne from "../../../../assets/main/1_to_1_icon.png";
-import Thanks from "../../../../assets/main/thanks_greeting_icon.png";
-import Record from "../../../../assets/main/marketing_record_icon.png";
+import Banner from "../../../../assets/main/banner_icon.png";
+import Content from "../../../../assets/main/content_icon.png";
+import Message from "../../../../assets/main/message_icon.png";
+import Name from "../../../../assets/main/name_icon.png";
+import Model from "../../../../assets/main/model_icon.png";
+
+
 import { useNavigate } from "react-router-dom";
+import axios from "axios";
 
 const menuItems = [
-    { id: 1, label: "자동 마케팅", count: 246, icon: Auto },
-    { id: 2, label: "수동 마케팅", count: 8, icon: Passive },
-    { id: 3, label: "이벤트", count: 3, icon: Event },
-    { id: 4, label: "1:1 마케팅", count: 59, icon: OneToOne },
-    { id: 5, label: "감사인사", count: 3, icon: Thanks },
-    { id: 6, label: "마케팅 기록", count: 852, icon: Record },
+    { id: 1, label: "자동 마케팅",  icon: Auto },
+    { id: 2, label: "수동 마케팅", icon: Passive },
+    { id: 3, label: "전단지", count: 3, icon: Event },
+    { id: 4, label: "1:1 마케팅",  icon: OneToOne },
+    { id: 5, label: "광고배너", count: 59, icon: Banner },
+    { id: 6, label: "콘텐츠 제작", count: 59, icon: Content },
+    { id: 7, label: "메시지 카드", count: 3, icon: Message },
+    { id: 8, label: "네임카드", count: 852, icon: Name },
+    { id: 9, label: "AI모델생성", count: 852, icon: Model },
 ];
 
 const AdsScrollMenu = ({ data }) => {
+
+    const userId = localStorage.getItem("user_id");
+
+    const [autoReco, setAutoReco] = useState(null);
+    const [manualReco, setManualReco] = useState(null);
+    const [directReco, setDirectReco] = useState(null);
+
+    useEffect(() => {
+        const sendGenerateRequest = async () => {
+            try {
+                const response = await axios.post(
+                    `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/get/user/info`,
+                    { userId },
+                    {
+                        headers: {
+                            "Content-Type": "application/json",
+                        },
+                    }
+                );
+
+                const records = response.data.record || [];
+                const auto = records.filter((item) => item.upload_type === "auto").length;
+                const manual = records.filter((item) => item.upload_type === "manual").length;
+                const direct = records.filter((item) => item.channel === 1).length;
+
+                setAutoReco(auto);
+                setManualReco(manual);
+                setDirectReco(direct);
+
+            } catch (error) {
+                console.error("자동화 광고 생성 중 오류:", error);
+                alert("광고 생성에 실패했습니다. 다시 시도해주세요.");
+            }
+        };
+
+        sendGenerateRequest();
+    }, [userId]);
 
     const navigate = useNavigate();
 
@@ -66,10 +112,6 @@ const AdsScrollMenu = ({ data }) => {
         containerRef.current.scrollLeft = scrollLeft - walk;
     };
 
-
-
-
-
     return (
         <div className="overflow-x-auto pt-4 no-scrollbar cursor-grab active:cursor-grabbing"
             ref={containerRef}
@@ -78,27 +120,36 @@ const AdsScrollMenu = ({ data }) => {
             onMouseUp={handleMouseUp}
             onMouseMove={handleMouseMove}
         >
-            <div className="flex justify-start space-x-2 px-2">
-                {menuItems.map((item) => (
-                    <button
-                        key={item.id}
-                        onClick={() => redirect(item.id)}
-                        className="flex flex-col items-start p-3 w-28 h-28 rounded-lg shadow-md bg-gray-300 text-white flex-shrink-0
-                           hover:bg-[#B3FA60CC] active:bg-[#B3FA60CC]
-                           hover:text-black active:text-black
-                           transition-colors duration-200"
-                    >
-                        <div className="w-8 h-8 bg-gray-500 rounded-full pb-2 flex items-center justify-center">
-                            <img
-                                src={item.icon}
-                                alt={`${item.label} 아이콘`}
-                                className="rounded-full object-cover w-6 h-6"
-                            />
-                        </div>
-                        <div className="text-sm font-semibold truncate">{item.label}</div>
-                        <div className="text-sm">{item.count}</div>
-                    </button>
-                ))}
+            <div className="flex justify-start space-x-2 px-1">
+                {menuItems.map((item) => {
+                    let dynamicCount = item.count; // 기본값 유지
+
+                    if (item.id === 1 && autoReco !== null) dynamicCount = autoReco;
+                    if (item.id === 2 && manualReco !== null) dynamicCount = manualReco;
+                    if (item.id === 4 && directReco !== null) dynamicCount = directReco;
+
+                    return (
+                        <button
+                            key={item.id}
+                            onClick={() => redirect(item.id)}
+                            className="flex flex-col items-start p-2 w-28 h-28 rounded-lg shadow-md bg-gray-300 text-white flex-shrink-0
+                       hover:bg-[#B3FA60CC] active:bg-[#B3FA60CC]
+                       hover:text-black active:text-black
+                       transition-colors duration-200"
+                        >
+                            <div className="w-8 h-8 bg-gray-300 border border-white rounded-full flex items-center justify-center">
+                                <img
+                                    src={item.icon}
+                                    alt={`${item.label} 아이콘`}
+                                    className="rounded-full object-cover w-5 h-5"
+                                />
+                            </div>
+                            <div className="text-sm pt-4 font-semibold truncate">{item.label}</div>
+                            <div className="text-sm">{dynamicCount}</div>
+                        </button>
+                    );
+                })}
+
             </div>
         </div>
 

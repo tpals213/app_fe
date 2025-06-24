@@ -52,7 +52,6 @@ const MyInfo = () => {
       birth_year: formatBirthToSixDigits(birth),
       profile_image: profile,
     }
-    console.log("전송할 데이터:", infoData);
 
     try {
       const response = await axios.post(

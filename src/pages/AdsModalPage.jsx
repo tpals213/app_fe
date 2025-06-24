@@ -13,7 +13,7 @@ import AutoMarketingLoading from "./AutoMarketing/components/AutoMarketingLoadin
 import AutoMarketingResult from "./AutoMarketing/components/AutoMarketingResult";
 import AutoMarketingRegenLoading from "./AutoMarketing/components/detailComponents/AutoMarketingRegenLoading";
 import AutoMarketingFinal from "./AutoMarketing/components/AutoMarketingFinal";
-
+import AutoMarketingUpdate from "./AutoMarketing/components/AutoMarketingUpdate";
 
 import ManualMarketing from "./ManualMarketing/ManualMarketing";
 import ManualMarketingAI from "./ManualMarketing/components/ManualMarketingAI/ManualMarketingAI";
@@ -44,6 +44,7 @@ const AdsModalPage = ({ type }) => {
     autoLoading: <AutoMarketingLoading storeBusinessNumber={storeBusinessNumber} />,
     autoResult: <AutoMarketingResult storeBusinessNumber={storeBusinessNumber} />,
     autoRegenLoading: <AutoMarketingRegenLoading storeBusinessNumber={storeBusinessNumber} />,
+    autoUpdate: <AutoMarketingUpdate storeBusinessNumber={storeBusinessNumber} />,
     autoFinal : <AutoMarketingFinal storeBusinessNumber={storeBusinessNumber} />,
     manual: <ManualMarketing storeBusinessNumber={storeBusinessNumber} />,
     manualAI: <ManualMarketingAI storeBusinessNumber={storeBusinessNumber} />,

@@ -1,39 +1,85 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom"; // ✅ import!
 import Back from "../../assets/login/back_icon.png"
 import { useLocation } from "react-router-dom";
 import Next from "../../assets/main/next.png"
-import Ex1 from "../../assets/auto/ex_marketing_list_1.png"
-import Ex2 from "../../assets/auto/ex_marketing_list_2.png"
-import Ex3 from "../../assets/auto/ex_marketing_list_3.png"
+import axios from "axios";
+
+
+const channelMap = {
+    1: "카카오톡",
+    2: "인스타스토리",
+    3: "인스타포스팅",
+};
+
+const titleMap = {
+    1: "매장 홍보",
+    2: "상품 소개",
+    3: "이벤트",
+};
+
+const styleMap = {
+    1: "3D감성",
+    2: "포토실사",
+    3: "캐릭터/만화",
+    4: "레트로",
+    5: "AI모델",
+    6: "예술"
+}
 
 const AutoMarketing = ({ storeBusinessNumber }) => {
 
     const location = useLocation();
     const data = location.state; // 여기서 data 꺼내기!
     const navigate = useNavigate();
+    const [marketingList, setMarketingList] = useState([]);
+    const userId = localStorage.getItem("user_id");
 
-    // 샘플 데이터
-    const marketingList = [
-        {
-            src: Ex1,
-            id: 1,
-            prompt: "날씨와 매장위치 고려한 이미지 생성",
-            tags: ["인스타스토리", "상품소개", "50대", "실사음식사진", "2025-05-01~2025-05-31", "하루 5개 포스팅"],
-        },
-        {
-            src: Ex2,
-            id: 2,
-            prompt: "최신유행 애니메이션 적용",
-            tags: ["인스타포스팅", "제품소개", "20대", "지브리스타일", "2025-05-01~계속", "2일에 1개 포스팅"],
-        },
-        {
-            src: Ex3,
-            id: 3,
-            prompt: "키치한 3D 스타일",
-            tags: ["인스타포스팅", "제품소개", "20대", "지브리스타일", "2025-05-01~계속", "2일에 1개 포스팅"],
-        },
-    ];
+    // 최근 3개 목록 가져오기 (활성화 된)
+    useEffect(() => {
+        const sendGenerateRequest = async () => {
+            const recentData = {
+                user_id: userId,
+                type: "auto",
+            };
+            try {
+                const response = await axios.post(
+                    `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/get/user/recent/record/auto`,
+                    recentData,
+                    {
+                        headers: {
+                            "Content-Type": "application/json",
+                        },
+                    }
+                );
+                console.log("자동화 광고 생성 응답:", response.data);
+                const sortedList = response.data.reco_list
+                    .sort((a, b) => new Date(b.start_date) - new Date(a.start_date)) // 최신 날짜 우선
+                    .map((item, index) => ({
+                        src: item.image_path,
+                        id: index + 1,
+                        prompt: `${channelMap[item.channel]} / ${titleMap[item.title]}`,
+                        uploadTime: item.upload_time,
+                        alertCheck: item.alert_check,
+                        tags: [
+                            channelMap[item.channel],
+                            titleMap[item.title],
+                            `${item.age}대`,
+                            styleMap[item.style],
+                            `${item.start_date}~${item.end_date}`,
+                            item.repeat_time ? `${item.repeat_time} 포스팅` : "",
+                        ].filter(Boolean),
+                    }));
+
+                setMarketingList(sortedList);
+            } catch (error) {
+                console.error("자동화 광고 생성 중 오류:", error);
+                alert("광고 생성에 실패했습니다. 다시 시도해주세요.");
+            }
+        };
+
+        sendGenerateRequest();
+    }, [userId]);
 
     const handleNewAdCreation = () => {
         navigate(`/auto/marketing/loading/${storeBusinessNumber}`, { state: data });
@@ -42,6 +88,11 @@ const AutoMarketing = ({ storeBusinessNumber }) => {
     const moveBack = () => {
         navigate(`/ads/temp2/${storeBusinessNumber}`);
     };
+
+    const moveUpdate = (item) => {
+        console.log("item", item);
+        navigate(`/auto/marketing/update/${storeBusinessNumber}`, { state: item });
+    }
 
 
     return (
@@ -72,9 +123,11 @@ const AutoMarketing = ({ storeBusinessNumber }) => {
                             key={item.id}
                             className="flex border rounded-2xl items-start space-x-4 shadow-sm"
                         >
-                            
-                            <img src={item.src} alt="예시 이미지" className="rounded-md h-full"/>
-                            
+                            <img
+                                src={item.src}
+                                alt="예시 이미지"
+                                className="w-20 aspect-square object-cover rounded-md"
+                            />
 
                             {/* 상세내용 */}
                             <div className="">
@@ -84,22 +137,26 @@ const AutoMarketing = ({ storeBusinessNumber }) => {
                                         {item.tags.map((tag, idx) => (
                                             <span
                                                 key={idx}
-                                                className="bg-blue-100 text-blue-600 rounded-lg px-1 py-1 text-xs"
+                                                className="bg-blue-100 text-blue-600 rounded-lg px-1 py-1 text-2xs"
                                             >
                                                 {tag}
                                             </span>
                                         ))}
 
                                     </div>
-                                    <div className="p-4">
+                                    <div className="p-2">
                                         <img src={Next} alt='다음' className='w-6 h-4' />
                                     </div>
                                 </div>
 
                                 <div className="py-2">
-                                    <button className="py-1 px-4 border border-[#7864F9] text-black rounded-md text-sm">
+                                    <button
+                                        className="py-1 px-4 border border-[#7864F9] text-black rounded-md text-sm"
+                                        onClick={() => moveUpdate(item)}
+                                    >
                                         수정하기
                                     </button>
+
                                 </div>
                             </div>
                         </div>
@@ -108,13 +165,13 @@ const AutoMarketing = ({ storeBusinessNumber }) => {
             </div>
 
             {/* 하단 버튼 */}
-            <div className="pt-12 flex justify-between p-4 bg-white">
-                <button onClick={moveBack} className="bg-gray-400 text-white rounded-xl px-8 py-4">
-                    <p className="text-base">취소</p>
+            <div className="fixed bottom-6 left-0 w-full px-6 flex gap-4">
+                <button onClick={moveBack} className="bg-gray-400 text-white rounded-xl px-4 py-3 whitespace-nowrap">
+                    <p className="text-sm">취소</p>
                 </button>
                 <button
                     onClick={handleNewAdCreation}
-                    className="bg-[#7864F9] text-white rounded-xl px-8 py-4 flex items-center space-x-2"
+                    className="bg-[#7864F9] text-white rounded-xl px-8 py-3 flex items-center  whitespace-nowrap"
                 >
                     <span className="text-base">새로운 자동화 광고 만들기</span>
                     <span className="text-base pl-2">+</span>
