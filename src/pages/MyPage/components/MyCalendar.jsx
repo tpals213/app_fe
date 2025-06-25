@@ -66,7 +66,6 @@ const MyCalendar = () => {
                         },
                     }
                 );
-                console.log("자동화 광고 생성 응답:", response.data.record);
                 const rawRecords = response.data.record || [];
                 const normalized = Array.isArray(rawRecords) ? rawRecords : [rawRecords];
                 setRecords(normalized);

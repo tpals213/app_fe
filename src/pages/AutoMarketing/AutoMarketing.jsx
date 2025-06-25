@@ -52,12 +52,11 @@ const AutoMarketing = ({ storeBusinessNumber }) => {
                         },
                     }
                 );
-                console.log("자동화 광고 생성 응답:", response.data);
                 const sortedList = response.data.reco_list
                     .sort((a, b) => new Date(b.start_date) - new Date(a.start_date)) // 최신 날짜 우선
                     .map((item, index) => ({
                         src: item.image_path,
-                        id: index + 1,
+                        id: item.user_record_id,
                         prompt: `${channelMap[item.channel]} / ${titleMap[item.title]}`,
                         uploadTime: item.upload_time,
                         alertCheck: item.alert_check,
@@ -89,10 +88,11 @@ const AutoMarketing = ({ storeBusinessNumber }) => {
         navigate(`/ads/temp2/${storeBusinessNumber}`);
     };
 
-    const moveUpdate = (item) => {
-        console.log("item", item);
-        navigate(`/auto/marketing/update/${storeBusinessNumber}`, { state: item });
-    }
+    const moveUpdate = (item, data) => {
+        navigate(`/auto/marketing/update/${storeBusinessNumber}`, {
+            state: { item, data }
+        });
+    };
 
 
     return (
@@ -152,7 +152,7 @@ const AutoMarketing = ({ storeBusinessNumber }) => {
                                 <div className="py-2">
                                     <button
                                         className="py-1 px-4 border border-[#7864F9] text-black rounded-md text-sm"
-                                        onClick={() => moveUpdate(item)}
+                                        onClick={() => moveUpdate(item, data)}
                                     >
                                         수정하기
                                     </button>
@@ -171,7 +171,7 @@ const AutoMarketing = ({ storeBusinessNumber }) => {
                 </button>
                 <button
                     onClick={handleNewAdCreation}
-                    className="bg-[#7864F9] text-white rounded-xl px-8 py-3 flex items-center  whitespace-nowrap"
+                    className="bg-[#7864F9] text-white rounded-xl w-full justify-center py-3 flex items-center  whitespace-nowrap"
                 >
                     <span className="text-base">새로운 자동화 광고 만들기</span>
                     <span className="text-base pl-2">+</span>

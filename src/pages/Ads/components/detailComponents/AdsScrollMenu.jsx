@@ -17,13 +17,13 @@ import axios from "axios";
 const menuItems = [
     { id: 1, label: "자동 마케팅",  icon: Auto },
     { id: 2, label: "수동 마케팅", icon: Passive },
-    { id: 3, label: "전단지", count: 3, icon: Event },
+    { id: 3, label: "전단지", count: 0, icon: Event },
     { id: 4, label: "1:1 마케팅",  icon: OneToOne },
-    { id: 5, label: "광고배너", count: 59, icon: Banner },
-    { id: 6, label: "콘텐츠 제작", count: 59, icon: Content },
-    { id: 7, label: "메시지 카드", count: 3, icon: Message },
-    { id: 8, label: "네임카드", count: 852, icon: Name },
-    { id: 9, label: "AI모델생성", count: 852, icon: Model },
+    { id: 5, label: "광고배너", count: 0, icon: Banner },
+    { id: 6, label: "콘텐츠 제작", count: 0, icon: Content },
+    { id: 7, label: "메시지 카드", count: 0, icon: Message },
+    { id: 8, label: "네임카드", count: 0, icon: Name },
+    { id: 9, label: "AI모델생성", count: 0, icon: Model },
 ];
 
 const AdsScrollMenu = ({ data }) => {

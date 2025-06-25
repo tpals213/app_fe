@@ -4,7 +4,8 @@ const titleOptions = {
     "1": "매장홍보",
     "2": "상품소개",
     "3": "이벤트",
-    "4": "감사 인사",
+    "4": "명함",
+    "5": "감사 인사",
 };
 
 const TitleOptionSheet = ({ selected, recommended, onSelect }) => {
@@ -23,27 +24,27 @@ const TitleOptionSheet = ({ selected, recommended, onSelect }) => {
             <h2 className="text-2xl font-bold pb-4">홍보 목적 선택</h2>
             <div className="pb-8 text-sm text-gray-700 leading-tight">
                 <p
-                                  
+
                 >이번 콘텐츠의 주제를 선택해주세요. 선택하신 목적에 따라 문구와 이미지 톤이 달라집니다.</p>
             </div>
 
-            <div className="grid grid-cols-2 gap-x-3 gap-y-8 pb-12">
+            <div className="flex flex-wrap gap-2 pb-12">
                 {Object.entries(titleOptions).map(([key, label]) => (
                     <div key={key} className="relative">
                         <button
                             onClick={() => onSelect(key)}
-                            className={`w-full py-3 rounded-lg border text-sm font-semibold ${selected === key
-                                ? "bg-[#7864F9] text-white border-[#7864F9]"
-                                : "bg-[rgba(85,85,85,0.5)] text-white border-gray-300"
+                            className={`px-4 py-3 rounded-lg border text-sm font-semibold 
+                  ${selected === key
+                                    ? "bg-[#7864F9] text-white border-[#7864F9]"
+                                    : "bg-[rgba(85,85,85,0.5)] text-white border-gray-300"
                                 }`}
                         >
                             {label}
                         </button>
 
-                        {/* AI 추천 뱃지 - 추천된 값과 일치할 때만 표시 */}
                         {recommended === key && (
-                            <div className="absolute -top-8 left-1/2 -translate-x-1/2 z-10">
-                                <div className="bg-[#7864F9] text-white text-2xs font-bold px-2 py-0.5 rounded-full relative">
+                            <div className="absolute -top-6 left-1/2 -translate-x-1/2 z-10">
+                                <div className="bg-[#7864F9] text-white text-2xs font-bold px-2 py-0.5 rounded-full relative whitespace-nowrap">
                                     AI추천
                                     <div className="absolute left-1/2 -bottom-1 w-1 h-1 -translate-x-1/2 border-l-4 border-r-4 border-t-4 border-l-transparent border-r-transparent border-t-[#7864F9]" />
                                 </div>
@@ -52,6 +53,7 @@ const TitleOptionSheet = ({ selected, recommended, onSelect }) => {
                     </div>
                 ))}
             </div>
+
             <div className="w-full">
                 <div className="pb-2">
                     <p className="text-2xl font-bold pb-2">(선택사항) 홍보 내용</p>

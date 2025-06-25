@@ -129,13 +129,15 @@ const ReserveOptionSheet = ({
 
                 {/* 알림 체크박스 */}
                 <div className="flex items-center pb-10">
+                    <div className="pr-2">
                     <input
                         type="checkbox"
                         checked={alertCheck}
                         onChange={() => setAlertCheck((prev) => !prev)}
-                        className="w-5 h-5 text-purple-500 pr-2"
+                        className="w-5 h-5 text-purple-500 "
                     />
-                    <label className="text-lg text-gray-700">
+                    </div>
+                    <label className="text-base text-gray-700">
                         업로드 전 알림을 받고 이미지를 확인하고 싶어요!
                     </label>
                 </div>

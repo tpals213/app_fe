@@ -88,7 +88,8 @@ const AutoMarketingFinal = () => {
             upload_time: uploadTime,
             alert_check: alertCheck,
             user_id: userId,
-            image: image
+            image: image,
+            type: "auto",
         }
 
         try {
