@@ -15,7 +15,7 @@ const channelOptions = [
   { key: "6", label: "X(트위터)", src: x },
 ];
 
-const UpdateChannelOptionSheet = ({ selected, recommended, onSelect }) => {
+const UpdateChannelOptionSheet = ({ selected, onSelect }) => {
   return (
     <div className="">
       <h2 className="text-xl font-bold pb-3">홍보 채널 선택</h2>
@@ -33,17 +33,10 @@ const UpdateChannelOptionSheet = ({ selected, recommended, onSelect }) => {
             <div className="relative">
               <img src={option.src} alt={option.label} />
 
-              {recommended === option.key && (
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-10">
-                  <div className="bg-[#7864F9] text-white text-2xs font-bold px-1 py-0.5 relative">
-                    AI추천
-                    <div className="absolute left-1/2 -bottom-1 w-1 h-1 -translate-x-1/2 border-l-4 border-r-4 border-t-4 border-l-transparent border-r-transparent border-t-[#7864F9]" />
-                  </div>
-                </div>
-              )}
+              
             </div>
             <span
-              className={`text-sm font-semibold mt-1 ${selected === option.key ? "text-[#7864F9]" : "text-black"}`}
+              className={`text-sm font-semibold pt-1 ${selected === option.key ? "text-[#7864F9]" : "text-black"}`}
             >
               {option.label}
             </span>

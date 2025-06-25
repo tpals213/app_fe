@@ -1,82 +1,102 @@
-import React, { useRef, useState, useEffect } from "react";
-import { useNavigate, useLocation, useParams } from "react-router-dom";
-import { FiArrowLeft } from "react-icons/fi";
+import React, { useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import SujiImage from "../../../../assets/exImage/suji2.png";
+import { X } from "lucide-react";
+
+import ManualMarketingOptions from "./components/ManualMarketingCameraOptions";
+import CameraChannelOptionSheet from "./components/CameraChannelOptionSheet"; // ✅ 추가
+import BottomSheet from "../../../AutoMarketing/components/detailComponents/BottomSheet/BottomSheet";
 
 const ManualMarketingCamera = () => {
     const navigate = useNavigate();
-    const location = useLocation();
-    const { storeBusinessNumber } = useParams();
     const fileInputRef = useRef();
+    const [imagePreview, setImagePreview] = useState(SujiImage);
 
-    const [imagePreview, setImagePreview] = useState(null);
+
+    const [selectedChannel, setSelectedChannel] = useState("홍보채널");
+
+
+
+
+
+    const [activeSheet, setActiveSheet] = useState(null); // ✅ "channel" | "age" | "title" 등
 
     const handleFileChange = (e) => {
         const file = e.target.files[0];
         if (!file) return;
-
         const reader = new FileReader();
-        reader.onload = () => {
-            const imageData = reader.result;
-            setImagePreview(imageData);
-        };
+        reader.onload = () => setImagePreview(reader.result);
         reader.readAsDataURL(file);
     };
 
-    const goToPreview = () => {
-        if (!imagePreview) return;
-
-        navigate(`/manual/marketing/preview/${storeBusinessNumber}`, {
-            state: {
-                ...location.state,
-                photo: imagePreview,
-            },
-        });
-    };
-
-    useEffect(() => {
-        fileInputRef.current.click(); // 페이지 열리자마자 촬영창 열기
-    }, []);
+    const returnHome = () => navigate(-1);
 
     return (
-        <div className="p-4 bg-white text-black min-h-screen">
-            {!imagePreview ? (
-                <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    capture="environment"
-                    style={{ display: "none" }}
-                    onChange={handleFileChange}
-                />
-            ) : (
-                <>
-                    <div className="flex justify-between items-center pb-4">
-                        <div className="pr-12">
-                            <button onClick={() => navigate(-1)}>
-                                <FiArrowLeft className="text-xl text-black" />
-                            </button>
-                        </div>
-                        <h1 className="text-xl font-bold">AI 홍보 이미지 생성</h1>
-                        <span className="w-6" />
-                    </div>
-                    <div className="pt-12 justify-center items-center flex">
-                        <img
-                            src={imagePreview}
-                            alt="촬영 이미지"
-                            className="object-cover top-0 left-0"
-                        />
-                    </div>
+        <div className="p-4 bg-white text-black min-h-screen relative">
+            <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                style={{ display: "none" }}
+                onChange={handleFileChange}
+            />
 
-                    <div className="absolute bottom-0 left-0 right-0 flex justify-center bg-white py-4">
-                        <button
-                            onClick={goToPreview}
-                            className="w-11/12 h-12 rounded-lg bg-[#908CFF] text-white font-semibold text-lg"
-                        >
-                            다음
-                        </button>
-                    </div>
-                </>
-            )}
+            {/* 헤더 */}
+            <div className="flex justify-between items-center pb-4">
+                <button onClick={returnHome}>
+                    <X className="w-6 h-6 text-gray-600" />
+                </button>
+                <h2 className="text-sm font-semibold">AI 홍보 이미지 생성</h2>
+                <span className="w-6" />
+            </div>
+
+            {/* 이미지 미리보기 */}
+            <div className="justify-center items-center flex">
+                <img
+                    src={imagePreview}
+                    alt="촬영 이미지"
+                    className="object-cover max-h-[80vh]"
+                />
+            </div>
+
+            {/* 바텀 버튼 */}
+            <div className="fixed bottom-6 left-0 w-full px-6 flex gap-4">
+                <button
+                    className="bg-[#7864F9] text-white rounded-xl py-3 whitespace-nowrap w-full"
+                    onClick={() => setActiveSheet("channel")} // ✅ 채널 바텀시트 열기
+                >
+                    <span className="text-base">AI자동추천</span>
+                    <span className="text-base pl-2">+</span>
+                </button>
+                <button className="bg-gray-200 text-white rounded-xl w-full py-3 whitespace-nowrap">
+                    <span className="text-base">이미지 생성</span>
+                </button>
+            </div>
+
+            {/* 옵션 버튼들 */}
+            <ManualMarketingOptions
+                selectedChannel={selectedChannel}
+                onSelectChannel={(val) => setSelectedChannel(val)}
+            />
+
+            {/* 공통 BottomSheet: activeSheet 에 따라 내용 결정 */}
+            <BottomSheet
+                isOpen={!!activeSheet}
+                onClose={() => setActiveSheet(null)}
+                height={
+                    activeSheet === "channel"
+                        ? "h-[45%]"
+                        : activeSheet === "age"
+                            ? "h-[30%]"
+                            : "h-[60%]"
+                }
+            >
+                {activeSheet === "channel" && (
+                    <CameraChannelOptionSheet onClose={() => setActiveSheet(null)} />
+                )}
+
+            </BottomSheet>
         </div>
     );
 };
