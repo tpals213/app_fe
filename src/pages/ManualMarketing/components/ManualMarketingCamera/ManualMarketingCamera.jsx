@@ -2,7 +2,7 @@ import React, { useRef, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import SujiImage from "../../../../assets/exImage/suji2.png";
 import { X } from "lucide-react";
-
+import clsx from "classnames";
 import ManualMarketingOptions from "./components/ManualMarketingCameraOptions";
 import CameraChannelOptionSheet from "./components/CameraChannelOptionSheet"; // ✅ 추가
 import CameraTitleOptionSheet from "./components/CameraTitleOptionSheet";
@@ -17,15 +17,16 @@ import { useLocation } from "react-router-dom";
 const ManualMarketingCamera = () => {
 
     useEffect(() => {
-    if (fileInputRef.current) {
-        fileInputRef.current.click();
-    }
-}, []);
+        if (fileInputRef.current) {
+            fileInputRef.current.click();
+        }
+    }, []);
 
     const navigate = useNavigate();
     const location = useLocation();
     const data = location.state;
     const fileInputRef = useRef();
+    const [imageFile, setImageFile] = useState(null); // ← 추가
 
     // const [imagePreview, setImagePreview] = useState(SujiImage);
     const [imagePreview, setImagePreview] = useState();
@@ -34,7 +35,7 @@ const ManualMarketingCamera = () => {
     const [selectedTitle, setSelectedTitle] = useState("맞춤주제")
     const [aiTitle, setAiTitle] = useState('')
     const [selectedAge, setSelectedAge] = useState("대상고객")
-    const [aiAge, setAiAge]= useState('')
+    const [aiAge, setAiAge] = useState('')
     const [selectedStyle, setSelectedStyle] = useState("스타일")
     const [aiStyle, setAiStyle] = useState("")
 
@@ -46,6 +47,9 @@ const ManualMarketingCamera = () => {
     const handleFileChange = (e) => {
         const file = e.target.files[0];
         if (!file) return;
+
+        setImageFile(file); // ← 파일 저장
+
         const reader = new FileReader();
         reader.onload = () => setImagePreview(reader.result);
         reader.readAsDataURL(file);
@@ -53,6 +57,7 @@ const ManualMarketingCamera = () => {
 
     const returnHome = () => navigate(-1);
 
+    // AI자동추천 값 받기
     const aiReco = async () => {
         setIsLoading(true)
         try {
@@ -75,7 +80,7 @@ const ManualMarketingCamera = () => {
             // 2. 타이틀
             const titleMap = {
                 "1": "매장소개",
-                "2": "상품 홍보",
+                "2": "상품홍보",
                 "3": "이벤트",
             };
             setSelectedTitle(titleMap[res.title] || "맞춤주제");
@@ -88,7 +93,6 @@ const ManualMarketingCamera = () => {
             };
             setSelectedStyle(styleMap[res.style] || "스타일");
             setAiStyle(styleMap[res.style] || "스타일")
-            console.log(styleMap[res.style])
             // 4. 연령대
             if (res.core_f) {
                 const matched = res.core_f.match(/\d{2}/); // "40", "60" 등 숫자만 추출
@@ -112,6 +116,97 @@ const ManualMarketingCamera = () => {
         }
     };
 
+    const isAllSelected = ![
+        selectedChannel === "홍보채널",
+        selectedTitle === "맞춤주제",
+        selectedAge === "대상고객",
+        selectedStyle === "스타일"
+    ].some(Boolean);
+
+
+    // 선택된 값들로 템플릿 생성
+    // 분기 나누기
+    const onGenerate = () => {
+        switch (selectedStyle) {
+            case "원본 사용":
+                handleGenerateRemoveBg();
+                break;
+            case "배경만 제거":
+                handleGenerateRemoveBg();
+                break;
+            case "배경 AI변경":
+                handleGenerateAIBackground();
+                break;
+            // case "필터":
+            //     handleGenerateWithFilter();
+            //     break;
+            default:
+                alert("스타일을 선택해주세요.");
+        }
+    };
+
+    // 원본 사용 또는 배경 제거
+    const handleGenerateRemoveBg = async () => {
+        navigate("/manual/marketing/camera/loading", {
+            state: {
+                imageFile,
+                channel: selectedChannel,
+                title: selectedTitle,
+                age: selectedAge,
+                style: selectedStyle,
+                category: data.detail_category_name,
+                store_name: data.store_name,
+                road_name: data.road_name,
+                main: data.main,
+                temp: data.temp,
+            }
+        });
+
+    };
+
+    // 배경 AI 변환
+    const handleGenerateAIBackground = async () => {
+        // 이미지 url 처리
+        const kakaoJsKey = process.env.REACT_APP_KAKAO_JS_API_KEY;
+        if (!kakaoJsKey) {
+            console.error("Kakao JavaScript Key가 설정되지 않았습니다.");
+            return;
+        }
+        if (!window.Kakao) {
+            // console.log("카카오 SDK 로드 중...");
+            const script = document.createElement("script");
+            script.src = "https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js";
+            script.async = true;
+            script.onload = () => {
+                if (!window.Kakao.isInitialized()) {
+                    window.Kakao.init(kakaoJsKey);
+                }
+                handleGenerateAIBackground(imageFile);
+            };
+            document.body.appendChild(script);
+            return;
+        }
+        if (!window.Kakao.isInitialized()) {
+            window.Kakao.init(kakaoJsKey);
+        }
+        const file = imageFile;
+        let uploadedImageUrl = null;
+        try {
+            const response = await window.Kakao.Share.uploadImage({ file: [file] });
+            if (response && response.infos && response.infos.original && response.infos.original.url) {
+                uploadedImageUrl = response.infos.original.url;
+            } else {
+                console.error("❌ 카카오 이미지 업로드 실패 (응답 없음):", response);
+                return;
+            }
+        } catch (uploadError) {
+            console.error("❌ 카카오 이미지 업로드 중 오류 발생:", uploadError);
+            return;
+        }
+
+        const url = uploadedImageUrl
+        console.log(url)
+    }
 
     return (
         <div className="p-4 bg-white text-black min-h-screen relative">
@@ -159,7 +254,15 @@ const ManualMarketingCamera = () => {
                     )}
                 </button>
 
-                <button className="bg-gray-200 text-white rounded-xl w-full py-3 whitespace-nowrap">
+
+                <button
+                    className={clsx(
+                        "rounded-xl w-full py-3 whitespace-nowrap text-white",
+                        isAllSelected ? "bg-[#7864F9] cursor-pointer" : "bg-gray-200 cursor-not-allowed"
+                    )}
+                    disabled={!isAllSelected}
+                    onClick={onGenerate}
+                >
                     <span className="text-base">이미지 생성</span>
                 </button>
             </div>
@@ -186,8 +289,8 @@ const ManualMarketingCamera = () => {
             >
                 {activeSheet === "channel" && (
                     <CameraChannelOptionSheet
-                        selected = {selectedChannel}
-                        aiRecommended = {aiChannel}
+                        selected={selectedChannel}
+                        aiRecommended={aiChannel}
                         onSelect={(val) => {
                             setSelectedChannel(val);
                             setActiveSheet(null);
@@ -196,8 +299,8 @@ const ManualMarketingCamera = () => {
                 )}
                 {activeSheet === "title" && (
                     <CameraTitleOptionSheet
-                        selected = {selectedTitle}
-                        aiRecommended = {aiTitle}
+                        selected={selectedTitle}
+                        aiRecommended={aiTitle}
                         onSelect={(val) => {
                             setSelectedTitle(val);
                             setActiveSheet(null);
@@ -206,8 +309,8 @@ const ManualMarketingCamera = () => {
                 )}
                 {activeSheet === "age" && (
                     <CameraAgeOptionSheet
-                        selected = {selectedAge}
-                        aiRecommended = {aiAge}
+                        selected={selectedAge}
+                        aiRecommended={aiAge}
                         onSelect={(val) => {
                             setSelectedAge(val);
                             setActiveSheet(null);
@@ -216,7 +319,7 @@ const ManualMarketingCamera = () => {
                 )}
                 {activeSheet === "style" && (
                     <CameraStyleOptionSheet
-                        selected = {selectedStyle}
+                        selected={selectedStyle}
                         aiRecommended={aiStyle}
                         onSelect={(val) => {
                             setSelectedStyle(val);

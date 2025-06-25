@@ -28,6 +28,8 @@ const Router = () => {
         <Route path="/manual/marketing/ai/loading/:storeBusinessNumber" element={<AdsModalPage type="manualAILoading" />}/>
         <Route path="/manual/marketing/ai/result/:storeBusinessNumber" element={<AdsModalPage type="manualAIResult" />}/>
         <Route path="/manual/marketing/camera/:storeBusinessNumber" element={<AdsModalPage type="camera" />}/>
+        <Route path="/manual/marketing/camera/loading" element={<AdsModalPage type="cameraLoading" />}/>
+        <Route path="/manual/marketing/camera/result" element={<AdsModalPage type="cameraResult" />}/>
 
         <Route path="/mypage/:storeBusinessNumber" element={<AdsModalPage type="mypage" />} />
         <Route path="/myrecord" element={<AdsModalPage type="myrecord" />} />

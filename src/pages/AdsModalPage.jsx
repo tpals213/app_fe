@@ -21,6 +21,8 @@ import ManualMarketingAILoading from "./ManualMarketing/components/ManualMarketi
 import ManualMarketingAIResult from "./ManualMarketing/components/ManualMarketingAI/ManualMarketingAIResult";
 
 import ManualMarketingCamera from "./ManualMarketing/components/ManualMarketingCamera/ManualMarketingCamera";
+import ManualMarketingCameraLoading from "./ManualMarketing/components/ManualMarketingCamera/ManualMarketingCameraLoading";
+import ManualMarketingCameraResult from "./ManualMarketing/components/ManualMarketingCamera/ManualMarketingCameraResult";
 
 import MyPage from "./MyPage/MyPage";
 import MyRecord from "./MyPage/components/MyRecord";
@@ -51,6 +53,8 @@ const AdsModalPage = ({ type }) => {
     manualAILoading: <ManualMarketingAILoading storeBusinessNumber={storeBusinessNumber} />,
     manualAIResult: <ManualMarketingAIResult storeBusinessNumber={storeBusinessNumber} />,
     camera: <ManualMarketingCamera storeBusinessNumber={storeBusinessNumber} />,
+    cameraLoading: <ManualMarketingCameraLoading/>,
+    cameraResult : <ManualMarketingCameraResult />,
     mypage: <MyPage storeBusinessNumber={storeBusinessNumber}/>,
     myrecord: <MyRecord storeBusinessNumber={storeBusinessNumber}/>,
     myticket: <MyTicket storeBusinessNumber={storeBusinessNumber}/>,
