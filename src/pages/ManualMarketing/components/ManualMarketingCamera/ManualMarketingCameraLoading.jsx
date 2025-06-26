@@ -28,7 +28,7 @@ const ManualMarketingCameraLoading = () => {
           formData,
           { headers: { "Content-Type": "multipart/form-data" } }
         );
-        console.log(response.data)
+
         // ✅ 완료 후 결과 페이지로 이동
         navigate("/manual/marketing/camera/result", { state: response.data });
 

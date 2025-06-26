@@ -118,13 +118,12 @@ const ManualMarketingCameraResult = () => {
                 tag={detail_category_name}
                 weekday={weekday}
             />
-            <div className="w-full px-6 flex gap-4 pt-24">
+            <div className="w-full px-6 flex gap-4 pt-20">
                 {/* 왼쪽 버튼 + 문구 영역 */}
-                <div className="relative w-full pt-6"> {/* 문구 높이만큼 패딩 */}
-                    {/* 안내 문구 */}
-                    <div className="absolute bottom-full left-1/2 -translate-x-1/2 bg-black text-white text-xs px-3 py-2 rounded-md z-10 w-60  text-left">
-                        “다시 생성하기”를 하실 경우 현재 생성된 이미지는
-                        삭제되며 복구하실 수 없습니다. 
+                <div className="relative w-full pt-6 group">
+                    {/* 안내 문구 (hover 시에만 노출) */}
+                    <div className="absolute bottom-full left-1 bg-black text-white text-2xs px-3 py-2 rounded-lg z-10 w-48 text-left hidden group-hover:block">
+                        “다시 생성하기”를 하실 경우 현재 생성된 이미지는 삭제되며 복구하실 수 없습니다.
                         AI 이미지를 새롭게 생성할 경우 토큰이 차감될 수 있습니다.
                         {/* 아래 화살표 꼬리 */}
                         <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-black rotate-45" />
@@ -139,15 +138,14 @@ const ManualMarketingCameraResult = () => {
                     </button>
                 </div>
 
-                {/* 오른쪽 버튼도 동일하게 위에 패딩 줘서 높이 맞춤 */}
+                {/* 오른쪽 버튼 */}
                 <div className="w-full pt-6">
-                    <button
-                        className="bg-[#7864F9] rounded-xl w-full py-3 whitespace-nowrap text-white"
-                    >
+                    <button className="bg-[#7864F9] rounded-xl w-full py-3 whitespace-nowrap text-white">
                         <span className="text-base">다음</span>
                     </button>
                 </div>
             </div>
+
 
 
         </div>
