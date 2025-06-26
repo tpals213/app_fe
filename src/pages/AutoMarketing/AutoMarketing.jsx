@@ -117,7 +117,7 @@ const AutoMarketing = ({ storeBusinessNumber }) => {
             </div>
 
             <h2 className="text-xl font-bold pb-4 ">마케팅중인 자동화 목록</h2>
-            <div className="max-h-[55vh] overflow-y-auto pr-2 custom-scrollbar">
+            <div className="max-h-[30vh] overflow-y-auto pr-2 custom-scrollbar">
                 
                 <div className="space-y-4">
                     {marketingList.map((item) => (
