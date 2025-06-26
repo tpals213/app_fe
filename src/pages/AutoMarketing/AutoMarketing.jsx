@@ -166,14 +166,14 @@ const AutoMarketing = ({ storeBusinessNumber }) => {
 
             {/* 하단 버튼 */}
             {/* 하단 고정 버튼 (스크롤과 충돌 없이 화면 하단에 붙음) */}
-            <div className="sticky bottom-0 bg-white px-6 pt-4 pb-6 z-10">
+            <div className="sticky bottom-0 bg-white pt-4 pb-6 z-10">
                 <div className="flex gap-4">
-                    <button onClick={moveBack} className="bg-gray-400 text-white rounded-xl px-4 py-3 whitespace-nowrap">
+                    <button onClick={moveBack} className="bg-gray-400 text-white rounded-xl px-4 py-3 whitespace-nowrap w-full">
                         <p className="text-sm">취소</p>
                     </button>
                     <button
                         onClick={handleNewAdCreation}
-                        className="bg-[#7864F9] text-white rounded-xl w-full justify-center py-3 flex items-center whitespace-nowrap"
+                        className="bg-[#7864F9] text-white rounded-xl w-full justify-center px-4 py-3  items-center whitespace-nowrap"
                     >
                         <span className="text-base">새로운 자동화 광고 만들기</span>
                         <span className="text-base pl-2">+</span>
