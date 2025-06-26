@@ -4,6 +4,7 @@ import Back from "../../assets/login/back_icon.png"
 import { useLocation } from "react-router-dom";
 import Next from "../../assets/main/next.png"
 import axios from "axios";
+import "../../styles/scroll.css"; // 오타 없이 정확하게!
 
 
 const channelMap = {
@@ -35,7 +36,7 @@ const AutoMarketing = ({ storeBusinessNumber }) => {
     const [marketingList, setMarketingList] = useState([]);
     const userId = localStorage.getItem("user_id");
 
-    // 최근 3개 목록 가져오기 (활성화 된)
+    // 목록 가져오기 (활성화 된)
     useEffect(() => {
         const sendGenerateRequest = async () => {
             const recentData = {
@@ -109,14 +110,15 @@ const AutoMarketing = ({ storeBusinessNumber }) => {
                     className="rounded-full object-cover"
                 />
             </button>
-            <div className="pb-10">
+            <div className="pb-6">
                 <h1 className="text-2xl font-bold pb-2">마케팅 자동화 모드입니다.</h1>
                 <p className="font-semibold">자동목록을 선택하시거나 자동화 광고만들기</p>
                 <p className="font-semibold">버튼을 눌러주세요.</p>
             </div>
 
-            <div>
-                <h2 className="text-xl font-bold pb-8">마케팅중인 자동화 목록</h2>
+            <h2 className="text-xl font-bold pb-4 ">마케팅중인 자동화 목록</h2>
+            <div className="max-h-[55vh] overflow-y-auto pr-2 custom-scrollbar">
+                
                 <div className="space-y-4">
                     {marketingList.map((item) => (
                         <div

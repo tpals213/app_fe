@@ -52,6 +52,8 @@ const AutoMarketingResult = () => {
 
     const imageSrc = `data:image/png;base64,${origin_image?.[0]}`;
 
+    
+
     const [weekday, setWeekday] = useState('');
 
     useEffect(() => {

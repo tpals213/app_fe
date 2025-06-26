@@ -1,6 +1,6 @@
 import React, { useRef, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import SujiImage from "../../../../assets/exImage/suji2.png";
+// import SujiImage from "../../../../assets/exImage/suji2.png";
 import { X } from "lucide-react";
 import clsx from "classnames";
 import ManualMarketingOptions from "./components/ManualMarketingCameraOptions";

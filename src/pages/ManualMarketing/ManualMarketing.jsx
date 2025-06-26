@@ -41,13 +41,13 @@ const ManualMarketing = ({ storeBusinessNumber }) => {
             </div>
 
             {/* 중앙 텍스트 */}
-            <div className="flex flex-col items-center justify-center flex-grow pt-96">
-                <h1 className="text-2xl font-bold pb-2">홍보이미지를 제작합니다.</h1>
-                <p className="text-xl text-gray-500">직접 사진촬영 혹은 AI모드 중 선택해주세요</p>
+            <div className="flex flex-col items-center justify-center flex-grow pt-80">
+                <h1 className="text-xl font-bold pb-2">홍보이미지를 제작합니다.</h1>
+                <p className="text-lg text-gray-500">직접 사진촬영 혹은 AI모드 중 선택해주세요</p>
             </div>
 
             {/* 하단 버튼 영역 */}
-            <div className="pb-32">
+            <div className="pb-24">
                 <div className="flex flex-row gap-3 bg-gray-200 rounded-lg px-1 py-2">
                     {/* 갤러리 버튼 */}
                     <div className="relative">

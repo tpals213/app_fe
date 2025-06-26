@@ -38,11 +38,11 @@ const Step1 = ({ data, exData, updateData, onNext }) => {
         <img src={Back} alt="뒤로 가기" />
       </div>
 
-      <div className="pt-24 pb-2">
+      <div className="pt-16 pb-2">
         <h2 className="text-2xl font-bold">홍보하고 싶은 업종은 무엇인가요?</h2>
       </div>
 
-      <div className="pb-20">
+      <div className="pb-16">
         <p className="text-gray-500">광고 이미지에 생성될 메뉴예요!</p>
         <p className="text-gray-500">
           <span className="text-[#654AEE] font-semibold">한 가지</span>를 선택해주세요

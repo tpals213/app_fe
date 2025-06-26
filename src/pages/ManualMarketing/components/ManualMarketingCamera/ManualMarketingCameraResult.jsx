@@ -1,15 +1,15 @@
-import React, { useState, useEffect, useRef } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import React, { useState, useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import AdsSwiper from "../../../Ads/components/detailComponents/AdsSwiper"
 import RetryColor from "../../../../assets/main/retry_color.png"
 
-import { toCanvas } from "html-to-image";
+// import { toCanvas } from "html-to-image";
 
 
 
 const ManualMarketingCameraResult = () => {
     const { state } = useLocation();
-    const navigate = useNavigate();
+    // const navigate = useNavigate();
 
     const channelToIdMap = {
         "카카오톡": 1,
@@ -135,7 +135,7 @@ const ManualMarketingCameraResult = () => {
                         className="bg-white text-[#7864F9] border border-[#7864F9] rounded-xl py-3 whitespace-nowrap w-full flex justify-center items-center"
                     >
                         <span className="text-base">다시 생성하기</span>
-                        <img src={RetryColor} className="pl-2" />
+                        <img src={RetryColor} className="pl-2" alt="재생성" />
                     </button>
                 </div>
 

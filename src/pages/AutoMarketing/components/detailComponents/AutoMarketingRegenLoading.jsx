@@ -86,17 +86,19 @@ const AutoMarketingRegenLoading = () => {
             <p className="text-center text-sm text-gray-500 pb-4">(잔여토큰 14/50)</p>
             <p className="text-center font-semibold pb-4">조금만 기다려주세요...</p>
             <p className="text-center font-bold text-lg pb-2">내 가게에 딱! 맞는</p>
-            <div className="flex items-center space-x-2 text-gray-400 text-sm">
-                <div className="w-4 h-4 rounded-full border-2 border-gray-300 border-t-purple-500 animate-spin"></div>
-                <span>홍보메뉴를 분석중이에요</span>
-            </div>
-            <div className="flex items-center space-x-2 text-gray-400 text-sm">
-                <div className="w-4 h-4 rounded-full border-2 border-gray-300 border-t-purple-500 animate-spin"></div>
-                <span>맞춤광고를 분석중이에요</span>
-            </div>
-            <div className="flex items-center space-x-2 text-gray-400 text-sm">
-                <div className="w-4 h-4 rounded-full border-2 border-gray-300 border-t-purple-500 animate-spin"></div>
-                <span>스타일을 분석중이에요</span>
+            <div className="text-center font-bold text-lg">
+                <div className="flex items-center space-x-2 text-gray-400 text-sm">
+                    <div className="w-4 h-4 rounded-full border-2 border-gray-300 border-t-purple-500 animate-spin"></div>
+                    <span>홍보메뉴를 분석중이에요</span>
+                </div>
+                <div className="flex items-center space-x-2 text-gray-400 text-sm">
+                    <div className="w-4 h-4 rounded-full border-2 border-gray-300 border-t-purple-500 animate-spin"></div>
+                    <span>맞춤광고를 분석중이에요</span>
+                </div>
+                <div className="flex items-center space-x-2 text-gray-400 text-sm">
+                    <div className="w-4 h-4 rounded-full border-2 border-gray-300 border-t-purple-500 animate-spin"></div>
+                    <span>스타일을 분석중이에요</span>
+                </div>
             </div>
         </div>
     );

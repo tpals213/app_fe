@@ -1,11 +1,11 @@
 import React, { useEffect } from "react";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
 
 const ManualMarketingCameraLoading = () => {
   const location = useLocation();
   const data = location.state; // 이전 페이지에서 넘겨준 데이터
-  const { store_business_number } = useParams(); // URL 파라미터
+  // const { store_business_number } = useParams(); // URL 파라미터
   const navigate = useNavigate();
 
   useEffect(() => {
