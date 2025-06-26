@@ -97,9 +97,8 @@ const AutoMarketing = ({ storeBusinessNumber }) => {
 
 
     return (
-        <div className="p-8">
+        <div className="min-h-screen flex flex-col p-8">
             {/* 로딩 화면 */}
-
             <button
                 onClick={moveBack}
                 className="pb-10"
@@ -117,8 +116,7 @@ const AutoMarketing = ({ storeBusinessNumber }) => {
             </div>
 
             <h2 className="text-xl font-bold pb-4 ">마케팅중인 자동화 목록</h2>
-            <div className="max-h-[30vh] overflow-y-auto pr-2 custom-scrollbar">
-                
+            <div className="flex-grow overflow-y-auto pr-2 custom-scrollbar">
                 <div className="space-y-4">
                     {marketingList.map((item) => (
                         <div
@@ -167,17 +165,20 @@ const AutoMarketing = ({ storeBusinessNumber }) => {
             </div>
 
             {/* 하단 버튼 */}
-            <div className="fixed bottom-6 left-0 w-full px-6 flex gap-4">
-                <button onClick={moveBack} className="bg-gray-400 text-white rounded-xl px-4 py-3 whitespace-nowrap">
-                    <p className="text-sm">취소</p>
-                </button>
-                <button
-                    onClick={handleNewAdCreation}
-                    className="bg-[#7864F9] text-white rounded-xl w-full justify-center py-3 flex items-center  whitespace-nowrap"
-                >
-                    <span className="text-base">새로운 자동화 광고 만들기</span>
-                    <span className="text-base pl-2">+</span>
-                </button>
+            {/* 하단 고정 버튼 (스크롤과 충돌 없이 화면 하단에 붙음) */}
+            <div className="sticky bottom-0 bg-white px-6 pt-4 pb-6 z-10">
+                <div className="flex gap-4">
+                    <button onClick={moveBack} className="bg-gray-400 text-white rounded-xl px-4 py-3 whitespace-nowrap">
+                        <p className="text-sm">취소</p>
+                    </button>
+                    <button
+                        onClick={handleNewAdCreation}
+                        className="bg-[#7864F9] text-white rounded-xl w-full justify-center py-3 flex items-center whitespace-nowrap"
+                    >
+                        <span className="text-base">새로운 자동화 광고 만들기</span>
+                        <span className="text-base pl-2">+</span>
+                    </button>
+                </div>
             </div>
         </div>
     );
