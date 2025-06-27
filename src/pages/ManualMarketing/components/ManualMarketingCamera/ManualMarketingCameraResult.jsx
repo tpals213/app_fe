@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import AdsSwiper from "../../../Ads/components/detailComponents/AdsSwiper"
 import RetryColor from "../../../../assets/main/retry_color.png"
 import { toCanvas } from "html-to-image";
-
+import CameraRegenBottomSheet from "./components/CameraRegenBottomSheet";
 
 
 const ManualMarketingCameraResult = () => {
@@ -56,6 +56,16 @@ const ManualMarketingCameraResult = () => {
     const [checkImages, setCheckImages] = useState([]); // 선택된 이미지들의 인덱스
     const [uploadImages, setUploadImages] = useState([]); // 선택된 이미지들
 
+    // 바텀 시트 설정
+    const [open, setOpen] = useState(false);
+    const [regenChannel , setRegenChannel] = useState(channel)
+    const [aiChannel] = useState(channel)
+    const [regenTitle, setRegenTitle] = useState(title)
+    const [aiTitle]  = useState(title)
+    const [regenAge, setRegenAge] = useState(core_f)
+    const [aiAge] = useState(core_f)
+    const [regenStyle, setRegenStyle] = useState(style)
+    const [aiStyle] = useState(style)
 
     // 이미지 선택 되게끔
     const handleImageClick = (index) => {
@@ -189,11 +199,27 @@ const ManualMarketingCameraResult = () => {
 
                     {/* 버튼 */}
                     <button
+                        onClick={() => setOpen(true)}
                         className="bg-white text-[#7864F9] border border-[#7864F9] rounded-xl py-3 whitespace-nowrap w-full flex justify-center items-center"
                     >
                         <span className="text-base">다시 생성하기</span>
                         <img src={RetryColor} className="pl-2" alt="재생성" />
                     </button>
+                    <CameraRegenBottomSheet 
+                        open={open} onOpenChange={setOpen} 
+                        regenChannel = {regenChannel}
+                        setRegenChannel = {setRegenChannel}
+                        aiChannel = {aiChannel}
+                        regenTitle = {regenTitle}
+                        setRegenTitle = {setRegenTitle}
+                        aiTitle = {aiTitle}
+                        regenAge = {regenAge}
+                        setRegenAge = {setRegenAge}
+                        aiAge = {aiAge}
+                        regenStyle = {regenStyle}
+                        setRegenStyle = {setRegenStyle}
+                        aiStyle = {aiStyle}
+                    />
                 </div>
 
                 {/* 오른쪽 버튼 */}
@@ -210,12 +236,7 @@ const ManualMarketingCameraResult = () => {
                         )}
                     </button>
                 </div>
-
-
             </div>
-
-
-
         </div>
     );
 };
