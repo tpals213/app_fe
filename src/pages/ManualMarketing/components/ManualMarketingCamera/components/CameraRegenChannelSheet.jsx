@@ -39,7 +39,7 @@ const CameraRegenChannelSheet = ({ open, onOpenChange, value, onSelect, aiChanne
                         className="fixed bottom-0 left-0 right-0 bg-white rounded-t-2xl p-6 z-60 shadow-2xl"
                     >
                         <h3 className="text-lg font-bold">홍보 채널 선택</h3>
-                        <p className="text-sm text-gray-500 mt-2">
+                        <p className="text-sm text-gray-500 pt-2">
                             어디에 홍보를 할지를 결정하는 것은 중요합니다. 각 홍보채널마다 사용자, 주체에 대한 특징이 있습니다.
                         </p>
 

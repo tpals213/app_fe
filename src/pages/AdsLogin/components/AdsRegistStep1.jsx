@@ -79,7 +79,7 @@ const AdsRegistStep1 = ({ setIsNextEnabled, onNext }) => {
 
                             {/* 우측: 자세히 버튼 (앞의 2개 항목만 표시) */}
                             {i < 2 && (
-                                <button className="text-xs text-[#7864F9] font-semibold hover:underline ml-4">
+                                <button className="text-xs text-[#7864F9] font-semibold hover:underline pl-4">
                                     자세히
                                 </button>
                             )}

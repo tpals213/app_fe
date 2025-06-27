@@ -109,7 +109,7 @@ const AdsRegistStep2 = ({ onNext }) => {
                                 readOnly={step < 2}
                                 className={`w-full border border-gray-300 text-gray-900 rounded-lg px-4 py-4 text-base focus:outline-none focus:ring-2 focus:ring-[#7864F9]`}
                             />
-                            <div className="absolute top-1/2 left-full ml-2 transform -translate-y-1/2 text-xl text-gray-800 pointer-events-none">
+                            <div className="absolute top-1/2 left-full pl-2 transform -translate-y-1/2 text-xl text-gray-800 pointer-events-none">
                                 ●●●●●●
                             </div>
                         </div>

@@ -29,7 +29,7 @@ const StepIndicator = ({ currentStep }) => {
                 {number}
               </div>
               {isActive && (
-                <span className="ml-2 text-sm text-gray-600 font-medium">
+                <span className="pl-2 text-sm text-gray-600 font-medium">
                   {label}
                 </span>
               )}

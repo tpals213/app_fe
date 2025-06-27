@@ -87,7 +87,7 @@ const AdsAlarm = () => {
                                     <p className="text-sm font-semibold flex items-center gap-1">
                                         {notice.notice_no}. {notice.notice_title}
                                         {isUnread && (
-                                            <span className="ml-1 w-2 h-2 bg-red-500 rounded-full" />
+                                            <span className="pl-1 w-2 h-2 bg-red-500 rounded-full" />
                                         )}
                                     </p>
                                     <p className="text-sm text-gray-600 line-clamp-2">

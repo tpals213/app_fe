@@ -158,7 +158,7 @@ const MyTicket = () => {
 
             {tab === "history" && (
                 <div className="pt-6 text-center">
-                    <div className="flex justify-end mb-2 items-center text-sm">
+                    <div className="flex justify-end pb-2 items-center text-sm">
                         <div
                             className="flex items-center gap-1 cursor-pointer"
                             onClick={toggleSortOrder}

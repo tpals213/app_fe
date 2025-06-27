@@ -225,7 +225,7 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                 <img
                     src={require("../../../../../assets/icon/site.png")}
                     alt="위즈 아이콘"
-                    className="w-[18px] h-[22px] mr-1" // 오른쪽 여백 추가
+                    className="w-[18px] h-[22px] pr-1" // 오른쪽 여백 추가
                 />
                 <p
                     className="text-white text-center"

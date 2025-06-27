@@ -44,7 +44,7 @@ const AdsNoticeCreate = () => {
     return (
         <div className="max-w-lg mx-auto p-6">
             {/* 제목과 목록 버튼을 나란히 배치 */}
-            <div className="flex justify-between items-center mb-4">
+            <div className="flex justify-between items-center pb-4">
                 <h2 className="text-2xl font-bold">공지사항 작성</h2>
                 <button
                     onClick={handleGoToList}
@@ -54,7 +54,7 @@ const AdsNoticeCreate = () => {
                 </button>
             </div>
 
-            {error && <div className="text-red-600 mb-4">{error}</div>}
+            {error && <div className="text-red-600 pb-4">{error}</div>}
 
             <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
