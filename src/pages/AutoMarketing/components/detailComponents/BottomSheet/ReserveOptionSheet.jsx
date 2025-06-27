@@ -1,9 +1,7 @@
-import React, { useRef } from "react";
-import DatePicker from "react-datepicker";
-import "react-datepicker/dist/react-datepicker.css";
-import { registerLocale } from "react-datepicker";
-import ko from "date-fns/locale/ko";
-registerLocale("ko", ko);
+import React, { useState, useEffect } from "react";
+import { DayPicker } from "react-day-picker";
+import { ko } from "date-fns/locale";
+import "react-day-picker/dist/style.css";
 
 const ReserveOptionSheet = ({
     onClose,
@@ -20,9 +18,14 @@ const ReserveOptionSheet = ({
     setAlertCheck
 }) => {
 
+    useEffect(() => {
+        setSelectStep(0);
+    }, [repeat]);
 
-    const [startDate, endDate] = dateRange;
-    const datePickerRef = useRef();    // 날짜용 ref
+    const [open, setOpen] = useState(false);
+    const [start, end] = dateRange;
+    const [selectStep, setSelectStep] = useState(0); // 0: 시작일 선택 중, 1: 종료일 선택 중
+
 
     return (
         <div className="fixed inset-0 z-50">
@@ -61,19 +64,20 @@ const ReserveOptionSheet = ({
 
                     <div
                         className="w-full border-b border-gray-300 py-3 cursor-pointer text-lg text-gray-700 flex justify-between items-center"
-                        onClick={() => datePickerRef.current?.setOpen(true)}
+                        onClick={() => setOpen(!open)}
                     >
-                        {startDate ? (
+                        {start ? (
                             repeat === "없음" ? (
-                                <span>{startDate.toLocaleDateString()}</span>
-                            ) : endDate ? (
-                                <span>{`${startDate.toLocaleDateString()} ~ ${endDate.toLocaleDateString()}`}</span>
+                                <span>{start.toLocaleDateString()}</span>
+                            ) : end ? (
+                                <span>{`${start.toLocaleDateString()} ~ ${end.toLocaleDateString()}`}</span>
                             ) : (
                                 <span className="text-gray-400">업로드할 날짜를 선택해 주세요.</span>
                             )
                         ) : (
                             <span className="text-gray-400">업로드할 날짜를 선택해 주세요.</span>
                         )}
+
                         <svg
                             className="w-5 h-5 text-gray-400 ml-2"
                             fill="none"
@@ -85,33 +89,56 @@ const ReserveOptionSheet = ({
                         </svg>
                     </div>
 
-                    {/* 히든 DatePicker */}
-                    {repeat === "없음" ? (
-                        <DatePicker
-                            ref={datePickerRef}
-                            locale="ko"
-                            selected={startDate}
-                            onChange={(date) => setDateRange([date, date])}
-                            minDate={new Date()}
-                            dateFormat="yyyy-MM-dd"
-                            className="hidden"
-                            calendarClassName="custom-calendar"
-                            popperPlacement="bottom-start"
-                        />
-                    ) : (
-                        <DatePicker
-                            ref={datePickerRef}
-                            locale="ko"
-                            selectsRange
-                            startDate={startDate}
-                            endDate={endDate}
-                            onChange={(update) => setDateRange(update)}
-                            minDate={new Date()}
-                            dateFormat="yyyy-MM-dd"
-                            className="hidden"
-                            calendarClassName="custom-calendar"
-                            popperPlacement="bottom-start"
-                        />
+                    {/* 데이픽커 캘린더 */}
+                    {open && (
+                        <div className="pt-4">
+                            <DayPicker
+                                mode={repeat === "없음" ? "single" : "range"}
+                                selected={repeat === "없음" ? start : { from: start, to: end }}
+                                onSelect={(range) => {
+                                    const today = new Date();
+                                    today.setHours(0, 0, 0, 0);
+
+                                    if (repeat === "없음") {
+                                        if (range && range >= today) {
+                                            setDateRange([range, range]);
+                                            setOpen(false);
+                                        }
+                                    } else {
+                                        const from = range?.from ?? null;
+                                        const to = range?.to ?? null;
+
+                                        setDateRange([from, to]);
+
+                                        if (selectStep === 0 && from) {
+                                            setSelectStep(1); // 다음 클릭은 종료일
+                                        } else if (selectStep === 1 && to) {
+                                            setOpen(false);   // 종료일까지 선택된 경우 닫기
+                                            setSelectStep(0); // 초기화
+                                        }
+                                    }
+                                }}
+
+
+
+                                locale={ko}
+                                numberOfMonths={1}
+                                disabled={(date) => {
+                                    const today = new Date();
+                                    today.setHours(0, 0, 0, 0);
+
+                                    if (repeat === "없음") {
+                                        return date < today;
+                                    }
+
+                                    if (!start) {
+                                        return date < today;
+                                    }
+
+                                    return date < start;
+                                }}
+                            />
+                        </div>
                     )}
                 </div>
 
@@ -130,12 +157,12 @@ const ReserveOptionSheet = ({
                 {/* 알림 체크박스 */}
                 <div className="flex items-center pb-10">
                     <div className="pr-2">
-                    <input
-                        type="checkbox"
-                        checked={alertCheck}
-                        onChange={() => setAlertCheck((prev) => !prev)}
-                        className="w-5 h-5 text-purple-500 "
-                    />
+                        <input
+                            type="checkbox"
+                            checked={alertCheck}
+                            onChange={() => setAlertCheck((prev) => !prev)}
+                            className="w-5 h-5 text-purple-500 "
+                        />
                     </div>
                     <label className="text-base text-gray-700">
                         업로드 전 알림을 받고 이미지를 확인하고 싶어요!

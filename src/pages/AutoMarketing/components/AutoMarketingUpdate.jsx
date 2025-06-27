@@ -1,8 +1,9 @@
 import React, { useState, useRef, useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { Checkbox } from "@mui/material";
-import DatePicker from "react-datepicker";
-import "react-datepicker/dist/react-datepicker.css";
+import { DayPicker } from "react-day-picker";
+import { ko } from "date-fns/locale";
+import "react-day-picker/dist/style.css";
 
 import { useNavigate } from "react-router-dom";
 import { X } from "lucide-react"; // 또는 다른 아이콘 패키지
@@ -58,7 +59,8 @@ const AutoMarketingUpdate = () => {
 
 
     const handleRepeatChange = (type) => setRepeat(type);
-    const datePickerRef = useRef();    // 날짜용 ref
+    const [dateOpen, setDateOpen] = useState(false);
+    const [selectStep, setSelectStep] = useState(0);
 
     // 수정 로직
     const handleUpdate = async () => {
@@ -165,12 +167,12 @@ const AutoMarketingUpdate = () => {
                 </div>
             </div>
             {/* 기간 선택 */}
-            <div className="">
-                <label className="block font-semibold text-base ">날짜선택</label>
+            <div className="pb-6">
+                <label className="block font-semibold text-base">날짜선택</label>
 
                 <div
                     className="w-full border-b border-gray-300 py-3 cursor-pointer text-lg text-gray-700 flex justify-between items-center"
-                    onClick={() => datePickerRef.current?.setOpen(true)}
+                    onClick={() => setDateOpen(!dateOpen)}
                 >
                     {startDate ? (
                         repeat === "없음" ? (
@@ -194,44 +196,63 @@ const AutoMarketingUpdate = () => {
                     </svg>
                 </div>
 
-                {/* 히든 DatePicker */}
-                {repeat === "없음" ? (
-                    <DatePicker
-                        ref={datePickerRef}
-                        locale="ko"
-                        selected={startDate}
-                        onChange={(date) => {
-                            setStartDate(date);
-                            setEndDate(date); // 반복 없음일 때도 endDate를 맞춰 둠
-                        }}
-                        minDate={new Date()}
-                        dateFormat="yyyy-MM-dd"
-                        className="hidden"
-                        calendarClassName="custom-calendar"
-                        popperPlacement="bottom-start"
-                    />
+                {dateOpen && (
+                    <div className="pt-4">
+                        <DayPicker
+                            mode={repeat === "없음" ? "single" : "range"}
+                            selected={repeat === "없음" ? startDate : { from: startDate, to: endDate }}
+                            onSelect={(range) => {
+                                const today = new Date();
+                                today.setHours(0, 0, 0, 0);
 
-                ) : (
-                    <DatePicker
-                        ref={datePickerRef}
-                        locale="ko"
-                        selectsRange
-                        startDate={startDate}
-                        endDate={endDate}
-                        onChange={(update) => {
-                            const [start, end] = update;
-                            setStartDate(start);
-                            setEndDate(end);
-                        }}
-                        minDate={new Date()}
-                        dateFormat="yyyy-MM-dd"
-                        className="hidden"
-                        calendarClassName="custom-calendar"
-                        popperPlacement="bottom-start"
-                    />
+                                if (repeat === "없음") {
+                                    if (range && range >= today) {
+                                        setStartDate(range);
+                                        setEndDate(range);
+                                        setDateOpen(false);
+                                    }
+                                } else {
+                                    const from = range?.from ?? null;
+                                    const to = range?.to ?? null;
+                                    setStartDate(from);
+                                    setEndDate(to);
 
+                                    if (selectStep === 0 && from) {
+                                        setSelectStep(1);
+                                    } else if (selectStep === 1 && to) {
+                                        setDateOpen(false);
+                                        setSelectStep(0);
+                                    }
+                                }
+                            }}
+                            locale={ko}
+                            numberOfMonths={1}
+                            disabled={(date) => {
+                                const today = new Date();
+                                today.setHours(0, 0, 0, 0);
+
+                                if (repeat === "없음") {
+                                    return date < today;
+                                }
+
+                                if (selectStep === 0) {
+                                    // 시작일 선택 시: 오늘 이전 비활성화
+                                    return date < today;
+                                }
+
+                                if (selectStep === 1) {
+                                    // 종료일 선택 시: 시작일 이전 비활성화
+                                    return date < startDate;
+                                }
+
+                                return false;
+                            }}
+
+                        />
+                    </div>
                 )}
             </div>
+
 
             <div className="pb-2">
                 <div className="font-semibold pb-2">시간선택</div>
@@ -273,7 +294,7 @@ const AutoMarketingUpdate = () => {
                 >
                     <div className="bg-white p-6 rounded-md shadow-md text-center">
                         <p className="text-lg font-semibold">{popupMessage}</p>
-                        <button className="pt-4 px-4 py-2 bg-[#654AEF] text-white rounded" onClick={() => setPopupMessage(null)}>
+                        <button className=" px-4 py-2 bg-[#654AEF] text-white rounded" onClick={() => setPopupMessage(null)}>
                             확인
                         </button>
                     </div>

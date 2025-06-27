@@ -49,7 +49,7 @@ const AutoMarketingFinal = () => {
 
     const [isSheetOpen, setIsSheetOpen] = useState(false);
 
-    const [repeat, setRepeat] = useState("없음");
+    const [repeat, setRepeat] = useState("");
     const [dateRange, setDateRange] = useState([null, null]);
     const [uploadTime, setUploadTime] = useState(null);
     const [alertCheck, setAlertCheck] = useState(true);
