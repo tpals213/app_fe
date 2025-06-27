@@ -1,16 +1,16 @@
 import React, { useState, useEffect } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import AdsSwiper from "../../../Ads/components/detailComponents/AdsSwiper"
 import RetryColor from "../../../../assets/main/retry_color.png"
-
-// import { toCanvas } from "html-to-image";
+import { toCanvas } from "html-to-image";
 
 
 
 const ManualMarketingCameraResult = () => {
-    const { state } = useLocation();
-    // const navigate = useNavigate();
-
+    const location = useLocation();
+    const { state, data } = location.state;
+    const navigate = useNavigate();
+    const [isLoading, setIsLoading] = useState(false)
     const channelToIdMap = {
         "카카오톡": 1,
         "인스타 스토리": 2,
@@ -32,7 +32,9 @@ const ManualMarketingCameraResult = () => {
         store_name,
         road_name,
         main,
-        detail_category_name
+        detail_category_name,
+        insta_copyright,
+        style
     } = state || {};
 
     // 매칭된 숫자 값 추출
@@ -87,8 +89,61 @@ const ManualMarketingCameraResult = () => {
     };
 
     const returnHome = () => {
-        // navigate(`/ads/temp2/${storeBusinessNumber}`);
+        navigate(`/manual/marketing/${data.store_business_number}`, {
+            state: data
+        });
     }
+
+    const redirectNext = async () => {
+        setIsLoading(true);
+        try {
+            const index = checkImages[0];
+
+            let useOptionPath = "";
+            let titlePath = "";
+
+            if (title === "매장소개") titlePath = "intro";
+            else if (title === "이벤트") titlePath = "event";
+
+            if (channel === "인스타그램 스토리" || channel === "카카오톡") {
+                useOptionPath = "4to7";
+            } else if (channel === "인스타그램") {
+                useOptionPath = "1to1";
+            }
+
+            const templateElement = document.getElementById(
+                `template_${titlePath}_${useOptionPath}_${index}`
+            );
+
+            const canvas = await toCanvas(templateElement, {
+                width: templateElement.offsetWidth * 2,
+                height: templateElement.offsetHeight * 2,
+                style: {
+                    transform: "scale(2)",
+                    transformOrigin: "top left",
+                },
+            });
+
+            const imageData = canvas.toDataURL("image/png", 1.0);
+
+            navigate("/manual/marketing/camera/upload", {
+                state: {
+                    imageData,
+                    instaText: insta_copyright,
+                    channel: defaultChannel,
+                    title: defaultTitle,
+                    age: core_f,
+                    style: style,
+                    data: data,
+                },
+            });
+        } catch (error) {
+            console.error("이미지 변환 실패:", error);
+            alert("이미지 처리 중 오류가 발생했습니다.");
+        } finally {
+            setIsLoading(false);
+        }
+    };
 
     return (
         <div className="p-4 bg-white text-black min-h-screen">
@@ -118,7 +173,10 @@ const ManualMarketingCameraResult = () => {
                 tag={detail_category_name}
                 weekday={weekday}
             />
-            <div className="w-full px-6 flex gap-4 pt-20">
+            <div>
+                {insta_copyright}
+            </div>
+            <div className="w-full px-6 flex gap-4 pt-4">
                 {/* 왼쪽 버튼 + 문구 영역 */}
                 <div className="relative w-full pt-6 group">
                     {/* 안내 문구 (hover 시에만 노출) */}
@@ -140,10 +198,20 @@ const ManualMarketingCameraResult = () => {
 
                 {/* 오른쪽 버튼 */}
                 <div className="w-full pt-6">
-                    <button className="bg-[#7864F9] rounded-xl w-full py-3 whitespace-nowrap text-white">
-                        <span className="text-base">다음</span>
+                    <button
+                        className="bg-[#7864F9] rounded-xl w-full py-3 whitespace-nowrap text-white flex justify-center items-center h-12"
+                        onClick={redirectNext}
+                        disabled={isLoading}
+                    >
+                        {isLoading ? (
+                            <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                        ) : (
+                            <span className="text-base">다음</span>
+                        )}
                     </button>
                 </div>
+
+
             </div>
 
 

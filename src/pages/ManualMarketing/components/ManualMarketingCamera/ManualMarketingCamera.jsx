@@ -66,7 +66,7 @@ const ManualMarketingCamera = () => {
                 data,
                 { headers: { "Content-Type": "application/json" } }
             );
-
+            
             const res = response.data;
 
             // 1. 채널
@@ -159,21 +159,20 @@ const ManualMarketingCamera = () => {
                 road_name: data.road_name,
                 main: data.main,
                 temp: data.temp,
+                data: data
             }
         });
-
     };
 
     // 배경 AI 변환
     const handleGenerateAIBackground = async () => {
-        // 이미지 url 처리
         const kakaoJsKey = process.env.REACT_APP_KAKAO_JS_API_KEY;
         if (!kakaoJsKey) {
             console.error("Kakao JavaScript Key가 설정되지 않았습니다.");
             return;
         }
+
         if (!window.Kakao) {
-            // console.log("카카오 SDK 로드 중...");
             const script = document.createElement("script");
             script.src = "https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js";
             script.async = true;
@@ -181,19 +180,20 @@ const ManualMarketingCamera = () => {
                 if (!window.Kakao.isInitialized()) {
                     window.Kakao.init(kakaoJsKey);
                 }
-                handleGenerateAIBackground(imageFile);
+                handleGenerateAIBackground(); // ✅ 인자 없이 재호출
             };
             document.body.appendChild(script);
             return;
         }
+
         if (!window.Kakao.isInitialized()) {
             window.Kakao.init(kakaoJsKey);
         }
-        const file = imageFile;
+
         let uploadedImageUrl = null;
         try {
-            const response = await window.Kakao.Share.uploadImage({ file: [file] });
-            if (response && response.infos && response.infos.original && response.infos.original.url) {
+            const response = await window.Kakao.Share.uploadImage({ file: [imageFile] });
+            if (response?.infos?.original?.url) {
                 uploadedImageUrl = response.infos.original.url;
             } else {
                 console.error("❌ 카카오 이미지 업로드 실패 (응답 없음):", response);
@@ -204,9 +204,23 @@ const ManualMarketingCamera = () => {
             return;
         }
 
-        const url = uploadedImageUrl
-        console.log(url)
-    }
+        navigate("/manual/marketing/camera/loading", {
+            state: {
+                imageUrl: uploadedImageUrl,
+                channel: selectedChannel,
+                title: selectedTitle,
+                age: selectedAge,
+                style: selectedStyle,
+                category: data.detail_category_name,
+                store_name: data.store_name,
+                road_name: data.road_name,
+                main: data.main,
+                temp: data.temp,
+                data: data
+            }
+        });
+    };
+
 
     return (
         <div className="min-h-screen flex flex-col bg-white">

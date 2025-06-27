@@ -97,7 +97,7 @@ const AutoMarketing = ({ storeBusinessNumber }) => {
 
 
     return (
-        <div className="min-h-screen flex flex-col p-8">
+        <div className="min-h-screen flex flex-col p-8 ">
             {/* 로딩 화면 */}
             <button
                 onClick={moveBack}

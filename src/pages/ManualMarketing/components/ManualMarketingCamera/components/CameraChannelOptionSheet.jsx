@@ -16,7 +16,6 @@ const channelOptions = [
 ];
 
 const CameraChannelOptionSheet = ({ selected, aiRecommended, onSelect }) => {
-    console.log(selected)
     return (
         <div>
             <h2 className="text-xl font-bold">홍보 채널 선택</h2>

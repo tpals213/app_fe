@@ -11,7 +11,19 @@ const ManualMarketingCameraLoading = () => {
   useEffect(() => {
     const fetchData = async () => {
       const formData = new FormData();
-      formData.append("image", data.imageFile);
+
+      // ✅ 이미지 처리 분기: imageFile 또는 imageUrl
+      if (data.imageFile) {
+        formData.append("image", data.imageFile); // 파일 업로드
+      } else if (data.imageUrl) {
+        formData.append("image_url", data.imageUrl); // URL 업로드
+      } else {
+        console.error("이미지 정보가 없습니다.");
+        alert("이미지 정보가 없습니다.");
+        navigate(-1);
+        return;
+      }
+
       formData.append("channel", data.channel);
       formData.append("title", data.title);
       formData.append("age", data.age);
@@ -28,10 +40,9 @@ const ManualMarketingCameraLoading = () => {
           formData,
           { headers: { "Content-Type": "multipart/form-data" } }
         );
-
-        // ✅ 완료 후 결과 페이지로 이동
-        navigate("/manual/marketing/camera/result", { state: response.data });
-
+        navigate("/manual/marketing/camera/result", {
+          state: { state: response.data, data: data.data }
+        });
       } catch (error) {
         console.error("요청 실패:", error);
         alert("오류 발생");
@@ -40,7 +51,22 @@ const ManualMarketingCameraLoading = () => {
     };
 
     fetchData();
-  }, []);
+  }, [
+    data.imageFile,
+    data.imageUrl,
+    data.channel,
+    data.title,
+    data.age,
+    data.style,
+    data.category,
+    data.store_name,
+    data.road_name,
+    data.main,
+    data.temp,
+    data.data,
+    navigate
+  ]);
+
 
 
 

@@ -23,6 +23,8 @@ import ManualMarketingAIResult from "./ManualMarketing/components/ManualMarketin
 import ManualMarketingCamera from "./ManualMarketing/components/ManualMarketingCamera/ManualMarketingCamera";
 import ManualMarketingCameraLoading from "./ManualMarketing/components/ManualMarketingCamera/ManualMarketingCameraLoading";
 import ManualMarketingCameraResult from "./ManualMarketing/components/ManualMarketingCamera/ManualMarketingCameraResult";
+import ManualMarketingCameraUpload from "./ManualMarketing/components/ManualMarketingCamera/ManualMarketingCameraUpload";
+
 
 import MyPage from "./MyPage/MyPage";
 import MyRecord from "./MyPage/components/MyRecord";
@@ -48,6 +50,7 @@ const AdsModalPage = ({ type }) => {
     autoRegenLoading: <AutoMarketingRegenLoading storeBusinessNumber={storeBusinessNumber} />,
     autoUpdate: <AutoMarketingUpdate storeBusinessNumber={storeBusinessNumber} />,
     autoFinal : <AutoMarketingFinal storeBusinessNumber={storeBusinessNumber} />,
+
     manual: <ManualMarketing storeBusinessNumber={storeBusinessNumber} />,
     manualAI: <ManualMarketingAI storeBusinessNumber={storeBusinessNumber} />,
     manualAILoading: <ManualMarketingAILoading storeBusinessNumber={storeBusinessNumber} />,
@@ -55,6 +58,8 @@ const AdsModalPage = ({ type }) => {
     camera: <ManualMarketingCamera storeBusinessNumber={storeBusinessNumber} />,
     cameraLoading: <ManualMarketingCameraLoading/>,
     cameraResult : <ManualMarketingCameraResult />,
+    cameraUpload : <ManualMarketingCameraUpload />,
+
     mypage: <MyPage storeBusinessNumber={storeBusinessNumber}/>,
     myrecord: <MyRecord storeBusinessNumber={storeBusinessNumber}/>,
     myticket: <MyTicket storeBusinessNumber={storeBusinessNumber}/>,
