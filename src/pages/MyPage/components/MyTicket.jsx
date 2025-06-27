@@ -131,7 +131,7 @@ const MyTicket = () => {
                         ))}
                     </AdsScroll>
 
-                    <div className="pt-6 text-xs text-gray-600 border-t pt-4">
+                    <div className="pt-6 text-xs text-gray-600 border-t pb-4">
                         <button
                             className="w-full flex justify-between items-center font-semibold text-black"
                             onClick={() => setShowBizInfo(!showBizInfo)}
