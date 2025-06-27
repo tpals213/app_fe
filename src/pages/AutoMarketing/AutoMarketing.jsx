@@ -116,7 +116,7 @@ const AutoMarketing = ({ storeBusinessNumber }) => {
             </div>
 
             <h2 className="text-xl font-bold pb-4 ">마케팅중인 자동화 목록</h2>
-            <div className="flex-grow overflow-y-auto pr-2 custom-scrollbar">
+            <div className="flex-grow overflow-y-auto pr-2 custom-scrollbar max-h-[50vh] border border-gray-300 p-4 rounded-lg">
                 <div className="space-y-4">
                     {marketingList.map((item) => (
                         <div
@@ -166,7 +166,7 @@ const AutoMarketing = ({ storeBusinessNumber }) => {
 
             {/* 하단 버튼 */}
             {/* 하단 고정 버튼 (스크롤과 충돌 없이 화면 하단에 붙음) */}
-            <div className="sticky bottom-0 bg-white pt-4 pb-6 z-10">
+            <div className="sticky bottom-0 bg-white pt-8 pb-6 z-10">
                 <div className="flex gap-4">
                     <button onClick={moveBack} className="bg-gray-400 text-white rounded-xl px-4 py-3 whitespace-nowrap w-full">
                         <p className="text-sm">취소</p>

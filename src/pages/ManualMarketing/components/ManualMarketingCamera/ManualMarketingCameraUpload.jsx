@@ -16,8 +16,7 @@ const ManualMarketingCameraUpload = () => {
     } = location.state || {};
 
     const redirectNext = () => {
-        // 실제 업로드 로직 필요 시 구현
-        console.log("Redirecting with:", {
+        navigate("/manual/marketing/camera/final", { state: {
             imageData,
             channel,
             title,
@@ -25,9 +24,7 @@ const ManualMarketingCameraUpload = () => {
             style,
             data,
             instaText,
-        });
-
-        // 예시: navigate("/your-next-step", { state: { ... } });
+         } });
     };
 
     const returnHome = () => {

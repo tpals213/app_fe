@@ -195,18 +195,16 @@ const AutoMarketingResult = () => {
 
     // 업로드
     const onUpload = async () => {
+        setIsLoading(true);
         const index = checkImages[0];
 
         let useOptionPath = "";
         let titlePath = "";
 
-        if (selections.title === "1") {
-            titlePath = "intro";
-        } else if (selections.title === "3") {
-            titlePath = "event";
-        }
+        if (selections.title === "1") titlePath = "intro";
+        else if (selections.title === "3") titlePath = "event";
 
-        if (selections.channel === "2" || selections.channel === "1") {
+        if (selections.channel === "1" || selections.channel === "2") {
             useOptionPath = "4to7";
         } else if (selections.channel === "3") {
             useOptionPath = "1to1";
@@ -215,27 +213,33 @@ const AutoMarketingResult = () => {
         const templateElement = document.getElementById(`template_${titlePath}_${useOptionPath}_${index}`);
         if (templateElement) {
             try {
-                // ✅ 1. HTML 요소를 캔버스로 변환
                 const canvas = await toCanvas(templateElement, {
                     cacheBust: true,
                 });
 
-                const imageData = canvas.toDataURL("image/png", 1.0); // 100% 품질 유지
+                const imageData = canvas.toDataURL("image/png", 1.0);
+
                 navigate(`/auto/marketing/final/${storeBusinessNumber}`, {
                     state: {
                         image: imageData,
                         selections: selections,
                         instaText: instaText,
-                        storeBusinessNumber: storeBusinessNumber
+                        storeBusinessNumber: storeBusinessNumber,
                     },
                 });
             } catch (error) {
                 console.error("Error capturing high-quality image:", error);
+                alert("이미지 생성 중 오류가 발생했습니다.");
+            } finally {
+                setIsLoading(false);
             }
+        } else {
+            setIsLoading(false);
         }
     };
 
-    
+
+
 
     return (
         <div className="p-4 bg-white text-black min-h-screen">
@@ -340,10 +344,16 @@ const AutoMarketingResult = () => {
                 </div>
                 <button
                     onClick={onUpload}
-                    className="flex-grow py-4 bg-[#7864F9] text-white rounded-xl text-lg"
+                    disabled={isLoading}
+                    className="flex-grow py-4 bg-[#7864F9] text-white rounded-xl text-lg flex justify-center items-center h-12"
                 >
-                    채널 업로드
+                    {isLoading ? (
+                        <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    ) : (
+                        <span className="text-base">채널 업로드</span>
+                    )}
                 </button>
+
             </div>
         </div>
     );
