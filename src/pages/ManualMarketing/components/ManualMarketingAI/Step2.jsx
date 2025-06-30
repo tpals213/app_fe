@@ -4,6 +4,14 @@ import Back from "../../../../assets/login/back_icon.png"
 const Step2 = ({ data, updateData, aiAge, onNext, onBack }) => {
 
   const options = ["20대", "30대", "40대", "50대", "60대이상"];
+  const ageCodeMap = {
+    "1": "10대",
+    "2": "20대",
+    "3": "30대",
+    "4": "40대",
+    "5": "50대",
+    "6": "60대이상"
+  };
   const [attempted, setAttempted] = useState(false);
   const isValid = !!data.age
 
@@ -32,10 +40,9 @@ const Step2 = ({ data, updateData, aiAge, onNext, onBack }) => {
         {options.map((age) => {
           const isSelected = data.age === age;
 
-          const getNormalizedAge = (age) => {
-            return age === "60대이상" ? "60대" : age;
-          };
-          const isRecommended = aiAge?.includes(getNormalizedAge(age));
+          const isRecommended = aiAge?.includes(
+            Object.keys(ageCodeMap).find((key) => ageCodeMap[key] === age)
+          );
 
           return (
             <div key={age} className="relative">

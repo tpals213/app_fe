@@ -47,9 +47,11 @@ const ManualMarketingAIResult = () => {
         road_name,
         main,
         temp,
-        detail_category_name
+        detail_category_name,
+        prompt
     } = state || {};
 
+    const [rePrompt, setRePrompt] = useState(prompt)
 
     const imageSrc = `data:image/png;base64,${origin_image?.[0]}`;
 
@@ -173,7 +175,7 @@ const ManualMarketingAIResult = () => {
 
 
     // 재생성하기
-    const [prompt, setPrompt] = useState("")
+
 
     const reGenerate = () => {
         navigate(`/auto/marketing/regen/loading/${storeBusinessNumber}`, {
@@ -182,7 +184,7 @@ const ManualMarketingAIResult = () => {
                 title: selectedTitle,
                 channel: selectedChannel,
                 age: selectedAge,
-                prompt: prompt, // ✅ 선택한 프롬프트
+                prompt: rePrompt, // ✅ 선택한 프롬프트
                 main: main,
                 temp: temp,
                 store_name: store_name,
@@ -317,7 +319,7 @@ const ManualMarketingAIResult = () => {
 
                         }}
                         onImageClick={(img) => {
-                            setPrompt(img)
+                            setRePrompt(img)
                             closeSheet(); // ✅ 여기서만 닫힘
                         }}
                     />

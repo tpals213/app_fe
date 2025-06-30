@@ -43,6 +43,15 @@ const ManualMarketingCamera = () => {
 
     const [isLoading, setIsLoading] = useState(false)
 
+    const ageMap = {
+        "1": "10대",
+        "2": "20대",
+        "3": "30대",
+        "4": "40대",
+        "5": "50대",
+        "6": "60대 이상"
+    };
+
 
     const handleFileChange = (e) => {
         const file = e.target.files[0];
@@ -95,18 +104,13 @@ const ManualMarketingCamera = () => {
             setAiStyle(styleMap[res.style] || "스타일")
             // 4. 연령대
             if (res.core_f) {
-                const matched = res.core_f.match(/\d{2}/); // "40", "60" 등 숫자만 추출
-                if (matched) {
-                    const age = parseInt(matched[0]);
-                    if (age < 60) {
-                        setSelectedAge(`${age}대`);
-                        setAiAge(`${age}대`);
-                    } else {
-                        setSelectedAge(`${age}대 이상`);
-                        setAiAge(`${age}대 이상`);
-                    }
+                const mappedAge = ageMap[res.core_f];
+                if (mappedAge) {
+                    setSelectedAge(mappedAge);
+                    setAiAge(mappedAge);
                 }
             }
+
 
         } catch (error) {
             console.error("요청 실패:", error);
@@ -302,8 +306,8 @@ const ManualMarketingCamera = () => {
                 height={
                     activeSheet === "channel" ? "h-[43%]" :
                         activeSheet === "title" ? "h-[50%]" :
-                            activeSheet === "age" ? "h-[30%]" :
-                                activeSheet === "style" ? "h-[25%]" :
+                            activeSheet === "age" ? "h-[40%]" :
+                                activeSheet === "style" ? "h-[35%]" :
                                     "h-[43%]"
                 }
             >
