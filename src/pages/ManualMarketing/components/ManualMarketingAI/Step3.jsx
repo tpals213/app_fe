@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from "react";
-import Back from "../../../../assets/login/back_icon.png";
 import Blog from "../../../../assets/sns/blog.png";
 import Feed from "../../../../assets/sns/feed.png";
 import Kakao from "../../../../assets/sns/kakao.png";
 import SMS from "../../../../assets/sns/sms.png";
 import Band from "../../../../assets/sns/band.png";
-import X from "../../../../assets/sns/x.png";
+import X_SNS from "../../../../assets/sns/x.png";
 import Youtube from "../../../../assets/sns/youtube.png";
+import { X } from "lucide-react";
 
 const channels = [
   "카카오톡", "블로그", "문자메시지", "인스타그램",
@@ -19,7 +19,7 @@ const channelIcons = {
   "문자메시지": SMS,
   "인스타그램": Feed,
   "네이버밴드": Band,
-  "X(트위터)": X,
+  "X(트위터)": X_SNS,
   "유튜브": Youtube,
 };
 
@@ -43,11 +43,13 @@ const Step3 = ({ data, updateData, aiChannel, onNext, onBack }) => {
 
   return (
     <div className="p-6">
-      <div className="absolute left-8 top-10" onClick={onBack}>
-        <img src={Back} alt="뒤로 가기" />
+      <div className="flex justify-between items-center pb-4">
+        <button onClick={onBack}>
+          <X className="w-6 h-6 text-gray-600" />
+        </button>
       </div>
 
-      <div className="pt-24 pb-16">
+      <div className="pt-8 pb-8">
         <h2 className="text-2xl font-bold pb-2">
           어떤 <span className="text-[#654AEE] text-2xl">채널</span>에 홍보를 하고싶나요?
         </h2>
@@ -57,7 +59,7 @@ const Step3 = ({ data, updateData, aiChannel, onNext, onBack }) => {
         <p className="text-lg text-red-500 pt-2">채널을 선택해주세요.</p>
       )}
 
-      <div className="flex flex-wrap gap-x-3 gap-y-4 justify-start pb-8">
+      <div className="flex flex-wrap gap-x-3 gap-y-4 justify-start pb-16">
         {channels.map((ch) => {
           const selected = data.channel === ch;
           const channelNum = Number(aiChannel);

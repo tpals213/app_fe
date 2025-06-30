@@ -1,7 +1,8 @@
 import React, { useState } from "react";
-import Back from "../../../../assets/login/back_icon.png"
+import { X } from "lucide-react";
 
 const Step2 = ({ data, updateData, aiAge, onNext, onBack }) => {
+
 
   const options = ["20대", "30대", "40대", "50대", "60대이상"];
   const ageCodeMap = {
@@ -17,15 +18,12 @@ const Step2 = ({ data, updateData, aiAge, onNext, onBack }) => {
 
   return (
     <div className="p-6">
-      <div className="absolute left-8 top-10"
-        onClick={onBack}
-      >
-        <img
-          src={Back}
-          alt="뒤로 가기"
-        />
+      <div className="flex justify-between items-center pb-4">
+        <button onClick={onBack}>
+          <X className="w-6 h-6 text-gray-600" />
+        </button>
       </div>
-      <div className="pt-24 pb-16">
+      <div className="pt-8 pb-2">
         <h2 className="text-2xl font-bold pb-2">
           어떤 <span className="text-[#654AEE] text-2xl">고객</span>에게 홍보를 하고싶나요?
         </h2>
@@ -36,7 +34,7 @@ const Step2 = ({ data, updateData, aiAge, onNext, onBack }) => {
         </p>
       )}
 
-      <div className="grid grid-cols-3 gap-x-3 gap-y-6 py-6">
+      <div className="grid grid-cols-3 gap-x-3 gap-y-6 py-6 pb-16">
         {options.map((age) => {
           const isSelected = data.age === age;
 

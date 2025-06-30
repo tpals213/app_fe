@@ -33,7 +33,7 @@ const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
                 localStorage.setItem("user_id", response.data.user_id); // ✅ 사용자 ID 저장
                 // 로그인 성공 시, 페이지 이동
                 if (userId === "admin") {
-                    navigate("/ads/notice", { state: { type: "A" } });
+                    navigate("/ads/admin", { state: { type: "A" } });
                 } else if (userId === "jyes") {
                     navigate(`/ads/temp2/${storeBusinessNumber}`, { state: { type: "N" } });
                 } else {

@@ -2,12 +2,16 @@
 import React from "react";
 import { useParams } from "react-router-dom";
 
+import Admin from "./Admin/Admin"
+
+import Cms from "./Cms/Cms";
 import AdsLogin from "./AdsLogin/AdsLogin";
 import AdsRegister from "./AdsLogin/AdsRegister";
 import AdsModalTemVer2 from "./Ads/components/AdsModalTemVer2";
 import AdsNotice from "./Notice/AdsNotice";
 import AdsNoticeCreate from "./Notice/components/AdsNoticeCreate";
 import AdsNoticeDetail from "./Notice/components/AdsNoticeDetail";
+
 import AutoMarketing from "./AutoMarketing/AutoMarketing";
 import AutoMarketingLoading from "./AutoMarketing/components/AutoMarketingLoading";
 import AutoMarketingResult from "./AutoMarketing/components/AutoMarketingResult";
@@ -39,6 +43,9 @@ const AdsModalPage = ({ type }) => {
   const handleClose = () => window.close();
 
   const ComponentMap = {
+    admin: <Admin />,
+    cms : <Cms />,
+
     login: <AdsLogin isOpen={true} onClose={handleClose} storeBusinessNumber={storeBusinessNumber} />,
     register: <AdsRegister />,
     temp2: <AdsModalTemVer2 isOpen={true} onClose={handleClose} storeBusinessNumber={storeBusinessNumber} />,

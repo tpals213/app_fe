@@ -1,11 +1,7 @@
 import React, { useState } from "react";
-import Back from "../../../../assets/login/back_icon.png";
 import { useNavigate } from "react-router-dom";
+import { X } from "lucide-react";
 
-const menuList = [
-  "삼겹살", "목살", "항정살", "가브리살", "오겹살",
-  "대패삼겹살", "돼지갈비", "불고기", "껍데기", "돼지막창", "돼지곱창"
-];
 
 const Step1 = ({ data, exData, updateData, onNext }) => {
   const navigate = useNavigate();
@@ -18,13 +14,6 @@ const Step1 = ({ data, exData, updateData, onNext }) => {
     navigate(`/manual/marketing/${storeBusinessNumber}`, { state: exData });
   };
 
-  const handleCategoryClick = (item) => {
-    updateData({
-      category: item,
-      customMenu: "", // 입력 값 초기화
-    });
-  };
-
   const handleCustomInput = (e) => {
     updateData({
       customMenu: e.target.value,
@@ -34,58 +23,49 @@ const Step1 = ({ data, exData, updateData, onNext }) => {
 
   return (
     <div className="p-6">
-      <div className="absolute left-8 top-10" onClick={onBack}>
-        <img src={Back} alt="뒤로 가기" />
+      <div className="flex justify-between items-center pb-4">
+        <button onClick={onBack}>
+          <X className="w-6 h-6 text-gray-600" />
+        </button>
       </div>
 
-      <div className="pt-16 pb-2">
+      <div className="pt-8 pb-2">
         <h2 className="text-2xl font-bold">홍보하고 싶은 업종은 무엇인가요?</h2>
       </div>
 
-      <div className="pb-16">
+      <div className="pb-4">
         <p className="text-gray-500">광고 이미지에 생성될 메뉴예요!</p>
         <p className="text-gray-500">
-          <span className="text-[#654AEE] font-semibold">한 가지</span>를 선택해주세요
+          <span className="text-[#654AEE] font-semibold">세부 메뉴를 입력하세요.</span>
         </p>
       </div>
 
       {attempted && !isValid && (
         <p className="text-lg text-red-500 pt-2">
-          메뉴를 선택하거나 입력해주세요.
+          업종을 입력해주세요.
         </p>
       )}
 
-      <div className="grid grid-cols-3 gap-3 pb-4">
-        {menuList.map((item) => (
-          <button
-            key={item}
-            onClick={() => handleCategoryClick(item)}
-            className={`border rounded-xl px-3 py-4 text-lg ${
-              data.category === item ? "bg-[#654AEE] text-white" : "text-gray-300"
-            }`}
-          >
-            {item}
-          </button>
-        ))}
+      <div className="pt-12 pb-8">
+        <h2 className="font-bold">정확한 세분류 입력은 정교한 이미지 생성이 가능합니다.</h2>
       </div>
 
-      <div className="pt-6 pb-2">
-        <p className="text-xl pb-1">(선택사항) 메뉴 수동입력</p>
-        <p className="text-lg">광고에 사용하고 싶은 메뉴가 있나요?</p>
-      </div>
 
-      <div>
+
+      <fieldset className="border border-[#654AEE] rounded-md px-3  w-full">
+        <legend className="text-[#654AEE] text-sm px-1">세부업종 입력</legend>
         <input
           type="text"
-          placeholder="예시) 숙성돼지고기"
+          placeholder="예) 숙성돼지고기"
           maxLength={20}
           value={data.customMenu || ""}
           onChange={handleCustomInput}
-          className="w-full border border-[#654AEE] px-3 py-4 rounded-xl"
+          className="w-full outline-none placeholder-gray-400 text-base py-2"
         />
-      </div>
+      </fieldset>
 
-      <div className="text-right text-sm pt-1 text-gray-400">
+
+      <div className="text-right text-sm pt-1 text-gray-400 pb-16">
         {(data.customMenu || "").length} / 20자 이내
       </div>
 

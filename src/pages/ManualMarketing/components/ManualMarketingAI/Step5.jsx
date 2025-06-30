@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
-import Back from "../../../../assets/login/back_icon.png";
+
 import axios from "axios";
+import { X } from "lucide-react";
 
 const styleOptions = [
     { key: "1", label: "3D 이미지" },
@@ -96,11 +97,13 @@ const Step5 = ({ data, exData, updateData, onSubmit, onBack }) => {
 
     return (
         <div className="p-6">
-            <div className="absolute left-8 top-10" onClick={onBack}>
-                <img src={Back} alt="뒤로 가기" />
+            <div className="flex justify-between items-center pb-4">
+                <button onClick={onBack}>
+                    <X className="w-6 h-6 text-gray-600" />
+                </button>
             </div>
 
-            <div className="pt-24">
+            <div className="pt-8 ">
                 <h2 className="text-2xl font-bold pb-2">
                     어떤 <span className="text-[#654AEE]">스타일</span>을 사용하고 싶나요?
                 </h2>
@@ -156,7 +159,7 @@ const Step5 = ({ data, exData, updateData, onSubmit, onBack }) => {
             </div>
 
             {/* 이미지 선택 */}
-            <div className="grid grid-cols-2 gap-4 py-4">
+            <div className="grid grid-cols-2 gap-4 py-4 pb-16">
                 {filteredImages.map((img, idx) => (
                     <img
                         key={idx}
@@ -175,7 +178,7 @@ const Step5 = ({ data, exData, updateData, onSubmit, onBack }) => {
             </div>
 
             {/* 하단 버튼 */}
-            <div className="pt-auto flex gap-4 bg-white">
+            <div className="fixed bottom-6 left-0 w-full px-6 flex gap-4">
                 <button
                     className="w-24 py-4 rounded-lg bg-gray-400 text-white"
                     onClick={onBack}

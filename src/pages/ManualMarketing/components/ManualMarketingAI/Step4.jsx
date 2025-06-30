@@ -1,7 +1,6 @@
 import React, { useState } from "react";
-import Back from "../../../../assets/login/back_icon.png"
 import axios from "axios";
-
+import { X } from "lucide-react";
 
 const themes = ["매장홍보", "상품소개", "이벤트", "감사인사"];
 
@@ -53,11 +52,13 @@ const Step4 = ({ data, exData, updateData, aiTitle, onBack, onNext }) => {
   return (
     <div className="flex flex-col min-h-screen p-6 pb-36">
       {/* 상단 */}
-      <div className="absolute left-8 top-10" onClick={onBack}>
-        <img src={Back} alt="뒤로 가기" />
+      <div className="flex justify-between items-center pb-4">
+        <button onClick={onBack}>
+          <X className="w-6 h-6 text-gray-600" />
+        </button>
       </div>
 
-      <div className="pt-24 pb-16">
+      <div className="pt-8 pb-8">
         <h2 className="text-2xl font-bold">어떤 <span className="text-[#654AEE] text-2xl">주제</span>의 홍보를 하고싶나요?</h2>
       </div>
 
@@ -103,7 +104,7 @@ const Step4 = ({ data, exData, updateData, aiTitle, onBack, onNext }) => {
 
 
       {/* 텍스트 입력 */}
-      <div className="pt-6 pb-2">
+      <div className="pt-4 pb-2">
         {data.theme === "상품소개" ? (
           <>
             <p className="text-xl pb-1">(필수사항) 상품소개 내용</p>
@@ -138,7 +139,7 @@ const Step4 = ({ data, exData, updateData, aiTitle, onBack, onNext }) => {
         {(data.customText || "").length} / 100자 이내
       </div>
 
-      <div className="flex justify-end">
+      <div className="flex justify-end pb-16">
         <button
           className="py-3 px-6 rounded-lg bg-[#654AEE] text-white text-lg flex justify-center items-center"
           onClick={genMarketingCopy}
@@ -157,7 +158,7 @@ const Step4 = ({ data, exData, updateData, aiTitle, onBack, onNext }) => {
 
 
       {/* 버튼 */}
-      <div className="pt-auto pt-20 flex gap-4 bg-white">
+      <div className="fixed bottom-6 left-0 w-full px-6 flex gap-4">
         <button
           className="w-24 py-4 rounded-lg bg-gray-400 text-white"
           onClick={onBack}

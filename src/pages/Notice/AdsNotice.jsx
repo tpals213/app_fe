@@ -35,12 +35,14 @@ const AdsNotice = () => {
             
             {/* 글쓰기 버튼 */}
             {type === "A" && (
-                <button 
-                    onClick={handleCreateNotice}
-                    className="pb-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
-                >
-                    글쓰기
-                </button>
+                <div className="pb-4">
+                    <button 
+                        onClick={handleCreateNotice}
+                        className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+                    >
+                        글쓰기
+                    </button>
+                </div>
             )}
 
             {/* AdsNoticeList 컴포넌트 사용 */}
