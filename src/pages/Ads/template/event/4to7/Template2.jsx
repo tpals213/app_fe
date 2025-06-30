@@ -33,38 +33,42 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
             const canvas = canvasRef.current;
             const ctx = canvas.getContext("2d");
 
+            canvas.width = wantWidth;
+            canvas.height = wantHeight;
+
             // 원본 이미지 크기
             const originalWidth = img.width;
             const originalHeight = img.height;
 
-            // 목표 비율 계산
             const targetRatio = wantWidth / wantHeight;
             const originalRatio = originalWidth / originalHeight;
 
             let newWidth, newHeight;
             if (originalRatio > targetRatio) {
-                // 가로가 더 긴 경우 → 세로를 맞추고 가로를 늘림
                 newHeight = wantHeight;
                 newWidth = Math.round(originalWidth * (wantHeight / originalHeight));
             } else {
-                // 세로가 더 긴 경우 → 가로를 맞추고 세로를 늘림
                 newWidth = wantWidth;
                 newHeight = Math.round(originalHeight * (wantWidth / originalWidth));
             }
 
-            // 캔버스 크기 설정 (원본 크기 유지)
-            canvas.width = wantWidth;
-            canvas.height = wantHeight;
+            // ✅ 1. 오프스크린 캔버스 생성해서 리사이징 먼저
+            const offscreenCanvas = document.createElement("canvas");
+            offscreenCanvas.width = newWidth;
+            offscreenCanvas.height = newHeight;
+            const offscreenCtx = offscreenCanvas.getContext("2d");
 
-            // 중앙 크롭 계산
-            const cropX = Math.round((newWidth - wantWidth) / 2);
-            const cropY = Math.round((newHeight - wantHeight) / 2);
+            offscreenCtx.drawImage(img, 0, 0, newWidth, newHeight);
 
-            // 리사이징 후 크롭하여 그리기
+            // ✅ 2. 중앙 크롭
+            const cropX = Math.max(0, Math.round((newWidth - wantWidth) / 2));
+            const cropY = Math.max(0, Math.round((newHeight - wantHeight) / 2));
+
+            // ✅ 3. 최종 캔버스에 크롭해서 그리기
             ctx.drawImage(
-                img,
-                cropX, cropY, wantWidth, wantHeight, // 크롭된 부분
-                0, 0, wantWidth, wantHeight // 캔버스에 맞게 배치
+                offscreenCanvas,
+                cropX, cropY, wantWidth, wantHeight,
+                0, 0, wantWidth, wantHeight
             );
 
             // ✅ 9. SEASON 코드 추가 (우측 하단)
@@ -145,7 +149,7 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
             {finalImage ? (
                 <img
                     src={finalImage}
-                    alt="Template 4"
+                    alt="Template 2"
                     className="w-full h-full object-cover"
                 />
             ) : (

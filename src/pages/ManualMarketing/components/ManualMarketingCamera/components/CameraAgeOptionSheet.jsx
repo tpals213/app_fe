@@ -6,7 +6,7 @@ const CameraAgeOptionSheet = ({ selected, aiRecommended, onSelect }) => {
     return (
         <div>
             <h2 className="text-xl font-bold">대상고객 선택</h2>
-            <p className="text-sm text-gray-600 pb-6">
+            <p className="text-sm text-gray-600 pb-10">
                 누구에게 홍보할지 선택해주세요. 연령대를 선택하시면 선택하신 연령대가 가장 선호하는 홍보문구와 이미지 스타일로 정해드립니다.
             </p>
             <div className="flex flex-wrap gap-2">

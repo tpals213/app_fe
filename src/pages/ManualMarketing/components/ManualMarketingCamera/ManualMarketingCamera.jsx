@@ -66,7 +66,7 @@ const ManualMarketingCamera = () => {
                 data,
                 { headers: { "Content-Type": "application/json" } }
             );
-            
+
             const res = response.data;
 
             // 1. 채널
@@ -163,6 +163,8 @@ const ManualMarketingCamera = () => {
             }
         });
     };
+
+
 
     // 배경 AI 변환
     const handleGenerateAIBackground = async () => {
