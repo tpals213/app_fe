@@ -144,7 +144,6 @@ const MyCalendar = () => {
     const handleDayClick = (dateObj) => {
         if (!dateObj) return;
         setSelectedDay(dateObj);
-        console.log("Selected date:", dateObj.format("YYYY-MM-DD"));
     };
 
     // 마케팅 기록 반복에 따른 채널 목록 가져오기

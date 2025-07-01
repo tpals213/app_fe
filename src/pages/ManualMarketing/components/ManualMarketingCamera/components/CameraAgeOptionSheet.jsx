@@ -3,7 +3,6 @@ import React from "react";
 const ageOptions = ["20대", "30대", "40대", "50대", "60대 이상"];
 
 const CameraAgeOptionSheet = ({ selected, aiRecommended, onSelect }) => {
-    console.log(aiRecommended)
     return (
         <div>
             <h2 className="text-xl font-bold">대상고객 선택</h2>

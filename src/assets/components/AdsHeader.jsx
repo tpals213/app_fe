@@ -8,6 +8,8 @@ import AdsSideBar from "./AdsSideBar";
 import AI from "../icon/star_icon.png";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
+import { FiMenu } from "react-icons/fi"; // 상단에 추가
+
 
 const AdsHeader = ({ imageList, data }) => {
   const navigate = useNavigate();
@@ -66,9 +68,9 @@ const AdsHeader = ({ imageList, data }) => {
   }
 
   return (
-    <div className="relative w-full h-[55vh]">
+    <div className="relative w-full ">
       {/* Swiper 영역 */}
-      <div className="relative w-full h-[55vh]">
+      <div className="relative w-full ">
         <Swiper
           modules={[Pagination]}
           pagination={{
@@ -102,19 +104,7 @@ const AdsHeader = ({ imageList, data }) => {
           onClick={() => setSidebarOpen(!isSidebarOpen)}
           className="z-10"
         >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="w-6 h-6 text-white"
-          >
-            <line x1="3" y1="6" x2="21" y2="6" />
-            <line x1="3" y1="12" x2="21" y2="12" />
-            <line x1="3" y1="18" x2="21" y2="18" />
-          </svg>
+          <FiMenu className="w-6 h-6 text-white" />
         </button>
 
         <div className="flex items-center space-x-4 z-10">

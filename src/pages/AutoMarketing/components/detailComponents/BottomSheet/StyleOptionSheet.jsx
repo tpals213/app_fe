@@ -16,7 +16,6 @@ const StyleOptionSheet = ({ selected, recommended, onSelect, onImageClick, detai
     useEffect(() => {
         const getStyleImageRequest = async () => {
             try {
-                console.log(detail_category_name)
                 const response = await axios.post(
                     `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/auto/style/image`,{detail_category_name},
                     {

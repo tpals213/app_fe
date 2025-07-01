@@ -12,6 +12,8 @@ import StyleOptionSheet from "../../../AutoMarketing/components/detailComponents
 import { toCanvas } from "html-to-image";
 
 
+
+
 const styleOptions = {
     "1": "3D 감성", "2": "포토실사", "3": "캐릭터/만화",
     "4": "레트로", "5": "AI모델", "6": "예술",
@@ -238,7 +240,7 @@ const ManualMarketingAIResult = () => {
         }
     };
 
-    
+
 
     return (
         <div className="p-4 bg-white text-black min-h-screen">
@@ -325,7 +327,6 @@ const ManualMarketingAIResult = () => {
                     />
                 )}
             </BottomSheet>
-
 
             <div className="flex gap-2 w-full pt-4">
                 <div className="flex flex-row border-2 border-[#7864F9] rounded-xl items-center px-1">

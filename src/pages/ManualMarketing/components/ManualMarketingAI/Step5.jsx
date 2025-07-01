@@ -167,7 +167,7 @@ const Step5 = ({ data, exData, updateData, onSubmit, onBack }) => {
                         alt={`스타일 이미지 ${idx + 1}`}
                         onClick={() => {
                             setSelectedImage(img);
-                            updateData({ prompt: img.ptompt });
+                            updateData({ prompt: img.prompt });
                             updateData({ style: img.design_id });
                         }}
 

@@ -98,7 +98,7 @@ const Step3 = ({ data, updateData, aiChannel, onNext, onBack }) => {
 
       {data.channel === "인스타그램" && (
         <div className="bg-gray-100 p-4 rounded pt-4">
-          <p className="text-lg text-gray-700 pb-4">
+          <p className="text-lg text-gray-700 pb-8">
             인스타그램 업로드시 어느곳에 업로드할 예정인가요?
           </p>
           <div className="flex gap-3">
