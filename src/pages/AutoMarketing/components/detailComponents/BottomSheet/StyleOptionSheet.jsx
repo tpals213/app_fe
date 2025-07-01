@@ -10,20 +10,22 @@ const styleOptions = [
     { key: "6", label: "예술" },
 ];
 
-const StyleOptionSheet = ({ selected, recommended, onSelect, onImageClick }) => {
+const StyleOptionSheet = ({ selected, recommended, onSelect, onImageClick, detail_category_name }) => {
     const [imageList, setImageList] = useState([]);
 
     useEffect(() => {
         const getStyleImageRequest = async () => {
             try {
+                console.log(detail_category_name)
                 const response = await axios.post(
-                    `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/auto/style/image`,
+                    `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/auto/style/image`,{detail_category_name},
                     {
                         headers: {
                             "Content-Type": "application/json",
                         },
                     }
                 );
+
                 setImageList(response.data.image_list);
             } catch (error) {
                 console.error("이미지 불러오는 중 오류:", error);
@@ -31,11 +33,11 @@ const StyleOptionSheet = ({ selected, recommended, onSelect, onImageClick }) => 
             }
         };
         getStyleImageRequest();
-    }, []);
+    }, [detail_category_name]);
 
     // ✅ 현재 선택된 스타일의 이미지 필터링
     const filteredImages = imageList.filter(
-        (img) => String(img.DESIGN_ID) === selected
+        (img) => String(img.design_id) === selected
     );
 
     // 스크롤 드래그 관련
@@ -104,8 +106,8 @@ const StyleOptionSheet = ({ selected, recommended, onSelect, onImageClick }) => 
                 {filteredImages.map((img, idx) => (
                     <img
                         key={idx}
-                        src={img.PATH}
-                        onClick={() => onImageClick(img.PROMPT)} // ✅ 이미지 클릭 시 부모로 전달
+                        src={img.path}
+                        onClick={() => onImageClick(img.prompt)} // ✅ 이미지 클릭 시 부모로 전달
                         alt={`style-${selected}-${idx}`}
                         className="w-full rounded-lg object-cover cursor-pointer"
                     />

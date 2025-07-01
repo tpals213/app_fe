@@ -92,7 +92,7 @@ const Step5 = ({ data, exData, updateData, onSubmit, onBack }) => {
     };
 
     const filteredImages = imageList.filter(
-        (img) => String(img.DESIGN_ID) === selectedStyle
+        (img) => String(img.design_id) === selectedStyle
     );
 
     return (
@@ -163,22 +163,22 @@ const Step5 = ({ data, exData, updateData, onSubmit, onBack }) => {
                 {filteredImages.map((img, idx) => (
                     <img
                         key={idx}
-                        src={img.PATH}
+                        src={img.path}
                         alt={`스타일 이미지 ${idx + 1}`}
                         onClick={() => {
                             setSelectedImage(img);
-                            updateData({ prompt: img.PROMPT });
-                            updateData({ style: img.DESIGN_ID });
+                            updateData({ prompt: img.ptompt });
+                            updateData({ style: img.design_id });
                         }}
 
                         className={`rounded-lg w-full object-cover cursor-pointer border-4 transition 
-              ${selectedImage?.PATH === img.PATH ? "border-[#654AEE]" : "border-transparent"}`}
+              ${selectedImage?.path === img.path ? "border-[#654AEE]" : "border-transparent"}`}
                     />
                 ))}
             </div>
 
             {/* 하단 버튼 */}
-            <div className="fixed bottom-6 left-0 w-full px-6 flex gap-4">
+            <div className="fixed bottom-6 left-0 w-full px-6 flex gap-4 bg-white py-2">
                 <button
                     className="w-24 py-4 rounded-lg bg-gray-400 text-white"
                     onClick={onBack}
