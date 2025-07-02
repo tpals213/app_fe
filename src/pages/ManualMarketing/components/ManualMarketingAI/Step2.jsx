@@ -2,19 +2,14 @@ import React, { useState } from "react";
 import { X } from "lucide-react";
 
 const Step2 = ({ data, updateData, aiAge, onNext, onBack }) => {
-
-
   const options = ["20대", "30대", "40대", "50대", "60대이상"];
-  const ageCodeMap = {
-    "1": "10대",
-    "2": "20대",
-    "3": "30대",
-    "4": "40대",
-    "5": "50대",
-    "6": "60대이상"
-  };
+
   const [attempted, setAttempted] = useState(false);
-  const isValid = !!data.age
+  const isValid = !!data.age;
+
+  // AI 추천 연령 추출 및 정규화
+  const extractedAge = aiAge?.match(/(10|20|30|40|50|60)대( 이상)?/)?.[0];
+  const normalizedAge = extractedAge === "60대 이상" ? "60대이상" : extractedAge;
 
   return (
     <div className="p-6">
@@ -29,18 +24,13 @@ const Step2 = ({ data, updateData, aiAge, onNext, onBack }) => {
         </h2>
       </div>
       {attempted && !isValid && (
-        <p className="text-lg text-red-500 pt-2">
-          연령을 선택해주세요.
-        </p>
+        <p className="text-lg text-red-500 pt-2">연령을 선택해주세요.</p>
       )}
 
       <div className="grid grid-cols-3 gap-x-3 gap-y-6 py-6 pb-16">
         {options.map((age) => {
           const isSelected = data.age === age;
-
-          const isRecommended = aiAge?.includes(
-            Object.keys(ageCodeMap).find((key) => ageCodeMap[key] === age)
-          );
+          const isRecommended = normalizedAge === age;
 
           return (
             <div key={age} className="relative">
@@ -49,7 +39,7 @@ const Step2 = ({ data, updateData, aiAge, onNext, onBack }) => {
                   <div className="bg-[#7864F9] text-white text-[10px] font-bold px-3 py-0.5 rounded-full relative whitespace-nowrap">
                     AI추천
                     <div className="absolute left-1/2 -bottom-1 w-1 h-1 -translate-x-1/2 
-              border-l-4 border-r-4 border-t-4 border-l-transparent border-r-transparent border-t-[#7864F9]" />
+                      border-l-4 border-r-4 border-t-4 border-l-transparent border-r-transparent border-t-[#7864F9]" />
                   </div>
                 </div>
               )}
@@ -66,19 +56,13 @@ const Step2 = ({ data, updateData, aiAge, onNext, onBack }) => {
       </div>
 
       <div className="fixed bottom-6 left-0 w-full px-6 flex gap-4">
-        {/* 취소 버튼 - 작게 */}
-        <button
-          className="w-24 py-4 rounded-lg bg-gray-400 text-white"
-          onClick={onBack}
-        >
+        <button className="w-24 py-4 rounded-lg bg-gray-400 text-white" onClick={onBack}>
           취소
         </button>
-
-        {/* 다음 버튼 - 크게 */}
         <button
           className="flex-1 py-4 rounded-lg bg-[#654AEE] text-white"
           onClick={() => {
-            setAttempted(true); // 버튼 눌렀다는 기록
+            setAttempted(true);
             if (!isValid) return;
             onNext();
           }}
