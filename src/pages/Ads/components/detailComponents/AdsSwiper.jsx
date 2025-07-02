@@ -59,20 +59,22 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
     loadTemplates();
   }, [folderTitle, folderUseOption]); // ✅ `useEffect`의 의존성을 최소화하여 ESLint 경고 해결
 
-  const handleSave = async (id) => {
-    console.log(`🟡 handleSave called for id: ${id}`);
-
-    await onSave(id);
-
+  const handleSave = (id) => {
+    // ✅ 먼저 UI 상태부터 토글
     setSavedMap((prev) => {
       const updated = {
         ...prev,
         [id]: !prev[id],
       };
-      console.log("✅ savedMap updated:", updated);
       return updated;
     });
+
+    // ✅ 저장은 비동기로 수행 (UI 반응 빠르게)
+    setTimeout(() => {
+      onSave(id); // await 제거 – 사용자 체감상 빠르게
+    }, 0);
   };
+
 
 
 
