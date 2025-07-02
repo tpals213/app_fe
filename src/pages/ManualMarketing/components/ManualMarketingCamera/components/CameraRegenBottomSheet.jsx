@@ -6,13 +6,15 @@ import CameraRegenAgeSheet from "./CameraRegenAgeSheet";
 import CameraRegenStyleSheet from "./CameraRegenStyleSheet";
 import CameraRegenTitleSheet from "./CameraRegenTitleSheet";
 import CameraRegenChannelSheet from "./CameraRegenChannelSheet";
+import axios from "axios";
 
 const CameraRegenBottomSheet = ({
     open, onOpenChange,
     regenChannel, setRegenChannel, aiChannel,
     regenTitle, setRegenTitle, aiTitle,
     regenAge, setRegenAge, aiAge,
-    regenStyle, setRegenStyle, aiStyle
+    regenStyle, setRegenStyle, aiStyle,
+    origin_image
 }) => {
 
     const [openChannelSheet, setOpenChannelSheet] = useState(false)
@@ -20,6 +22,31 @@ const CameraRegenBottomSheet = ({
     const [openAgeSheet, setOpenAgeSheet] = useState(false);
     const [openStyleSheet, setOpenStyleSheet] = useState(false);
 
+    const onRegen = async () => {
+
+        const regenData = {
+            regenAge : regenAge,
+            regenChannel : regenChannel,
+            regenStyle : regenStyle,
+            regenTitle : regenTitle,
+            origin_image
+        }
+        console.log(regenData)
+
+        // try {
+        //     const response = await axios.post(
+        //         `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/manual/app/camera`,
+                
+        //     );
+        //     // ✅ 요청 성공 시 콜백 실행
+            
+        // } catch (error) {
+        //     console.error("재생성 요청 실패:", error);
+            
+        // } finally {
+            
+        // }
+    };
 
     return (
         <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -27,7 +54,7 @@ const CameraRegenBottomSheet = ({
                 <Dialog.Overlay className="fixed inset-0 bg-black/40 z-40" />
                 <AnimatePresence>
                     {open && (
-                        <Dialog.Content asChild>
+                        <Dialog.Content>
                             <motion.div
                                 initial={{ y: "100%" }}
                                 animate={{ y: 0 }}
@@ -78,6 +105,7 @@ const CameraRegenBottomSheet = ({
                                     <button
                                         onClick={() => {
                                             // ✅ 실제 재생성 로직 호출
+                                            onRegen();
                                             onOpenChange(false);
                                         }}
                                         className="flex-1 py-3 rounded-xl bg-[#7864F9] text-white text-sm font-semibold"

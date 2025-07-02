@@ -58,10 +58,10 @@ const ManualMarketingCameraResult = () => {
 
     // 바텀 시트 설정
     const [open, setOpen] = useState(false);
-    const [regenChannel , setRegenChannel] = useState(channel)
+    const [regenChannel, setRegenChannel] = useState(channel)
     const [aiChannel] = useState(channel)
     const [regenTitle, setRegenTitle] = useState(title)
-    const [aiTitle]  = useState(title)
+    const [aiTitle] = useState(title)
     const [regenAge, setRegenAge] = useState(core_f)
     const [aiAge] = useState(core_f)
     const [regenStyle, setRegenStyle] = useState(style)
@@ -105,6 +105,12 @@ const ManualMarketingCameraResult = () => {
     }
 
     const redirectNext = async () => {
+        // ✅ 선택된 이미지 없을 경우 처리
+        if (!checkImages || checkImages.length === 0) {
+            alert("이미지를 선택해주세요.");
+            return;
+        }
+
         setIsLoading(true);
         try {
             const index = checkImages[0];
@@ -205,20 +211,21 @@ const ManualMarketingCameraResult = () => {
                         <span className="text-base">다시 생성하기</span>
                         <img src={RetryColor} className="pl-2" alt="재생성" />
                     </button>
-                    <CameraRegenBottomSheet 
-                        open={open} onOpenChange={setOpen} 
-                        regenChannel = {regenChannel}
-                        setRegenChannel = {setRegenChannel}
-                        aiChannel = {aiChannel}
-                        regenTitle = {regenTitle}
-                        setRegenTitle = {setRegenTitle}
-                        aiTitle = {aiTitle}
-                        regenAge = {regenAge}
-                        setRegenAge = {setRegenAge}
-                        aiAge = {aiAge}
-                        regenStyle = {regenStyle}
-                        setRegenStyle = {setRegenStyle}
-                        aiStyle = {aiStyle}
+                    <CameraRegenBottomSheet
+                        open={open} onOpenChange={setOpen}
+                        regenChannel={regenChannel}
+                        setRegenChannel={setRegenChannel}
+                        aiChannel={aiChannel}
+                        regenTitle={regenTitle}
+                        setRegenTitle={setRegenTitle}
+                        aiTitle={aiTitle}
+                        regenAge={regenAge}
+                        setRegenAge={setRegenAge}
+                        aiAge={aiAge}
+                        regenStyle={regenStyle}
+                        setRegenStyle={setRegenStyle}
+                        aiStyle={aiStyle}
+                        origin_image={origin_image}
                     />
                 </div>
 
