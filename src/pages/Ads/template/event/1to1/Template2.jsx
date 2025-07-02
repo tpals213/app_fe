@@ -14,53 +14,62 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
 
 
     useEffect(() => {
-        if (!imageUrl) return;
+    if (!imageUrl) return;
 
-        const img = new Image();
-        img.src = imageUrl;
-        img.crossOrigin = "Anonymous"; // 크로스 도메인 문제 방지
+    const img = new Image();
+    img.src = imageUrl;
+    img.crossOrigin = "Anonymous"; // 크로스 도메인 문제 방지
 
-        img.onload = () => {
-            const canvas = canvasRef.current;
-            const ctx = canvas.getContext("2d");
+    img.onload = () => {
+        const canvas = canvasRef.current;
+        const ctx = canvas.getContext("2d");
 
-            // 원본 이미지 크기
-            const originalWidth = img.width;
-            const originalHeight = img.height;
+        const targetWidth = 1024;
+        const targetHeight = 1024;
 
-            // 목표 비율 계산
-            const targetRatio = wantWidth / wantHeight;
-            const originalRatio = originalWidth / originalHeight;
+        // 원본 이미지 크기
+        const originalWidth = img.width;
+        const originalHeight = img.height;
 
-            let newWidth, newHeight;
-            if (originalRatio > targetRatio) {
-                newHeight = wantHeight;
-                newWidth = Math.round(originalWidth * (wantHeight / originalHeight));
-            } else {
-                newWidth = wantWidth;
-                newHeight = Math.round(originalHeight * (wantWidth / originalWidth));
-            }
+        const originalRatio = originalWidth / originalHeight;
+        const targetRatio = targetWidth / targetHeight;
 
-            // 캔버스 크기 설정
-            canvas.width = wantWidth;
-            canvas.height = wantHeight;
+        let resizedWidth, resizedHeight;
+        if (originalRatio > targetRatio) {
+            // 가로가 더 긴 경우
+            resizedHeight = targetHeight;
+            resizedWidth = Math.round(originalWidth * (targetHeight / originalHeight));
+        } else {
+            // 세로가 더 긴 경우
+            resizedWidth = targetWidth;
+            resizedHeight = Math.round(originalHeight * (targetWidth / originalWidth));
+        }
 
-            // 중앙 크롭 계산
-            const cropX = Math.round((newWidth - wantWidth) / 2);
-            const cropY = Math.round((newHeight - wantHeight) / 2);
+        // ✅ 오프스크린에서 먼저 리사이징
+        const offscreenCanvas = document.createElement("canvas");
+        offscreenCanvas.width = resizedWidth;
+        offscreenCanvas.height = resizedHeight;
+        const offCtx = offscreenCanvas.getContext("2d");
+        offCtx.drawImage(img, 0, 0, resizedWidth, resizedHeight);
 
-            // 리사이징 후 크롭하여 그리기
-            ctx.drawImage(
-                img,
-                cropX, cropY, wantWidth, wantHeight, // 크롭된 부분
-                0, 0, wantWidth, wantHeight // 캔버스에 맞게 배치
-            );
+        // ✅ 중앙 크롭 좌표 계산
+        const cropX = Math.max(0, Math.round((resizedWidth - targetWidth) / 2));
+        const cropY = Math.max(0, Math.round((resizedHeight - targetHeight) / 2));
 
-            // ✅ 최종 이미지 저장
-            const finalImageUrl = canvas.toDataURL("image/png");
-            setFinalImage(finalImageUrl);
-        };
-    }, [imageUrl, text]);
+        // ✅ 실제 캔버스에 크롭된 이미지 그리기
+        canvas.width = targetWidth;
+        canvas.height = targetHeight;
+        ctx.drawImage(
+            offscreenCanvas,
+            cropX, cropY, targetWidth, targetHeight,
+            0, 0, targetWidth, targetHeight
+        );
+
+        const finalImageUrl = canvas.toDataURL("image/png");
+        setFinalImage(finalImageUrl);
+    };
+}, [imageUrl, text]);
+
 
     const extractTexts = (text) => {
         let topText = "";

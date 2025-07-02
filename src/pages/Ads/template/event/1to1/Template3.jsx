@@ -18,72 +18,73 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
 
         const img = new Image();
         img.src = imageUrl;
-        img.crossOrigin = "Anonymous"; // 크로스 도메인 문제 방지
+        img.crossOrigin = "Anonymous";
 
         const topImg = new Image();
-        topImg.src = "/assets/template_back/event/1to1/ver2/back_top.png"; // QR 코드 이미지
+        topImg.src = "/assets/template_back/event/1to1/ver2/back_top.png";
         topImg.crossOrigin = "Anonymous";
 
         const btImg = new Image();
-        btImg.src = "/assets/template_back/event/1to1/ver2/back_bottom.png"; // QR 코드 이미지
+        btImg.src = "/assets/template_back/event/1to1/ver2/back_bottom.png";
         btImg.crossOrigin = "Anonymous";
 
         img.onload = () => {
             const canvas = canvasRef.current;
             const ctx = canvas.getContext("2d");
 
-            // 원본 이미지 크기
+            const targetWidth = 1024;
+            const targetHeight = 1024;
+
             const originalWidth = img.width;
             const originalHeight = img.height;
 
-            // 목표 비율 계산
-            const targetRatio = wantWidth / wantHeight;
             const originalRatio = originalWidth / originalHeight;
+            const targetRatio = targetWidth / targetHeight;
 
-            let newWidth, newHeight;
+            let resizedWidth, resizedHeight;
             if (originalRatio > targetRatio) {
-                newHeight = wantHeight;
-                newWidth = Math.round(originalWidth * (wantHeight / originalHeight));
+                resizedHeight = targetHeight;
+                resizedWidth = Math.round(originalWidth * (targetHeight / originalHeight));
             } else {
-                newWidth = wantWidth;
-                newHeight = Math.round(originalHeight * (wantWidth / originalWidth));
+                resizedWidth = targetWidth;
+                resizedHeight = Math.round(originalHeight * (targetWidth / originalWidth));
             }
 
-            // 캔버스 크기 설정
-            canvas.width = wantWidth;
-            canvas.height = wantHeight;
+            // ✅ 오프스크린 캔버스 생성 후 리사이징
+            const offscreenCanvas = document.createElement("canvas");
+            offscreenCanvas.width = resizedWidth;
+            offscreenCanvas.height = resizedHeight;
+            const offCtx = offscreenCanvas.getContext("2d");
+            offCtx.drawImage(img, 0, 0, resizedWidth, resizedHeight);
 
-            // 중앙 크롭 계산
-            const cropX = Math.round((newWidth - wantWidth) / 2);
-            const cropY = Math.round((newHeight - wantHeight) / 2);
+            // ✅ 중앙 크롭
+            const cropX = Math.max(0, Math.round((resizedWidth - targetWidth) / 2));
+            const cropY = Math.max(0, Math.round((resizedHeight - targetHeight) / 2));
 
-            // 리사이징 후 크롭하여 그리기
+            // ✅ 최종 캔버스에 크롭된 이미지 출력
+            canvas.width = targetWidth;
+            canvas.height = targetHeight;
             ctx.drawImage(
-                img,
-                cropX, cropY, wantWidth, wantHeight, // 크롭된 부분
-                0, 0, wantWidth, wantHeight // 캔버스에 맞게 배치
+                offscreenCanvas,
+                cropX, cropY, targetWidth, targetHeight,
+                0, 0, targetWidth, targetHeight
             );
 
-            // ✅ 9. SEASON 코드 추가 (우측 하단)
+            // ✅ 상단 배경
             const topWidth = 1024;
             const topHeight = 173;
-            const topX = 0
-            const topY = 0
+            ctx.drawImage(topImg, 0, 0, topWidth, topHeight);
 
-            ctx.drawImage(topImg, topX, topY, topWidth, topHeight);
-
+            // ✅ 하단 배경
             const btWidth = 1024;
             const btHeight = 490;
-            const btX = 0
-            const btY = 534
+            ctx.drawImage(btImg, 0, 534, btWidth, btHeight);
 
-            ctx.drawImage(btImg, btX, btY, btWidth, btHeight);
-
-            // ✅ 최종 이미지 저장
             const finalImageUrl = canvas.toDataURL("image/png");
             setFinalImage(finalImageUrl);
         };
     }, [imageUrl, text]);
+
 
     const extractTexts = (text) => {
         let topText = "";
