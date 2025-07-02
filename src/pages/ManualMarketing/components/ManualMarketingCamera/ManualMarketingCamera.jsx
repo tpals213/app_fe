@@ -104,13 +104,25 @@ const ManualMarketingCamera = () => {
             setAiStyle(styleMap[res.style] || "스타일")
             // 4. 연령대
             if (res.core_f) {
-                const mappedAge = ageMap[res.core_f];
+                let mappedAge = null;
+
+                if (typeof res.core_f === "string") {
+                    if (["1", "2", "3", "4", "5", "6"].includes(res.core_f)) {
+                        // 숫자 코드로 들어온 경우
+                        mappedAge = ageMap[res.core_f];
+                    } else {
+                        // "여자 40대 (20.7%)" 같은 문자열인 경우
+                        const extractedAge = res.core_f.match(/(10|20|30|40|50|60)대( 이상)?/)?.[0];
+                        mappedAge = extractedAge === "60대 이상" ? "60대이상" : extractedAge;
+                    }
+                }
+
                 if (mappedAge) {
                     setSelectedAge(mappedAge);
                     setAiAge(mappedAge);
                 }
             }
-            console.log(res.core_f)
+
 
 
         } catch (error) {
