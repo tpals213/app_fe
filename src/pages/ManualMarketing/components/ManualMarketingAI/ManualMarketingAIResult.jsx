@@ -49,6 +49,7 @@ const ManualMarketingAIResult = () => {
         road_name,
         main,
         temp,
+        menu,
         detail_category_name,
         prompt
     } = state || {};
@@ -190,7 +191,7 @@ const ManualMarketingAIResult = () => {
                 main: main,
                 temp: temp,
                 store_name: store_name,
-                detail_category_name: detail_category_name,
+                detail_category_name: menu,
                 road_name: road_name,
                 store_business_number: storeBusinessNumber
             },
@@ -267,7 +268,7 @@ const ManualMarketingAIResult = () => {
                 storeName={store_name}
                 roadName={road_name}
                 weather={main}
-                tag={detail_category_name}
+                tag={menu}
                 weekday={weekday}
             />
 
@@ -331,6 +332,7 @@ const ManualMarketingAIResult = () => {
                             setRePrompt(img)
                             closeSheet(); // ✅ 여기서만 닫힘
                         }}
+                        detail_category_name= {detail_category_name}
                     />
                 )}
             </BottomSheet>
