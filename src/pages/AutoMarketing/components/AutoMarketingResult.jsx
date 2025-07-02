@@ -46,7 +46,8 @@ const AutoMarketingResult = () => {
         road_name,
         main,
         temp,
-        detail_category_name
+        detail_category_name,
+        prompt
     } = state || {};
 
 
@@ -172,16 +173,17 @@ const AutoMarketingResult = () => {
 
 
     // 재생성하기
-    const [prompt, setPrompt] = useState("")
+    const [initPrompt, setInitPrompt] = useState(prompt)
 
     const reGenerate = () => {
+        // console.log(initPrompt)
         navigate(`/auto/marketing/regen/loading/${storeBusinessNumber}`, {
             state: {
                 style: selectedStyle,
                 title: selectedTitle,
                 channel: selectedChannel,
                 age: selectedAge,
-                prompt: prompt, // ✅ 선택한 프롬프트
+                prompt: initPrompt, // ✅ 선택한 프롬프트
                 main: main,
                 temp: temp,
                 store_name: store_name,
@@ -318,10 +320,10 @@ const AutoMarketingResult = () => {
                         onSelect={(value) => {
                             setSelectedStyle(value);
                             setSelections(prev => ({ ...prev, style: value }));
-
+                            
                         }}
                         onImageClick={(img) => {
-                            setPrompt(img)
+                            setInitPrompt(img)
                             closeSheet(); // ✅ 여기서만 닫힘
                         }}
                     />
@@ -330,23 +332,20 @@ const AutoMarketingResult = () => {
 
 
             <div className="flex gap-2 w-full pt-4">
-                <div className="flex flex-row border-2 border-[#7864F9] rounded-xl items-center px-1">
-                    <button
-                        onClick={reGenerate}
-                        className="w-40 py-3 text-[#7864F9] text-lg"
-                    >
-                        다시 생성하기
-                    </button>
-                    <img
-                        src={RetryColor}
-                        className="w-6 h-6"
-                        alt="재생성 아이콘"
-                    />
-                </div>
+                {/* 왼쪽 버튼 통일 */}
+                <button
+                    onClick={reGenerate}
+                    className="flex items-center justify-center gap-2 border-2 border-[#7864F9] rounded-xl text-[#7864F9] text-base h-12 px-4 w-full"
+                >
+                    <span>다시 생성하기</span>
+                    <img src={RetryColor} className="w-5 h-5" alt="재생성 아이콘" />
+                </button>
+
+                {/* 오른쪽 업로드 버튼 */}
                 <button
                     onClick={onUpload}
                     disabled={isLoading}
-                    className="flex-grow py-4 bg-[#7864F9] text-white rounded-xl text-lg flex justify-center items-center h-12"
+                    className="flex-grow py-3 bg-[#7864F9] text-white rounded-xl text-base flex justify-center items-center h-12 w-full"
                 >
                     {isLoading ? (
                         <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -354,8 +353,8 @@ const AutoMarketingResult = () => {
                         <span className="text-base">채널 업로드</span>
                     )}
                 </button>
-
             </div>
+
         </div>
     );
 };

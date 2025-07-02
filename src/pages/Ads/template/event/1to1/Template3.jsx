@@ -7,8 +7,7 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     const [finalImage, setFinalImage] = useState(null);
     // console.log(weather)
     // ✅ 크롭 영역 (원본 크기 유지)
-    const wantWidth = 1024;
-    const wantHeight = 1024;
+
 
     // const topText = roadName.split(" ")[1] + " | " + tag + " | " + weather + " | " + weekday;
 
