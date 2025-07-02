@@ -335,7 +335,7 @@ const AutoMarketingResult = () => {
                 {/* 왼쪽 버튼 통일 */}
                 <button
                     onClick={reGenerate}
-                    className="flex items-center justify-center gap-2 border-2 border-[#7864F9] rounded-xl text-[#7864F9] text-base h-12 px-4 w-full"
+                    className="flex items-center justify-center gap-2 border-2 border-[#7864F9] rounded-xl text-[#7864F9] text-base h-12 w-full"
                 >
                     <span>다시 생성하기</span>
                     <img src={RetryColor} className="w-5 h-5" alt="재생성 아이콘" />
