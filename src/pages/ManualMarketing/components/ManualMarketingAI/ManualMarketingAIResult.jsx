@@ -131,7 +131,7 @@ const ManualMarketingAIResult = () => {
     // 생성된 이미지 처리
     const [checkImages, setCheckImages] = useState([]); // 선택된 이미지들의 인덱스
     const [uploadImages, setUploadImages] = useState([]); // 선택된 이미지들
-
+    const [isLoading, setIsLoading] = useState(false)
 
     // 이미지 선택 되게끔
     const handleImageClick = (index) => {
@@ -200,6 +200,7 @@ const ManualMarketingAIResult = () => {
 
     // 업로드
     const onUpload = async () => {
+        setIsLoading(true);
         const index = checkImages[0];
 
         let useOptionPath = "";
@@ -220,25 +221,31 @@ const ManualMarketingAIResult = () => {
         const templateElement = document.getElementById(`template_${titlePath}_${useOptionPath}_${index}`);
         if (templateElement) {
             try {
-                // ✅ 1. HTML 요소를 캔버스로 변환
                 const canvas = await toCanvas(templateElement, {
                     cacheBust: true,
                 });
 
-                const imageData = canvas.toDataURL("image/png", 1.0); // 100% 품질 유지
+                const imageData = canvas.toDataURL("image/png", 1.0);
+
                 navigate(`/auto/marketing/final/${storeBusinessNumber}`, {
                     state: {
                         image: imageData,
                         selections: selections,
                         instaText: instaText,
-                        storeBusinessNumber: storeBusinessNumber
+                        storeBusinessNumber: storeBusinessNumber,
                     },
                 });
             } catch (error) {
                 console.error("Error capturing high-quality image:", error);
+                alert("이미지 저장 중 오류가 발생했습니다.");
+            } finally {
+                setIsLoading(false); // ✅ 성공하든 실패하든 로딩 해제
             }
+        } else {
+            setIsLoading(false); // ✅ 요소를 못 찾았을 경우에도 해제
         }
     };
+
 
 
 
@@ -329,24 +336,23 @@ const ManualMarketingAIResult = () => {
             </BottomSheet>
 
             <div className="flex gap-2 w-full pt-4">
-                <div className="flex flex-row border-2 border-[#7864F9] rounded-xl items-center px-1">
-                    <button
-                        onClick={reGenerate}
-                        className="w-40 py-3 text-[#7864F9] text-lg"
-                    >
-                        다시 생성하기
-                    </button>
-                    <img
-                        src={RetryColor}
-                        className="w-6 h-6"
-                        alt="재생성 아이콘"
-                    />
-                </div>
+                <button
+                    onClick={reGenerate}
+                    className="flex items-center justify-center gap-2 border-2 border-[#7864F9] rounded-xl text-[#7864F9] text-base h-12 w-full"
+                >
+                    <span>다시 생성하기</span>
+                    <img src={RetryColor} className="w-5 h-5" alt="재생성 아이콘" />
+                </button>
                 <button
                     onClick={onUpload}
-                    className="flex-grow py-4 bg-[#7864F9] text-white rounded-xl text-lg"
+                    disabled={isLoading}
+                    className="flex-grow py-3 bg-[#7864F9] text-white rounded-xl text-base flex justify-center items-center h-12 w-full"
                 >
-                    채널 업로드
+                    {isLoading ? (
+                        <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    ) : (
+                        <span className="text-base">채널 업로드</span>
+                    )}
                 </button>
             </div>
         </div>

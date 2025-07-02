@@ -79,13 +79,24 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
   };
 
 
-
-
-
   const onSave = async (id) => {
+    const index = id;
+
+    let useOptionPath = "";
+    let titlePath = "";
+
+    if (title === "1") titlePath = "intro";
+    else if (title === "3") titlePath = "event";
+
+    if (useOption === "1" || useOption === "2") {
+      useOptionPath = "4to7";
+    } else if (useOption === "3") {
+      useOptionPath = "1to1";
+    }
+
     try {
       if (id === 0) {
-        // 1. 원본 이미지 저장
+        // ✅ 원본 이미지 저장
         const imageUrl = imageTemplateList[0];
         const link = document.createElement("a");
         link.href = imageUrl;
@@ -94,18 +105,21 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
         link.click();
         document.body.removeChild(link);
       } else {
-        // 2. 템플릿 캔버스 캡처 저장
-        const slides = document.querySelectorAll(".swiper-slide");
-        const targetSlide = [...slides].find((el) =>
-          el.classList.contains("swiper-slide-active")
-        );
-
-        if (!targetSlide) {
-          console.error("활성 템플릿 슬라이드를 찾을 수 없습니다.");
+        // ✅ 템플릿 요소에서 직접 캡처 (체크 버튼 등 제거됨)
+        const templateElement = document.getElementById(`template_${titlePath}_${useOptionPath}_${index}`);
+        console.log(templateElement)
+        if (!templateElement) {
+          console.error("템플릿 요소를 찾을 수 없습니다.");
           return;
         }
 
-        const canvas = await toCanvas(targetSlide, {
+        const canvas = await toCanvas(templateElement, {
+          width: templateElement.offsetWidth * 2,
+          height: templateElement.offsetHeight * 2,
+          style: {
+            transform: "scale(2)",
+            transformOrigin: "top left",
+          },
           cacheBust: true,
         });
 
@@ -122,6 +136,7 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
       console.error("저장 중 오류 발생:", err);
     }
   };
+
 
 
 
