@@ -110,6 +110,7 @@ const ManualMarketingCamera = () => {
                     setAiAge(mappedAge);
                 }
             }
+            console.log(res.core_f)
 
 
         } catch (error) {
