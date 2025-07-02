@@ -28,7 +28,8 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
   const [templates, setTemplates] = useState([]);
   const [savedMap, setSavedMap] = useState({});
 
-
+  const [showSavePopup, setShowSavePopup] = useState(false);
+  const [pendingSaveId, setPendingSaveId] = useState(null);
 
   // title, useOption 값을 변환하여 템플릿 경로 결정
   const folderTitle = titleMap[title] || title;
@@ -59,21 +60,24 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
     loadTemplates();
   }, [folderTitle, folderUseOption]); // ✅ `useEffect`의 의존성을 최소화하여 ESLint 경고 해결
 
-  const handleSave = (id) => {
-    // ✅ 먼저 UI 상태부터 토글
-    setSavedMap((prev) => {
-      const updated = {
-        ...prev,
-        [id]: !prev[id],
-      };
-      return updated;
-    });
+  const handleSaveClick = (id) => {
+    setPendingSaveId(id);
+    setShowSavePopup(true); // 팝업 먼저 띄움
+  };
 
-    // ✅ 저장은 비동기로 수행 (UI 반응 빠르게)
+  const confirmSave = () => {
+    setSavedMap((prev) => ({
+      ...prev,
+      [pendingSaveId]: true,
+    }));
+    setShowSavePopup(false);
+
+    // 저장 로직은 백그라운드 실행
     setTimeout(() => {
-      onSave(id); // await 제거 – 사용자 체감상 빠르게
+      onSave(pendingSaveId);
     }, 0);
   };
+
 
 
 
@@ -149,7 +153,7 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
               className="absolute top-8 right-3 flex justify-center items-center cursor-pointer z-10"
               onClick={(e) => {
                 e.stopPropagation();
-                handleSave(0); // 원본이면 0
+                handleSaveClick(0); // ✅ 팝업 먼저 띄움
               }}
             >
               {savedMap[0] ? (
@@ -174,7 +178,7 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
                 className="absolute top-8 right-3 flex justify-center items-center cursor-pointer z-10"
                 onClick={(e) => {
                   e.stopPropagation();
-                  handleSave(id); // 원본이면 0
+                  handleSaveClick(id); // ✅ 팝업 먼저 띄움
                 }}
               >
                 {savedMap[id] ? (
@@ -193,6 +197,33 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
 
       {/* 페이지네이션 */}
       <div className="custom-pagination pt-4 flex justify-center items-center"></div>
+
+      {/* 팝업창 */}
+      {showSavePopup && (
+        <div className="fixed inset-0 z-50 bg-black bg-opacity-50 flex items-center justify-center">
+          <div className="bg-white rounded-xl px-6 py-6 w-[80%]">
+            <h2 className="text-lg font-bold text-black">생성한 이미지를 저장합니다.</h2>
+            <p className="text-sm text-black pt-2">
+              저장한 이미지는 내 휴대폰 사진 보관함(갤러리)에 저장되어 향후 재사용 하실 수 있습니다.
+            </p>
+            <div className="flex justify-end gap-4 pt-6">
+              <button
+                onClick={() => setShowSavePopup(false)}
+                className="text-black text-sm px-4 py-2 rounded-md"
+              >
+                취소
+              </button>
+              <button
+                onClick={confirmSave}
+                className="bg-[#2196F3] text-white text-sm px-4 py-2 rounded-md"
+              >
+                확인
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 };
