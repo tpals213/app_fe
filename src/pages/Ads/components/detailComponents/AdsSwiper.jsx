@@ -3,9 +3,10 @@ import { Swiper, SwiperSlide } from "swiper/react";
 import { Pagination } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/pagination";
-import { Bookmark } from "lucide-react";
-import { BookmarkPlus } from "lucide-react";
 import { toCanvas } from "html-to-image";
+import Save from "../../../../assets/icon/save.png"
+import Saved from "../../../../assets/icon/saved.png"
+
 
 // title, useOption 값에 따라 폴더명을 변환하는 매핑 객체
 const titleMap = {
@@ -59,13 +60,20 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
   }, [folderTitle, folderUseOption]); // ✅ `useEffect`의 의존성을 최소화하여 ESLint 경고 해결
 
   const handleSave = async (id) => {
+    console.log(`🟡 handleSave called for id: ${id}`);
+
     await onSave(id);
 
-    setSavedMap((prev) => ({
-      ...prev,
-      [id]: !prev[id], // 클릭한 ID만 토글
-    }));
+    setSavedMap((prev) => {
+      const updated = {
+        ...prev,
+        [id]: !prev[id],
+      };
+      console.log("✅ savedMap updated:", updated);
+      return updated;
+    });
   };
+
 
 
   const onSave = async (id) => {
@@ -143,9 +151,9 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
               }}
             >
               {savedMap[0] ? (
-                <Bookmark className="w-6 h-6 text-violet-500 fill-violet-500" />
+                <img src={Saved} alt="saved" className="" />
               ) : (
-                <BookmarkPlus className="w-6 h-6 text-black bg-white" />
+                <img src={Save} alt="save" className="" />
               )}
             </div>
 
@@ -168,9 +176,9 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
                 }}
               >
                 {savedMap[id] ? (
-                  <Bookmark className="w-6 h-6 text-violet-500 fill-violet-500" />
+                  <img src={Saved} alt="saved" className="" />
                 ) : (
-                  <BookmarkPlus className="w-6 h-6 text-black bg-white" />
+                  <img src={Save} alt="save" className="" />
                 )}
               </div>
               <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 flex justify-center items-center cursor-pointer w-16 h-16" >

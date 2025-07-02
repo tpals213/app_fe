@@ -6,10 +6,24 @@ const Step2 = ({ data, updateData, aiAge, onNext, onBack }) => {
 
   const [attempted, setAttempted] = useState(false);
   const isValid = !!data.age;
+  let normalizedAge = null;
 
-  // AI 추천 연령 추출 및 정규화
-  const extractedAge = aiAge?.match(/(10|20|30|40|50|60)대( 이상)?/)?.[0];
-  const normalizedAge = extractedAge === "60대 이상" ? "60대이상" : extractedAge;
+  if (typeof aiAge === "string") {
+    if (["1", "2", "3", "4", "5", "6"].includes(aiAge)) {
+      const ageCodeMap = {
+        "1": "10대",
+        "2": "20대",
+        "3": "30대",
+        "4": "40대",
+        "5": "50대",
+        "6": "60대이상",
+      };
+      normalizedAge = ageCodeMap[aiAge];
+    } else {
+      const extractedAge = aiAge.match(/(10|20|30|40|50|60)대( 이상)?/)?.[0];
+      normalizedAge = extractedAge === "60대 이상" ? "60대이상" : extractedAge;
+    }
+  }
 
   return (
     <div className="p-6">
