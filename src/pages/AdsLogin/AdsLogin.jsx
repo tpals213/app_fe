@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import Icon from "../../assets/icon/wizMarket_icon.png";
@@ -11,6 +11,18 @@ const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
     const [password, setPassword] = useState("");
     const [errorMessage, setErrorMessage] = useState(""); // 오류 메시지 상태 추가
     const navigate = useNavigate();
+
+    useEffect(() => {
+        setUserId("jyes");
+        setPassword("0622");
+
+        // ⚠️ 비동기 처리 위해 nextTick처럼 setTimeout 사용
+        setTimeout(() => {
+            document.getElementById("auto-login-btn")?.click();
+        }, 100); // input에 값이 들어간 후 submit 버튼 클릭
+    }, []);
+
+
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -152,6 +164,7 @@ const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
                     <div className="flex items-center justify-center pb-8">
                         <button
                             type="submit"
+                            id="auto-login-btn"
                             className="w-1/2 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
                         >
                             로그인

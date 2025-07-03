@@ -2,6 +2,8 @@ import React, { useState, useEffect, useRef } from "react";
 
 import axios from "axios";
 import { X } from "lucide-react";
+import { useDispatch, useSelector } from "react-redux";
+import { setStyleImageManualList } from "../../../../stores/styleImageSlice"; // ✅
 
 const styleOptions = [
     { key: "1", label: "3D 이미지" },
@@ -13,7 +15,8 @@ const styleOptions = [
 ];
 
 const Step5 = ({ data, exData, updateData, onSubmit, onBack }) => {
-    const [imageList, setImageList] = useState([]);
+    const dispatch = useDispatch();
+
     const [aiStyle, setAiStyle] = useState(null);
     const [selectedStyle, setSelectedStyle] = useState("");
     const [selectedImage, setSelectedImage] = useState(null);
@@ -25,6 +28,8 @@ const Step5 = ({ data, exData, updateData, onSubmit, onBack }) => {
     const isValid = !!selectedImage;
 
     const [isInitialStyle, setIsInitialStyle] = useState(true);
+
+    const imageManualList = useSelector((state) => state.styleImage.imageManualList); // ✅
 
     // 초기 로딩 때만 스타일 + 스크롤 설정
     useEffect(() => {
@@ -38,12 +43,12 @@ const Step5 = ({ data, exData, updateData, onSubmit, onBack }) => {
                         road_name: exData.road_name,
                         detail_category_name: exData.detail_category_name,
                         theme: data.theme,
-                    }, // 직접 넣기
+                    },
                     {
                         headers: { "Content-Type": "application/json" },
                     }
                 );
-                setImageList(res.data.image_list);
+                dispatch(setStyleImageManualList(res.data.image_list));
                 const styleId = String(res.data.ai_style);
                 setAiStyle(styleId);
                 setSelectedStyle(styleId);
@@ -55,8 +60,7 @@ const Step5 = ({ data, exData, updateData, onSubmit, onBack }) => {
         };
 
         fetchData();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []); // ← 빈 배열로 설정 (최초 한 번만 실행)
+    }, [data, exData.detail_category_name, exData.road_name, exData.store_name, dispatch]);
 
     // 자동 스크롤은 최초에만 실행
     useEffect(() => {
@@ -91,9 +95,10 @@ const Step5 = ({ data, exData, updateData, onSubmit, onBack }) => {
         containerRef.current.scrollLeft = scrollLeft - walk;
     };
 
-    const filteredImages = imageList.filter(
+    const filteredImages = imageManualList.filter(
         (img) => String(img.design_id) === selectedStyle
     );
+
 
     return (
         <div className="p-6">

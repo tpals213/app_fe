@@ -1,5 +1,7 @@
-import React, { useRef, useEffect, useState } from "react";
+import React, { useRef, useEffect } from "react";
 import axios from "axios";
+import { useDispatch, useSelector } from "react-redux";
+import { setStyleImageAutoList } from "../../../../../stores/styleImageSlice";
 
 const styleOptions = [
     { key: "1", label: "3D 이미지" },
@@ -11,31 +13,33 @@ const styleOptions = [
 ];
 
 const StyleOptionSheet = ({ selected, recommended, onSelect, onImageClick, detail_category_name }) => {
-    const [imageList, setImageList] = useState([]);
+    const dispatch = useDispatch();
+    const imageAutoList = useSelector((state) => state.styleImage.imageAutoList); // ✅ Redux 값 가져오기
 
     useEffect(() => {
         const getStyleImageRequest = async () => {
             try {
                 const response = await axios.post(
-                    `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/auto/style/image`,{detail_category_name},
+                    `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/auto/style/image`,
+                    { detail_category_name },
                     {
                         headers: {
                             "Content-Type": "application/json",
                         },
                     }
                 );
-
-                setImageList(response.data.image_list);
+                dispatch(setStyleImageAutoList(response.data.image_list));
             } catch (error) {
                 console.error("이미지 불러오는 중 오류:", error);
                 alert("이미지 불러오기 실패");
             }
         };
-        getStyleImageRequest();
-    }, [detail_category_name]);
 
-    // ✅ 현재 선택된 스타일의 이미지 필터링
-    const filteredImages = imageList.filter(
+        getStyleImageRequest();
+    }, [detail_category_name, dispatch]);
+
+    // ✅ Redux에서 가져온 데이터로 필터링
+    const filteredImages = imageAutoList.filter(
         (img) => String(img.design_id) === selected
     );
 
@@ -83,14 +87,14 @@ const StyleOptionSheet = ({ selected, recommended, onSelect, onImageClick, detai
                                 <div className="bg-[#7864F9] text-white text-2xs font-bold px-3 py-0.5 rounded-full relative whitespace-nowrap">
                                     AI추천
                                     <div className="absolute left-1/2 -bottom-1 w-1 h-1 -translate-x-1/2 
-                    border-l-4 border-r-4 border-t-4 border-l-transparent border-r-transparent border-t-[#7864F9]" />
+                                        border-l-4 border-r-4 border-t-4 border-l-transparent border-r-transparent border-t-[#7864F9]" />
                                 </div>
                             </div>
                         )}
                         <button
                             onClick={() => onSelect(option.key)}
                             className={`px-4 py-2 border rounded-full text-lg font-semibold whitespace-nowrap 
-                ${selected === option.key
+                            ${selected === option.key
                                     ? "border-[#7864F9] text-[#7864F9] font-bold"
                                     : "border-gray-300 text-gray-500"}`}
                         >
@@ -106,7 +110,7 @@ const StyleOptionSheet = ({ selected, recommended, onSelect, onImageClick, detai
                     <img
                         key={idx}
                         src={img.path}
-                        onClick={() => onImageClick(img.prompt)} // ✅ 이미지 클릭 시 부모로 전달
+                        onClick={() => onImageClick(img.prompt)}
                         alt={`style-${selected}-${idx}`}
                         className="w-full rounded-lg object-cover cursor-pointer"
                     />
