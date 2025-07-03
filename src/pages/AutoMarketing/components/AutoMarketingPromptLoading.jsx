@@ -9,7 +9,7 @@ const AutoMarketingPromptLoading = () => {
     const designId = location.state.design_id
     const { store_business_number } = useParams();
     const navigate = useNavigate();
-    console.log(prompt)
+
     const [stepStates, setStepStates] = useState(["idle", "idle", "idle"]);
 
     useEffect(() => {
