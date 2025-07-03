@@ -178,7 +178,7 @@ const Step5 = ({ data, exData, updateData, onSubmit, onBack }) => {
             </div>
 
             {/* 하단 버튼 */}
-            <div className="fixed bottom-6 left-0 w-full px-6 flex gap-4 bg-white py-2">
+            <div className="fixed bottom-0 left-0 w-full px-6 flex gap-4 bg-white py-2">
                 <button
                     className="w-24 py-4 rounded-lg bg-gray-400 text-white"
                     onClick={onBack}
