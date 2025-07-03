@@ -107,7 +107,7 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
       } else {
         // ✅ 템플릿 요소에서 직접 캡처 (체크 버튼 등 제거됨)
         const templateElement = document.getElementById(`template_${titlePath}_${useOptionPath}_${index}`);
-        console.log(templateElement)
+
         if (!templateElement) {
           console.error("템플릿 요소를 찾을 수 없습니다.");
           return;

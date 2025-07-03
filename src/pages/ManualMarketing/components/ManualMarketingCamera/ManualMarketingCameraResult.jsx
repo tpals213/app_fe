@@ -8,7 +8,7 @@ import CameraRegenBottomSheet from "./components/CameraRegenBottomSheet";
 
 const ManualMarketingCameraResult = () => {
     const location = useLocation();
-    const { state, data } = location.state;
+    const { state, data, origin  } = location.state;
     const navigate = useNavigate();
     const [isLoading, setIsLoading] = useState(false)
     const channelToIdMap = {
@@ -37,6 +37,7 @@ const ManualMarketingCameraResult = () => {
         style
     } = state || {};
 
+    const originImage = origin
     // 매칭된 숫자 값 추출
     const defaultChannel = channelToIdMap[channel] || "";
     const defaultTitle = titleToIdMap[title] || "";
@@ -225,7 +226,8 @@ const ManualMarketingCameraResult = () => {
                         regenStyle={regenStyle}
                         setRegenStyle={setRegenStyle}
                         aiStyle={aiStyle}
-                        origin_image={origin_image}
+                        originImage={originImage}
+                        data={data}
                     />
                 </div>
 

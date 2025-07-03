@@ -55,7 +55,7 @@ const ManualMarketingCameraLoading = () => {
 
         setTimeout(() => {
           navigate("/manual/marketing/camera/result", {
-            state: { state: response.data, data: data.data }
+            state: { state: response.data, data: data.data, origin: data.imageFile }
           });
         }, delay);
       } catch (error) {
