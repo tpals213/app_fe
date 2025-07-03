@@ -4,9 +4,7 @@ import axios from "axios";
 
 const AutoMarketingPromptLoading = () => {
     const location = useLocation();
-    const data = location.state.data;
-    const prompt = location.state.prompt;
-    const designId = location.state.design_id
+    const { data, prompt, designId } = location.state;
     const { store_business_number } = useParams();
     const navigate = useNavigate();
 
@@ -27,7 +25,6 @@ const AutoMarketingPromptLoading = () => {
                 prompt : prompt,
                 designId : designId
             }
-            console.log(mainData)
 
             try {
                 const response = await axios.post(
@@ -60,7 +57,7 @@ const AutoMarketingPromptLoading = () => {
 
         sendGenerateRequest();
         return () => timers.forEach(clearTimeout);
-    }, [data, navigate, store_business_number]);
+    }, [data, navigate, store_business_number, designId, prompt]);
 
     const renderStep = (status, label) => {
         if (status === "loading") {
