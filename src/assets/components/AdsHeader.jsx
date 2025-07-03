@@ -67,6 +67,19 @@ const AdsHeader = ({ imageList, data }) => {
     navigate(`/mypage/${data.store_business_number}`, { state: data });
   }
 
+  const navAutoPage = () => {
+    const prompt = imageList[activeIndex]?.prompt || "";  // 안전하게 접근
+    const design_id = imageList[activeIndex]?.design_id || "";  // 안전하게 접근
+
+    navigate(`/auto/marketing/prompt/loading/${data.store_business_number}`, {
+      state: {
+        data: data,
+        prompt: prompt,
+        design_id : design_id
+      },
+    });
+  };
+
   return (
     <div className="relative w-full ">
       {/* Swiper 영역 */}
@@ -128,7 +141,7 @@ const AdsHeader = ({ imageList, data }) => {
         <p className="text-white text-lg">{captions[activeIndex]?.line2}</p>
         <p className="text-white text-lg">{captions[activeIndex]?.line3}</p>
         <div
-          onClick={navMyPage} // 또는 원하는 클릭 함수
+          onClick={navAutoPage} // 또는 원하는 클릭 함수
           className="cursor-pointer border border-[#7864F9] bg-[#7864F9] rounded-2xl px-8 py-2 flex items-center pointer-events-auto"
         >
           <span className="text-white text-xl">마케팅하기</span>

@@ -12,6 +12,7 @@ import AdsNotice from "./Notice/AdsNotice";
 import AdsNoticeCreate from "./Notice/components/AdsNoticeCreate";
 import AdsNoticeDetail from "./Notice/components/AdsNoticeDetail";
 
+import AutoMarketingPromptLoading from "./AutoMarketing/components/AutoMarketingPromptLoading";
 import AutoMarketing from "./AutoMarketing/AutoMarketing";
 import AutoMarketingLoading from "./AutoMarketing/components/AutoMarketingLoading";
 import AutoMarketingResult from "./AutoMarketing/components/AutoMarketingResult";
@@ -53,6 +54,8 @@ const AdsModalPage = ({ type }) => {
     notice: <AdsNotice />,
     create: <AdsNoticeCreate />,
     detail: <AdsNoticeDetail notice_no={notice_no} />,
+    
+    autoPrompt: <AutoMarketingPromptLoading storeBusinessNumber={storeBusinessNumber} />,
     auto: <AutoMarketing storeBusinessNumber={storeBusinessNumber} />,
     autoLoading: <AutoMarketingLoading storeBusinessNumber={storeBusinessNumber} />,
     autoResult: <AutoMarketingResult storeBusinessNumber={storeBusinessNumber} />,

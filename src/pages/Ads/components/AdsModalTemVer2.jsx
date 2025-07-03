@@ -16,7 +16,6 @@ const AdsModalTemVer2 = ({ isOpen, storeBusinessNumber }) => {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
 
-    const [data, setData] = useState(null); // 모달창 열릴 때 가져오는 기본 정보
     const [appData, setAppData] = useState(null)
 
     const [isMenuOpen, setIsMenuOpen] = useState(false); // 사진 선택 메뉴 열기
@@ -32,8 +31,6 @@ const AdsModalTemVer2 = ({ isOpen, storeBusinessNumber }) => {
     const resetModalState = () => {
         setLoading(false)
         setError(null);
-
-        setData(null);
         setIsMenuOpen(false);
     };
 
@@ -56,42 +53,7 @@ const AdsModalTemVer2 = ({ isOpen, storeBusinessNumber }) => {
                         { params: { store_business_number: storeBusinessNumber } }
                     );
                     setAppData(response.data)
-                    const {
-                        commercial_district_max_sales_day,
-                        commercial_district_max_sales_time,
-                        commercial_district_max_sales_m_age,
-                        commercial_district_max_sales_f_age,
-                    } = response.data;
-
-                    const [maxSalesDay, maxSalesDayValue] = Array.isArray(commercial_district_max_sales_day)
-                        ? commercial_district_max_sales_day
-                        : [null, null];
-
-                    const [maxSalesTime, maxSalesTimeValue] = Array.isArray(commercial_district_max_sales_time)
-                        ? commercial_district_max_sales_time
-                        : [null, null];
-
-                    const [maxSalesMale, maxSalesMaleValue] = Array.isArray(commercial_district_max_sales_m_age)
-                        ? commercial_district_max_sales_m_age
-                        : [null, null];
-
-                    const [maxSalesFemale, maxSalesFemaleValue] = Array.isArray(commercial_district_max_sales_f_age)
-                        ? commercial_district_max_sales_f_age
-                        : [null, null];
-
-                    const updatedData = {
-                        ...response.data,
-                        maxSalesDay,
-                        maxSalesDayValue,
-                        maxSalesTime,
-                        maxSalesTimeValue,
-                        maxSalesMale,
-                        maxSalesMaleValue,
-                        maxSalesFemale,
-                        maxSalesFemaleValue,
-                    };
-                    setData(updatedData);
-
+                    
                 } catch (err) {
                     console.error("초기 데이터 로드 중 오류 발생:", err);
                     setError("초기 데이터 로드 중 오류가 발생했습니다.");
@@ -102,6 +64,7 @@ const AdsModalTemVer2 = ({ isOpen, storeBusinessNumber }) => {
         };
         fetchInitialData();
     }, [isOpen, storeBusinessNumber]);
+
 
     if (!isOpen) return null;
     if (loading) {
@@ -125,16 +88,16 @@ const AdsModalTemVer2 = ({ isOpen, storeBusinessNumber }) => {
 
     return (
         <div className="inset-0 flex z-50 bg-opacity-50 h-full">
-            {data && (
+            {appData && (
                 <div className="bg-white rounded-lg shadow-lg w-full overflow-auto" onClick={closeMenu}>
                     {/* 헤더 영역 */}
                     <div className="flex justify-between items-center">
-                        <AdsHeader imageList={data.image_list} data={appData} />
+                        <AdsHeader imageList={appData.image_list} data={appData} />
                     </div>
 
                     <div className='px-4 py-2'>
                         <div>
-                            <p className='font-extrabold text-xl'>{data.store_name} 점주님 반갑습니다!</p>
+                            <p className='font-extrabold text-xl'>{appData.store_name} 점주님 반갑습니다!</p>
                         </div>
                         <div className='flex flex-row items-center pt-2'>
                             <img src={Arrow} alt='화살표' className='pr-2' />

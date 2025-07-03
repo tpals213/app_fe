@@ -21,6 +21,8 @@ const Router = () => {
         <Route path="/ads/temp2/:storeBusinessNumber" element={<AdsModalPage type="temp2" />} />
         <Route path="/ads/promote/:uniqueId" element={<AdsModalPage type="promote" />} />
         <Route path="/ads/detail/insta" element={<AdsModalPage type="insta" />} />
+
+        <Route path="/auto/marketing/prompt/loading/:storeBusinessNumber" element={<AdsModalPage type="autoPrompt" />}/>
         <Route path="/auto/marketing/:storeBusinessNumber" element={<AdsModalPage type="auto" />}/>
         <Route path="/auto/marketing/loading/:storeBusinessNumber" element={<AdsModalPage type="autoLoading" />}/>
         <Route path="/auto/marketing/result/:storeBusinessNumber" element={<AdsModalPage type="autoResult" />}/>
