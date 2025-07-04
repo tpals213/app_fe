@@ -10,20 +10,21 @@ const ManualMarketingCameraRegenLoading = () => {
   const [stepStates, setStepStates] = useState(["idle", "idle", "idle"]);
 
   useEffect(() => {
-    const timers = [
-      setTimeout(() => setStepStates(["loading", "idle", "idle"]), 300),
-      setTimeout(() => setStepStates(["done", "loading", "idle"]), 1500),
-      setTimeout(() => setStepStates(["done", "done", "loading"]), 2500),
-      setTimeout(() => setStepStates(["done", "done", "done"]), 3500),
-    ];
+    const timers = [];
 
     const fetchData = async () => {
+      // 1단계: 홍보메뉴 시작
+      setStepStates(["loading", "idle", "idle"]);
+
+      timers.push(setTimeout(() => setStepStates(["done", "loading", "idle"]), 1200));
+      timers.push(setTimeout(() => setStepStates(["done", "done", "loading"]), 2200));
+
       const formData = new FormData();
       if (data.originImage) formData.append("image", data.originImage);
       else if (data.imageUrl) formData.append("image_url", data.imageUrl);
       else {
         alert("이미지 정보가 없습니다.");
-
+        navigate(-1);
         return;
       }
 
@@ -46,18 +47,26 @@ const ManualMarketingCameraRegenLoading = () => {
         );
         const end = Date.now();
 
-        const MIN_DELAY_AFTER_DONE = 1500;
-        const elapsedSinceLastStep = end - (start + 3500); // step 3 기준 시간과 비교
+        const elapsed = end - start;
+        const MIN_DISPLAY_TIME = 3000;
+        const remaining = elapsed < MIN_DISPLAY_TIME ? MIN_DISPLAY_TIME - elapsed : 0;
 
-        const delay = elapsedSinceLastStep < MIN_DELAY_AFTER_DONE
-          ? MIN_DELAY_AFTER_DONE - elapsedSinceLastStep
-          : 0;
+        // ✅ 마지막 문구는 API 응답 직전에 맞춰 출력
+        timers.push(setTimeout(() => {
+          setStepStates(["done", "done", "done"]);
+        }, remaining));
 
-        setTimeout(() => {
+        // ✅ 결과 페이지 이동
+        timers.push(setTimeout(() => {
           navigate("/manual/marketing/camera/result", {
-            state: { state: response.data, data: data.data, origin: data.originImage }
+            state: {
+              state: response.data,
+              data: data.data,
+              origin: data.originImage,
+            },
           });
-        }, delay);
+        }, remaining + 800)); // 0.8초 여유 후 이동
+
       } catch (error) {
         console.error("요청 실패:", error);
         alert("오류 발생");
@@ -66,8 +75,10 @@ const ManualMarketingCameraRegenLoading = () => {
     };
 
     fetchData();
+
     return () => timers.forEach(clearTimeout);
   }, [data, navigate]);
+
 
 
   // ✅ JSX 밖에 renderStep 함수 선언

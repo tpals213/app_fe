@@ -23,14 +23,15 @@ const AutoMarketingRegenLoading = () => {
     const [stepStates, setStepStates] = useState(["idle", "idle", "idle"]);
 
     useEffect(() => {
-        const timers = [
-            setTimeout(() => setStepStates(["loading", "idle", "idle"]), 300),
-            setTimeout(() => setStepStates(["done", "loading", "idle"]), 1500),
-            setTimeout(() => setStepStates(["done", "done", "loading"]), 2500),
-            setTimeout(() => setStepStates(["done", "done", "done"]), 3500),
-        ];
+        const timers = [];
 
         const sendReGenerateRequest = async () => {
+            // 단계별로 순차적으로 상태 설정
+            setStepStates(["loading", "idle", "idle"]);
+
+            timers.push(setTimeout(() => setStepStates(["done", "loading", "idle"]), 1200));
+            timers.push(setTimeout(() => setStepStates(["done", "done", "loading"]), 2200));
+
             const payload = {
                 store_business_number,
                 style,
@@ -52,19 +53,23 @@ const AutoMarketingRegenLoading = () => {
                     payload,
                     { headers: { "Content-Type": "application/json" } }
                 );
-
                 const end = Date.now();
-                const MIN_DELAY_AFTER_DONE = 1500;
-                const elapsedSinceLastStep = end - (start + 3500);
-                const delay = elapsedSinceLastStep < MIN_DELAY_AFTER_DONE
-                    ? MIN_DELAY_AFTER_DONE - elapsedSinceLastStep
-                    : 0;
 
-                setTimeout(() => {
+                const elapsed = end - start;
+                const MIN_DISPLAY_TIME = 3000;
+                const remaining = elapsed < MIN_DISPLAY_TIME ? MIN_DISPLAY_TIME - elapsed : 0;
+
+                // ✅ 스타일 분석 완료 문구는 API 응답 직전에 맞춤
+                timers.push(setTimeout(() => {
+                    setStepStates(["done", "done", "done"]);
+                }, remaining));
+
+                // ✅ 결과 페이지 이동은 0.8초 정도 후
+                timers.push(setTimeout(() => {
                     navigate(`/auto/marketing/result/${store_business_number}`, {
                         state: response.data,
                     });
-                }, delay);
+                }, remaining + 800));
             } catch (error) {
                 console.error("자동화 광고 생성 중 오류:", error);
                 alert("광고 생성에 실패했습니다. 다시 시도해주세요.");
@@ -73,6 +78,7 @@ const AutoMarketingRegenLoading = () => {
         };
 
         sendReGenerateRequest();
+
         return () => timers.forEach(clearTimeout);
     }, [
         store_business_number,
@@ -88,6 +94,7 @@ const AutoMarketingRegenLoading = () => {
         road_name,
         navigate,
     ]);
+
 
     const renderStep = (status, label) => {
         if (status === "loading") {

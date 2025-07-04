@@ -33,34 +33,40 @@ const Step5 = ({ data, exData, updateData, onSubmit, onBack }) => {
 
     // 초기 로딩 때만 스타일 + 스크롤 설정
     useEffect(() => {
-        const fetchData = async () => {
-            try {
-                const res = await axios.post(
-                    `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/manual/style/image`,
-                    {
-                        ...data,
-                        store_name: exData.store_name,
-                        road_name: exData.road_name,
-                        detail_category_name: exData.detail_category_name,
-                        theme: data.theme,
-                    },
-                    {
-                        headers: { "Content-Type": "application/json" },
-                    }
-                );
-                dispatch(setStyleImageManualList(res.data.image_list));
-                const styleId = String(res.data.ai_style);
-                setAiStyle(styleId);
-                setSelectedStyle(styleId);
-                setIsInitialStyle(true);
-            } catch (err) {
-                console.error("이미지 로딩 오류:", err);
-                alert("이미지 불러오기 실패");
-            }
-        };
+    const fetchData = async () => {
+        try {
+            const res = await axios.post(
+                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/manual/style/image`,
+                {
+                    ...data,
+                    store_name: exData.store_name,
+                    road_name: exData.road_name,
+                    detail_category_name: exData.detail_category_name,
+                    theme: data.theme,
+                },
+                {
+                    headers: { "Content-Type": "application/json" },
+                }
+            );
 
-        fetchData();
-    }, [data, exData.detail_category_name, exData.road_name, exData.store_name, dispatch]);
+            dispatch(setStyleImageManualList(res.data.image_list));
+            const styleId = String(res.data.ai_style);
+            setAiStyle(styleId);
+
+            // ✅ AI 추천 스타일은 최초 로딩에만 적용
+            if (isInitialStyle) {
+                setSelectedStyle(styleId);
+                setIsInitialStyle(false);
+            }
+        } catch (err) {
+            console.error("이미지 로딩 오류:", err);
+            alert("이미지 불러오기 실패");
+        }
+    };
+
+    fetchData();
+}, [data, exData.detail_category_name, exData.road_name, exData.store_name, dispatch, isInitialStyle]);
+
 
     // 자동 스크롤은 최초에만 실행
     useEffect(() => {

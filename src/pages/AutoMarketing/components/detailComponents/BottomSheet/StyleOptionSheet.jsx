@@ -17,6 +17,7 @@ const StyleOptionSheet = ({ selected, recommended, onSelect, onImageClick, detai
     const imageAutoList = useSelector((state) => state.styleImage.imageAutoList); // ✅ Redux 값 가져오기
 
     useEffect(() => {
+        if (imageAutoList.length > 0) return;
         const getStyleImageRequest = async () => {
             try {
                 const response = await axios.post(
@@ -36,7 +37,7 @@ const StyleOptionSheet = ({ selected, recommended, onSelect, onImageClick, detai
         };
 
         getStyleImageRequest();
-    }, [detail_category_name, dispatch]);
+    }, [imageAutoList.length, detail_category_name, dispatch]);
 
     // ✅ Redux에서 가져온 데이터로 필터링
     const filteredImages = imageAutoList.filter(

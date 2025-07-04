@@ -78,8 +78,8 @@ const ManualMarketingAIResult = () => {
     };
 
     const sheetHeights = {
-        channel: "h-[35%]",
-        title: "h-[58%]",
+        channel: "h-[40%]",
+        title: "h-[70%]",
         style: "h-[70%]",
         age: "h-[35%]",
     };

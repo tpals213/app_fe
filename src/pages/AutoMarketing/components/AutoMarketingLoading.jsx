@@ -11,14 +11,14 @@ const AutoMarketingLoading = () => {
   const [stepStates, setStepStates] = useState(["idle", "idle", "idle"]);
 
   useEffect(() => {
-    const timers = [
-      setTimeout(() => setStepStates(["loading", "idle", "idle"]), 300),
-      setTimeout(() => setStepStates(["done", "loading", "idle"]), 1500),
-      setTimeout(() => setStepStates(["done", "done", "loading"]), 2500),
-      setTimeout(() => setStepStates(["done", "done", "done"]), 3500),
-    ];
+    const timers = [];
 
     const sendGenerateRequest = async () => {
+      // 단계별 상태 변경
+      setStepStates(["loading", "idle", "idle"]);
+      timers.push(setTimeout(() => setStepStates(["done", "loading", "idle"]), 1200));
+      timers.push(setTimeout(() => setStepStates(["done", "done", "loading"]), 2200));
+
       const start = Date.now();
       try {
         const response = await axios.post(
@@ -28,20 +28,25 @@ const AutoMarketingLoading = () => {
             headers: { "Content-Type": "application/json" },
           }
         );
-
         const end = Date.now();
-        const MIN_DELAY_AFTER_DONE = 1500;
-        const elapsedSinceLastStep = end - (start + 3500);
-        const delay = elapsedSinceLastStep < MIN_DELAY_AFTER_DONE
-          ? MIN_DELAY_AFTER_DONE - elapsedSinceLastStep
-          : 0;
 
-        setTimeout(() => {
+        const elapsed = end - start;
+        const MIN_DISPLAY_TIME = 3000;
+        const remaining = elapsed < MIN_DISPLAY_TIME ? MIN_DISPLAY_TIME - elapsed : 0;
+
+        // ✅ 스타일 분석 완료 문구는 응답 직전에 등장
+        timers.push(setTimeout(() => {
+          setStepStates(["done", "done", "done"]);
+        }, remaining));
+
+        // ✅ 잠깐 보여준 뒤 결과 페이지로 이동
+        timers.push(setTimeout(() => {
           const storeNum = response.data.store_business_number;
           navigate(`/auto/marketing/result/${storeNum}`, {
             state: response.data,
           });
-        }, delay);
+        }, remaining + 800)); // 약간 여유 시간
+
       } catch (error) {
         console.error("자동화 광고 생성 중 오류:", error);
         alert("광고 생성에 실패했습니다. 다시 시도해주세요.");
@@ -52,6 +57,7 @@ const AutoMarketingLoading = () => {
     sendGenerateRequest();
     return () => timers.forEach(clearTimeout);
   }, [data, navigate, store_business_number]);
+
 
   const renderStep = (status, label) => {
     if (status === "loading") {

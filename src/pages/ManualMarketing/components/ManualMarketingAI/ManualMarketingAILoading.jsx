@@ -10,51 +10,51 @@ const ManualMarketingAILoading = () => {
     const [stepStates, setStepStates] = useState(["idle", "idle", "idle"]);
 
     useEffect(() => {
-        const timers = [
-            setTimeout(() => setStepStates(["loading", "idle", "idle"]), 300),
-            setTimeout(() => setStepStates(["done", "loading", "idle"]), 1500),
-            setTimeout(() => setStepStates(["done", "done", "loading"]), 2500),
-            setTimeout(() => setStepStates(["done", "done", "done"]), 3500),
-        ];
+    let timers = [];
 
-        const sendGenerateRequest = async () => {
-            const start = Date.now();
-            try {
-                const response = await axios.post(
-                    `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/manual/app`,
-                    manualData,
-                    {
-                        headers: {
-                            "Content-Type": "application/json",
-                        },
-                    }
-                );
+    const sendGenerateRequest = async () => {
+        setStepStates(["loading", "idle", "idle"]);
 
-                const end = Date.now();
-                const MIN_DELAY_AFTER_DONE = 1500;
-                const elapsedSinceLastStep = end - (start + 3500);
-                const delay = elapsedSinceLastStep < MIN_DELAY_AFTER_DONE
-                    ? MIN_DELAY_AFTER_DONE - elapsedSinceLastStep
-                    : 0;
+        timers.push(setTimeout(() => setStepStates(["done", "loading", "idle"]), 1200));
+        timers.push(setTimeout(() => setStepStates(["done", "done", "loading"]), 2200));
 
-                setTimeout(() => {
-                    const store_business_number = response.data.store_business_number;
-                    navigate(`/manual/marketing/ai/result/${store_business_number}`, {
-                        state: response.data,
-                    });
-                }, delay);
+        const start = Date.now();
+        try {
+            const response = await axios.post(
+                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/manual/app`,
+                manualData,
+                {
+                    headers: { "Content-Type": "application/json" },
+                }
+            );
+            const end = Date.now();
 
-            } catch (error) {
-                console.error("자동화 광고 생성 중 오류:", error);
-                alert("광고 생성에 실패했습니다. 다시 시도해주세요.");
-                navigate(-1);
-            }
-        };
+            const elapsed = end - start;
+            const minVisible = 3000; // 최소 전체 로딩 시간
+            const remaining = elapsed < minVisible ? minVisible - elapsed : 0;
 
-        sendGenerateRequest();
+            timers.push(setTimeout(() => {
+                setStepStates(["done", "done", "done"]);
+            }, remaining)); // ✅ 마지막 문구도 응답 직전 타이밍에 맞춰 띄움
 
-        return () => timers.forEach(clearTimeout);
-    }, [manualData, navigate]);
+            timers.push(setTimeout(() => {
+                navigate(`/manual/marketing/ai/result/${response.data.store_business_number}`, {
+                    state: response.data,
+                });
+            }, remaining + 800)); // ✅ 마지막 문구 잠깐 보여주고 이동
+
+        } catch (error) {
+            console.error("자동화 광고 생성 중 오류:", error);
+            alert("광고 생성에 실패했습니다. 다시 시도해주세요.");
+            navigate(-1);
+        }
+    };
+
+    sendGenerateRequest();
+
+    return () => timers.forEach(clearTimeout);
+}, [manualData, navigate]);
+
 
     const renderStep = (status, label) => {
         if (status === "loading") {
