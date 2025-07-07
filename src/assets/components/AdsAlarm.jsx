@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";  // useNavigate 훅 추가
 
-const AdsAlarm = () => {
+const AdsAlarm = (data) => {
     const [open, setOpen] = useState(false);
     const [notices, setNotices] = useState([]);
     const [unreadCount, setUnreadCount] = useState(0);
@@ -30,11 +30,10 @@ const AdsAlarm = () => {
 
         fetchData();
     }, []);
-
     // 알림 제목 클릭 시 상세페이지로 이동, notice 데이터를 state로 전달
     const handleNoticeClick = async (notice) => {
         const userId = localStorage.getItem("user_id");
-  
+
         try {
             // 읽음 기록 저장 요청
             await axios.post(`${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/notice/read`, {
@@ -44,11 +43,15 @@ const AdsAlarm = () => {
         } catch (error) {
             console.error("읽음 처리 실패:", error);
         }
-    
         // 공지 상세로 이동
-        navigate(`/ads/notice/${notice.notice_no}`, { state: { notice } });
+        navigate(`/ads/notice/${notice.notice_no}`, {
+            state: {
+                notice: notice,
+                storeBusinessNumber: data.data.store_business_number,  // ✅ 추가로 전달할 데이터
+            },
+        });
     };
-    
+
 
     return (
         <div className="relative pt-1">
@@ -69,7 +72,7 @@ const AdsAlarm = () => {
 
             {/* 드롭다운 알림창 */}
             {open && (
-                <div className="absolute right-0  w-52 max-h-40 bg-white border border-gray-200 rounded-lg shadow-lg z-[50] overflow-visible">
+                <div className="absolute -right-2 top-10  w-52 max-h-40 bg-white border border-gray-200 rounded-lg shadow-lg z-[50] overflow-visible">
                     {/* 꼬리표 */}
                     <div className="absolute -top-2 right-2 w-4 h-4 bg-white rotate-45 border-l border-t border-gray-200 z-[60]" />
 

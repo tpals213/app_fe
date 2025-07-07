@@ -121,7 +121,7 @@ const AdsHeader = ({ imageList, data }) => {
         </button>
 
         <div className="flex items-center space-x-4 z-10">
-          <AdsAlarm />
+          <AdsAlarm data = {data} />
           <button onClick={navMyPage}>
             <img
               src={profile}
