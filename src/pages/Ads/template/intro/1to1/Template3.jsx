@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import "../../../../../styles/templateFont.css"
+import useTextExtraction from "../../../../../hooks/useTextExtraction";
 
 
 const Template3 = ({ imageUrl, text, storeName, isCaptured }) => {
@@ -7,15 +8,15 @@ const Template3 = ({ imageUrl, text, storeName, isCaptured }) => {
     const [finalImage, setFinalImage] = useState(null);
     // console.log(weather)
     // ✅ 크롭 영역 (원본 크기 유지)
- 
+
 
     // const topText = roadName.split(" ")[1] + " | " + tag + " | " + weather + " | " + weekday;
 
-    const [editText, setEditText] = useState(text)
+    // const [editText, setEditText] = useState(text)
 
-    const handleBlur = (e) => {
-        setEditText(e.target.innerText);
-    };
+    // const handleBlur = (e) => {
+    //     setEditText(e.target.innerText);
+    // };
 
     useEffect(() => {
         if (!imageUrl) return;
@@ -81,6 +82,11 @@ const Template3 = ({ imageUrl, text, storeName, isCaptured }) => {
         return result.trim();
     };
 
+    const {
+        editBotText,
+        handleBot
+    } = useTextExtraction(text);
+
 
     return (
         <div id="template_intro_1to1_3" className="relative">
@@ -122,7 +128,7 @@ const Template3 = ({ imageUrl, text, storeName, isCaptured }) => {
                 <p
                     contentEditable
                     suppressContentEditableWarning
-                    onBlur={handleBlur}
+                    onBlur={handleBot}
                     className={`editable-text blinking-cursor text-left break-keep relative ${isCaptured ? "no-blinking" : ""}`}
                     style={{
                         color: "#FFF",
@@ -135,7 +141,7 @@ const Template3 = ({ imageUrl, text, storeName, isCaptured }) => {
                     }}
                     data-html2canvas-ignore={isCaptured ? "true" : "false"}
                 >
-                    {editText}
+                    {editBotText}
                 </p>
             </div>
 

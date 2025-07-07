@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import "../../../../../styles/templateFont.css"
+import useTextExtraction from "../../../../../hooks/useTextExtraction";
 
 const Template1 = ({ imageUrl, text, storeName, roadName, weather, tag, weekday, isCaptured }) => {
     const canvasRef = useRef(null);
@@ -9,11 +10,11 @@ const Template1 = ({ imageUrl, text, storeName, roadName, weather, tag, weekday,
 
     const topText = roadName.split(" ")[1] + " | " + tag + " | " + weather + " | " + weekday;
 
-    const [editText, setEditText] = useState(text)
+    // const [editText, setEditText] = useState(text)
 
-    const handleBlur = (e) => {
-        setEditText(e.target.innerText);
-    };
+    // const handleBlur = (e) => {
+    //     setEditText(e.target.innerText);
+    // };
 
     useEffect(() => {
         if (!imageUrl) return;
@@ -78,6 +79,11 @@ const Template1 = ({ imageUrl, text, storeName, roadName, weather, tag, weekday,
         }
         return result.trim();
     };
+
+    const {
+        editBotText,
+        handleBot
+    } = useTextExtraction(text);
 
 
     return (
@@ -150,7 +156,7 @@ const Template1 = ({ imageUrl, text, storeName, roadName, weather, tag, weekday,
                     <p
                         contentEditable
                         suppressContentEditableWarning
-                        onBlur={handleBlur}
+                        onBlur={handleBot}
                         className={`editable-text blinking-cursor text-center break-keep relative ${isCaptured ? "no-blinking" : ""}`}
                         style={{
                             color: "#000",
@@ -163,7 +169,7 @@ const Template1 = ({ imageUrl, text, storeName, roadName, weather, tag, weekday,
                         }}
                         data-html2canvas-ignore={isCaptured ? "true" : "false"}
                     >
-                        {editText}
+                        {editBotText}
                     </p>
                 </div>
 
