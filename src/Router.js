@@ -8,7 +8,7 @@ const Router = () => {
     <BrowserRouter>
       <Routes>
         <Route path="/ads/admin" element={<AdsModalPage type="admin" />} />
-        <Route path="/ads/cms" element={<AdsModalPage type="cms" />} />
+        <Route path="/ads/fee" element={<AdsModalPage type="fee" />} />
 
         <Route path="/ads/login/:storeBusinessNumber" element={<AdsModalPage type="login" />} />
         <Route path="/ads/register/:storeBusinessNumber" element={<AdsModalPage type="register" />} />

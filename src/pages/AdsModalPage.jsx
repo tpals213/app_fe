@@ -4,7 +4,7 @@ import { useParams } from "react-router-dom";
 
 import Admin from "./Admin/Admin"
 
-import Cms from "./Cms/Cms";
+import Fee from "./Fee/Fee";
 import AdsLogin from "./AdsLogin/AdsLogin";
 import AdsRegister from "./AdsLogin/AdsRegister";
 import AdsModalTemVer2 from "./Ads/components/AdsModalTemVer2";
@@ -46,7 +46,7 @@ const AdsModalPage = ({ type }) => {
 
   const ComponentMap = {
     admin: <Admin />,
-    cms : <Cms />,
+    fee : <Fee />,
 
     login: <AdsLogin isOpen={true} onClose={handleClose} storeBusinessNumber={storeBusinessNumber} />,
     register: <AdsRegister />,

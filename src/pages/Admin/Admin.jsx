@@ -13,7 +13,7 @@ const Admin = () => {
     };
 
     const redirectCms = () => {
-        navigate('/ads/cms'); // '/ads/notice/create' 경로로 이동
+        navigate("/ads/fee", { state: { type: type } });
     };
 
     return (
@@ -21,7 +21,7 @@ const Admin = () => {
             <h2 className="text-2xl font-bold pb-10">관리자 페이지 입니다.</h2>
             <div className="flex flex-row justify-between items-center gap-4">
                 <div className="flex-1">
-                    <button className="w-full border px-4 py-4" onClick={redirectCms}>CMS 썸네일 등록</button>
+                    <button className="w-full border px-4 py-4" onClick={redirectCms}>상품 등록</button>
                 </div>
                 <div className="flex-1">
                     <button className="w-full border px-4 py-4" onClick={redirectNotice}>공지사항</button>
