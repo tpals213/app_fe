@@ -75,7 +75,7 @@ const AdsHeader = ({ imageList, data }) => {
       state: {
         data: data,
         prompt: prompt,
-        design_id : design_id
+        designId: design_id
       },
     });
   };
