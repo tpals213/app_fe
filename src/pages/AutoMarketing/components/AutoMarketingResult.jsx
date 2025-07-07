@@ -183,7 +183,7 @@ const AutoMarketingResult = () => {
                 title: selectedTitle,
                 channel: selectedChannel,
                 age: selectedAge,
-                prompt: initPrompt, // ✅ 선택한 프롬프트
+                prompt: initPrompt || "기본 프롬프트", // ✅ 선택한 프롬프트
                 main: main,
                 temp: temp,
                 store_name: store_name,
