@@ -92,9 +92,7 @@ const Template4 = ({ imageUrl, text, storeName, roadName, weather, tag, weekday,
     };
 
     const {
-        editTopText,
         editBotText,
-        handleTop,
         handleBot
     } = useTextExtraction(text);
 
@@ -152,7 +150,7 @@ const Template4 = ({ imageUrl, text, storeName, roadName, weather, tag, weekday,
                 <p
                     contentEditable
                     suppressContentEditableWarning
-                    onBlur={editBotText}
+                    onBlur={handleBot}
                     className={`editable-text blinking-cursor text-left break-keep relative ${isCaptured ? "no-blinking" : ""}`}
                     style={{
                         color: "#FFF",

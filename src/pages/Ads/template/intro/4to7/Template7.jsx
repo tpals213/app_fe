@@ -183,9 +183,7 @@ const Template7 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     };
 
     const {
-        editTopText,
         editBotText,
-        handleTop,
         handleBot
     } = useTextExtraction(text);
 

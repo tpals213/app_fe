@@ -95,9 +95,7 @@ const Template2 = ({ imageUrl, text, storeName, roadName, weather, tag, weekday,
     };
 
     const {
-        editTopText,
         editBotText,
-        handleTop,
         handleBot
     } = useTextExtraction(text);
 

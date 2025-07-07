@@ -64,7 +64,7 @@ const AutoMarketingLoading = () => {
       return (
         <div className="flex items-center space-x-2 text-gray-400 text-sm">
           <div className="w-4 h-4 rounded-full border-2 border-gray-300 border-t-purple-500 animate-spin"></div>
-          <span>{label}를 분석중이에요</span>
+          <span>{label} 분석중이에요</span>
         </div>
       );
     } else if (status === "done") {
