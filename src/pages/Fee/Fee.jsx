@@ -19,7 +19,7 @@ const FeeManager = () => {
     const fetchPlans = async () => {
         try {
             const res = await axios.get(`${process.env.REACT_APP_FASTAPI_ADS_URL}/plan/list`);
-            console.log(res.data)
+
             setPlanList(res.data || []);
         } catch (err) {
             console.error("목록 조회 실패", err);
@@ -79,7 +79,7 @@ const FeeManager = () => {
     const handleDelete = async (id) => {
         if (!window.confirm("정말 삭제하시겠습니까?")) return;
         try {
-            await axios.delete(`${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/plan/delete/${id}`);
+            await axios.delete(`${process.env.REACT_APP_FASTAPI_ADS_URL}/plan/delete/${id}`);
             fetchPlans();
         } catch (err) {
             console.error("삭제 실패", err);
