@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import "../../../../../styles/templateFont.css"
 import "../../../../../styles/templateText.css"
+import useTextExtraction from "../../../../../hooks/useTextExtraction";
 
 const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     const canvasRef = useRef(null);
@@ -15,11 +16,11 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     const imgTop = 55; // 메인 이미지 배치할 y 위치 (조절 가능)
     const imgLeft = 42; // 메인 이미지 배치할 x 위치 (조절 가능)
 
-    const [editText, setEditText] = useState(text)
+    // const [editText, setEditText] = useState(text)
 
-    const handleBlur = (e) => {
-        setEditText(e.target.innerText);
-    };
+    // const handleBlur = (e) => {
+    //     setEditText(e.target.innerText);
+    // };
 
     useEffect(() => {
         if (!imageUrl) return;
@@ -186,6 +187,13 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
 
     }, [imageUrl]);
 
+    const {
+        editTopText,
+        editBotText,
+        handleTop,
+        handleBot
+    } = useTextExtraction(text);
+
     return (
         <div id="template_intro_4to7_1" className="relative">
             {/* ✅ 최종 이미지 출력 */}
@@ -207,7 +215,7 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                 <p
                     contentEditable
                     suppressContentEditableWarning
-                    onBlur={handleBlur}
+                    onBlur={handleBot}
                     className={`editable-text blinking-cursor text-left break-keep relative ${isCaptured ? "no-blinking" : "" // ✅ 캡처 중이면 커서 숨김
                         }`}
                     style={{
@@ -221,7 +229,7 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                     }}
                     data-html2canvas-ignore={isCaptured ? "true" : "false"} // ✅ 캡처 중이면 커서 숨김
                 >
-                    {editText}
+                    {editBotText}
                 </p>
             </div>
             <div className="absolute"

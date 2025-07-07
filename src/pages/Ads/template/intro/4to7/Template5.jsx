@@ -1,12 +1,13 @@
 import React, { useEffect, useRef, useState } from "react";
 import "../../../../../styles/templateFont.css"
+import useTextExtraction from "../../../../../hooks/useTextExtraction";
 
 const Template5 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     const canvasRef = useRef(null);
     const [finalImage, setFinalImage] = useState(null);
-    const [editText, setEditText] = useState(text);
+    // const [editText, setEditText] = useState(text);
 
-    const handleBlur = (e) => setEditText(e.target.innerText);
+    // const handleBlur = (e) => setEditText(e.target.innerText);
 
     // 목표 사이즈 정의
     const wantWidth = 1024;
@@ -105,13 +106,20 @@ const Template5 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     };
 
     const formatStoreName = (name) => {
-        const chunkSize = 8;
+        const chunkSize = 9;
         let result = "";
         for (let i = 0; i < name.length; i += chunkSize) {
             result += name.slice(i, i + chunkSize) + "\n";
         }
         return result.trim();
     };
+
+    const {
+        editTopText,
+        editBotText,
+        handleTop,
+        handleBot
+    } = useTextExtraction(text);
 
     return (
         <div id="template_intro_4to7_5" className="relative">
@@ -140,7 +148,7 @@ const Template5 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                 <p
                     contentEditable
                     suppressContentEditableWarning
-                    onBlur={handleBlur}
+                    onBlur={handleBot}
                     className={`editable-text blinking-cursor text-left ${isCaptured ? "no-blinking" : ""}`}
                     style={{
                         color: "#000",
@@ -151,7 +159,7 @@ const Template5 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                     }}
                     data-html2canvas-ignore={isCaptured ? "true" : "false"}
                 >
-                    {editText}
+                    {editBotText}
                 </p>
             </div>
 

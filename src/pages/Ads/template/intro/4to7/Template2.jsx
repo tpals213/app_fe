@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import "../../../../../styles/templateFont.css"
 import "../../../../../styles/templateText.css"
+import useTextExtraction from "../../../../../hooks/useTextExtraction"; 
 
 const Template2 = ({ imageUrl, text, storeName, roadName, weather, tag, weekday, isCaptured }) => {
     const canvasRef = useRef(null);
@@ -12,11 +13,11 @@ const Template2 = ({ imageUrl, text, storeName, roadName, weather, tag, weekday,
 
     const topText = roadName.split(" ")[1] + " | " + tag + " | " + weather + " | " + weekday;
 
-    const [editText, setEditText] = useState(text)
+    // const [editText, setEditText] = useState(text)
 
-    const handleBlur = (e) => {
-        setEditText(e.target.innerText);
-    };
+    // const handleBlur = (e) => {
+    //     setEditText(e.target.innerText);
+    // };
 
     useEffect(() => {
         if (!imageUrl) return;
@@ -93,6 +94,12 @@ const Template2 = ({ imageUrl, text, storeName, roadName, weather, tag, weekday,
         return result.trim();
     };
 
+    const {
+        editTopText,
+        editBotText,
+        handleTop,
+        handleBot
+    } = useTextExtraction(text);
 
 
     return (
@@ -150,7 +157,7 @@ const Template2 = ({ imageUrl, text, storeName, roadName, weather, tag, weekday,
                     <p
                         contentEditable
                         suppressContentEditableWarning
-                        onBlur={handleBlur}
+                        onBlur={handleBot}
                         className={`editable-text blinking-cursor text-center relative ${isCaptured ? "no-blinking" : ""
                             }`}
                         style={{
@@ -162,7 +169,7 @@ const Template2 = ({ imageUrl, text, storeName, roadName, weather, tag, weekday,
                         }}
                         data-html2canvas-ignore={isCaptured ? "true" : "false"}
                     >
-                        {editText}
+                        {editBotText}
                     </p>
                 </div>
             </div>

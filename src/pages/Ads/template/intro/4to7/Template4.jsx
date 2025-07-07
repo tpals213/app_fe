@@ -1,15 +1,16 @@
 import React, { useEffect, useRef, useState } from "react";
 import "../../../../../styles/templateFont.css"
+import useTextExtraction from "../../../../../hooks/useTextExtraction";
 
 const Template4 = ({ imageUrl, text, storeName, roadName, weather, tag, weekday, isCaptured }) => {
     const canvasRef = useRef(null);
     const [finalImage, setFinalImage] = useState(null);
 
-    const [editText, setEditText] = useState(text)
+    // const [editText, setEditText] = useState(text)
 
-    const handleBlur = (e) => {
-        setEditText(e.target.innerText);
-    };
+    // const handleBlur = (e) => {
+    //     setEditText(e.target.innerText);
+    // };
 
     // ✅ 크롭 영역 (원본 크기 유지)
     const wantWidth = 1024;
@@ -89,7 +90,14 @@ const Template4 = ({ imageUrl, text, storeName, roadName, weather, tag, weekday,
         }
         return result.trim();
     };
-    
+
+    const {
+        editTopText,
+        editBotText,
+        handleTop,
+        handleBot
+    } = useTextExtraction(text);
+
 
     return (
         <div id="template_intro_4to7_4" className="relative">
@@ -144,7 +152,7 @@ const Template4 = ({ imageUrl, text, storeName, roadName, weather, tag, weekday,
                 <p
                     contentEditable
                     suppressContentEditableWarning
-                    onBlur={handleBlur}
+                    onBlur={editBotText}
                     className={`editable-text blinking-cursor text-left break-keep relative ${isCaptured ? "no-blinking" : ""}`}
                     style={{
                         color: "#FFF",
@@ -157,7 +165,7 @@ const Template4 = ({ imageUrl, text, storeName, roadName, weather, tag, weekday,
                     }}
                     data-html2canvas-ignore={isCaptured ? "true" : "false"}
                 >
-                    {editText}
+                    {editBotText}
                 </p>
             </div>
 

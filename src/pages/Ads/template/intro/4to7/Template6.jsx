@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import "../../../../../styles/templateFont.css"
+import useTextExtraction from "../../../../../hooks/useTextExtraction";
 
 const Template6 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     const canvasRef = useRef(null);
@@ -13,11 +14,11 @@ const Template6 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
 
     const imgTop = 367; // 메인 이미지 배치할 y 위치 (조절 가능)
 
-    const [editText, setEditText] = useState(text)
-    
-    const handleBlur = (e) => {
-        setEditText(e.target.innerText);
-    };
+    // const [editText, setEditText] = useState(text)
+
+    // const handleBlur = (e) => {
+    //     setEditText(e.target.innerText);
+    // };
 
     useEffect(() => {
         if (!imageUrl) return;
@@ -171,6 +172,13 @@ const Template6 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
 
     }, [imageUrl]);
 
+    const {
+        editTopText,
+        editBotText,
+        handleTop,
+        handleBot
+    } = useTextExtraction(text);
+
     return (
         <div id="template_intro_4to7_6" className="relative">
             {/* ✅ 최종 이미지 출력 */}
@@ -190,7 +198,7 @@ const Template6 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                 <p
                     contentEditable
                     suppressContentEditableWarning
-                    onBlur={handleBlur}
+                    onBlur={handleBot}
                     className={`editable-text blinking-cursor text-left break-keep relative ${isCaptured ? "no-blinking" : ""}`}
                     style={{
                         color: "#000",
@@ -203,7 +211,7 @@ const Template6 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                     }}
                     data-html2canvas-ignore={isCaptured ? "true" : "false"}
                 >
-                    {editText}
+                    {editBotText}
                 </p>
             </div>
             <div className="absolute"
