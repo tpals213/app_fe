@@ -176,14 +176,13 @@ const AutoMarketingResult = () => {
     const [initPrompt, setInitPrompt] = useState(prompt)
 
     const reGenerate = () => {
-        // console.log(initPrompt)
         navigate(`/auto/marketing/regen/loading/${storeBusinessNumber}`, {
             state: {
-                style: selectedStyle,
-                title: selectedTitle,
-                channel: selectedChannel,
-                age: selectedAge,
-                prompt: initPrompt || "기본 프롬프트", // ✅ 선택한 프롬프트
+                style: String(selectedStyle),      // ✅ 숫자면 문자열로 변환
+                title: String(selectedTitle),
+                channel: String(selectedChannel),
+                age: String(selectedAge),
+                prompt: initPrompt || "기본 프롬프트",
                 main: main,
                 temp: temp,
                 store_name: store_name,

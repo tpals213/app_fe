@@ -45,6 +45,7 @@ const AutoMarketingRegenLoading = () => {
                 detail_category_name,
                 road_name,
             };
+            console.log(payload)
 
             const start = Date.now();
             try {
