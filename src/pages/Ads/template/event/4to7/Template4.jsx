@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import "../../../../../styles/templateFont.css"
+import useTextExtraction from "../../../../../hooks/useTextExtraction";
 
 
 const Template4 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
@@ -102,33 +103,12 @@ const Template4 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
         };
     }, [imageUrl, text]);
 
-    const extractTexts = (text) => {
-        let topText = "";
-        let bottomText = "";
-
-        // ✅ "제목 :", "내용 :"을 기준으로 나누기
-        const titleMatch = text.match(/제목\s*:\s*([^내용]*)/);
-        const contentMatch = text.match(/내용\s*:\s*(.*)/);
-
-        if (titleMatch) topText = titleMatch[1].trim(); // ✅ 제목 값만 가져옴
-        if (contentMatch) bottomText = contentMatch[1].trim(); // ✅ 내용 값만 가져옴
-
-        return { topText, bottomText };
-    };
-
-    const { topText, bottomText } = extractTexts(text);
-
-    const [editTopText, setEditTopText] = useState(topText)
-    const [editBotText, setEditBotText] = useState(bottomText)
-
-    const handleTop = (e) => {
-        setEditTopText(e.target.innerText);
-    };
-
-    const handleBot = (e) => {
-        setEditBotText(e.target.innerText);
-    };
-
+    const {
+        editTopText,
+        editBotText,
+        handleTop,
+        handleBot
+    } = useTextExtraction(text);
 
     const formatTop = (name) => {
         const chunkSize = 11;
