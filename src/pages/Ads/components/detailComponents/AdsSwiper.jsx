@@ -98,6 +98,7 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
     }
 
     let cursorElements = null;
+    let editableElements = null;
 
     try {
       if (id === 0) {
@@ -110,15 +111,26 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
         link.click();
         document.body.removeChild(link);
       } else {
-        // ✅ 템플릿 요소에서 직접 캡처 (체크 버튼 등 제거됨)
+        // ✅ 템플릿 요소에서 직접 캡처
         const templateElement = document.getElementById(`template_${titlePath}_${useOptionPath}_${index}`);
         if (!templateElement) {
           console.error("템플릿 요소를 찾을 수 없습니다.");
           return;
         }
 
+        // 🔧 커서 제거
         cursorElements = templateElement.querySelectorAll(".blinking-cursor");
-        cursorElements.forEach((el) => el.classList.remove("blinking-cursor"));
+        cursorElements.forEach((el) => {
+          el.classList.remove("blinking-cursor");
+          el.classList.add("no-blinking");
+        });
+
+        // 🔧 테두리 제거
+        editableElements = templateElement.querySelectorAll(".editable-text");
+        editableElements.forEach((el) => {
+          el.setAttribute("data-prev-border", el.style.border || "");
+          el.style.border = "none";
+        });
 
         const canvas = await toCanvas(templateElement, {
           width: templateElement.offsetWidth * 2,
@@ -142,12 +154,24 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
     } catch (err) {
       console.error("저장 중 오류 발생:", err);
     } finally {
-      // ✅ 캡처가 끝난 후 커서 복원
+      // ✅ 커서 복원
       if (cursorElements) {
-        cursorElements.forEach((el) => el.classList.add("blinking-cursor"));
+        cursorElements.forEach((el) => {
+          el.classList.remove("no-blinking");
+          el.classList.add("blinking-cursor");
+        });
+      }
+
+      // ✅ 테두리 복원
+      if (editableElements) {
+        editableElements.forEach((el) => {
+          el.style.border = el.getAttribute("data-prev-border") || "";
+          el.removeAttribute("data-prev-border");
+        });
       }
     }
   };
+
 
 
 

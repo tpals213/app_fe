@@ -220,38 +220,61 @@ const ManualMarketingAIResult = () => {
         }
 
         const templateElement = document.getElementById(`template_${titlePath}_${useOptionPath}_${index}`);
-        if (templateElement) {
-            // ✅ 커서 깜빡임 제거
-            const cursorElements = templateElement.querySelectorAll(".blinking-cursor");
-            cursorElements.forEach((el) => el.classList.remove("blinking-cursor"));
 
-            try {
-                const canvas = await toCanvas(templateElement, {
-                    cacheBust: true,
-                });
+        if (!templateElement) {
+            setIsLoading(false);
+            return;
+        }
 
-                const imageData = canvas.toDataURL("image/png", 1.0);
+        // 🔧 커서 제거
+        const cursorElements = templateElement.querySelectorAll(".blinking-cursor");
+        cursorElements.forEach((el) => {
+            el.classList.remove("blinking-cursor");
+            el.classList.add("no-blinking");
+        });
 
-                navigate(`/auto/marketing/final/${storeBusinessNumber}`, {
-                    state: {
-                        image: imageData,
-                        selections: selections,
-                        instaText: instaText,
-                        storeBusinessNumber: storeBusinessNumber,
-                    },
-                });
-            } catch (error) {
-                console.error("Error capturing high-quality image:", error);
-                alert("이미지 저장 중 오류가 발생했습니다.");
-            } finally {
-                // ✅ 커서 복원 및 로딩 해제
-                cursorElements.forEach((el) => el.classList.add("blinking-cursor"));
-                setIsLoading(false);
-            }
-        } else {
+        // 🔧 테두리 제거
+        const editableElements = templateElement.querySelectorAll(".editable-text");
+        editableElements.forEach((el) => {
+            el.setAttribute("data-prev-border", el.style.border || "");
+            el.style.border = "none";
+        });
+
+        try {
+            const canvas = await toCanvas(templateElement, {
+                cacheBust: true,
+            });
+
+            const imageData = canvas.toDataURL("image/png", 1.0);
+
+            navigate(`/auto/marketing/final/${storeBusinessNumber}`, {
+                state: {
+                    image: imageData,
+                    selections: selections,
+                    instaText: instaText,
+                    storeBusinessNumber: storeBusinessNumber,
+                },
+            });
+        } catch (error) {
+            console.error("Error capturing high-quality image:", error);
+            alert("이미지 저장 중 오류가 발생했습니다.");
+        } finally {
+            // ✅ 커서 복원
+            cursorElements.forEach((el) => {
+                el.classList.remove("no-blinking");
+                el.classList.add("blinking-cursor");
+            });
+
+            // ✅ 테두리 복원
+            editableElements.forEach((el) => {
+                el.style.border = el.getAttribute("data-prev-border") || "";
+                el.removeAttribute("data-prev-border");
+            });
+
             setIsLoading(false);
         }
     };
+
 
 
 

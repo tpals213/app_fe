@@ -119,7 +119,7 @@ const ManualMarketingCameraResult = () => {
         try {
             const index = checkImages[0];
 
-            if (title === "매장소개") titlePath = "intro";
+            if (title === "매장소개" || title === "상품홍보") titlePath = "intro";
             else if (title === "이벤트") titlePath = "event";
 
             if (channel === "인스타그램 스토리" || channel === "카카오톡") {
@@ -129,9 +129,20 @@ const ManualMarketingCameraResult = () => {
             }
 
             const templateElement = document.getElementById(`template_${titlePath}_${useOptionPath}_${index}`);
+            if (!templateElement) throw new Error("템플릿 요소를 찾을 수 없습니다.");
 
+            // 🔧 커서 및 테두리 제거
             const cursorElements = templateElement.querySelectorAll(".blinking-cursor");
-            cursorElements.forEach((el) => el.classList.remove("blinking-cursor"));
+            cursorElements.forEach((el) => {
+                el.classList.remove("blinking-cursor");
+                el.classList.add("no-blinking");
+            });
+
+            const editableElements = templateElement.querySelectorAll(".editable-text");
+            editableElements.forEach((el) => {
+                el.setAttribute("data-prev-border", el.style.border || "");
+                el.style.border = "none";
+            });
 
             const canvas = await toCanvas(templateElement, {
                 width: templateElement.offsetWidth * 2,
@@ -159,17 +170,28 @@ const ManualMarketingCameraResult = () => {
             console.error("이미지 변환 실패:", error);
             alert("이미지 처리 중 오류가 발생했습니다.");
         } finally {
-            const templateElement = document.getElementById(
-                `template_${titlePath}_${useOptionPath}_${checkImages[0]}`
-            );
+            const index = checkImages[0];
+            const templateElement = document.getElementById(`template_${titlePath}_${useOptionPath}_${index}`);
             if (templateElement) {
-                const cursorElements = templateElement.querySelectorAll(".editable-text:not(.blinking-cursor)");
-                cursorElements.forEach((el) => el.classList.add("blinking-cursor"));
+                // ✅ 커서 복원
+                const cursorElements = templateElement.querySelectorAll(".no-blinking");
+                cursorElements.forEach((el) => {
+                    el.classList.remove("no-blinking");
+                    el.classList.add("blinking-cursor");
+                });
+
+                // ✅ 테두리 복원
+                const editableElements = templateElement.querySelectorAll(".editable-text");
+                editableElements.forEach((el) => {
+                    el.style.border = el.getAttribute("data-prev-border") || "";
+                    el.removeAttribute("data-prev-border");
+                });
             }
 
             setIsLoading(false);
         }
     };
+
 
 
     return (

@@ -221,8 +221,19 @@ const AutoMarketingResult = () => {
             return;
         }
 
+        // ✅ 깜빡임 제거 (클래스 교체)
         const cursorElements = templateElement.querySelectorAll(".blinking-cursor");
-        cursorElements.forEach((el) => el.classList.remove("blinking-cursor")); // 🔥 커서 제거
+        cursorElements.forEach((el) => {
+            el.classList.remove("blinking-cursor");
+            el.classList.add("no-blinking");
+        });
+
+        // ✅ 테두리 제거 (인라인 스타일로)
+        const editableElements = templateElement.querySelectorAll(".editable-text");
+        editableElements.forEach((el) => {
+            el.setAttribute("data-prev-border", el.style.border || ""); // 백업
+            el.style.border = "none"; // 제거
+        });
 
         try {
             const canvas = await toCanvas(templateElement, {
@@ -243,8 +254,18 @@ const AutoMarketingResult = () => {
             console.error("Error capturing high-quality image:", error);
             alert("이미지 생성 중 오류가 발생했습니다.");
         } finally {
-            // 🔄 깜빡임 클래스 복원
-            cursorElements.forEach((el) => el.classList.add("blinking-cursor"));
+            // ✅ 깜빡임 복원
+            cursorElements.forEach((el) => {
+                el.classList.remove("no-blinking");
+                el.classList.add("blinking-cursor");
+            });
+
+            // ✅ 테두리 복원
+            editableElements.forEach((el) => {
+                el.style.border = el.getAttribute("data-prev-border") || "";
+                el.removeAttribute("data-prev-border");
+            });
+
             setIsLoading(false);
         }
     };
