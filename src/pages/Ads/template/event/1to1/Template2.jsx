@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import "../../../../../styles/templateFont.css"
-
+import "../../../../../styles/templateText.css"
 
 const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     const canvasRef = useRef(null);
@@ -122,8 +122,9 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
 
             {/* ✅ 오버레이 (linear-gradient 적용) */}
             <div
-                className="absolute top-0 left-0 w-full h-[318px]"
+                className="absolute top-0 left-0 w-full"
                 style={{
+                    height: `${(636 / 1024) * 100}%`,
                     background: "linear-gradient(180deg, rgba(0, 0, 0, 0.80) 0%, rgba(41, 41, 41, 0.00) 100%)"
                 }}
             ></div>
@@ -157,6 +158,7 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         fontStyle: "normal",
                         fontWeight: 700,
                         lineHeight: `${55 * (431 / 1024)}px`,
+                        whiteSpace: "pre-line",
                     }}
                     data-html2canvas-ignore={isCaptured ? "true" : "false"}
                 >
@@ -175,6 +177,7 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         fontStyle: "normal",
                         fontWeight: 400,
                         lineHeight: `${35 * (431 / 1024)}px`,
+                        whiteSpace: "pre-line",
                     }}
                     data-html2canvas-ignore={isCaptured ? "true" : "false"}
                 >
@@ -193,6 +196,7 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         fontStyle: "normal",
                         fontWeight: 500,
                         lineHeight: `${50 * (431 / 1024)}px`,
+                        whiteSpace: "pre-line",
                     }}>
                     {roadName}
                 </p>

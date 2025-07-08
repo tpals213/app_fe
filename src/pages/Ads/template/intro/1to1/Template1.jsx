@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import "../../../../../styles/templateFont.css"
 import useTextExtraction from "../../../../../hooks/useTextExtraction";
+import "../../../../../styles/templateText.css"
 
 const Template1 = ({ imageUrl, text, storeName, roadName, weather, tag, weekday, isCaptured }) => {
     const canvasRef = useRef(null);
@@ -101,8 +102,9 @@ const Template1 = ({ imageUrl, text, storeName, roadName, weather, tag, weekday,
 
             {/* ✅ 오버레이 (linear-gradient 적용) */}
             <div
-                className="absolute top-0 left-0 w-full h-[30%]"
+                className="absolute top-0 left-0 w-full"
                 style={{
+                    height: `${(629 / 1024) * 100}%`,
                     background: "linear-gradient(180deg, rgba(28, 28, 28, 0.00) 0%, rgba(0, 0, 0, 0.50) 50.24%, rgba(28, 28, 28, 0.00) 96.34%)"
                 }}
             ></div>
@@ -124,6 +126,7 @@ const Template1 = ({ imageUrl, text, storeName, roadName, weather, tag, weekday,
                         fontStyle: "normal",
                         fontWeight: 400,
                         lineHeight: `${42 * (431 / 1024)}px`,
+                        whiteSpace: "pre-line",
                     }}>
                     {topText}
                 </p>
@@ -137,7 +140,7 @@ const Template1 = ({ imageUrl, text, storeName, roadName, weather, tag, weekday,
                         fontStyle: "normal",
                         fontWeight: 400,
                         lineHeight: `${84 * (431 / 1024)}px`,
-                        whiteSpace: "pre-wrap", // 줄 바꿈 허용
+                        whiteSpace: "pre-line", // 줄 바꿈 허용
                         wordBreak: "break-word", // 긴 단어가 있을 경우 줄 바꿈
                     }}>
                     {formatStoreName(storeName)}
@@ -166,6 +169,7 @@ const Template1 = ({ imageUrl, text, storeName, roadName, weather, tag, weekday,
                             fontStyle: "normal",
                             fontWeight: 400,
                             lineHeight: `${42 * (431 / 1024)}px`,
+                            whiteSpace: "pre-line",
                         }}
                         data-html2canvas-ignore={isCaptured ? "true" : "false"}
                     >

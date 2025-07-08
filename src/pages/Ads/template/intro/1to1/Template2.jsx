@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import "../../../../../styles/templateFont.css"
+import "../../../../../styles/templateText.css"
 
 const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     const canvasRef = useRef(null);
@@ -7,9 +8,37 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     // console.log(weather)
     // ✅ 크롭 영역 (원본 크기 유지)
 
-    // const topText = roadName.split(" ")[1] + " | " + tag + " | " + weather + " | " + weekday;
+    // const topText = roadName.split(" ")[1] + " | " + tag + " | " + weather + " | " + weekday;    
+    const textRef = useRef(null);
+    const [editBotText, setEditBotText] = useState("");
+    const [textWidth, setTextWidth] = useState("7.03%");
+    
+    useEffect(() => {
+        console.log("text", text);
+        if (!text) return;
 
+        const match = text.match(/내용\s*:\s*(.*)/s);
+        // const contentOnly = match?.[1]?.trim() || ""; // # 띄어쓰기 있음
+        const contentOnly = match?.[1]?.trim().replace(/\s+/g, "") || "";
 
+        setEditBotText(contentOnly);
+    }, [text]);
+
+    const handleBlur = (e) => {
+        setEditBotText(e.target.innerText.trim());
+    };
+
+    useEffect(() => {
+        const el = textRef.current;
+        if (!el) return;
+
+        const lineHeight = parseFloat(getComputedStyle(el).lineHeight);
+        const totalHeight = el.scrollHeight;
+        const lines = Math.round(totalHeight / lineHeight);
+        
+        setTextWidth(lines > 1 ? "11%" : "7.03%");
+    }, [editBotText]);
+    
     useEffect(() => {
         if (!imageUrl) return;
 
@@ -84,31 +113,6 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
         };
     }, [imageUrl, text]);
 
-
-    const handleBlur = (e, index) => {
-        const updatedText = [...splitText];
-        updatedText[index] = e.target.innerText.trim();  // 수정된 텍스트를 저장
-        setSplitText(updatedText);  // 상태 업데이트
-    };
-
-    // splitText 상태 초기화 (처음에 text를 세로로 나누어서 저장)
-    const [splitText, setSplitText] = useState(() => {
-        const maxCharsPerLine = 10;
-        const lines = [];
-        let currentLine = "";
-
-        text.split(" ").forEach(word => {
-            if ((currentLine + word).length > maxCharsPerLine) {
-                lines.push(currentLine.trim());
-                currentLine = word + " ";
-            } else {
-                currentLine += word + " ";
-            }
-        });
-        lines.push(currentLine.trim());
-        return lines;
-    });
-
     return (
         <div id="template_intro_1to1_2" className="relative">
             {/* ✅ 최종 이미지 출력 */}
@@ -122,43 +126,45 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                 <p>이미지 로딩 중...</p>
             )}
 
-
-
             {/* ✅ 텍스트 오버레이 */}
             <div className="absolute flex"
                 style={{
                     top: "50%", // ✅ 상하 중앙 정렬
-                    left: `${(809 / 1024) * 100}%`, // ✅ 왼쪽에서 758px 떨어진 위치
+                    left: `${(809 / 1024) * 100}%`, // ✅ 왼쪽에서 809px 떨어진 위치
                     transform: "translateY(-50%)", // ✅ 상하 중앙 정렬 유지
+                    height: `${(855 / 1024) * 100}%`, // ✅ 83.4% height
+                    // width: `${(72 / 1024) * 100}%`,   // ✅ 7.03% width
+                    width: textWidth,
                 }}>
-                {splitText.map((line, index) => (
-                    <p key={index}
-                        contentEditable
-                        suppressContentEditableWarning
-                        onBlur={(e) => handleBlur(e, index)}  // 각 줄에 대해 onBlur 처리
-                        className={`editable-text  text-center break-keep relative ${isCaptured ? "no-blinking" : ""}`}
-                        style={{
-                            color: "#FFF",
-                            fontFeatureSettings: "'case' on",
-                            fontFamily: "'Gowun Dodum', sans-serif",
-                            fontSize: `${64 * (431 / 1024)}px`,
-                            fontStyle: "normal",
-                            fontWeight: 400,
-                            lineHeight: `${68 * (431 / 1024)}px`,
-                            writingMode: "vertical-rl", // ✅ 세로쓰기 (오른쪽에서 왼쪽 방향)
-                            textOrientation: "upright", // ✅ 문자를 정상 방향으로 유지
-                        }}
-                        data-html2canvas-ignore={isCaptured ? "true" : "false"}
-                    >
-                        {line}
-                    </p>
-                ))}
+                <p 
+                    ref = {textRef}
+                    contentEditable
+                    suppressContentEditableWarning
+                    onBlur={handleBlur}
+                    className={`editable-text  text-center break-keep relative ${isCaptured ? "no-blinking" : ""}`}
+                    style={{
+                        color: "#FFF",
+                        fontFeatureSettings: "'case' on",
+                        fontFamily: "'Gowun Dodum', sans-serif",
+                        fontSize: `${64 * (431 / 1024)}px`,
+                        fontStyle: "normal",
+                        fontWeight: 400,
+                        lineHeight: `${68 * (431 / 1024)}px`,
+                        whiteSpace : "pre-line", // ✅ 줄 바꿈 허용
+                        wordBreak: "break-word", // ✅ 긴 단어가 있을 경우 줄 바꿈
+                        writingMode: "vertical-rl", // ✅ 세로쓰기 (오른쪽에서 왼쪽 방향)
+                        textOrientation: "upright", // ✅ 문자를 정상 방향으로 유지
+                    }}
+                    data-html2canvas-ignore={isCaptured ? "true" : "false"}
+                >
+                    {editBotText}
+                </p>
             </div>
 
             <div className="absolute"
                 style={{
                     top: "50%", // ✅ 상하 중앙 정렬
-                    left: `${(708 / 1024) * 100}%`, // ✅ 왼쪽에서 758px 떨어진 위치
+                    left: `${(759 / 1024) * 100}%`, // ✅ 왼쪽에서 758px 떨어진 위치
                     transform: "translateY(-50%)", // ✅ 상하 중앙 정렬 유지
                 }}>
                 <p className="text-white text-center overflow-hidden text-ellipsis"
@@ -166,12 +172,13 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         color: "#FFF",
                         fontFeatureSettings: "'case' on",
                         fontFamily: "'Gowun Dodum', sans-serif",  // ✅ 작은따옴표로 감싸기
-                        fontSize: `${40 * (431 / 1024)}px`,
+                        fontSize: `${50 * (431 / 1024)}px`,
                         fontStyle: "normal",
                         fontWeight: 400,
                         lineHeight: `${68 * (431 / 1024)}px`,
                         writingMode: "vertical-rl", // ✅ 세로쓰기 (오른쪽에서 왼쪽 방향)
                         textOrientation: "upright", // ✅ 문자를 정상 방향으로 유지
+                        whiteSpace: "pre-line",
                     }}>
                     {storeName}
                 </p>
@@ -188,6 +195,7 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         fontStyle: "normal",
                         fontWeight: 400,
                         lineHeight: `${42 * (431 / 1024)}px`,
+                        whiteSpace: "pre-line",
                     }}>
                     {roadName}
                 </p>

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import "../../../../../styles/templateFont.css"
-
+import "../../../../../styles/templateText.css"
 
 const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     const canvasRef = useRef(null);
@@ -141,6 +141,7 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         fontStyle: "normal",
                         fontWeight: 700,
                         lineHeight: `${60 * (431 / 1024)}px`,
+                        whiteSpace: "pre-line",
                     }}
                     data-html2canvas-ignore={isCaptured ? "true" : "false"}
                 >
@@ -173,6 +174,7 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         fontStyle: "normal",
                         fontWeight: 700,
                         lineHeight: `${64 * (431 / 1024)}px`,
+                        whiteSpace: "pre-line",
                     }}
                     data-html2canvas-ignore={isCaptured ? "true" : "false"}
                 >
@@ -194,6 +196,7 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         fontStyle: "normal",
                         fontWeight: 700,
                         lineHeight: `${48 * (431 / 1024)}px`,
+                        whiteSpace: "pre-line",
                     }}>
                     {storeName}
                 </p>
@@ -206,6 +209,7 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         fontStyle: "normal",
                         fontWeight: 500,
                         lineHeight: `${36 * (431 / 1024)}px`,
+                        whiteSpace: "pre-line",
                     }}>
                     {roadName}
                 </p>

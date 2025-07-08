@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import "../../../../../styles/templateFont.css"
 import useTextExtraction from "../../../../../hooks/useTextExtraction";
-
+import "../../../../../styles/templateText.css"
 
 const Template3 = ({ imageUrl, text, storeName, isCaptured }) => {
     const canvasRef = useRef(null);
@@ -103,8 +103,9 @@ const Template3 = ({ imageUrl, text, storeName, isCaptured }) => {
 
 
             <div
-                className="absolute top-0 left-0 w-full h-[30%]"
+                className="absolute top-0 left-0 w-full"
                 style={{
+                    height: `${(636 / 1024) * 100}%`,
                     background: "linear-gradient(180deg, rgba(0, 0, 0, 0.80) 0%, rgba(41, 41, 41, 0.00) 100%)"
                 }}
             ></div>
@@ -137,7 +138,8 @@ const Template3 = ({ imageUrl, text, storeName, isCaptured }) => {
                         fontSize: `${64 * (431 / 1024)}px`,
                         fontStyle: "normal",
                         fontWeight: 700,
-                        lineHeight: "normal"
+                        lineHeight: "normal",
+                        whiteSpace: "pre-line"
                     }}
                     data-html2canvas-ignore={isCaptured ? "true" : "false"}
                 >
