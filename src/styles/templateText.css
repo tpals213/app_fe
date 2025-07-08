@@ -1,7 +1,14 @@
-/* ✅ 깜빡이는 커서 효과 */
+/* ✅ 기본 상태: 깜빡이는 커서 보여줌 */
 @keyframes blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0; }
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0;
+  }
 }
 
 .blinking-cursor::after {
@@ -13,19 +20,29 @@
   pointer-events: none;
 }
 
-/* ✅ Hover 시 테두리 & 배경 강조 */
-.editable-text {
-  border: transparent;
-  transition: all 0.3s ease;
-}
-
-/* .editable-text:hover {
-  border: 1px solid gray;
-  background-color: #f5f5f5;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.8);
-} */
-
-/* ✅ 캡처 중에는 깜빡이는 커서 제거 */
+/* ✅ 캡처 중에는 깜빡임 제거 */
 .no-blinking::after {
   content: none;
+}
+
+/* ✅ focus 상태일 땐 커서가 실제로 있으므로 깜빡이는 가짜 커서는 제거 */
+.editable-text:focus::after {
+  content: none;
+}
+
+/* ✅ 편집 가능 표시 & hover 효과 */
+.editable-text {
+  border: 1px dashed transparent;
+  padding: 4px;
+  transition: all 0.3s ease;
+  cursor: text;
+}
+
+.editable-text:hover {
+  border: 1px dashed #ccc;
+}
+
+.editable-text:focus {
+  outline: none;
+  border: 1px solid #7864F9;
 }
