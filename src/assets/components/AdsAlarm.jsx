@@ -72,7 +72,7 @@ const AdsAlarm = (data) => {
 
             {/* 드롭다운 알림창 */}
             {open && (
-                <div className="absolute -right-2 top-10  w-52 max-h-40 bg-white border border-gray-200 rounded-lg shadow-lg z-[50] overflow-visible">
+                <div className="absolute -right-2 top-10  w-52 max-h-40 bg-white border border-gray-200 rounded-md shadow-lg z-[50] overflow-visible">
                     {/* 꼬리표 */}
                     <div className="absolute -top-2 right-2 w-4 h-4 bg-white rotate-45 border-l border-t border-gray-200 z-[60]" />
 

@@ -92,7 +92,8 @@ const AdsHeader = ({ imageList, data }) => {
             bulletClass: "custom-bullet",
             bulletActiveClass: "custom-bullet-active",
           }}
-          onSlideChange={(swiper) => setActiveIndex(swiper.activeIndex)}
+          loop={imageList.length > 1}  // ✅ 슬라이드 2개 이상일 때만 loop 활성화
+          onSlideChange={(swiper) => setActiveIndex(swiper.realIndex)} // ✅ realIndex 사용
           className="w-full h-full relative"
           touchEventsTarget="container"
         >
@@ -106,6 +107,8 @@ const AdsHeader = ({ imageList, data }) => {
             </SwiperSlide>
           ))}
         </Swiper>
+
+
 
         {/* 페이지네이션 */}
         <div className="custom-pagination absolute bottom-4 left-0 right-0 flex justify-center z-20"></div>
@@ -121,7 +124,7 @@ const AdsHeader = ({ imageList, data }) => {
         </button>
 
         <div className="flex items-center space-x-4 z-10">
-          <AdsAlarm data = {data} />
+          <AdsAlarm data={data} />
           <button onClick={navMyPage}>
             <img
               src={profile}
@@ -133,23 +136,25 @@ const AdsHeader = ({ imageList, data }) => {
       </div>
 
       {/* 마케팅하기 문구 영역 */}
-      <div className="absolute bottom-5 p-8 left-0 right-0 flex flex-col items-start z-10 pointer-events-none">
+      <div className="absolute bottom-1 p-8 left-0 right-0 flex flex-col items-start z-10 pointer-events-none">
         <p className="text-white text-3xl font-extrabold pb-2">
           {captions[activeIndex]?.title}
         </p>
         <p className="text-white text-lg">{captions[activeIndex]?.line1}</p>
         <p className="text-white text-lg">{captions[activeIndex]?.line2}</p>
         <p className="text-white text-lg">{captions[activeIndex]?.line3}</p>
-        <div
-          onClick={navAutoPage} // 또는 원하는 클릭 함수
-          className="cursor-pointer border border-[#7864F9] bg-[#7864F9] rounded-2xl px-8 py-2 flex items-center pointer-events-auto"
-        >
-          <span className="text-white text-xl">마케팅하기</span>
-          <img
-            src={AI}
-            alt="AI 아이콘"
-            className="w-8 h-8 inline-block pl-2"
-          />
+        <div className="pt-4">
+          <div
+            onClick={navAutoPage} // 또는 원하는 클릭 함수
+            className="cursor-pointer border border-[#7864F9] bg-[#7864F9] rounded-2xl px-8 py-2  flex items-center pointer-events-auto"
+          >
+            <span className="text-white text-xl">마케팅하기</span>
+            <img
+              src={AI}
+              alt="AI 아이콘"
+              className="inline-block pl-2"
+            />
+          </div>
         </div>
       </div>
 

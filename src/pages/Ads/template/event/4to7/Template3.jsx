@@ -215,7 +215,7 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
             </div>
 
             <div
-                className="absolute w-full flex items-center justify-center"
+                className="absolute w-full flex items-center justify-center gap-x-3"
                 style={{
                     top: `${(550 / 1792) * 100}%`,
                     left: "50%",
@@ -225,18 +225,22 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                 <img
                     src={require("../../../../../assets/icon/site.png")}
                     alt="위즈 아이콘"
-                    className="w-[18px] h-[22px] pr-1" // 오른쪽 여백 추가
+                    style={{
+                        width: "1.5em",  // 글자 크기 기준
+                        height: "1.5em", // 텍스트와 동일 높이
+                    }}
                 />
+
                 <p
                     className="text-white text-center"
                     style={{
                         color: "#7F624C",
                         fontFeatureSettings: "'case' on",
                         fontFamily: "Pretendard",
-                        fontSize: `${40 * (431 / 1024)}px`,
+                        fontSize: `${40 * (426 / 1024)}px`,
                         fontStyle: "normal",
                         fontWeight: 500,
-                        lineHeight: `${40 * (431 / 1024)}px`,
+                        lineHeight: `${40 * (426 / 1024)}px`,
                         margin: 0, // 기본 마진 제거
                     }}
                 >

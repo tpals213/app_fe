@@ -159,6 +159,7 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
           bulletActiveClass: "custom-bullet-active",
         }}
         className="w-full h-full relative"
+        loop={true} // ✅ 루프 기능 추가
       >
         {/* 원본 이미지 */}
         <SwiperSlide key={0}>
