@@ -197,7 +197,7 @@ const Template6 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                     contentEditable
                     suppressContentEditableWarning
                     onBlur={handleBot}
-                    className={`editable-text blinking-cursor text-left break-keep relative ${isCaptured ? "no-blinking" : ""}`}
+                    className={`editable-text blinking-cursor text-right break-keep relative ${isCaptured ? "no-blinking" : ""}`}
                     style={{
                         color: "#000",
                         fontFeatureSettings: "'case' on",
@@ -206,6 +206,7 @@ const Template6 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         fontStyle: "normal",
                         fontWeight: 400,
                         lineHeight: `${50 * (431 / 1024)}px`,
+                        maxWidth: "64vw"
                     }}
                     data-html2canvas-ignore={isCaptured ? "true" : "false"}
                 >
