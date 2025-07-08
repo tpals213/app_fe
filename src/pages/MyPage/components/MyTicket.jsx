@@ -16,7 +16,7 @@ const MyTicket = () => {
     const [showBizInfo, setShowBizInfo] = useState(false);
     const [sortOrder, setSortOrder] = useState("desc");
     const [planList, setPlanList] = useState([]);
-
+    const [quantities, setQuantities] = useState(planList.map(() => 1)); // 기본 수량 1
     const fetchPlans = async () => {
         try {
             const res = await axios.get(`${process.env.REACT_APP_FASTAPI_ADS_URL}/plan/list`);
@@ -47,15 +47,50 @@ const MyTicket = () => {
     const monthlyPlans = planList.filter(p => p.TICKET_TYPE !== "basic" && p.BILLING_CYCLE === 1);
     const yearlyPlans = planList.filter(p => p.TICKET_TYPE !== "basic" && p.BILLING_CYCLE === 12);
 
-    const totalSelectedPrice =
-        Array.from(selectedIndexT).reduce((sum, idx) => sum + parsePrice(basicPlans[idx].TICKET_PRICE), 0) +
-        Array.from(selectedIndexM).reduce((sum, idx) => sum + parsePrice(monthlyPlans[idx].TICKET_PRICE), 0) +
-        Array.from(selectedIndex).reduce((sum, idx) => sum + parsePrice(yearlyPlans[idx].TICKET_PRICE), 0);
+
 
     const selectedTokenNames = Array.from(selectedIndexT).map(idx => basicPlans[idx].TICKET_NAME);
     const selectedMonthlyNames = Array.from(selectedIndexM).map(idx => monthlyPlans[idx].TICKET_NAME);
     const selectedYearlyNames = Array.from(selectedIndex).map(idx => yearlyPlans[idx].TICKET_NAME);
     const allSelectedNames = [...selectedTokenNames, ...selectedMonthlyNames, ...selectedYearlyNames];
+
+
+    const changeQuantity = (key, delta) => {
+        setQuantities(prev => {
+            const current = prev[key] || 1;
+            const next = Math.max(1, current + delta);
+            return { ...prev, [key]: next };
+        });
+    };
+
+
+
+
+    const getQuantity = (idx) => quantities[idx] || 1;
+
+    const totalSelectedPrice =
+        Array.from(selectedIndexT).reduce((sum, idx) => {
+            const key = `t_${idx}`;
+            return sum + parsePrice(basicPlans[idx].TICKET_PRICE) * getQuantity(key);
+        }, 0) +
+        Array.from(selectedIndexM).reduce((sum, idx) => {
+            const key = `m_${idx}`;
+            return sum + parsePrice(monthlyPlans[idx].TICKET_PRICE) * getQuantity(key);
+        }, 0) +
+        Array.from(selectedIndex).reduce((sum, idx) => {
+            const key = `y_${idx}`;
+            return sum + parsePrice(yearlyPlans[idx].TICKET_PRICE) * getQuantity(key);
+        }, 0);
+
+
+
+    const allSelectedItems = [
+        ...Array.from(selectedIndexT).map(idx => ({ key: `t_${idx}`, name: basicPlans[idx].TICKET_NAME, qty: getQuantity(`t_${idx}`) })),
+        ...Array.from(selectedIndexM).map(idx => ({ key: `m_${idx}`, name: monthlyPlans[idx].TICKET_NAME, qty: getQuantity(`m_${idx}`) })),
+        ...Array.from(selectedIndex).map(idx => ({ key: `y_${idx}`, name: yearlyPlans[idx].TICKET_NAME, qty: getQuantity(`y_${idx}`) })),
+    ];
+
+
 
     const rawPayments = []; // 필요 시 여기에 결제 내역 추가
     const getOriginalPrice = (discounted) => Math.round(parsePrice(discounted) / 0.8);
@@ -190,13 +225,31 @@ const MyTicket = () => {
 
                     <div className="pt-6 text-xs text-gray-600 border-t pb-4">
                         <p className="font-semibold">선택하신 항목</p>
-                        <ul className="list-disc ml-5 mt-2 text-sm text-black space-y-1">
-                            {allSelectedNames.map((name, idx) => <li key={idx}>{name}</li>)}
+                        <ul className="list-disc pl-5 pt-2 text-sm text-black space-y-1">
+                            {allSelectedItems.map((item, idx) => (
+                                <li key={idx} className="flex items-center justify-between">
+                                    <span>{item.name}</span>
+                                    <div className="flex items-center gap-2">
+                                        <button
+                                            onClick={() => changeQuantity(item.key, -1)}
+                                            className="px-2 py-0.5 text-sm border rounded text-[#0095FE] border-[#0095FE]"
+                                        >–</button>
+                                        <span className="min-w-[16px] text-center">{quantities[item.key] || 1}</span>
+                                        <button
+                                            onClick={() => changeQuantity(item.key, +1)}
+                                            className="px-2 py-0.5 text-sm border rounded text-[#0095FE] border-[#0095FE]"
+                                        >+</button>
+                                    </div>
+                                </li>
+                            ))}
                         </ul>
+
                         <p className="text-sm text-black pt-2 font-semibold">
                             총 결제 금액: <span className="text-[#0095FE]">{totalSelectedPrice.toLocaleString()}원</span>
                         </p>
                     </div>
+
+
 
                     <div className="sticky bottom-0 left-0 right-0 bg-white p-4">
                         <button className="bg-[#0095FE] text-white w-full py-3 rounded-lg text-center font-bold">
