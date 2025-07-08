@@ -48,13 +48,6 @@ const MyTicket = () => {
     const yearlyPlans = planList.filter(p => p.TICKET_TYPE !== "basic" && p.BILLING_CYCLE === 12);
 
 
-
-    const selectedTokenNames = Array.from(selectedIndexT).map(idx => basicPlans[idx].TICKET_NAME);
-    const selectedMonthlyNames = Array.from(selectedIndexM).map(idx => monthlyPlans[idx].TICKET_NAME);
-    const selectedYearlyNames = Array.from(selectedIndex).map(idx => yearlyPlans[idx].TICKET_NAME);
-    const allSelectedNames = [...selectedTokenNames, ...selectedMonthlyNames, ...selectedYearlyNames];
-
-
     const changeQuantity = (key, delta) => {
         setQuantities(prev => {
             const current = prev[key] || 1;
@@ -62,8 +55,6 @@ const MyTicket = () => {
             return { ...prev, [key]: next };
         });
     };
-
-
 
 
     const getQuantity = (idx) => quantities[idx] || 1;

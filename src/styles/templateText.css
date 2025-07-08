@@ -11,22 +11,24 @@
   }
 }
 
-.blinking-cursor::after {
+.blinking-cursor::before {
   content: "|";
-  position: absolute;
-  left: 0;
-  top: 0;
+  position: relative;
   animation: blink 1s infinite;
   pointer-events: none;
 }
 
+
+
+
+
 /* ✅ 캡처 중에는 깜빡임 제거 */
-.no-blinking::after {
+.no-blinking::before {
   content: none;
 }
 
 /* ✅ focus 상태일 땐 커서가 실제로 있으므로 깜빡이는 가짜 커서는 제거 */
-.editable-text:focus::after {
+.editable-text:focus::before {
   content: none;
 }
 
