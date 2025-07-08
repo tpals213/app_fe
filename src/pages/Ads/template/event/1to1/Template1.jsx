@@ -14,33 +14,31 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     useEffect(() => {
         if (!imageUrl) return;
 
-        const img = new Image();
-        img.src = imageUrl;
-        img.crossOrigin = "Anonymous";
+        const loadImage = (src) => {
+            return new Promise((resolve, reject) => {
+            const img = new Image();
+            img.src = src;
+            img.crossOrigin = "Anonymous";
+            img.onload = () => resolve(img);
+            img.onerror = reject;
+            });
+        };
 
-        const hotImg = new Image();
-        hotImg.src = "/assets/template_back/event/1to1/ver1/hot_icon.png";
-        hotImg.crossOrigin = "Anonymous";
-
-        const topImg = new Image();
-        topImg.src = "/assets/template_back/event/1to1/ver1/back_top.png";
-        topImg.crossOrigin = "Anonymous";
-
-        const btImg = new Image();
-        btImg.src = "/assets/template_back/event/1to1/ver1/back_bottom.png";
-        btImg.crossOrigin = "Anonymous";
-
-        img.onload = () => {
+        Promise.all([
+            loadImage(imageUrl),
+            loadImage("/assets/template_back/event/1to1/ver1/hot_icon.png"),
+            loadImage("/assets/template_back/event/1to1/ver1/back_top.png"),
+            loadImage("/assets/template_back/event/1to1/ver1/back_bottom.png")
+        ]).then(([img, hotImg, topImg, btImg]) => {
             const canvas = canvasRef.current;
             const ctx = canvas.getContext("2d");
 
-            // ✅ 캔버스 크기 설정 (정사각형)
             const targetWidth = 1024;
             const targetHeight = 1024;
             canvas.width = targetWidth;
             canvas.height = targetHeight;
 
-            // 원본 비율 계산
+            // 리사이징 및 크롭
             const originalWidth = img.width;
             const originalHeight = img.height;
             const originalRatio = originalWidth / originalHeight;
@@ -48,55 +46,60 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
 
             let resizedWidth, resizedHeight;
             if (originalRatio > targetRatio) {
-                // 가로가 더 김
-                resizedHeight = targetHeight;
-                resizedWidth = Math.round(originalWidth * (targetHeight / originalHeight));
+            resizedHeight = targetHeight;
+            resizedWidth = Math.round(originalWidth * (targetHeight / originalHeight));
             } else {
-                resizedWidth = targetWidth;
-                resizedHeight = Math.round(originalHeight * (targetWidth / originalWidth));
+            resizedWidth = targetWidth;
+            resizedHeight = Math.round(originalHeight * (targetWidth / originalWidth));
             }
 
-            // ✅ 오프스크린에서 먼저 리사이징
             const offscreenCanvas = document.createElement("canvas");
             offscreenCanvas.width = resizedWidth;
             offscreenCanvas.height = resizedHeight;
             const offCtx = offscreenCanvas.getContext("2d");
             offCtx.drawImage(img, 0, 0, resizedWidth, resizedHeight);
 
-            // ✅ 중앙에서 정확히 크롭
             const cropX = Math.max(0, Math.round((resizedWidth - targetWidth) / 2));
             const cropY = Math.max(0, Math.round((resizedHeight - targetHeight) / 2));
 
             ctx.drawImage(
-                offscreenCanvas,
-                cropX, cropY, targetWidth, targetHeight,
-                0, 0, targetWidth, targetHeight
+            offscreenCanvas,
+            cropX, cropY, targetWidth, targetHeight,
+            0, 0, targetWidth, targetHeight
             );
 
-            // ✅ 선 긋기
+            // 선 그리기
             ctx.beginPath();
-            ctx.moveTo(153, 100);
-            ctx.lineTo(153 + 721, 100);
+            ctx.moveTo(targetWidth * (153 / 1024), targetHeight * (100 / 1024));
+            ctx.lineTo(targetWidth * (874 / 1024), targetHeight * (100 / 1024));
             ctx.lineWidth = 4;
             ctx.strokeStyle = "#FFF";
             ctx.stroke();
 
             ctx.beginPath();
-            ctx.moveTo(153, 188);
-            ctx.lineTo(153 + 721, 188);
+            ctx.moveTo(targetWidth * (153 / 1024), targetHeight * (188 / 1024));
+            ctx.lineTo(targetWidth * (874 / 1024), targetHeight * (188 / 1024));
             ctx.lineWidth = 4;
             ctx.strokeStyle = "#FFF";
             ctx.stroke();
 
-            // ✅ 오버레이 요소 그리기
-            ctx.drawImage(hotImg, 647, 710, 211, 211);
-            ctx.drawImage(topImg, 0, 0, 1024, 423);
-            ctx.drawImage(btImg, 0, 804, 1024, 220);
+            // 오버레이 요소 그리기 (비율 기반 위치 및 크기)
+            const hotX = targetWidth * (699 / 1024);
+            const hotY = targetHeight * (636 / 1024);
+            const hotW = targetWidth * (234 / 1024);
+            const hotH = targetHeight * (234 / 1024);
 
-            // ✅ 최종 이미지 저장
+            const topH = targetHeight * (423 / 1024);
+            const btY = targetHeight * (804 / 1024);
+            const btH = targetHeight * (220 / 1024);
+
+            ctx.drawImage(hotImg, hotX, hotY, hotW, hotH);
+            ctx.drawImage(topImg, 0, 0, targetWidth, topH);
+            ctx.drawImage(btImg, 0, btY, targetWidth, btH);
+
             const finalImageUrl = canvas.toDataURL("image/png");
             setFinalImage(finalImageUrl);
-        };
+        });
     }, [imageUrl, text]);
 
 
