@@ -83,24 +83,24 @@ const MyTicket = () => {
                 <h1 className="text-xl font-bold">이용권 관리</h1>
             </div>
 
-            <div className="flex border-b">
+            <div className="flex">
                 <button
                     onClick={() => {
                         setTab("ticket");
                         setTab2("ticket_m");
                     }}
-                    className={`flex-1 pb-2 text-center font-semibold ${tab === "ticket" ? "border-b-2 border-[#0095FE] text-black" : "text-gray-400"}`}
+                    className={`flex-1 pb-2 text-center font-semibold ${tab === "ticket" ? "border-b-4 border-[#0095FE] text-black" : "text-gray-400"}`}
                 >이용권</button>
                 <button
                     onClick={() => setTab("history")}
-                    className={`flex-1 pb-2 text-center font-semibold ${tab === "history" ? "border-b-2 border-[#0095FE] text-black" : "text-gray-400"}`}
+                    className={`flex-1 pb-2 text-center font-semibold ${tab === "history" ? "border-b-4 border-[#0095FE] text-black" : "text-gray-400"}`}
                 >결제 내역</button>
             </div>
 
             {tab === "ticket" && (
                 <div className="pt-4">
                     <p className="text-lg text-black font-semibold pb-2">wizAD 토큰</p>
-                    <div className="text-gray-500 text-sm pb-4">
+                    <div className="text-gray-500 text-xs pb-4">
                         <p>※ 정기결제의 경우, 이용기간 30일 기준으로 자동으로 결제됩니다.</p>
                         <p>※ 문자 발송의 경우 통신사 정책에 따라 별도 과금이 청구 될 수 있습니다.</p>
                         <p>※ 중도 해지 시 할인 받은 금액 만큼 차감 후 환불 처리 됩니다.</p>
@@ -122,14 +122,14 @@ const MyTicket = () => {
                     </AdsScroll>
 
                     <p className="pt-6 text-lg font-semibold">wizAD 정기 이용권</p>
-                    <div className="text-gray-500 text-sm pb-4">
+                    <div className="text-gray-500 text-xs pb-4">
                         <p>※ 정기결제의 경우, 이용기간 30일 기준으로 자동으로 결제됩니다.</p>
                         <p>※ 문자 발송의 경우 통신사 정책에 따라 별도 과금이 청구 될 수 있습니다.</p>
                         <p>※ 중도 해지 시 할인 받은 금액 만큼 차감 후 환불 처리 됩니다.</p>
                     </div>
-                    <div className="flex border-b pb-4">
-                        <button onClick={() => setTab2("ticket_m")} className={`flex-1 pb-1 text-center font-semibold ${tab2 === "ticket_m" ? "border-b-2 border-[#0095FE] text-black" : "text-gray-400"}`}>월</button>
-                        <button onClick={() => setTab2("ticket_y")} className={`flex-1 pb-1 text-center font-semibold ${tab2 === "ticket_y" ? "border-b-2 border-[#0095FE] text-black" : "text-gray-400"}`}>년</button>
+                    <div className="flex pb-4">
+                        <button onClick={() => setTab2("ticket_m")} className={`flex-1 pb-1 text-center font-semibold ${tab2 === "ticket_m" ? "border-b-4 border-[#0095FE] text-black" : "text-gray-400"}`}>월</button>
+                        <button onClick={() => setTab2("ticket_y")} className={`flex-1 pb-1 text-center font-semibold ${tab2 === "ticket_y" ? "border-b-4 border-[#0095FE] text-black" : "text-gray-400"}`}>년</button>
                     </div>
 
                     {tab2 === "ticket_m" && (
@@ -174,7 +174,7 @@ const MyTicket = () => {
                         </AdsScroll>
                     )}
 
-                    <div className="pt-6 text-xs text-gray-600 border-t pb-4">
+                    <div className="pt-6 text-xs text-gray-600 pb-4">
                         <button className="w-full flex justify-between items-center font-semibold text-black" onClick={() => setShowBizInfo(!showBizInfo)}>
                             제이에스(주) 사업자 정보 보기 {showBizInfo ? <FiChevronUp /> : <FiChevronDown />}
                         </button>
