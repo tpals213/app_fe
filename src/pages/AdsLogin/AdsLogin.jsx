@@ -47,7 +47,7 @@ const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
                 if (userId === "admin") {
                     navigate("/ads/admin", { state: { type: "A" } });
                 } else if (userId === "jyes") {
-                    navigate(`/ads/temp2/${storeBusinessNumber}`);
+                    navigate(`/ads/main/${storeBusinessNumber}`);
                 } else {
                     navigate("/ads/dashboard"); // 다른 사용자 로그인 후 대시보드로
                 }

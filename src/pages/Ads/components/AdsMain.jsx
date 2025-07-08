@@ -11,7 +11,7 @@ import UpArrow from "../../../assets/main/up_arrow_icon.png";
 import Arrow from "../../../assets/main/arrow_icon.png";
 import AdsScrollMenu from './detailComponents/AdsScrollMenu';
 
-const AdsModalTemVer2 = ({ isOpen, storeBusinessNumber }) => {
+const AdsMain = ({ isOpen, storeBusinessNumber }) => {
 
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
@@ -146,4 +146,4 @@ const AdsModalTemVer2 = ({ isOpen, storeBusinessNumber }) => {
     );
 };
 
-export default AdsModalTemVer2;
+export default AdsMain;
