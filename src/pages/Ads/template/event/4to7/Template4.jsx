@@ -153,8 +153,21 @@ const Template4 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                 <p>이미지 로딩 중...</p>
             )}
 
-            {/* ✅ 텍스트 오버레이 */}
+            {/* ✅ 오버레이 (linear-gradient 적용) */}
+            <div
+                className="absolute top-0 left-0 w-[100%] h-[43.24%]"
+                style={{
+                    background: "linear-gradient(180deg, rgba(0, 0, 0, 0.8) 0%, rgba(41, 41, 41, 0) 107.59%)"
+                }}
+            ></div>
 
+            <div
+                className="absolute top-[77.51%] left-0 w-[100%] h-[22.48%]"
+                style={{
+                    background: "linear-gradient(0deg, rgba(0, 0, 0, 0.8) 0%, rgba(41, 41, 41, 0) 100%)"
+
+                }}
+            ></div>
 
 
             <div className="absolute top-[67.22%] left-[7.42%]">
