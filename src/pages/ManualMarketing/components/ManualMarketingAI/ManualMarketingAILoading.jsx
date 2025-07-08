@@ -6,7 +6,7 @@ const ManualMarketingAILoading = () => {
     const location = useLocation();
     const manualData = location.state;
     const navigate = useNavigate();
-
+    console.log(manualData)
     const [stepStates, setStepStates] = useState(["idle", "idle", "idle"]);
 
     useEffect(() => {
@@ -28,7 +28,7 @@ const ManualMarketingAILoading = () => {
                 }
             );
             const end = Date.now();
-
+            console.log(response.data)
             const elapsed = end - start;
             const minVisible = 3000; // 최소 전체 로딩 시간
             const remaining = elapsed < minVisible ? minVisible - elapsed : 0;

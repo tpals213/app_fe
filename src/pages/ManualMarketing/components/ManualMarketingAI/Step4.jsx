@@ -91,8 +91,8 @@ const Step4 = ({ data, exData, updateData, aiTitle, onBack, onNext }) => {
               <button
                 onClick={() => updateData({ theme: th })}
                 className={`w-full px-4 py-4 rounded-lg text-center text-lg ${isSelected
-                    ? "bg-[#654AEE] text-white"
-                    : "bg-white border border-gray-300 text-gray-400"
+                  ? "bg-[#654AEE] text-white"
+                  : "bg-white border border-gray-300 text-gray-400"
                   }`}
               >
                 {th}
@@ -141,17 +141,14 @@ const Step4 = ({ data, exData, updateData, aiTitle, onBack, onNext }) => {
 
       <div className="flex justify-end pb-16">
         <button
-          className="py-3 px-6 rounded-lg bg-[#654AEE] text-white text-lg flex justify-center items-center"
           onClick={genMarketingCopy}
+          className="bg-[#7864F9] text-white rounded-xl p-4 w-[180px] flex justify-center items-center"
           disabled={isLoading}
         >
           {isLoading ? (
-            <>
-              <span className="invisible">AI 홍보문구 생성하기</span>
-              <div className="absolute w-6 h-6 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
-            </>
+            <div className="w-5 h-5 border-4 border-white border-t-transparent rounded-full animate-spin" />
           ) : (
-            "AI 홍보문구 생성하기"
+            "AI 홍보문구 생성"
           )}
         </button>
       </div>

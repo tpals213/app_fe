@@ -17,7 +17,8 @@ const AutoMarketingRegenLoading = () => {
         store_name,
         detail_category_name,
         road_name,
-        store_business_number
+        store_business_number,
+        ad_text
     } = state || {};
 
     const [stepStates, setStepStates] = useState(["idle", "idle", "idle"]);
@@ -44,8 +45,8 @@ const AutoMarketingRegenLoading = () => {
                 store_name,
                 detail_category_name,
                 road_name,
+                ad_text
             };
-            console.log(payload)
 
             const start = Date.now();
             try {
@@ -94,6 +95,7 @@ const AutoMarketingRegenLoading = () => {
         detail_category_name,
         road_name,
         navigate,
+        ad_text
     ]);
 
 

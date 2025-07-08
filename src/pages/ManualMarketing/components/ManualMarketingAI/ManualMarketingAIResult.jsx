@@ -51,7 +51,8 @@ const ManualMarketingAIResult = () => {
         temp,
         menu,
         detail_category_name,
-        prompt
+        prompt,
+        customText
     } = state || {};
 
     const [rePrompt, setRePrompt] = useState(prompt)
@@ -94,6 +95,7 @@ const ManualMarketingAIResult = () => {
     const defaultTitle = initTitle || "1"; // 문자열 "1"로 고정해야 titleOptions 키와 일치
     const recommendedTitleRef = useRef(defaultTitle);
     const [selectedTitle, setSelectedTitle] = useState(defaultTitle);
+    const [adText, setAdText] = useState(customText || "")
 
     // 채널
     const defaultChannel = initChannel || "1";
@@ -336,6 +338,13 @@ const ManualMarketingAIResult = () => {
                             setSelections(prev => ({ ...prev, title: value }));
                             closeSheet();
                         }}
+                        detail_category_name = {detail_category_name}
+                        store_name = {store_name}
+                        road_name= {road_name}
+                        main = {main}
+                        temp = {temp}
+                        adText = {adText}
+                        setAdText = {setAdText}
                     />
                 )}
                 {activeOption === "age" && (

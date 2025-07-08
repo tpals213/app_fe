@@ -47,7 +47,8 @@ const AutoMarketingResult = () => {
         main,
         temp,
         detail_category_name,
-        prompt
+        prompt,
+        ad_text
     } = state || {};
 
 
@@ -74,7 +75,7 @@ const AutoMarketingResult = () => {
 
     const sheetHeights = {
         channel: "h-[45%]",
-        title: "h-[58%]",
+        title: "h-[70%]",
         style: "h-[70%]",
         age: "h-[40%]",
     };
@@ -89,6 +90,8 @@ const AutoMarketingResult = () => {
     const defaultTitle = initTitle || "1"; // 문자열 "1"로 고정해야 titleOptions 키와 일치
     const recommendedTitleRef = useRef(defaultTitle);
     const [selectedTitle, setSelectedTitle] = useState(defaultTitle);
+
+    const [adText, setAdText] = useState(ad_text || "");
 
     // 채널
     const defaultChannel = initChannel || "1";
@@ -188,7 +191,8 @@ const AutoMarketingResult = () => {
                 store_name: store_name,
                 detail_category_name: detail_category_name,
                 road_name: road_name,
-                store_business_number: storeBusinessNumber
+                store_business_number: storeBusinessNumber,
+                ad_text: adText
             },
         });
     }
@@ -329,6 +333,13 @@ const AutoMarketingResult = () => {
                             setSelections(prev => ({ ...prev, title: value }));
                             closeSheet();
                         }}
+                        detail_category_name={detail_category_name}
+                        store_name = {store_name}
+                        road_name = {road_name}
+                        main = {main}
+                        temp = {temp}
+                        adText = {adText}
+                        setAdText = {setAdText}
                     />
                 )}
                 {activeOption === "age" && (
