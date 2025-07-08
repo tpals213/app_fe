@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import "../../../../../styles/templateFont.css"
+import "../../../../../styles/templateText.css"
 import useTextExtraction from "../../../../../hooks/useTextExtraction";
 
 const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
@@ -116,9 +117,8 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
         handleBot
     } = useTextExtraction(text);
 
-
     const formatStoreName = (name) => {
-        const chunkSize = 8;
+        const chunkSize = 7;
         let result = "";
         for (let i = 0; i < name.length; i += chunkSize) {
             result += name.slice(i, i + chunkSize) + "\n";
@@ -155,6 +155,8 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         fontStyle: "normal",
                         fontWeight: 700,
                         lineHeight: `${55 * (431 / 1024)}px`,
+                        whiteSpace: "pre-line",
+                        letterSpacing: "0.11em"
                     }}
                     data-html2canvas-ignore={isCaptured ? "true" : "false"}
                 >
@@ -165,11 +167,13 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         color: "#7F624C",
                         fontFeatureSettings: "'case' on",
                         fontFamily: "Pretendard",
-                        fontSize: `${128 * (431 / 1024)}px`,
+                        fontSize: `${110 * (431 / 1024)}px`,
                         fontStyle: "normal",
                         fontWeight: 800,
-                        lineHeight: `${130 * (431 / 1024)}px`,
+                        lineHeight: `${120 * (431 / 1024)}px`,
                         whiteSpace: "pre-line",
+                        letterSpacing: "0.11em",
+                        paddingTop: "0.2em",
                     }}>
                     {formatStoreName(storeName)}
                 </p>

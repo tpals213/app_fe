@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import "../../../../../styles/templateFont.css"
+import "../../../../../styles/templateText.css"
 import useTextExtraction from "../../../../../hooks/useTextExtraction";
 
 const Template7 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
@@ -214,7 +215,7 @@ const Template7 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                             color: "#FFF",
                             fontFeatureSettings: "'case' on",
                             fontFamily: "Pretendard",
-                            fontSize: `${40 * (431 / 1024)}px`,
+                            fontSize: `${36 * (431 / 1024)}px`,
                             fontStyle: "normal",
                             fontWeight: 700,
                             lineHeight: `${40 * (431 / 1024)}px`,
@@ -238,11 +239,13 @@ const Template7 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                             color: "#FFF",
                             fontFeatureSettings: "'case' on",
                             fontFamily: "Pretendard",
-                            fontSize: `${40 * (431 / 1024)}px`,
+                            fontSize: `${36 * (431 / 1024)}px`,
                             fontStyle: "normal",
                             fontWeight: 700,
                             lineHeight: `${40 * (431 / 1024)}px`,
                             maxWidth: "64vw",
+                            whiteSpace: "pre-line",
+                            right: `${(138 / 1024) * 15}%`
                         }}
                         data-html2canvas-ignore={isCaptured ? "true" : "false"}
                     >
@@ -251,8 +254,8 @@ const Template7 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                 </div>
             </div>
 
-            <div className="absolute w-[50%]"
-                style={{ top: `${(111 / 1792) * 100}%`, right: `${(138 / 1024) * 100}%` }}>
+            <div className="absolute"
+                style={{ top: `${(111 / 1792) * 100}%`, right: `${(138 / 1024) * 70}%` }}>
                 <p className="text-white text-right overflow-hidden text-ellipsis pb-8"
                     style={{
                         color: "#FFF",
@@ -280,6 +283,9 @@ const Template7 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         fontStyle: "normal",
                         fontWeight: 600,
                         lineHeight: `${70 * (431 / 1024)}px`,
+                        whiteSpace: "pre-line",
+                        maxWidth: "60vw",
+                        right: `${(138 / 1024) * -20}%`
                     }}
                     data-html2canvas-ignore={isCaptured ? "true" : "false"}
                 >

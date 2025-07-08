@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import "../../../../../styles/templateFont.css"
+import "../../../../../styles/templateText.css"
 import useTextExtraction from "../../../../../hooks/useTextExtraction";
 
 const Template5 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
@@ -140,8 +141,9 @@ const Template5 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         fontFamily: "Pretendard",
                         fontSize: `${63 * (431 / 1024)}px`,
                         fontStyle: "normal",
-                        fontWeight: 700,
+                        fontWeight: 800,
                         lineHeight: `${66 * (431 / 1024)}px`,
+                        whiteSpace: "pre-line",
                     }}
                     data-html2canvas-ignore={isCaptured ? "true" : "false"}
                 >
@@ -156,13 +158,14 @@ const Template5 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                     onBlur={handleBot}
                     className={`editable-text blinking-cursor text-center break-keep relative ${isCaptured ? "no-blinking" : ""}`}
                     style={{
-                        color: "#FFF",
+                        color: "rgba(255, 255, 255, 1)",
                         fontFeatureSettings: "'case' on",
                         fontFamily: "Pretendard",
                         fontSize: `${35 * (431 / 1024)}px`,
                         fontStyle: "normal",
                         fontWeight: 500,
                         lineHeight: `${40 * (431 / 1024)}px`,
+                        whiteSpace: "pre-line",
                     }}
                     data-html2canvas-ignore={isCaptured ? "true" : "false"}
                 >
@@ -173,22 +176,21 @@ const Template5 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
             <div className="absolute h-[10.9%] text-white text-center top-[12.6%] left-1/2 transform -translate-x-1/2">
                 <p className="text-white text-left break-keep pb-12"
                     style={{
-                        color: "#FFF",
+                        color: "rgba(217, 217, 217, 1)",
                         fontFeatureSettings: "'case' on",
                         fontFamily: "JejuHallasan",
                         fontSize: `${48 * (431 / 1024)}px`,
                         fontStyle: "normal",
-                        fontWeight: 700,
                         lineHeight: `${50 * (431 / 1024)}px`,
                     }}>
                     {storeName}
                 </p>
             </div>
 
-            <div className="absolute top-[93.5%] w-[80%] text-white text-center left-1/2 transform -translate-x-1/2">
+            <div className="absolute top-[92.5%] w-[80%] text-white text-center left-1/2 transform -translate-x-1/2">
             <p className="text-white text-center break-keep pb-12"
                     style={{
-                        color: "#FFF",
+                        color: "rgba(255, 255, 255, 0.8)",
                         fontFeatureSettings: "'case' on",
                         fontFamily: "Pretendard",
                         fontSize: `${36 * (431 / 1024)}px`,

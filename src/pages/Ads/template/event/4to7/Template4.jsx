@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import "../../../../../styles/templateFont.css"
+import "../../../../../styles/templateText.css"
 import useTextExtraction from "../../../../../hooks/useTextExtraction";
 
 
@@ -149,18 +150,22 @@ const Template4 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                 }}
             ></div>
 
-
             <div className="absolute top-[67.22%] left-[7.42%]">
                 {/* ✅ 파란색 배경 (글씨보다 위아래 4px, 양옆 8px 크게 설정) */}
                 <div className="bg-[#09C5FE] px-1 h-[24px] flex items-center justify-center">
                     {/* ✅ 텍스트 */}
-                    <p className="text-white text-center font-pretendard text-[16px] font-normal leading-[16px]">
+                    <p
+                        className="text-white text-center font-pretendard font-normal leading-[16px]"
+                        style={{
+                            fontSize: `${32 * (431 / 1024)}px`,
+                        }}
+                    >
                         이벤트
                     </p>
                 </div>
             </div>
 
-            <div className="absolute w-[68.06%] top-[71.91%] left-[7.42%]">
+            <div className="absolute w-[70%] top-[71.91%] left-[6.3%]">
                 <p
                     contentEditable
                     suppressContentEditableWarning
@@ -173,7 +178,8 @@ const Template4 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         fontSize: `${64 * (431 / 1024)}px`,
                         fontStyle: "normal",
                         fontWeight: 700,
-                        lineHeight: `${70 * (431 / 1024)}px`,
+                        lineHeight: `${64 * (431 / 1024)}px`,
+                        whiteSpace: "pre-line",
                     }}
                     data-html2canvas-ignore={isCaptured ? "true" : "false"}
                 >
@@ -185,6 +191,7 @@ const Template4 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                     onBlur={handleBot}
                     className={`editable-text blinking-cursor pb-8 text-left break-keep relative ${isCaptured ? "no-blinking" : ""}`}
                     style={{
+                        paddingTop: "0.6em",
                         color: "#FFF",
                         fontFeatureSettings: "'case' on",
                         fontFamily: "Pretendard",
@@ -192,6 +199,7 @@ const Template4 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         fontStyle: "normal",
                         fontWeight: 500,
                         lineHeight: `${52 * (431 / 1024)}px`,
+                        whiteSpace: "pre-line",
                     }}
                     data-html2canvas-ignore={isCaptured ? "true" : "false"}
                 >
@@ -202,7 +210,7 @@ const Template4 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
 
             {/* ✅ 상하좌우 50px 더 큰 배경 div */}
             <div className="absolute w-[65%]"
-                style={{ top: `${(128 / 1792) * 100}%`, left: "50%", transform: "translateX(-50%)" }}>
+                style={{ top: `${(128 / 1792) * 90}%`, left: "50%", transform: "translateX(-50%)" }}>
                 <p className="text-white text-center text-ellipsis"
                     style={{
                         color: "#FFF",
@@ -212,17 +220,18 @@ const Template4 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         fontStyle: "normal",
                         fontWeight: 700,
                         lineHeight: `${60 * (431 / 1024)}px`,
-                        whiteSpace: "pre-line",
                     }}>
                     {formatTop(topStore).split("\n").map((line, index, array) => (
                         <span key={index}
                             style={{
                                 display: "block",
-                                borderTop: index === 0 ? "2px solid white" : "none", // 첫 줄 위에 선 추가
-                                borderBottom: index === array.length - 1 ? "2px solid white" : "none", // 마지막 줄 아래에 선 추가
+                                borderTop: index === 0 ? "1px solid white" : "none", // 첫 줄 위에 선 추가
+                                borderBottom: index === array.length - 1 ? "1px solid white" : "none", // 마지막 줄 아래에 선 추가
                                 fontSize: `${55 * (431 / 1024)}px`, // ✅ span에도 폰트 크기 적용
                                 fontWeight: 700, // ✅ 글자 두께 유지
                                 lineHeight: `${60 * (431 / 1024)}px`, // ✅ 줄 간격 유지
+                                paddingTop: index === 0 ? "6px" : "0",         // ✅ 첫 줄 위 막대 아래 여백
+                                paddingBottom: index === array.length - 1 ? "5px" : "0", // ✅ 마지막 줄 아래 막대 위 여백
                             }}>
                             {line}
                         </span>

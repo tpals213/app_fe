@@ -143,7 +143,7 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
 
             {/* ✅ 텍스트 오버레이 */}
             <div className="absolute w-[80.5%]"
-                style={{ top: `${(150 / 1792) * 100}%`, left: `${(80 / 1024) * 100}%` }}>
+                style={{ top: `${(150 / 1792) * 90}%`, left: `${(80 / 1024) * 100}%` }}>
                 <p
                     contentEditable
                     suppressContentEditableWarning
@@ -154,9 +154,10 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         fontFeatureSettings: "'case' on",
                         fontFamily: "Pretendard",
                         fontSize: `${110 * (431 / 1024)}px`,
+                        lineHeight: `${120 * (431 / 1024)}px`,
                         fontStyle: "normal",
                         fontWeight: 900,
-                        lineHeight: "normal"
+                        whiteSpace: "pre-line",
                     }}
                     data-html2canvas-ignore={isCaptured ? "true" : "false"}
                 >
@@ -184,39 +185,22 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
             </div>
 
             <div
-                className="absolute w-full text-white text-center left-1/2 transform -translate-x-1/2"
+                className="absolute w-full text-white text-center break-keep left-1/2 transform -translate-x-1/2"
                 style={{
-                    top: `${(1593 / 1792) * 100}%`,
-                    color: "#FFF",
+                    top: `${(1593 / 1792) * 98}%`,
+                    fontSize: `${44 * (431 / 1024)}px`,
+                    lineHeight: `${50 * (431 / 1024)}px`,
+                    color: "rgba(255, 255, 255, 1)",
                     fontFeatureSettings: "'case' on",
                     fontFamily: "Pretendard",
                     fontStyle: "normal",
                     fontWeight: 500,
-                    lineHeight: "30px",
                 }}
                 >
-                <p className="text-white text-center break-keep pb-2"
-                    style={{
-                        color: "#FFF",
-                        fontFeatureSettings: "'case' on",
-                        fontFamily: "Pretendard",
-                        fontSize: `${48 * (431 / 1024)}px`,
-                        fontStyle: "normal",
-                        fontWeight: 500,
-                        lineHeight: `${50 * (431 / 1024)}px`,
-                    }}>
+                <p>
                     {storeName}
                 </p>
-                <p className="text-white text-center break-keep"
-                    style={{
-                        color: "#FFF",
-                        fontFeatureSettings: "'case' on",
-                        fontFamily: "Pretendard",
-                        fontSize: `${48 * (431 / 1024)}px`,
-                        fontStyle: "normal",
-                        fontWeight: 500,
-                        lineHeight: `${50 * (431 / 1024)}px`,
-                    }}>
+                <p>
                     {roadName}
                 </p>
             </div>

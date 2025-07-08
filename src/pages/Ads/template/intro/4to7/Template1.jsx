@@ -208,7 +208,7 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
             {/* ✅ 텍스트 오버레이 */}
             <div
                 className="absolute w-[80%]"
-                style={{ top: `${(1201 / 1792) * 100}%`, left: `${(50 / 1024) * 100}%` }}
+                style={{ top: `${(1201 / 1792) * 100}%`, left: `${(40 / 1024) * 100}%` }}
             >
                 <p
                     contentEditable
@@ -224,6 +224,7 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         fontStyle: "normal",
                         fontWeight: 700,
                         lineHeight: `${66 * (431 / 1024)}px`,
+                        whiteSpace: "pre-line",
                     }}
                     data-html2canvas-ignore={isCaptured ? "true" : "false"} // ✅ 캡처 중이면 커서 숨김
                 >
@@ -240,7 +241,7 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         fontSize: `${48 * (431 / 1024)}px`,
                         fontStyle: "normal",
                         fontWeight: 400,
-                        lineHeight: `${42 * (431 / 1024)}px`,
+                        lineHeight: `${46 * (431 / 1024)}px`,
                     }}>
                     {storeName}
                 </p>
@@ -253,7 +254,7 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         fontSize: `${36 * (431 / 1024)}px`,
                         fontStyle: "normal",
                         fontWeight: 400,
-                        lineHeight: `${42 * (431 / 1024)}px`,
+                        lineHeight: `${46 * (431 / 1024)}px`,
                     }}
                 >
                     {roadName}

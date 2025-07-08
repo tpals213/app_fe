@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import "../../../../../styles/templateFont.css"
+import "../../../../../styles/templateText.css"
 import useTextExtraction from "../../../../../hooks/useTextExtraction";
 
 const Template4 = ({ imageUrl, text, storeName, roadName, weather, tag, weekday, isCaptured }) => {
@@ -140,8 +141,7 @@ const Template4 = ({ imageUrl, text, storeName, roadName, weather, tag, weekday,
                         fontSize: `${110 * (431 / 1024)}px`,
                         fontStyle: "normal",
                         fontWeight: 900,
-                        lineHeight: `${120 * (431 / 1024)}px`,
-                        whiteSpace: "pre-line", 
+                        lineHeight: `${120 * (431 / 1024)}px`
                     }}>
                     {formatStoreName(storeName)}
                 </p>
@@ -160,6 +160,7 @@ const Template4 = ({ imageUrl, text, storeName, roadName, weather, tag, weekday,
                         fontStyle: "normal",
                         fontWeight: 700,
                         lineHeight: `${84 * (431 / 1024)}px`,
+                        whiteSpace: "pre-line",
                     }}
                     data-html2canvas-ignore={isCaptured ? "true" : "false"}
                 >

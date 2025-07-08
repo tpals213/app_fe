@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import "../../../../../styles/templateFont.css"
+import "../../../../../styles/templateText.css"
 import useTextExtraction from "../../../../../hooks/useTextExtraction";
 
 const Template5 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
@@ -139,7 +140,7 @@ const Template5 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         fontFamily: "Pretendard",
                         fontSize: `${86 * (431 / 1024)}px`,
                         fontWeight: 300,
-                        whiteSpace: "pre-line",
+                        lineHeight: `${100 * (431 / 1024)}px`,
                     }}>
                     {formatStoreName(storeName)}
                 </p>
@@ -155,6 +156,7 @@ const Template5 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         fontWeight: 200,
                         lineHeight: `${55 * (431 / 1024)}px`,
                         maxWidth: "80vw",
+                        whiteSpace: "pre-line"
                     }}
                     data-html2canvas-ignore={isCaptured ? "true" : "false"}
                 >
@@ -166,7 +168,7 @@ const Template5 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                 style={{ top: `${(1615 / 1792) * 100}%`, left: "50%", transform: "translateX(-50%)" }}>
                 <p className="text-center"
                     style={{
-                        color: "#000",
+                        color: "#000000 80%",
                         fontFamily: "Pretendard",
                         fontSize: `${36 * (431 / 1024)}px`,
                         fontWeight: 300,

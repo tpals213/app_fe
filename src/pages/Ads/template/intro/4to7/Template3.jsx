@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import "../../../../../styles/templateFont.css"
+import "../../../../../styles/templateText.css"
 import useTextExtraction from "../../../../../hooks/useTextExtraction"; 
 
 const Template3 = ({ imageUrl, text, storeName, roadName, weather, tag, weekday, isCaptured }) => {
@@ -143,6 +144,7 @@ const Template3 = ({ imageUrl, text, storeName, roadName, weather, tag, weekday,
                         fontStyle: "normal",
                         fontWeight: 700,
                         lineHeight: `${55 * (431 / 1024)}px`,
+                        whiteSpace: "pre-line",
                     }}
                     data-html2canvas-ignore={isCaptured ? "true" : "false"} // ✅ 캡처 중이면 커서 숨김
                 >

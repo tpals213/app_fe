@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import "../../../../../styles/templateFont.css"
+import "../../../../../styles/templateText.css"
 import useTextExtraction from "../../../../../hooks/useTextExtraction";
 
 const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
@@ -170,6 +171,7 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         fontStyle: "normal",
                         fontWeight: 400,
                         lineHeight: `${100 * (431 / 1024)}px`,
+                        whiteSpace: "pre-line",
                     }}
                     data-html2canvas-ignore={isCaptured ? "true" : "false"}
                 >
@@ -188,6 +190,7 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         fontStyle: "normal",
                         fontWeight: 700,
                         lineHeight: `${64 * (431 / 1024)}px`,
+                        whiteSpace: "pre-line"
                     }}
                     data-html2canvas-ignore={isCaptured ? "true" : "false"}
                 >
@@ -196,33 +199,22 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
             </div>
 
             <div
-                className="absolute w-full text-white text-center left-1/2 transform -translate-x-1/2"
+                className="absolute w-full text-white text-center break-keep left-1/2 transform -translate-x-1/2"
                 style={{
-                    top: `${(1593 / 1792) * 100}%`,
+                    top: `${(1593 / 1792) * 98}%`,
+                    color: "#FFF",
+                    fontFeatureSettings: "'case' on",
+                    fontFamily: "Pretendard",
+                    fontSize: `${44 * (431 / 1024)}px`,
+                    fontStyle: "normal",
+                    fontWeight: 500,
+                    lineHeight: `${50 * (431 / 1024)}px`,
                 }}
             >
-                <p className="text-white text-center break-keep pb-2"
-                    style={{
-                        color: "#FFF",
-                        fontFeatureSettings: "'case' on",
-                        fontFamily: "Pretendard",
-                        fontSize: `${48 * (431 / 1024)}px`,
-                        fontStyle: "normal",
-                        fontWeight: 500,
-                        lineHeight: `${50 * (431 / 1024)}px`,
-                    }}>
+                <p>
                     {storeName}
                 </p>
-                <p className="text-white text-center break-keep"
-                    style={{
-                        color: "#FFF",
-                        fontFeatureSettings: "'case' on",
-                        fontFamily: "Pretendard",
-                        fontSize: `${48 * (431 / 1024)}px`,
-                        fontStyle: "normal",
-                        fontWeight: 500,
-                        lineHeight: `${50 * (431 / 1024)}px`,
-                    }}>
+                <p>
                     {roadName}
                 </p>
             </div>
