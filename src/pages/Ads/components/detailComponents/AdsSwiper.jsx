@@ -24,7 +24,7 @@ const useOptionMap = {
 
 };
 
-const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, handleImageClick, storeName, roadName, weather, tag, weekday, isCaptured }) => {
+const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, handleImageClick, storeName, roadName, weather, tag, weekday }) => {
   const [templates, setTemplates] = useState([]);
   const [savedMap, setSavedMap] = useState({});
 
@@ -85,14 +85,19 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
     let useOptionPath = "";
     let titlePath = "";
 
-    if (title === "1") titlePath = "intro";
-    else if (title === "3") titlePath = "event";
+    if (title === "1" || title === "매장 소개" || title === "상품 홍보") {
+      titlePath = "intro";
+    } else if (title === "3" || title === "이벤트") {
+      titlePath = "event";
+    }
 
-    if (useOption === "1" || useOption === "2") {
+    if (useOption === "1" || useOption === "2" || useOption === "문자메시지" || useOption === "") {
       useOptionPath = "4to7";
     } else if (useOption === "3") {
       useOptionPath = "1to1";
     }
+
+    let cursorElements = null;
 
     try {
       if (id === 0) {
@@ -107,11 +112,13 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
       } else {
         // ✅ 템플릿 요소에서 직접 캡처 (체크 버튼 등 제거됨)
         const templateElement = document.getElementById(`template_${titlePath}_${useOptionPath}_${index}`);
-
         if (!templateElement) {
           console.error("템플릿 요소를 찾을 수 없습니다.");
           return;
         }
+
+        cursorElements = templateElement.querySelectorAll(".blinking-cursor");
+        cursorElements.forEach((el) => el.classList.remove("blinking-cursor"));
 
         const canvas = await toCanvas(templateElement, {
           width: templateElement.offsetWidth * 2,
@@ -134,8 +141,14 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
       }
     } catch (err) {
       console.error("저장 중 오류 발생:", err);
+    } finally {
+      // ✅ 캡처가 끝난 후 커서 복원
+      if (cursorElements) {
+        cursorElements.forEach((el) => el.classList.add("blinking-cursor"));
+      }
     }
   };
+
 
 
 
@@ -159,7 +172,7 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
           bulletActiveClass: "custom-bullet-active",
         }}
         className="w-full h-full relative"
-        loop={true} // ✅ 루프 기능 추가
+        loop={templates.length + 1 >= 3}
       >
         {/* 원본 이미지 */}
         <SwiperSlide key={0}>
@@ -189,7 +202,7 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
         {templates.map(({ id, Component }) => (
           <SwiperSlide key={id}>
             <div className="flex justify-center items-center relative pt-4 pb-4" onClick={() => handleImageClick(id)}>
-              <Component imageUrl={imageTemplateList[0]} text={content} storeName={storeName} roadName={roadName} weather={weather} tag={tag} weekday={weekday} isCaptured={isCaptured} />
+              <Component imageUrl={imageTemplateList[0]} text={content} storeName={storeName} roadName={roadName} weather={weather} tag={tag} weekday={weekday} />
               <div
                 className="absolute top-8 right-3 flex justify-center items-center cursor-pointer z-10"
                 onClick={(e) => {

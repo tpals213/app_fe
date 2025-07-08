@@ -203,7 +203,7 @@ const AutoMarketingResult = () => {
         let useOptionPath = "";
         let titlePath = "";
 
-        if (selections.title === "1") titlePath = "intro";
+        if (selections.title === "1" || selections.title === "2") titlePath = "intro";
         else if (selections.title === "3") titlePath = "event";
 
         if (selections.channel === "1" || selections.channel === "2") {
@@ -212,33 +212,43 @@ const AutoMarketingResult = () => {
             useOptionPath = "1to1";
         }
 
-        const templateElement = document.getElementById(`template_${titlePath}_${useOptionPath}_${index}`);
-        if (templateElement) {
-            try {
-                const canvas = await toCanvas(templateElement, {
-                    cacheBust: true,
-                });
+        const templateElement = document.getElementById(
+            `template_${titlePath}_${useOptionPath}_${index}`
+        );
 
-                const imageData = canvas.toDataURL("image/png", 1.0);
+        if (!templateElement) {
+            setIsLoading(false);
+            return;
+        }
 
-                navigate(`/auto/marketing/final/${storeBusinessNumber}`, {
-                    state: {
-                        image: imageData,
-                        selections: selections,
-                        instaText: instaText,
-                        storeBusinessNumber: storeBusinessNumber,
-                    },
-                });
-            } catch (error) {
-                console.error("Error capturing high-quality image:", error);
-                alert("이미지 생성 중 오류가 발생했습니다.");
-            } finally {
-                setIsLoading(false);
-            }
-        } else {
+        const cursorElements = templateElement.querySelectorAll(".blinking-cursor");
+        cursorElements.forEach((el) => el.classList.remove("blinking-cursor")); // 🔥 커서 제거
+
+        try {
+            const canvas = await toCanvas(templateElement, {
+                cacheBust: true,
+            });
+
+            const imageData = canvas.toDataURL("image/png", 1.0);
+
+            navigate(`/auto/marketing/final/${storeBusinessNumber}`, {
+                state: {
+                    image: imageData,
+                    selections,
+                    instaText,
+                    storeBusinessNumber,
+                },
+            });
+        } catch (error) {
+            console.error("Error capturing high-quality image:", error);
+            alert("이미지 생성 중 오류가 발생했습니다.");
+        } finally {
+            // 🔄 깜빡임 클래스 복원
+            cursorElements.forEach((el) => el.classList.add("blinking-cursor"));
             setIsLoading(false);
         }
     };
+
 
 
 
@@ -320,7 +330,7 @@ const AutoMarketingResult = () => {
                         onSelect={(value) => {
                             setSelectedStyle(value);
                             setSelections(prev => ({ ...prev, style: value }));
-                            
+
                         }}
                         onImageClick={(img) => {
                             setInitPrompt(img)

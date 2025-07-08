@@ -8,7 +8,7 @@ import CameraRegenBottomSheet from "./components/CameraRegenBottomSheet";
 
 const ManualMarketingCameraResult = () => {
     const location = useLocation();
-    const { state, data, origin  } = location.state;
+    const { state, data, origin } = location.state;
     const navigate = useNavigate();
     const [isLoading, setIsLoading] = useState(false)
     const channelToIdMap = {
@@ -106,18 +106,18 @@ const ManualMarketingCameraResult = () => {
     }
 
     const redirectNext = async () => {
-        // ✅ 선택된 이미지 없을 경우 처리
         if (!checkImages || checkImages.length === 0) {
             alert("이미지를 선택해주세요.");
             return;
         }
 
         setIsLoading(true);
+
+        let useOptionPath = "";
+        let titlePath = "";
+
         try {
             const index = checkImages[0];
-
-            let useOptionPath = "";
-            let titlePath = "";
 
             if (title === "매장소개") titlePath = "intro";
             else if (title === "이벤트") titlePath = "event";
@@ -128,9 +128,10 @@ const ManualMarketingCameraResult = () => {
                 useOptionPath = "1to1";
             }
 
-            const templateElement = document.getElementById(
-                `template_${titlePath}_${useOptionPath}_${index}`
-            );
+            const templateElement = document.getElementById(`template_${titlePath}_${useOptionPath}_${index}`);
+
+            const cursorElements = templateElement.querySelectorAll(".blinking-cursor");
+            cursorElements.forEach((el) => el.classList.remove("blinking-cursor"));
 
             const canvas = await toCanvas(templateElement, {
                 width: templateElement.offsetWidth * 2,
@@ -158,9 +159,18 @@ const ManualMarketingCameraResult = () => {
             console.error("이미지 변환 실패:", error);
             alert("이미지 처리 중 오류가 발생했습니다.");
         } finally {
+            const templateElement = document.getElementById(
+                `template_${titlePath}_${useOptionPath}_${checkImages[0]}`
+            );
+            if (templateElement) {
+                const cursorElements = templateElement.querySelectorAll(".editable-text:not(.blinking-cursor)");
+                cursorElements.forEach((el) => el.classList.add("blinking-cursor"));
+            }
+
             setIsLoading(false);
         }
     };
+
 
     return (
         <div className="p-4 bg-white text-black min-h-screen">

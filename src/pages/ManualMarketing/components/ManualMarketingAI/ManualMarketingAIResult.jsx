@@ -207,13 +207,13 @@ const ManualMarketingAIResult = () => {
         let useOptionPath = "";
         let titlePath = "";
 
-        if (selections.title === "1") {
+        if (selections.title === "1" || selections.title === "2") {
             titlePath = "intro";
         } else if (selections.title === "3") {
             titlePath = "event";
         }
 
-        if (selections.channel === "2" || selections.channel === "1") {
+        if (selections.channel === "1" || selections.channel === "2") {
             useOptionPath = "4to7";
         } else if (selections.channel === "3") {
             useOptionPath = "1to1";
@@ -221,6 +221,10 @@ const ManualMarketingAIResult = () => {
 
         const templateElement = document.getElementById(`template_${titlePath}_${useOptionPath}_${index}`);
         if (templateElement) {
+            // ✅ 커서 깜빡임 제거
+            const cursorElements = templateElement.querySelectorAll(".blinking-cursor");
+            cursorElements.forEach((el) => el.classList.remove("blinking-cursor"));
+
             try {
                 const canvas = await toCanvas(templateElement, {
                     cacheBust: true,
@@ -240,12 +244,15 @@ const ManualMarketingAIResult = () => {
                 console.error("Error capturing high-quality image:", error);
                 alert("이미지 저장 중 오류가 발생했습니다.");
             } finally {
-                setIsLoading(false); // ✅ 성공하든 실패하든 로딩 해제
+                // ✅ 커서 복원 및 로딩 해제
+                cursorElements.forEach((el) => el.classList.add("blinking-cursor"));
+                setIsLoading(false);
             }
         } else {
-            setIsLoading(false); // ✅ 요소를 못 찾았을 경우에도 해제
+            setIsLoading(false);
         }
     };
+
 
 
 
@@ -332,7 +339,7 @@ const ManualMarketingAIResult = () => {
                             setRePrompt(img)
                             closeSheet(); // ✅ 여기서만 닫힘
                         }}
-                        detail_category_name= {detail_category_name}
+                        detail_category_name={detail_category_name}
                     />
                 )}
             </BottomSheet>
