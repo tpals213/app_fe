@@ -28,7 +28,7 @@ const MyTicket = () => {
 
     useEffect(() => {
         fetchPlans();
-        setTab2("ticket_m");
+        setTab2("ticket_y");
     }, []);
 
     const toggleSelect = (setFn, selectedSet, idx) => {
@@ -136,9 +136,10 @@ const MyTicket = () => {
                 <div className="pt-4">
                     <p className="text-lg text-black font-semibold pb-2">wizAD 토큰</p>
                     <div className="text-gray-500 text-xs pb-4">
-                        <p>※ 정기결제의 경우, 이용기간 30일 기준으로 자동으로 결제됩니다.</p>
+                        <p>※ 단순결제의 경우, 토큰의 유효기간은 존재하지 않습니다.</p>
+                        <p>※ 단순결제의 경우, 중도 해지 시 사용한 토큰 수 만큼 차감 후 환불 됩니다.</p>
                         <p>※ 문자 발송의 경우 통신사 정책에 따라 별도 과금이 청구 될 수 있습니다.</p>
-                        <p>※ 중도 해지 시 할인 받은 금액 만큼 차감 후 환불 처리 됩니다.</p>
+                        
                     </div>
                     <AdsScroll>
                         {basicPlans.map((item, idx) => (
@@ -158,8 +159,7 @@ const MyTicket = () => {
 
                     <p className="pt-6 text-lg font-semibold">wizAD 정기 이용권</p>
                     <div className="text-gray-500 text-xs pb-4">
-                        <p>※ 정기결제의 경우, 이용기간 30일 기준으로 자동으로 결제됩니다.</p>
-                        <p>※ 문자 발송의 경우 통신사 정책에 따라 별도 과금이 청구 될 수 있습니다.</p>
+                        <p>※ 정기결제의 경우, 선택하신 이용 기간 기준으로 자동으로 결제됩니다.</p>
                         <p>※ 중도 해지 시 할인 받은 금액 만큼 차감 후 환불 처리 됩니다.</p>
                     </div>
                     <div className="flex pb-4">
@@ -214,7 +214,7 @@ const MyTicket = () => {
                             제이에스(주) 사업자 정보 보기 {showBizInfo ? <FiChevronUp /> : <FiChevronDown />}
                         </button>
                         {showBizInfo && (
-                            <div className="pt-2 space-y-0.5 text-sm">
+                            <div className="pt-2 space-y-0.5 text-xs">
                                 <p> · 대표이사 : 정용관 | 사업자등록번호 : 113-86-30615</p>
                                 <p> · 주소 : 서울시 영등포구 영등포동8가 92 knk 디지털타워 606호</p>
                                 <p> · 상호명 : 제이에스 주식회사 | 법인번호 : 110111-4121143</p>
@@ -223,7 +223,7 @@ const MyTicket = () => {
                         )}
                     </div>
 
-                    <div className="pt-6 text-xs text-gray-600 border-t pb-4">
+                    <div className="pt-6 text-xs text-gray-600 pb-4">
                         <p className="font-semibold">선택하신 항목</p>
                         <ul className="list-disc pl-5 pt-2 text-sm text-black space-y-1">
                             {allSelectedItems.map((item, idx) => (
