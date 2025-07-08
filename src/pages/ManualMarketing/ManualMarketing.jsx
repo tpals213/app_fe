@@ -27,7 +27,7 @@ const ManualMarketing = () => {
     };
 
     const returnHome = () => {
-        navigate(`/ads/temp2/${storeBusinessNumber}`);
+        navigate(`/ads/main/${storeBusinessNumber}`);
     }
 
 

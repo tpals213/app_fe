@@ -86,7 +86,7 @@ const AutoMarketing = ({ storeBusinessNumber }) => {
     };
 
     const moveBack = () => {
-        navigate(`/ads/temp2/${storeBusinessNumber}`);
+        navigate(`/ads/main/${storeBusinessNumber}`);
     };
 
     const moveUpdate = (item, data) => {

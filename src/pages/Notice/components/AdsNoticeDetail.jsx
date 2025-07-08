@@ -11,9 +11,9 @@ const AdsNoticeDetail = () => {
         return <div>공지사항을 찾을 수 없습니다.</div>;
     }
     console.log(storeBusinessNumber)
-    // 🔄 뒤로 가기 → /ads/temp2/{storeBusinessNumber}
+    // 🔄 뒤로 가기 → /ads/main/{storeBusinessNumber}
     const handleBack = () => {
-        navigate(`/ads/temp2/${storeBusinessNumber}`);
+        navigate(`/ads/main/${storeBusinessNumber}`);
     };
 
     // 📄 목록 → /ads/notice

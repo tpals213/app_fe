@@ -47,7 +47,7 @@ const ManualMarketingCameraFinal = () => {
         return `${year}-${month}-${date} ${hours}:${minutes}`;
     };
     const redirectHome = () => {
-        navigate(`/ads/temp2/${data.store_business_number}`, {
+        navigate(`/ads/main/${data.store_business_number}`, {
             state: data,
         });
     }

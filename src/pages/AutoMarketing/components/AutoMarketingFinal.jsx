@@ -103,7 +103,7 @@ const AutoMarketingFinal = () => {
                 }
             );
             if (response.data.success) {
-                navigate(`/ads/temp2/${storeBusinessNumber}`);
+                navigate(`/ads/main/${storeBusinessNumber}`);
             }
         } catch (error) {
             console.error("요청 실패:", error);

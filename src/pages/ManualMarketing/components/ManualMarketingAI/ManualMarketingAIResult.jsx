@@ -168,7 +168,7 @@ const ManualMarketingAIResult = () => {
     };
 
     const returnHome = () => {
-        navigate(`/ads/temp2/${storeBusinessNumber}`);
+        navigate(`/ads/main/${storeBusinessNumber}`);
     }
 
     // 인스타 텍스트 처리

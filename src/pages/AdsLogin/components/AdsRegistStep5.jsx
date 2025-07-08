@@ -8,7 +8,7 @@ const AdsRegistStep5 = ({ onNext, storeBusinessNumber }) => {
     const navigate = useNavigate();
 
     const goHome = () => {
-        navigate(`/ads/temp2/${storeBusinessNumber}`);
+        navigate(`/ads/main/${storeBusinessNumber}`);
     }
 
     return (
