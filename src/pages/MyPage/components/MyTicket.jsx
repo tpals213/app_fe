@@ -76,9 +76,9 @@ const MyTicket = () => {
 
 
     const allSelectedItems = [
-        ...Array.from(selectedIndexT).map(idx => ({ key: `t_${idx}`, name: basicPlans[idx].TICKET_NAME, qty: getQuantity(`t_${idx}`) })),
-        ...Array.from(selectedIndexM).map(idx => ({ key: `m_${idx}`, name: monthlyPlans[idx].TICKET_NAME, qty: getQuantity(`m_${idx}`) })),
-        ...Array.from(selectedIndex).map(idx => ({ key: `y_${idx}`, name: yearlyPlans[idx].TICKET_NAME, qty: getQuantity(`y_${idx}`) })),
+        ...Array.from(selectedIndexT).map(idx => ({ key: `t_${idx}`, name: basicPlans[idx].TICKET_NAME, qty: getQuantity(`t_${idx}`), type: "onetime" })),
+        ...Array.from(selectedIndexM).map(idx => ({ key: `m_${idx}`, name: monthlyPlans[idx].TICKET_NAME, qty: 1, type: "regular", billingCycle: "월간" })),
+        ...Array.from(selectedIndex).map(idx => ({ key: `y_${idx}`, name: yearlyPlans[idx].TICKET_NAME, qty: 1, type: "regular", billingCycle: "연간" })),
     ];
 
 
@@ -219,17 +219,31 @@ const MyTicket = () => {
                         <ul className="list-disc pl-5 pt-2 text-sm text-black space-y-1">
                             {allSelectedItems.map((item, idx) => (
                                 <li key={idx} className="flex items-center justify-between">
-                                    <span>{item.name}</span>
+                                    <span>
+                                        {item.name}
+                                        {item.billingCycle && (
+                                            <span className="text-xs text-gray-500 ml-1">({item.billingCycle})</span>
+                                        )}
+                                    </span>
                                     <div className="flex items-center gap-2">
-                                        <button
-                                            onClick={() => changeQuantity(item.key, -1)}
-                                            className="px-2 py-0.5 text-sm border rounded text-[#0095FE] border-[#0095FE]"
-                                        >–</button>
-                                        <span className="min-w-[16px] text-center">{quantities[item.key] || 1}</span>
-                                        <button
-                                            onClick={() => changeQuantity(item.key, +1)}
-                                            className="px-2 py-0.5 text-sm border rounded text-[#0095FE] border-[#0095FE]"
-                                        >+</button>
+                                        {item.type === "onetime" ? (
+                                            <>
+                                                <button
+                                                    onClick={() => changeQuantity(item.key, -1)}
+                                                    className="px-2 py-0.5 text-sm border rounded text-[#0095FE] border-[#0095FE]"
+                                                >–</button>
+                                                <span className="min-w-[16px] text-center">{quantities[item.key] || 1} 개</span>
+                                                <button
+                                                    onClick={() => changeQuantity(item.key, +1)}
+                                                    className="px-2 py-0.5 text-sm border rounded text-[#0095FE] border-[#0095FE]"
+                                                >+</button>
+                                            </>
+                                        ) : (
+                                            <>
+                                                <span className="min-w-[16px] text-center pr-0.5">1 개</span> {/* 수량 */}
+                                                <div className="px-3 py-0.5 text-sm" /> {/* 가짜 자리 + 버튼 위치 */}
+                                            </>
+                                        )}
                                     </div>
                                 </li>
                             ))}
