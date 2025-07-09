@@ -17,6 +17,8 @@ const MyTicket = () => {
     const [sortOrder, setSortOrder] = useState("desc");
     const [planList, setPlanList] = useState([]);
     const [quantities, setQuantities] = useState(planList.map(() => 1)); // 기본 수량 1
+    // const [paymentList, setPaymentList] = useState([])
+
     const fetchPlans = async () => {
         try {
             const res = await axios.get(`${process.env.REACT_APP_FASTAPI_ADS_URL}/plan/list`);
@@ -74,16 +76,74 @@ const MyTicket = () => {
         }, 0);
 
 
-
     const allSelectedItems = [
-        ...Array.from(selectedIndexT).map(idx => ({ key: `t_${idx}`, name: basicPlans[idx].TICKET_NAME, qty: getQuantity(`t_${idx}`), type: "onetime" })),
-        ...Array.from(selectedIndexM).map(idx => ({ key: `m_${idx}`, name: monthlyPlans[idx].TICKET_NAME, qty: 1, type: "regular", billingCycle: "월간" })),
-        ...Array.from(selectedIndex).map(idx => ({ key: `y_${idx}`, name: yearlyPlans[idx].TICKET_NAME, qty: 1, type: "regular", billingCycle: "연간" })),
+        ...Array.from(selectedIndexT).map(idx => ({
+            key: `t_${idx}`,
+            id: basicPlans[idx].TICKET_ID,
+            name: basicPlans[idx].TICKET_NAME,
+            qty: getQuantity(`t_${idx}`),
+            type: "basic"
+        })),
+        ...Array.from(selectedIndexM).map(idx => ({
+            key: `m_${idx}`,
+            id: monthlyPlans[idx].TICKET_ID,
+            name: monthlyPlans[idx].TICKET_NAME,
+            qty: 1,
+            type: "regular",
+            billingCycle: "월간",
+        })),
+        ...Array.from(selectedIndex).map(idx => ({
+            key: `y_${idx}`,
+            id: yearlyPlans[idx].TICKET_ID,
+            name: yearlyPlans[idx].TICKET_NAME,
+            qty: 1,
+            type: "regular",
+            billingCycle: "연간"
+        })),
     ];
 
 
+    // 결제 버튼
+    const onPurchase = () => {
+        const now = new Date();
+        const user_id = localStorage.getItem("user_id");
 
-    const rawPayments = []; // 필요 시 여기에 결제 내역 추가
+        const selectedItems = allSelectedItems.map(item => ({
+            user_id,
+            ticket_id: item.id,
+            payment_method: "app", // 예시로 앱 결제
+            payment_date: now.toISOString(),
+            qty: item.qty,
+            type: item.type
+        }));
+
+        try {
+            const response = axios.post(
+                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ticket/payment`,
+                selectedItems,
+                {
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                }
+            );
+            // 결제 성공 후 처리 (결제 성공 페이지?)
+        } catch (error) {
+            console.error("결제 요청 실패:", error);
+        }
+    }
+
+    // // 결제 내역 호출
+    // useEffect(() => {
+    //     try {
+    //         const res = axios.get(`${process.env.REACT_APP_FASTAPI_ADS_URL}/ticket/list`);
+    //         setPaymentList(res.data || []);
+    //     } catch (err) {
+    //         console.error("목록 조회 실패", err);
+    //     }
+    // })
+
+    const rawPayments = [];
     const getOriginalPrice = (discounted) => Math.round(parsePrice(discounted) / 0.8);
 
     const toggleSortOrder = () => {
@@ -226,7 +286,7 @@ const MyTicket = () => {
                                         )}
                                     </span>
                                     <div className="flex items-center gap-2">
-                                        {item.type === "onetime" ? (
+                                        {item.type === "basic" ? (
                                             <>
                                                 <button
                                                     onClick={() => changeQuantity(item.key, -1)}
@@ -240,7 +300,7 @@ const MyTicket = () => {
                                             </>
                                         ) : (
                                             <>
-                                                <span className="min-w-[16px] text-center pr-0.5">1 개</span> {/* 수량 */}
+                                                    <span className="min-w-[16px] text-center pr-0.5">1 개</span>
                                                 <div className="px-3 py-0.5 text-sm" /> {/* 가짜 자리 + 버튼 위치 */}
                                             </>
                                         )}
@@ -257,7 +317,11 @@ const MyTicket = () => {
 
 
                     <div className="sticky bottom-0 left-0 right-0 bg-white p-4">
-                        <button className="bg-[#0095FE] text-white w-full py-3 rounded-lg text-center font-bold">
+                        <button
+                            onClick={onPurchase}
+                            className="bg-[#0095FE] text-white w-full py-3 rounded-lg text-center font-bold"
+                        >
+                            {/* 선택했을 때만 가능하게 */}
                             구매하기
                         </button>
                     </div>
