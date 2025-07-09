@@ -40,18 +40,22 @@ const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
                     }
                 }
             );
-
             if (response.data.success) {
-                localStorage.setItem("user_id", response.data.user_id); // ✅ 사용자 ID 저장
-                // 로그인 성공 시, 페이지 이동
-                if (userId === "admin") {
+                const { user_id, type, store_business_number } = response.data;
+                localStorage.setItem("user_id", user_id);
+
+                // ✅ 사용자 유형에 따라 분기 처리
+                if (type === "admin") {
                     navigate("/ads/admin", { state: { type: "A" } });
-                } else if (userId === "jyes") {
-                    navigate(`/ads/main/${storeBusinessNumber}`);
+                } else if (type === "test") {
+                    navigate(`/ads/main/${storeBusinessNumber}`); // 일반 사용자는 바로 이동
+                } else if (type === "user") {
+                    navigate(`/ads/main/${store_business_number}`); // 일반 사용자는 바로 이동
                 } else {
-                    navigate("/ads/dashboard"); // 다른 사용자 로그인 후 대시보드로
+                    setErrorMessage("지원되지 않는 사용자 유형입니다.");
                 }
-            } else {
+            }
+            else {
                 setErrorMessage("아이디 또는 비밀번호가 올바르지 않습니다.");
             }
         } catch (error) {
@@ -87,14 +91,16 @@ const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
                         onChange={(e) => setUserId(e.target.value)}
                         className="w-full px-4 py-3 border border-gray-100 bg-gray-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                         required
+                        autoComplete="username"
                     />
                     <input
                         type="password"
                         placeholder="비밀번호를 입력해주세요."
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
                         className="w-full px-4 py-3 border border-gray-100 bg-gray-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                         required
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        autoComplete="current-password"
                     />
                     {errorMessage && (
                         <p className="text-red-500 text-sm">{errorMessage}</p>

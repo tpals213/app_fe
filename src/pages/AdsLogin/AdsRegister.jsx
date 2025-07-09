@@ -6,6 +6,8 @@ import Step2 from "./components/AdsRegistStep2";
 import Step3 from "./components/AdsRegistStep3";
 import Step4 from "./components/AdsRegistStep4";
 import Step5 from "./components/AdsRegistStep5";
+import Step6 from "./components/AdsRegistStep6";
+import Step7 from "./components/AdsRegistStep7";
 import Icon from "../../assets/icon/wizMarket_icon.png";
 import BackIcon from "../../assets/login/back_icon.png";
 import { useNavigate } from "react-router-dom";
@@ -15,7 +17,7 @@ const AdsRegister = () => {
     const navigate = useNavigate();
     const [stepIndex, setStepIndex] = useState(0);
     const { storeBusinessNumber } = useParams();
-    const handleSignup = () => navigate("/ads/login");
+    const handleSignup = () => navigate(`/ads/login/${storeBusinessNumber}`);
 
     const steps = [
         {
@@ -37,6 +39,8 @@ const AdsRegister = () => {
         { Component: Step3 },
         { Component: Step4 },
         { Component: Step5 },
+        { Component: Step6 },
+        { Component: Step7 },
     ];
 
     const CurrentStep = steps[stepIndex].Component;

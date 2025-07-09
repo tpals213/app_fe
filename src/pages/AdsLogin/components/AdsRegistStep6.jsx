@@ -1,110 +1,63 @@
-import React, { useState, useEffect } from "react";
-import StepIndicator from "./detailComponents/StepIndicator";
+import React, { useState } from "react";
 
-const AdsRegistStep3 = ({ setIsNextEnabled, onNext }) => {
-    const [code, setCode] = useState("");
-    const [errorMessage, setErrorMessage] = useState("");
-    const [remainingTime, setRemainingTime] = useState(180); // 3분 = 180초
+const jobOptions = [
+    "소상공인",
+    "영업사원",
+    "인플루언서",
+    "정치인",
+    "셀럽",
+    "기관",
+    "기업",
+    "일반",
+];
 
-    const isValidLength = code.length === 6;
-    const isCorrectCode = code === "123456";
-
-    useEffect(() => {
-        if (setIsNextEnabled) setIsNextEnabled(isValidLength);
-    }, [code]);
-
-    // 타이머 감소
-    useEffect(() => {
-        const timer = setInterval(() => {
-            setRemainingTime((prev) => {
-                if (prev <= 1) {
-                    clearInterval(timer);
-                    return 0;
-                }
-                return prev - 1;
-            });
-        }, 1000);
-        return () => clearInterval(timer);
-    }, []);
-
-    const formatTime = (seconds) => {
-        const m = String(Math.floor(seconds / 60)).padStart(1, "0");
-        const s = String(seconds % 60).padStart(2, "0");
-        return `${m}:${s}`;
-    };
-
-    const handleNext = () => {
-        if (isCorrectCode) {
-            setErrorMessage("");
-            onNext();
-        } else {
-            setErrorMessage("인증번호가 올바르지 않습니다.");
-        }
-    };
+const AdsRegisterStep6 = ({ onNext }) => {
+    const [selectedJob, setSelectedJob] = useState("");
 
     return (
         <div className="flex flex-col min-h-screen px-6 pb-32">
+            {/* 상단 헤더 */}
             <div className="min-h-[70vh]">
-                <div className="pb-12">
-                    <StepIndicator currentStep={2} />
-                </div>
 
-                <p className="font-pretendard text-[20px] leading-[100%] tracking-[-0.15px] pb-6">
-                    발송된 인증번호를 입력해주세요.
+                {/* 타이틀 */}
+                <h1 className="text-2xl font-bold pb-2">본인의 직업을 알려주세요.</h1>
+                <p className="text-sm text-gray-500 pb-6 leading-relaxed">
+                    초개인화된 광고 이미지 생성을 위해 직업을 알려주세요. <br />
+                    직업 선택 후 해당 내용으로 AI 홍보마케팅이 설정됩니다.
                 </p>
 
-                <div className="flex items-end gap-2 w-full">
-                    <div className="relative w-full">
-                        <label className="absolute -top-2 left-3 px-1 text-sm bg-white text-[#7864F9] font-medium rounded-md">
-                            인증번호
-                        </label>
-                        <input
-                            type="text"
-                            value={code}
-                            onChange={(e) => setCode(e.target.value.replace(/[^0-9]/g, "").slice(0, 6))}
-                            placeholder="인증번호 입력"
-                            className="w-full border border-[#7864F9] rounded-lg px-4 py-4 text-base focus:outline-none focus:ring-2 focus:ring-[#7864F9]"
-                        />
-                    </div>
-
-                    <button
-                        className="whitespace-nowrap bg-[#7864F9] text-white font-semibold px-4 py-4 rounded-lg text-base"
-                    >
-                        인증 재선송
-                    </button>
-                </div>
-
-                {/* 안내 메시지 + 타이머 */}
-                <div className="pt-2 px-1 flex justify-between items-center">
-                    <span>인증번호가 발송되었습니다.</span>
-                    <span className="text-red-500 font-medium">
-                        유효시간 {formatTime(remainingTime)}
-                    </span>
-                </div>
-
-                {/* 에러 메시지 */}
-                {errorMessage && (
-                    <p className="text-sm text-red-500 pt-1 px-1">{errorMessage}</p>
-                )}
-
-                <div className="pt-8 items-center justify-center flex flex-col text-gray-400">
-                    <p>* 인증번호가 오지 않을 경우</p>
-                    <p>수신차단 메시지 또는 스팸함을 확인해 주세요.</p>
+                {/* 직업 선택 버튼 */}
+                <div className="grid grid-cols-3 gap-3 pb-8">
+                    {jobOptions.map((job) => (
+                        <button
+                            key={job}
+                            onClick={() => setSelectedJob(job)}
+                            className={`py-3 rounded-xl border text-sm font-medium ${selectedJob === job
+                                ? "bg-violet-500 text-white"
+                                : "bg-white border-gray-300 text-gray-700"
+                                }`}
+                        >
+                            {job}
+                        </button>
+                    ))}
                 </div>
             </div>
 
+            {/* 다음 버튼 */}
             <div className="pt-8">
                 <button
-                    onClick={handleNext}
-                    disabled={!isValidLength}
-                    className={`w-full py-4 rounded-lg text-base font-semibold flex items-center justify-center gap-2 transition
-            ${isValidLength ? "bg-[#7864F9] text-white" : "bg-gray-200 text-white cursor-not-allowed"}`}
+                    onClick={onNext}
+                    disabled={!selectedJob}  // ✅ 선택 안 했으면 비활성화
+                    className={`w-full py-4 rounded-lg text-base font-semibold flex items-center justify-center gap-2 transition 
+    ${selectedJob ? "bg-[#7864F9] text-white" : "bg-gray-300 text-white cursor-not-allowed"}`}
                 >
                     다음 <span className="text-lg">→</span>
                 </button>
+
             </div>
         </div>
+
     );
 };
 
-export default AdsRegistStep3;
+export default AdsRegisterStep6;
