@@ -21,43 +21,45 @@ const Step5 = ({ data, exData, updateData, onSubmit, onBack }) => {
 
     const containerRef = useRef(null);
     const styleRefs = useRef({});
+    const prevCategoryRef = useRef(null);
 
     const isValid = !!selectedImage;
-
+    
     useEffect(() => {
         const fetchData = async () => {
+            // ✅ 카테고리 값이 바뀐 경우에만 이미지 다시 요청
+            if (prevCategoryRef.current === exData.detail_category_name) return;
+    
             try {
                 const res = await axios.post(
                     `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/manual/style/image`,
                     {
-                        ...data,
+                        ...data,  // theme 등 AI 추천용
                         store_name: exData.store_name,
                         road_name: exData.road_name,
                         detail_category_name: exData.detail_category_name,
-                        theme: data.theme,
                     },
-                    {
-                        headers: { "Content-Type": "application/json" },
-                    }
+                    { headers: { "Content-Type": "application/json" } }
                 );
-
-                setImageManualList(res.data.image_list); // ✅ Redux 제거
+    
+                setImageManualList(res.data.image_list);
                 const styleId = String(res.data.ai_style);
                 setAiStyle(styleId);
-
+    
                 if (isInitialStyle) {
                     setSelectedStyle(styleId);
                     setIsInitialStyle(false);
                 }
+    
+                prevCategoryRef.current = exData.detail_category_name; // ✅ 캐시
             } catch (err) {
                 console.error("이미지 로딩 오류:", err);
                 alert("이미지 불러오기 실패");
             }
         };
-
+    
         fetchData();
-    }, [data, exData.detail_category_name, exData.road_name, exData.store_name, isInitialStyle]);
-
+    }, [data, exData, isInitialStyle]);
 
 
     // 자동 스크롤은 최초에만 실행
