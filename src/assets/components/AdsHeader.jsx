@@ -31,14 +31,18 @@ const AdsHeader = ({ imageList, data }) => {
             },
           }
         );
-        setProfile(response.data.profile_image.profile_image);
+
+        const imageUrl = response.data.profile_image?.profile_image;
+        setProfile(imageUrl || "/assets/profile/default_profile.png");  // ✅ 기본 이미지로 설정
       } catch (error) {
-        console.error("자동화 광고 생성 중 오류:", error);
-        alert("광고 생성에 실패했습니다. 다시 시도해주세요.");
+        console.error("프로필 이미지 불러오기 오류:", error);
+        setProfile("/assets/profile/default_profile.png");  // ✅ 예외 상황도 기본 이미지
       }
     };
+
     sendGenerateRequest();
   }, [userId]);
+
 
 
   // 슬라이드 인덱스에 따라 바뀌는 문구
@@ -127,7 +131,7 @@ const AdsHeader = ({ imageList, data }) => {
           <AdsAlarm data={data} />
           <button onClick={navMyPage}>
             <img
-              src={profile}
+              src={profile || "/assets/profile/default_profile.png"}
               alt="마이페이지 아이콘"
               className="w-6 h-6 rounded-full"
             />
