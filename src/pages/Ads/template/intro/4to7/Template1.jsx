@@ -208,7 +208,7 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
             {/* ✅ 텍스트 오버레이 */}
             <div
                 className="absolute w-[80%]"
-                style={{ top: `${(1201 / 1792) * 100}%`, left: `${(40 / 1024) * 100}%` }}
+                style={{ top: `${(1201 / 1792) * 99}%`, left: `${(40 / 1024) * 100}%` }}
             >
                 <p
                     contentEditable
@@ -232,7 +232,7 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                 </p>
             </div>
             <div className="absolute"
-                style={{ top: `${(1380 / 1792) * 100}%`, left: `${(50 / 1024) * 100}%` }}>
+                style={{ top: `${(1380 / 1792) * 101}%`, left: `${(50 / 1024) * 100}%` }}>
                 <p className="text-white text-left"
                     style={{
                         color: "#000",

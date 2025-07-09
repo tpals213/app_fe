@@ -168,7 +168,7 @@ const Template5 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                 style={{ top: `${(1615 / 1792) * 100}%`, left: "50%", transform: "translateX(-50%)" }}>
                 <p className="text-center"
                     style={{
-                        color: "#000000 80%",
+                        color: "rgba(0, 0, 0, 0.8)",
                         fontFamily: "Pretendard",
                         fontSize: `${36 * (431 / 1024)}px`,
                         fontWeight: 300,
