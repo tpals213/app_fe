@@ -12,15 +12,15 @@ const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
     const [errorMessage, setErrorMessage] = useState(""); // 오류 메시지 상태 추가
     const navigate = useNavigate();
 
-    useEffect(() => {
-        setUserId("jyes");
-        setPassword("0622");
+    // useEffect(() => {
+    //     setUserId("jyes");
+    //     setPassword("0622");
 
-        // ⚠️ 비동기 처리 위해 nextTick처럼 setTimeout 사용
-        setTimeout(() => {
-            document.getElementById("auto-login-btn")?.click();
-        }, 100); // input에 값이 들어간 후 submit 버튼 클릭
-    }, []);
+    //     // ⚠️ 비동기 처리 위해 nextTick처럼 setTimeout 사용
+    //     setTimeout(() => {
+    //         document.getElementById("auto-login-btn")?.click();
+    //     }, 100); // input에 값이 들어간 후 submit 버튼 클릭
+    // }, []);
 
 
 

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import axios from 'axios';
 
 import "swiper/css";
@@ -10,13 +10,15 @@ import AdsHeader from '../../../assets/components/AdsHeader';
 import UpArrow from "../../../assets/main/up_arrow_icon.png";
 import Arrow from "../../../assets/main/arrow_icon.png";
 import AdsScrollMenu from './detailComponents/AdsScrollMenu';
+import mainAppData from "../../../stores/mainAppData"
+import { format } from 'date-fns';
 
 const AdsMain = ({ isOpen, storeBusinessNumber }) => {
 
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
 
-    const [appData, setAppData] = useState(null)
+
 
     const [isMenuOpen, setIsMenuOpen] = useState(false); // 사진 선택 메뉴 열기
 
@@ -41,29 +43,32 @@ const AdsMain = ({ isOpen, storeBusinessNumber }) => {
         }
     }, [isOpen]);
 
+    const { getAppData, setAppData, appDataMap } = mainAppData();
+
+    const today = useMemo(() => format(new Date(), 'yyyy-MM-dd'), []);
+    const appData = appDataMap[storeBusinessNumber]?.[today]; // ✅ zustand에서 직접 접근
 
     useEffect(() => {
         const fetchInitialData = async () => {
-            if (isOpen) {
-                try {
-                    setLoading(true);
-                    const response = await axios.post(
-                        `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/select/init/info`,
-                        null,
-                        { params: { store_business_number: storeBusinessNumber } }
-                    );
-                    setAppData(response.data)
-                    
-                } catch (err) {
-                    console.error("초기 데이터 로드 중 오류 발생:", err);
-                    setError("초기 데이터 로드 중 오류가 발생했습니다.");
-                } finally {
-                    setLoading(false);
-                }
+            const cached = getAppData(storeBusinessNumber, today);
+            if (cached) return;
+
+            try {
+                const response = await axios.post(
+                    `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/select/init/info`,
+                    null,
+                    { params: { store_business_number: storeBusinessNumber } }
+                );
+                setAppData(storeBusinessNumber, today, response.data);
+            } catch (err) {
+                console.error("초기 데이터 로드 중 오류 발생:", err);
             }
         };
-        fetchInitialData();
-    }, [isOpen, storeBusinessNumber]);
+
+        if (isOpen && storeBusinessNumber) {
+            fetchInitialData();
+        }
+    }, [isOpen, storeBusinessNumber, getAppData, setAppData, today]);
 
 
     if (!isOpen) return null;
