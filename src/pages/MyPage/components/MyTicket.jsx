@@ -17,7 +17,7 @@ const MyTicket = () => {
     const [sortOrder, setSortOrder] = useState("desc");
     const [planList, setPlanList] = useState([]);
     const [quantities, setQuantities] = useState(planList.map(() => 1)); // 기본 수량 1
-    // const [paymentList, setPaymentList] = useState([])
+    const [paymentList, setPaymentList] = useState([])
 
     const fetchPlans = async () => {
         try {
@@ -28,9 +28,26 @@ const MyTicket = () => {
         }
     };
 
+    // 결제 내역 호출
+    const fetchPaymentList = async () => {
+        try {
+            const user_id = localStorage.getItem("user_id");
+            const res = await axios.get(
+                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ticket/list`,
+                {
+                    params: { user_id },
+                }
+            );
+            setPaymentList(res.data || []);
+        } catch (err) {
+            console.error("결제 내역 조회 실패", err);
+        }
+    }
+
     useEffect(() => {
         fetchPlans();
         setTab2("ticket_y");
+        fetchPaymentList();
     }, []);
 
     const toggleSelect = (setFn, selectedSet, idx) => {
@@ -104,7 +121,7 @@ const MyTicket = () => {
 
 
     // 결제 버튼
-    const onPurchase = () => {
+    const onPurchase = async () => {
         const now = new Date();
         const user_id = localStorage.getItem("user_id");
 
@@ -118,7 +135,7 @@ const MyTicket = () => {
         }));
 
         try {
-            const response = axios.post(
+            const response = await axios.post(
                 `${process.env.REACT_APP_FASTAPI_ADS_URL}/ticket/payment`,
                 selectedItems,
                 {
@@ -127,36 +144,30 @@ const MyTicket = () => {
                     },
                 }
             );
-            // 결제 성공 후 처리 (결제 성공 페이지?)
+
+            if (response.status === 200 || response.status === 201) {
+                alert("결제가 완료되었습니다!");
+                fetchPaymentList(); // 결제 내역 업데이트
+            } else {
+                alert("결제는 처리되었지만 응답이 비정상입니다.");
+            }
         } catch (error) {
             console.error("결제 요청 실패:", error);
         }
     }
 
-    // // 결제 내역 호출
-    // useEffect(() => {
-    //     try {
-    //         const res = axios.get(`${process.env.REACT_APP_FASTAPI_ADS_URL}/ticket/list`);
-    //         setPaymentList(res.data || []);
-    //     } catch (err) {
-    //         console.error("목록 조회 실패", err);
-    //     }
-    // })
-
-    const rawPayments = [];
     const getOriginalPrice = (discounted) => Math.round(parsePrice(discounted) / 0.8);
 
+    // 결제 내역 정렬
     const toggleSortOrder = () => {
         setSortOrder(prev => (prev === "desc" ? "asc" : "desc"));
     };
 
-    const sortedPayments = rawPayments
-        .slice()
-        .sort((a, b) => {
-            const aDate = new Date(a.date.replace(/\./g, "/"));
-            const bDate = new Date(b.date.replace(/\./g, "/"));
-            return sortOrder === "desc" ? bDate - aDate : aDate - bDate;
-        });
+    const sortedPayments = [...paymentList].sort((a, b) => {
+        const aDate = new Date(a[2]); // 결제일
+        const bDate = new Date(b[2]);
+        return sortOrder === "desc" ? bDate - aDate : aDate - bDate;
+    });
 
     return (
         <div className="bg-white min-h-screen px-3 pt-6">
@@ -332,23 +343,25 @@ const MyTicket = () => {
                 <div className="pt-6 text-center">
                     <div className="flex justify-end pb-2 items-center text-sm">
                         <div className="flex items-center gap-1 cursor-pointer" onClick={toggleSortOrder}>
-                            {sortOrder === "desc" ? "최신순" : "오래된순"} <FiChevronDown />
+                            {sortOrder === "desc" ?
+                                (<>
+                                    최신순 < FiChevronDown />
+                                </>) : <>오래된순< FiChevronUp /></>} 
                         </div>
                     </div>
-
-                    <div className="grid grid-cols-4 gap-2 text-sm font-semibold text-gray-500 py-2 border-b bg-gray-200">
-                        <div>상품명</div>
-                        <div>결제 금액</div>
-                        <div>결제 일시</div>
-                        <div>이용 종료일</div>
+                    <div className="flex text-sm font-semibold text-gray-500 py-2 border-b bg-gray-200">
+                        <div style={{ width: "30%" }}>상품명</div>
+                        <div style={{ width: "18%" }}>결제 금액</div>
+                        <div style={{ width: "25%" }}>결제 일시</div>
+                        <div style={{ width: "25%" }}>이용 종료일</div>
                     </div>
 
                     {sortedPayments.map((item, idx) => (
-                        <div key={idx} className="grid grid-cols-4 gap-2 text-sm py-3 border-b">
-                            <div>{item.name}</div>
-                            <div>{item.price}</div>
-                            <div>{item.date}</div>
-                            <div>{item.end}</div>
+                        <div key={idx} className="flex text-sm py-3 border-b break-keep">
+                            <div style={{ width: "30%" }}>{item[0]}</div>
+                            <div style={{ width: "18%" }}>{item[1].toLocaleString()}원</div>
+                            <div style={{ width: "25%" }}>{item[2]}</div>
+                            <div style={{ width: "25%" }}>{item[3] ? item[3] : "-"}</div> 
                         </div>
                     ))}
                 </div>
