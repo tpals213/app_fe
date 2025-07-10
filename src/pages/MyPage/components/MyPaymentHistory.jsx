@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { FiChevronDown, FiChevronUp } from "react-icons/fi";
+import '../../../styles/scroll.css'
 
 const PaymentHistory = ({ payments, sortOrder, toggleSortOrder }) => {
     const [visibleCount, setVisibleCount] = useState(10);
@@ -53,7 +54,7 @@ const PaymentHistory = ({ payments, sortOrder, toggleSortOrder }) => {
 
             <div 
                 id="payment-scroll-container" 
-                className="overflow-y-auto max-h-[490px] scrollbar-hide"
+                className="overflow-y-auto max-h-[490px] custom-scrollbar"
             >
                 <div className="flex text-sm font-semibold text-gray-500 py-2 border-b bg-gray-200
              sticky top-0 z-10">

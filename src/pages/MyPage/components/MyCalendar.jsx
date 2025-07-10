@@ -219,133 +219,148 @@ const MyCalendar = () => {
 
 
     return (
-        <div className="p-4">
-            <div className="flex items-center justify-start pb-4">
-                <div className="pr-4">
-                    <button onClick={() => navigate(-1)}>
-                        <FiArrowLeft className="text-xl text-black" />
+        <div
+            className="h-screen overflow-y-auto"
+            style={{
+                scrollbarWidth: "none",
+                msOverflowStyle: "none"
+            }}
+        >
+            <style>
+                {`
+                    div::-webkit-scrollbar {
+                        display: none;
+                    }   
+                `}
+            </style>
+            <div className="p-4">
+                <div className="flex items-center justify-start pb-4">
+                    <div className="pr-4">
+                        <button onClick={() => navigate(-1)}>
+                            <FiArrowLeft className="text-xl text-black" />
+                        </button>
+                    </div>
+                    <h1 className="text-xl font-bold">마이 페이지</h1>
+                </div>
+
+
+                <div className="flex justify-around pb-6 text-center text-xs text-gray-500">
+                    <div>
+                        <p className="text-base font-semibold text-black">{channelCounts.instagram}</p>
+                        인스타그램
+                    </div>
+                    <div>
+                        <p className="text-base font-semibold text-black">{channelCounts.blog}</p>
+                        블로그
+                    </div>
+                    <div>
+                        <p className="text-base font-semibold text-black">{channelCounts.band}</p>
+                        밴드
+                    </div>
+                    <div>
+                        <p className="text-base font-semibold text-black">{channelCounts.kakao}</p>
+                        카카오톡
+                    </div>
+                </div>
+
+
+                {/* 달력 헤더 */}
+                <div className="flex items-center justify-between pb-2 px-2">
+                    <button
+                        className="text-sm px-2 py-1 bg-[#FF5001] text-white rounded-lg"
+                        onClick={() => {
+                            setCurrentDate(today);       // 달력을 오늘 날짜가 속한 달로 이동
+                            setSelectedDay(today);       // 오늘 날짜 클릭 효과
+                        }}
+                    >
+                        오늘
                     </button>
+
+                    <div className="text-sm font-semibold flex items-center gap-6">
+                        <button onClick={goPrevMonth} className="text-gray-500">❮</button>
+                        <span className="text-sm">{currentDate.format("YYYY년 M월")}</span>
+                        <button onClick={goNextMonth} className="text-gray-500">❯</button>
+                    </div>
                 </div>
-                <h1 className="text-xl font-bold">마이 페이지</h1>
-            </div>
 
-
-            <div className="flex justify-around pb-6 text-center text-xs text-gray-500">
-                <div>
-                    <p className="text-base font-semibold text-black">{channelCounts.instagram}</p>
-                    인스타그램
+                {/* 요일 헤더 */}
+                <div className="grid grid-cols-7 text-center text-xs text-gray-500 pb-2">
+                    {"일월화수목금토".split("").map((d) => (
+                        <div key={d} className="h-6 flex items-center justify-center">{d}</div>
+                    ))}
                 </div>
-                <div>
-                    <p className="text-base font-semibold text-black">{channelCounts.blog}</p>
-                    블로그
+
+                {/* 날짜 셀 */}
+                <div className="grid grid-cols-7 text-lg border-t border-l">
+                    {daysArray.map((item, idx) => {
+                        const isTodayDate = item.date && item.date.isSame(today, "day");
+                        const isSelected = item.date && selectedDay && item.date.isSame(selectedDay, "day");
+                        const dayChannels = item.date ? getChannelsForDay(item.date) : [];
+
+                        const displayChannels = dayChannels.slice(0, 2);
+                        const hiddenCount = dayChannels.length - displayChannels.length;
+
+                        return (
+                            <div
+                                key={idx}
+                                className={`
+            aspect-[1/1.4] border-r border-b flex flex-col items-center justify-start pt-1 cursor-pointer
+            ${item.type === "empty" ? "" : isTodayDate ? "bg-[#FF5001] text-white" : isSelected ? "text-[#7864F9] font-extrabold" : "text-black"}
+            `}
+                                onClick={() => item.type === "current" && handleDayClick(item.date)}
+                            >
+                                {item.date && <span className="text-xs">{item.date.date()}</span>}
+
+                                <div className="w-full flex flex-col gap-1 text-3xs ">
+                                    {displayChannels.map((channel, i) => (
+                                        <div key={i} className="flex items-center gap-1 bg-gray-100 ">
+                                            <div
+                                                className="w-1 h-3 rounded-sm"
+                                                style={{ backgroundColor: channelColorMap[channel] || "#ccc" }}
+                                            />
+                                            <span className="text-black font-semibold leading-[1] whitespace-nowrap">{channel}</span>
+                                        </div>
+                                    ))}
+
+                                    {hiddenCount > 0 && (
+                                        <div className="text-3xs text-gray-500 pl-1 font-semibold">+{hiddenCount}</div>
+                                    )}
+                                </div>
+                            </div>
+                        );
+                    })}
                 </div>
-                <div>
-                    <p className="text-base font-semibold text-black">{channelCounts.band}</p>
-                    밴드
-                </div>
-                <div>
-                    <p className="text-base font-semibold text-black">{channelCounts.kakao}</p>
-                    카카오톡
-                </div>
-            </div>
 
 
-            {/* 달력 헤더 */}
-            <div className="flex items-center justify-between pb-2 px-2">
-                <button
-                    className="text-sm px-2 py-1 bg-[#FF5001] text-white rounded-lg"
-                    onClick={() => {
-                        setCurrentDate(today);       // 달력을 오늘 날짜가 속한 달로 이동
-                        setSelectedDay(today);       // 오늘 날짜 클릭 효과
-                    }}
-                >
-                    오늘
-                </button>
-
-                <div className="text-sm font-semibold flex items-center gap-6">
-                    <button onClick={goPrevMonth} className="text-gray-500">❮</button>
-                    <span className="text-sm">{currentDate.format("YYYY년 M월")}</span>
-                    <button onClick={goNextMonth} className="text-gray-500">❯</button>
-                </div>
-            </div>
-
-            {/* 요일 헤더 */}
-            <div className="grid grid-cols-7 text-center text-xs text-gray-500 pb-2">
-                {"일월화수목금토".split("").map((d) => (
-                    <div key={d} className="h-6 flex items-center justify-center">{d}</div>
-                ))}
-            </div>
-
-            {/* 날짜 셀 */}
-            <div className="grid grid-cols-7 text-lg border-t border-l">
-                {daysArray.map((item, idx) => {
-                    const isTodayDate = item.date && item.date.isSame(today, "day");
-                    const isSelected = item.date && selectedDay && item.date.isSame(selectedDay, "day");
-                    const dayChannels = item.date ? getChannelsForDay(item.date) : [];
-
-                    const displayChannels = dayChannels.slice(0, 2);
-                    const hiddenCount = dayChannels.length - displayChannels.length;
-
-                    return (
-                        <div
-                            key={idx}
-                            className={`
-          aspect-[1/1.4] border-r border-b flex flex-col items-center justify-start pt-1 cursor-pointer
-          ${item.type === "empty" ? "" : isTodayDate ? "bg-[#FF5001] text-white" : isSelected ? "text-[#7864F9] font-extrabold" : "text-black"}
-        `}
-                            onClick={() => item.type === "current" && handleDayClick(item.date)}
-                        >
-                            {item.date && <span className="text-xs">{item.date.date()}</span>}
-
-                            <div className="w-full flex flex-col gap-1 text-3xs ">
-                                {displayChannels.map((channel, i) => (
-                                    <div key={i} className="flex items-center gap-1 bg-gray-100 ">
-                                        <div
-                                            className="w-1 h-3 rounded-sm"
-                                            style={{ backgroundColor: channelColorMap[channel] || "#ccc" }}
+                {/* 선택된 날짜의 이미지 표시 */}
+                <div className="pt-4">
+                    {selectedDay && (
+                        <>
+                            <p className="text-sm font-semibold pb-2">
+                                {selectedDay.format("YYYY년 M월 D일")} - 게시물 {getRecordsForSelectedDay().length}개
+                            </p>
+                            <div className="grid grid-cols-3">
+                                {getRecordsForSelectedDay().map((rec, idx) => (
+                                    <div key={idx} className="w-full aspect-square relative overflow-hidden">
+                                        <img
+                                            src={rec.image_path}
+                                            alt="기록 이미지"
+                                            className="w-full h-full object-cover border"
                                         />
-                                        <span className="text-black font-semibold leading-[1] whitespace-nowrap">{channel}</span>
+                                        <div className="absolute bottom-1 left-1 bg-black/50 text-center rounded pr-1 flex flex-row items-center">
+                                            <img
+                                                src={channelIconMap[channelMap[rec.channel]]}
+                                                alt="채널 아이콘"
+                                                className="w-6 h-6"
+                                            />
+                                            <span className="text-white text-xs">{titleMap[rec.title]}</span>
+                                        </div>
                                     </div>
                                 ))}
-
-                                {hiddenCount > 0 && (
-                                    <div className="text-3xs text-gray-500 pl-1 font-semibold">+{hiddenCount}</div>
-                                )}
                             </div>
-                        </div>
-                    );
-                })}
-            </div>
-
-
-            {/* 선택된 날짜의 이미지 표시 */}
-            <div className="pt-4">
-                {selectedDay && (
-                    <>
-                        <p className="text-sm font-semibold pb-2">
-                            {selectedDay.format("YYYY년 M월 D일")} - 게시물 {getRecordsForSelectedDay().length}개
-                        </p>
-                        <div className="grid grid-cols-3">
-                            {getRecordsForSelectedDay().map((rec, idx) => (
-                                <div key={idx} className="w-full aspect-square relative overflow-hidden">
-                                    <img
-                                        src={rec.image_path}
-                                        alt="기록 이미지"
-                                        className="w-full h-full object-cover border"
-                                    />
-                                    <div className="absolute bottom-1 left-1 bg-black/50 text-center rounded pr-1 flex flex-row items-center">
-                                        <img
-                                            src={channelIconMap[channelMap[rec.channel]]}
-                                            alt="채널 아이콘"
-                                            className="w-6 h-6"
-                                        />
-                                        <span className="text-white text-xs">{titleMap[rec.title]}</span>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    </>
-                )}
+                        </>
+                    )}
+                </div>
             </div>
         </div>
     );
