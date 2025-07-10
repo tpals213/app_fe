@@ -195,7 +195,8 @@ const ManualMarketingAIResult = () => {
                 store_name: store_name,
                 detail_category_name: menu,
                 road_name: road_name,
-                store_business_number: storeBusinessNumber
+                store_business_number: storeBusinessNumber,
+                ad_text: adText || ""
             },
         });
     }
