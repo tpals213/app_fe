@@ -54,6 +54,7 @@ const AdsMain = ({ isOpen, storeBusinessNumber }) => {
             if (cached) return;
 
             try {
+                setLoading(true)
                 const response = await axios.post(
                     `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/select/init/info`,
                     null,
@@ -62,6 +63,8 @@ const AdsMain = ({ isOpen, storeBusinessNumber }) => {
                 setAppData(storeBusinessNumber, today, response.data);
             } catch (err) {
                 console.error("초기 데이터 로드 중 오류 발생:", err);
+            } finally{
+                setLoading(false)
             }
         };
 
