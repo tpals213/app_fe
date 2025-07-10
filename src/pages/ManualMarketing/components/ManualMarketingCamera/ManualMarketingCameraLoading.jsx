@@ -18,9 +18,14 @@ const ManualMarketingCameraLoading = () => {
       timers.push(setTimeout(() => setStepStates(["done", "done", "loading"]), 2200));
 
       const formData = new FormData();
-      if (data.imageFile) formData.append("image", data.imageFile);
-      else if (data.imageUrl) formData.append("image_url", data.imageUrl);
-      else {
+      if (data.imageUrl) {
+        formData.append("image_url", data.imageUrl);
+      }
+      if (data.imageFile) {
+        formData.append("image", data.imageFile);
+      }
+
+      if (!data.imageFile) {
         alert("이미지 정보가 없습니다.");
         navigate(-1);
         return;
