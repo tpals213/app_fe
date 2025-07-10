@@ -18,4 +18,9 @@ module.exports = {
     },
   },
   plugins: [],
+  variants: {
+    extend: {
+      scrollbar: ['rounded'],
+    },
+  },
 }

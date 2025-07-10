@@ -5,6 +5,7 @@ import TicketChoice from "../../../assets/mypage/ticket_choice.png";
 import AdsScroll from "../../../assets/components/AdsScroll";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
+import PaymentHistory from "./MyPaymentHistory";
 
 const MyTicket = () => {
     const navigate = useNavigate();
@@ -339,32 +340,13 @@ const MyTicket = () => {
                 </div>
             )}
 
-            {tab === "history" && (
-                <div className="pt-6 text-center">
-                    <div className="flex justify-end pb-2 items-center text-sm">
-                        <div className="flex items-center gap-1 cursor-pointer" onClick={toggleSortOrder}>
-                            {sortOrder === "desc" ?
-                                (<>
-                                    최신순 < FiChevronDown />
-                                </>) : <>오래된순< FiChevronUp /></>} 
-                        </div>
-                    </div>
-                    <div className="flex text-sm font-semibold text-gray-500 py-2 border-b bg-gray-200">
-                        <div style={{ width: "30%" }}>상품명</div>
-                        <div style={{ width: "18%" }}>결제 금액</div>
-                        <div style={{ width: "25%" }}>결제 일시</div>
-                        <div style={{ width: "25%" }}>이용 종료일</div>
-                    </div>
 
-                    {sortedPayments.map((item, idx) => (
-                        <div key={idx} className="flex text-sm py-3 border-b break-keep">
-                            <div style={{ width: "30%" }}>{item[0]}</div>
-                            <div style={{ width: "18%" }}>{item[1].toLocaleString()}원</div>
-                            <div style={{ width: "25%" }}>{item[2]}</div>
-                            <div style={{ width: "25%" }}>{item[3] ? item[3] : "-"}</div> 
-                        </div>
-                    ))}
-                </div>
+            {tab === "history" && (
+                <PaymentHistory
+                    payments={sortedPayments}
+                    sortOrder={sortOrder}
+                    toggleSortOrder={toggleSortOrder}
+                />
             )}
         </div>
     );
