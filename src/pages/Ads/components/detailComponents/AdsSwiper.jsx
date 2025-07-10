@@ -30,6 +30,7 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
 
   const [showSavePopup, setShowSavePopup] = useState(false);
   const [pendingSaveId, setPendingSaveId] = useState(null);
+  const [saveLoading, setSaveLoading] = useState(false)
 
   // title, useOption 값을 변환하여 템플릿 경로 결정
   const folderTitle = titleMap[title] || title;
@@ -71,12 +72,15 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
       [pendingSaveId]: true,
     }));
     setShowSavePopup(false);
+    setSaveLoading(true); // ✅ 로딩 시작
 
-    // 저장 로직은 백그라운드 실행
-    setTimeout(() => {
-      onSave(pendingSaveId);
+    // 저장 로직 실행
+    setTimeout(async () => {
+      await onSave(pendingSaveId);
+      setSaveLoading(false); // ✅ 저장 끝
     }, 0);
   };
+
 
 
   const onSave = async (id) => {
@@ -102,30 +106,32 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
 
     try {
       if (id === 0) {
-        // ✅ 원본 이미지 저장
+        // ✅ 원본 이미지 저장 (Blob 방식 적용)
         const imageUrl = imageTemplateList[0];
+        const response = await fetch(imageUrl);
+        const blob = await response.blob();
+
         const link = document.createElement("a");
-        link.href = imageUrl;
+        link.href = URL.createObjectURL(blob);
         link.download = `original_image_${Date.now()}.png`;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
+        URL.revokeObjectURL(link.href);
       } else {
-        // ✅ 템플릿 요소에서 직접 캡처
+        // ✅ 템플릿 캡처
         const templateElement = document.getElementById(`template_${titlePath}_${useOptionPath}_${index}`);
         if (!templateElement) {
           console.error("템플릿 요소를 찾을 수 없습니다.");
           return;
         }
 
-        // 🔧 커서 제거
         cursorElements = templateElement.querySelectorAll(".blinking-cursor");
         cursorElements.forEach((el) => {
           el.classList.remove("blinking-cursor");
           el.classList.add("no-blinking");
         });
 
-        // 🔧 테두리 제거
         editableElements = templateElement.querySelectorAll(".editable-text");
         editableElements.forEach((el) => {
           el.setAttribute("data-prev-border", el.style.border || "");
@@ -142,19 +148,20 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
           cacheBust: true,
         });
 
-        const imageData = canvas.toDataURL("image/png", 1.0);
-
-        const link = document.createElement("a");
-        link.href = imageData;
-        link.download = `template_image_${id}_${Date.now()}.png`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
+        // ✅ Blob으로 변환
+        canvas.toBlob((blob) => {
+          const link = document.createElement("a");
+          link.href = URL.createObjectURL(blob);
+          link.download = `template_image_${id}_${Date.now()}.png`;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          URL.revokeObjectURL(link.href);
+        }, "image/png", 1.0);
       }
     } catch (err) {
       console.error("저장 중 오류 발생:", err);
     } finally {
-      // ✅ 커서 복원
       if (cursorElements) {
         cursorElements.forEach((el) => {
           el.classList.remove("no-blinking");
@@ -162,7 +169,6 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
         });
       }
 
-      // ✅ 테두리 복원
       if (editableElements) {
         editableElements.forEach((el) => {
           el.style.border = el.getAttribute("data-prev-border") || "";
@@ -171,6 +177,7 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
       }
     }
   };
+
 
 
 
@@ -234,7 +241,9 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
                   handleSaveClick(id); // ✅ 팝업 먼저 띄움
                 }}
               >
-                {savedMap[id] ? (
+                {saveLoading && pendingSaveId === id ? (
+                  <div className="w-5 h-5 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
+                ) : savedMap[id] ? (
                   <img src={Saved} alt="saved" className="" />
                 ) : (
                   <img src={Save} alt="save" className="" />
