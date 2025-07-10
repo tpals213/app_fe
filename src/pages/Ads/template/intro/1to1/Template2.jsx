@@ -14,7 +14,6 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     const [textWidth, setTextWidth] = useState("7.03%");
     
     useEffect(() => {
-        console.log("text", text);
         if (!text) return;
 
         const match = text.match(/내용\s*:\s*(.*)/s);
