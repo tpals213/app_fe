@@ -357,7 +357,7 @@ const AutoMarketingResult = () => {
                     <StyleOptionSheet
                         selected={selectedStyle}
                         recommended={recommendedStyleRef.current}
-                        detail_category_name={detail_category_name}
+                        storeBusinessNumber={storeBusinessNumber}
                         onSelect={(value) => {
                             setSelectedStyle(value);
                             setSelections(prev => ({ ...prev, style: value }));

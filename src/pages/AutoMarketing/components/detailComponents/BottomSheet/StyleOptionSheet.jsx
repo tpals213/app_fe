@@ -1,5 +1,5 @@
-import React, { useRef, useEffect, useState } from "react";
-import axios from "axios";
+import React, { useRef } from "react";
+import useImageListStore from "../../../../../stores/imageList"
 
 const styleOptions = [
     { key: "1", label: "3D 이미지" },
@@ -10,44 +10,11 @@ const styleOptions = [
     { key: "6", label: "예술" },
 ];
 
-const StyleOptionSheet = ({ selected, recommended, onSelect, onImageClick, detail_category_name }) => {
-    const [imageAutoList, setImageAutoList] = useState([]);
+const StyleOptionSheet = ({ selected, recommended, onSelect, onImageClick, storeBusinessNumber }) => {
+    
 
-    useEffect(() => {
-        const fetchImages = async () => {
-            if (imageAutoList.length > 0) return;
-
-            try {
-                const response = await axios.post(
-                    `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/auto/style/image`,
-                    { detail_category_name },
-                    {
-                        headers: {
-                            "Content-Type": "application/json",
-                        },
-                    }
-                );
-                setImageAutoList(response.data.image_list);
-            } catch (error) {
-                console.error("이미지 불러오는 중 오류:", error);
-                alert("이미지 불러오기 실패");
-            }
-        };
-
-        fetchImages();
-    }, [detail_category_name, imageAutoList.length]);
-
-
-    // selected와 imageAutoList가 완성된 시점에 강제 트리거
-    useEffect(() => {
-        if (!selected) return;
-        const match = imageAutoList.some(img => String(img.design_id) === selected);
-        if (!match && imageAutoList.length > 0) {
-            // fallback: 첫 번째 imageAutoList 값으로 강제 세팅
-            onSelect(String(imageAutoList[0].design_id));
-        }
-    }, [imageAutoList, selected, onSelect]);
-
+    const { getImageList } = useImageListStore(); // ✅
+    const imageAutoList = getImageList(storeBusinessNumber) || [];
 
     const filteredImages = imageAutoList.filter(
         (img) => String(img.design_id) === selected

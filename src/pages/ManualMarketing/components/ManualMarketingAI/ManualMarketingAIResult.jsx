@@ -180,8 +180,6 @@ const ManualMarketingAIResult = () => {
 
 
     // 재생성하기
-
-
     const reGenerate = () => {
         navigate(`/auto/marketing/regen/loading/${storeBusinessNumber}`, {
             state: {
@@ -363,6 +361,7 @@ const ManualMarketingAIResult = () => {
                     <StyleOptionSheet
                         selected={selectedStyle}
                         recommended={recommendedStyleRef.current}
+                        storeBusinessNumber= {storeBusinessNumber}
                         onSelect={(value) => {
                             setSelectedStyle(value);
                             setSelections(prev => ({ ...prev, style: value }));
@@ -372,7 +371,6 @@ const ManualMarketingAIResult = () => {
                             setRePrompt(img)
                             closeSheet(); // ✅ 여기서만 닫힘
                         }}
-                        detail_category_name={detail_category_name}
                     />
                 )}
             </BottomSheet>
