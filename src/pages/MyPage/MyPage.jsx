@@ -76,21 +76,32 @@ const MyPage = () => {
         sendGenerateRequest();
     }, [userId]);
 
-    const handleBackToList = () => {
+    const handleToNoticeList = () => {
         navigate('/ads/notice');  // 목록 페이지로 이동
     };
 
+    const handleTokenUsage = () => navigate("/token/usage");
+    const handleCustomerSupport = () => alert("고객센터 연결 예정");
+    const handleEmail = () => window.location.href = "mailto:support@example.com";
+    const handleKakao = () => window.open("https://pf.kakao.com/_abcd", "_blank");
+    const handleFAQ = () => navigate("/faq");
+    const handleSettings = () => navigate("/settings");
+    const handleTerms = () => navigate("/terms");
+    const handlePrivacy = () => navigate("/privacy");
+
     const menuItems = [
-        "고객 센터",
-        "이메일 문의",
-        "카카오톡 문의",
-        "자주 묻는 질문",
-        "wizMarket 홈페이지",
-        "환경설정",
-        "공지사항", // 이 항목만 별도 처리
-        "서비스 이용약관",
-        "개인정보처리방침",
+        { label: "토큰 사용 기록", onClick: handleTokenUsage },
+        { label: "고객 센터", onClick: handleCustomerSupport },
+        { label: "이메일 문의", onClick: handleEmail },
+        { label: "카카오톡 문의", onClick: handleKakao },
+        { label: "자주 묻는 질문", onClick: handleFAQ },
+        { label: "wizMarket 홈페이지", onClick: () => window.open("https://wizmarket.com", "_blank") },
+        { label: "환경설정", onClick: handleSettings },
+        { label: "공지사항", onClick: handleToNoticeList },
+        { label: "서비스 이용약관", onClick: handleTerms },
+        { label: "개인정보처리방침", onClick: handlePrivacy },
     ];
+
 
 
 
@@ -100,7 +111,6 @@ const MyPage = () => {
     };
 
     const moveTicket = () => {
-        // 로그아웃 로직
         navigate("/myticket");
     };
 
@@ -225,7 +235,7 @@ const MyPage = () => {
                     </div>
                     <div className="pt-8">
                         <button onClick={moveTicket} className="text-sm px-3 py-1 bg-[#E6F4FF] text-[#0095FE] rounded-md">
-                            이용권 관리
+                            이용권 구매
                         </button>
                     </div>
                 </div>
@@ -237,22 +247,17 @@ const MyPage = () => {
                     const isFirst = index === 0;
                     const isLast = index === array.length - 1;
 
-                    const handleClick = item === "공지사항" ? handleBackToList : undefined;
-
                     return (
                         <li
                             key={index}
-                            className={`
-              ${!isFirst ? "border-t" : ""}
-              ${!isLast ? "border-b" : ""}
-              border-gray-100
-            `}
+                            className={`${!isFirst ? "border-t" : ""
+                                } ${!isLast ? "border-b" : ""} border-gray-100`}
                         >
                             <button
-                                onClick={handleClick}
+                                onClick={item.onClick}
                                 className="w-full flex justify-between items-center hover:bg-gray-100 px-2 py-3"
                             >
-                                <span>{item}</span>
+                                <span>{item.label}</span>
                                 <FiChevronRight className="text-lg text-black" />
                             </button>
                         </li>
@@ -270,8 +275,9 @@ const MyPage = () => {
 
 
 
+
             {/* 로그아웃 */}
-            <div className="pt-4">
+            <div className="pt-2">
                 <button
                     onClick={handleLogout}
                     className="w-full flex justify-between items-center text-sm text-black px-2 py-2"

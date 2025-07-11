@@ -23,7 +23,7 @@ const PaymentHistory = ({ payments, sortOrder, toggleSortOrder }) => {
 
         const observer = new IntersectionObserver(handleObserver, {
             root: scrollContainer, // 내부 스크롤 영역 기준으로
-            threshold: 1.0,
+            threshold: 0.5,
         });
 
         const target = loaderRef.current;
@@ -54,14 +54,14 @@ const PaymentHistory = ({ payments, sortOrder, toggleSortOrder }) => {
 
             <div 
                 id="payment-scroll-container" 
-                className="overflow-y-auto max-h-[490px] custom-scrollbar"
+                className="overflow-y-auto max-h-[50vh] custom-scrollbar border-4"
             >
                 <div className="flex text-sm font-semibold text-gray-500 py-2 border-b bg-gray-200
              sticky top-0 z-10">
                     <div style={{ width: "30%" }}>상품명</div>
                     <div style={{ width: "18%" }}>결제 금액</div>
                     <div style={{ width: "25%" }}>결제 일시</div>
-                    <div style={{ width: "25%" }}>이용 종료일</div>
+                    <div style={{ width: "25%" }}>다음 결제일</div>
                 </div>
 
                 {visiblePayments.map((item, idx) => (

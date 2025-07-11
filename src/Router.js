@@ -19,8 +19,6 @@ const Router = () => {
 
 
         <Route path="/ads/main/:storeBusinessNumber" element={<AdsModalPage type="main" />} />
-        <Route path="/ads/promote/:uniqueId" element={<AdsModalPage type="promote" />} />
-        <Route path="/ads/detail/insta" element={<AdsModalPage type="insta" />} />
 
         <Route path="/auto/marketing/prompt/loading/:storeBusinessNumber" element={<AdsModalPage type="autoPrompt" />}/>
         <Route path="/auto/marketing/:storeBusinessNumber" element={<AdsModalPage type="auto" />}/>
@@ -48,6 +46,7 @@ const Router = () => {
         <Route path="/myticket" element={<AdsModalPage type="myticket" />} />
         <Route path="/myinfo/:storeBusinessNumber" element={<AdsModalPage type="myinfo" />} />
         <Route path="/myhistory/:storeBusinessNumber" element={<AdsModalPage type="mycalendar" />} />
+        <Route path="/token/usage" element={<AdsModalPage type="myusage" />} />
       </Routes>
     </BrowserRouter>
   );
