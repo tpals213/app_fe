@@ -23,7 +23,7 @@ const ManualMarketing = () => {
     };
 
     const redirectAI = () => {
-        navigate(`/manual/marketing/ai/${storeBusinessNumber}`, { state: data });
+        navigate(`/manual/marketing/ai`, { state: data });
     };
 
     const returnHome = () => {

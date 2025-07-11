@@ -8,7 +8,7 @@ import { useLocation } from "react-router-dom";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 
-const ManualMarketingAI = ({storeBusinessNumber}) => {
+const ManualMarketingAI = () => {
 
     const navigate = useNavigate();
     const [step, setStep] = useState(1);
@@ -76,7 +76,7 @@ const ManualMarketingAI = ({storeBusinessNumber}) => {
 
     // 최종 로딩창으로 넘기기
     const handleNewAdCreation = () => {
-        navigate(`/manual/marketing/ai/loading/${storeBusinessNumber}`, { state: manualData });
+        navigate(`/manual/marketing/ai/loading`, { state: manualData });
     };
 
 

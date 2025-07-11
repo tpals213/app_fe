@@ -65,9 +65,10 @@ const AdsModalPage = ({ type }) => {
     autoFinal : <AutoMarketingFinal />,
 
     manual: <ManualMarketing storeBusinessNumber={storeBusinessNumber} />,
-    manualAI: <ManualMarketingAI storeBusinessNumber={storeBusinessNumber} />,
-    manualAILoading: <ManualMarketingAILoading storeBusinessNumber={storeBusinessNumber} />,
-    manualAIResult: <ManualMarketingAIResult storeBusinessNumber={storeBusinessNumber} />,
+    manualAI: <ManualMarketingAI />,
+    manualAILoading: <ManualMarketingAILoading />,
+    manualAIResult: <ManualMarketingAIResult />,
+
     camera: <ManualMarketingCamera storeBusinessNumber={storeBusinessNumber} />,
     cameraLoading: <ManualMarketingCameraLoading/>,
     cameraResult : <ManualMarketingCameraResult />,
