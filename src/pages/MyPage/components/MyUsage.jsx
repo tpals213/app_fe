@@ -7,7 +7,7 @@ import MyTokenHistory from "./MyTokenHistory";
 
 const MyUsage = () => {
     const navigate = useNavigate();
-    const [tab, setTab] = useState("ticket");
+    const [tab, setTab] = useState("token");
 
     const [sortOrder, setSortOrder] = useState("desc");
     const [paymentList, setPaymentList] = useState([])

@@ -89,7 +89,7 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
     let useOptionPath = "";
     let titlePath = "";
 
-    if (title === "1" || title === "매장 소개" || title === "상품 홍보") {
+    if (title === "1" || title === "매장 소개" || title === "상품 홍보" || title ==="2") {
       titlePath = "intro";
     } else if (title === "3" || title === "이벤트") {
       titlePath = "event";
