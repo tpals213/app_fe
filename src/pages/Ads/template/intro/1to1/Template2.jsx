@@ -8,7 +8,7 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     const textRef = useRef(null);
     const [finalImage, setFinalImage] = useState(null);
     const [textWidth, setTextWidth] = useState("7.03%");
-    const { editTopText, editBotText, handleTop, handleBot } = useTextExtraction(text);
+    const { editBotText, handleBot } = useTextExtraction(text);
 
     useEffect(() => {
         const el = textRef.current;
