@@ -12,7 +12,7 @@ const MyPage = () => {
     const data = location.state; // 여기서 data 꺼내기!
     const userId = localStorage.getItem("user_id")
 
-    const [name, setName] = useState("")
+    const [name, setName] = useState("기본 닉네임")
     const [phone, setPhone] = useState("")
     const [birth, setBirth] = useState("")
     const [gender, setGender] = useState("")
@@ -36,12 +36,15 @@ const MyPage = () => {
                             "Content-Type": "application/json",
                         },
                     }
-                );
-                setName(response.data.info.nickname);
-                setPhone(response.data.info.phone);
-                setBirth(response.data.info.birth_year);
-                setGender(response.data.info.gender);
-                setInfo(response.data.info);
+                )
+                if (response.data.info) {
+                    setName(response.data.info.nickname);
+                    setPhone(response.data.info.phone);
+                    setBirth(response.data.info.birth_year);
+                    setGender(response.data.info.gender);
+                    setInfo(response.data.info);
+                }
+
                 const rawRecords = response.data.record || [];
                 const normalized = Array.isArray(rawRecords) ? rawRecords : [rawRecords];
                 setRecords(normalized);
