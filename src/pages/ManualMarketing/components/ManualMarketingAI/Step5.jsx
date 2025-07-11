@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
-import axios from "axios";
 import { X } from "lucide-react";
+import useImageListStore  from "../../../../stores/imageList"
+
 
 const styleOptions = [
     { key: "1", label: "3D 이미지" },
@@ -11,69 +12,26 @@ const styleOptions = [
     { key: "6", label: "예술" },
 ];
 
-const Step5 = ({ data, exData, updateData, onSubmit, onBack }) => {
-    const [aiStyle, setAiStyle] = useState(null);
+const Step5 = ({  exData, updateData, aiStyle, onSubmit, onBack }) => {
     const [selectedStyle, setSelectedStyle] = useState("");
     const [selectedImage, setSelectedImage] = useState(null);
     const [attempted, setAttempted] = useState(false);
-    const [isInitialStyle, setIsInitialStyle] = useState(true);
-    const [imageManualList, setImageManualList] = useState([]);
+
+    const { getImageList } = useImageListStore(); // ✅
+    const imageManualList = getImageList(exData.store_business_number) || [];
 
     const containerRef = useRef(null);
     const styleRefs = useRef({});
-    const prevCategoryRef = useRef(null);
+
 
     const isValid = !!selectedImage;
-    
+
     useEffect(() => {
-        const fetchData = async () => {
-            // ✅ 카테고리 값이 바뀐 경우에만 이미지 다시 요청
-            if (prevCategoryRef.current === exData.detail_category_name) return;
-    
-            try {
-                const res = await axios.post(
-                    `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/manual/style/image`,
-                    {
-                        ...data,  // theme 등 AI 추천용
-                        store_name: exData.store_name,
-                        road_name: exData.road_name,
-                        detail_category_name: exData.detail_category_name,
-                    },
-                    { headers: { "Content-Type": "application/json" } }
-                );
-    
-                setImageManualList(res.data.image_list);
-                const styleId = String(res.data.ai_style);
-                setAiStyle(styleId);
-    
-                if (isInitialStyle) {
-                    setSelectedStyle(styleId);
-                    setIsInitialStyle(false);
-                }
-    
-                prevCategoryRef.current = exData.detail_category_name; // ✅ 캐시
-            } catch (err) {
-                console.error("이미지 로딩 오류:", err);
-                alert("이미지 불러오기 실패");
-            }
-        };
-    
-        fetchData();
-    }, [data, exData, isInitialStyle]);
-
-
-    // 자동 스크롤은 최초에만 실행
-    useEffect(() => {
-        if (isInitialStyle && selectedStyle && styleRefs.current[selectedStyle]) {
-            styleRefs.current[selectedStyle].scrollIntoView({
-                behavior: "smooth",
-                inline: "center",
-            });
-            setIsInitialStyle(false); // ✅ 이후엔 다시 안 하도록 플래그 false
-        }
-    }, [selectedStyle, isInitialStyle]);
-
-
+    if (!selectedStyle && aiStyle) {
+        setSelectedStyle(aiStyle);
+        updateData({ style: aiStyle });
+    }
+    }, [selectedStyle, aiStyle, updateData]);
 
     // 드래그 스크롤 기능
     let isDragging = false;

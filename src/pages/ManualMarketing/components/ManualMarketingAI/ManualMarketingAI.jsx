@@ -37,6 +37,7 @@ const ManualMarketingAI = ({storeBusinessNumber}) => {
     const [aiChannel, setAiChannel] = useState("")
     const [aiTitle, setAiTitle] = useState("")
     const [aiAge, setAiAge] = useState("")
+    const [aiStyle, setAiStyle] = useState("")
 
     // AI 추천 가져오기
     useEffect(() => {
@@ -54,6 +55,7 @@ const ManualMarketingAI = ({storeBusinessNumber}) => {
                 setAiChannel(response.data.channel)
                 setAiTitle(response.data.title)
                 setAiAge(response.data.female_text)
+                setAiStyle(response.data.style)
             } catch (error) {
                 console.error("자동화 광고 생성 중 오류:", error);
                 alert("광고 생성에 실패했습니다. 다시 시도해주세요.");
@@ -123,6 +125,7 @@ const ManualMarketingAI = ({storeBusinessNumber}) => {
                     data={formData}
                     exData={data}
                     updateData={updateFormData}
+                    aiStyle={aiStyle}
                     onBack={goBack}
                     onSubmit={() => {
                         handleNewAdCreation()

@@ -11,14 +11,13 @@ import UpArrow from "../../../assets/main/up_arrow_icon.png";
 import Arrow from "../../../assets/main/arrow_icon.png";
 import AdsScrollMenu from './detailComponents/AdsScrollMenu';
 import mainAppData from "../../../stores/mainAppData"
+import imageList from '../../../stores/imageList';
 import { format } from 'date-fns';
 
 const AdsMain = ({ isOpen, storeBusinessNumber }) => {
 
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
-
-
 
     const [isMenuOpen, setIsMenuOpen] = useState(false); // 사진 선택 메뉴 열기
 
@@ -44,6 +43,7 @@ const AdsMain = ({ isOpen, storeBusinessNumber }) => {
     }, [isOpen]);
 
     const { getAppData, setAppData, appDataMap } = mainAppData();
+    const { setImageList } = imageList();
 
     const today = useMemo(() => format(new Date(), 'yyyy-MM-dd'), []);
     const appData = appDataMap[storeBusinessNumber]?.[today]; // ✅ zustand에서 직접 접근
@@ -54,24 +54,33 @@ const AdsMain = ({ isOpen, storeBusinessNumber }) => {
             if (cached) return;
 
             try {
-                setLoading(true)
+                setLoading(true);
+
                 const response = await axios.post(
                     `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/select/init/info`,
                     null,
                     { params: { store_business_number: storeBusinessNumber } }
                 );
-                setAppData(storeBusinessNumber, today, response.data);
+
+                const { all_image_list, ...appDataOnly } = response.data;
+
+                // ✅ appData 저장 (init_data + image_list)
+                setAppData(storeBusinessNumber, today, appDataOnly);
+
+                // ✅ all_image_list는 zustand 별도 저장소로
+                setImageList(storeBusinessNumber, all_image_list);
+
             } catch (err) {
                 console.error("초기 데이터 로드 중 오류 발생:", err);
-            } finally{
-                setLoading(false)
+            } finally {
+                setLoading(false);
             }
         };
 
         if (isOpen && storeBusinessNumber) {
             fetchInitialData();
         }
-    }, [isOpen, storeBusinessNumber, getAppData, setAppData, today]);
+    }, [isOpen, storeBusinessNumber, getAppData, setAppData, setImageList, today]);
 
 
     if (!isOpen) return null;
