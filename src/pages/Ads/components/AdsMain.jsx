@@ -20,6 +20,8 @@ const AdsMain = ({ isOpen, storeBusinessNumber }) => {
     const [error, setError] = useState(null);
 
     const [isMenuOpen, setIsMenuOpen] = useState(false); // 사진 선택 메뉴 열기
+    const [tokenAll, setTokenAll] = useState(0);
+    const [tokenValid, setTokenValid] = useState(null);
 
 
     // 아무곳 클릭해도 메뉴 닫기
@@ -82,6 +84,30 @@ const AdsMain = ({ isOpen, storeBusinessNumber }) => {
         }
     }, [isOpen, storeBusinessNumber, getAppData, setAppData, setImageList, today]);
 
+    // 토큰 정보
+    useEffect(() => {
+        const user_id = localStorage.getItem("user_id");
+
+        const fetchToken = async () => {
+            try {
+                const tokenResponse = await axios.get(
+                    `${process.env.REACT_APP_FASTAPI_ADS_URL}/ticket/token`,
+                    {
+                        params: { user_id }
+                    }
+                );
+                // console.log(tokenResponse.data);
+
+                const { onetime, subscription, valid_until } = tokenResponse.data;
+                setTokenAll(onetime + subscription);
+                setTokenValid(valid_until);
+            } catch (err) {
+                console.error("토큰 정보 조회 실패", err);
+            }
+        };
+
+        fetchToken(); // ✅ 여기서 호출해줘야 실행됨
+    }, []);
 
     if (!isOpen) return null;
     if (loading) {
@@ -119,8 +145,10 @@ const AdsMain = ({ isOpen, storeBusinessNumber }) => {
                         <div className='flex flex-row items-center pt-2'>
                             <img src={Arrow} alt='화살표' className='pr-2' />
                             <p className=''>
-                                이용권 잔여일&nbsp;
-                                <span className="text-[#634EE8]">-3일 | ~ 2025.05.31일 까지</span>
+                                잔여 토큰 : &nbsp;
+                                <span className="text-[#634EE8]">{tokenAll || 0} </span>
+                                | 유효 기간 :
+                                <span className="text-[#634EE8]"> {tokenValid || "기한 없음"} </span>
                             </p>
                         </div>
                     </div>
