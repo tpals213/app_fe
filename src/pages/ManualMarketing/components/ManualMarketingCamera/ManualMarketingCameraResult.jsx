@@ -236,7 +236,7 @@ const ManualMarketingCameraResult = () => {
             />
             <textarea
                 className="w-full mt-4 p-2 border border-gray-300 rounded-md resize-none"
-                rows={5}
+                rows={10}
                 value={instaText}
                 onChange={handleTextChange}
                 // placeholder="인스타그램 문구를 입력하세요"
