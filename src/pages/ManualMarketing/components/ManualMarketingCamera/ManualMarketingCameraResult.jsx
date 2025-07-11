@@ -115,18 +115,25 @@ const ManualMarketingCameraResult = () => {
 
         let useOptionPath = "";
         let titlePath = "";
+        const normalizedTitle = String(title);
+        const normalizedUseOption = String(channel);
+
+        if (["1", "매장 소개", "상품홍보", "2"].includes(normalizedTitle)) {
+            titlePath = "intro";
+        } else if (["3", "이벤트"].includes(normalizedTitle)) {
+            titlePath = "event";
+        }
+
+        if (["1", "인스타스토리", "스토리", "카카오톡", "2"].includes(normalizedUseOption)) {
+            useOptionPath = "4to7";
+        } else if (["3", "인스타그램", "인스타", "피드"].includes(normalizedUseOption)) {
+            useOptionPath = "1to1";
+        }
 
         try {
             const index = checkImages[0];
 
-            if (title === "매장소개" || title === "상품홍보") titlePath = "intro";
-            else if (title === "이벤트") titlePath = "event";
 
-            if (channel === "인스타그램 스토리" || channel === "카카오톡") {
-                useOptionPath = "4to7";
-            } else if (channel === "인스타그램") {
-                useOptionPath = "1to1";
-            }
 
             const templateElement = document.getElementById(`template_${titlePath}_${useOptionPath}_${index}`);
             if (!templateElement) throw new Error("템플릿 요소를 찾을 수 없습니다.");

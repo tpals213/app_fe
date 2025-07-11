@@ -88,16 +88,18 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
 
     let useOptionPath = "";
     let titlePath = "";
+    const normalizedTitle = String(title);
+    const normalizedUseOption = String(useOption);
 
-    if (title === "1" || title === "매장 소개" || title === "상품 홍보" || title ==="2") {
+    if (["1", "매장 소개", "상품홍보", "2"].includes(normalizedTitle)) {
       titlePath = "intro";
-    } else if (title === "3" || title === "이벤트") {
+    } else if (["3", "이벤트"].includes(normalizedTitle)) {
       titlePath = "event";
     }
 
-    if (useOption === "1" || useOption === "2" || useOption === "문자메시지" || useOption === "") {
+    if (["1", "인스타스토리", "스토리", "카카오톡", "2"].includes(normalizedUseOption)) {
       useOptionPath = "4to7";
-    } else if (useOption === "3") {
+    } else if (["3", "인스타그램", "인스타", "피드"].includes(normalizedUseOption)) {
       useOptionPath = "1to1";
     }
 
@@ -120,6 +122,7 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
         URL.revokeObjectURL(link.href);
       } else {
         // ✅ 템플릿 캡처
+        console.log(`template_${titlePath}_${useOptionPath}_${index}`)
         const templateElement = document.getElementById(`template_${titlePath}_${useOptionPath}_${index}`);
         if (!templateElement) {
           console.error("템플릿 요소를 찾을 수 없습니다.");
