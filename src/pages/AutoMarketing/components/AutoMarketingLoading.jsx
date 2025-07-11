@@ -41,8 +41,8 @@ const AutoMarketingLoading = () => {
 
         // ✅ 잠깐 보여준 뒤 결과 페이지로 이동
         timers.push(setTimeout(() => {
-          const storeNum = response.data.store_business_number;
-          navigate(`/auto/marketing/result/${storeNum}`, {
+          
+          navigate(`/auto/marketing/result`, {
             state: response.data,
           });
         }, remaining + 800)); // 약간 여유 시간

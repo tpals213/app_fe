@@ -179,7 +179,7 @@ const AutoMarketingResult = () => {
     const [initPrompt, setInitPrompt] = useState(prompt)
 
     const reGenerate = () => {
-        navigate(`/auto/marketing/regen/loading/${storeBusinessNumber}`, {
+        navigate(`/auto/marketing/regen/loading`, {
             state: {
                 style: String(selectedStyle),      // ✅ 숫자면 문자열로 변환
                 title: String(selectedTitle),
@@ -245,7 +245,7 @@ const AutoMarketingResult = () => {
 
             const imageData = canvas.toDataURL("image/png", 1.0);
 
-            navigate(`/auto/marketing/final/${storeBusinessNumber}`, {
+            navigate(`/auto/marketing/final`, {
                 state: {
                     image: imageData,
                     selections,

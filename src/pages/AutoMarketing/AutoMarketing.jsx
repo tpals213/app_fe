@@ -87,7 +87,7 @@ const AutoMarketing = ({ storeBusinessNumber }) => {
     }, [userId]);
 
     const handleNewAdCreation = () => {
-        navigate(`/auto/marketing/loading/${storeBusinessNumber}`, {
+        navigate(`/auto/marketing/loading`, {
             state: data,
         });
     };
@@ -97,7 +97,7 @@ const AutoMarketing = ({ storeBusinessNumber }) => {
     };
 
     const moveUpdate = (item, data) => {
-        navigate(`/auto/marketing/update/${storeBusinessNumber}`, {
+        navigate(`/auto/marketing/update`, {
             state: { item, data },
         });
     };

@@ -58,11 +58,11 @@ const AdsModalPage = ({ type }) => {
     
     autoPrompt: <AutoMarketingPromptLoading storeBusinessNumber={storeBusinessNumber} />,
     auto: <AutoMarketing storeBusinessNumber={storeBusinessNumber} />,
-    autoLoading: <AutoMarketingLoading storeBusinessNumber={storeBusinessNumber} />,
-    autoResult: <AutoMarketingResult storeBusinessNumber={storeBusinessNumber} />,
-    autoRegenLoading: <AutoMarketingRegenLoading storeBusinessNumber={storeBusinessNumber} />,
-    autoUpdate: <AutoMarketingUpdate storeBusinessNumber={storeBusinessNumber} />,
-    autoFinal : <AutoMarketingFinal storeBusinessNumber={storeBusinessNumber} />,
+    autoLoading: <AutoMarketingLoading  />,
+    autoResult: <AutoMarketingResult />,
+    autoRegenLoading: <AutoMarketingRegenLoading />,
+    autoUpdate: <AutoMarketingUpdate  />,
+    autoFinal : <AutoMarketingFinal />,
 
     manual: <ManualMarketing storeBusinessNumber={storeBusinessNumber} />,
     manualAI: <ManualMarketingAI storeBusinessNumber={storeBusinessNumber} />,

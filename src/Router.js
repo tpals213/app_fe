@@ -22,11 +22,11 @@ const Router = () => {
 
         <Route path="/auto/marketing/prompt/loading/:storeBusinessNumber" element={<AdsModalPage type="autoPrompt" />}/>
         <Route path="/auto/marketing/:storeBusinessNumber" element={<AdsModalPage type="auto" />}/>
-        <Route path="/auto/marketing/loading/:storeBusinessNumber" element={<AdsModalPage type="autoLoading" />}/>
-        <Route path="/auto/marketing/result/:storeBusinessNumber" element={<AdsModalPage type="autoResult" />}/>
-        <Route path="/auto/marketing/regen/loading/:storeBusinessNumber" element={<AdsModalPage type="autoRegenLoading" />}/>
-        <Route path="/auto/marketing/final/:storeBusinessNumber" element={<AdsModalPage type="autoFinal" />}/>
-        <Route path="/auto/marketing/update/:storeBusinessNumber" element={<AdsModalPage type="autoUpdate" />} />
+        <Route path="/auto/marketing/loading" element={<AdsModalPage type="autoLoading" />}/>
+        <Route path="/auto/marketing/result" element={<AdsModalPage type="autoResult" />}/>
+        <Route path="/auto/marketing/regen/loading" element={<AdsModalPage type="autoRegenLoading" />}/>
+        <Route path="/auto/marketing/final" element={<AdsModalPage type="autoFinal" />}/>
+        <Route path="/auto/marketing/update" element={<AdsModalPage type="autoUpdate" />} />
 
 
         <Route path="/manual/marketing/:storeBusinessNumber" element={<AdsModalPage type="manual" />}/>
