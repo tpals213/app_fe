@@ -208,6 +208,7 @@ const ManualMarketingGallery = () => {
 
         navigate("/manual/marketing/camera/loading", {
             state: {
+                imageFile,
                 imageUrl: uploadedImageUrl,
                 channel: selectedChannel,
                 title: selectedTitle,
