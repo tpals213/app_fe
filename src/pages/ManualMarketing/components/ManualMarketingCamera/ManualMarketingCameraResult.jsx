@@ -158,7 +158,7 @@ const ManualMarketingCameraResult = () => {
             navigate("/manual/marketing/camera/upload", {
                 state: {
                     imageData,
-                    instaText: insta_copyright,
+                    TextArea: insta_copyright,
                     channel: defaultChannel,
                     title: defaultTitle,
                     age: core_f,
