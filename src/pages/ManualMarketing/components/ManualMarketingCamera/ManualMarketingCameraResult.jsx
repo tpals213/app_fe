@@ -52,6 +52,11 @@ const ManualMarketingCameraResult = () => {
         setWeekday(daysOfWeek[today]);
     }, []);
 
+    const [instaText, setInstaText] = useState(insta_copyright || "");
+
+    const handleTextChange = (e) => {
+        setInstaText(e.target.value);
+    };
 
     // 생성된 이미지 처리
     const [checkImages, setCheckImages] = useState([]); // 선택된 이미지들의 인덱스
@@ -165,7 +170,7 @@ const ManualMarketingCameraResult = () => {
             navigate("/manual/marketing/camera/upload", {
                 state: {
                     imageData,
-                    TextArea: insta_copyright,
+                    instaText,
                     channel: defaultChannel,
                     title: defaultTitle,
                     age: core_f,
@@ -229,9 +234,13 @@ const ManualMarketingCameraResult = () => {
                 tag={detail_category_name}
                 weekday={weekday}
             />
-            <div>
-                {insta_copyright}
-            </div>
+            <textarea
+                className="w-full mt-4 p-2 border border-gray-300 rounded-md resize-none"
+                rows={5}
+                value={instaText}
+                onChange={handleTextChange}
+                // placeholder="인스타그램 문구를 입력하세요"
+            />
             <div className="w-full px-6 flex gap-4 pt-4">
                 {/* 왼쪽 버튼 + 문구 영역 */}
                 <div className="relative w-full pt-6 group">
