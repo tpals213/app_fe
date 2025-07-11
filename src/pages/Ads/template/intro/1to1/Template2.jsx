@@ -1,31 +1,14 @@
 import React, { useEffect, useRef, useState } from "react";
 import "../../../../../styles/templateFont.css"
+import useTextExtraction from "../../../../../hooks/useTextExtraction";
 import "../../../../../styles/templateText.css"
 
 const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     const canvasRef = useRef(null);
-    const [finalImage, setFinalImage] = useState(null);
-    // console.log(weather)
-    // ✅ 크롭 영역 (원본 크기 유지)
-
-    // const topText = roadName.split(" ")[1] + " | " + tag + " | " + weather + " | " + weekday;    
     const textRef = useRef(null);
-    const [editBotText, setEditBotText] = useState("");
+    const [finalImage, setFinalImage] = useState(null);
     const [textWidth, setTextWidth] = useState("7.03%");
-    
-    useEffect(() => {
-        if (!text) return;
-
-        const match = text.match(/내용\s*:\s*(.*)/s);
-        // const contentOnly = match?.[1]?.trim() || ""; // # 띄어쓰기 있음
-        const contentOnly = match?.[1]?.trim().replace(/\s+/g, "") || "";
-
-        setEditBotText(contentOnly);
-    }, [text]);
-
-    const handleBlur = (e) => {
-        setEditBotText(e.target.innerText.trim());
-    };
+    const { editBotText, handleBot } = useTextExtraction(text);
 
     useEffect(() => {
         const el = textRef.current;
@@ -139,7 +122,8 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                     ref = {textRef}
                     contentEditable
                     suppressContentEditableWarning
-                    onBlur={handleBlur}
+                    onInput={handleBot}
+                    onBlur={handleBot}
                     className={`editable-text  text-center break-keep relative ${isCaptured ? "no-blinking" : ""}`}
                     style={{
                         color: "#FFF",
