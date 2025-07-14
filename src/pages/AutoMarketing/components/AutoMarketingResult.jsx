@@ -164,7 +164,7 @@ const AutoMarketingResult = () => {
     };
 
     const returnHome = () => {
-        navigate(`/ads/main/${storeBusinessNumber}`);
+        navigate("/ads/main", { state: { storeBusinessNumber } });
     }
 
     // 인스타 텍스트 처리

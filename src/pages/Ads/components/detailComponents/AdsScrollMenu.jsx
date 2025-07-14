@@ -70,7 +70,7 @@ const AdsScrollMenu = ({ data }) => {
     const redirect = (id) => {
         switch (id) {
             case 1:
-                navigate(`/auto/marketing/${data.store_business_number}`, { state: data });
+                navigate(`/auto/marketing`, { state: data });
                 break;
             case 2:
                 navigate(`/manual/marketing/${data.store_business_number}`, { state: data });

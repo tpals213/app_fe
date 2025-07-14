@@ -13,8 +13,10 @@ import AdsScrollMenu from './detailComponents/AdsScrollMenu';
 import mainAppData from "../../../stores/mainAppData"
 import imageList from '../../../stores/imageList';
 import { format } from 'date-fns';
+import { useLocation } from "react-router-dom"; 
 
-const AdsMain = ({ isOpen, storeBusinessNumber }) => {
+
+const AdsMain = ({ isOpen }) => {
 
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
@@ -22,7 +24,8 @@ const AdsMain = ({ isOpen, storeBusinessNumber }) => {
     const [isMenuOpen, setIsMenuOpen] = useState(false); // 사진 선택 메뉴 열기
     const [tokenAll, setTokenAll] = useState(0);
     const [tokenValid, setTokenValid] = useState(null);
-
+    const location = useLocation();
+    const { storeBusinessNumber } = location.state || {};
 
     // 아무곳 클릭해도 메뉴 닫기
     const closeMenu = () => {

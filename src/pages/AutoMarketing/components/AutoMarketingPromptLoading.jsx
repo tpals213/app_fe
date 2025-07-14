@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from "react";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
 
 const AutoMarketingPromptLoading = () => {
     const location = useLocation();
     const { data, prompt, designId } = location.state;
-    const { store_business_number } = useParams();
+    const storeBusinessNumber = data.store_business_number
     const navigate = useNavigate();
 
     const [stepStates, setStepStates] = useState(["idle", "idle", "idle"]);
@@ -47,8 +47,8 @@ const AutoMarketingPromptLoading = () => {
 
                 // ✅ 결과 페이지 이동
                 timers.push(setTimeout(() => {
-                    const storeNum = response.data.store_business_number;
-                    navigate(`/auto/marketing/result/${storeNum}`, {
+                    
+                    navigate(`/auto/marketing/result`, {
                         state: response.data,
                     });
                 }, remaining + 800)); // 문구 약간 보여준 후 이동
@@ -62,7 +62,7 @@ const AutoMarketingPromptLoading = () => {
 
         sendGenerateRequest();
         return () => timers.forEach(clearTimeout);
-    }, [data, navigate, store_business_number, designId, prompt]);
+    }, [data, navigate, storeBusinessNumber, designId, prompt]);
 
 
     const renderStep = (status, label) => {

@@ -75,7 +75,7 @@ const AdsHeader = ({ imageList, data }) => {
     const prompt = imageList[activeIndex]?.prompt || "";  // 안전하게 접근
     const design_id = imageList[activeIndex]?.design_id || "";  // 안전하게 접근
 
-    navigate(`/auto/marketing/prompt/loading/${data.store_business_number}`, {
+    navigate(`/auto/marketing/prompt/loading`, {
       state: {
         data: data,
         prompt: prompt,

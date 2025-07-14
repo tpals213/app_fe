@@ -27,12 +27,13 @@ const styleMap = {
     6: "예술",
 };
 
-const AutoMarketing = ({ storeBusinessNumber }) => {
+const AutoMarketing = () => {
     const location = useLocation();
     const data = location.state; // 여기서 data 꺼내기!
     const navigate = useNavigate();
     const [marketingList, setMarketingList] = useState([]);
     const userId = localStorage.getItem("user_id");
+    const storeBusinessNumber = data.store_business_number
 
     // 목록 가져오기 (활성화 된)
     useEffect(() => {
@@ -93,7 +94,7 @@ const AutoMarketing = ({ storeBusinessNumber }) => {
     };
 
     const moveBack = () => {
-        navigate(`/ads/main/${storeBusinessNumber}`);
+        navigate("/ads/main", { state: { storeBusinessNumber } });
     };
 
     const moveUpdate = (item, data) => {

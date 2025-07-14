@@ -51,13 +51,13 @@ const AdsModalPage = ({ type }) => {
 
     login: <AdsLogin isOpen={true} onClose={handleClose} storeBusinessNumber={storeBusinessNumber} />,
     register: <AdsRegister />,
-    main: <AdsMain isOpen={true} onClose={handleClose} storeBusinessNumber={storeBusinessNumber} />,
+    main: <AdsMain isOpen={true} onClose={handleClose}  />,
     notice: <AdsNotice />,
     create: <AdsNoticeCreate />,
     detail: <AdsNoticeDetail notice_no={notice_no} />,
     
-    autoPrompt: <AutoMarketingPromptLoading storeBusinessNumber={storeBusinessNumber} />,
-    auto: <AutoMarketing storeBusinessNumber={storeBusinessNumber} />,
+    autoPrompt: <AutoMarketingPromptLoading  />,
+    auto: <AutoMarketing  />,
     autoLoading: <AutoMarketingLoading  />,
     autoResult: <AutoMarketingResult />,
     autoRegenLoading: <AutoMarketingRegenLoading />,
