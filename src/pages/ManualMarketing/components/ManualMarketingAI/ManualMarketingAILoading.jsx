@@ -36,7 +36,7 @@ const ManualMarketingAILoading = () => {
             }, remaining)); // ✅ 마지막 문구도 응답 직전 타이밍에 맞춰 띄움
 
             timers.push(setTimeout(() => {
-                navigate(`/manual/marketing/ai/result/${response.data.store_business_number}`, {
+                navigate(`/manual/marketing/ai/result/`, {
                     state: response.data,
                 });
             }, remaining + 800)); // ✅ 마지막 문구 잠깐 보여주고 이동
