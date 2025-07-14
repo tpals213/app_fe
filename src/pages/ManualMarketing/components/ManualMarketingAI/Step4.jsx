@@ -15,13 +15,35 @@ const Step4 = ({ data, exData, updateData, aiTitle, onBack, onNext }) => {
   
   // AI 추천에 따라 자동 선택
   useEffect(() => {
-    const aiThemeIndex = Number(aiTitle);
-    const recommended = themes[aiThemeIndex - 1];
+    const input = String(aiTitle).trim();
+    let recommended = "매장홍보"; // 기본값
 
-    if (recommended && !data.theme) {
+    // 숫자 1~3 → 테마 인덱스로 변환
+    if (["1", "2", "3"].includes(input)) {
+      const index = Number(input) - 1;
+      recommended = themes[index];
+    }
+    // 문자열 매칭 → 정확한 테마명이면 그대로 사용
+    else if (["매장홍보", "상품소개", "이벤트"].includes(input)) {
+      recommended = input;
+    }
+
+    // 값 반영
+    if (!data.theme) {
       updateData({ theme: recommended });
     }
   }, [aiTitle, data.theme, updateData]);
+
+  //  추천 테마 정규화 함수
+  const normalizeTheme = (input) => {
+    const str = String(input).trim();
+
+    if (["1", "2", "3"].includes(str)) return themes[Number(str) - 1];
+    if (themes.includes(str)) return str;
+    return "매장홍보";
+  };
+
+  const recommendedTheme = normalizeTheme(aiTitle);
 
   // 자동생성 요청
   const genMarketingCopy = async () => {
@@ -80,12 +102,9 @@ const Step4 = ({ data, exData, updateData, aiTitle, onBack, onNext }) => {
 
       {/* 버튼 영역 */}
       <div className="flex flex-wrap gap-3 justify-start">
-        {themes.map((th, idx) => {
+        {themes.map((th) => {
           const isSelected = data.theme === th;
-          const aiThemeIndex = Number(aiTitle); // 문자열 "1" → 숫자 1
-
-          // idx === 0 → "매장홍보", idx === 1 → "상품소개", ...
-          const isRecommended = aiThemeIndex === idx + 1;
+          const isRecommended = recommendedTheme === th; 
 
           return (
             <div key={th} className="w-[30%] relative">
@@ -94,7 +113,7 @@ const Step4 = ({ data, exData, updateData, aiTitle, onBack, onNext }) => {
                   <div className="bg-[#7864F9] text-white text-[10px] font-bold px-3 py-0.5 rounded-full whitespace-nowrap">
                     AI추천
                     <div className="absolute left-1/2 -bottom-1 w-1 h-1 -translate-x-1/2 
-                border-l-4 border-r-4 border-t-4 border-l-transparent border-r-transparent border-t-[#7864F9]" />
+                    border-l-4 border-r-4 border-t-4 border-l-transparent border-r-transparent border-t-[#7864F9]" />
                   </div>
                 </div>
               )}

@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom"; // ✅ import!
-import Back from "../../assets/login/back_icon.png";
+// import Back from "../../assets/login/back_icon.png";
 import { useLocation } from "react-router-dom";
 import Next from "../../assets/main/next.png";
 import axios from "axios";
 import "../../styles/scroll.css"; // 오타 없이 정확하게!
+import { FiArrowLeft } from "react-icons/fi";
 
 const channelMap = {
     1: "카카오톡",
@@ -107,11 +108,7 @@ const AutoMarketing = () => {
         <div className="min-h-screen flex flex-col p-8 ">
             {/* 로딩 화면 */}
             <button onClick={moveBack} className="pb-10">
-                <img
-                    src={Back}
-                    alt="아이콘"
-                    className="rounded-full object-cover"
-                />
+                <FiArrowLeft className="w-6 h-6 text-gray-600" />
             </button>
             <div className="pb-6">
                 <h1 className="text-2xl font-bold pb-2">

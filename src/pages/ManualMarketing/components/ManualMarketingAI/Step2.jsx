@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { FiArrowLeft } from "react-icons/fi";
 
 const Step2 = ({ data, updateData, aiAge, onNext, onBack }) => {
-  const options = ["20대", "30대", "40대", "50대", "60대이상"];
+  const options = ["10대", "20대", "30대", "40대", "50대", "60대이상"];
 
   const [attempted, setAttempted] = useState(false);
   const isValid = !!data.age;
@@ -22,6 +22,21 @@ const Step2 = ({ data, updateData, aiAge, onNext, onBack }) => {
     } else {
       const extractedAge = aiAge.match(/(10|20|30|40|50|60)대( 이상)?/)?.[0];
       normalizedAge = extractedAge === "60대 이상" ? "60대이상" : extractedAge;
+    }
+  } else {
+    // 상정 외 값 나올 때
+    if ([1, 2, 3, 4, 5, 6].includes(aiAge)) {
+      const ageCodeMap = {
+        1: "10대",
+        2: "20대",
+        3: "30대",
+        4: "40대",
+        5: "50대",
+        6: "60대이상",
+      };
+      normalizedAge = ageCodeMap[aiAge];
+    } else {
+      normalizedAge = "30대";
     }
   }
 

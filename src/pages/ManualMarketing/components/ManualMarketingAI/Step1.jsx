@@ -8,14 +8,10 @@ const Step1 = ({ data, exData, updateData, onNext }) => {
   const [attempted, setAttempted] = useState(false);
   const isValid = !!data.category || !!data.customMenu?.trim();
 
-  const storeBusinessNumber = exData.store_business_number;
-
-  const onManual = () => {
-    navigate(`/manual/marketing`, { state: exData });
-  };
+  // const storeBusinessNumber = exData.store_business_number;
 
   const onBack = () => {
-    navigate(`/manual/marketing/${storeBusinessNumber}`, { state: exData });
+    navigate(`/manual/marketing/`, { state: exData });
   };
 
   const handleCustomInput = (e) => {
@@ -28,7 +24,7 @@ const Step1 = ({ data, exData, updateData, onNext }) => {
   return (
     <div className="p-6">
       <div className="flex justify-between items-center pb-4">
-        <button onClick={onManual}>
+        <button onClick={onBack}>
           <FiArrowLeft className="w-6 h-6 text-gray-600" />
         </button>
       </div>

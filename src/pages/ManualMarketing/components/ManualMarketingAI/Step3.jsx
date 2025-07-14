@@ -29,16 +29,17 @@ const Step3 = ({ data, updateData, aiChannel, onNext, onBack }) => {
 
   // AI 추천에 따라 자동 선택
   useEffect(() => {
-    const channelNum = Number(aiChannel);
     if (data.channel) return; // 이미 선택된 경우 자동선택 방지
 
-    if (channelNum === 1) {
+    const input = String(aiChannel).trim();
+
+    if (input === "1" || input === "카카오톡") {
       updateData({ channel: "카카오톡" });
-    } else if (channelNum === 2) {
-      updateData({ channel: "인스타그램", subChannel: "스토리" });
-    } else if (channelNum === 3) {
+    } else if (input === "3" || input === "인스타그램 피드") {
       updateData({ channel: "인스타그램", subChannel: "게시물 피드" });
-    }
+    } else {
+      updateData({ channel: "인스타그램", subChannel: "스토리" });
+    } 
   }, [aiChannel, data.channel, updateData]);
 
   return (
