@@ -18,6 +18,7 @@ const MyPage = () => {
     const [gender, setGender] = useState("")
     const [info, setInfo] = useState([])
     const [records, setRecords] = useState([]);
+    const [ticketInfo, setTicketInfo] = useState([]);
     const [channelCounts, setChannelCounts] = useState({
         kakao: 0,
         instagram: 0,
@@ -44,6 +45,9 @@ const MyPage = () => {
                     setGender(response.data.info.gender);
                     setInfo(response.data.info);
                 }
+                // console.log(response.data)
+                const { ticket_name, token_amount } = response.data.ticket_info;
+                setTicketInfo({ ticket_name, token_amount });
 
                 const rawRecords = response.data.record || [];
                 const normalized = Array.isArray(rawRecords) ? rawRecords : [rawRecords];
@@ -225,20 +229,51 @@ const MyPage = () => {
             </div>
 
             {/* 이용권 정보 */}
-            <div className="py-4 pb-6 px-2">
+            <div className="py-4 px-2 border-b border-gray-200">
                 <div className="flex justify-between items-center">
                     <div>
                         <p className="text-sm text-gray-500 pb-4">이용권 정보</p>
-                        <p className="text-2xl font-bold text-[#0095FE] ">12개월 이용권</p>
-                        <p className="text-lg">
-                            이용 기간이<br />
-                            <span className="text-[#0095FE] text-xl font-semibold">78</span> 일 남았어요! 😊
-                        </p>
-
+                        {ticketInfo.ticket_name ? (
+                            <div>
+                                <p className="text-2xl font-bold text-[#0095FE] ">{ticketInfo.ticket_name}</p>
+                                <p className="text-lg">
+                                    사용 중입니다.</p>
+                            </div>
+                        ) : (
+                            <p className="text-lg">
+                                구독 중인<br />
+                                <span className="text-[#0095FE] text-xl font-semibold">이용권</span> 이 없습니다.
+                            </p>
+                        )}
                     </div>
                     <div className="pt-8">
                         <button onClick={moveTicket} className="text-sm px-3 py-1 bg-[#E6F4FF] text-[#0095FE] rounded-md">
                             이용권 구매
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            {/* 토큰 정보 */}
+            <div className="py-4 px-2 border-b border-gray-200">
+                <div className="flex justify-between items-center">
+                    <div>
+                        <p className="text-sm text-gray-500 pb-4">토큰 정보</p>
+                        {ticketInfo.token_amount === undefined ? (
+                            // 아직 API 응답 오기 전
+                            <p className="text-lg text-gray-400">로딩 중...</p>
+                        ) : ticketInfo.token_amount > 0 ? (
+                            <p className="text-lg">
+                                토큰이<br />
+                                <span className="text-[#0095FE] text-xl font-semibold">{ticketInfo.token_amount}</span> 개 남았어요! 😊
+                            </p>
+                        ) : (
+                            <p className="text-lg">잔여 토큰이 없습니다.</p>
+                        )}
+                    </div>
+                    <div className="pt-8">
+                        <button onClick={moveTicket} className="text-sm px-3 py-1 bg-[#E6F4FF] text-[#0095FE] rounded-md">
+                            토큰 구매
                         </button>
                     </div>
                 </div>
