@@ -68,7 +68,7 @@ const AdsHeader = ({ imageList, data }) => {
   ];
 
   const navMyPage = () => {
-    navigate(`/mypage/${data.store_business_number}`, { state: data });
+    navigate(`/mypage`, { state: data });
   }
 
   const navAutoPage = () => {

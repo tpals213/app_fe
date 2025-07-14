@@ -3,23 +3,24 @@ import ai from "../../assets/manual/ai.png";
 import camera from "../../assets/manual/camera.png";
 import gallery from "../../assets/manual/gallery.png";
 import back from "../../assets/login/back_icon.png"
-import { useParams, useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import clsx from "clsx";
 
 const ManualMarketing = () => {
     const [hoveredButton, setHoveredButton] = useState(null);
-    const { storeBusinessNumber } = useParams();  // ✅ 이렇게 받아야 함
+    
     const navigate = useNavigate();
 
     const location = useLocation();
     const data = location.state; // 여기서 data 꺼내기!
+    const storeBusinessNumber = data.store_business_number
 
     const redirectGallery = () => {
-        navigate(`/manual/marketing/gallery/${storeBusinessNumber}`, { state: data });
+        navigate(`/manual/marketing/gallery`, { state: data });
     };
 
     const redirectCamera = () => {
-        navigate(`/manual/marketing/camera/${storeBusinessNumber}`, { state: data });
+        navigate(`/manual/marketing/camera`, { state: data });
     };
 
     const redirectAI = () => {
@@ -27,7 +28,7 @@ const ManualMarketing = () => {
     };
 
     const returnHome = () => {
-        navigate(`/ads/main/${storeBusinessNumber}`);
+        navigate("/ads/main", { state: { storeBusinessNumber } });
     }
 
 

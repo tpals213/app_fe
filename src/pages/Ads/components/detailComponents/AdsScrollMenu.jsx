@@ -73,7 +73,7 @@ const AdsScrollMenu = ({ data }) => {
                 navigate(`/auto/marketing`, { state: data });
                 break;
             case 2:
-                navigate(`/manual/marketing/${data.store_business_number}`, { state: data });
+                navigate(`/manual/marketing`, { state: data });
                 break;
             case 3:
                 navigate("/event");

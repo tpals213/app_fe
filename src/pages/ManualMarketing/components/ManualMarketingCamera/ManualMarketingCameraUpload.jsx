@@ -6,6 +6,7 @@ const ManualMarketingCameraUpload = () => {
     const navigate = useNavigate();
 
     const {
+        storeBusinessNumber,
         imageData,
         channel,
         title,
@@ -17,6 +18,7 @@ const ManualMarketingCameraUpload = () => {
 
     const redirectNext = () => {
         navigate("/manual/marketing/camera/final", { state: {
+            storeBusinessNumber,
             imageData,
             channel,
             title,
@@ -28,7 +30,7 @@ const ManualMarketingCameraUpload = () => {
     };
 
     const returnHome = () => {
-        console.log(1)
+        navigate("/ads/main", { state: { storeBusinessNumber } });
     }
 
     return (

@@ -64,24 +64,24 @@ const AdsModalPage = ({ type }) => {
     autoUpdate: <AutoMarketingUpdate  />,
     autoFinal : <AutoMarketingFinal />,
 
-    manual: <ManualMarketing storeBusinessNumber={storeBusinessNumber} />,
+    manual: <ManualMarketing />,
     manualAI: <ManualMarketingAI />,
     manualAILoading: <ManualMarketingAILoading />,
     manualAIResult: <ManualMarketingAIResult />,
 
-    camera: <ManualMarketingCamera storeBusinessNumber={storeBusinessNumber} />,
+    camera: <ManualMarketingCamera  />,
     cameraLoading: <ManualMarketingCameraLoading/>,
     cameraResult : <ManualMarketingCameraResult />,
     cameraRegenLoading: <ManualMarketingCameraRegenLoading/>,
     cameraUpload : <ManualMarketingCameraUpload />,
     cameraFinal : <ManualMarketingCameraFinal/>,
-    gallery :  <ManualMarketingGallery storeBusinessNumber={storeBusinessNumber} />,
+    gallery :  <ManualMarketingGallery  />,
 
-    mypage: <MyPage storeBusinessNumber={storeBusinessNumber}/>,
-    myrecord: <MyRecord storeBusinessNumber={storeBusinessNumber}/>,
-    myticket: <MyTicket storeBusinessNumber={storeBusinessNumber}/>,
-    mycalendar: <MyCalendar storeBusinessNumber={storeBusinessNumber}/>,
-    myinfo: <MyInfo storeBusinessNumber={storeBusinessNumber} />,
+    mypage: <MyPage />,
+    myrecord: <MyRecord />,
+    myticket: <MyTicket />,
+    mycalendar: <MyCalendar />,
+    myinfo: <MyInfo  />,
     myusage: <MyUsage />
   };
 

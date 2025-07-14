@@ -118,7 +118,7 @@ const MyPage = () => {
     };
 
     const moveMyInfo = () => {
-        navigate(`/myInfo/${data.store_business_number}`, { state: info });
+        navigate(`/myInfo`, { state: info });
     }
 
 

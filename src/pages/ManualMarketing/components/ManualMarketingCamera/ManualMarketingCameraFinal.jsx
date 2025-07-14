@@ -9,12 +9,14 @@ import Story from "../../../../assets/sns/story.png";
 const ManualMarketingCameraFinal = () => {
     const navigate = useNavigate();
     const location = useLocation();
-    const { imageData,
+    const { 
+        storeBusinessNumber,
+        imageData,
         channel,
         // title,
         // age,
         // style,
-        data,
+        // data,
         instaText
     } = location.state || {};
 
@@ -47,9 +49,7 @@ const ManualMarketingCameraFinal = () => {
         return `${year}-${month}-${date} ${hours}:${minutes}`;
     };
     const redirectHome = () => {
-        navigate(`/ads/main/${data.store_business_number}`, {
-            state: data,
-        });
+        navigate("/ads/main", { state: { storeBusinessNumber } });
     }
 
     return (

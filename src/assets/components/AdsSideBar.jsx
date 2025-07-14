@@ -13,11 +13,11 @@ const AdsSideBar = ({ isOpen, onClose, data }) => {
 
   const handleNavClick = (label) => {
     if (label === "자동 마케팅") {
-      navigate(`/auto/marketing/${data.store_business_number}`, { state: data });
+      navigate(`/auto/marketing`, { state: data });
     } else if (label === "수동 마케팅") {
-      navigate(`/manual/marketing/${data.store_business_number}`, { state: data });
+      navigate(`/manual/marketing`, { state: data });
     } else if (label === "내 마케팅 기록") {
-      navigate(`/myhistory/${data.store_business_number}`, { state: data });
+      navigate(`/mycalendar`, { state: data });
     }
 
     onClose(); // 메뉴 닫기
@@ -25,7 +25,7 @@ const AdsSideBar = ({ isOpen, onClose, data }) => {
 
 
   const navMyPage  = () => {
-    navigate(`/mypage/${data.store_business_number}`, { state: data });
+    navigate(`/mypage`, { state: data });
     onClose();
   }
 

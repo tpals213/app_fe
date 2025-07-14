@@ -11,7 +11,7 @@ const Router = () => {
         <Route path="/ads/fee" element={<AdsModalPage type="fee" />} />
 
         <Route path="/ads/login/:storeBusinessNumber" element={<AdsModalPage type="login" />} />
-        <Route path="/ads/register/:storeBusinessNumber" element={<AdsModalPage type="register" />} />
+        <Route path="/ads/register" element={<AdsModalPage type="register" />} />
         <Route path="/ads/notice" element={<AdsModalPage type="notice" />} />
         <Route path="/ads/notice/:notice_no" element={<AdsModalPage type="detail" />} />
         <Route path="/ads/notice/create" element={<AdsModalPage type="create" />} />
@@ -29,24 +29,24 @@ const Router = () => {
         <Route path="/auto/marketing/update" element={<AdsModalPage type="autoUpdate" />} />
 
 
-        <Route path="/manual/marketing/:storeBusinessNumber" element={<AdsModalPage type="manual" />}/>
+        <Route path="/manual/marketing" element={<AdsModalPage type="manual" />}/>
         <Route path="/manual/marketing/ai" element={<AdsModalPage type="manualAI" />}/>
         <Route path="/manual/marketing/ai/loading" element={<AdsModalPage type="manualAILoading" />}/>
         <Route path="/manual/marketing/ai/result" element={<AdsModalPage type="manualAIResult" />}/>
         
-        <Route path="/manual/marketing/camera/:storeBusinessNumber" element={<AdsModalPage type="camera" />}/>
+        <Route path="/manual/marketing/camera" element={<AdsModalPage type="camera" />}/>
         <Route path="/manual/marketing/camera/loading" element={<AdsModalPage type="cameraLoading" />}/>
         <Route path="/manual/marketing/camera/result" element={<AdsModalPage type="cameraResult" />}/>
         <Route path="/manual/marketing/camera/regen/loading" element={<AdsModalPage type="cameraRegenLoading" />}/>
         <Route path="/manual/marketing/camera/upload" element={<AdsModalPage type="cameraUpload" />}/>
         <Route path="/manual/marketing/camera/final" element={<AdsModalPage type="cameraFinal" />}/>
-        <Route path="/manual/marketing/gallery/:storeBusinessNumber" element={<AdsModalPage type="gallery" />}/>
+        <Route path="/manual/marketing/gallery" element={<AdsModalPage type="gallery" />}/>
 
-        <Route path="/mypage/:storeBusinessNumber" element={<AdsModalPage type="mypage" />} />
+        <Route path="/mypage" element={<AdsModalPage type="mypage" />} />
         <Route path="/myrecord" element={<AdsModalPage type="myrecord" />} />
         <Route path="/myticket" element={<AdsModalPage type="myticket" />} />
-        <Route path="/myinfo/:storeBusinessNumber" element={<AdsModalPage type="myinfo" />} />
-        <Route path="/myhistory/:storeBusinessNumber" element={<AdsModalPage type="mycalendar" />} />
+        <Route path="/myinfo" element={<AdsModalPage type="myinfo" />} />
+        <Route path="/mycalendar" element={<AdsModalPage type="mycalendar" />} />
         <Route path="/token/usage" element={<AdsModalPage type="myusage" />} />
       </Routes>
     </BrowserRouter>

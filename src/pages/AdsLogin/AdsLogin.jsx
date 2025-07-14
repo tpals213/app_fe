@@ -65,7 +65,7 @@ const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
     };
 
     const handleSignup = () => {
-        navigate(`/ads/register/${storeBusinessNumber}`);
+        navigate(`/ads/register`);
     };
 
     return (

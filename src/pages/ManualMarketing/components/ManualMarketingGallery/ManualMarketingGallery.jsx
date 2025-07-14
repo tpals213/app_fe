@@ -55,7 +55,9 @@ const ManualMarketingGallery = () => {
         reader.readAsDataURL(file);
     };
 
-    const returnHome = () => navigate(-1);
+    const returnHome = () => {
+        navigate(`/manual/marketing`, { state: data });
+    }
 
     // AI자동추천 값 받기
     const aiReco = async () => {

@@ -9,6 +9,7 @@ import CameraRegenBottomSheet from "./components/CameraRegenBottomSheet";
 const ManualMarketingCameraResult = () => {
     const location = useLocation();
     const { state, data, origin } = location.state;
+    const storeBusinessNumber = data.store_business_number
     const navigate = useNavigate();
     const [isLoading, setIsLoading] = useState(false)
     const channelToIdMap = {
@@ -105,9 +106,7 @@ const ManualMarketingCameraResult = () => {
     };
 
     const returnHome = () => {
-        navigate(`/manual/marketing/${data.store_business_number}`, {
-            state: data
-        });
+        navigate("/ads/main", { state: { storeBusinessNumber } });
     }
 
     const redirectNext = async () => {
@@ -123,7 +122,7 @@ const ManualMarketingCameraResult = () => {
         const normalizedTitle = String(title);
         const normalizedUseOption = String(channel);
 
-        if (["1", "매장 소개", "상품홍보", "2"].includes(normalizedTitle)) {
+        if (["1", "매장 소개", "상품홍보", "2", "매장소개"].includes(normalizedTitle)) {
             titlePath = "intro";
         } else if (["3", "이벤트"].includes(normalizedTitle)) {
             titlePath = "event";
@@ -137,8 +136,6 @@ const ManualMarketingCameraResult = () => {
 
         try {
             const index = checkImages[0];
-
-
 
             const templateElement = document.getElementById(`template_${titlePath}_${useOptionPath}_${index}`);
             if (!templateElement) throw new Error("템플릿 요소를 찾을 수 없습니다.");
@@ -169,6 +166,7 @@ const ManualMarketingCameraResult = () => {
 
             navigate("/manual/marketing/camera/upload", {
                 state: {
+                    storeBusinessNumber:storeBusinessNumber,
                     imageData,
                     instaText,
                     channel: defaultChannel,
