@@ -70,7 +70,7 @@ const AdsRegistStep3 = ({ setIsNextEnabled, onNext }) => {
                     <button
                         className="whitespace-nowrap bg-[#7864F9] text-white font-semibold px-4 py-4 rounded-lg text-base"
                     >
-                        인증 재선송
+                        인증 재전송
                     </button>
                 </div>
 

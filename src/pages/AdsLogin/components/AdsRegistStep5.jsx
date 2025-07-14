@@ -25,7 +25,7 @@ const AdsRegistStep5 = ({ onNext, storeBusinessNumber }) => {
                         회원가입 완료
                     </p>
                     <p className="text-gray-500">
-                        홍길동님 반값습니다.
+                        홍길동님 반갑습니다.
                     </p>
                     <p className="text-gray-500">
                         위즈마켓에 오신것을 환영합니다.

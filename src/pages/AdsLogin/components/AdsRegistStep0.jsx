@@ -1,4 +1,5 @@
 import React, { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import Gif1 from "../../../assets/login/regist.gif"
 import Gif2 from "../../../assets/login/regist.gif"
 import Gif3 from "../../../assets/login/regist.gif"
@@ -26,13 +27,16 @@ const steps = [
     },
 ];
 
-
-
-const AdsRegistStep0 = ({ setIsNextEnabled, onNext }) => {
+const AdsRegistStep0 = ({ setIsNextEnabled, onNext, storeBusinessNumber }) => {
 
     useEffect(() => {
         setIsNextEnabled(true);
     }, [setIsNextEnabled]);
+
+    const navigate = useNavigate();
+    const goLogin = () => {
+            navigate(`/ads/login/${storeBusinessNumber}`);
+        }
 
     return (
         <div className="flex flex-col min-h-screen px-6 pb-32">
@@ -66,10 +70,10 @@ const AdsRegistStep0 = ({ setIsNextEnabled, onNext }) => {
                     다음 <span className="text-lg">→</span>
                 </button>
             </div>
-            <div className="pt-8 text-center text-gray-500 text-sm">
+            <div className="pt-4 pd-2 text-center text-gray-500 text-sm">
                 <p>
                     이미 계정이 있나요?{" "}
-                    <button className="text-[#654AEE] font-semibold hover:underline">
+                    <button className="text-[#654AEE] font-semibold hover:underline" onClick={goLogin}>
                         로그인
                     </button>
                 </p>

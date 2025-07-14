@@ -28,7 +28,7 @@ const AdsRegistStep2 = ({ onNext }) => {
 
     const handleNext = () => {
         if (!isNextEnabled()) return;
-        if (step < 5) {
+        if (step < 4) {
             setStep(step + 1);
         } else {
             onNext();
@@ -100,14 +100,14 @@ const AdsRegistStep2 = ({ onNext }) => {
                             />
                         </div>
                         <span className="text-2xl font-bold text-gray-800 pb-3">-</span>
-                        <div className="relative w-[10%]">
+                        <div className="relative w-[12%]">
                             <input
                                 type="text"
                                 value={juminBack}
                                 onChange={(e) => setJuminBack(e.target.value.replace(/[^0-9]/g, '').slice(0, 1))}
                                 ref={juminBackRef}
                                 readOnly={step < 2}
-                                className={`w-full border border-gray-300 text-gray-900 rounded-lg px-4 py-4 text-base focus:outline-none focus:ring-2 focus:ring-[#7864F9]`}
+                                className={`w-full border border-gray-300 text-gray-900 rounded-lg px-2 py-4 text-base focus:outline-none focus:ring-2 focus:ring-[#7864F9]`}
                             />
                             <div className="absolute top-1/2 left-full pl-2 transform -translate-y-1/2 text-xl text-gray-800 pointer-events-none">
                                 ●●●●●●
@@ -141,7 +141,7 @@ const AdsRegistStep2 = ({ onNext }) => {
                     className={`w-full py-4 rounded-lg text-base font-semibold flex items-center justify-center gap-2 transition
                     ${isNextEnabled() ? "bg-[#7864F9] text-white" : "bg-gray-200 text-white cursor-not-allowed"}`}
                 >
-                    {step === 5 ? "인증번호 받기" : <>다음 <span className="text-lg">→</span></>}
+                    {step === 4 && carrier ? "인증번호 받기" : <>다음 <span className="text-lg">→</span></>}
                 </button>
 
             </div>
