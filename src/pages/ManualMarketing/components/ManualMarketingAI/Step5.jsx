@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useRef } from "react";
-import { X } from "lucide-react";
+import React, { useState, useRef, useEffect } from "react";
+import { FiArrowLeft } from "react-icons/fi";
 import useImageListStore  from "../../../../stores/imageList"
 
 
@@ -13,7 +13,7 @@ const styleOptions = [
 ];
 
 const Step5 = ({  exData, updateData, aiStyle, onSubmit, onBack }) => {
-    const [selectedStyle, setSelectedStyle] = useState("");
+    const [selectedStyle, setSelectedStyle] = useState(aiStyle || "");
     const [selectedImage, setSelectedImage] = useState(null);
     const [attempted, setAttempted] = useState(false);
 
@@ -62,7 +62,7 @@ const Step5 = ({  exData, updateData, aiStyle, onSubmit, onBack }) => {
         <div className="p-6">
             <div className="flex justify-between items-center pb-4">
                 <button onClick={onBack}>
-                    <X className="w-6 h-6 text-gray-600" />
+                    <FiArrowLeft className="w-6 h-6 text-gray-600" />
                 </button>
             </div>
 

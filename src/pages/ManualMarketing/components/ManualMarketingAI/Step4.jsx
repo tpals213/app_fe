@@ -1,6 +1,6 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import axios from "axios";
-import { X } from "lucide-react";
+import { FiArrowLeft } from "react-icons/fi";
 
 const themes = ["매장홍보", "상품소개", "이벤트", "감사인사"];
 
@@ -12,6 +12,16 @@ const Step4 = ({ data, exData, updateData, aiTitle, onBack, onNext }) => {
     (data.theme !== "상품소개" || (data.customText && data.customText.trim() !== ""));
 
   const [isLoading, setIsLoading] = useState(false); // 로딩 상태 추가
+  
+  // AI 추천에 따라 자동 선택
+  useEffect(() => {
+    const aiThemeIndex = Number(aiTitle);
+    const recommended = themes[aiThemeIndex - 1];
+
+    if (recommended && !data.theme) {
+      updateData({ theme: recommended });
+    }
+  }, [aiTitle, data.theme, updateData]);
 
   // 자동생성 요청
   const genMarketingCopy = async () => {
@@ -54,7 +64,7 @@ const Step4 = ({ data, exData, updateData, aiTitle, onBack, onNext }) => {
       {/* 상단 */}
       <div className="flex justify-between items-center pb-4">
         <button onClick={onBack}>
-          <X className="w-6 h-6 text-gray-600" />
+          <FiArrowLeft className="w-6 h-6 text-gray-600" />
         </button>
       </div>
 

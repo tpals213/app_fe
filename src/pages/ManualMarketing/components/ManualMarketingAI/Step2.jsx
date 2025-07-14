@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { X } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { FiArrowLeft } from "react-icons/fi";
 
 const Step2 = ({ data, updateData, aiAge, onNext, onBack }) => {
   const options = ["20대", "30대", "40대", "50대", "60대이상"];
@@ -25,11 +25,18 @@ const Step2 = ({ data, updateData, aiAge, onNext, onBack }) => {
     }
   }
 
+  // AI 추천에 따라 자동 선택
+  useEffect(() => {
+    if (!data.age && normalizedAge) {
+      updateData({ age: normalizedAge });
+    }
+  }, [normalizedAge, data.age, updateData]);
+
   return (
     <div className="p-6">
       <div className="flex justify-between items-center pb-4">
         <button onClick={onBack}>
-          <X className="w-6 h-6 text-gray-600" />
+          <FiArrowLeft className="w-6 h-6 text-gray-600" />
         </button>
       </div>
       <div className="pt-8 pb-2">

@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import ai from "../../assets/manual/ai.png";
 import camera from "../../assets/manual/camera.png";
 import gallery from "../../assets/manual/gallery.png";
-import back from "../../assets/login/back_icon.png"
+import { FiArrowLeft } from "react-icons/fi";
 import { useNavigate, useLocation } from "react-router-dom";
 import clsx from "clsx";
 
@@ -35,13 +35,10 @@ const ManualMarketing = () => {
     return (
         <div className="flex flex-col items-center justify-between h-screen px-6 pt-12 pb-10 bg-white">
             {/* 뒤로가기 아이콘 */}
-            <div className="absolute left-8 top-10"
+            <div className="absolute left-6 top-6"
                 onClick={returnHome}
             >
-                <img
-                    src={back}
-                    alt="뒤로 가기"
-                />
+                <FiArrowLeft className="w-6 h-6 text-gray-600" />
             </div>
 
             {/* 중앙 텍스트 */}

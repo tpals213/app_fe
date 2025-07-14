@@ -6,7 +6,7 @@ import SMS from "../../../../assets/sns/sms.png";
 import Band from "../../../../assets/sns/band.png";
 import X_SNS from "../../../../assets/sns/x.png";
 import Youtube from "../../../../assets/sns/youtube.png";
-import { X } from "lucide-react";
+import { FiArrowLeft } from "react-icons/fi";
 
 const channels = [
   "카카오톡", "블로그", "문자메시지", "인스타그램",
@@ -45,7 +45,7 @@ const Step3 = ({ data, updateData, aiChannel, onNext, onBack }) => {
     <div className="p-6">
       <div className="flex justify-between items-center pb-4">
         <button onClick={onBack}>
-          <X className="w-6 h-6 text-gray-600" />
+          <FiArrowLeft className="w-6 h-6 text-gray-600" />
         </button>
       </div>
 

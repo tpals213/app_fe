@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { X } from "lucide-react";
+import { FiArrowLeft } from "react-icons/fi";
 
 
 const Step1 = ({ data, exData, updateData, onNext }) => {
@@ -9,6 +9,10 @@ const Step1 = ({ data, exData, updateData, onNext }) => {
   const isValid = !!data.category || !!data.customMenu?.trim();
 
   const storeBusinessNumber = exData.store_business_number;
+
+  const onManual = () => {
+    navigate(`/manual/marketing`, { state: exData });
+  };
 
   const onBack = () => {
     navigate(`/manual/marketing/${storeBusinessNumber}`, { state: exData });
@@ -24,8 +28,8 @@ const Step1 = ({ data, exData, updateData, onNext }) => {
   return (
     <div className="p-6">
       <div className="flex justify-between items-center pb-4">
-        <button onClick={onBack}>
-          <X className="w-6 h-6 text-gray-600" />
+        <button onClick={onManual}>
+          <FiArrowLeft className="w-6 h-6 text-gray-600" />
         </button>
       </div>
 
