@@ -68,7 +68,7 @@ const AutoMarketingRegenLoading = () => {
 
                 // ✅ 결과 페이지 이동은 0.8초 정도 후
                 timers.push(setTimeout(() => {
-                    navigate(`/auto/marketing/result/${store_business_number}`, {
+                    navigate(`/auto/marketing/result`, {
                         state: response.data,
                     });
                 }, remaining + 800));

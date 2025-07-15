@@ -1,6 +1,6 @@
 import React from "react";
 
-const ageOptions = ["20대", "30대", "40대", "50대", "60대 이상"];
+const ageOptions = ["10대", "20대", "30대", "40대", "50대", "60대 이상"];
 
 const CameraAgeOptionSheet = ({ selected, aiRecommended, onSelect }) => {
     return (

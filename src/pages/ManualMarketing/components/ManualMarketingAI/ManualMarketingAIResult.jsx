@@ -181,7 +181,7 @@ const ManualMarketingAIResult = () => {
 
     // 재생성하기
     const reGenerate = () => {
-        navigate(`/auto/marketing/regen/loading/${storeBusinessNumber}`, {
+        navigate(`/auto/marketing/regen/loading`, {
             state: {
                 style: selectedStyle,
                 title: selectedTitle,
