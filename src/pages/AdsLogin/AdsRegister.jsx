@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import Step0 from "./components/AdsRegistStep0";
 import Step1 from "./components/AdsRegistStep1";
@@ -9,14 +10,16 @@ import Step5 from "./components/AdsRegistStep5";
 import Step6 from "./components/AdsRegistStep6";
 import Step7 from "./components/AdsRegistStep7";
 import Icon from "../../assets/icon/wizMarket_icon.png";
-import BackIcon from "../../assets/login/back_icon.png";
+// import BackIcon from "../../assets/login/back_icon.png";
+import { FiArrowLeft } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
-import { useParams } from "react-router-dom";
+// import { useParams } from "react-router-dom";
 
 const AdsRegister = () => {
     const navigate = useNavigate();
+    const location = useLocation();
     const [stepIndex, setStepIndex] = useState(0);
-    const { storeBusinessNumber } = useParams();
+    const storeBusinessNumber = location.state?.storeBusinessNumber
     const handleSignup = () => navigate(`/ads/login/${storeBusinessNumber}`);
 
     const steps = [
@@ -57,12 +60,18 @@ const AdsRegister = () => {
     return (
         <div className="flex flex-col h-screen">
             {/* 상단 고정 아이콘 */}
-            <div className="shrink-0 px-6 pt-12 pb-12">
+            <div>
                 {stepIndex === 0 ? (
-                    <img src={Icon} alt="아이콘" className="" />
+                    <img src={Icon} alt="아이콘" className="shrink-0 px-6 pt-12 pb-12" />
                 ) : (
-                    <button onClick={() => setStepIndex((prev) => prev - 1)}>
-                        <img src={BackIcon} alt="뒤로가기" className="" />
+                        <button
+                            className="shrink-0 px-7 pt-12 pb-11"
+                            onClick={() => setStepIndex((prev) => prev - 1)}
+                        >
+                            <FiArrowLeft
+                                className="w-6 h-6 text-gray-600"
+                                style={{ transform: "translateY(-5px)" }}
+                            />
                     </button>
                 )}
             </div>

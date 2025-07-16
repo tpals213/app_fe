@@ -10,14 +10,14 @@ const AdsNoticeDetail = () => {
     if (!notice) {
         return <div>공지사항을 찾을 수 없습니다.</div>;
     }
-    // 🔄 뒤로 가기 → /ads/main/{storeBusinessNumber}
+    // 🔄 뒤로 가기(홈)
     const handleBack = () => {
-        navigate(`/ads/main/${storeBusinessNumber}`);
-    };
+        navigate("/ads/main", { state: { storeBusinessNumber } });
+    }
 
     // 📄 목록 → /ads/notice
     const handleBackToList = () => {
-        navigate('/ads/notice');
+        navigate('/ads/notice', { state: { storeBusinessNumber } });
     };
 
     return (
@@ -28,7 +28,7 @@ const AdsNoticeDetail = () => {
                 className="flex items-center text-gray-600 hover:text-black mb-4"
             >
                 <FiArrowLeft className="mr-2 text-xl" />
-                <span>이전으로</span>
+                <span>홈으로</span>
             </button>
 
             <h2 className="text-2xl font-bold pb-4">{notice.notice_title}</h2>

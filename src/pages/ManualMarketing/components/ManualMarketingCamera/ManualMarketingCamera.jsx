@@ -1,7 +1,5 @@
 import React, { useRef, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-// import SujiImage from "../../../../assets/exImage/suji2.png";
-import { X } from "lucide-react";
 import clsx from "classnames";
 import ManualMarketingOptions from "./components/ManualMarketingCameraOptions";
 import CameraChannelOptionSheet from "./components/CameraChannelOptionSheet"; // ✅ 추가
@@ -9,7 +7,7 @@ import CameraTitleOptionSheet from "./components/CameraTitleOptionSheet";
 import CameraAgeOptionSheet from "./components/CameraAgeOptionSheet";
 import CameraStyleOptionSheet from "./components/CameraStyleOptionSheet";
 import BottomSheet from "../../../AutoMarketing/components/detailComponents/BottomSheet/BottomSheet";
-
+import { FiArrowLeft } from "react-icons/fi";
 import axios from "axios";
 import { useLocation } from "react-router-dom";
 
@@ -259,7 +257,7 @@ const ManualMarketingCamera = () => {
                 {/* 헤더 */}
                 <div className="flex justify-between items-center pb-4">
                     <button onClick={returnHome}>
-                        <X className="w-6 h-6 text-gray-600" />
+                        <FiArrowLeft className="w-6 h-6 text-gray-600" />
                     </button>
                     <h2 className="text-sm font-semibold">AI 홍보 이미지 생성</h2>
                     <span className="w-6" />

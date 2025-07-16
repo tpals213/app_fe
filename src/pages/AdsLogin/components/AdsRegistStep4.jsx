@@ -14,12 +14,12 @@ const AdsRegistStep4 = ({ onNext }) => {
                 <div className="pb-12">
                     <StepIndicator currentStep={3} />
                 </div>
-                <div className="pb-64">
+                <div className="pb-56">
                     <p className="font-pretendard text-xl leading-none tracking-tight pb-6">
                         로그인에 사용할 소셜계정을 선택해주세요.
                     </p>
                 </div>
-                <div className="space-y-4 pb-8">
+                <div className="space-y-4 pb-2">
                     <button
                         type="button"
                         className="relative flex items-center w-full py-3 border border-gray-200 rounded-xl bg-white hover:bg-gray-100 transition"

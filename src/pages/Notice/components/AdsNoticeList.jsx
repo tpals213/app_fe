@@ -6,13 +6,13 @@ const formatDate = (dateString) => {
     return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
 };
 
-const AdsNoticeList = ({ notices }) => {
+const AdsNoticeList = ({ notices, storeBusinessNumber }) => {
     const navigate = useNavigate();
 
     // 제목 클릭 시 상세페이지로 이동
     const handleNoticeClick = (notice) => {
         navigate(`/ads/notice/${notice.notice_no}`, {
-            state: { notice }  // 공지사항 정보를 state로 전달
+            state: { notice, storeBusinessNumber }  // 공지사항 정보를 state로 전달
         });
     };
 

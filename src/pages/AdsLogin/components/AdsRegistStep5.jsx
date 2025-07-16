@@ -4,11 +4,10 @@ import { useNavigate } from "react-router-dom";
 import Gif from "../../../assets/login/firework_icon.gif"
 
 const AdsRegistStep5 = ({ onNext, storeBusinessNumber }) => {
-
     const navigate = useNavigate();
 
     const goHome = () => {
-        navigate(`/ads/main/${storeBusinessNumber}`);
+        navigate("/ads/main", { state: { storeBusinessNumber } });
     }
 
     return (

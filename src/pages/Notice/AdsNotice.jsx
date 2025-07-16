@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useNavigate, useLocation  } from "react-router-dom";  // 페이지 이동을 위해 useNavigate 사용
 import AdsNoticeList from "./components/AdsNoticeList";
+import { FiArrowLeft } from 'react-icons/fi';
 
 
 const AdsNotice = () => {
@@ -9,7 +10,8 @@ const AdsNotice = () => {
     const navigate = useNavigate(); // useNavigate 훅 사용
 
     const location = useLocation();
-    const { type } = location.state || {};  // 없을 수도 있으니 fallback 필요
+    const { type } = location.state.type || {};  // 없을 수도 있으니 fallback 필요
+    const storeBusinessNumber = location.state.storeBusinessNumber
 
     useEffect(() => {
         const fetchNotices = async () => {
@@ -29,8 +31,21 @@ const AdsNotice = () => {
         navigate('/ads/notice/create'); // '/ads/notice/create' 경로로 이동
     };
 
+    // 🔄 뒤로 가기(홈)
+    const handleBack = () => {
+        navigate("/ads/main", { state: { storeBusinessNumber } });
+    }
+
     return (
         <div className="mx-auto p-6">
+            {/* 뒤로 가기 아이콘 버튼 */}
+            <button
+                onClick={handleBack}
+                className="flex items-center text-gray-600 hover:text-black mb-4"
+            >
+                <FiArrowLeft className="mr-2 text-xl" />
+                <span>홈으로</span>
+            </button>
             <h2 className="text-2xl font-bold pb-6">공지사항</h2>
             
             {/* 글쓰기 버튼 */}
@@ -46,7 +61,10 @@ const AdsNotice = () => {
             )}
 
             {/* AdsNoticeList 컴포넌트 사용 */}
-            <AdsNoticeList notices={notices} />
+            <AdsNoticeList
+                notices={notices}
+                storeBusinessNumber={storeBusinessNumber}
+            />
         </div>
     );
 };

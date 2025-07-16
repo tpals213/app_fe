@@ -10,6 +10,7 @@ const MyPage = () => {
     const navigate = useNavigate();
     const location = useLocation();
     const data = location.state; // 여기서 data 꺼내기!
+    const storeBusinessNumber = data.store_business_number
     const userId = localStorage.getItem("user_id")
 
     const [name, setName] = useState("기본 닉네임")
@@ -114,7 +115,8 @@ const MyPage = () => {
 
     const handleLogout = () => {
         // 로그아웃 로직
-        navigate("/login");
+        navigate(`/ads/login/${storeBusinessNumber}`);
+        // local storage에서 계정 정보 지우는 로직 필요
     };
 
     const moveTicket = () => {
