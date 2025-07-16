@@ -85,7 +85,7 @@ const MyPage = () => {
     }, [userId]);
 
     const handleToNoticeList = () => {
-        navigate('/ads/notice');  // 목록 페이지로 이동
+        navigate('/ads/notice', { state: { storeBusinessNumber } });  // 목록 페이지로 이동
     };
 
     const handleTokenUsage = () => navigate("/token/usage");

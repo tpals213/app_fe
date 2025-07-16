@@ -10,7 +10,7 @@ const AdsNotice = () => {
     const navigate = useNavigate(); // useNavigate 훅 사용
 
     const location = useLocation();
-    const { type } = location.state.type || {};  // 없을 수도 있으니 fallback 필요
+    const { type } = location.state?.type || {};  // 없을 수도 있으니 fallback 필요
     const storeBusinessNumber = location.state.storeBusinessNumber
 
     useEffect(() => {
