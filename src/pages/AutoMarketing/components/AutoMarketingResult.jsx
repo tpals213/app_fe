@@ -220,6 +220,7 @@ const AutoMarketingResult = () => {
         );
 
         if (!templateElement) {
+            if (!index) alert("업로드할 템플릿을 선택해 주세요.");
             setIsLoading(false);
             return;
         }

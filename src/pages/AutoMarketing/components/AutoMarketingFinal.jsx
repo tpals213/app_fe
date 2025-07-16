@@ -70,7 +70,10 @@ const AutoMarketingFinal = () => {
 
 
     // 저장 처리
-    const StrDate = (date) => date?.toISOString().split("T")[0];
+    // const StrDate = (date) => date?.toISOString().split("T")[0];
+    function StrDate(date) {
+        return date.toLocaleDateString('sv-SE');
+    }
     const formattedDateRange = dateRange
         .filter(Boolean)        // null 값 제거
         .map(StrDate);
@@ -103,7 +106,7 @@ const AutoMarketingFinal = () => {
                 }
             );
             if (response.data.success) {
-                navigate(`/ads/main/${storeBusinessNumber}`);
+                navigate(`/ads/main`, { state: { storeBusinessNumber } });
             }
         } catch (error) {
             console.error("요청 실패:", error);
