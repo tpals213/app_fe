@@ -130,11 +130,13 @@ const AdsHeader = ({ imageList, data }) => {
         <div className="flex items-center space-x-4 z-10">
           <AdsAlarm data={data} />
           <button onClick={navMyPage}>
-            <img
-              src={profile || "/assets/profile/default_profile.png"}
-              alt="마이페이지 아이콘"
-              className="w-6 h-6 rounded-full"
-            />
+            <div className="w-7 h-7 rounded-full bg-white flex items-center justify-center">
+              <img
+                src={profile || "/assets/profile/default_profile.png"}
+                alt="마이페이지 아이콘"
+                className="w-6 h-6 rounded-full"
+              />
+            </div>
           </button>
         </div>
       </div>

@@ -115,8 +115,8 @@ const MyPage = () => {
 
     const handleLogout = () => {
         // 로그아웃 로직
+        localStorage.removeItem("user_id")
         navigate(`/ads/login/${storeBusinessNumber}`);
-        // local storage에서 계정 정보 지우는 로직 필요
     };
 
     const moveTicket = () => {
@@ -159,7 +159,7 @@ const MyPage = () => {
 
 
     return (
-        <div className="min-h-screen bg-white px-3 pt-6">
+        <div className="min-h-screen bg-white px-3 pt-6 pb-2">
             {/* 상단 헤더 */}
             <div className="flex items-center justify-start pb-6">
                 <div className="pr-4">

@@ -95,7 +95,7 @@ const Step4 = ({ data, exData, updateData, aiTitle, onBack, onNext }) => {
       </div>
 
       {attempted && !isValid && (
-        <p className="text-lg text-red-500 pt-2">
+        <p className="text-lg text-red-500 pt-2 transform -translate-y-8">
           주제 혹은 상세 내용을 작성해주세요.
         </p>
       )}

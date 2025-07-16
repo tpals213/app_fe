@@ -10,7 +10,7 @@ const MyInfo = () => {
   const info = location.state;
 
   const [nickname, setNickname] = useState(info.nickname || "");
-  const [phone, setPhone] = useState(info.phone?.trim() || "000-0000-0000");
+  const [phone, setPhone] = useState(info.phone?.trim() || "");
   const [gender, setGender] = useState(info.gender || "남");
 
   // 생년월일 포맷팅 함수
@@ -74,95 +74,102 @@ const MyInfo = () => {
   };
 
   return (
-    <div className="p-4 min-h-screen bg-white">
-      {/* 헤더 */}
-      <div className="flex items-center space-x-2 pb-6">
-        <button onClick={() => navigate(-1)}>
-          <FiArrowLeft className="text-xl text-black" />
-        </button>
+    <div className="min-h-screen bg-white px-3 pt-6">
+      {/* 상단 헤더 */}
+      <div className="flex items-center justify-start pb-6">
+        <div className="pr-4">
+          <button onClick={() => navigate(-1)}>
+            <FiArrowLeft className="text-xl text-black" />
+          </button>
+        </div>
         <h1 className="text-xl font-bold">내 정보 수정</h1>
       </div>
 
-      {/* 프로필 이미지 */}
-      <div className="flex justify-center pb-6">
-        <label htmlFor="profile-upload" className="cursor-pointer">
-          <img
-            src={profile}
-            alt="프로필"
-            className="w-24 h-24 rounded-full border object-cover"
+      {/* 본문 */}
+      <div className="px-2">
+        {/* 프로필 이미지 */}
+        <div className="flex justify-center pb-6">
+          <label htmlFor="profile-upload" className="cursor-pointer">
+            <img
+              src={profile || "/assets/profile/default_profile.png"}
+              alt="프로필"
+              className="w-24 h-24 rounded-full border object-cover"
+            />
+          </label>
+          <input
+            id="profile-upload"
+            type="file"
+            accept="image/*"
+            onChange={(e) => {
+              const file = e.target.files[0];
+              if (file) {
+                const reader = new FileReader();
+                reader.onloadend = () => {
+                  setProfile(reader.result); // 이미지 미리보기
+                };
+                reader.readAsDataURL(file);
+              }
+            }}
+            className="hidden"
           />
-        </label>
-        <input
-          id="profile-upload"
-          type="file"
-          accept="image/*"
-          onChange={(e) => {
-            const file = e.target.files[0];
-            if (file) {
-              const reader = new FileReader();
-              reader.onloadend = () => {
-                setProfile(reader.result); // 이미지 미리보기
-              };
-              reader.readAsDataURL(file);
-            }
-          }}
-          className="hidden"
-        />
-      </div>
+        </div>
 
-      {/* 닉네임 */}
-      <div className="pb-4">
-        <label className="text-sm text-gray-600">닉네임</label>
-        <input
-          value={nickname}
-          onChange={(e) => setNickname(e.target.value)}
-          className="w-full px-3 py-2 border rounded text-sm"
-          placeholder="닉네임 입력"
-        />
-      </div>
 
-      {/* 휴대폰 번호 */}
-      <div className="pb-4">
-        <label className="text-sm text-gray-600">휴대폰 번호</label>
-        <input
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
-          className="w-full px-3 py-2 border rounded text-sm"
-          placeholder="010-1234-5678"
-        />
-      </div>
+        {/* 닉네임 */}
+        <div className="pb-4">
+          <label className="text-sm text-gray-600">닉네임</label>
+          <input
+            value={nickname}
+            onChange={(e) => setNickname(e.target.value)}
+            className="w-full px-3 py-2 border rounded text-sm"
+            placeholder="닉네임 입력"
+          />
+        </div>
 
-      {/* 성별 */}
-      <div className="pb-4">
-        <label className="text-sm text-gray-600">성별</label>
-        <select
-          value={gender}
-          onChange={(e) => setGender(e.target.value)}
-          className="w-full px-3 py-2 border rounded text-sm"
+        {/* 휴대폰 번호 */}
+        <div className="pb-4">
+          <label className="text-sm text-gray-600">휴대폰 번호</label>
+          <input
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            className="w-full px-3 py-2 border rounded text-sm"
+            placeholder="010-0000-0000"
+          />
+        </div>
+
+        {/* 성별 */}
+        <div className="pb-4">
+          <label className="text-sm text-gray-600">성별</label>
+          <select
+            value={gender}
+            onChange={(e) => setGender(e.target.value)}
+            className="w-full px-3 py-2 border rounded text-sm"
+          >
+            <option value="남">남</option>
+            <option value="여">여</option>
+          </select>
+        </div>
+
+        {/* 생년월일 */}
+        <div className="pb-6">
+          <label className="text-sm text-gray-600">생년월일</label>
+          <input
+            type="date"
+            value={birth}
+            onChange={(e) => setBirth(e.target.value)}
+            className="w-full px-3 py-2 border rounded text-sm"
+          />
+        </div>
+
+        {/* 저장 버튼 */}
+        <button
+          onClick={handleSave}
+          className="w-full bg-[#654AEE] text-white py-3 rounded text-sm font-semibold"
         >
-          <option value="남">남</option>
-          <option value="여">여</option>
-        </select>
+          저장하기
+        </button>
       </div>
 
-      {/* 생년월일 */}
-      <div className="pb-6">
-        <label className="text-sm text-gray-600">생년월일</label>
-        <input
-          type="date"
-          value={birth}
-          onChange={(e) => setBirth(e.target.value)}
-          className="w-full px-3 py-2 border rounded text-sm"
-        />
-      </div>
-
-      {/* 저장 버튼 */}
-      <button
-        onClick={handleSave}
-        className="w-full bg-[#654AEE] text-white py-3 rounded text-sm font-semibold"
-      >
-        저장하기
-      </button>
     </div>
   );
 };
