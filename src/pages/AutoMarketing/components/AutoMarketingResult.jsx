@@ -342,18 +342,7 @@ const AutoMarketingResult = () => {
             });
 
             const imageData = canvas.toDataURL("image/png", 1.0);
-            console.log(imageData)
-            const imageUrl = await uploadBase64Image(imageData);
-
-            if (!imageUrl) {
-                alert("이미지 업로드 실패");
-                return;
-            }
-            if (window.Android?.shareInstagram) {
-                window.Android.shareInstagram(imageUrl);
-            } else {
-                console.warn("Android interface가 연결되지 않았습니다.");
-            }
+            window.Android?.shareInstagramBase64(imageData);
 
             navigate(`/auto/marketing/final`, {
                 state: {
