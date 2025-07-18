@@ -10,6 +10,7 @@ import TitleOptionSheet from "./detailComponents/BottomSheet/TitleOptionSheet"
 import ChannelOptionSheet from "./detailComponents/BottomSheet/ChannelOptionSheet";
 import StyleOptionSheet from "./detailComponents/BottomSheet/StyleOptionSheet";
 import { toCanvas } from "html-to-image";
+import axios from "axios";
 
 const styleOptions = {
     "1": "3D 감성", "2": "포토실사", "3": "캐릭터/만화",
@@ -55,6 +56,27 @@ const AutoMarketingResult = () => {
     const imageSrc = `data:image/png;base64,${origin_image?.[0]}`;
     const [weekday, setWeekday] = useState('');
     const [isLoading, setIsLoading] = useState(false)
+
+    useEffect(() => {
+        const handleMessage = (event) => {
+            try {
+                const data = JSON.parse(event.data);
+                if (data.type === "SHARE_INSTAGRAM") {
+                    const url = data.payload.url;
+                    window.Android?.shareInstagram(url);  // ✅ 안드로이드 native 함수 호출
+                }
+            } catch (e) {
+                console.error("메시지 처리 오류", e);
+            }
+        };
+
+        document.addEventListener("message", handleMessage);
+
+        return () => {
+            document.removeEventListener("message", handleMessage);
+        };
+    }, []);
+
 
     useEffect(() => {
         const daysOfWeek = ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"];
@@ -199,6 +221,81 @@ const AutoMarketingResult = () => {
 
 
     // 업로드
+    // const onUpload = async () => {
+    //     setIsLoading(true);
+    //     const index = checkImages[0];
+
+    //     let useOptionPath = "";
+    //     let titlePath = "";
+
+    //     if (selections.title === "1" || selections.title === "2") titlePath = "intro";
+    //     else if (selections.title === "3") titlePath = "event";
+
+    //     if (selections.channel === "1" || selections.channel === "2") {
+    //         useOptionPath = "4to7";
+    //     } else if (selections.channel === "3") {
+    //         useOptionPath = "1to1";
+    //     }
+
+    //     const templateElement = document.getElementById(
+    //         `template_${titlePath}_${useOptionPath}_${index}`
+    //     );
+
+    //     if (!templateElement) {
+    //         if (!index) alert("업로드할 템플릿을 선택해 주세요.");
+    //         setIsLoading(false);
+    //         return;
+    //     }
+
+    //     // ✅ 깜빡임 제거 (클래스 교체)
+    //     const cursorElements = templateElement.querySelectorAll(".blinking-cursor");
+    //     cursorElements.forEach((el) => {
+    //         el.classList.remove("blinking-cursor");
+    //         el.classList.add("no-blinking");
+    //     });
+
+    //     // ✅ 테두리 제거 (인라인 스타일로)
+    //     const editableElements = templateElement.querySelectorAll(".editable-text");
+    //     editableElements.forEach((el) => {
+    //         el.setAttribute("data-prev-border", el.style.border || ""); // 백업
+    //         el.style.border = "none"; // 제거
+    //     });
+
+    //     try {
+    //         const canvas = await toCanvas(templateElement, {
+    //             cacheBust: true,
+    //         });
+
+    //         const imageData = canvas.toDataURL("image/png", 1.0);
+
+    //         navigate(`/auto/marketing/final`, {
+    //             state: {
+    //                 image: imageData,
+    //                 selections,
+    //                 instaText,
+    //                 storeBusinessNumber,
+    //             },
+    //         });
+    //     } catch (error) {
+    //         console.error("Error capturing high-quality image:", error);
+    //         alert("이미지 생성 중 오류가 발생했습니다.");
+    //     } finally {
+    //         // ✅ 깜빡임 복원
+    //         cursorElements.forEach((el) => {
+    //             el.classList.remove("no-blinking");
+    //             el.classList.add("blinking-cursor");
+    //         });
+
+    //         // ✅ 테두리 복원
+    //         editableElements.forEach((el) => {
+    //             el.style.border = el.getAttribute("data-prev-border") || "";
+    //             el.removeAttribute("data-prev-border");
+    //         });
+
+    //         setIsLoading(false);
+    //     }
+    // };
+
     const onUpload = async () => {
         setIsLoading(true);
         const index = checkImages[0];
@@ -245,6 +342,17 @@ const AutoMarketingResult = () => {
             });
 
             const imageData = canvas.toDataURL("image/png", 1.0);
+            console.log(imageData)
+            const imageUrl = await uploadBase64Image(imageData);
+
+            if (!imageUrl) {
+                alert("이미지 업로드 실패");
+                return;
+            }
+            window.ReactNativeWebView?.postMessage(JSON.stringify({
+                type: "SHARE_INSTAGRAM",
+                payload: { url: imageUrl }
+            }));
 
             navigate(`/auto/marketing/final`, {
                 state: {
@@ -275,6 +383,20 @@ const AutoMarketingResult = () => {
     };
 
 
+
+    const uploadBase64Image = async (base64Image) => {
+        try {
+            const res = await axios.post(
+                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/posting`, // 예: FastAPI 엔드포인트
+                { image_base64: base64Image },
+                { headers: { "Content-Type": "application/json" } }
+            );
+            return res.data?.url; // 업로드된 이미지 URL 반환
+        } catch (err) {
+            console.error("업로드 실패", err);
+            return null;
+        }
+    };
 
 
 
@@ -335,12 +457,12 @@ const AutoMarketingResult = () => {
                             closeSheet();
                         }}
                         detail_category_name={detail_category_name}
-                        store_name = {store_name}
-                        road_name = {road_name}
-                        main = {main}
-                        temp = {temp}
-                        adText = {adText}
-                        setAdText = {setAdText}
+                        store_name={store_name}
+                        road_name={road_name}
+                        main={main}
+                        temp={temp}
+                        adText={adText}
+                        setAdText={setAdText}
                     />
                 )}
                 {activeOption === "age" && (
