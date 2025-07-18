@@ -43,10 +43,10 @@ const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
             if (response.data.success) {
                 const { user_id, type } = response.data;
                 localStorage.setItem("user_id", user_id);
-
+                console.log(type)
                 // ✅ 사용자 유형에 따라 분기 처리
                 if (type === "admin") {
-                    navigate("/ads/admin", { state: { type: "A" } });
+                    navigate("/ads/admin", { state: { type: type } });
                 } else if (type === "test") {
                     navigate("/ads/main", { state: { storeBusinessNumber } });
                 } else if (type === "user") {

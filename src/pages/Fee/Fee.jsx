@@ -1,7 +1,15 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
+import { FiArrowLeft } from 'react-icons/fi';
+import { useNavigate, useLocation } from "react-router-dom";  // 페이지 이동을 위해 useNavigate 사용
 
 const FeeManager = () => {
+
+    const navigate = useNavigate(); // useNavigate 훅 사용
+    
+    const location = useLocation();
+    const type = location.state?.type || {};  // 없을 수도 있으니 fallback 필요
+
     const [activeTab, setActiveTab] = useState("register");
     const [editData, setEditData] = useState(null);
     const [planList, setPlanList] = useState([]);
@@ -86,8 +94,19 @@ const FeeManager = () => {
         }
     };
 
+    const handleBack = () => {
+        navigate("/ads/admin", { state: { type: type } });
+    }
+
     return (
         <div className="max-w-3xl mx-auto p-6">
+            <button
+                                onClick={handleBack}
+                                className="flex items-center text-gray-600 hover:text-black mb-4"
+                            >
+                                <FiArrowLeft className="mr-2 text-xl" />
+                                <span>뒤로 가기</span>
+                            </button>
             {/* 탭 */}
             <div className="flex gap-4 mb-6">
                 <button
