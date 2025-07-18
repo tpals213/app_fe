@@ -15,9 +15,13 @@ const StyleOptionSheet = ({ selected, recommended, onSelect, onImageClick, store
 
     const { getImageList } = useImageListStore(); // ✅
     const imageAutoList = getImageList(storeBusinessNumber) || [];
+    
+    console.log(imageAutoList)
+    console.log(selected)
+    console.log(recommended)
 
     const filteredImages = imageAutoList.filter(
-        (img) => String(img.design_id) === selected
+        (img) => String(img.design_id) === String(selected)
     );
 
     // 스크롤 드래그 관련
@@ -72,7 +76,7 @@ const StyleOptionSheet = ({ selected, recommended, onSelect, onImageClick, store
                         <button
                             onClick={() => onSelect(option.key)}
                             className={`px-4 py-2 border rounded-full text-lg font-semibold whitespace-nowrap 
-                            ${selected === option.key
+                            ${String(selected) === option.key
                                     ? "border-[#7864F9] text-[#7864F9] font-bold"
                                     : "border-gray-300 text-gray-500"}`}
                         >
