@@ -15,10 +15,6 @@ const StyleOptionSheet = ({ selected, recommended, onSelect, onImageClick, store
 
     const { getImageList } = useImageListStore(); // ✅
     const imageAutoList = getImageList(storeBusinessNumber) || [];
-    
-    console.log(imageAutoList)
-    console.log(selected)
-    console.log(recommended)
 
     const filteredImages = imageAutoList.filter(
         (img) => String(img.design_id) === String(selected)
