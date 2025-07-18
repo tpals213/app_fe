@@ -349,10 +349,11 @@ const AutoMarketingResult = () => {
                 alert("이미지 업로드 실패");
                 return;
             }
-            window.ReactNativeWebView?.postMessage(JSON.stringify({
-                type: "SHARE_INSTAGRAM",
-                payload: { url: imageUrl }
-            }));
+            if (window.Android?.shareInstagram) {
+                window.Android.shareInstagram(imageUrl);
+            } else {
+                console.warn("Android interface가 연결되지 않았습니다.");
+            }
 
             navigate(`/auto/marketing/final`, {
                 state: {
