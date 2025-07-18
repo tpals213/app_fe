@@ -30,7 +30,7 @@ const ReserveOptionSheet = ({
     return (
         <div className="fixed inset-0 z-50">
             <div className="absolute bottom-0 left-0 w-full bg-white rounded-t-2xl px-6 pb-8 shadow-xl animate-slide-up pt-4">
-                <h3 className="text-3xl font-bold pb-4">{channel} 광고 예약</h3>
+                <h3 className="text-3xl font-bold pb-4 pt-1">{channel} 광고 예약</h3>
                 <p className="text-base text-gray-600 leading-relaxed">
                     {channel}의 마케팅 포인트를 잡아 자동으로 최적의 효과를 위해 예약시스템을 사용합니다.
                 </p>

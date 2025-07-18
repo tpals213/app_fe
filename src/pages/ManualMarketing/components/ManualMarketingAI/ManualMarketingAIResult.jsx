@@ -249,7 +249,7 @@ const ManualMarketingAIResult = () => {
 
             const imageData = canvas.toDataURL("image/png", 1.0);
 
-            navigate(`/auto/marketing/final/${storeBusinessNumber}`, {
+            navigate(`/auto/marketing/final/`, {
                 state: {
                     image: imageData,
                     selections: selections,
