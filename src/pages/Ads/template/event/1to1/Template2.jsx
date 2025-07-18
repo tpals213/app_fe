@@ -79,7 +79,7 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     } = useTextExtraction(text);
 
     const formatStoreName = (name) => {
-        const chunkSize = 8;
+        const chunkSize = 9;
         let result = "";
         for (let i = 0; i < name.length; i += chunkSize) {
             result += name.slice(i, i + chunkSize) + "\n";
