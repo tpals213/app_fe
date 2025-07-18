@@ -24,6 +24,7 @@ import ManualMarketing from "./ManualMarketing/ManualMarketing";
 import ManualMarketingAI from "./ManualMarketing/components/ManualMarketingAI/ManualMarketingAI";
 import ManualMarketingAILoading from "./ManualMarketing/components/ManualMarketingAI/ManualMarketingAILoading";
 import ManualMarketingAIResult from "./ManualMarketing/components/ManualMarketingAI/ManualMarketingAIResult";
+import ManualMarketingFinal from "./ManualMarketing/ManualMarketingFinal";
 
 import ManualMarketingCamera from "./ManualMarketing/components/ManualMarketingCamera/ManualMarketingCamera";
 import ManualMarketingCameraLoading from "./ManualMarketing/components/ManualMarketingCamera/ManualMarketingCameraLoading";
@@ -68,6 +69,7 @@ const AdsModalPage = ({ type }) => {
     manualAI: <ManualMarketingAI />,
     manualAILoading: <ManualMarketingAILoading />,
     manualAIResult: <ManualMarketingAIResult />,
+    manualFinal: <ManualMarketingFinal />,
 
     camera: <ManualMarketingCamera  />,
     cameraLoading: <ManualMarketingCameraLoading/>,

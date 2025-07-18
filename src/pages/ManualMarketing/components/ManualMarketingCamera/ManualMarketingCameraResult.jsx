@@ -164,16 +164,27 @@ const ManualMarketingCameraResult = () => {
 
             const imageData = canvas.toDataURL("image/png", 1.0);
 
-            navigate("/manual/marketing/camera/upload", {
-                state: {
-                    storeBusinessNumber:storeBusinessNumber,
-                    imageData,
+            const styleMap = {
+                "원본 사용": 7,
+                "배경만 제거": 8,
+                "배경 AI변경": 9,
+                "필터": 10,
+            };
+
+            const ageStr = core_f.match(/\d+/)?.[0];
+
+            navigate("/manual/marketing/final", {
+                state: { 
+                    image: imageData,
+                    selections: {
+                        title: defaultTitle + "",
+                        age: ageStr,
+                        channel: defaultChannel + "",
+                        style: styleMap[style]
+                    },
                     instaText,
-                    channel: defaultChannel,
-                    title: defaultTitle,
-                    age: core_f,
-                    style: style,
-                    data: data,
+                    storeBusinessNumber: storeBusinessNumber,
+                    type: "manual"
                 },
             });
         } catch (error) {

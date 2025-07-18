@@ -84,7 +84,7 @@ const AutoMarketingFinal = () => {
         const data = {
             title: selections.title,
             age: selections.age,
-            style: selections.style,
+            style: selections.style + "",
             channel: selections.channel,
             repeat: repeat,
             date_range: formattedDateRange,
