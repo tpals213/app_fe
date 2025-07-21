@@ -24,7 +24,7 @@ const useOptionMap = {
 
 };
 
-const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, handleImageClick, storeName, roadName, weather, tag, weekday }) => {
+const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, checkedBox, handleImageClick, storeName, roadName, weather, tag, weekday }) => {
   const [templates, setTemplates] = useState([]);
   const [savedMap, setSavedMap] = useState({});
 
@@ -35,6 +35,28 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
   // title, useOption 값을 변환하여 템플릿 경로 결정
   const folderTitle = titleMap[title] || title;
   const folderUseOption = useOptionMap[useOption] || useOption;
+  const couponImgUrl = require("../../../../assets/icon/coupon.png");
+
+  // 체크박스
+  // const fileInputRef = useRef(null);
+  // const [selectedIcon, setSelectedIcon] = useState(null);
+
+  // const handleFileButtonClick = () => {
+  //   fileInputRef.current?.click(); // 👉 LuTicketPlus 클릭 시 input 클릭
+  // };
+
+  // const handleIconUpload = (event) => {
+  //   const file = event.target.files[0];
+  //   if (file) {
+  //     // const iconUrl = URL.createObjectURL(file);
+  //     // setSelectedIcon(iconUrl);
+  //     const reader = new FileReader();
+  //     reader.onloadend = () => {
+  //     setSelectedIcon(reader.result); // ✅ base64 형식
+  //   };
+  //   reader.readAsDataURL(file); // ✅ base64로 읽기
+  //   }
+  // };
 
   useEffect(() => {
     const loadTemplates = async () => {
@@ -142,6 +164,20 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
           el.style.border = "none";
         });
 
+        let iconElement = null;
+        if (checkedBox) {
+          iconElement = document.createElement("img");
+          iconElement.src = couponImgUrl;
+          iconElement.className = "w-10 h-10 object-cover rounded";
+          iconElement.style.position = "absolute";
+          iconElement.style.bottom = "0.5rem"; // bottom-2
+          iconElement.style.right = "0.5rem";  // right-
+          iconElement.style.zIndex = "99";
+
+          templateElement.style.position = "relative"; // 템플릿 요소에 position relative 추가
+          templateElement.appendChild(iconElement);
+        }
+
         const canvas = await toCanvas(templateElement, {
           width: templateElement.offsetWidth * 2,
           height: templateElement.offsetHeight * 2,
@@ -151,6 +187,10 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
           },
           cacheBust: true,
         });
+
+        if (iconElement) {
+          templateElement.removeChild(iconElement);
+        }
 
         // ✅ Blob으로 변환
         canvas.toBlob((blob) => {
@@ -230,7 +270,14 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
             <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 flex justify-center items-center cursor-pointer w-16 h-16">
               <img src={checkImages.includes(0) ? require("../../../../assets/icon/check_icon.png") : require("../../../../assets/icon/non_check_icon.png")} alt={checkImages.includes(0) ? "Checked" : "Non-checked"} className="w-full h-full" />
             </div>
-          </div>
+            
+            {/* 외부 체크박스에 의해 LuTicketPlus 표시 */}              
+            {checkedBox && (
+            <div className="absolute bottom-6 right-2 w-10 h-10 text-white text-xl z-[9999] flex items-center justify-center">
+              <img src={require("../../../../assets/icon/coupon.png")}  alt="쿠폰" size={28} />
+            </div>
+            )}
+            </div>
         </SwiperSlide>
 
         {/* 동적 템플릿 */}
@@ -256,6 +303,12 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
               <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 flex justify-center items-center cursor-pointer w-16 h-16" >
                 <img src={checkImages.includes(id) ? require("../../../../assets/icon/check_icon.png") : require("../../../../assets/icon/non_check_icon.png")} alt={checkImages.includes(id) ? "Checked" : "Non-checked"} className="w-full h-full" />
               </div>
+              {/* 외부 체크박스에 의해 LuTicketPlus 표시 */}
+              {checkedBox && (
+              <div className="absolute bottom-6 right-2 w-10 h-10 text-white text-xl z-[9999] flex items-center justify-center">
+                <img src={require("../../../../assets/icon/coupon.png")}  alt="쿠폰" size={28} />
+              </div>
+              )}            
             </div>
           </SwiperSlide>
         ))}

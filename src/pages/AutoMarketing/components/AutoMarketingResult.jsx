@@ -55,6 +55,7 @@ const AutoMarketingResult = () => {
     const imageSrc = `data:image/png;base64,${origin_image?.[0]}`;
     const [weekday, setWeekday] = useState('');
     const [isLoading, setIsLoading] = useState(false)
+    const [checkedBox, setCheckedBox] = useState(false);
 
     useEffect(() => {
         const handleMessage = (event) => {
@@ -406,6 +407,7 @@ const AutoMarketingResult = () => {
                 weather={main}
                 tag={detail_category_name}
                 weekday={weekday}
+                checkedBox={checkedBox}
             />
 
             {instaText && (
@@ -479,7 +481,17 @@ const AutoMarketingResult = () => {
                     />
                 )}
             </BottomSheet>
-
+    
+            <div className="flex pt-4">
+                <label className="flex items-center px-1">
+                    <input
+                        type="checkbox"
+                        checked={checkedBox}
+                        onChange={(e) => setCheckedBox(e.target.checked)}
+                    />
+                    <p className="px-1">해당하는 매장입니까?</p>
+                </label>
+            </div>
 
             <div className="flex gap-2 w-full pt-4">
                 {/* 왼쪽 버튼 통일 */}

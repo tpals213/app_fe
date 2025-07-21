@@ -34,6 +34,7 @@ const ageOptions = {
 const ManualMarketingAIResult = () => {
     const { state } = useLocation();
     const navigate = useNavigate();
+    const [checkedBox, setCheckedBox] = useState(false);
 
     // 초기 값
     const {
@@ -303,6 +304,7 @@ const ManualMarketingAIResult = () => {
                 weather={main}
                 tag={menu}
                 weekday={weekday}
+                checkedBox={checkedBox}
             />
 
             {instaText && (
@@ -376,6 +378,17 @@ const ManualMarketingAIResult = () => {
                     />
                 )}
             </BottomSheet>
+                
+            <div className="flex pt-4">
+                <label className="flex items-center px-1">
+                    <input
+                        type="checkbox"
+                        checked={checkedBox}
+                        onChange={(e) => setCheckedBox(e.target.checked)}
+                    />
+                    <p className="px-1">해당하는 매장입니까?</p>
+                </label>
+            </div>
 
             <div className="flex gap-2 w-full pt-4">
                 <button
