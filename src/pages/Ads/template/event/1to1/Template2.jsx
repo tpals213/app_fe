@@ -112,15 +112,13 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
 
             {/* ✅ 텍스트 오버레이 */}
             <div className="absolute"
-                style={{ top: `${(69 / 1024) * 100}%`, left: `${(96 / 1024) * 100}%` }}>
-                <p className="text-white text-left break-keep pb-6"
+                style={{ top: `${(69 / 1024) * 120}%`, left: `${(96 / 1024) * 100}%` }}>
+                <p className="text-white text-left break-keep pb-3"
                     style={{
                         color: "#FFF",
                         fontFeatureSettings: "'case' on",
-                        fontFamily: "JejuHallasan, sans-serif",
+                        fontFamily: "BlackHanSans",
                         fontSize: `${48 * (431 / 1024)}px`,
-                        fontStyle: "normal",
-                        fontWeight: 400,
                         lineHeight: "normal",
                         whiteSpace: "pre-line",
                     }}>

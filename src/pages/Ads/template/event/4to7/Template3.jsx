@@ -141,7 +141,7 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
 
             {/* ✅ 텍스트 오버레이 */}
             <div className="absolute w-full"
-                style={{ top: `${(108 / 1792) * 100}%`, left: "50%", transform: "translateX(-50%)" }}>
+                style={{ top: `${(108 / 1792) * 170}%`, left: "50%", transform: "translateX(-50%)" }}>
                 <p
                     contentEditable
                     suppressContentEditableWarning
@@ -172,7 +172,7 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         fontWeight: 800,
                         lineHeight: `${120 * (431 / 1024)}px`,
                         whiteSpace: "pre-line",
-                        letterSpacing: "0.11em",
+                        letterSpacing: "0.10em",
                         paddingTop: "0.2em",
                     }}>
                     {formatStoreName(storeName)}

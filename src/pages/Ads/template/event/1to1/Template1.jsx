@@ -152,7 +152,7 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
             )}
 
             {/* ✅ 텍스트 오버레이 */}
-            <div className="absolute w-[77.73%] top-[11.09%] left-1/2 transform -translate-x-1/2">
+            <div className="absolute w-[77.73%] top-[9.59%] left-1/2 transform -translate-x-1/2">
                 <p
                     contentEditable
                     suppressContentEditableWarning
@@ -175,7 +175,7 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
             </div>
 
 
-            <div className="absolute w-[77.73%] top-[24.56%] left-1/2 transform -translate-x-1/2">
+            <div className="absolute w-[77.73%] top-[19.56%] left-1/2 transform -translate-x-1/2">
                 <p
                     contentEditable
                     suppressContentEditableWarning

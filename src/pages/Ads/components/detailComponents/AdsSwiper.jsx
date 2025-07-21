@@ -273,8 +273,8 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
             
             {/* 외부 체크박스에 의해 LuTicketPlus 표시 */}              
             {checkedBox && (
-            <div className="absolute bottom-6 right-2 w-10 h-10 text-white text-xl z-[9999] flex items-center justify-center">
-              <img src={require("../../../../assets/icon/coupon.png")}  alt="쿠폰" size={28} />
+              <div className="absolute bottom-6 right-2 w-20 h-20 flex items-center justify-center">
+                <img src={require("../../../../assets/icon/coupon.png")} alt="쿠폰" />
             </div>
             )}
             </div>
@@ -305,8 +305,12 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
               </div>
               {/* 외부 체크박스에 의해 LuTicketPlus 표시 */}
               {checkedBox && (
-              <div className="absolute bottom-6 right-2 w-10 h-10 text-white text-xl z-[9999] flex items-center justify-center">
-                <img src={require("../../../../assets/icon/coupon.png")}  alt="쿠폰" size={28} />
+                <div className="absolute bottom-11 right-5 flex items-center justify-center">
+                  <img
+                    src={require("../../../../assets/icon/coupon.png")}
+                    alt="쿠폰"
+                    className="w-16 h-16 object-contain"
+                  />
               </div>
               )}            
             </div>

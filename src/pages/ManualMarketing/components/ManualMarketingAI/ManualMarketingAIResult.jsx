@@ -383,7 +383,7 @@ const ManualMarketingAIResult = () => {
                         checked={checkedBox}
                         onChange={(e) => setCheckedBox(e.target.checked)}
                     />
-                    <p className="px-1">해당하는 매장입니까?</p>
+                    <p className="px-1">민생 회복 소비 쿠폰</p>
                 </label>
             </div>
 

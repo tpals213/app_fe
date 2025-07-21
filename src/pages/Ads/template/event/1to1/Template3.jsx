@@ -166,9 +166,9 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
 
 
             {/* ✅ 상하좌우 50px 더 큰 배경 div */}
-            <div className="absolute left-[7.42%]"
+            <div className="absolute w-full"
                 style={{ top: `${(855 / 1024) * 100}%` }}>
-                <p className="text-white text-left break-keep pb-2"
+                <p className="text-white text-center break-keep pb-2"
                     style={{
                         color: "#FFF",
                         fontFeatureSettings: "'case' on",
@@ -181,7 +181,7 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                     }}>
                     {storeName}
                 </p>
-                <p className="text-white text-left break-keep"
+                <p className="text-white text-center break-keep"
                     style={{
                         color: "rgba(255, 255, 255, 0.80)",
                         fontFeatureSettings: "'case' on",

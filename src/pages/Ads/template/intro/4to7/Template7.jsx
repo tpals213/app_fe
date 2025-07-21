@@ -261,7 +261,7 @@ const Template7 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         color: "#FFF",
                         fontFeatureSettings: "'case' on",
                         fontFamily: "Pretendard",
-                        fontSize: `${48 * (431 / 1024)}px`,
+                        fontSize: `${47 * (431 / 1024)}px`,
                         fontStyle: "normal",
                         fontWeight: 700,
                         lineHeight: "normal",

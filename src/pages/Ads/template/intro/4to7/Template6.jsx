@@ -230,7 +230,7 @@ const Template6 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                 </p>
             </div>
             <div className="absolute"
-                style={{ top: `${(183 / 1792) * 100}%`, left: `${(125 / 1024) * 100}%` }}>
+                style={{ top: `${(183 / 1792) * 100}%`, left: `${(125 / 1024) * 101}%` }}>
                 <p className="text-white text-left break-keep"
                     style={{
                         color: "#000",
