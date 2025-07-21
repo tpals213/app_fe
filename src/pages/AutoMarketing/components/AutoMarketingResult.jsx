@@ -95,10 +95,10 @@ const AutoMarketingResult = () => {
     };
 
     const sheetHeights = {
-        channel: "h-[45%]",
-        title: "h-[70%]",
-        style: "h-[70%]",
-        age: "h-[40%]",
+        channel: "h-[50%]",
+        title: "h-[75%]",
+        style: "h-[75%]",
+        age: "h-[45%]",
     };
 
     // 바텀 시트 초기 값 설정
