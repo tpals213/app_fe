@@ -5,53 +5,56 @@ import axios from "axios";
 const ManualMarketingAILoading = () => {
     const location = useLocation();
     const manualData = location.state;
+    const aiRec = manualData.aiRec;
     const navigate = useNavigate();
     const [stepStates, setStepStates] = useState(["idle", "idle", "idle"]);
 
     useEffect(() => {
-    let timers = [];
+        let timers = [];
 
-    const sendGenerateRequest = async () => {
-        setStepStates(["loading", "idle", "idle"]);
+        const sendGenerateRequest = async () => {
+            setStepStates(["loading", "idle", "idle"]);
 
-        timers.push(setTimeout(() => setStepStates(["done", "loading", "idle"]), 1200));
-        timers.push(setTimeout(() => setStepStates(["done", "done", "loading"]), 2200));
+            timers.push(setTimeout(() => setStepStates(["done", "loading", "idle"]), 1200));
+            timers.push(setTimeout(() => setStepStates(["done", "done", "loading"]), 2200));
 
-        const start = Date.now();
-        try {
-            const response = await axios.post(
-                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/manual/app`,
-                manualData,
-                {
-                    headers: { "Content-Type": "application/json" },
-                }
-            );
-            const end = Date.now();
-            const elapsed = end - start;
-            const minVisible = 3000; // 최소 전체 로딩 시간
-            const remaining = elapsed < minVisible ? minVisible - elapsed : 0;
+            const start = Date.now();
+            try {
+                const response = await axios.post(
+                    `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/manual/app`,
+                    manualData,
+                    {
+                        headers: { "Content-Type": "application/json" },
+                    }
+                );
+                const end = Date.now();
+                const elapsed = end - start;
+                const minVisible = 3000; // 최소 전체 로딩 시간
+                const remaining = elapsed < minVisible ? minVisible - elapsed : 0;
 
-            timers.push(setTimeout(() => {
-                setStepStates(["done", "done", "done"]);
-            }, remaining)); // ✅ 마지막 문구도 응답 직전 타이밍에 맞춰 띄움
+                timers.push(setTimeout(() => {
+                    setStepStates(["done", "done", "done"]);
+                }, remaining)); // ✅ 마지막 문구도 응답 직전 타이밍에 맞춰 띄움
 
-            timers.push(setTimeout(() => {
-                navigate(`/manual/marketing/ai/result/`, {
-                    state: response.data,
-                });
-            }, remaining + 800)); // ✅ 마지막 문구 잠깐 보여주고 이동
+                const data = [response.data, aiRec]
 
-        } catch (error) {
-            console.error("자동화 광고 생성 중 오류:", error);
-            alert("광고 생성에 실패했습니다. 다시 시도해주세요.");
-            navigate(-1);
-        }
-    };
+                timers.push(setTimeout(() => {
+                    navigate(`/manual/marketing/ai/result/`, {
+                        state: data,
+                    });
+                }, remaining + 800)); // ✅ 마지막 문구 잠깐 보여주고 이동
 
-    sendGenerateRequest();
+            } catch (error) {
+                console.error("자동화 광고 생성 중 오류:", error);
+                alert("광고 생성에 실패했습니다. 다시 시도해주세요.");
+                navigate(-1);
+            }
+        };
 
-    return () => timers.forEach(clearTimeout);
-}, [manualData, navigate]);
+        sendGenerateRequest();
+
+        return () => timers.forEach(clearTimeout);
+    }, [manualData, navigate, aiRec]);
 
 
     const renderStep = (status, label) => {

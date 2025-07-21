@@ -38,6 +38,7 @@ const ManualMarketingAI = () => {
     const [aiTitle, setAiTitle] = useState("")
     const [aiAge, setAiAge] = useState("")
     const [aiStyle, setAiStyle] = useState("")
+    const [aiRec, setAiRec] = useState({})
 
     // AI 추천 가져오기
     useEffect(() => {
@@ -52,6 +53,7 @@ const ManualMarketingAI = () => {
                         },
                     }
                 );
+                setAiRec(response.data)
                 setAiChannel(response.data.channel)
                 setAiTitle(response.data.title)
                 setAiAge(response.data.female_text)
@@ -71,7 +73,8 @@ const ManualMarketingAI = () => {
         detail_category_name : data.detail_category_name,
         store_business_number: data.store_business_number,
         main: data.main,
-        temp: data.temp
+        temp: data.temp,
+        aiRec: aiRec
     }
 
     // 최종 로딩창으로 넘기기

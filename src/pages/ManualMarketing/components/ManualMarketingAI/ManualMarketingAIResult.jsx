@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import AdsSwiper from "../../../Ads/components/detailComponents/AdsSwiper";
 import SelectOptionButton from "../../../AutoMarketing/components/detailComponents/SelectOptionButton";
@@ -54,7 +54,8 @@ const ManualMarketingAIResult = () => {
         detail_category_name,
         prompt,
         customText
-    } = state || {};
+    } = state[0] || {};
+    const aiRec = state[1]
 
     const [rePrompt, setRePrompt] = useState(prompt)
 
@@ -89,23 +90,19 @@ const ManualMarketingAIResult = () => {
     // 바텀 시트 초기 값 설정
     // 나이
     const defaultAge = core_f?.match(/\d{2}/)?.[0] || "30"; // 예: "50" 추출
-    const recommendedAgeRef = useRef(core_f?.match(/\d{2}/)?.[0] || "30");
-    const [selectedAge, setSelectedAge] = useState(recommendedAgeRef.current);
+    const [selectedAge, setSelectedAge] = useState(defaultAge);
 
     // 주제
     const defaultTitle = initTitle || "1"; // 문자열 "1"로 고정해야 titleOptions 키와 일치
-    const recommendedTitleRef = useRef(defaultTitle);
     const [selectedTitle, setSelectedTitle] = useState(defaultTitle);
     const [adText, setAdText] = useState(customText || "")
 
     // 채널
     const defaultChannel = initChannel || "1";
-    const recommendedChannelRef = useRef(defaultChannel)
     const [selectedChannel, setSelectedChannel] = useState(defaultChannel)
 
     // 스타일
     const defaultStyle = initStyle || "1";
-    const recommendedStyleRef = useRef(defaultStyle)
     const [selectedStyle, setSelectedStyle] = useState(defaultStyle)
 
     const [selections, setSelections] = useState({
@@ -324,7 +321,7 @@ const ManualMarketingAIResult = () => {
                 {activeOption === "channel" && (
                     <ChannelOptionSheet
                         selected={selectedChannel}
-                        recommended={recommendedChannelRef.current}
+                        recommended={aiRec.channel}
                         onSelect={(value) => {
                             setSelectedChannel(value);
                             setSelections(prev => ({ ...prev, channel: value }));
@@ -335,7 +332,7 @@ const ManualMarketingAIResult = () => {
                 {activeOption === "title" && (
                     <TitleOptionSheet
                         selected={selectedTitle}
-                        recommended={recommendedTitleRef.current}
+                        recommended={aiRec.title}
                         onSelect={(value) => {
                             setSelectedTitle(value);
                             setSelections(prev => ({ ...prev, title: value }));
@@ -353,7 +350,7 @@ const ManualMarketingAIResult = () => {
                 {activeOption === "age" && (
                     <AgeOptionSheet
                         selected={selectedAge}
-                        recommended={recommendedAgeRef.current}
+                        recommended={aiRec.female_text.match(/\d{2}/)?.[0]}
                         onSelect={(value) => {
                             setSelectedAge(value);
                             setSelections(prev => ({ ...prev, age: value }));
@@ -364,7 +361,7 @@ const ManualMarketingAIResult = () => {
                 {activeOption === "style" && (
                     <StyleOptionSheet
                         selected={selectedStyle}
-                        recommended={recommendedStyleRef.current}
+                        recommended={aiRec.style}
                         storeBusinessNumber= {storeBusinessNumber}
                         onSelect={(value) => {
                             setSelectedStyle(value);

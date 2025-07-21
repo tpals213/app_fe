@@ -57,7 +57,7 @@ const Step3 = ({ data, updateData, aiChannel, onNext, onBack }) => {
       </div>
 
       {attempted && !isValid && (
-        <p className="text-lg text-red-500 pt-2">채널을 선택해주세요.</p>
+        <p className="text-lg text-red-500 pt-2 transform -translate-y-8">채널을 선택해주세요.</p>
       )}
 
       <div className="flex flex-wrap gap-x-3 gap-y-4 justify-start pb-16">
