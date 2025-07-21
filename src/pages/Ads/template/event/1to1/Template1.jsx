@@ -69,20 +69,20 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
             0, 0, targetWidth, targetHeight
             );
 
-            // 선 그리기
-            ctx.beginPath();
-            ctx.moveTo(targetWidth * (153 / 1024), targetHeight * (100 / 1024));
-            ctx.lineTo(targetWidth * (874 / 1024), targetHeight * (100 / 1024));
-            ctx.lineWidth = 4;
-            ctx.strokeStyle = "#FFF";
-            ctx.stroke();
+            // 선 그리기 => 피그마에 없어서 임시 지우기
+            // ctx.beginPath();
+            // ctx.moveTo(targetWidth * (153 / 1024), targetHeight * (100 / 1024));
+            // ctx.lineTo(targetWidth * (874 / 1024), targetHeight * (100 / 1024));
+            // ctx.lineWidth = 4;
+            // ctx.strokeStyle = "#FFF";
+            // ctx.stroke();
 
-            ctx.beginPath();
-            ctx.moveTo(targetWidth * (153 / 1024), targetHeight * (188 / 1024));
-            ctx.lineTo(targetWidth * (874 / 1024), targetHeight * (188 / 1024));
-            ctx.lineWidth = 4;
-            ctx.strokeStyle = "#FFF";
-            ctx.stroke();
+            // ctx.beginPath();
+            // ctx.moveTo(targetWidth * (153 / 1024), targetHeight * (188 / 1024));
+            // ctx.lineTo(targetWidth * (874 / 1024), targetHeight * (188 / 1024));
+            // ctx.lineWidth = 4;
+            // ctx.strokeStyle = "#FFF";
+            // ctx.stroke();
 
             // 오버레이 요소 그리기 (비율 기반 위치 및 크기)
             const hotX = targetWidth * (699 / 1024);
