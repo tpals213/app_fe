@@ -342,7 +342,7 @@ const AutoMarketingResult = () => {
             });
 
             const imageData = canvas.toDataURL("image/png", 1.0);
-            window.Android?.shareInstagramBase64(imageData);
+            window.Android?.shareInstagramBase64(imageData, instaText);
 
             navigate(`/auto/marketing/final`, {
                 state: {
