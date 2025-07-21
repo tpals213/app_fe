@@ -86,7 +86,7 @@ const Template2 = ({ imageUrl, text, storeName, roadName, weather, tag, weekday,
     }, [imageUrl, text]);
 
     const formatStoreName = (name) => {
-        const chunkSize = 9;
+        const chunkSize = 8;
         let result = "";
         for (let i = 0; i < name.length; i += chunkSize) {
             result += name.slice(i, i + chunkSize) + "\n";
