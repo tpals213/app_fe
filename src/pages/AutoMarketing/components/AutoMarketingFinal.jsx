@@ -114,10 +114,19 @@ const AutoMarketingFinal = () => {
         }
     }
 
+    const returnHome = () => {
+        navigate("/ads/main", { state: { storeBusinessNumber } });
+    }
+
 
     return (
-        <div className="p-6">
-            <h1 className="text-3xl font-bold pb-10 pt-6">
+        <div className="p-6 pt-4">
+            <div className="flex justify-between items-center">
+                <button onClick={returnHome}>✕</button>
+                <h2 className="text-lg font-semibold">AI 홍보 이미지 업로드</h2>
+                <span className="w-6" />
+            </div>
+            <h1 className="text-3xl font-bold pb-8 pt-4">
                 {channelName}에 {titleName}를 포스팅했습니다.
             </h1>
 
