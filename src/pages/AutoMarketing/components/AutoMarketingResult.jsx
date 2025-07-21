@@ -10,7 +10,6 @@ import TitleOptionSheet from "./detailComponents/BottomSheet/TitleOptionSheet"
 import ChannelOptionSheet from "./detailComponents/BottomSheet/ChannelOptionSheet";
 import StyleOptionSheet from "./detailComponents/BottomSheet/StyleOptionSheet";
 import { toCanvas } from "html-to-image";
-import axios from "axios";
 
 const styleOptions = {
     "1": "3D 감성", "2": "포토실사", "3": "캐릭터/만화",
@@ -342,7 +341,16 @@ const AutoMarketingResult = () => {
             });
 
             const imageData = canvas.toDataURL("image/png", 1.0);
-            window.Android?.shareInstagramBase64(imageData, instaText);
+
+            if (selections.channel === "1") {
+                // 카카오톡
+                window.Android?.shareKakaoTalk(imageData);
+            } else if (selections.channel === "3") {
+                // 인스타그램
+                window.Android?.shareInstagramBase64(imageData, instaText);
+            } else {
+                alert("지원하지 않는 채널입니다.");
+            }
 
             navigate(`/auto/marketing/final`, {
                 state: {
@@ -374,19 +382,7 @@ const AutoMarketingResult = () => {
 
 
 
-    const uploadBase64Image = async (base64Image) => {
-        try {
-            const res = await axios.post(
-                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/posting`, // 예: FastAPI 엔드포인트
-                { image_base64: base64Image },
-                { headers: { "Content-Type": "application/json" } }
-            );
-            return res.data?.url; // 업로드된 이미지 URL 반환
-        } catch (err) {
-            console.error("업로드 실패", err);
-            return null;
-        }
-    };
+   
 
 
 
