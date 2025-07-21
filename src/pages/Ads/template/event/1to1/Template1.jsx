@@ -184,10 +184,10 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                     style={{
                         color: "#FFFB00",
                         fontFeatureSettings: "'case' on",
-                        fontFamily: "Pretendard",
-                        fontSize: `${78 * (431 / 1024)}px`,
+                        fontFamily: "Jalnan2TTF",
+                        fontSize: `${74 * (431 / 1024)}px`,
                         fontStyle: "normal",
-                        fontWeight: 700,
+                        fontWeight: 400,
                         lineHeight: `${80 * (431 / 1024)}px`,
                         whiteSpace: "pre-line",
                     }}
@@ -201,15 +201,15 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
 
             {/* ✅ 상하좌우 50px 더 큰 배경 div */}
             <div className="absolute w-full"
-                style={{ top: `${(870 / 1024) * 100}%`, left: "50%", transform: "translateX(-50%)" }}>
+                style={{ top: `${(870 / 1024) * 95}%`, left: "50%", transform: "translateX(-50%)" }}>
                 <p className="text-white text-center break-keep"
                     style={{
                         color: "#FFF",
                         fontFeatureSettings: "'case' on",
                         fontFamily: "Pretendard",
-                        fontSize: `${48 * (431 / 1024)}px`,
+                        fontSize: `${36 * (431 / 1024)}px`,
                         fontStyle: "normal",
-                        fontWeight: 800,
+                        fontWeight: 600,
                         lineHeight: `${50 * (431 / 1024)}px`,
                         whiteSpace: "pre-line",
                     }}>
@@ -220,7 +220,7 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         color: "rgba(255, 255, 255, 0.80)",
                         fontFeatureSettings: "'case' on",
                         fontFamily: "Pretendard",
-                        fontSize: `${36 * (431 / 1024)}px`,
+                        fontSize: `${30 * (431 / 1024)}px`,
                         fontStyle: "normal",
                         fontWeight: 500,
                         lineHeight: `${50 * (431 / 1024)}px`,

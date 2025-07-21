@@ -155,7 +155,7 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         fontSize: `${40 * (431 / 1024)}px`,
                         fontStyle: "normal",
                         fontWeight: 400,
-                        lineHeight: `${35 * (431 / 1024)}px`,
+                        lineHeight: `${41 * (431 / 1024)}px`,
                         whiteSpace: "pre-line",
                     }}
                     data-html2canvas-ignore={isCaptured ? "true" : "false"}

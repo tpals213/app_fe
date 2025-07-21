@@ -131,17 +131,22 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
             </div>
 
 
-            <div className="absolute top-[58.98%] left-[7.42%]">
+            <div className="absolute top-[56.08%] left-[8.42%]">
                 {/* ✅ 파란색 배경 (글씨보다 위아래 4px, 양옆 8px 크게 설정) */}
-                <div className="bg-[#09C5FE] px-1 h-[24px] flex items-center justify-center">
+                <div className="bg-[#09C5FE] px-1.5 h-[24px] flex items-center justify-center">
                     {/* ✅ 텍스트 */}
-                    <p className="text-white text-center font-pretendard text-[16px] font-normal leading-[16px]">
+                    <p
+                        className="text-white text-center text-[12px] font-normal leading-[16px]"
+                        style={{
+                            fontFamily: "DoHyeon"
+                        }}
+                    >
                         이벤트
                     </p>
                 </div>
             </div>
 
-            <div className="absolute w-[70%] top-[66.21%] left-[7.42%]">
+            <div className="absolute w-[70%] top-[63.21%] left-[7.12%]">
                 <p
                     contentEditable
                     suppressContentEditableWarning
@@ -151,10 +156,10 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         color: "#FFF",
                         fontFeatureSettings: "'case' on",
                         fontFamily: "Pretendard",
-                        fontSize: `${48 * (431 / 1024)}px`,
+                        fontSize: `${55 * (431 / 1024)}px`,
                         fontStyle: "normal",
                         fontWeight: 700,
-                        lineHeight: `${64 * (431 / 1024)}px`,
+                        lineHeight: `${60 * (431 / 1024)}px`,
                         whiteSpace: "pre-line",
                     }}
                     data-html2canvas-ignore={isCaptured ? "true" : "false"}
@@ -167,13 +172,13 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
 
             {/* ✅ 상하좌우 50px 더 큰 배경 div */}
             <div className="absolute w-full"
-                style={{ top: `${(855 / 1024) * 100}%` }}>
-                <p className="text-white text-center break-keep pb-2"
+                style={{ top: `${(855 / 1024) * 99}%` }}>
+                <p className="text-white text-center break-keep"
                     style={{
                         color: "#FFF",
                         fontFeatureSettings: "'case' on",
                         fontFamily: "Pretendard",
-                        fontSize: `${40 * (431 / 1024)}px`,
+                        fontSize: `${37 * (431 / 1024)}px`,
                         fontStyle: "normal",
                         fontWeight: 700,
                         lineHeight: `${48 * (431 / 1024)}px`,
@@ -186,7 +191,7 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         color: "rgba(255, 255, 255, 0.80)",
                         fontFeatureSettings: "'case' on",
                         fontFamily: "Pretendard",
-                        fontSize: `${36 * (431 / 1024)}px`,
+                        fontSize: `${30 * (431 / 1024)}px`,
                         fontStyle: "normal",
                         fontWeight: 500,
                         lineHeight: `${36 * (431 / 1024)}px`,
