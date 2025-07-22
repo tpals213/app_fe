@@ -32,12 +32,20 @@ const useTokenInfo = () => {
             setInitialTokenTotal(
                 (Number(res.data.onetime) || 0) + (Number(res.data.subscription) || 0)
             );
+            const total =
+                (Number(res.data.onetime) || 0) + (Number(res.data.subscription) || 0);
+
+            return total;
         } catch (err) {
             console.error("토큰 정보 조회 실패", err);
         }
     };
 
-    const deductToken = async () => {
+    const deductToken = async (total) => {
+        if (total <= 0) {
+            throw new Error("잔여 토큰 없음");
+        }
+
         try {
             const user_id = parseInt(localStorage.getItem("user_id"));
             const res = await axios.post(
@@ -57,6 +65,7 @@ const useTokenInfo = () => {
             alert("토큰 차감에 실패했습니다.");
         }
     };
+
 
     return {
         tokenInfo,
