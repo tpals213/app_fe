@@ -389,7 +389,7 @@ const AutoMarketingResult = () => {
 
     return (
         <div className="p-4 bg-white text-black min-h-screen">
-            <div className="flex justify-between items-center pb-4">
+            <div className="flex justify-between items-center pt-4">
                 <button onClick={returnHome}>✕</button>
                 <h2 className="text-lg font-semibold">AI 홍보 이미지 생성</h2>
                 <span className="w-6" />
