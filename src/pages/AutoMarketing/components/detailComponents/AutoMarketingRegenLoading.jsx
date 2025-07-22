@@ -1,10 +1,19 @@
 import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
+import useTokenInfo from "../../../../hooks/useTokenInfo";
 
 const AutoMarketingRegenLoading = () => {
     const navigate = useNavigate();
     const { state } = useLocation();
+
+    const {
+        tokenInfo,
+        initialTokenTotal,
+        isTokenDeducted,
+        fetchTokenInfo,
+        deductToken,
+    } = useTokenInfo();
 
     const {
         style,
@@ -18,7 +27,7 @@ const AutoMarketingRegenLoading = () => {
         detail_category_name,
         road_name,
         store_business_number,
-        ad_text
+        ad_text,
     } = state || {};
 
     const [stepStates, setStepStates] = useState(["idle", "idle", "idle"]);
@@ -30,8 +39,18 @@ const AutoMarketingRegenLoading = () => {
             // 단계별로 순차적으로 상태 설정
             setStepStates(["loading", "idle", "idle"]);
 
-            timers.push(setTimeout(() => setStepStates(["done", "loading", "idle"]), 1200));
-            timers.push(setTimeout(() => setStepStates(["done", "done", "loading"]), 2200));
+            timers.push(
+                setTimeout(
+                    () => setStepStates(["done", "loading", "idle"]),
+                    1200
+                )
+            );
+            timers.push(
+                setTimeout(
+                    () => setStepStates(["done", "done", "loading"]),
+                    2200
+                )
+            );
 
             const payload = {
                 store_business_number,
@@ -45,7 +64,7 @@ const AutoMarketingRegenLoading = () => {
                 store_name,
                 detail_category_name,
                 road_name,
-                ad_text
+                ad_text,
             };
 
             const start = Date.now();
@@ -59,19 +78,24 @@ const AutoMarketingRegenLoading = () => {
 
                 const elapsed = end - start;
                 const MIN_DISPLAY_TIME = 3000;
-                const remaining = elapsed < MIN_DISPLAY_TIME ? MIN_DISPLAY_TIME - elapsed : 0;
+                const remaining =
+                    elapsed < MIN_DISPLAY_TIME ? MIN_DISPLAY_TIME - elapsed : 0;
 
                 // ✅ 스타일 분석 완료 문구는 API 응답 직전에 맞춤
-                timers.push(setTimeout(() => {
-                    setStepStates(["done", "done", "done"]);
-                }, remaining));
+                timers.push(
+                    setTimeout(() => {
+                        setStepStates(["done", "done", "done"]);
+                    }, remaining)
+                );
 
                 // ✅ 결과 페이지 이동은 0.8초 정도 후
-                timers.push(setTimeout(() => {
-                    navigate(`/auto/marketing/result`, {
-                        state: response.data,
-                    });
-                }, remaining + 800));
+                timers.push(
+                    setTimeout(() => {
+                        navigate(`/auto/marketing/result`, {
+                            state: response.data,
+                        });
+                    }, remaining + 800)
+                );
             } catch (error) {
                 console.error("자동화 광고 생성 중 오류:", error);
                 alert("광고 생성에 실패했습니다. 다시 시도해주세요.");
@@ -79,25 +103,31 @@ const AutoMarketingRegenLoading = () => {
             }
         };
 
-        sendReGenerateRequest();
+        const init = async () => {
+            await fetchTokenInfo();
+            await deductToken();
+            await sendReGenerateRequest();
+        };
 
+        init();
         return () => timers.forEach(clearTimeout);
-    }, [
-        store_business_number,
-        style,
-        title,
-        channel,
-        age,
-        prompt,
-        main,
-        temp,
-        store_name,
-        detail_category_name,
-        road_name,
-        navigate,
-        ad_text
-    ]);
-
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+    // }, [
+    //     store_business_number,
+    //     style,
+    //     title,
+    //     channel,
+    //     age,
+    //     prompt,
+    //     main,
+    //     temp,
+    //     store_name,
+    //     detail_category_name,
+    //     road_name,
+    //     navigate,
+    //     ad_text,
+    // ]);
 
     const renderStep = (status, label) => {
         if (status === "loading") {
@@ -121,14 +151,31 @@ const AutoMarketingRegenLoading = () => {
     return (
         <div className="fixed inset-0 bg-white z-50 flex flex-col justify-center items-center">
             <div className="text-5xl text-purple-500 pb-8 animate-bounce">
-                <svg className="w-16 h-16" fill="currentColor" viewBox="0 0 20 20">
+                <svg
+                    className="w-16 h-16"
+                    fill="currentColor"
+                    viewBox="0 0 20 20"
+                >
                     <path d="M10 0C4.5 0 0 4.5 0 10s4.5 10 10 10 10-4.5 10-10S15.5 0 10 0z" />
                 </svg>
             </div>
-            <p className="text-center font-bold text-lg pb-2">토큰 1개가 소모됩니다.</p>
-            <p className="text-center text-sm text-gray-500 pb-4">(잔여토큰 14/50)</p>
-            <p className="text-center font-semibold pb-4">조금만 기다려주세요...</p>
-            <p className="text-center font-bold text-lg pb-2">내 가게에 딱! 맞는</p>
+            <p className="text-center font-bold text-lg pb-2">
+                토큰 1개가 소모됩니다.
+            </p>
+            <p className="text-center text-sm text-gray-500 pb-4">
+                {Number.isFinite(tokenInfo.total) &&
+                Number.isFinite(initialTokenTotal)
+                    ? isTokenDeducted
+                        ? `(잔여토큰 ${tokenInfo.total}/${initialTokenTotal})`
+                        : `(잔여토큰 ${tokenInfo.total})`
+                    : `(잔여토큰 로딩중...)`}
+            </p>
+            <p className="text-center font-semibold pb-4">
+                조금만 기다려주세요...
+            </p>
+            <p className="text-center font-bold text-lg pb-2">
+                내 가게에 딱! 맞는
+            </p>
             <div className="text-center font-bold text-lg space-y-1">
                 {renderStep(stepStates[0], "홍보메뉴")}
                 {renderStep(stepStates[1], "맞춤광고")}

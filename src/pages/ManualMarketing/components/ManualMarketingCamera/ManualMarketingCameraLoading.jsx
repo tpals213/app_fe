@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
+import useTokenInfo from "../../../../hooks/useTokenInfo";
 
 const ManualMarketingCameraLoading = () => {
   const location = useLocation();
@@ -8,6 +9,13 @@ const ManualMarketingCameraLoading = () => {
   const navigate = useNavigate();
 
   const [stepStates, setStepStates] = useState(["idle", "idle", "idle"]);
+  const {
+        tokenInfo,
+        initialTokenTotal,
+        isTokenDeducted,
+        fetchTokenInfo,
+        deductToken,
+    } = useTokenInfo();
 
   useEffect(() => {
     const timers = [];
@@ -77,9 +85,20 @@ const ManualMarketingCameraLoading = () => {
       }
     };
 
-    fetchData();
-    return () => timers.forEach(clearTimeout);
-  }, [data, navigate]);
+    const init = async () => {
+            await fetchTokenInfo();
+            await deductToken();
+            await fetchData();
+        };
+
+        init();
+        return () => timers.forEach(clearTimeout);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+  //   fetchData();
+  //   return () => timers.forEach(clearTimeout);
+  // }, [data, navigate]);
 
 
 
@@ -112,7 +131,13 @@ const ManualMarketingCameraLoading = () => {
         </svg>
       </div>
       <p className="text-center font-bold text-lg pb-2">토큰 1개가 소모됩니다.</p>
-      <p className="text-center text-sm text-gray-500 pb-4">(잔여토큰 14/50)</p>
+      <p className="text-center text-sm text-gray-500 pb-4">
+        {Number.isFinite(tokenInfo.total) && Number.isFinite(initialTokenTotal)
+                    ? isTokenDeducted
+                        ? `(잔여토큰 ${tokenInfo.total}/${initialTokenTotal})`
+                        : `(잔여토큰 ${tokenInfo.total})`
+                    : `(잔여토큰 로딩중...)`}
+      </p>
       <p className="text-center font-semibold pb-4">조금만 기다려주세요...</p>
       <p className="text-center font-bold text-lg pb-2">내 가게에 딱! 맞는</p>
 
