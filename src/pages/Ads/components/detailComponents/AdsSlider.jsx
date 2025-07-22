@@ -287,7 +287,12 @@ const AdsSlider = ({ imageTemplateList, content, title, useOption, checkImages, 
                       
             {/* 외부 체크박스에 의해 LuTicketPlus 표시 */}              
             {checkedBox && (
-              <div className="absolute bottom-7 right-5 flex items-center justify-center">
+              <div
+                className="absolute right-5 flex items-center justify-center"
+                style={{
+                  bottom: useOption === "3" ? "7vw" : "9.5vw"
+                }}
+              >
                 <img 
                   src={require("../../../../assets/icon/coupon.png")} 
                   className="w-16 h-16"
@@ -352,10 +357,10 @@ const AdsSlider = ({ imageTemplateList, content, title, useOption, checkImages, 
               {/* 외부 체크박스에 의해 LuTicketPlus 표시 */}
               {checkedBox && (
                 <div 
-                    className="absolute right-5 flex items-center justify-center"
-                    style={{
-                     bottom: useOption === "3" ? "7vw" : "9.5vw" // 정사각/세로형에 따라 유동 조절
-                    }}
+                  className="absolute right-5 flex items-center justify-center"
+                  style={{
+                    bottom: useOption === "3" ? "7vw" : "9.5vw"
+                  }}
                 >
                   <img
                     src={require("../../../../assets/icon/coupon.png")}
