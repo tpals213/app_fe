@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import AdsSwiper from "../../Ads/components/detailComponents/AdsSwiper";
+// import AdsSlider from "../../Ads/components/detailComponents/AdsSlider";
 import SelectOptionButton from "../components/detailComponents/SelectOptionButton"
 import InstaTextArea from "../components/detailComponents/InstaTextArea"
 import RetryColor from "../../../assets/main/retry_color.png"

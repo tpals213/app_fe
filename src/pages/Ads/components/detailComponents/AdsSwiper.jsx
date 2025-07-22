@@ -145,7 +145,7 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
         URL.revokeObjectURL(link.href);
       } else {
         // ✅ 템플릿 캡처
-        console.log(`template_${titlePath}_${useOptionPath}_${index}`)
+        // console.log(`template_${titlePath}_${useOptionPath}_${index}`)
         const templateElement = document.getElementById(`template_${titlePath}_${useOptionPath}_${index}`);
         if (!templateElement) {
           console.error("템플릿 요소를 찾을 수 없습니다.");
@@ -168,10 +168,10 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
         if (checkedBox) {
           iconElement = document.createElement("img");
           iconElement.src = couponImgUrl;
-          iconElement.className = "w-10 h-10 object-cover rounded";
+          iconElement.className = "w-16 h-16 object-contain";
           iconElement.style.position = "absolute";
-          iconElement.style.bottom = "0.5rem"; // bottom-2
-          iconElement.style.right = "0.5rem";  // right-
+          iconElement.style.bottom = "28px";
+          iconElement.style.right = "20px"; 
           iconElement.style.zIndex = "99";
 
           templateElement.style.position = "relative"; // 템플릿 요소에 position relative 추가
@@ -273,8 +273,11 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
             
             {/* 외부 체크박스에 의해 LuTicketPlus 표시 */}              
             {checkedBox && (
-              <div className="absolute bottom-6 right-2 w-20 h-20 flex items-center justify-center">
-                <img src={require("../../../../assets/icon/coupon.png")} alt="쿠폰" />
+              <div className="absolute bottom-11 right-5 flex items-center justify-center">
+                <img src={require("../../../../assets/icon/coupon.png")}
+                  alt="쿠폰"
+                  className="w-16 h-16"
+                />
             </div>
             )}
             </div>
@@ -309,7 +312,7 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
                   <img
                     src={require("../../../../assets/icon/coupon.png")}
                     alt="쿠폰"
-                    className="w-16 h-16 object-contain"
+                    className="w-16 h-16"
                   />
               </div>
               )}            
