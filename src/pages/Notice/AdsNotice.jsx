@@ -28,7 +28,7 @@ const AdsNotice = () => {
 
     // 글쓰기 페이지로 이동
     const handleCreateNotice = () => {
-        navigate('/ads/notice/create'); // '/ads/notice/create' 경로로 이동
+        navigate('/ads/notice/create', { state: { storeBusinessNumber : storeBusinessNumber, type : type }}); // '/ads/notice/create' 경로로 이동
     };
 
     // 🔄 뒤로 가기(홈)

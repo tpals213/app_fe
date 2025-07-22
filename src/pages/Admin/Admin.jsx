@@ -12,21 +12,43 @@ const Admin = () => {
         navigate("/ads/notice", { state: { type: type } });
     };
 
-    const redirectCms = () => {
+    const redirectFAQ = () => {
+        navigate("/ads/faq", { state: { type: type } });
+    };
+
+    const redirectFee = () => {
         navigate("/ads/fee", { state: { type: type } });
     };
 
     return (
         <div className="mx-auto p-6">
             <h2 className="text-2xl font-bold pb-10">관리자 페이지 입니다.</h2>
-            <div className="flex flex-row justify-between items-center gap-4">
-                <div className="flex-1">
-                    <button className="w-full border px-4 py-4" onClick={redirectCms}>상품 등록</button>
-                </div>
-                <div className="flex-1">
-                    <button className="w-full border px-4 py-4" onClick={redirectNotice}>공지사항</button>
-                </div>
-            </div>
+            <ul className="flex flex-col gap-4">
+                <li className="flex-1">
+                    <div
+                        className="w-full border px-4 py-4 text-center cursor-pointer"
+                        onClick={redirectFee}
+                    >
+                        상품 등록
+                    </div>
+                </li>
+                <li className="flex-1">
+                    <div
+                        className="w-full border px-4 py-4 text-center cursor-pointer"
+                        onClick={redirectNotice}
+                    >
+                        공지사항
+                    </div>
+                </li>
+                <li className="flex-1">
+                    <div
+                        className="w-full border px-4 py-4 text-center cursor-pointer"
+                        onClick={redirectFAQ}
+                    >
+                        FAQ
+                    </div>
+                </li>
+            </ul>
 
         </div>
     );

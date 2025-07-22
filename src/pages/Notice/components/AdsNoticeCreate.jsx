@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import axios from "axios";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom"; 
 
 const AdsNoticeCreate = () => {
     const [title, setTitle] = useState("");
@@ -11,6 +11,10 @@ const AdsNoticeCreate = () => {
 
     const handleTitleChange = (e) => setTitle(e.target.value);
     const handleContentChange = (e) => setContent(e.target.value);
+
+    const location = useLocation();
+    const type = location.state?.type || {};  // 없을 수도 있으니 fallback 필요
+    const storeBusinessNumber = location.state.storeBusinessNumber
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -39,7 +43,7 @@ const AdsNoticeCreate = () => {
         }
     };
 
-    const handleGoToList = () => navigate("/ads/notice");
+    const handleGoToList = () => navigate("/ads/notice", { state: { storeBusinessNumber : storeBusinessNumber, type : type }});
 
     return (
         <div className="max-w-lg mx-auto p-6">
