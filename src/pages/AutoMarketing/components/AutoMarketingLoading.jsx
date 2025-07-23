@@ -118,7 +118,7 @@ const AutoMarketingLoading = () => {
       <div className="text-center text-sm text-gray-500 pb-4">
         {Number.isFinite(tokenInfo.total) ? (
           <>
-            잔여토큰{" "}
+            잔여 토큰{" "}
             <div className="pt-2">
             <FlipNumbers
               height={16}
@@ -133,7 +133,7 @@ const AutoMarketingLoading = () => {
             </div>
           </>
         ) : (
-          `(잔여토큰 로딩중...)`
+            `(잔여 토큰 로딩중...)`
         )}
       </div>
 

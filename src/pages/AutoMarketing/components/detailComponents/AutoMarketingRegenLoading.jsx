@@ -144,7 +144,7 @@ const AutoMarketingRegenLoading = () => {
             return (
                 <div className="flex items-center space-x-2 text-gray-400 text-sm">
                     <div className="w-4 h-4 rounded-full border-2 border-gray-300 border-t-purple-500 animate-spin"></div>
-                    <span>{label} 분석중이에요</span>
+                    <span>{label} 분석 중이에요</span>
                 </div>
             );
         } else if (status === "done") {
@@ -172,10 +172,10 @@ const AutoMarketingRegenLoading = () => {
             <p className="text-center font-bold text-lg pb-2">
                 토큰 1개가 소모됩니다.
             </p>
-            <p className="text-center text-sm text-gray-500 pb-4">
+            <div className="text-center text-sm text-gray-500 pb-4">
                 {Number.isFinite(tokenInfo.total) ? (
                     <>
-                        잔여토큰{" "}
+                        잔여 토큰{" "}
                         <div className="pt-2">
                             <FlipNumbers
                                 height={16}
@@ -190,9 +190,9 @@ const AutoMarketingRegenLoading = () => {
                         </div>
                     </>
                 ) : (
-                    `(잔여토큰 로딩중...)`
+                        `(잔여 토큰 로딩중...)`
                 )}
-            </p>
+            </div>
             <p className="text-center font-semibold pb-4">
                 조금만 기다려주세요...
             </p>
