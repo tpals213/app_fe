@@ -152,12 +152,12 @@ const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
                         <button
                             type="button"
                             className="relative flex items-center w-full py-3 border border-gray-200 rounded-xl bg-white hover:bg-gray-100 transition"
+                            onClick={handleKakaoLogin}
                         >
                             <img
                                 src={kakao}
                                 alt="kakao Logo"
                                 className="absolute left-4"
-                                onClick={handleKakaoLogin}
                             />
                             <span className="mx-auto text-gray-400">카카오 아이디로 로그인</span>
                         </button>
