@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+  <head><title>Redirecting...</title></head>
+  <body>
+    <p>딥링크 실행 중입니다...</p>
+    <script>
+      const code = new URLSearchParams(location.search).get("code");
+      if (code) {
+        alert("딥링크 시도: yourapp://oauth?code=" + code);
+        window.location.href = "yourapp://oauth?code=" + code;
+      } else {
+        alert("code 없음");
+      }
+    </script>
+  </body>
+</html>
