@@ -68,12 +68,20 @@ const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
     };
 
     const handleKakaoLogin = () => {
-        if (window.Android && window.Android.startKakaoLogin) {
-            window.Android.startKakaoLogin();
+        if (window.Android?.startKakaoLogin) {
+            window.Android.startKakaoLogin(); // ✅ 네이티브 호출
         } else {
-            alert("Android 앱 환경이 아닙니다.");
+            alert("카카오 로그인 기능을 사용할 수 없습니다.");
         }
     };
+
+    // 이후 콜백으로 받을 함수
+    window.kakaoLoginComplete = function (token) {
+        alert(`카카오 로그인 토큰: ${token}`);
+        console.log("✅ 카카오 로그인 토큰:", token);
+        // 여기서 서버로 토큰 전달 or 자동 로그인 처리
+    };
+
 
 
     return (
