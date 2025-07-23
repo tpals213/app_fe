@@ -68,7 +68,8 @@ const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
     };
 
     const REST_API_KEY = "be74c50fa4b6d00ceba261e82be455b7"; // 🔁 실제 키로 교체
-    const REDIRECT_URI = "http://www.wizmarket.ai:53003/ads/login/ouath-bridge"; // ✅ 이걸로 바꿈
+    const REDIRECT_URI = "http://www.wizmarket.ai:53003/bridge.html";
+
 
     const handleKakaoLogin = () => {
         console.log("카카오 로그인 버튼 클릭됨");
