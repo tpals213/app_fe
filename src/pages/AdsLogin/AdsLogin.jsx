@@ -2,9 +2,10 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import Icon from "../../assets/icon/wizMarket_icon.png";
-import appleLogo from "../../assets/login/apple_icon.png";
+// import appleLogo from "../../assets/login/apple_icon.png";
 import googleLogo from "../../assets/login/google_icon.png";
 import naverLogo from "../../assets/login/naver_icon.png";
+import kakao from "../../assets/login/kakao_icon.png";
 
 const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
     const [userId, setUserId] = useState("");
@@ -21,7 +22,6 @@ const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
     //         document.getElementById("auto-login-btn")?.click();
     //     }, 100); // input에 값이 들어간 후 submit 버튼 클릭
     // }, []);
-
 
 
     const handleSubmit = async (e) => {
@@ -66,6 +66,17 @@ const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
     const handleSignup = () => {
         navigate(`/ads/register`, { state: { storeBusinessNumber } });
     };
+
+    const REST_API_KEY = "be74c50fa4b6d00ceba261e82be455b7"; // 🔁 실제 키로 교체
+    const REDIRECT_URI = "http://www.wizmarket.ai:53003/ads/login/ouath-bridge"; // ✅ 이걸로 바꿈
+
+    const handleKakaoLogin = () => {
+        const kakaoAuthUrl = `https://kauth.kakao.com/oauth/authorize?response_type=code&client_id=${REST_API_KEY}&redirect_uri=${encodeURIComponent(REDIRECT_URI)}`;
+
+        // ✅ 로그인 창으로 이동
+        window.location.href = kakaoAuthUrl;
+    };
+
 
     return (
         <div className="p-8">
@@ -125,18 +136,29 @@ const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
                             {/* 텍스트: 가운데 정렬 */}
                             <span className="mx-auto text-gray-400">구글 아이디로 로그인</span>
                         </button>
-                        <button
+                        {/* <button
                             type="button"
                             className="relative flex items-center w-full py-3 border border-gray-200 rounded-xl bg-white hover:bg-gray-100 transition"
                         >
-                            {/* Apple 로고: 왼쪽에 고정 */}
+
                             <img
                                 src={appleLogo}
                                 alt="Apple Logo"
                                 className="absolute left-4"
                             />
-                            {/* 텍스트: 가운데 정렬 */}
                             <span className="mx-auto text-gray-400">애플 아이디로 로그인</span>
+                        </button> */}
+                        <button
+                            type="button"
+                            className="relative flex items-center w-full py-3 border border-gray-200 rounded-xl bg-white hover:bg-gray-100 transition"
+                        >
+                            <img
+                                src={kakao}
+                                alt="kakao Logo"
+                                className="absolute left-4"
+                                onClick={handleKakaoLogin}
+                            />
+                            <span className="mx-auto text-gray-400">카카오 아이디로 로그인</span>
                         </button>
                         <button
                             type="button"
