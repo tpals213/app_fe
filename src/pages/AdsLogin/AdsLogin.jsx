@@ -92,10 +92,24 @@ const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
             );
             const result = response.data;
             console.log("🔐 로그인 성공:", result);
-            const { nickname, email } = result.user || {};
+            const {
+                nickname,
+                email,
+                name,
+                birthday,
+                birthyear,
+                phone_number,
+            } = result.user || {};
 
-        // ✅ 알림 표시
-        alert(`닉네임: ${nickname}\n이메일: ${email}`);
+            // ✅ 알림 표시
+            alert(
+                `닉네임: ${nickname}\n` +
+                `이메일: ${email}\n` +
+                `이름: ${name}\n` +
+                `생일: ${birthday}\n` +
+                `출생년도: ${birthyear}\n` +
+                `전화번호: ${phone_number}`
+            );
             localStorage.setItem("access_token", result.access_token);
             window.location.href = "/main"; // 혹은 원하는 경로로 이동
         } catch (error) {
