@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
 import useTokenInfo from "../../../../hooks/useTokenInfo";
+import FlipNumbers from "react-flip-numbers";
 
 const AutoMarketingRegenLoading = () => {
     const navigate = useNavigate();
@@ -9,8 +10,6 @@ const AutoMarketingRegenLoading = () => {
 
     const {
         tokenInfo,
-        initialTokenTotal,
-        isTokenDeducted,
         fetchTokenInfo,
         deductToken,
     } = useTokenInfo();
@@ -104,9 +103,20 @@ const AutoMarketingRegenLoading = () => {
         };
 
         const init = async () => {
-            await fetchTokenInfo();
-            await deductToken();
-            await sendReGenerateRequest();
+            try {
+                const total = await fetchTokenInfo();
+                if (!Number.isFinite(total) || total <= 0) {
+                    alert("이용 가능한 토큰이 없습니다. 결제 페이지로 이동합니다.");
+                    return navigate("/myticket");
+                }
+
+                await deductToken(total); // ✅ 이 시점에서만 차감
+                await sendReGenerateRequest(); // ✅ 차감 성공 후에만 생성 요청
+            } catch (err) {
+                console.error("토큰 검사 중 오류:", err);
+                alert("토큰 정보를 불러오는 중 오류가 발생했습니다.");
+                navigate("/myticket");
+            }
         };
 
         init();
@@ -163,12 +173,25 @@ const AutoMarketingRegenLoading = () => {
                 토큰 1개가 소모됩니다.
             </p>
             <p className="text-center text-sm text-gray-500 pb-4">
-                {Number.isFinite(tokenInfo.total) &&
-                Number.isFinite(initialTokenTotal)
-                    ? isTokenDeducted
-                        ? `(잔여토큰 ${tokenInfo.total}/${initialTokenTotal})`
-                        : `(잔여토큰 ${tokenInfo.total})`
-                    : `(잔여토큰 로딩중...)`}
+                {Number.isFinite(tokenInfo.total) ? (
+                    <>
+                        잔여토큰{" "}
+                        <div className="pt-2">
+                            <FlipNumbers
+                                height={16}
+                                width={12}
+                                color="#6B21A8"
+                                background="transparent"
+                                numbers={tokenInfo.total.toString()}
+                                play
+                                duration={1.3}
+                                perspective={80}
+                            />
+                        </div>
+                    </>
+                ) : (
+                    `(잔여토큰 로딩중...)`
+                )}
             </p>
             <p className="text-center font-semibold pb-4">
                 조금만 기다려주세요...
