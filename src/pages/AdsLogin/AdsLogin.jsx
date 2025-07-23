@@ -68,7 +68,7 @@ const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
     };
 
     const REST_API_KEY = "be74c50fa4b6d00ceba261e82be455b7"; // 🔁 실제 키로 교체
-    const REDIRECT_URI = "http://www.wizmarket.ai:53003/bridge.html";
+    const REDIRECT_URI = "http://www.wizmarket.ai:58003/bridge.html";
 
 
     const handleKakaoLogin = () => {
