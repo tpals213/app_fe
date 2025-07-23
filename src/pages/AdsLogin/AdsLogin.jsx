@@ -67,16 +67,12 @@ const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
         navigate(`/ads/register`, { state: { storeBusinessNumber } });
     };
 
-    const REST_API_KEY = "be74c50fa4b6d00ceba261e82be455b7"; // 🔁 실제 키로 교체
-    const REDIRECT_URI = "http://www.wizmarket.ai:58003/bridge.html";
-
-
     const handleKakaoLogin = () => {
-        console.log("카카오 로그인 버튼 클릭됨");
-        const kakaoAuthUrl = `https://kauth.kakao.com/oauth/authorize?response_type=code&client_id=${REST_API_KEY}&redirect_uri=${encodeURIComponent(REDIRECT_URI)}`;
-
-        // ✅ 로그인 창으로 이동
-        window.location.href = kakaoAuthUrl;
+        if (window.Android && window.Android.startKakaoLogin) {
+            window.Android.startKakaoLogin();
+        } else {
+            alert("Android 앱 환경이 아닙니다.");
+        }
     };
 
 
