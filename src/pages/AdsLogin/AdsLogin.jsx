@@ -71,6 +71,7 @@ const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
     const REDIRECT_URI = "http://www.wizmarket.ai:53003/ads/login/ouath-bridge"; // ✅ 이걸로 바꿈
 
     const handleKakaoLogin = () => {
+        console.log("카카오 로그인 버튼 클릭됨");
         const kakaoAuthUrl = `https://kauth.kakao.com/oauth/authorize?response_type=code&client_id=${REST_API_KEY}&redirect_uri=${encodeURIComponent(REDIRECT_URI)}`;
 
         // ✅ 로그인 창으로 이동
