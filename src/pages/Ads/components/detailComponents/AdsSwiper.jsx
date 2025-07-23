@@ -267,19 +267,19 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
               )}
             </div>
 
-            <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 flex justify-center items-center cursor-pointer w-16 h-16">
+            {/* <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 flex justify-center items-center cursor-pointer w-16 h-16">
               <img src={checkImages.includes(0) ? require("../../../../assets/icon/check_icon.png") : require("../../../../assets/icon/non_check_icon.png")} alt={checkImages.includes(0) ? "Checked" : "Non-checked"} className="w-full h-full" />
-            </div>
+            </div> */}
             
             {/* 외부 체크박스에 의해 LuTicketPlus 표시 */}              
-            {checkedBox && (
+            {/* {checkedBox && (
               <div className="absolute bottom-11 right-5 flex items-center justify-center">
                 <img src={require("../../../../assets/icon/coupon.png")}
                   alt="쿠폰"
                   className="w-16 h-16"
                 />
             </div>
-            )}
+            )} */}
             </div>
         </SwiperSlide>
 
