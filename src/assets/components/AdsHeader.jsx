@@ -89,8 +89,9 @@ const AdsHeader = ({ imageList, data }) => {
 
     // 하드코딩 이미지일 경우에는 다른 페이지 or 무시 or 다르게 처리
     if (currentImage.design_id === 99) {
-      alert("직접 업로드 기능으로 이동합니다!");
-      navigate("/manual/marketing/camera");
+      navigate(`/manual/marketing/camera`, {
+      state: {
+        data: data},});
       return;
     }
     const prompt = imageList[activeIndex]?.prompt || "";  // 안전하게 접근
@@ -184,29 +185,32 @@ const AdsHeader = ({ imageList, data }) => {
 
       {/* 마케팅하기 문구 영역 */}
       <div className="absolute bottom-1 p-8 left-0 right-0 flex flex-col items-start z-10 pointer-events-none">
-    <>
+    <div>
         <p className="text-white text-3xl font-extrabold pb-2">
           {captions[activeIndex]?.title}
         </p>
         <p className="text-white text-lg">{captions[activeIndex]?.line1}</p>
         <p className="text-white text-lg">{captions[activeIndex]?.line2}</p>
         <p className="text-white text-lg">{captions[activeIndex]?.line3}</p>
-    </>
+    </div>
 
       {/* 버튼 렌더링 */}
         <div className="pt-4">
           {mergedImageList[activeIndex]?.design_id === 99 ? (
+            <div className="pointer-events-auto">
       <button
-        onClick={() => navigate("/manual/marketing/camera")}
+        onClick={navAutoPage}
         className="cursor-pointer border border-[#7864F9] bg-[#7864F9] rounded-2xl px-8 py-2 flex items-center"
       >
         <span className="text-white text-xl">사진올리기</span>
         <img src={require("../icon/camera_icon.png")} alt="카메라 아이콘" className="inline-block pl-2" />
       </button>
+      </div>
     ) : (
+        <div className="pointer-events-auto">
           <div
             onClick={navAutoPage} // 또는 원하는 클릭 함수
-            className="cursor-pointer border border-[#7864F9] bg-[#7864F9] rounded-2xl px-8 py-2  flex items-center pointer-events-auto"
+            className="cursor-pointer border border-[#7864F9] bg-[#7864F9] rounded-2xl px-8 py-2  flex items-center"
           >
             <span className="text-white text-xl">마케팅하기</span>
             <img
@@ -215,6 +219,7 @@ const AdsHeader = ({ imageList, data }) => {
               className="inline-block pl-2"
             />
           </div>
+        </div>
           )}
         </div>
       </div>
