@@ -76,10 +76,28 @@ const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
     };
 
     // 이후 콜백으로 받을 함수
-    window.kakaoLoginComplete = function (token) {
+    window.kakaoLoginComplete = async function (token) {
         alert(`카카오 로그인 토큰: ${token}`);
-        console.log("✅ 카카오 로그인 토큰:", token);
-        // 여기서 서버로 토큰 전달 or 자동 로그인 처리
+        try {
+            const response = await axios.post(
+                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/login/kakao`,
+                {
+                    kakao_access_token: token,
+                },
+                {
+                    headers: {
+                        "Content-Type": "application/json",
+                    }
+                }
+            );
+            const result = response.data;
+            console.log("🔐 로그인 성공:", result);
+            localStorage.setItem("access_token", result.access_token);
+            window.location.href = "/main"; // 혹은 원하는 경로로 이동
+        } catch (error) {
+            console.error("로그인 오류:", error);
+            setErrorMessage("서버 오류가 발생했습니다.");
+        }
     };
 
 
