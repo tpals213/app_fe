@@ -7,19 +7,19 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     const canvasRef = useRef(null);
     const textRef = useRef(null);
     const [finalImage, setFinalImage] = useState(null);
-    const [textWidth, setTextWidth] = useState("7.03%");
+    // const [textWidth, setTextWidth] = useState("7.03%");
     const { editBotText, handleBot } = useTextExtraction(text);
 
-    useEffect(() => {
-        const el = textRef.current;
-        if (!el) return;
+    // useEffect(() => {
+    //     const el = textRef.current;
+    //     if (!el) return;
 
-        const lineHeight = parseFloat(getComputedStyle(el).lineHeight);
-        const totalHeight = el.scrollHeight;
-        const lines = Math.round(totalHeight / lineHeight);
-        
-        setTextWidth(lines > 1 ? "11%" : "7.03%");
-    }, [editBotText]);
+    //     const lineHeight = parseFloat(getComputedStyle(el).lineHeight);
+    //     const totalHeight = el.scrollHeight;
+    //     const lines = Math.round(totalHeight / lineHeight);
+
+    //     setTextWidth(lines > 1 ? "11%" : "7.03%");
+    // }, [editBotText]);
     
     useEffect(() => {
         if (!imageUrl) return;
@@ -32,9 +32,13 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
         bgImg.src = "/assets/template_back/intro/1to1/ver2/back.png";
         bgImg.crossOrigin = "Anonymous";
 
-        const cameraImg = new Image();
-        cameraImg.src = "/assets/template_back/intro/1to1/ver2/camera.png";
-        cameraImg.crossOrigin = "Anonymous";
+        // const cameraImg = new Image();
+        // cameraImg.src = "/assets/template_back/intro/1to1/ver2/camera.png";
+        // cameraImg.crossOrigin = "Anonymous";
+
+        const frameImg = new Image();
+        frameImg.src = "/assets/template_back/intro/1to1/ver2/frame.png";
+        frameImg.crossOrigin = "Anonymous";       
 
         img.onload = () => {
             const canvas = canvasRef.current;
@@ -79,15 +83,15 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
             );
 
             // ⬇️ 이후 기존의 선 긋기 및 bgImg, cameraImg 렌더링 코드 추가 ⬇️
-            // (✳️ 생략 없이 그대로 복붙 가능)
 
-            // ... 기존 ctx.beginPath() ~ ctx.stroke() 등 선 그리기 코드
+            // 카메라 프레임 이미지
+            ctx.drawImage(frameImg, 10, 100, 660, 900);
 
             // 배경 이미지
             ctx.drawImage(bgImg, 453, 0, 571, 1024);
 
             // 카메라 이미지
-            ctx.drawImage(cameraImg, 35, 139, 127, 82);
+            // ctx.drawImage(cameraImg, 35, 139, 127, 82);
 
             // ✅ 최종 이미지 저장
             const finalImageUrl = canvas.toDataURL("image/png");
@@ -109,56 +113,22 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
             )}
 
             {/* ✅ 텍스트 오버레이 */}
-            <div className="absolute flex"
-                style={{
-                    top: "50%", // ✅ 상하 중앙 정렬
-                    left: `${(809 / 1024) * 100}%`, // ✅ 왼쪽에서 809px 떨어진 위치
-                    transform: "translateY(-50%)", // ✅ 상하 중앙 정렬 유지
-                    height: `${(855 / 1024) * 100}%`, // ✅ 83.4% height
-                    // width: `${(72 / 1024) * 100}%`,   // ✅ 7.03% width
-                    width: textWidth,
-                }}>
-                <p 
-                    ref = {textRef}
-                    contentEditable
-                    suppressContentEditableWarning
-                    onInput={handleBot}
-                    onBlur={handleBot}
-                    className={`editable-text  text-center break-keep relative ${isCaptured ? "no-blinking" : ""}`}
-                    style={{
-                        color: "#FFF",
-                        fontFeatureSettings: "'case' on",
-                        fontFamily: "'Gowun Dodum', sans-serif",
-                        fontSize: `${64 * (431 / 1024)}px`,
-                        fontStyle: "normal",
-                        fontWeight: 400,
-                        lineHeight: `${68 * (431 / 1024)}px`,
-                        whiteSpace : "pre-line", // ✅ 줄 바꿈 허용
-                        wordBreak: "break-word", // ✅ 긴 단어가 있을 경우 줄 바꿈
-                        writingMode: "vertical-rl", // ✅ 세로쓰기 (오른쪽에서 왼쪽 방향)
-                        textOrientation: "upright", // ✅ 문자를 정상 방향으로 유지
-                    }}
-                    data-html2canvas-ignore={isCaptured ? "true" : "false"}
-                >
-                    {editBotText}
-                </p>
-            </div>
-
             <div className="absolute"
                 style={{
-                    top: "50%", // ✅ 상하 중앙 정렬
-                    left: `${(759 / 1024) * 100}%`, // ✅ 왼쪽에서 758px 떨어진 위치
-                    transform: "translateY(-50%)", // ✅ 상하 중앙 정렬 유지
+                    top: `${(240 / 1024) * 100}%`, // ✅ 상하 중앙 정렬
+                    left: `${(850 / 1024) * 100}%`, // 
+                    // transform: "translateY(-50%)", // 
                 }}>
                 <p className="text-white text-center overflow-hidden text-ellipsis"
                     style={{
                         color: "#FFF",
                         fontFeatureSettings: "'case' on",
-                        fontFamily: "'Gowun Dodum', sans-serif",  // ✅ 작은따옴표로 감싸기
-                        fontSize: `${50 * (431 / 1024)}px`,
+                        fontFamily: "'GowunDodum', sans-serif",
+                        fontSize: `${35 * (431 / 1024)}px`,
                         fontStyle: "normal",
                         fontWeight: 400,
                         lineHeight: `${68 * (431 / 1024)}px`,
+                        letterSpacing: "0.50em",
                         writingMode: "vertical-rl", // ✅ 세로쓰기 (오른쪽에서 왼쪽 방향)
                         textOrientation: "upright", // ✅ 문자를 정상 방향으로 유지
                         whiteSpace: "pre-line",
@@ -168,17 +138,39 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
             </div>
 
             <div className="absolute"
-                style={{ top: `${(900 / 1024) * 100}%`, left: `${(185 / 1024) * 100}%` }}>
+                style={{ bottom: `${(62 / 1024) * 100}%`, left: `${(50 / 1024) * 100}%` }}>
+                <p
+                    ref={textRef}
+                    contentEditable
+                    suppressContentEditableWarning
+                    onInput={handleBot}
+                    onBlur={handleBot}
+                    className={`editable-text blinking-cursor text-left break-keep relative ${isCaptured ? "no-blinking" : ""}`}
+                    style={{
+                        color: "#FFF",
+                        fontFeatureSettings: "'case' on",
+                        fontFamily: "DoHyeon",
+                        fontSize: `${53 * (431 / 1024)}px`,
+                        fontStyle: "normal",
+                        lineHeight: `${53 * (431 / 1024)}px`,
+                        whiteSpace: "pre-line", 
+                        maxWidth: "68vw",
+                        paddingBottom: "4vw"
+                    }}
+                    data-html2canvas-ignore={isCaptured ? "true" : "false"}
+                >
+                    {editBotText}
+                </p>
+
                 <p className="text-white text-left overflow-hidden text-ellipsis"
                     style={{
                         color: "#FFF",
                         fontFeatureSettings: "'case' on",
-                        fontFamily: "'Do Hyeon', sans-serif",  // ✅ 작은따옴표로 감싸기
-                        fontSize: `${40 * (431 / 1024)}px`,
+                        fontFamily: "'DoHyeon', sans-serif",  // ✅ 작은따옴표로 감싸기
+                        fontSize: `${34.5 * (431 / 1024)}px`,
                         fontStyle: "normal",
-                        fontWeight: 400,
                         lineHeight: `${42 * (431 / 1024)}px`,
-                        whiteSpace: "pre-line",
+                        paddingLeft: "1vw"
                     }}>
                     {roadName}
                 </p>
@@ -190,5 +182,4 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     );
 };
 
-// ✅ default export 추가
 export default Template2;
