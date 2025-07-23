@@ -1,16 +1,23 @@
 <!DOCTYPE html>
-<html>
-  <head><title>Redirecting...</title></head>
-  <body>
-    <p>딥링크 실행 중입니다...</p>
-    <script>
-      const code = new URLSearchParams(location.search).get("code");
-      if (code) {
-        alert("딥링크 시도: yourapp://oauth?code=" + code);
-        window.location.href = "yourapp://oauth?code=" + code;
-      } else {
-        alert("code 없음");
-      }
-    </script>
-  </body>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Kakao Redirect Bridge</title>
+</head>
+<body>
+  <h2>카카오 로그인 처리 중...</h2>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get("code");
+
+    if (code) {
+      console.log("✅ 카카오 인증 코드:", code);
+      // ✅ 딥링크 호출 → 앱으로 복귀
+      window.location.href = `yourapp://oauth?code=${code}`;
+    } else {
+      alert("❌ code 파라미터가 없습니다.");
+    }
+  </script>
+</body>
 </html>
