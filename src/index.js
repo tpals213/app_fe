@@ -13,5 +13,12 @@ root.render(
     </Provider>
 );
 
-reportWebVitals();
+// ✅ WebView에서 evaluateJavascript로 호출할 전역 함수 등록
+window.kakaoLoginComplete = (code) => {
+  console.log("✅ WebView에서 받은 카카오 로그인 코드:", code);
+  alert(`로그인 인증 코드: ${code}`); // 또는 화면에 표시
+  // 여기에 토큰 요청 또는 Redux dispatch 등 자유롭게 처리 가능
+  // 예: axios.post('/api/kakao/token', { code }) ...
+};
 
+reportWebVitals();
