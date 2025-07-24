@@ -104,7 +104,7 @@ const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
 
             // ✅ 알림 표시
             alert(
-                `아이디:` `${id}\n` +
+                `아이디: ${id}\n` +
                 `닉네임: ${nickname}\n` +
                 `이메일: ${email}\n` +
                 `이름: ${name}\n` +
@@ -112,6 +112,7 @@ const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
                 `출생년도: ${birthyear}\n` +
                 `전화번호: ${phone_number}`
             );
+
             localStorage.setItem("access_token", result.access_token);
             window.location.href = "/main"; // 혹은 원하는 경로로 이동
         } catch (error) {
