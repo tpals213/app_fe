@@ -28,12 +28,12 @@ const AdsLogin = () => {
                     }
                 }).then((response) => {
                     const result = response.data;
-                    console.log("🟢 자동 로그인 성공:", result);
+                    alert("🟢 자동 로그인 성공:", result);
 
                     localStorage.setItem("access_token", result.access_token);
-                    window.location.href = "/main";
+
                 }).catch((err) => {
-                    console.error("🔴 자동 로그인 실패", err);
+                    alert("🔴 자동 로그인 실패", err);
                 });
             }
         }
@@ -65,7 +65,6 @@ const AdsLogin = () => {
                 }
             );
             const result = response.data;
-            console.log("🔐 로그인 성공:", result);
             const {
                 id,
                 nickname,
@@ -88,7 +87,7 @@ const AdsLogin = () => {
             );
 
             localStorage.setItem("access_token", result.access_token);
-            window.location.href = "/main"; // 혹은 원하는 경로로 이동
+
             window.Android.saveToken(result.access_token, result.refresh_token);
         } catch (error) {
             console.error("로그인 오류:", error);
