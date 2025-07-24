@@ -50,3 +50,16 @@
     font-weight: 400;
     font-style: normal;
 }
+@font-face {
+    font-family: "SeoulNamsanB";
+    src: url("/src/assets/font/SeoulNamsanB.ttf") format("truetype");
+    font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: "BMYEONSUNG";
+    src: url("/src/assets/font/BMYEONSUNG.ttf") format("truetype");
+    font-weight: normal;
+    font-style: normal;
+}
