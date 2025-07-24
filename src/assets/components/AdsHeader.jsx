@@ -91,7 +91,10 @@ const AdsHeader = ({ imageList, data }) => {
     if (currentImage.design_id === 99) {
       navigate(`/manual/marketing/camera`, {
       state: {
-        data: data},});
+        ...data,
+        fromHeader: true,
+      },
+    });
       return;
     }
     const prompt = imageList[activeIndex]?.prompt || "";  // 안전하게 접근
