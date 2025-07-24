@@ -1,107 +1,183 @@
-import React, { useState, useEffect } from "react";
-import StepIndicator from "./detailComponents/StepIndicator";
+import React, { useState } from "react";
+import CategorySelect from "../../../assets/components/CategorySelect";
+import CitySelect from "../../../assets/components/CitySelect"
+import { useCities } from "../../../hooks/useCities";
+import { useCategories } from "../../../hooks/useCategories";
+import axios from 'axios';
 
-const AdsRegistStep3 = ({ setIsNextEnabled, onNext }) => {
-    const [code, setCode] = useState("");
-    const [errorMessage, setErrorMessage] = useState("");
-    const [remainingTime, setRemainingTime] = useState(180); // 3분 = 180초
+const AdsRegistStep3 = ({ onClose }) => {
 
-    const isValidLength = code.length === 6;
-    const isCorrectCode = code === "123456";
+    const {
+        cities,
+        districts,
+        subDistricts,
+        city,
+        district,
+        subDistrict,
+        setCity,
+        setDistrict,
+        setSubDistrict
+    } = useCities();
 
-    useEffect(() => {
-        if (setIsNextEnabled) setIsNextEnabled(isValidLength);
-    }, [setIsNextEnabled, isValidLength, code]);
+    const {
+        reference, setReference, references,
+        mainCategory, setMainCategory, mainCategories,
+        subCategory, setSubCategory, subCategories,
+        detailCategory, setDetailCategory, detailCategories
+    } = useCategories();
 
-    // 타이머 감소
-    useEffect(() => {
-        const timer = setInterval(() => {
-            setRemainingTime((prev) => {
-                if (prev <= 1) {
-                    clearInterval(timer);
-                    return 0;
-                }
-                return prev - 1;
-            });
-        }, 1000);
-        return () => clearInterval(timer);
-    }, []);
+    const [storeName, setStoreName] = useState("")
+    const [roadName, setRoadName] = useState("")
+    const [selectedOptions, setSelectedOptions] = useState([]);
+    const [message, setMessage] = useState("");
+    const [storeNum, setStoreNum] = useState("")
 
-    const formatTime = (seconds) => {
-        const m = String(Math.floor(seconds / 60)).padStart(1, "0");
-        const s = String(seconds % 60).padStart(2, "0");
-        return `${m}:${s}`;
-    };
+    const options = [
+        { label: "JSAM", value: "jsam" },
+        { label: "가게정보", value: "ktmyshop" },
+        { label: "풀무원", value: "PULMUONE" },
+    ];
 
-    const handleNext = () => {
-        if (isCorrectCode) {
-            setErrorMessage("");
-            onNext();
-        } else {
-            setErrorMessage("인증번호가 올바르지 않습니다.");
+    const addNewStore = async () => {
+
+        if (
+            !city || !district || !subDistrict || !reference ||
+            !mainCategory || !subCategory || !detailCategory ||
+            !storeName || !roadName
+        ) {
+            alert("반드시 모든 항목을 입력해주세요.");
+            return; // 요청 보내지 않음
         }
-    };
+
+        const payload = {
+            city_id: Number(city),
+            district_id: Number(district),
+            sub_district_id: Number(subDistrict),
+            reference_id: reference,
+            large_category_code: mainCategory,
+            medium_category_code: subCategory,
+            small_category_code: detailCategory,
+            store_name: storeName,
+            road_name: roadName,
+            selected: selectedOptions
+        }
+
+        try {
+            const response = await axios.post(
+                `${process.env.REACT_APP_FASTAPI_BASE_URL}/loc/store/add`,
+                payload,
+                {
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                }
+            );
+            setMessage(response.data.message); 
+            setStoreNum(response.data.number)
+        } catch (err) {
+            if (axios.isCancel(err)) {
+                console.log('Request canceled', err.message);
+            }
+        } finally {
+
+        }
+    }
+
+    const copyData = async () => {
+
+        const payload = {
+            store_business_number : storeNum
+        }
+
+        try {
+            await axios.post(
+                `${process.env.REACT_APP_FASTAPI_BASE_URL}/loc/store/copy`,
+                payload,
+                {
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                }
+            );
+
+        } catch (err) {
+            if (axios.isCancel(err)) {
+                console.log('Request canceled', err.message);
+            }
+        } finally {
+
+        }
+    }
+
 
     return (
         <div className="flex flex-col min-h-screen px-6 pb-32">
             <div className="min-h-[70vh]">
-                <div className="pb-12">
-                    <StepIndicator currentStep={2} />
+                <h2 className="text- font-bold pb-4">매장 이름과 주소, 세부업종을 입력해주세요.</h2>
+                {/* 여기에 매장 정보 입력 폼 구성 */}
+                <div className="pb-4 ">
+                    <input
+                        className="border border-[#7864F9] p-2 w-full"
+                        placeholder="매장이름"
+                        value={storeName}
+                        onChange={(e) => setStoreName(e.target.value)}
+                    />
                 </div>
 
-                <p className="font-pretendard text-[20px] leading-[100%] tracking-[-0.15px] pb-6">
-                    발송된 인증번호를 입력해주세요.
-                </p>
+                <div className="w-full flex gap-4 pb-4">
+                    <CategorySelect
+                        reference={reference}
+                        references={references}
+                        setReference={setReference}
+                        mainCategory={mainCategory}
+                        setMainCategory={setMainCategory}
+                        mainCategories={mainCategories}
+                        subCategory={subCategory}
+                        setSubCategory={setSubCategory}
+                        subCategories={subCategories}
+                        detailCategory={detailCategory}
+                        setDetailCategory={setDetailCategory}
+                        detailCategories={detailCategories}
+                    />
+                </div>
 
-                <div className="flex items-end gap-2 w-full">
-                    <div className="relative w-full">
-                        <label className="absolute -top-2 left-3 px-1 text-sm bg-white text-[#7864F9] font-medium rounded-md">
-                            인증번호
-                        </label>
-                        <input
-                            type="text"
-                            value={code}
-                            onChange={(e) => setCode(e.target.value.replace(/[^0-9]/g, "").slice(0, 6))}
-                            placeholder="인증번호 입력"
-                            className="w-full border border-[#7864F9] rounded-lg px-4 py-4 text-base focus:outline-none focus:ring-2 focus:ring-[#7864F9]"
-                        />
+                <div className="w-full flex gap-4 pb-4">
+                    <CitySelect
+                        reference={reference}
+                        city={city}
+                        district={district}
+                        subDistrict={subDistrict}
+                        cities={cities}
+                        districts={districts}
+                        subDistricts={subDistricts}
+                        setCity={setCity}
+                        setDistrict={setDistrict}
+                        setSubDistrict={setSubDistrict}
+                    />
+                </div>
+
+
+                <div className="pb-4">
+                    <input
+                        className="border p-2 w-full"
+                        placeholder="도로명주소"
+                        value={roadName}
+                        onChange={(e) => setRoadName(e.target.value)}
+                    />
+                </div>
+
+                {message && (
+                    <div className="p-4 text-sm text-center text-blue-700">
+                        {message}
                     </div>
-
-                    <button
-                        className="whitespace-nowrap bg-[#7864F9] text-white font-semibold px-4 py-4 rounded-lg text-base"
-                    >
-                        인증 재전송
-                    </button>
-                </div>
-
-                {/* 안내 메시지 + 타이머 */}
-                <div className="pt-2 px-1 flex justify-between items-center">
-                    <span>인증번호가 발송되었습니다.</span>
-                    <span className="text-red-500 font-medium">
-                        유효시간 {formatTime(remainingTime)}
-                    </span>
-                </div>
-
-                {/* 에러 메시지 */}
-                {errorMessage && (
-                    <p className="text-sm text-red-500 pt-1 px-1">{errorMessage}</p>
                 )}
 
-                <div className="pt-8 items-center justify-center flex flex-col text-gray-400">
-                    <p>* 인증번호가 오지 않을 경우</p>
-                    <p>수신차단 메시지 또는 스팸함을 확인해 주세요.</p>
-                </div>
-            </div>
 
-            <div className="pt-8">
-                <button
-                    onClick={handleNext}
-                    disabled={!isValidLength}
-                    className={`w-full py-4 rounded-lg text-base font-semibold flex items-center justify-center gap-2 transition
-            ${isValidLength ? "bg-[#7864F9] text-white" : "bg-gray-200 text-white cursor-not-allowed"}`}
-                >
-                    다음 <span className="text-lg">→</span>
-                </button>
+                <div className="flex justify-end gap-4">
+                    <button onClick={onClose} className="px-4 py-2 bg-gray-300 rounded">닫기</button>
+                    <button onClick={addNewStore} className="px-4 py-2 bg-blue-500 text-white rounded">저장</button>
+                    <button onClick={copyData} className="px-4 py-2 bg-blue-500 text-white rounded">DB 연동</button>
+                </div>
             </div>
         </div>
     );

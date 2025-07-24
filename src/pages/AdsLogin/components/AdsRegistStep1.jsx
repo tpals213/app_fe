@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-import StepIndicator from "./detailComponents/StepIndicator";
 import NonCheckIcon from "../../../assets/login/non_check_icon.png";
 import CheckIcon from "../../../assets/login/check_icon.png";
 
@@ -25,9 +24,6 @@ const AdsRegistStep1 = ({ setIsNextEnabled, onNext }) => {
         <div className="flex flex-col min-h-screen px-6 pb-32">
             <div className="min-h-[70vh]">
                 {/* 단계 표시 */}
-                <div className="pb-12">
-                    <StepIndicator currentStep={1} />
-                </div>
 
                 {/* 타이틀 및 설명 */}
 

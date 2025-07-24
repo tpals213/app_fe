@@ -51,7 +51,7 @@ const AdsLogin = () => {
 
     // 이후 콜백으로 받을 함수
     window.kakaoLoginComplete = async function (token) {
-        alert(`카카오 로그인 토큰: ${token}`);
+        
         try {
             const response = await axios.post(
                 `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/login/kakao`,
@@ -65,30 +65,21 @@ const AdsLogin = () => {
                 }
             );
             const result = response.data;
-            const {
-                id,
-                nickname,
-                email,
-                name,
-                birthday,
-                birthyear,
-                phone_number,
-            } = result.user || {};
+            const {user_id, type, store_business_number} = result.user || {};
 
-            // ✅ 알림 표시
-            alert(
-                `아이디: ${id}\n` +
-                `닉네임: ${nickname}\n` +
-                `이메일: ${email}\n` +
-                `이름: ${name}\n` +
-                `생일: ${birthday}\n` +
-                `출생년도: ${birthyear}\n` +
-                `전화번호: ${phone_number}`
-            );
-
-            localStorage.setItem("access_token", result.access_token);
+            localStorage.setItem("user_id", user_id);
+            localStorage.setItem("store_business_number", store_business_number);
 
             window.Android.saveToken(result.access_token, result.refresh_token);
+
+            if (type === "admin") {
+                    navigate("/ads/admin", { state: { type: type } });
+            } 
+            if (store_business_number) {
+                navigate(`/ads/main/${store_business_number}`);
+            } else {
+                navigate("/ads/register");
+            }
         } catch (error) {
             console.error("로그인 오류:", error);
         }
