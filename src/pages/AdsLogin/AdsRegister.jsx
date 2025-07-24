@@ -1,27 +1,20 @@
 import React, { useState } from "react";
-import { useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import Step1 from "./components/AdsRegistStep1";
+import Step2 from "./components/AdsRegistStep2";
 import Step3 from "./components/AdsRegistStep3";
-import Step7 from "./components/AdsRegistStep7";
-import Icon from "../../assets/icon/wizMarket_icon.png";
-// import BackIcon from "../../assets/login/back_icon.png";
 import { FiArrowLeft } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
-// import { useParams } from "react-router-dom";
 
 const AdsRegister = () => {
     const navigate = useNavigate();
-    const location = useLocation();
     const [stepIndex, setStepIndex] = useState(0);
-    const storeBusinessNumber = location.state?.storeBusinessNumber
-    const handleSignup = () => navigate(`/ads/login/${storeBusinessNumber}`);
+    const [storeInfo, setStoreInfo] = useState(null);
 
     const steps = [
-
         { Component: Step1 },
-        { Component: Step3 },
-        { Component: Step7 },
+        { Component: Step2, props: { setStoreInfo } },   // ✅ 전달
+        { Component: Step3, props: { storeInfo } },       // ✅ 전달
     ];
 
     const CurrentStep = steps[stepIndex].Component;
@@ -33,7 +26,7 @@ const AdsRegister = () => {
     };
 
     const [, setIsNextEnabled] = useState(false);
-
+    const { props = {} } = steps[stepIndex]; // ✅ Component 제거
 
     return (
         <div className="flex flex-col h-screen">
@@ -63,7 +56,11 @@ const AdsRegister = () => {
                         transition={{ duration: 0.4 }}
                         className=" w-full h-full  "
                     >
-                        <CurrentStep setIsNextEnabled={setIsNextEnabled} onNext={goNext} storeBusinessNumber={storeBusinessNumber} />
+                        <CurrentStep
+                            {...props}
+                            setIsNextEnabled={setIsNextEnabled}
+                            onNext={goNext}
+                        />
                     </motion.div>
                 </AnimatePresence>
             </div>
