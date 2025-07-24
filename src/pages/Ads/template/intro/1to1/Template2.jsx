@@ -143,7 +143,7 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                     ref={textRef}
                     contentEditable
                     suppressContentEditableWarning
-                    onInput={handleBot}
+                    // onInput={handleBot} 입력 첫 글자로 가는 문제
                     onBlur={handleBot}
                     className={`editable-text blinking-cursor text-left break-keep relative ${isCaptured ? "no-blinking" : ""}`}
                     style={{
