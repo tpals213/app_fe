@@ -1,16 +1,20 @@
 import React, { useState } from 'react';
 
+
+
 const CustomSelect = ({ options, value, onChange, placeholder, disabled }) => {
     const [isOpen, setIsOpen] = useState(false);
 
     return (
-        <div className="relative flex-1 min-w-28">
+        <div className="relative flex-1 min-w-0"> {/* ✅ flex-1: 셀렉트박스 3개 균등 분할 */}
             <div
                 className={`p-2 border rounded cursor-pointer ${disabled ? 'bg-[#EDEDED] border-[#DDDDDD]' : 'bg-[#FFFFFF] border-[#DDDDDD]'}`}
                 onClick={() => !disabled && setIsOpen(!isOpen)}
             >
-                <div className="flex justify-between items-center">
-                    <span className='no-widow'>{value === '0' ? placeholder : options.find(opt => opt.value === value)?.label || placeholder}</span>
+                <div className="flex justify-between items-center w-full">
+                    <span className="text-sm no-widow whitespace-nowrap overflow-hidden">
+                        {value === '0' ? placeholder : options.find(opt => opt.value === value)?.label || placeholder}
+                    </span>
                     <div className="w-[11px]">
                         <img className="block w-full h-auto" src={require("../../assets/form/dropdownArrow.png")} alt="Dropdown Arrow" />
                     </div>
@@ -21,7 +25,7 @@ const CustomSelect = ({ options, value, onChange, placeholder, disabled }) => {
                     {options.map((option) => (
                         <li
                             key={option.value}
-                            className="p-2 hover:bg-gray-100 cursor-pointer border mb:text-4xl"
+                            className="p-2 hover:bg-gray-100 cursor-pointer border text-sm"
                             onClick={() => {
                                 onChange(option.value);
                                 setIsOpen(false);
@@ -37,18 +41,15 @@ const CustomSelect = ({ options, value, onChange, placeholder, disabled }) => {
     );
 };
 
+
 const CategorySelect = ({
-    reference, setReference, references,
+
     mainCategory, setMainCategory, mainCategories,
     subCategory, setSubCategory, subCategories,
     detailCategory, setDetailCategory, detailCategories
 }) => {
-    const handleReferenceChange = (newReference) => {
-        setReference(newReference);
-        setMainCategory('0');
-        setSubCategory('0');
-        setDetailCategory('0');
-    };
+
+    const reference = 3
 
 
     const handleMainCategoryChange = (newMainCategory) => {
@@ -62,10 +63,7 @@ const CategorySelect = ({
         setDetailCategory('0');
     };
 
-    const refOption = [
-        { value: '0', label: '출처' },
-        ...references.map(ref => ({ value: ref.reference_id, label: ref.reference_name }))
-    ];
+
     const mainOptions = [
         { value: '0', label: '대분류' },
         ...mainCategories.map(cat => ({ value: cat.biz_main_category_id, label: cat.biz_main_category_name, count: cat.biz_sub_category_count }))
@@ -90,41 +88,32 @@ const CategorySelect = ({
     ];
 
     return (
-        <div className="flex flex-wrap gap-4 w-full mb:text-4xl">
-            <div className="flex w-full sm:w-auto gap-4">
-                <CustomSelect
-                    options={refOption}
-                    value={reference}
-                    onChange={handleReferenceChange}
-                    placeholder="출처"
-                />
-                <CustomSelect
-                    options={mainOptions}
-                    value={mainCategory}
-                    onChange={handleMainCategoryChange}
-                    placeholder="대분류"
-                    disabled={reference === '0' || reference === '출처'}
-                />
-            </div>
-            <div className="flex w-full sm:w-auto gap-4">
-                <CustomSelect
-                    options={subOptions}
-                    value={subCategory}
-                    onChange={handleSubCategoryChange}
-                    placeholder="중분류"
-                    disabled={mainCategory === '0' || reference === '출처'}
-                />
-                <CustomSelect
-                    options={detailOptions}
-                    value={detailCategory}
-                    onChange={setDetailCategory}
-                    placeholder="소분류"
-                    disabled={subCategory === '0' || reference === '출처'}
-                />
-            </div>
+        <div className="flex gap-4 w-full mb:text-4xl">
+            <CustomSelect
+                options={mainOptions}
+                value={mainCategory}
+                onChange={handleMainCategoryChange}
+                placeholder="대분류"
+                disabled={reference === '0'}
+            />
+            <CustomSelect
+                options={subOptions}
+                value={subCategory}
+                onChange={handleSubCategoryChange}
+                placeholder="중분류"
+                disabled={mainCategory === '0'}
+            />
+            <CustomSelect
+                options={detailOptions}
+                value={detailCategory}
+                onChange={setDetailCategory}
+                placeholder="소분류"
+                disabled={subCategory === '0'}
+            />
         </div>
     );
-
 };
 
 export default CategorySelect;
+
+

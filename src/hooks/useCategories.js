@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import axios from 'axios';
 
 export const useCategories = () => {
-    const [reference, setReference] = useState('출처');
+    const [reference, setReference] = useState(3);
     const [references, setReferences] = useState([]);
     const [mainCategory, setMainCategory] = useState('대분류');
     const [mainCategories, setMainCategories] = useState([]);

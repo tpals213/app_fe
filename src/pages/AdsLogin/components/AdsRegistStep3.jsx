@@ -5,7 +5,7 @@ import { useCities } from "../../../hooks/useCities";
 import { useCategories } from "../../../hooks/useCategories";
 import axios from 'axios';
 
-const AdsRegistStep3 = ({ onClose }) => {
+const AdsRegistStep3 = ({ onClose, onNext }) => {
 
     const {
         cities,
@@ -37,6 +37,50 @@ const AdsRegistStep3 = ({ onClose }) => {
         { label: "가게정보", value: "ktmyshop" },
         { label: "풀무원", value: "PULMUONE" },
     ];
+
+    const searchStore = async () => {
+
+        if (
+            !city || !district || !subDistrict || !reference ||
+            !mainCategory || !subCategory || !detailCategory ||
+            !storeName || !roadName
+        ) {
+            alert("반드시 모든 항목을 입력해주세요.");
+            return; // 요청 보내지 않음
+        }
+
+        const payload = {
+            city_id: Number(city),
+            district_id: Number(district),
+            sub_district_id: Number(subDistrict),
+            reference_id: reference,
+            large_category_code: mainCategory,
+            medium_category_code: subCategory,
+            small_category_code: detailCategory,
+            store_name: storeName,
+            road_name: roadName,
+            selected: selectedOptions
+        }
+
+        try {
+            const response = await axios.post(
+                `${process.env.REACT_APP_FASTAPI_BASE_URL}/loc/store/search`,
+                payload,
+                {
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                }
+            );
+            console.log("검색 결과:", response.data);
+        } catch (err) {
+            if (axios.isCancel(err)) {
+                console.log('Request canceled', err.message);
+            }
+        } finally {
+
+        }
+    }
 
     const addNewStore = async () => {
 
@@ -123,24 +167,9 @@ const AdsRegistStep3 = ({ onClose }) => {
                         onChange={(e) => setStoreName(e.target.value)}
                     />
                 </div>
-
-                <div className="w-full flex gap-4 pb-4">
-                    <CategorySelect
-                        reference={reference}
-                        references={references}
-                        setReference={setReference}
-                        mainCategory={mainCategory}
-                        setMainCategory={setMainCategory}
-                        mainCategories={mainCategories}
-                        subCategory={subCategory}
-                        setSubCategory={setSubCategory}
-                        subCategories={subCategories}
-                        detailCategory={detailCategory}
-                        setDetailCategory={setDetailCategory}
-                        detailCategories={detailCategories}
-                    />
+                <div className="pb-4">
+                    <p className="text-gray-400">주소입력</p>
                 </div>
-
                 <div className="w-full flex gap-4 pb-4">
                     <CitySelect
                         reference={reference}
@@ -155,16 +184,31 @@ const AdsRegistStep3 = ({ onClose }) => {
                         setSubDistrict={setSubDistrict}
                     />
                 </div>
-
-
                 <div className="pb-4">
                     <input
-                        className="border p-2 w-full"
+                        className="border p-2 w-full text-sm"
                         placeholder="도로명주소"
                         value={roadName}
                         onChange={(e) => setRoadName(e.target.value)}
                     />
                 </div>
+                <div className="pb-4">
+                    <p className="text-gray-400">업종입력</p>
+                </div>
+                <div className="w-full flex gap-4 pb-4">
+                    <CategorySelect
+                        mainCategory={mainCategory}
+                        setMainCategory={setMainCategory}
+                        mainCategories={mainCategories}
+                        subCategory={subCategory}
+                        setSubCategory={setSubCategory}
+                        subCategories={subCategories}
+                        detailCategory={detailCategory}
+                        setDetailCategory={setDetailCategory}
+                        detailCategories={detailCategories}
+                    />
+                </div>
+
 
                 {message && (
                     <div className="p-4 text-sm text-center text-blue-700">
@@ -174,10 +218,18 @@ const AdsRegistStep3 = ({ onClose }) => {
 
 
                 <div className="flex justify-end gap-4">
-                    <button onClick={onClose} className="px-4 py-2 bg-gray-300 rounded">닫기</button>
+                    <button onClick={searchStore} className="px-4 py-2 bg-blue-500 text-white rounded">검색</button>
                     <button onClick={addNewStore} className="px-4 py-2 bg-blue-500 text-white rounded">저장</button>
                     <button onClick={copyData} className="px-4 py-2 bg-blue-500 text-white rounded">DB 연동</button>
                 </div>
+            </div>
+            <div className="pt-8">
+                <button
+                    onClick={onNext}
+                    className={`w-full py-4 rounded-lg text-base font-semibold flex items-center justify-center gap-2 transition bg-[#7864F9] text-white`}
+                >
+                    다음 <span className="text-lg">→</span>
+                </button>
             </div>
         </div>
     );

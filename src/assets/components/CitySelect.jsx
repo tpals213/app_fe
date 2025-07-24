@@ -46,12 +46,12 @@ const CitySelect = ({
     };
 
     return (
-        <div className="flex gap-4 w-full rounded-lg flex-wrap">
+        <div className="flex gap-4 w-full rounded-lg ">
             <select
                 value={city || ""}
                 onChange={handleCityChange}
                 disabled={reference === '출처'}
-                className="p-2 border border-[#DDDDDD] rounded flex-1 block bg-white"
+                className="p-2 text-sm border border-[#DDDDDD] rounded w-1/3 flex-1 block bg-white"
             >
                 <option value="">시/도</option>
                 {cities.map((c) => (
@@ -65,7 +65,7 @@ const CitySelect = ({
                 value={district || ""}
                 onChange={handleDistrictChange}
                 disabled={!city}
-                className="p-2 border border-[#DDDDDD] rounded flex-1 block bg-white"
+                className="p-2 border text-sm border-[#DDDDDD] rounded w-1/3  flex-1 block bg-white"
             >
                 <option value="">군/구</option>
                 {districts.map((d) => (
@@ -79,7 +79,7 @@ const CitySelect = ({
                 value={subDistrict || ""}
                 onChange={handleSubDistrictChange}
                 disabled={!district}
-                className="p-2 border border-[#DDDDDD] rounded flex-1 block bg-white"
+                className="p-2 border text-sm border-[#DDDDDD] rounded w-1/3  flex-1 block bg-white"
             >
                 <option value="">읍/면/동</option>
                 {subDistricts.map((sd) => (
