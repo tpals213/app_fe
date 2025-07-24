@@ -26,7 +26,7 @@ const Template6 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
 
         // ✅ 배경 이미지 로드
         const bgImg = new Image();
-        bgImg.src = "/assets/template_back/intro/4to7/ver6/white-paper-texture-background 1.png"; // 배경 이미지
+        bgImg.src = "/assets/template_back/intro/4to7/ver6/paper.png"; // 배경 이미지
         bgImg.crossOrigin = "Anonymous";
 
         const img = new Image();
@@ -116,11 +116,11 @@ const Template6 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
             const rectX = (bgWidth - rectWidth) / 2; // 가로 중앙 정렬
             const rectY = imgY + targetHeight; // 메인 이미지 바로 아래 붙이기
 
-            // ✅ 8. 그림자 설정 (우측 & 하단 방향)
-            ctx.shadowColor = "rgba(0, 0, 0, 0.4)"; // 그림자 색상 (진한 검은색, 60% 투명)
-            ctx.shadowBlur = 50; // 그림자가 부드럽게 퍼지는 정도 (위/왼쪽엔 최소한으로 퍼지게)
-            ctx.shadowOffsetX = 30; // 그림자를 오른쪽으로 이동
-            ctx.shadowOffsetY = 30; // 그림자를 아래쪽으로 이동
+            // // ✅ 8. 그림자 설정 (우측 & 하단 방향)
+            // ctx.shadowColor = "rgba(0, 0, 0, 0.4)"; // 그림자 색상 (진한 검은색, 60% 투명)
+            // ctx.shadowBlur = 50; // 그림자가 부드럽게 퍼지는 정도 (위/왼쪽엔 최소한으로 퍼지게)
+            // ctx.shadowOffsetX = 30; // 그림자를 오른쪽으로 이동
+            // ctx.shadowOffsetY = 30; // 그림자를 아래쪽으로 이동
 
             // ✅ 9. 최종 캔버스에 메인 이미지 그리기 (크롭 후 배경 위에 배치)
             ctx.drawImage(
@@ -133,11 +133,11 @@ const Template6 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
             ctx.fillStyle = "white";
             ctx.fillRect(rectX, rectY, rectWidth, rectHeight);
 
-            // ✅ 11. 그림자 제거 (다른 요소에는 적용되지 않도록)
-            ctx.shadowColor = "transparent";
-            ctx.shadowBlur = 0;
-            ctx.shadowOffsetX = 0;
-            ctx.shadowOffsetY = 0;
+            // // ✅ 11. 그림자 제거 (다른 요소에는 적용되지 않도록)
+            // ctx.shadowColor = "transparent";
+            // ctx.shadowBlur = 0;
+            // ctx.shadowOffsetX = 0;
+            // ctx.shadowOffsetY = 0;
 
 
             // ✅ 9. 선 추가 (위에서 1660px, 왼쪽에서 657px)
@@ -193,7 +193,7 @@ const Template6 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
 
             {/* ✅ 텍스트 오버레이 */}
             <div className="absolute"
-                style={{ top: `${(1478 / 1792) * 100}%`, right: `${(149 / 1024) * 100}%` }}>
+                style={{ top: `${(1460 / 1792) * 100}%`, right: `${(140 / 1024) * 100}%` }}>
                 <p
                     contentEditable
                     suppressContentEditableWarning
@@ -203,7 +203,7 @@ const Template6 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         color: "#000",
                         fontFeatureSettings: "'case' on",
                         fontFamily: "Pretendard",
-                        fontSize: `${36 * (431 / 1024)}px`,
+                        fontSize: `${31 * (431 / 1024)}px`,
                         fontStyle: "normal",
                         fontWeight: 400,
                         lineHeight: `${50 * (431 / 1024)}px`,
@@ -221,9 +221,9 @@ const Template6 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                     style={{
                         color: "#C4052A",
                         fontFamily: "Pretendard",
-                        fontSize: `${40 * (431 / 1024)}px`,
+                        fontSize: `${35 * (431 / 1024)}px`,
                         fontStyle: "normal",
-                        lineHeight: `${50 * (431 / 1024)}px`,
+                        lineHeight: `${60 * (431 / 1024)}px`,
                         fontWeight: 800,
                     }}>
                     {storeName}
@@ -236,7 +236,7 @@ const Template6 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         color: "#000",
                         fontFeatureSettings: "'case' on",
                         fontFamily: "Pretendard",
-                        fontSize: `${30 * (431 / 1024)}px`,
+                        fontSize: `${27 * (431 / 1024)}px`,
                         fontStyle: "normal",
                         fontWeight: 400,
                         lineHeight: `${40 * (431 / 1024)}px`,
@@ -252,7 +252,7 @@ const Template6 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         color: "rgba(0, 0, 0, 0.80)",
                         fontFeatureSettings: "'case' on",
                         fontFamily: "Pretendard",
-                        fontSize: `${30 * (431 / 1024)}px`,
+                        fontSize: `${27 * (431 / 1024)}px`,
                         fontStyle: "normal",
                         fontWeight: 200,
                         lineHeight: `${50 * (431 / 1024)}px`,

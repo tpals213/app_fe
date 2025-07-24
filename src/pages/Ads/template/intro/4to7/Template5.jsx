@@ -12,7 +12,7 @@ const Template5 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
 
     // 목표 사이즈 정의
     const wantWidth = 1024;
-    const wantHeight = 1207;
+    const wantHeight = 1190;
     const finalHeight = 1792;
 
     useEffect(() => {
@@ -133,14 +133,14 @@ const Template5 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
             )}
 
             <div className="absolute"
-                style={{ top: `${(1268 / 1792) * 100}%`, left: `${(68 / 1024) * 100}%` }}>
-                <p className="text-white text-left overflow-hidden text-ellipsis pb-4"
+                style={{ top: `${(1260 / 1792) * 100}%`, left: `${(85 / 1024) * 100}%` }}>
+                <p className="text-white text-left overflow-hidden text-ellipsis"
                     style={{
                         color: "#000",
                         fontFamily: "Pretendard",
-                        fontSize: `${86 * (431 / 1024)}px`,
+                        fontSize: `${72 * (431 / 1024)}px`,
                         fontWeight: 300,
-                        lineHeight: `${100 * (431 / 1024)}px`,
+                        // lineHeight: `${100 * (431 / 1024)}px`,
                     }}>
                     {formatStoreName(storeName)}
                 </p>
@@ -152,10 +152,10 @@ const Template5 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                     style={{
                         color: "#000",
                         fontFamily: "Pretendard",
-                        fontSize: `${48 * (431 / 1024)}px`,
+                        fontSize: `${40 * (431 / 1024)}px`,
                         fontWeight: 200,
-                        lineHeight: `${55 * (431 / 1024)}px`,
-                        maxWidth: "80vw",
+                        lineHeight: `${40 * (431 / 1024)}px`,
+                        maxWidth: "75vw",
                         whiteSpace: "pre-line"
                     }}
                     data-html2canvas-ignore={isCaptured ? "true" : "false"}
@@ -170,7 +170,7 @@ const Template5 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                     style={{
                         color: "rgba(0, 0, 0, 0.8)",
                         fontFamily: "Pretendard",
-                        fontSize: `${36 * (431 / 1024)}px`,
+                        fontSize: `${30 * (431 / 1024)}px`,
                         fontWeight: 300,
                         lineHeight: `${50 * (431 / 1024)}px`,
                         whiteSpace: "pre-wrap",

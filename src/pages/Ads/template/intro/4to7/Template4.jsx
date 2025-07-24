@@ -99,7 +99,13 @@ const Template4 = ({ imageUrl, text, storeName, roadName, weather, tag, weekday,
 
 
     return (
-        <div id="template_intro_4to7_4" className="relative">
+        <div
+            id="template_intro_4to7_4"
+            className="relative"
+            style={{
+                background: "#6A57FF"
+            }}
+        >
             {/* ✅ 최종 이미지 출력 */}
             {finalImage ? (
                 <img
@@ -130,18 +136,19 @@ const Template4 = ({ imageUrl, text, storeName, roadName, weather, tag, weekday,
             {/* ✅ 텍스트 오버레이 */}
 
             <div className="absolute w-[70%]"
-                style={{ top: `${(200 / 1792) * 100}%`, left: `${(84 / 1024) * 100}%` }}>
+                style={{ top: `${(225 / 1792) * 100}%`, left: `${(84 / 1024) * 100}%` }}>
 
                 {/* ✅ storeName: 7글자 넘으면 두 줄로 나누기 */}
-                <p className="text-white text-left text-ellipsis break-keep pb-10"
+                <p className="text-white text-left text-ellipsis break-keep"
                     style={{
                         color: "#FFF",
                         fontFeatureSettings: "'case' on",
                         fontFamily: "Pretendard",
-                        fontSize: `${110 * (431 / 1024)}px`,
+                        fontSize: `${99 * (431 / 1024)}px`,
                         fontStyle: "normal",
-                        fontWeight: 900,
-                        lineHeight: `${120 * (431 / 1024)}px`
+                        fontWeight: 800,
+                        lineHeight: `${120 * (431 / 1024)}px`,
+                        paddingBottom: "6vw"
                     }}>
                     {formatStoreName(storeName)}
                 </p>
@@ -156,9 +163,9 @@ const Template4 = ({ imageUrl, text, storeName, roadName, weather, tag, weekday,
                         color: "#FFF",
                         fontFeatureSettings: "'case' on",
                         fontFamily: "Pretendard",
-                        fontSize: `${80 * (431 / 1024)}px`,
+                        fontSize: `${76 * (431 / 1024)}px`,
                         fontStyle: "normal",
-                        fontWeight: 700,
+                        fontWeight: 600,
                         lineHeight: `${84 * (431 / 1024)}px`,
                         whiteSpace: "pre-line",
                     }}
@@ -169,15 +176,15 @@ const Template4 = ({ imageUrl, text, storeName, roadName, weather, tag, weekday,
             </div>
 
             <div className="absolute w-full"
-                style={{ top: `${(1598 / 1792) * 100}%`, left: "50%", transform: "translateX(-50%)" }}>
+                style={{ bottom: `${(130 / 1792) * 100}%`, left: "50%", transform: "translateX(-50%)" }}>
                 <p className="text-white text-center break-keep"
                     style={{
                         color: "#FFF",
                         fontFeatureSettings: "'case' on",
                         fontFamily: "Pretendard",
-                        fontSize: `${48 * (431 / 1024)}px`,
+                        fontSize: `${45 * (431 / 1024)}px`,
                         fontStyle: "normal",
-                        fontWeight: 500,
+                        fontWeight: 400,
                         lineHeight: `${50 * (431 / 1024)}px`,
                     }}>
                     {roadName}

@@ -13,12 +13,6 @@ const Template2 = ({ imageUrl, text, storeName, roadName, weather, tag, weekday,
 
     const topText = roadName.split(" ")[1] + " | " + tag + " | " + weather + " | " + weekday;
 
-    // const [editText, setEditText] = useState(text)
-
-    // const handleBlur = (e) => {
-    //     setEditText(e.target.innerText);
-    // };
-
     useEffect(() => {
         if (!imageUrl) return;
 
@@ -101,13 +95,20 @@ const Template2 = ({ imageUrl, text, storeName, roadName, weather, tag, weekday,
 
 
     return (
-        <div id="template_intro_4to7_2" className="relative">
+        <div
+            id="template_intro_4to7_2"
+            className="relative w-full h-full"
+            style={{
+                background: "#6A57FF"
+            }}
+        >
             {/* ✅ 최종 이미지 출력 */}
             {finalImage ? (
                 <img
                     src={finalImage}
                     alt="Template 4"
                     className="w-full h-full object-cover"
+                    style={{ zIndex: 10 }}
                 />
             ) : (
                 <p>이미지 로딩 중...</p>
@@ -119,37 +120,38 @@ const Template2 = ({ imageUrl, text, storeName, roadName, weather, tag, weekday,
                 style={{
                     background: "linear-gradient(180deg, rgba(0, 0, 0, 0.80) 0%, rgba(41, 41, 41, 0.00) 100%)"
                 }}
-            ></div>
+            />
 
             <div
                 className="absolute w-[90%] flex flex-col items-center"
-                style={{ top: `${(328 / 1792) * 100}%`, left: "50%", transform: "translateX(-50%)" }}
+                style={{ top: `${(115 / 1792) * 100}%`, left: "50%", transform: "translateX(-50%)" }}
             >
                 <p className="text-white text-center pb-4"
                     style={{
-                        fontFamily: "Diphylleia",
-                        fontSize: `${36 * (431 / 1024)}px`,
-                        fontWeight: 400,
-                        lineHeight: `${42 * (431 / 1024)}px`,
+                        fontFamily: "GowunDodum",
+                        fontSize: `${33 * (431 / 1024)}px`,
+                        lineHeight: `${84 * (431 / 1024)}px`,
                     }}>
                     {topText}
                 </p>
-                <p className="text-white text-center pb-8"
+                <p className="text-white text-center"
                     style={{
-                        fontFamily: "Diphylleia",
-                        fontSize: `${96 * (431 / 1024)}px`,
-                        fontWeight: 400,
-                        lineHeight: `${110 * (431 / 1024)}px`,
-                        whiteSpace: "pre-line", // 
+                        fontFamily: "Pretendard",
+                        fontSize: `${80 * (431 / 1024)}px`,
+                        fontWeight: 50,
+                        lineHeight: `${100 * (365 / 1024)}px`,
+                        whiteSpace: "pre-line",
+                        // letterSpacing: "-0.01vw",
+                        paddingBottom: "5vw"
                     }}>
                     {formatStoreName(storeName)}
                 </p>
                 <div
-                    className="text-center px-4 py-2 flex justify-center"
+                    className="text-center px-4 flex justify-center"
                     style={{
                         backgroundColor: "#FFF",
                         width: "fit-content",
-                        padding: "8px 8px",
+                        padding: "0.1px 1px",
                     }}
                 >
                     <p
@@ -160,10 +162,10 @@ const Template2 = ({ imageUrl, text, storeName, roadName, weather, tag, weekday,
                             }`}
                         style={{
                             color: "#000",
-                            fontFamily: "Diphylleia",
-                            fontSize: `${36 * (431 / 1024)}px`,
+                            fontFamily: "GowunDodum",
+                            fontSize: `${33 * (431 / 1024)}px`,
                             fontWeight: 400,
-                            lineHeight: `${42 * (431 / 1024)}px`,
+                            lineHeight: `${30 * (431 / 1024)}px`,
                             whiteSpace: "pre-line",
                         }}
                         data-html2canvas-ignore={isCaptured ? "true" : "false"}
@@ -171,8 +173,32 @@ const Template2 = ({ imageUrl, text, storeName, roadName, weather, tag, weekday,
                         {editBotText}
                     </p>
                 </div>
-            </div>
 
+
+            </div>
+            <div
+                className="absolute w-full flex justify-center"
+                style={{
+                    bottom: `${(90 / 1792) * 100}%`,
+                    left: "50%",
+                    transform: "translateX(-50%)",
+                }}
+            >
+                {/* ✅ storeName 텍스트 */}
+                <p
+                    className="text-white text-center overflow-hidden text-ellipsis"
+                    style={{
+                        color: "rgba(255, 255, 255, 1)",
+                        fontFamily: "Pretendard",
+                        fontSize: `${48 * (365 / 1024)}px`,
+                        fontStyle: "normal",
+                        fontWeight: 500,
+                        lineHeight: `${50 * (365 / 1024)}px`,
+                    }}
+                >
+                    {roadName}
+                </p>
+            </div>
 
             {/* ✅ Canvas (숨김 처리) */}
             <canvas ref={canvasRef} style={{ display: "none" }} />

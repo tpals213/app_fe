@@ -167,9 +167,9 @@ const Template7 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     }, [imageUrl]);
 
     const formatRoadName = (name) => {
-        if (name.length > 17) {
+        if (name.length > 25) {
             // 17번째 문자에서 줄 바꿈
-            return name.slice(0, 16) + "\n" + name.slice(16);
+            return name.slice(0, 24) + "\n" + name.slice(24);
         }
         return name;
     };
@@ -189,7 +189,13 @@ const Template7 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     } = useTextExtraction(text);
 
     return (
-        <div id="template_intro_4to7_7" className="relative">
+        <div
+            id="template_intro_4to7_7"
+            className="relative"
+            style={{
+                background: "#6A57FF"
+            }}
+        >
             {/* ✅ 최종 이미지 출력 */}
             {finalImage ? (
                 <img
@@ -203,29 +209,29 @@ const Template7 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
 
             {/* ✅ 텍스트 오버레이 */}
             <div className="absolute w-full"
-                style={{ top: `${(1370 / 1792) * 100}%`, left: `${(99 / 1024) * 100}%` }}>
+                style={{ bottom: `${(100 / 1792) * 100}%`, left: `${(138 / 1024) * 100}%` }}>
                 <div className="flex flex-row">
                     <img
                         src="/assets/template_back/intro/4to7/ver7/site.png"
                         alt="매장 위치 아이콘"
-                        className="pr-3 h-7"
+                        className="pr-3 h-4"
                     />
-                    <p className="text-white text-left overflow-hidden text-ellipsis pb-6"
+                    <p className="text-white text-left overflow-hidden break-keep text-ellipsis"
                         style={{
                             color: "#FFF",
                             fontFeatureSettings: "'case' on",
                             fontFamily: "Pretendard",
-                            fontSize: `${36 * (431 / 1024)}px`,
+                            fontSize: `${30 * (431 / 1024)}px`,
                             fontStyle: "normal",
                             fontWeight: 700,
                             lineHeight: `${40 * (431 / 1024)}px`,
                             whiteSpace: "pre-wrap", // 줄 바꿈 허용
-                            wordBreak: "break-word", // 긴 단어가 있을 경우 줄 바꿈
+                            paddingBottom: "7vw"
                         }}>
                         {formatRoadName(roadName)}
                     </p>
                 </div>
-                <div className="flex flex-row">
+                {/* <div className="flex flex-row">
                     <img src="/assets/template_back/intro/4to7/ver7/clock.png"
                         alt="시계 아이콘"
                         className="pr-3 h-7"
@@ -251,22 +257,23 @@ const Template7 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                     >
                         {editBotText}
                     </p>
-                </div>
+                </div> */}
             </div>
 
             <div className="absolute"
-                style={{ top: `${(111 / 1792) * 100}%`, right: `${(138 / 1024) * 70}%` }}>
-                <p className="text-white text-right overflow-hidden text-ellipsis pb-8"
+                style={{ top: `${(118 / 1792) * 100}%`, right: `${(135 / 1024) * 70}%` }}>
+                <p className="text-white text-right overflow-hidden text-ellipsis"
                     style={{
                         color: "#FFF",
                         fontFeatureSettings: "'case' on",
                         fontFamily: "Pretendard",
-                        fontSize: `${47 * (431 / 1024)}px`,
+                        fontSize: `${40 * (431 / 1024)}px`,
                         fontStyle: "normal",
-                        fontWeight: 700,
+                        fontWeight: 500,
                         lineHeight: "normal",
                         whiteSpace: "pre-wrap", // 줄 바꿈 허용
                         wordBreak: "break-word", // 긴 단어가 있을 경우 줄 바꿈
+                        paddingBottom: "1vw"
                     }}>
                     {formatStoreName(storeName)}
                 </p>
@@ -279,12 +286,12 @@ const Template7 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         color: "#FFF",
                         fontFeatureSettings: "'case' on",
                         fontFamily: "Pretendard",
-                        fontSize: `${64 * (431 / 1024)}px`,
+                        fontSize: `${52 * (431 / 1024)}px`,
                         fontStyle: "normal",
-                        fontWeight: 600,
+                        fontWeight: 500,
                         lineHeight: `${70 * (431 / 1024)}px`,
                         whiteSpace: "pre-line",
-                        maxWidth: "60vw",
+                        maxWidth: "65vw",
                         right: `${(138 / 1024) * -20}%`
                     }}
                     data-html2canvas-ignore={isCaptured ? "true" : "false"}
