@@ -101,7 +101,13 @@ const Template5 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     } = useTextExtraction(text);
 
     return (
-        <div id="template_event_4to7_5" className="relative">
+        <div
+            id="template_event_4to7_5"
+            className="relative"
+            style={{
+                background: "#6A57FF"
+            }}
+        >
             {/* ✅ 최종 이미지 출력 */}
             {finalImage ? (
                 <img
