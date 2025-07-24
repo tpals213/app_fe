@@ -2,6 +2,8 @@
 import React from "react";
 import { useParams } from "react-router-dom";
 
+import AdsLoginApp from "./AdsLogin/AdsLoginApp"
+
 import Admin from "./Admin/Admin"
 
 import Fee from "./Fee/Fee";
@@ -55,6 +57,7 @@ const AdsModalPage = ({ type }) => {
     fee : <Fee />,
 
     login: <AdsLogin isOpen={true} onClose={handleClose} storeBusinessNumber={storeBusinessNumber} />,
+    appLogin: <AdsLoginApp />,
     register: <AdsRegister />,
     main: <AdsMain isOpen={true} onClose={handleClose}  />,
     notice: <AdsNotice />,

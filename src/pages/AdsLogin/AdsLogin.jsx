@@ -115,6 +115,7 @@ const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
 
             localStorage.setItem("access_token", result.access_token);
             window.location.href = "/main"; // 혹은 원하는 경로로 이동
+            window.Android.saveToken(result.access_token, result.refresh_token);
         } catch (error) {
             console.error("로그인 오류:", error);
             setErrorMessage("서버 오류가 발생했습니다.");
