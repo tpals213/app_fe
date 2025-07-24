@@ -131,7 +131,7 @@ const AdsHeader = ({ imageList, data }) => {
             <SwiperSlide key={index} className="relative">
             {img.design_id === 99 ? (
                 <div
-                  className="w-full min-h-[450px] flex items-center justify-center"
+                  className="w-full min-h-[412px] flex items-center justify-center"
                   style={{ background: "radial-gradient(circle, #D2D2D2 0%, #6C6C6C 100%)" }}
               >
                   <div className="w-full h-full flex items-center justify-center px-4">

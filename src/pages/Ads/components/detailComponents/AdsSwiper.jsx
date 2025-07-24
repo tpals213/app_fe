@@ -63,7 +63,7 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
       try {
         const templateModules = [];
         for (let i = 1; i <= 10; i++) {
-          // if (folderTitle === "intro" && folderUseOption === "1to1" && i === 2) continue; // template_intro_1to1_2 템플릿은 제외
+          if (folderTitle === "intro" && folderUseOption === "4to7" && i === 1) continue; // template_intro_4to7_1 템플릿은 제외
           try {
             const module = await import(`../../../../pages/Ads/template/${folderTitle}/${folderUseOption}/Template${i}.jsx`);
             templateModules.push({ id: i, Component: module.default });
