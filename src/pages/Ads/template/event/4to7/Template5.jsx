@@ -136,13 +136,13 @@ const Template5 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                     onBlur={handleTop}
                     className={`editable-text blinking-cursor text-center break-keep relative ${isCaptured ? "no-blinking" : ""}`}
                     style={{
-                        color: "#ACACAC",
+                        color: "rgba(215, 215, 215, 1)",
                         fontFeatureSettings: "'case' on",
                         fontFamily: "Pretendard",
-                        fontSize: `${63 * (431 / 1024)}px`,
+                        fontSize: `${63 * (365 / 1024)}px`,
                         fontStyle: "normal",
                         fontWeight: 800,
-                        lineHeight: `${66 * (431 / 1024)}px`,
+                        lineHeight: `${66 * (365 / 1024)}px`,
                         whiteSpace: "pre-line",
                     }}
                     data-html2canvas-ignore={isCaptured ? "true" : "false"}
@@ -161,10 +161,10 @@ const Template5 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         color: "rgba(255, 255, 255, 1)",
                         fontFeatureSettings: "'case' on",
                         fontFamily: "Pretendard",
-                        fontSize: `${35 * (431 / 1024)}px`,
+                        fontSize: `${35 * (365 / 1024)}px`,
                         fontStyle: "normal",
                         fontWeight: 500,
-                        lineHeight: `${40 * (431 / 1024)}px`,
+                        lineHeight: `${40 * (365 / 1024)}px`,
                         whiteSpace: "pre-line",
                     }}
                     data-html2canvas-ignore={isCaptured ? "true" : "false"}
@@ -173,30 +173,31 @@ const Template5 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                 </p>
             </div>
 
-            <div className="absolute h-[10.9%] text-white text-center top-[12.6%] left-1/2 transform -translate-x-1/2">
+            <div className="absolute h-[10.9%] text-white text-center left-1/2 transform -translate-x-1/2"
+                style={{ top: `${(638 / 1792) * 29}%` }}>
                 <p className="text-white text-left break-keep pb-12"
                     style={{
-                        color: "rgba(217, 217, 217, 1)",
+                        color: "rgba(215, 215, 215, 1)",
                         fontFeatureSettings: "'case' on",
-                        fontFamily: "JejuHallasan",
-                        fontSize: `${48 * (431 / 1024)}px`,
+                        fontFamily: "BMYEONSUNG",
+                        fontSize: `${63 * (365 / 1024)}px`,
                         fontStyle: "normal",
-                        lineHeight: `${50 * (431 / 1024)}px`,
+                        lineHeight: `${66 * (365 / 1024)}px`,
                     }}>
                     {storeName}
                 </p>
             </div>
 
-            <div className="absolute top-[92.5%] w-[80%] text-white text-center left-1/2 transform -translate-x-1/2">
+            <div className="absolute top-[92.7%] w-[80%] text-white text-center left-1/2 transform -translate-x-1/2">
             <p className="text-white text-center break-keep pb-12"
                     style={{
                         color: "rgba(255, 255, 255, 0.8)",
                         fontFeatureSettings: "'case' on",
                         fontFamily: "Pretendard",
-                        fontSize: `${36 * (431 / 1024)}px`,
+                        fontSize: `${37 * (365 / 1024)}px`,
                         fontStyle: "normal",
                         fontWeight: 500,
-                        lineHeight: `${50 * (431 / 1024)}px`,
+                        lineHeight: `${50 * (365 / 1024)}px`,
                     }}>
                     {roadName}
                 </p>

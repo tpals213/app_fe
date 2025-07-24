@@ -13,7 +13,7 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     const wantWidth = 876; // 메인 이미지 가로 크기
     const wantHeight = 876; // 메인 이미지 세로 크기
 
-    const imgTop = 627; // 메인 이미지 배치할 y 위치 (조절 가능)
+    const imgTop = 600; // 메인 이미지 배치할 y 위치 (조절 가능)
     const imgLeft = (bgWidth - wantWidth) / 2;
 
     useEffect(() => {
@@ -141,7 +141,7 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
 
             {/* ✅ 텍스트 오버레이 */}
             <div className="absolute w-full"
-                style={{ top: `${(108 / 1792) * 170}%`, left: "50%", transform: "translateX(-50%)" }}>
+                style={{ top: `${(638 / 1792) * 39}%`, left: "50%", transform: "translateX(-50%)" }}>
                 <p
                     contentEditable
                     suppressContentEditableWarning
@@ -151,10 +151,10 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         color: "#7F624C",
                         fontFeatureSettings: "'case' on",
                         fontFamily: "Pretendard",
-                        fontSize: `${40 * (431 / 1024)}px`,
+                        fontSize: `${40 * (365 / 1024)}px`,
                         fontStyle: "normal",
                         fontWeight: 700,
-                        lineHeight: `${55 * (431 / 1024)}px`,
+                        lineHeight: `${55 * (365 / 1024)}px`,
                         whiteSpace: "pre-line",
                         letterSpacing: "0.11em"
                     }}
@@ -167,10 +167,10 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         color: "#7F624C",
                         fontFeatureSettings: "'case' on",
                         fontFamily: "Pretendard",
-                        fontSize: `${110 * (431 / 1024)}px`,
+                        fontSize: `${110 * (365 / 1024)}px`,
                         fontStyle: "normal",
                         fontWeight: 800,
-                        lineHeight: `${120 * (431 / 1024)}px`,
+                        lineHeight: `${120 * (365 / 1024)}px`,
                         whiteSpace: "pre-line",
                         letterSpacing: "0.10em",
                         paddingTop: "0.2em",
@@ -179,7 +179,7 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                 </p>
             </div>
             <div className="absolute w-[80%]"
-                style={{ top: `${(1550 / 1792) * 100}%`, left: "50%", transform: "translateX(-50%)" }}>
+                style={{ bottom: `${(638 / 1792) * 25}%`, left: "50%", transform: "translateX(-50%)" }}>
                 <p
                     contentEditable
                     suppressContentEditableWarning
@@ -189,10 +189,10 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         color: "#7F624C",
                         fontFeatureSettings: "'case' on",
                         fontFamily: "Pretendard",
-                        fontSize: `${36 * (431 / 1024)}px`,
+                        fontSize: `${36 * (365 / 1024)}px`,
                         fontStyle: "normal",
                         fontWeight: 500,
-                        lineHeight: `${48 * (431 / 1024)}px`,
+                        lineHeight: `${48 * (365 / 1024)}px`,
                     }}
                     data-html2canvas-ignore={isCaptured ? "true" : "false"}
                 >
@@ -203,7 +203,7 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
             <div
                 className="absolute w-full flex items-center justify-center gap-x-3"
                 style={{
-                    top: `${(550 / 1792) * 100}%`,
+                    top: `${(638 / 1792) * 83}%`,
                     left: "50%",
                     transform: "translateX(-50%)"
                 }}
@@ -212,8 +212,8 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                     src={require("../../../../../assets/icon/site.png")}
                     alt="위즈 아이콘"
                     style={{
-                        width: "1.5em",  // 글자 크기 기준
-                        height: "1.5em", // 텍스트와 동일 높이
+                        width: "1.1em",  // 글자 크기 기준
+                        height: "1.1em", // 텍스트와 동일 높이
                     }}
                 />
 
@@ -223,10 +223,10 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         color: "#7F624C",
                         fontFeatureSettings: "'case' on",
                         fontFamily: "Pretendard",
-                        fontSize: `${40 * (426 / 1024)}px`,
+                        fontSize: `${38 * (365 / 1024)}px`,
                         fontStyle: "normal",
                         fontWeight: 500,
-                        lineHeight: `${40 * (426 / 1024)}px`,
+                        lineHeight: `${40 * (365 / 1024)}px`,
                         margin: 0, // 기본 마진 제거
                     }}
                 >

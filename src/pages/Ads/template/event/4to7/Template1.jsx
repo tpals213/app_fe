@@ -112,7 +112,13 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     } = useTextExtraction(text);
 
     return (
-        <div id="template_event_4to7_1" className="relative">
+        <div
+            id="template_event_4to7_1"
+            className="relative"
+            style={{
+                background: "#6A57FF"
+            }}
+        >
             {/* ✅ 최종 이미지 출력 */}
             {finalImage ? (
                 <img
@@ -143,21 +149,22 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
 
             {/* ✅ 텍스트 오버레이 */}
             <div className="absolute w-[80.5%]"
-                style={{ top: `${(150 / 1792) * 90}%`, left: `${(80 / 1024) * 100}%` }}>
+                style={{ top: `${(160 / 1792) * 90}%`, left: `${(70 / 1024) * 100}%` }}>
                 <p
                     contentEditable
                     suppressContentEditableWarning
                     onBlur={handleTop}
-                    className={`editable-text blinking-cursor pb-8 text-left break-keep relative ${isCaptured ? "no-blinking" : ""}`}
+                    className={`editable-text blinking-cursor text-left break-keep relative ${isCaptured ? "no-blinking" : ""}`}
                     style={{
                         color: "#FFF",
                         fontFeatureSettings: "'case' on",
                         fontFamily: "Pretendard",
-                        fontSize: `${110 * (431 / 1024)}px`,
-                        lineHeight: `${120 * (431 / 1024)}px`,
+                        fontSize: `${90 * (431 / 1024)}px`,
+                        lineHeight: `${95 * (431 / 1024)}px`,
                         fontStyle: "normal",
-                        fontWeight: 900,
+                        fontWeight: 800,
                         whiteSpace: "pre-line",
+                        paddingBottom: "4.5vw"
                     }}
                     data-html2canvas-ignore={isCaptured ? "true" : "false"}
                 >
@@ -174,8 +181,8 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         fontFamily: "Pretendard",
                         fontSize: `${64 * (431 / 1024)}px`,
                         fontStyle: "normal",
-                        fontWeight: "700",
-                        lineHeight: `${84 * (431 / 1024)}px`,
+                        fontWeight: "550",
+                        lineHeight: `${70 * (431 / 1024)}px`,
                         whiteSpace: "pre-line" // ✅ 이걸 추가!
                     }}
                     data-html2canvas-ignore={isCaptured ? "true" : "false"}
@@ -187,9 +194,9 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
             <div
                 className="absolute w-full text-white text-center break-keep left-1/2 transform -translate-x-1/2"
                 style={{
-                    top: `${(1593 / 1792) * 98}%`,
-                    fontSize: `${44 * (431 / 1024)}px`,
-                    lineHeight: `${50 * (431 / 1024)}px`,
+                    bottom: `${(100 / 1792) * 100}%`,
+                    fontSize: `${39 * (431 / 1024)}px`,
+                    lineHeight: `${43 * (431 / 1024)}px`,
                     color: "rgba(255, 255, 255, 1)",
                     fontFeatureSettings: "'case' on",
                     fontFamily: "Pretendard",

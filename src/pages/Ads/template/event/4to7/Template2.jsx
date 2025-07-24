@@ -22,6 +22,9 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
         seasonImg.src = "/assets/template_back/event/4to7/ver2/subtract.png"; // QR 코드 이미지
         seasonImg.crossOrigin = "Anonymous";
 
+        // const shadeImg = new Image();
+        // shadeImg.src = "/assets/template_back/event/4to7/ver2/shade.png";
+
         const starImg = new Image();
         starImg.src = "/assets/template_back/event/4to7/ver2/star.png"; // QR 코드 이미지
         starImg.crossOrigin = "Anonymous";
@@ -80,6 +83,10 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
             const seasonY = 0
 
             ctx.drawImage(seasonImg, seasonX, seasonY, seasonWidth, seasonHeight);
+
+            // const shadeWidth = 1024;
+            // const shadeHeight = 1792;
+            // ctx.drawImage(shadeImg, seasonX, seasonY, 1024, 1792);
 
             // ✅ 9. star 코드 추가 (우측 하단)
             const starWidth1 = 201;
@@ -156,22 +163,23 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
 
 
             {/* ✅ 텍스트 오버레이 */}
-            <div className="absolute w-[80.14%] text-white text-center left-1/2 transform -translate-x-1/2"
-                style={{ top: `${(150 / 1792) * 100}%` }}>
+            <div className="absolute w-[80.14%] text-white text-center "
+                style={{ top: `${(365 / 1792) * 48}%`, left: "50%", transform: "translateX(-50%)" }}>
                 <p
                     contentEditable
                     suppressContentEditableWarning
                     onBlur={handleTop}
-                    className={`editable-text blinking-cursor pb-6 text-center break-keep relative ${isCaptured ? "no-blinking" : ""}`}
+                    className={`editable-text blinking-cursor text-center break-keep relative ${isCaptured ? "no-blinking" : ""}`}
                     style={{
                         color: "#FFF",
                         fontFeatureSettings: "'case' on",
-                        fontFamily: "BlackAndWhitePicture",
-                        fontSize: `${96 * (431 / 1024)}px`,
+                        fontFamily: "SeoulNamsanB",
+                        fontSize: `${80 * (365 / 1024)}px`,
                         fontStyle: "normal",
                         fontWeight: 400,
-                        lineHeight: `${100 * (431 / 1024)}px`,
+                        lineHeight: `${100 * (365 / 1024)}px`,
                         whiteSpace: "pre-line",
+                        paddingBottom: "3vw"
                     }}
                     data-html2canvas-ignore={isCaptured ? "true" : "false"}
                 >
@@ -186,10 +194,10 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         color: "#FFF",
                         fontFeatureSettings: "'case' on",
                         fontFamily: "Pretendard",
-                        fontSize: `${60 * (431 / 1024)}px`,
+                        fontSize: `${60 * (365 / 1024)}px`,
                         fontStyle: "normal",
-                        fontWeight: 700,
-                        lineHeight: `${64 * (431 / 1024)}px`,
+                        fontWeight: 550,
+                        lineHeight: `${64 * (365 / 1024)}px`,
                         whiteSpace: "pre-line"
                     }}
                     data-html2canvas-ignore={isCaptured ? "true" : "false"}
@@ -201,14 +209,14 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
             <div
                 className="absolute w-full text-white text-center break-keep left-1/2 transform -translate-x-1/2"
                 style={{
-                    top: `${(1593 / 1792) * 98}%`,
+                    bottom: `${(638 / 1792) * 14}%`,
                     color: "#FFF",
                     fontFeatureSettings: "'case' on",
                     fontFamily: "Pretendard",
-                    fontSize: `${44 * (431 / 1024)}px`,
+                    fontSize: `${48 * (365 / 1024)}px`,
                     fontStyle: "normal",
-                    fontWeight: 500,
-                    lineHeight: `${50 * (431 / 1024)}px`,
+                    fontWeight: 300,
+                    lineHeight: `${55 * (365 / 1024)}px`,
                 }}
             >
                 <p>

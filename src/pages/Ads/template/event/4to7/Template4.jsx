@@ -12,8 +12,6 @@ const Template4 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     const wantWidth = 1024;
     const wantHeight = 1792;
 
-    const topStore = storeName + " | " + roadName.split(" ")[1]
-
 
     useEffect(() => {
         if (!imageUrl) return;
@@ -150,14 +148,17 @@ const Template4 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                 }}
             ></div>
 
-            <div className="absolute top-[67.22%] left-[7.42%]">
+            <div className="absolute top-[64.22%] left-[10%]">
                 {/* ✅ 파란색 배경 (글씨보다 위아래 4px, 양옆 8px 크게 설정) */}
-                <div className="bg-[#09C5FE] px-1 h-[24px] flex items-center justify-center">
+                <div className="bg-[#09C5FE] px-1.5  flex items-center justify-center">
                     {/* ✅ 텍스트 */}
                     <p
                         className="text-white text-center font-pretendard font-normal leading-[16px]"
                         style={{
-                            fontSize: `${32 * (431 / 1024)}px`,
+                            fontFamily: "DoHyeon",
+                            fontSize: `${34 * (365 / 1024)}px`,
+                            fontWeight: 10,
+                            lineHeight: `${50 * (365 / 1024)}px`,
                         }}
                     >
                         이벤트
@@ -165,21 +166,25 @@ const Template4 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                 </div>
             </div>
 
-            <div className="absolute w-[70%] top-[71.91%] left-[6.3%]">
+            <div
+                className="absolute w-[70%]"
+                style={{ top: `${(638 / 1792) * 191}%`, left: `${(365 / 1024) * 26}%` }}
+            >
                 <p
                     contentEditable
                     suppressContentEditableWarning
                     onBlur={handleTop}
-                    className={`editable-text blinking-cursor pb-8 text-left break-keep relative ${isCaptured ? "no-blinking" : ""}`}
+                    className={`editable-text blinking-cursor text-left break-keep relative ${isCaptured ? "no-blinking" : ""}`}
                     style={{
                         color: "#FFF",
                         fontFeatureSettings: "'case' on",
                         fontFamily: "Pretendard",
-                        fontSize: `${64 * (431 / 1024)}px`,
+                        fontSize: `${64 * (365 / 1024)}px`,
                         fontStyle: "normal",
                         fontWeight: 700,
-                        lineHeight: `${64 * (431 / 1024)}px`,
+                        lineHeight: `${64 * (365 / 1024)}px`,
                         whiteSpace: "pre-line",
+                        paddingBottom: "3vw"
                     }}
                     data-html2canvas-ignore={isCaptured ? "true" : "false"}
                 >
@@ -195,10 +200,10 @@ const Template4 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         color: "#FFF",
                         fontFeatureSettings: "'case' on",
                         fontFamily: "Pretendard",
-                        fontSize: `${40 * (431 / 1024)}px`,
+                        fontSize: `${40 * (365 / 1024)}px`,
                         fontStyle: "normal",
                         fontWeight: 500,
-                        lineHeight: `${52 * (431 / 1024)}px`,
+                        lineHeight: `${52 * (365 / 1024)}px`,
                         whiteSpace: "pre-line",
                     }}
                     data-html2canvas-ignore={isCaptured ? "true" : "false"}
@@ -209,47 +214,37 @@ const Template4 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
 
 
             {/* ✅ 상하좌우 50px 더 큰 배경 div */}
-            <div className="absolute w-[65%]"
-                style={{ top: `${(128 / 1792) * 90}%`, left: "50%", transform: "translateX(-50%)" }}>
-                <p className="text-white text-center text-ellipsis"
-                    style={{
-                        color: "#FFF",
-                        fontFeatureSettings: "'case' on",
-                        fontFamily: "Pretendard",
-                        fontSize: `${55 * (431 / 1024)}px`, // ✅ 적용 안될 경우 대비해서 span에도 적용
-                        fontStyle: "normal",
-                        fontWeight: 700,
-                        lineHeight: `${60 * (431 / 1024)}px`,
-                    }}>
-                    {formatTop(topStore).split("\n").map((line, index, array) => (
+            <div className="absolute w-[65%] text-center"
+                style={{ top: `${(638 / 1792) * 15}%`, left: "50%", transform: "translateX(-50%)" }}>
+
+                {formatTop(storeName).split("\n").map((line, index, array) => (
                         <span key={index}
                             style={{
                                 display: "block",
                                 borderTop: index === 0 ? "1px solid white" : "none", // 첫 줄 위에 선 추가
                                 borderBottom: index === array.length - 1 ? "1px solid white" : "none", // 마지막 줄 아래에 선 추가
-                                fontSize: `${55 * (431 / 1024)}px`, // ✅ span에도 폰트 크기 적용
-                                fontWeight: 700, // ✅ 글자 두께 유지
-                                lineHeight: `${60 * (431 / 1024)}px`, // ✅ 줄 간격 유지
+                                fontSize: `${56 * (365 / 1024)}px`, //
+                                fontWeight: 700,
+                                lineHeight: `${60 * (365 / 1024)}px`, // ✅ 줄 간격 유지
                                 paddingTop: index === 0 ? "6px" : "0",         // ✅ 첫 줄 위 막대 아래 여백
                                 paddingBottom: index === array.length - 1 ? "5px" : "0", // ✅ 마지막 줄 아래 막대 위 여백
                             }}>
                             {line}
                         </span>
-                    ))}
-                </p>
+                ))}
             </div>
 
             <div className="absolute w-full"
-                style={{ top: `${(1702 / 1792) * 100}%`, left: "50%", transform: "translateX(-50%)" }}>
+                style={{ bottom: `${(638 / 1792) * 10}%`, left: "50%", transform: "translateX(-50%)" }}>
                 <p className="text-white text-center overflow-hidden text-ellipsis"
                     style={{
                         color: "rgba(255, 255, 255, 0.80)",
                         fontFeatureSettings: "'case' on",
                         fontFamily: "Pretendard",
-                        fontSize: `${32 * (431 / 1024)}px`,
+                        fontSize: `${32 * (365 / 1024)}px`,
                         fontStyle: "normal",
                         fontWeight: 500,
-                        lineHeight: `${40 * (431 / 1024)}px`,
+                        lineHeight: `${35 * (365 / 1024)}px`,
                     }}>
                     {roadName}
                 </p>
