@@ -20,8 +20,8 @@ const AdsLogin = () => {
                 console.log("🟡 자동 로그인 시도 중...");
 
                 // FastAPI에 자동 로그인 요청
-                axios.post(`${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/login/kakao`, {
-                    kakao_access_token: token,
+                axios.post(`${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/auto/login`, {
+                    access_token: token,
                 }, {
                     headers: {
                         "Content-Type": "application/json",
