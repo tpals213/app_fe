@@ -48,7 +48,7 @@ const AdsLogin = () => {
 
                     } catch (error) {
                         console.error("🔴 자동 로그인 실패:", error);
-                        alert("🔴 자동 로그인 실패");
+                        // lert("🔴 자동 로그인 실패");
                     }
                 }
             }
