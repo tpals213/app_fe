@@ -66,6 +66,10 @@ const Template5 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
             ctx.fillStyle = "white";
             ctx.fillRect(0, 0, targetWidth, canvasHeight);
 
+            // 🔹 배경색 추가!!
+            ctx.fillStyle = "#6A57FF";
+            ctx.fillRect(0, 0, targetWidth, targetHeight);
+
             // 7. 이미지 그리기 (위에 배치)
             ctx.drawImage(
                 offscreenCanvas,

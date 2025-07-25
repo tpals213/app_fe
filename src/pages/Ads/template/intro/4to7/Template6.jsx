@@ -110,6 +110,10 @@ const Template6 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
             const imgX = (bgWidth - targetWidth) / 2; // 가로 중앙 정렬
             const imgY = imgTop; // 원하는 세로 위치
 
+            // 🔹 배경색 추가!!
+            ctx.fillStyle = "#6A57FF";
+            ctx.fillRect(imgX, imgY, targetWidth, targetHeight);
+
             // ✅ 7. 흰색 사각형 추가 (메인 이미지 바로 아래)
             const rectWidth = 730;
             const rectHeight = 243;
