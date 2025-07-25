@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import ai from "../../assets/manual/ai.png";
+// import ai from "../../assets/manual/ai.png";
 import camera from "../../assets/manual/camera.png";
 import gallery from "../../assets/manual/gallery.png";
 import { FiArrowLeft } from "react-icons/fi";
@@ -23,9 +23,9 @@ const ManualMarketing = () => {
         navigate(`/manual/marketing/camera`, { state: data });
     };
 
-    const redirectAI = () => {
-        navigate(`/manual/marketing/ai`, { state: data });
-    };
+    // const redirectAI = () => {
+    //     navigate(`/manual/marketing/ai`, { state: data });
+    // };
 
     const returnHome = () => {
         navigate("/ads/main", { state: { storeBusinessNumber } });
