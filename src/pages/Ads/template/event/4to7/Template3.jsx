@@ -10,10 +10,10 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     const bgWidth = 1024; // 배경 이미지 가로 크기
     const bgHeight = 1792; // 배경 이미지 세로 크기
 
-    const wantWidth = 876; // 메인 이미지 가로 크기
-    const wantHeight = 876; // 메인 이미지 세로 크기
+    const wantWidth = 1024; // 메인 이미지 가로 크기
+    const wantHeight = 1080; // 메인 이미지 세로 크기
 
-    const imgTop = 600; // 메인 이미지 배치할 y 위치 (조절 가능)
+    const imgTop = 402; // 메인 이미지 배치할 y 위치 (조절 가능)
     const imgLeft = (bgWidth - wantWidth) / 2;
 
     useEffect(() => {
@@ -179,7 +179,7 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                 </p>
             </div>
             <div className="absolute w-[80%]"
-                style={{ bottom: `${(638 / 1792) * 25}%`, left: "50%", transform: "translateX(-50%)" }}>
+                style={{ top: `${(638 / 1792) * 238}%`, left: "50%", transform: "translateX(-50%)" }}>
                 <p
                     contentEditable
                     suppressContentEditableWarning
