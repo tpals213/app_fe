@@ -38,7 +38,7 @@ const AdsRegistStep1 = ({ setIsNextEnabled, onNext }) => {
                 </div>
 
                 {/* 전체 동의 */}
-                <div className="flex items-center space-x-4 pb-12 pl-1">
+                <div className="flex items-center space-x-4 pb-12">
                     <input
                         type="checkbox"
                         id="agreeAll"
@@ -64,7 +64,7 @@ const AdsRegistStep1 = ({ setIsNextEnabled, onNext }) => {
                                 <img
                                     src={agreeAll ? CheckIcon : NonCheckIcon}
                                     alt="체크 아이콘"
-                                    className="w-5 h-5"
+                                    className=""
                                 />
                                 <p
                                     className={`text-xs whitespace-nowrap ${agreeAll ? "text-gray-800" : "text-gray-400"}`}
@@ -88,7 +88,7 @@ const AdsRegistStep1 = ({ setIsNextEnabled, onNext }) => {
                 <button
                     onClick={onNext}
                     disabled={!agreeAll}
-                    className={`w-full py-4 rounded-lg text-base font-semibold flex items-center justify-center gap-2 transition
+                    className={`w-full py-3 rounded-lg text-base font-semibold flex items-center justify-center gap-2 transition
                     ${agreeAll ? "bg-[#7864F9] text-white" : "bg-gray-200 text-white cursor-not-allowed"}
                     `}
                 >

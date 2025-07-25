@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import Icon from "../../assets/icon/wizMarket_icon.png";
 // import appleLogo from "../../assets/login/apple_icon.png";
-import googleLogo from "../../assets/login/google_icon.png";
-import naverLogo from "../../assets/login/naver_icon.png";
+// import googleLogo from "../../assets/login/google_icon.png";
+// import naverLogo from "../../assets/login/naver_icon.png";
 import kakao from "../../assets/login/kakao_icon.png";
 
 const AdsLogin = () => {
@@ -13,31 +13,50 @@ const AdsLogin = () => {
 
 
     useEffect(() => {
-        // 안드로이드 SharedPreferences에 저장된 토큰 불러오기 요청
-        if (window.Android?.getToken) {
-            const token = window.Android.getToken(); // ✅ 네이티브 → JS로 access_token 가져오기
-            if (token) {
-                console.log("🟡 자동 로그인 시도 중...");
+        const autoLogin = async () => {
+            if (window.Android?.getToken) {
+                const token = window.Android.getToken(); // ✅ 네이티브 → JS로 access_token 가져오기
 
-                // FastAPI에 자동 로그인 요청
-                axios.post(`${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/auto/login`, {
-                    access_token: token,
-                }, {
-                    headers: {
-                        "Content-Type": "application/json",
+                if (token) {
+                    console.log("🟡 자동 로그인 시도 중...");
+
+                    try {
+                        const response = await axios.post(
+                            `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/auto/login`,
+                            { access_token: token },
+                            { headers: { "Content-Type": "application/json" } }
+                        );
+
+                        const result = response.data;
+                        console.log("🟢 자동 로그인 성공:", result);
+
+                        // ✅ 사용자 정보 저장
+                        const { user_id, store_business_number } = result || {};
+
+                        localStorage.setItem("user_id", user_id);
+                        localStorage.setItem("store_business_number", store_business_number);
+                        localStorage.setItem("access_token", token);
+
+                        // ✅ 메인 페이지 이동
+                        if (store_business_number) {
+                            navigate("/ads/main", {
+                                state: { storeBusinessNumber: store_business_number },
+                            });
+                        } else {
+                            navigate("/ads/register");
+                        }
+
+                    } catch (error) {
+                        console.error("🔴 자동 로그인 실패:", error);
+                        alert("🔴 자동 로그인 실패");
                     }
-                }).then((response) => {
-                    const result = response.data;
-                    alert("🟢 자동 로그인 성공:", result);
-
-                    localStorage.setItem("access_token", result.access_token);
-
-                }).catch((err) => {
-                    alert("🔴 자동 로그인 실패", err);
-                });
+                }
             }
-        }
-    }, []);
+        };
+
+        autoLogin();
+    }, [navigate]);
+
 
 
 
@@ -51,7 +70,7 @@ const AdsLogin = () => {
 
     // 이후 콜백으로 받을 함수
     window.kakaoLoginComplete = async function (token) {
-        
+
         try {
             const response = await axios.post(
                 `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/login/kakao`,
@@ -65,7 +84,7 @@ const AdsLogin = () => {
                 }
             );
             const result = response.data;
-            const {user_id, type, store_business_number} = result.user || {};
+            const { user_id, type, store_business_number } = result.user || {};
 
             localStorage.setItem("user_id", user_id);
             localStorage.setItem("store_business_number", store_business_number);
@@ -73,10 +92,10 @@ const AdsLogin = () => {
             window.Android.saveToken(result.access_token, result.refresh_token);
 
             if (type === "admin") {
-                    navigate("/ads/admin", { state: { type: type } });
-            } 
+                navigate("/ads/admin", { state: { type: type } });
+            }
             if (store_business_number) {
-                navigate(`/ads/main/${store_business_number}`);
+                navigate("/ads/main", { state: { storeBusinessNumber: store_business_number } });
             } else {
                 navigate("/ads/register");
             }
@@ -105,31 +124,8 @@ const AdsLogin = () => {
 
 
                 <div className="space-y-4 pb-8">
-                    <button
-                        type="button"
-                        className="relative flex items-center w-full py-3 border border-gray-200 rounded-xl bg-white hover:bg-gray-100 transition"
-                    >
-                        {/* Apple 로고: 왼쪽에 고정 */}
-                        <img
-                            src={googleLogo}
-                            alt="Apple Logo"
-                            className="absolute left-4"
-                        />
-                        {/* 텍스트: 가운데 정렬 */}
-                        <span className="mx-auto text-gray-400">구글 아이디로 로그인</span>
-                    </button>
-                    {/* <button
-                            type="button"
-                            className="relative flex items-center w-full py-3 border border-gray-200 rounded-xl bg-white hover:bg-gray-100 transition"
-                        >
 
-                            <img
-                                src={appleLogo}
-                                alt="Apple Logo"
-                                className="absolute left-4"
-                            />
-                            <span className="mx-auto text-gray-400">애플 아이디로 로그인</span>
-                        </button> */}
+
                     <button
                         type="button"
                         className="relative flex items-center w-full py-3 border border-gray-200 rounded-xl bg-white hover:bg-gray-100 transition"
@@ -140,46 +136,10 @@ const AdsLogin = () => {
                             alt="kakao Logo"
                             className="absolute left-4"
                         />
-                        <span className="mx-auto text-gray-400">카카오 아이디로 로그인</span>
+                        <span className="mx-auto text-gray-400">카카오 아이디로 시작하기</span>
                     </button>
-                    <button
-                        type="button"
-                        className="relative flex items-center w-full py-3 border border-gray-200 rounded-xl bg-white hover:bg-gray-100 transition"
-                    >
-                        {/* Apple 로고: 왼쪽에 고정 */}
-                        <img
-                            src={naverLogo}
-                            alt="Apple Logo"
-                            className="absolute left-4"
-                        />
-                        {/* 텍스트: 가운데 정렬 */}
-                        <span className="mx-auto text-gray-400">네이버 아이디로 로그인</span>
-                    </button>
+
                 </div>
-
-                {/* <div className="">
-                        <p className="text-center text-gray-800">
-                            아직 계정이 없으신가요?{' '}
-                            <button
-                                type="button"
-                                onClick={handleSignup}
-                                className="text-[#7864F9] font-semibold hover:underline"
-                            >
-                                회원가입하기
-                            </button>
-                        </p>
-                    </div>
-
-                    <div className="flex items-center justify-center pb-8">
-                        <button
-                            type="submit"
-                            id="auto-login-btn"
-                            className="w-1/2 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
-                        >
-                            로그인
-                        </button>
-                    </div> */}
-
             </div>
         </div>
     );

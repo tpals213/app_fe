@@ -1,29 +1,64 @@
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import Step0 from "./components/AdsRegistStep0";
 import Step1 from "./components/AdsRegistStep1";
 import Step2 from "./components/AdsRegistStep2";
 import Step3 from "./components/AdsRegistStep3";
+import Step4 from "./components/AdsRegistStep4";
 import { FiArrowLeft } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
+import axios from "axios";
 
 const AdsRegister = () => {
     const navigate = useNavigate();
     const [stepIndex, setStepIndex] = useState(0);
     const [storeInfo, setStoreInfo] = useState(null);
 
-    const steps = [
-        { Component: Step1 },
-        { Component: Step2, props: { setStoreInfo } },   // ✅ 전달
-        { Component: Step3, props: { storeInfo } },       // ✅ 전달
-    ];
-
-    const CurrentStep = steps[stepIndex].Component;
-
     const goNext = () => {
         if (stepIndex < steps.length - 1) {
             setStepIndex((prev) => prev + 1);
         }
     };
+
+    const goToMain = async () => {
+        const payload = {
+            user_id: parseInt(localStorage.getItem("user_id"), 10),  // 🔥 int 변환
+            store_business_number: storeInfo.store_business_number,
+        };
+
+        try {
+            const response = await axios.post(
+                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/update/user/store/info`,
+                payload,
+                {
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                }
+            );
+            if (response.status === 200 && response.data.success) {
+                navigate("/ads/main", { state: { storeBusinessNumber: storeInfo.store_business_number } });
+            } else {
+                alert("저장 실패");
+            }
+        } catch (error) {
+            console.error("Error saving store info:", error);
+            alert("매장 정보 저장 중 오류가 발생했습니다.");
+        }
+    };
+
+
+    const steps = [
+        { Component: Step0 },
+        { Component: Step1 },
+        { Component: Step2, props: { setStoreInfo } },   // ✅ 전달
+        { Component: Step3, props: { storeInfo } },       // ✅ 전달
+        { Component: Step4, props: { goToMain } },
+    ];
+
+    const CurrentStep = steps[stepIndex].Component;
+
+
 
     const [, setIsNextEnabled] = useState(false);
     const { props = {} } = steps[stepIndex]; // ✅ Component 제거

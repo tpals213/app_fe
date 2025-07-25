@@ -156,7 +156,7 @@ const AdsRegistStep2 = ({ onNext, setStoreInfo }) => {
             <div className="pt-8">
                 <button
                     onClick={searchStore}
-                    className="w-full py-4 rounded-lg text-base font-semibold flex items-center justify-center gap-2 transition bg-[#7864F9] text-white"
+                    className="w-full py-3 rounded-lg text-base font-semibold flex items-center justify-center gap-2 transition bg-[#7864F9] text-white"
                     disabled={loading}
                 >
                     {loading ? (

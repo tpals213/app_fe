@@ -1,0 +1,37 @@
+import completeIcon from "../../../assets/login/complete_icon.png";
+
+
+const AdsRegistStep4 = ({ goToMain }) => {
+
+
+    return (
+        <div className="flex flex-col min-h-screen px-6 pb-32">
+            <div className="min-h-[70vh]">
+
+
+
+                <div className="py-16">
+                    <img src={completeIcon} alt="회원가입 아이콘" className="" />
+                </div>
+                <div className="text-center pt-8">
+                    <h2 className="text-xl pb-4 font-bold">내 가게, 더 스마트하게 성장!</h2>
+                    <h2 className="text-sm">AI가 매장 데이터를 분석해 성장 팁까지 알려줘요</h2>
+                </div>
+
+
+
+
+            </div>
+            <div className="pt-8">
+                <button
+                    onClick={ goToMain }
+                    className={`w-full py-3 rounded-lg text-base font-semibold flex items-center justify-center gap-2 transition bg-[#7864F9] text-white`}
+                >
+                    홈으로 이동하기
+                </button>
+            </div>
+        </div>
+    );
+};
+
+export default AdsRegistStep4;

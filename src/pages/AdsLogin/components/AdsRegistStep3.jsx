@@ -21,7 +21,6 @@ const AdsRegistStep3 = ({ storeInfo, onNext }) => {
                     payload,
                     { headers: { 'Content-Type': 'application/json' } }
                 );
-                console.log(response.data);
                 setStoreName(response.data.store_info.STORE_NAME || "");
                 setRoadName(response.data.store_info.ROAD_NAME || "");
             } catch (error) {
@@ -73,7 +72,7 @@ const AdsRegistStep3 = ({ storeInfo, onNext }) => {
             <div className="pt-8">
                 <button
                     onClick={onNext}
-                    className={`w-full py-4 rounded-lg text-base font-semibold flex items-center justify-center gap-2 transition bg-[#7864F9] text-white`}
+                    className={`w-full py-3 rounded-lg text-base font-semibold flex items-center justify-center gap-2 transition bg-[#7864F9] text-white`}
                 >
                     다음 <span className="text-lg">→</span>
                 </button>
