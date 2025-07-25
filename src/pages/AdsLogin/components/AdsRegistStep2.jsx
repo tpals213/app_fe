@@ -33,12 +33,15 @@ const AdsRegistStep2 = ({ onNext, setStoreInfo }) => {
 
     const searchStore = async () => {
         setLoading(true);
+
+        // ✅ 1. 필수 항목 체크
         if (
             !city || !district || !subDistrict || !reference ||
             !mainCategory || !subCategory || !detailCategory ||
             !storeName || !roadName
         ) {
             alert("반드시 모든 항목을 입력해주세요.");
+            setLoading(false);
             return;
         }
 
@@ -55,7 +58,7 @@ const AdsRegistStep2 = ({ onNext, setStoreInfo }) => {
         };
 
         try {
-
+            // ✅ 2. 매장 검색
             const response = await axios.post(
                 `${process.env.REACT_APP_FASTAPI_BASE_URL}/loc/store/search`,
                 payload,
@@ -63,38 +66,61 @@ const AdsRegistStep2 = ({ onNext, setStoreInfo }) => {
             );
 
             const result = response.data;
+
             if (result === null) {
-                // ✅ 검색 실패 → add + copy
-                const addResponse = await axios.post(
-                    `${process.env.REACT_APP_FASTAPI_BASE_URL}/loc/store/add`,
-                    payload,
-                    { headers: { 'Content-Type': 'application/json' } }
-                );
+                // ✅ 3. 검색 실패 → 등록 시도
+                try {
+                    const addResponse = await axios.post(
+                        `${process.env.REACT_APP_FASTAPI_BASE_URL}/loc/store/add`,
+                        payload,
+                        { headers: { 'Content-Type': 'application/json' } }
+                    );
 
-                const storeNum = addResponse.data.number;
+                    const { success, message, number } = addResponse.data;
 
-                const copyResponse = await axios.post(
-                    `${process.env.REACT_APP_FASTAPI_BASE_URL}/loc/store/copy`,
-                    { store_business_number: storeNum },
-                    { headers: { 'Content-Type': 'application/json' } }
-                );
+                    if (!success) {
+                        alert(message || "매장 등록 실패");
+                        return;
+                    }
 
-                setStoreInfo(copyResponse.data); // ✅ { store_business_number: ... }
+                    // ✅ 4. 등록 성공 후 copy
+                    try {
+                        const copyResponse = await axios.post(
+                            `${process.env.REACT_APP_FASTAPI_BASE_URL}/loc/store/copy`,
+                            { store_business_number: number },
+                            { headers: { 'Content-Type': 'application/json' } }
+                        );
+
+                        setStoreInfo(copyResponse.data);
+
+                    } catch (copyErr) {
+                        console.error("Copy 에러:", copyErr);
+                        alert(`매장 정보 복사 중 오류:\n${copyErr.response?.data?.detail || copyErr.message}`);
+                        return;
+                    }
+
+                } catch (addErr) {
+                    console.error("Add 에러:", addErr);
+                    alert(`매장 등록 중 오류:\n${addErr.response?.data?.message || addErr.message}`);
+                    return;
+                }
+
             } else {
                 // ✅ 검색 성공
                 setStoreInfo(result);
             }
 
-            onNext(); // ✅ step3 이동
+            // ✅ 5. 다음 단계로 이동
+            onNext();
 
-        } catch (err) {
-            console.error("Store search/add error:", err);
-            alert("매장 처리 중 오류가 발생했습니다.");
-            setLoading(false);
+        } catch (searchErr) {
+            console.error("Search 에러:", searchErr);
+            alert(`매장 검색 중 오류:\n${searchErr.response?.data?.detail || searchErr.message}`);
         } finally {
             setLoading(false);
         }
     };
+
 
 
     return (
