@@ -63,3 +63,9 @@
     font-weight: normal;
     font-style: normal;
 }
+@font-face {
+    font-family: "Inter";
+    src: url("/src/assets/font/Inter.ttf") format("truetype");
+    font-weight: normal;
+    font-style: normal;
+}
