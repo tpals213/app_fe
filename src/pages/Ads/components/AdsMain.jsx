@@ -173,6 +173,7 @@ const AdsMain = ({ isOpen }) => {
                         </div>
                     </div>
 
+                    {instaInfo && (
                     <div className="flex flex-row items-center py-4 justify-center w-full">
                         <img src={InstaIcon} alt="인스타그램 아이콘" className="pr-2" />
 
@@ -201,6 +202,7 @@ const AdsMain = ({ isOpen }) => {
                             );
                         })}
                     </div>
+                    )}
 
                     <div className='p-2'>
                         <AdsScrollMenu data={appData} />

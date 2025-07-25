@@ -14,41 +14,83 @@ const AdsLogin = () => {
 
     useEffect(() => {
         const autoLogin = async () => {
-            if (window.Android?.getToken) {
-                const token = window.Android.getToken(); // ✅ 네이티브 → JS로 access_token 가져오기
+            if (!window.Android?.getToken) return;
 
-                if (token) {
-                    console.log("🟡 자동 로그인 시도 중...");
+            const accessToken = window.Android.getToken();
+            if (!accessToken) return;
 
-                    try {
-                        const response = await axios.post(
-                            `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/auto/login`,
-                            { access_token: token },
-                            { headers: { "Content-Type": "application/json" } }
-                        );
+            console.log("🟡 자동 로그인 시도 중...");
 
-                        const result = response.data;
-                        console.log("🟢 자동 로그인 성공:", result);
+            try {
+                const response = await axios.post(
+                    `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/auto/login`,
+                    { access_token: accessToken },
+                    { headers: { "Content-Type": "application/json" } }
+                );
 
-                        // ✅ 사용자 정보 저장
-                        const { user_id, store_business_number } = result || {};
+                const result = response.data;
+                console.log("🟢 자동 로그인 성공:", result);
 
-                        localStorage.setItem("user_id", user_id);
-                        localStorage.setItem("store_business_number", store_business_number);
-                        localStorage.setItem("access_token", token);
+                const { user_id, store_business_number } = result || {};
+                localStorage.setItem("user_id", user_id);
+                localStorage.setItem("store_business_number", store_business_number);
+                localStorage.setItem("access_token", accessToken);
 
-                        // ✅ 메인 페이지 이동
-                        if (store_business_number) {
-                            navigate("/ads/main", {
-                                state: { storeBusinessNumber: store_business_number },
-                            });
-                        } else {
-                            navigate("/ads/register");
+                if (store_business_number) {
+                    navigate("/ads/main", {
+                        state: { storeBusinessNumber: store_business_number },
+                    });
+                } else {
+                    navigate("/ads/register");
+                }
+
+            } catch (error) {
+                console.warn("🔴 자동 로그인 실패:", error);
+
+                // ✅ access_token 만료된 경우 → refresh_token 사용
+                if (error.response?.status === 401 && window.Android?.getRefreshToken) {
+                    const refreshToken = window.Android.getRefreshToken();
+
+                    if (refreshToken) {
+                        try {
+                            const refreshRes = await axios.post(
+                                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/token/refresh`,
+                                { refresh_token: refreshToken },
+                                { headers: { "Content-Type": "application/json" } }
+                            );
+
+                            const { access_token, refresh_token } = refreshRes.data;
+
+                            // ✅ 새 토큰 저장
+                            window.Android.saveToken(access_token, refresh_token);
+
+                            // ✅ 재시도
+                            const retry = await axios.post(
+                                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/auto/login`,
+                                { access_token },
+                                { headers: { "Content-Type": "application/json" } }
+                            );
+
+                            const result = retry.data;
+                            console.log("🟢 리프레시 후 자동 로그인 성공:", result);
+
+                            const { user_id, store_business_number } = result || {};
+                            localStorage.setItem("user_id", user_id);
+                            localStorage.setItem("store_business_number", store_business_number);
+                            localStorage.setItem("access_token", access_token);
+
+                            if (store_business_number) {
+                                navigate("/ads/main", {
+                                    state: { storeBusinessNumber: store_business_number },
+                                });
+                            } else {
+                                navigate("/ads/register");
+                            }
+
+                        } catch (refreshErr) {
+                            console.error("🔴 리프레시 토큰도 실패. 로그인 필요:", refreshErr);
+                            // 여기서 로그인 페이지로 이동할 수도 있음
                         }
-
-                    } catch (error) {
-                        console.error("🔴 자동 로그인 실패:", error);
-                        // lert("🔴 자동 로그인 실패");
                     }
                 }
             }
@@ -56,6 +98,7 @@ const AdsLogin = () => {
 
         autoLogin();
     }, [navigate]);
+
 
 
 
