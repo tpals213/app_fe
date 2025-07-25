@@ -30,7 +30,7 @@ const AdsRegistStep0 = ({ onNext }) => {
                     onClick={onNext}
                     className={`w-full py-3 rounded-lg text-base font-semibold flex items-center justify-center gap-2 transition bg-[#7864F9] text-white`}
                 >
-                    서비스 이용을 위한 소셜인증하기
+                    다음 <span className="text-lg">→</span>
                 </button>
             </div>
         </div>

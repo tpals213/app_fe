@@ -5,6 +5,7 @@ import Step1 from "./components/AdsRegistStep1";
 import Step2 from "./components/AdsRegistStep2";
 import Step3 from "./components/AdsRegistStep3";
 import Step4 from "./components/AdsRegistStep4";
+import Step5 from "./components/AdsRegistStep4";
 import { FiArrowLeft } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
@@ -13,6 +14,7 @@ const AdsRegister = () => {
     const navigate = useNavigate();
     const [stepIndex, setStepIndex] = useState(0);
     const [storeInfo, setStoreInfo] = useState(null);
+    const [instaAccount, setInstaAccount] = useState("");
 
     const goNext = () => {
         if (stepIndex < steps.length - 1) {
@@ -24,6 +26,7 @@ const AdsRegister = () => {
         const payload = {
             user_id: parseInt(localStorage.getItem("user_id"), 10),  // 🔥 int 변환
             store_business_number: storeInfo.store_business_number,
+            insta_account: instaAccount,
         };
 
         try {
@@ -51,9 +54,10 @@ const AdsRegister = () => {
     const steps = [
         { Component: Step0 },
         { Component: Step1 },
-        { Component: Step2, props: { setStoreInfo } },   // ✅ 전달
-        { Component: Step3, props: { storeInfo } },       // ✅ 전달
-        { Component: Step4, props: { goToMain } },
+        { Component: Step2, props: { setStoreInfo } },   
+        { Component: Step3, props: { storeInfo } },       
+        { Component: Step4, props: { instaAccount, setInstaAccount} }, 
+        { Component: Step5, props: { goToMain } },
     ];
 
     const CurrentStep = steps[stepIndex].Component;
