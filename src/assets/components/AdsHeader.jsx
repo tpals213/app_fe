@@ -79,7 +79,7 @@ const AdsHeader = ({ imageList, data, showPop, setShowPop }) => {
   };
 
   const mergedImageList = imageList.length === 1 ? [...imageList, hardcodedImage] : imageList;
-  
+
   const navMyPage = () => {
     navigate(`/mypage`, { state: data });
   }
@@ -90,11 +90,11 @@ const AdsHeader = ({ imageList, data, showPop, setShowPop }) => {
     // 하드코딩 이미지일 경우에는 다른 페이지 or 무시 or 다르게 처리
     if (currentImage.design_id === 99) {
       navigate(`/manual/marketing`, {
-      state: {
-        ...data,
-        fromHeader: true,
-      },
-    });
+        state: {
+          ...data,
+          fromHeader: true,
+        },
+      });
       return;
     }
     const prompt = imageList[activeIndex]?.prompt || "";  // 안전하게 접근
@@ -129,29 +129,29 @@ const AdsHeader = ({ imageList, data, showPop, setShowPop }) => {
         >
           {mergedImageList.map((img, index) => (
             <SwiperSlide key={index} className="relative">
-            {img.design_id === 99 ? (
+              {img.design_id === 99 ? (
                 <div
                   className="w-full min-h-[412px] flex items-center justify-center"
                   style={{ background: "radial-gradient(circle, #D2D2D2 0%, #6C6C6C 100%)" }}
-              >
+                >
                   <div className="w-full h-full flex items-center justify-center px-4">
                     <img
                       src={img.path}
                       alt="직접 업로드 이미지"
                       className="object-contain"
                       style={{
-                            // ✅ 너비 1.5배, 높이 5배
+                        // ✅ 너비 1.5배, 높이 5배
                         transformOrigin: "center",       // ✅ 중앙 기준으로 확대
                       }}
                     />
                   </div>
                 </div>
               ) : (
-              <img
-                src={img.path}
-                alt={`추천 이미지 ${index + 1}`}
-                className="w-full h-full object-cover"
-              />
+                <img
+                  src={img.path}
+                  alt={`추천 이미지 ${index + 1}`}
+                  className="w-full h-full object-cover"
+                />
               )}
             </SwiperSlide>
           ))}
@@ -188,52 +188,52 @@ const AdsHeader = ({ imageList, data, showPop, setShowPop }) => {
 
       {/* 마케팅하기 문구 영역 */}
       <div className="absolute bottom-1 p-8 left-0 right-0 flex flex-col items-start z-10 pointer-events-none">
-    <div>
-        <p className="text-white text-3xl font-extrabold pb-2">
-          {captions[activeIndex]?.title}
-        </p>
-        <p className="text-white text-lg">{captions[activeIndex]?.line1}</p>
-        <p className="text-white text-lg">{captions[activeIndex]?.line2}</p>
-        <p className="text-white text-lg">{captions[activeIndex]?.line3}</p>
-    </div>
+        <div>
+          <p className="text-white text-3xl font-extrabold pb-2">
+            {captions[activeIndex]?.title}
+          </p>
+          <p className="text-white text-lg">{captions[activeIndex]?.line1}</p>
+          <p className="text-white text-lg">{captions[activeIndex]?.line2}</p>
+          <p className="text-white text-lg">{captions[activeIndex]?.line3}</p>
+        </div>
 
-      {/* 버튼 렌더링 */}
+        {/* 버튼 렌더링 */}
         <div className="pt-4">
           {mergedImageList[activeIndex]?.design_id === 99 ? (
             <div className="pointer-events-auto">
-      <button
-        onClick={navAutoPage}
-        className="cursor-pointer border border-[#7864F9] bg-[#7864F9] rounded-2xl px-8 py-2 flex items-center"
-      >
-                <span className="text-white text-xl">사진 올리기</span>
-        <img src={require("../icon/camera_icon.png")} alt="카메라 아이콘" className="inline-block pl-2" />
-      </button>
-      </div>
-    ) : (
-        <div className="pointer-events-auto flex gap-4">
-          <div
-            onClick={navAutoPage} // 또는 원하는 클릭 함수
-            className="cursor-pointer border border-[#7864F9] bg-[#7864F9] rounded-xl px-4 py-2  flex items-center"
-          >
-            <span className="text-white text-base">마케팅하기</span>
-            <img
-              src={AI}
-              alt="AI 아이콘"
-              className="inline-block pl-2"
-            />
-          </div>
-          <div
-            onClick={() => setShowPop(!showPop)}
-            className="cursor-pointer border border-[#7864F9] bg-[#7864F9] rounded-xl px-4 py-2  flex items-center"
-          >
-            <span className="text-white text-base">꿀팁 보기</span>
-            <img
-              src={AI}
-              alt="AI 아이콘"
-              className="inline-block pl-2"
-            />
-          </div>
-        </div>
+              <button
+                onClick={navAutoPage}
+                className="cursor-pointer border border-[#7864F9] bg-[#7864F9] rounded-xl px-4 py-2  flex items-center"
+              >
+                <span className="text-white text-base">사진 올리기</span>
+                <img src={require("../icon/camera_icon.png")} alt="카메라 아이콘" className="inline-block pl-2" />
+              </button>
+            </div>
+          ) : (
+            <div className="pointer-events-auto flex gap-4">
+              <div
+                onClick={navAutoPage} // 또는 원하는 클릭 함수
+                className="cursor-pointer border border-[#7864F9] bg-[#7864F9] rounded-xl px-4 py-2  flex items-center"
+              >
+                <span className="text-white text-base">마케팅하기</span>
+                <img
+                  src={AI}
+                  alt="AI 아이콘"
+                  className="inline-block pl-2"
+                />
+              </div>
+              <div
+                onClick={() => setShowPop(!showPop)}
+                className="cursor-pointer border border-[#7864F9] bg-[#7864F9] rounded-xl px-4 py-2  flex items-center"
+              >
+                <span className="text-white text-base">꿀팁 보기</span>
+                <img
+                  src={AI}
+                  alt="AI 아이콘"
+                  className="inline-block pl-2"
+                />
+              </div>
+            </div>
           )}
         </div>
       </div>
