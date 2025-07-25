@@ -94,7 +94,7 @@ const ManualMarketing = () => {
                     </div>
 
                     {/* AI 버튼 */}
-                    <div className="relative">
+                    {/* <div className="relative">
                         {hoveredButton === "ai" && (
                             <div className="absolute -top-12 -right-6 bg-[#AA2DFF] text-white text-sm px-3 py-1 rounded-xl z-10 whitespace-nowrap w-max">
                                 AI로 콘텐츠 제작
@@ -113,7 +113,7 @@ const ManualMarketing = () => {
                             <img src={ai} alt="AI 생성" className="" />
                         </button>
 
-                    </div>
+                    </div> */}
                 </div>
             </div>
 

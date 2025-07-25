@@ -89,7 +89,7 @@ const AdsHeader = ({ imageList, data }) => {
 
     // 하드코딩 이미지일 경우에는 다른 페이지 or 무시 or 다르게 처리
     if (currentImage.design_id === 99) {
-      navigate(`/manual/marketing/camera`, {
+      navigate(`/manual/marketing`, {
       state: {
         ...data,
         fromHeader: true,
@@ -205,7 +205,7 @@ const AdsHeader = ({ imageList, data }) => {
         onClick={navAutoPage}
         className="cursor-pointer border border-[#7864F9] bg-[#7864F9] rounded-2xl px-8 py-2 flex items-center"
       >
-        <span className="text-white text-xl">사진올리기</span>
+                <span className="text-white text-xl">사진 올리기</span>
         <img src={require("../icon/camera_icon.png")} alt="카메라 아이콘" className="inline-block pl-2" />
       </button>
       </div>
