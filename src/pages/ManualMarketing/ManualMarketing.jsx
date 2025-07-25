@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useState } from "react";
 // import ai from "../../assets/manual/ai.png";
 import camera from "../../assets/manual/camera.png";
 import gallery from "../../assets/manual/gallery.png";
@@ -8,40 +8,20 @@ import clsx from "clsx";
 
 const ManualMarketing = () => {
     const [hoveredButton, setHoveredButton] = useState(null);
-
+    
     const navigate = useNavigate();
 
     const location = useLocation();
     const data = location.state; // 여기서 data 꺼내기!
     const storeBusinessNumber = data.store_business_number
-    const fileInputRef = useRef();
 
     const redirectGallery = () => {
         navigate(`/manual/marketing/gallery`, { state: data });
     };
 
     const redirectCamera = () => {
-        fileInputRef.current?.click(); // ✅ 직접 열기
+        navigate(`/manual/marketing/camera`, { state: data });
     };
-
-    const handleFileChange = (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-
-        const reader = new FileReader();
-        reader.onload = () => {
-            navigate("/manual/marketing/camera", {
-                state: {
-                    ...data,
-                    imageFile: file,
-                    imagePreview: reader.result,
-                }
-            });
-        };
-        reader.readAsDataURL(file);
-    };
-
-
 
     // const redirectAI = () => {
     //     navigate(`/manual/marketing/ai`, { state: data });
@@ -110,15 +90,6 @@ const ManualMarketing = () => {
                         >
                             <img src={camera} alt="카메라" />
                         </button>
-                        <input
-                            ref={fileInputRef}
-                            type="file"
-                            accept="image/*"
-                            capture="environment"
-                            style={{ display: "none" }}
-                            onChange={handleFileChange}
-                        />
-
 
                     </div>
 
