@@ -89,7 +89,13 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
 
 
     return (
-        <div id="template_event_1to1_2" className="relative">
+        <div
+            id="template_event_1to1_2"
+            className="relative"
+            style={{
+                background: "#2C1E5E"
+            }}
+        >
             {/* ✅ 최종 이미지 출력 */}
             {finalImage ? (
                 <img

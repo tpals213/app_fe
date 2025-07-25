@@ -139,7 +139,13 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     } = useTextExtraction(text);
 
     return (
-        <div id="template_event_1to1_1" className="relative">
+        <div
+            id="template_event_1to1_1"
+            className="relative"
+            style={{
+                background: "#2C1E5E"
+            }}
+        >
             {/* ✅ 최종 이미지 출력 */}
             {finalImage ? (
                 <img
@@ -152,7 +158,7 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
             )}
 
             {/* ✅ 텍스트 오버레이 */}
-            <div className="absolute w-[77.73%] top-[9.59%] left-1/2 transform -translate-x-1/2">
+            <div className="absolute w-[77.73%] top-[13%] left-1/2 transform -translate-x-1/2">
                 <p
                     contentEditable
                     suppressContentEditableWarning
@@ -162,10 +168,10 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         color: "#FFF",
                         fontFeatureSettings: "'case' on",
                         fontFamily: "Pretendard",
-                        fontSize: `${55 * (431 / 1024)}px`,
+                        fontSize: `${55 * (365 / 1080)}px`,
                         fontStyle: "normal",
                         fontWeight: 700,
-                        lineHeight: `${60 * (431 / 1024)}px`,
+                        lineHeight: `${60 * (365 / 1080)}px`,
                         whiteSpace: "pre-line",
                     }}
                     data-html2canvas-ignore={isCaptured ? "true" : "false"}
@@ -175,7 +181,7 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
             </div>
 
 
-            <div className="absolute w-[77.73%] top-[19.56%] left-1/2 transform -translate-x-1/2">
+            <div className="absolute w-[77.73%] top-[21%] left-1/2 transform -translate-x-1/2">
                 <p
                     contentEditable
                     suppressContentEditableWarning
@@ -185,10 +191,10 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         color: "#FFFB00",
                         fontFeatureSettings: "'case' on",
                         fontFamily: "Jalnan2TTF",
-                        fontSize: `${74 * (431 / 1024)}px`,
+                        fontSize: `${74 * (431 / 1080)}px`,
                         fontStyle: "normal",
                         fontWeight: 400,
-                        lineHeight: `${80 * (431 / 1024)}px`,
+                        lineHeight: `${80 * (431 / 1080)}px`,
                         whiteSpace: "pre-line",
                     }}
                     data-html2canvas-ignore={isCaptured ? "true" : "false"}
@@ -201,17 +207,18 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
 
             {/* ✅ 상하좌우 50px 더 큰 배경 div */}
             <div className="absolute w-full"
-                style={{ top: `${(870 / 1024) * 95}%`, left: "50%", transform: "translateX(-50%)" }}>
+                style={{ top: `${(870 / 1024) * 94}%`, left: "50%", transform: "translateX(-50%)" }}>
                 <p className="text-white text-center break-keep"
                     style={{
                         color: "#FFF",
                         fontFeatureSettings: "'case' on",
                         fontFamily: "Pretendard",
-                        fontSize: `${36 * (431 / 1024)}px`,
+                        fontSize: `${48 * (365 / 1024)}px`,
                         fontStyle: "normal",
                         fontWeight: 600,
-                        lineHeight: `${50 * (431 / 1024)}px`,
+                        lineHeight: `${50 * (365 / 1024)}px`,
                         whiteSpace: "pre-line",
+                        paddingBottom: "1vw"
                     }}>
                     {storeName}
                 </p>
@@ -220,10 +227,10 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         color: "rgba(255, 255, 255, 0.80)",
                         fontFeatureSettings: "'case' on",
                         fontFamily: "Pretendard",
-                        fontSize: `${30 * (431 / 1024)}px`,
+                        fontSize: `${36 * (365 / 1024)}px`,
                         fontStyle: "normal",
-                        fontWeight: 500,
-                        lineHeight: `${50 * (431 / 1024)}px`,
+                        fontWeight: 300,
+                        lineHeight: `${50 * (365 / 1024)}px`,
                         whiteSpace: "pre-line",
                     }}>
                     {roadName}
