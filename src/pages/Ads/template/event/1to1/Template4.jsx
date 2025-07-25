@@ -6,12 +6,6 @@ import useTextExtraction from "../../../../../hooks/useTextExtraction";
 const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     const canvasRef = useRef(null);
     const [finalImage, setFinalImage] = useState(null);
-    // console.log(weather)
-    // ✅ 크롭 영역 (원본 크기 유지)
-
-
-    // const topText = roadName.split(" ")[1] + " | " + tag + " | " + weather + " | " + weekday;
-
 
     useEffect(() => {
         if (!imageUrl) return;
@@ -87,8 +81,8 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
             
             // ✅ 하단 배경
             const lnWidth = 80;
-            const lnHeight = 0;
-            ctx.drawImage(lnImg, 60, 814, lnWidth, lnHeight);
+            const lnHeight = 5;
+            ctx.drawImage(lnImg, 57, 766, lnWidth, lnHeight);
 
             const finalImageUrl = canvas.toDataURL("image/png");
             setFinalImage(finalImageUrl);
@@ -120,7 +114,7 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
             {/* ✅ 텍스트 오버레이 */}
             <div 
                 className="absolute w-[80%] "
-                style={{ top: `${(365 / 1024) * 180}%`, left: `${(365 / 1024) * 18}%` }}
+                style={{ bottom: `${(365 / 1024) * 80}%`, left: `${(365 / 1024) * 13}%` }}
             >
                 <p
                     contentEditable
@@ -131,17 +125,21 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         color: "#FFF",
                         fontFeatureSettings: "'case' on",
                         fontFamily: "Pretendard",
-                        fontSize: `${55 * (365 / 1024)}px`,
+                        fontSize: `${78 * (365 / 1024)}px`,
                         fontStyle: "normal",
-                        fontWeight: 700,
-                        lineHeight: `${60 * (365 / 1024)}px`,
+                        fontWeight: 900,
+                        lineHeight: `${80 * (365 / 1024)}px`,
                         whiteSpace: "pre-line",
                     }}
                     data-html2canvas-ignore={isCaptured ? "true" : "false"}
                 >
                     {editTopText}
                 </p>
-        
+            </div>
+            <div
+                className="absolute w-[80%] "
+                style={{ top: `${(365 / 1024) * 225}%`, left: `${(365 / 1024) * 13}%` }}
+            >
                 <p
                     contentEditable
                     suppressContentEditableWarning
@@ -151,10 +149,10 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         color: "#FFF",
                         fontFeatureSettings: "'case' on",
                         fontFamily: "Pretendard",
-                        fontSize: `${55 * (365 / 1024)}px`,
+                        fontSize: `${32 * (365 / 1024)}px`,
                         fontStyle: "normal",
-                        fontWeight: 700,
-                        lineHeight: `${60 * (365 / 1024)}px`,
+                        fontWeight: 600,
+                        lineHeight: `${36 * (365 / 1024)}px`,
                         whiteSpace: "pre-line",
                     }}
                     data-html2canvas-ignore={isCaptured ? "true" : "false"}
@@ -168,18 +166,19 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
             {/* ✅ 상하좌우 50px 더 큰 배경 div */}
             <div 
                 className="absolute w-full"
-                style={{ top: `${(365 / 1024) * 18}%`, right: `${(365 / 1024) * 18}%` }}
+                style={{ top: `${(365 / 1024) * 12}%`, right: `${(365 / 1024) * 13.5}%` }}
             >
                 <p className="text-white text-right break-keep"
                     style={{
                         color: "#FFF",
                         fontFeatureSettings: "'case' on",
                         fontFamily: "Pretendard",
-                        fontSize: `${37 * (365 / 1024)}px`,
+                        fontSize: `${40 * (365 / 1024)}px`,
                         fontStyle: "normal",
-                        fontWeight: 700,
+                        fontWeight: 800,
                         lineHeight: `${48 * (365 / 1024)}px`,
                         whiteSpace: "pre-line",
+                        paddingBottom: "0.5vw"
                     }}>
                     {storeName}
                 </p>
@@ -188,10 +187,10 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         color: "rgba(255, 255, 255, 0.80)",
                         fontFeatureSettings: "'case' on",
                         fontFamily: "Pretendard",
-                        fontSize: `${30 * (365 / 1024)}px`,
+                        fontSize: `${20 * (365 / 1024)}px`,
                         fontStyle: "normal",
                         fontWeight: 500,
-                        lineHeight: `${36 * (365 / 1024)}px`,
+                        lineHeight: `${30 * (365 / 1024)}px`,
                         whiteSpace: "pre-line",
                     }}>
                     {roadName}
