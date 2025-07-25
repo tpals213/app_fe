@@ -82,7 +82,7 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                 const finalImageUrl = canvas.toDataURL("image/png");
                 setFinalImage(finalImageUrl);
             };
-    }, [imageUrl, text]);
+    }, [imageUrl, imgLeft, text]);
 
 
 
