@@ -68,6 +68,7 @@ const AdsMain = ({ isOpen }) => {
                 );
 
                 const { all_image_list, ...appDataOnly } = response.data;
+                console.log("초기 데이터 로드 성공:", response.data);
 
                 // ✅ appData 저장 (init_data + image_list)
                 setAppData(storeBusinessNumber, today, appDataOnly);
