@@ -1,4 +1,4 @@
-import completeIcon from "../../../assets/login/complete_icon.png";
+
 
 const AdsRegistStep4 = ({ onNext, instaAccount, setInstaAccount }) => {
     return (

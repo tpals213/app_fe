@@ -5,7 +5,7 @@ import Step1 from "./components/AdsRegistStep1";
 import Step2 from "./components/AdsRegistStep2";
 import Step3 from "./components/AdsRegistStep3";
 import Step4 from "./components/AdsRegistStep4";
-import Step5 from "./components/AdsRegistStep4";
+import Step5 from "./components/AdsRegistStep5";
 import { FiArrowLeft } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
