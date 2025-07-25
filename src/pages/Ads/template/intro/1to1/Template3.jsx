@@ -116,7 +116,7 @@ const Template3 = ({ imageUrl, text, storeName, isCaptured }) => {
                     style={{
                         color: "#FFF",
                         fontFeatureSettings: "'case' on",
-                        fontFamily: "JejuHallasan",
+                        fontFamily: "SeoulNamsan",
                         fontSize: `${64 * (431 / 1024)}px`,
                         fontStyle: "normal",
                         fontWeight: 400,

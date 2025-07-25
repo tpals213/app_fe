@@ -1,0 +1,207 @@
+import React, { useEffect, useRef, useState } from "react";
+import "../../../../../styles/templateFont.css";
+import useTextExtraction from "../../../../../hooks/useTextExtraction";
+import "../../../../../styles/templateText.css";
+
+const Template9 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
+    const canvasRef = useRef(null);
+    const textRef = useRef(null);
+    const [finalImage, setFinalImage] = useState(null);
+    const { editBotText, handleBot } = useTextExtraction(text);
+
+    // 목표 사이즈 정의
+    const wantWidth = 1024;
+    const wantHeight = 712;
+    const finalHeight = 1024;
+
+    useEffect(() => {
+        if (!imageUrl) return;
+
+        const img = new Image();
+        img.src = imageUrl;
+        img.crossOrigin = "Anonymous";
+
+        img.onload = () => {
+            const canvas = canvasRef.current;
+            const ctx = canvas.getContext("2d");
+            // 1. 원본 이미지 크기
+            const originalWidth = img.width;
+            const originalHeight = img.height;
+
+            // 2. 리사이징 대상 크기
+            const targetWidth = wantWidth;
+            const targetHeight = wantHeight;
+            const canvasHeight = finalHeight;
+
+            const originalRatio = originalWidth / originalHeight;
+            const targetRatio = targetWidth / targetHeight;
+
+            let resizedWidth, resizedHeight;
+            if (originalRatio > targetRatio) {
+                resizedHeight = targetHeight;
+                resizedWidth = Math.round(
+                    originalWidth * (targetHeight / originalHeight)
+                );
+            } else {
+                resizedWidth = targetWidth;
+                resizedHeight = Math.round(
+                    originalHeight * (targetWidth / originalWidth)
+                );
+            }
+
+            // 3. 오프스크린에서 리사이징
+            const offscreenCanvas = document.createElement("canvas");
+            offscreenCanvas.width = resizedWidth;
+            offscreenCanvas.height = resizedHeight;
+            const offCtx = offscreenCanvas.getContext("2d");
+            offCtx.drawImage(img, 0, 0, resizedWidth, resizedHeight);
+
+            // 4. 중앙 크롭
+            const cropX = Math.max(
+                0,
+                Math.round((resizedWidth - targetWidth) / 2)
+            );
+            const cropY = Math.max(
+                0,
+                Math.round((resizedHeight - targetHeight) / 2)
+            );
+
+            // 5. 최종 캔버스 설정
+            canvas.width = targetWidth;
+            canvas.height = canvasHeight;
+
+            // 6. 흰 배경 채우기
+            ctx.fillStyle = "white";
+            ctx.fillRect(0, 0, targetWidth, canvasHeight);
+
+            // 7. 이미지 그리기 (위에 배치)
+            ctx.drawImage(
+                offscreenCanvas,
+                cropX,
+                cropY,
+                targetWidth,
+                targetHeight,
+                0,
+                0,
+                targetWidth,
+                targetHeight
+            );
+
+            setFinalImage(canvas.toDataURL("image/png"));
+        };
+    }, [imageUrl]);
+
+    return (
+        <div id="template_intro_1to1_9" className="relative">
+            {/* ✅ 이미지 출력 */}
+            {finalImage ? (
+                <img
+                    src={finalImage}
+                    alt="Template 9"
+                    className="w-full h-full object-cover"
+                />
+            ) : (
+                <p>이미지 로딩 중...</p>
+            )}
+
+            {/* ✅ 흰색 배경 박스 */}
+            <div
+                className="absolute text-center right-3 bottom-0 px-6 py-2"
+                style={{
+                    backgroundColor: "#9BC5C4",
+                    display: "block", // ✅ display: block으로 변경
+                    // padding: "8px 8px", // ✅ 여백 추가          
+                }}
+            >
+                지금방문!
+            </div>
+
+            {/* ✅ 상호명 (중앙 아래) */}
+            <div
+                className="absolute text-left"
+                style={{
+                    top: `${(765 / 1024) * 100}%`,
+                    left: `${(82 / 1024) * 100}%`,
+                    width: `${(554 / 1024) * 100}%`,
+                }}
+            >
+                <p
+                    className="font-bold"
+                    style={{
+                        color: "#95D0CF",
+                        fontFamily: "Pretendard",
+                        fontweight: 600,
+                        fontSize: `${55 * (431 / 1024)}px`,
+                        lineHeight: `${54 * (431 / 1024)}px`,
+                        whiteSpace: "pre-line",
+                    }}
+                >
+                    {storeName}
+                </p>
+                {/* </div>
+
+            <div
+                className="absolute"
+                style={{
+                    top: `${(820 / 1080) * 100}%`,
+                    left: "50%",
+                    transform: "translateX(-50%)",
+                    width: "100%",
+                    padding: "0 40px",
+                    textAlign: "center",
+                }}
+            > */}
+                <p
+                    ref={textRef}
+                    contentEditable
+                    suppressContentEditableWarning
+                    onInput={handleBot}
+                    className={`editable-text blinking-cursor ${
+                        isCaptured ? "no-blinking" : ""
+                    }`}
+                    style={{
+                        color: "#95D0CF",
+                        fontFamily: "Pretendard",
+                        fontSize: `${36 * (431 / 1024)}px`,
+                        fontWeight: 600,
+                        lineHeight: `${44 * (431 / 1024)}px`,
+                        whiteSpace: "pre-line",
+                        wordBreak: "keep-all",
+                    }}
+                    data-html2canvas-ignore={isCaptured ? "true" : "false"}
+                >
+                    {editBotText}
+                </p>
+                {/* </div>
+
+            <div
+                className="absolute"
+                style={{
+                    bottom: `${(50 / 1080) * 100}%`,
+                    left: "50%",
+                    transform: "translateX(-50%)",
+                    width: "100%",
+                    textAlign: "center",
+                }}
+            > */}
+                <p
+                    style={{
+                        color: "#95D0CF",
+                        fontFamily: "Pretendard",
+                        fontSize: `${24 * (431 / 1024)}px`,
+                        lineHeight: `${42 * (431 / 1024)}px`,
+                        whiteSpace: "pre-line",
+                        wordBreak: "keep-all",
+                    }}
+                >
+                    {roadName}
+                </p>
+            </div>
+
+            {/* ✅ 숨김 캔버스 */}
+            <canvas ref={canvasRef} style={{ display: "none" }} />
+        </div>
+    );
+};
+
+export default Template9;
