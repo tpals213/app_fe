@@ -14,17 +14,20 @@ import { useLocation } from "react-router-dom";
 
 const ManualMarketingCamera = () => {
 
-    useEffect(() => {
-        if (fileInputRef.current) {
-            fileInputRef.current.click();
-        }
-    }, []);
-
     const navigate = useNavigate();
     const location = useLocation();
     const data = location.state;
+    const autoOpen = data?.autoOpen;
     const fileInputRef = useRef();
     const [imageFile, setImageFile] = useState(null); // ← 추가
+
+    useEffect(() => {
+        if (autoOpen && fileInputRef.current) {
+            fileInputRef.current.click(); // ✅ 사용자 액션 직후 navigate된 경우 WebView에서도 작동 가능성 ↑
+        }
+    }, [autoOpen]);
+
+
 
     // const [imagePreview, setImagePreview] = useState(SujiImage);
     const [imagePreview, setImagePreview] = useState();

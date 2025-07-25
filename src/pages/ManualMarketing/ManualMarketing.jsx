@@ -8,7 +8,7 @@ import clsx from "clsx";
 
 const ManualMarketing = () => {
     const [hoveredButton, setHoveredButton] = useState(null);
-    
+
     const navigate = useNavigate();
 
     const location = useLocation();
@@ -20,8 +20,11 @@ const ManualMarketing = () => {
     };
 
     const redirectCamera = () => {
-        navigate(`/manual/marketing/camera`, { state: data });
+        navigate(`/manual/marketing/camera`, {
+            state: { ...data, autoOpen: true },  // ← 여기에 플래그 추가
+        });
     };
+
 
     // const redirectAI = () => {
     //     navigate(`/manual/marketing/ai`, { state: data });
