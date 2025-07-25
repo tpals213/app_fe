@@ -73,10 +73,11 @@ const ManualMarketingCameraResult = () => {
     const [aiAge] = useState(core_f)
     const [regenStyle, setRegenStyle] = useState(style)
     const [aiStyle] = useState(style)
-
+    console.log("regenStyle", channel);
+    console.log(defaultChannel)
     // 이미지 선택 되게끔
     const handleImageClick = (index) => {
-        if (defaultChannel === 3) {
+        if (defaultChannel === 2) {
             // 다수 선택 가능
             if (checkImages.includes(index)) {
                 // 이미 선택된 이미지를 다시 클릭 → 선택 해제
@@ -109,13 +110,10 @@ const ManualMarketingCameraResult = () => {
         navigate("/ads/main", { state: { storeBusinessNumber } });
     }
 
-    const redirectNext = async () => {
-        if (!checkImages || checkImages.length === 0) {
-            alert("이미지를 선택해주세요.");
-            return;
-        }
 
+    const onUpload = async () => {
         setIsLoading(true);
+        const index = checkImages[0];
 
         let useOptionPath = "";
         let titlePath = "";
@@ -134,59 +132,96 @@ const ManualMarketingCameraResult = () => {
             useOptionPath = "1to1";
         }
 
+        const templateElement = document.getElementById(
+            `template_${titlePath}_${useOptionPath}_${index}`
+        );
+
+        if (!templateElement) {
+            if (!index) alert("업로드할 템플릿을 선택해 주세요.");
+            setIsLoading(false);
+            return;
+        }
+
         try {
             const index = checkImages[0];
 
             const templateElement = document.getElementById(`template_${titlePath}_${useOptionPath}_${index}`);
             if (!templateElement) throw new Error("템플릿 요소를 찾을 수 없습니다.");
 
-            // 🔧 커서 및 테두리 제거
+
+
+            // ✅ 깜빡임 제거 (클래스 교체)
             const cursorElements = templateElement.querySelectorAll(".blinking-cursor");
             cursorElements.forEach((el) => {
                 el.classList.remove("blinking-cursor");
                 el.classList.add("no-blinking");
             });
 
+            // ✅ 테두리 제거 (인라인 스타일로)
             const editableElements = templateElement.querySelectorAll(".editable-text");
             editableElements.forEach((el) => {
-                el.setAttribute("data-prev-border", el.style.border || "");
-                el.style.border = "none";
+                el.setAttribute("data-prev-border", el.style.border || ""); // 백업
+                el.style.border = "none"; // 제거
             });
 
-            const canvas = await toCanvas(templateElement, {
-                width: templateElement.offsetWidth * 2,
-                height: templateElement.offsetHeight * 2,
-                style: {
-                    transform: "scale(2)",
-                    transformOrigin: "top left",
-                },
-            });
+            try {
+                const canvas = await toCanvas(templateElement, {
+                    cacheBust: true,
+                });
 
-            const imageData = canvas.toDataURL("image/png", 1.0);
+                const imageData = canvas.toDataURL("image/png", 1.0);
 
-            const styleMap = {
-                "원본 사용": 7,
-                "배경만 제거": 8,
-                "배경 AI변경": 9,
-                "필터": 10,
-            };
+                if (channel === "카카오톡") {
+                    // 카카오톡
+                    window.Android?.shareKakaoTalk(imageData);
+                } else if (channel === "인스타그램") {
+                    // 인스타그램
+                    window.Android?.shareInstagramBase64(imageData, instaText);
+                } else {
+                    alert("지원하지 않는 채널입니다.");
+                }
 
-            const ageStr = core_f.match(/\d+/)?.[0];
+                const ageStr = core_f.match(/\d+/)?.[0];
 
-            navigate("/manual/marketing/final", {
-                state: { 
-                    image: imageData,
-                    selections: {
-                        title: defaultTitle + "",
-                        age: ageStr,
-                        channel: defaultChannel + "",
-                        style: styleMap[style]
+                const styleMap = {
+                    "원본 사용": 7,
+                    "배경만 제거": 8,
+                    "배경 AI변경": 9,
+                    "필터": 10,
+                };
+
+                navigate("/manual/marketing/final", {
+                    state: {
+                        image: imageData,
+                        selections: {
+                            title: defaultTitle + "",
+                            age: ageStr,
+                            channel: defaultChannel + "",
+                            style: styleMap[style]
+                        },
+                        instaText: instaText || "",
+                        storeBusinessNumber: storeBusinessNumber,
+                        type: "manual"
                     },
-                    instaText: instaText || "",
-                    storeBusinessNumber: storeBusinessNumber,
-                    type: "manual"
-                },
-            });
+                });
+            } catch (error) {
+                console.error("Error capturing high-quality image:", error);
+                alert("이미지 생성 중 오류가 발생했습니다.");
+            } finally {
+                // ✅ 깜빡임 복원
+                cursorElements.forEach((el) => {
+                    el.classList.remove("no-blinking");
+                    el.classList.add("blinking-cursor");
+                });
+
+                // ✅ 테두리 복원
+                editableElements.forEach((el) => {
+                    el.style.border = el.getAttribute("data-prev-border") || "";
+                    el.removeAttribute("data-prev-border");
+                });
+
+                setIsLoading(false);
+            }
         } catch (error) {
             console.error("이미지 변환 실패:", error);
             alert("이미지 처리 중 오류가 발생했습니다.");
@@ -212,6 +247,110 @@ const ManualMarketingCameraResult = () => {
             setIsLoading(false);
         }
     };
+
+    // const redirectNext = async () => {
+    //     if (!checkImages || checkImages.length === 0) {
+    //         alert("이미지를 선택해주세요.");
+    //         return;
+    //     }
+
+    //     setIsLoading(true);
+
+    //     let useOptionPath = "";
+    //     let titlePath = "";
+    //     const normalizedTitle = String(title);
+    //     const normalizedUseOption = String(channel);
+
+    //     if (["1", "매장 소개", "상품홍보", "2", "매장소개"].includes(normalizedTitle)) {
+    //         titlePath = "intro";
+    //     } else if (["3", "이벤트"].includes(normalizedTitle)) {
+    //         titlePath = "event";
+    //     }
+
+    //     if (["1", "인스타스토리", "스토리", "인스타 스토리", "카카오톡", "2"].includes(normalizedUseOption)) {
+    //         useOptionPath = "4to7";
+    //     } else if (["3", "인스타그램", "인스타", "피드"].includes(normalizedUseOption)) {
+    //         useOptionPath = "1to1";
+    //     }
+
+    //     try {
+    //         const index = checkImages[0];
+
+    //         const templateElement = document.getElementById(`template_${titlePath}_${useOptionPath}_${index}`);
+    //         if (!templateElement) throw new Error("템플릿 요소를 찾을 수 없습니다.");
+
+    //         // 🔧 커서 및 테두리 제거
+    //         const cursorElements = templateElement.querySelectorAll(".blinking-cursor");
+    //         cursorElements.forEach((el) => {
+    //             el.classList.remove("blinking-cursor");
+    //             el.classList.add("no-blinking");
+    //         });
+
+    //         const editableElements = templateElement.querySelectorAll(".editable-text");
+    //         editableElements.forEach((el) => {
+    //             el.setAttribute("data-prev-border", el.style.border || "");
+    //             el.style.border = "none";
+    //         });
+
+    //         const canvas = await toCanvas(templateElement, {
+    //             width: templateElement.offsetWidth * 2,
+    //             height: templateElement.offsetHeight * 2,
+    //             style: {
+    //                 transform: "scale(2)",
+    //                 transformOrigin: "top left",
+    //             },
+    //         });
+
+    //         const imageData = canvas.toDataURL("image/png", 1.0);
+
+    //         const styleMap = {
+    //             "원본 사용": 7,
+    //             "배경만 제거": 8,
+    //             "배경 AI변경": 9,
+    //             "필터": 10,
+    //         };
+
+    //         const ageStr = core_f.match(/\d+/)?.[0];
+
+    //         navigate("/manual/marketing/final", {
+    //             state: {
+    //                 image: imageData,
+    //                 selections: {
+    //                     title: defaultTitle + "",
+    //                     age: ageStr,
+    //                     channel: defaultChannel + "",
+    //                     style: styleMap[style]
+    //                 },
+    //                 instaText: instaText || "",
+    //                 storeBusinessNumber: storeBusinessNumber,
+    //                 type: "manual"
+    //             },
+    //         });
+    //     } catch (error) {
+    //         console.error("이미지 변환 실패:", error);
+    //         alert("이미지 처리 중 오류가 발생했습니다.");
+    //     } finally {
+    //         const index = checkImages[0];
+    //         const templateElement = document.getElementById(`template_${titlePath}_${useOptionPath}_${index}`);
+    //         if (templateElement) {
+    //             // ✅ 커서 복원
+    //             const cursorElements = templateElement.querySelectorAll(".no-blinking");
+    //             cursorElements.forEach((el) => {
+    //                 el.classList.remove("no-blinking");
+    //                 el.classList.add("blinking-cursor");
+    //             });
+
+    //             // ✅ 테두리 복원
+    //             const editableElements = templateElement.querySelectorAll(".editable-text");
+    //             editableElements.forEach((el) => {
+    //                 el.style.border = el.getAttribute("data-prev-border") || "";
+    //                 el.removeAttribute("data-prev-border");
+    //             });
+    //         }
+
+    //         setIsLoading(false);
+    //     }
+    // };
 
 
 
@@ -297,7 +436,7 @@ const ManualMarketingCameraResult = () => {
                 <div className="w-full pt-6">
                     <button
                         className="bg-[#7864F9] rounded-xl w-full py-3 whitespace-nowrap text-white flex justify-center items-center h-12"
-                        onClick={redirectNext}
+                        onClick={onUpload}
                         disabled={isLoading}
                     >
                         {isLoading ? (
