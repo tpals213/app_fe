@@ -14,7 +14,7 @@ import mainAppData from "../../../stores/mainAppData"
 import imageList from '../../../stores/imageList';
 import { format } from 'date-fns';
 import { useLocation } from "react-router-dom";
-
+import BottomSheet from '../../../pages/AutoMarketing/components/detailComponents/BottomSheet/BottomSheet';
 
 const AdsMain = ({ isOpen }) => {
 
@@ -27,6 +27,7 @@ const AdsMain = ({ isOpen }) => {
     const location = useLocation();
     const { storeBusinessNumber } = location.state || {};
     const [instaInfo, setInstaInfo] = useState(null);
+    const [showPop, setShowPop] = useState(false);
 
     // 아무곳 클릭해도 메뉴 닫기
     const closeMenu = () => {
@@ -46,7 +47,7 @@ const AdsMain = ({ isOpen }) => {
             Number(instaInfo?.followers || 0) * 0.6 +
             Number(instaInfo?.following || 0) * 0.1
         ) / 100
-    ).toFixed(1);
+    ).toFixed(2);
 
     const items = [
         { label: "게시물 수", value: instaInfo?.posts || "0" },
@@ -154,7 +155,7 @@ const AdsMain = ({ isOpen }) => {
                 <div className="bg-white shadow-lg w-full overflow-auto" onClick={closeMenu}>
                     {/* 헤더 영역 */}
                     <div className="flex justify-between items-center">
-                        <AdsHeader imageList={appData.image_list} data={appData} />
+                        <AdsHeader imageList={appData.image_list} data={appData} showPop={showPop} setShowPop={setShowPop} />
                     </div>
 
                     <div className='px-4 py-2'>
@@ -204,6 +205,21 @@ const AdsMain = ({ isOpen }) => {
                     <div className='p-2'>
                         <AdsScrollMenu data={appData} />
                     </div>
+
+
+                    <BottomSheet isOpen={showPop} onClose={() => setShowPop(false)} height="h-[45vh]">
+                        <h2 className="text-lg font-bold pb-4">AI가 제시하는 오늘의 마케팅 추천</h2>
+                        <p className="text-base text-gray-700 pb-4">
+                            홍보 채널로는 '네이버 밴드'를 추천드립니다.
+                            주 고객층인 60대 이상 남녀에게는 기존 소셜미디어보다 '네이버 밴드'와 같은 단체 커뮤니케이션 도구가 더 익숙할 가능성이 높습니다.
+                            디자인 스타일은 '실사 사진'을 선택하는 것이 좋습니다.
+                            실사 사진은 제품과 매장의 신뢰성을 높이고, 고객들이 매장 방문 전 실제 모습을 확인할 수 있도록 해줍니다.
+                            홍보 전략으로는 매장의 건강하고 자연친화적인 콘셉트를 강조하고, 사진과 함께 녹즙의 효능 및 매장 위치와 연락처를 명확히 기재하여 방문을 유도합니다.
+                            특별 프로모션 정보나 시음을 제공하여 방문의 동기를 부여하는 것도 효과적입니다..
+                        </p>
+                        
+                    </BottomSheet>
+
                 </div>
             )}
         </div>

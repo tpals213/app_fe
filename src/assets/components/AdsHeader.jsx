@@ -11,7 +11,7 @@ import axios from "axios";
 import { FiMenu } from "react-icons/fi"; // 상단에 추가
 
 
-const AdsHeader = ({ imageList, data }) => {
+const AdsHeader = ({ imageList, data, showPop, setShowPop }) => {
   const navigate = useNavigate();
   const [isSidebarOpen, setSidebarOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -140,7 +140,7 @@ const AdsHeader = ({ imageList, data }) => {
                       alt="직접 업로드 이미지"
                       className="object-contain"
                       style={{
-                        transform: "scale(1.3, 1.3)",      // ✅ 너비 1.5배, 높이 5배
+                            // ✅ 너비 1.5배, 높이 5배
                         transformOrigin: "center",       // ✅ 중앙 기준으로 확대
                       }}
                     />
@@ -210,12 +210,23 @@ const AdsHeader = ({ imageList, data }) => {
       </button>
       </div>
     ) : (
-        <div className="pointer-events-auto">
+        <div className="pointer-events-auto flex gap-4">
           <div
             onClick={navAutoPage} // 또는 원하는 클릭 함수
-            className="cursor-pointer border border-[#7864F9] bg-[#7864F9] rounded-2xl px-8 py-2  flex items-center"
+            className="cursor-pointer border border-[#7864F9] bg-[#7864F9] rounded-xl px-4 py-2  flex items-center"
           >
-            <span className="text-white text-xl">마케팅하기</span>
+            <span className="text-white text-base">마케팅하기</span>
+            <img
+              src={AI}
+              alt="AI 아이콘"
+              className="inline-block pl-2"
+            />
+          </div>
+          <div
+            onClick={() => setShowPop(!showPop)}
+            className="cursor-pointer border border-[#7864F9] bg-[#7864F9] rounded-xl px-4 py-2  flex items-center"
+          >
+            <span className="text-white text-base">꿀팁 보기</span>
             <img
               src={AI}
               alt="AI 아이콘"
