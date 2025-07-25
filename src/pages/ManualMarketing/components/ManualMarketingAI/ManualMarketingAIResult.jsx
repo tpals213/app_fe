@@ -221,7 +221,7 @@ const ManualMarketingAIResult = () => {
         const templateElement = document.getElementById(`template_${titlePath}_${useOptionPath}_${index}`);
 
         if (!templateElement) {
-            if (!index) alert("업로드할 템플릿을 선택해 주세요.");
+            alert("선택한 템플릿을 찾을 수 없습니다.");
             setIsLoading(false);
             return;
         }
