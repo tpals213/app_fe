@@ -8,7 +8,7 @@ const ManualMarketingCameraLoading = () => {
   const location = useLocation();
   const data = location.state;
   const navigate = useNavigate();
-
+  const storeBusinessNumber = data.data.store_business_number
   const [stepStates, setStepStates] = useState(["idle", "idle", "idle"]);
   const {
     tokenInfo,
@@ -89,7 +89,7 @@ const ManualMarketingCameraLoading = () => {
         const total = await fetchTokenInfo();
         if (!Number.isFinite(total) || total <= 0) {
           alert("이용 가능한 토큰이 없습니다. 결제 페이지로 이동합니다.");
-          return navigate("/myticket");
+          return navigate("/myticket", { state: { storeBusinessNumber } });
         }
 
         await deductToken(total); // ✅ 이 시점에서만 차감
@@ -97,7 +97,7 @@ const ManualMarketingCameraLoading = () => {
       } catch (err) {
         console.error("토큰 검사 중 오류:", err);
         alert("토큰 정보를 불러오는 중 오류가 발생했습니다.");
-        navigate("/myticket");
+        navigate("/myticket", { state: { storeBusinessNumber } });
       }
     };
 

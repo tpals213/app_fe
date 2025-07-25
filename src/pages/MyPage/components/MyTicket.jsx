@@ -4,10 +4,13 @@ import Ticket from "../../../assets/mypage/ticket.png";
 import TicketChoice from "../../../assets/mypage/ticket_choice.png";
 import AdsScroll from "../../../assets/components/AdsScroll";
 import { useNavigate } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import axios from "axios";
 
 const MyTicket = () => {
     const navigate = useNavigate();
+    const location = useLocation();
+    const store_business_number = location.state.storeBusinessNumber;
     const [tab, setTab] = useState("ticket");
     const [tab2, setTab2] = useState("ticket_m");
     const [selectedIndexT, setSelectedIndexT] = useState(new Set());
@@ -169,11 +172,15 @@ const MyTicket = () => {
     //     return sortOrder === "desc" ? bDate - aDate : aDate - bDate;
     // });
 
+    const navMyPage = () => {
+        navigate(`/mypage`, { state: { store_business_number } });
+    }
+
     return (
         <div className="bg-white min-h-screen px-3 pt-6">
             <div className="flex items-center justify-start pb-6">
                 <div className="pr-4">
-                    <button onClick={() => navigate(-1)}>
+                    <button onClick={navMyPage}>
                         <FiArrowLeft className="text-xl text-black" />
                     </button>
                 </div>

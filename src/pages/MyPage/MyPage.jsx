@@ -122,13 +122,16 @@ const MyPage = () => {
     };
 
     const moveTicket = () => {
-        navigate("/myticket");
+        navigate("/myticket", { state: { storeBusinessNumber } });
     };
 
     const moveMyInfo = () => {
         navigate(`/myInfo`, { state: info });
     }
 
+    const returnHome = () => {
+        navigate("/ads/main", { state: { storeBusinessNumber } });
+    }
 
 
     const formatPhone = (rawPhone) => {
@@ -165,7 +168,7 @@ const MyPage = () => {
             {/* 상단 헤더 */}
             <div className="flex items-center justify-start pb-6">
                 <div className="pr-4">
-                    <button onClick={() => navigate(-1)}>
+                    <button onClick={returnHome}>
                         <FiArrowLeft className="text-xl text-black" />
                     </button>
                 </div>
