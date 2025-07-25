@@ -73,8 +73,7 @@ const ManualMarketingCameraResult = () => {
     const [aiAge] = useState(core_f)
     const [regenStyle, setRegenStyle] = useState(style)
     const [aiStyle] = useState(style)
-    console.log("regenStyle", channel);
-    console.log(defaultChannel)
+
     // 이미지 선택 되게끔
     const handleImageClick = (index) => {
         if (defaultChannel === 2) {

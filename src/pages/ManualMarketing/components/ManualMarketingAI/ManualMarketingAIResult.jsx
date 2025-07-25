@@ -247,15 +247,15 @@ const ManualMarketingAIResult = () => {
 
             const imageData = canvas.toDataURL("image/png", 1.0);
 
-            if (selections.channel === "1") {
-                        // 카카오톡
-                        window.Android?.shareKakaoTalk(imageData);
-                    } else if (selections.channel === "2") {
-                        // 인스타그램
-                        window.Android?.shareInstagramBase64(imageData, instaText);
-                    } else {
-                        alert("지원하지 않는 채널입니다.");
-                    }
+            if (selections.channel === "1" || selections.channel === 1) {
+                // 카카오톡
+                window.Android?.shareKakaoTalk(imageData);
+            } else if (selections.channel === "2" || selections.channel === 2) {
+                // 인스타그램
+                window.Android?.shareInstagramBase64(imageData, instaText);
+            } else {
+                alert("지원하지 않는 채널입니다.");
+            }
 
             navigate(`/manual/marketing/final/`, {
                 state: {
@@ -343,13 +343,13 @@ const ManualMarketingAIResult = () => {
                             setSelections(prev => ({ ...prev, title: value }));
                             closeSheet();
                         }}
-                        detail_category_name = {detail_category_name}
-                        store_name = {store_name}
-                        road_name= {road_name}
-                        main = {main}
-                        temp = {temp}
-                        adText = {adText}
-                        setAdText = {setAdText}
+                        detail_category_name={detail_category_name}
+                        store_name={store_name}
+                        road_name={road_name}
+                        main={main}
+                        temp={temp}
+                        adText={adText}
+                        setAdText={setAdText}
                     />
                 )}
                 {activeOption === "age" && (
@@ -367,7 +367,7 @@ const ManualMarketingAIResult = () => {
                     <StyleOptionSheet
                         selected={selectedStyle}
                         recommended={aiRec.style}
-                        storeBusinessNumber= {storeBusinessNumber}
+                        storeBusinessNumber={storeBusinessNumber}
                         onSelect={(value) => {
                             setSelectedStyle(value);
                             setSelections(prev => ({ ...prev, style: value }));
@@ -380,7 +380,7 @@ const ManualMarketingAIResult = () => {
                     />
                 )}
             </BottomSheet>
-                
+
             <div className="flex pt-4">
                 <label className="flex items-center px-1">
                     <input
