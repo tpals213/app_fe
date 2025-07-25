@@ -7,13 +7,13 @@ import "./../../../styles/swiper.css";
 import "./../../../styles/drag.css";
 import "../../../styles/templateFont.css"
 import AdsHeader from '../../../assets/components/AdsHeader';
-import UpArrow from "../../../assets/main/up_arrow_icon.png";
+import InstaIcon from "../../../assets/sns/insta.png";
 import Arrow from "../../../assets/main/arrow_icon.png";
 import AdsScrollMenu from './detailComponents/AdsScrollMenu';
 import mainAppData from "../../../stores/mainAppData"
 import imageList from '../../../stores/imageList';
 import { format } from 'date-fns';
-import { useLocation } from "react-router-dom"; 
+import { useLocation } from "react-router-dom";
 
 
 const AdsMain = ({ isOpen }) => {
@@ -26,6 +26,7 @@ const AdsMain = ({ isOpen }) => {
     const [tokenValid, setTokenValid] = useState(null);
     const location = useLocation();
     const { storeBusinessNumber } = location.state || {};
+    const [instaInfo, setInstaInfo] = useState(null);
 
     // 아무곳 클릭해도 메뉴 닫기
     const closeMenu = () => {
@@ -39,6 +40,20 @@ const AdsMain = ({ isOpen }) => {
         setError(null);
         setIsMenuOpen(false);
     };
+
+    const imei = (
+        (Number(instaInfo?.posts || 0) * 0.3 +
+            Number(instaInfo?.followers || 0) * 0.6 +
+            Number(instaInfo?.following || 0) * 0.1
+        ) / 100
+    ).toFixed(1);
+
+    const items = [
+        { label: "게시물 수", value: instaInfo?.posts || "0" },
+        { label: "팔로워", value: instaInfo?.followers || "0" },
+        { label: "팔로우", value: instaInfo?.following || "0" },
+        { label: "I-MEI", value: imei },
+    ];
 
 
     useEffect(() => {
@@ -68,7 +83,7 @@ const AdsMain = ({ isOpen }) => {
                 );
 
                 const { all_image_list, ...appDataOnly } = response.data;
-                console.log("초기 데이터 로드 성공:", response.data);
+                setInstaInfo(response.data.insta_info); // 인스타 정보 저장
 
                 // ✅ appData 저장 (init_data + image_list)
                 setAppData(storeBusinessNumber, today, appDataOnly);
@@ -157,35 +172,35 @@ const AdsMain = ({ isOpen }) => {
                         </div>
                     </div>
 
-                    <div className="flex justify-center w-full max-w-screen-sm overflow-x-hidden">
-                        <div className="flex flex-row items-center py-4 justify-center gap-0  w-full">
-                            {[
-                                { label: "좋아요", value: "2.3K" },
-                                { label: "포스팅 수", value: "246" },
-                                { label: "팔로잉", value: "736" },
-                                { label: "조회수", value: "12" },
-                                {
-                                    label: "참여율",
-                                    value: (
-                                        <div className="flex items-center justify-center">
-                                            <span className="pr-1">14%</span>
-                                            <img src={UpArrow} alt="화살표" className="w-4 h-4" />
-                                        </div>
-                                    ),
-                                },
-                            ].map((item, index) => (
+                    <div className="flex flex-row items-center py-4 justify-center w-full">
+                        <img src={InstaIcon} alt="인스타그램 아이콘" className="pr-2" />
+
+                        {items.map((item, index) => {
+                            const isIMEI = item.label === "I-MEI";
+                            const imeiValue = parseFloat(item.value);
+                            const valueClass = isIMEI
+                                ? imeiValue >= 50
+                                    ? "text-red-500"
+                                    : "text-blue-500"
+                                : "text-black";
+
+                            return (
                                 <div
                                     key={index}
-                                    className={`w-20 flex flex-col items-center ${index !== 0 ? "border-l border-gray-200" : ""}`}
+                                    className={`w-20 flex flex-col items-center ${index !== 0 ? "border-l border-gray-200" : ""
+                                        }`}
                                 >
                                     <p className="text-gray-500 text-sm">{item.label}</p>
-                                    <div className="font-extrabold text-xl flex items-center justify-center">
+                                    <div
+                                        className={`font-extrabold text-xl flex items-center justify-center ${valueClass}`}
+                                    >
                                         {item.value}
                                     </div>
                                 </div>
-                            ))}
-                        </div>
+                            );
+                        })}
                     </div>
+
                     <div className='p-2'>
                         <AdsScrollMenu data={appData} />
                     </div>
