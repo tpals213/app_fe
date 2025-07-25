@@ -247,6 +247,16 @@ const ManualMarketingAIResult = () => {
 
             const imageData = canvas.toDataURL("image/png", 1.0);
 
+            if (selections.channel === "1") {
+                        // 카카오톡
+                        window.Android?.shareKakaoTalk(imageData);
+                    } else if (selections.channel === "2") {
+                        // 인스타그램
+                        window.Android?.shareInstagramBase64(imageData, instaText);
+                    } else {
+                        alert("지원하지 않는 채널입니다.");
+                    }
+
             navigate(`/manual/marketing/final/`, {
                 state: {
                     image: imageData,
@@ -275,11 +285,6 @@ const ManualMarketingAIResult = () => {
             setIsLoading(false);
         }
     };
-
-
-
-
-
 
     return (
         <div className="p-4 bg-white text-black min-h-screen">
