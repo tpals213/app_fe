@@ -12,7 +12,7 @@ const CustomSelect = ({ options, value, onChange, placeholder, disabled }) => {
                 onClick={() => !disabled && setIsOpen(!isOpen)}
             >
                 <div className="flex justify-between items-center w-full">
-                    <span className="text-sm no-widow whitespace-nowrap overflow-hidden">
+                    <span className="text-sm no-widow whitespace-nowrap overflow-hidden text-ellipsis">
                         {value === '0' ? placeholder : options.find(opt => opt.value === value)?.label || placeholder}
                     </span>
                     <div className="w-[11px]">
