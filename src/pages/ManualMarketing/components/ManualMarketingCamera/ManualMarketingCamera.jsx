@@ -29,10 +29,7 @@ const ManualMarketingCamera = () => {
     useEffect(() => {
         if (typeof window !== "undefined") {
             window.receiveCameraImage = function (dataUri) {
-                alert("📥 receiveCameraImage 호출됨\nbase64 길이: " + (dataUri?.length || "없음"));
-
                 setImagePreview(dataUri);  // ✅ <img src={...} />
-
                 try {
                     // ✅ base64 → Blob 변환
                     const arr = dataUri.split(',');
@@ -50,8 +47,6 @@ const ManualMarketingCamera = () => {
                     const blob = new Blob([u8arr], { type: mime });
                     const file = new File([blob], "captured.jpg", { type: mime });
                     setImageFile(file);  // ✅ 다음 단계로 전달
-
-                    alert("✅ base64 → File 변환 성공");
 
                 } catch (err) {
                     alert("❌ base64 처리 실패\n" + (err?.message || JSON.stringify(err)));

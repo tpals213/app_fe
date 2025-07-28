@@ -11,6 +11,7 @@
 #wrap {
   width: 100%;
   height: auto;
+  @apply py-6;
 }
 
 body,
