@@ -26,26 +26,33 @@ const ManualMarketingGallery = () => {
     }, []);
 
     useEffect(() => {
-    const handleMessageFromAndroid = (event) => {
-        try {
-            const data = JSON.parse(event.data);
-            if (data.type === "SELECT_IMAGE_FROM_NATIVE" && data.payload?.uri) {
-                const fileUri = data.payload.uri;
+        if (typeof window !== "undefined") {
+            window.receiveCameraImage = function (dataUri) {
+                setImagePreview(dataUri);  // ✅ <img src={...} />
+                try {
+                    // ✅ base64 → Blob 변환
+                    const arr = dataUri.split(',');
+                    if (!arr[1]) throw new Error("base64 데이터 없음");
 
-                // ✅ 이미지 미리보기 표시
-                setImagePreview(fileUri);
+                    const mime = arr[0].match(/:(.*?);/)[1];
+                    const bstr = atob(arr[1]);  // ← 여기서 자주 실패함
 
-                // ✅ 실제 업로드 용도라면 Blob으로 변환하거나, fetch(fileUri) → File 변환 필요
-                // 이 예제에서는 이미지 표시만 함
-            }
-        } catch (e) {
-            console.error("❌ Android 이미지 처리 오류", e);
+                    let n = bstr.length;
+                    const u8arr = new Uint8Array(n);
+                    while (n--) {
+                        u8arr[n] = bstr.charCodeAt(n);
+                    }
+
+                    const blob = new Blob([u8arr], { type: mime });
+                    const file = new File([blob], "captured.jpg", { type: mime });
+                    setImageFile(file);  // ✅ 다음 단계로 전달
+
+                } catch (err) {
+                    alert("❌ base64 처리 실패\n" + (err?.message || JSON.stringify(err)));
+                }
+            };
         }
-    };
-
-    document.addEventListener("message", handleMessageFromAndroid);
-    return () => document.removeEventListener("message", handleMessageFromAndroid);
-}, []);
+    }, []);
 
 
 
