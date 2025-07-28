@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import CategorySelect from "../../../assets/components/CategorySelect";
 import CitySelect from "../../../assets/components/CitySelect"
 import { useCities } from "../../../hooks/useCities";
@@ -6,6 +6,21 @@ import { useCategories } from "../../../hooks/useCategories";
 import axios from 'axios';
 
 const AdsRegistStep2 = ({ onNext, setStoreInfo }) => {
+
+    const [isPostcodeOpen, setIsPostcodeOpen] = useState(false);
+    const postcodeRef = useRef(null);
+
+    useEffect(() => {
+        if (isPostcodeOpen && postcodeRef.current) {
+            new window.daum.Postcode({
+                oncomplete: function (data) {
+                    const fullRoadAddr = data.roadAddress || data.jibunAddress;
+                    setRoadName(fullRoadAddr);
+                    setIsPostcodeOpen(false);
+                },
+            }).embed(postcodeRef.current);
+        }
+    }, [isPostcodeOpen]);
 
     const {
         cities,
@@ -29,6 +44,7 @@ const AdsRegistStep2 = ({ onNext, setStoreInfo }) => {
     const [storeName, setStoreName] = useState("")
     const [roadName, setRoadName] = useState("")
     const [loading, setLoading] = useState(false);
+    
 
 
     const searchStore = async () => {
@@ -154,21 +170,15 @@ const AdsRegistStep2 = ({ onNext, setStoreInfo }) => {
                     />
                 </div>
                 <div className="pb-4">
-  <input
-    className="border p-2 w-full text-sm bg-white cursor-pointer"
-    placeholder="도로명주소"
-    value={roadName}
-    readOnly  // ✅ 직접 입력 못하게
-    onClick={() => {
-      new window.daum.Postcode({
-        oncomplete: (data) => {
-          const fullRoadAddr = data.roadAddress || data.jibunAddress;
-          setRoadName(fullRoadAddr);  // ✅ 도로명 주소 저장
-        },
-      }).open();
-    }}
-  />
-</div>
+                    <input
+                        className="border p-2 w-full text-sm bg-white cursor-pointer"
+                        placeholder="도로명주소"
+                        value={roadName}
+                        readOnly
+                        onClick={() => setIsPostcodeOpen(true)}  // ✅ 모달 열기
+                    />
+
+                </div>
 
                 <div className="pb-4">
                     <p className="text-gray-400">업종입력</p>
@@ -203,6 +213,20 @@ const AdsRegistStep2 = ({ onNext, setStoreInfo }) => {
                     )}
                 </button>
             </div>
+            {isPostcodeOpen && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+                    <div className="bg-white w-full max-w-md h-[500px] rounded-lg shadow-lg relative p-4">
+                        <button
+                            onClick={() => setIsPostcodeOpen(false)}
+                            className="absolute top-2 right-2 text-gray-500 hover:text-black"
+                        >
+                            닫기 ✕
+                        </button>
+                        <div ref={postcodeRef} className="w-full h-full" />
+                    </div>
+                </div>
+            )}
+
 
         </div>
     );
