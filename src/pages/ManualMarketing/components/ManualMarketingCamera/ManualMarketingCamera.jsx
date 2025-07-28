@@ -15,7 +15,6 @@ import { useLocation } from "react-router-dom";
 const ManualMarketingCamera = () => {
 
     useEffect(() => {
-        alert("테스트")
         if (typeof window !== "undefined") {
             if (window.Android?.openCamera) {
                 // ✅ Android WebView 환경: 네이티브에 카메라 열기 요청
@@ -26,6 +25,30 @@ const ManualMarketingCamera = () => {
             }
         }
     }, []);
+
+    useEffect(() => {
+    if (typeof window !== "undefined") {
+        window.receiveCameraImage = function (uri) {
+            console.log("✅ 사진 URI 수신:", uri);
+
+            // ✅ 이미지 미리보기 설정
+            setImagePreview(uri);
+
+            // ✅ fetch로 파일 Blob 가져오기
+            fetch(uri)
+                .then(res => res.blob())
+                .then(blob => {
+                    const file = new File([blob], "captured.jpg", { type: blob.type });
+                    setImageFile(file); // ← imageFile도 설정해야 다음 단계로 넘어갈 수 있음
+                })
+                .catch(err => {
+                    console.error("이미지 blob 변환 실패", err);
+                    alert("이미지를 불러오지 못했습니다.");
+                });
+        };
+    }
+}, []);
+
 
 
     const navigate = useNavigate();
