@@ -4,7 +4,6 @@ import { FiEdit2 } from "react-icons/fi";
 import { useLocation } from "react-router-dom";
 import axios from "axios";
 import { FiChevronRight } from "react-icons/fi";
-import { FiArrowLeft } from "react-icons/fi";
 
 const MyPage = () => {
     const navigate = useNavigate();
@@ -167,10 +166,8 @@ const MyPage = () => {
         <div className="min-h-screen bg-white px-3 pt-6 pb-2">
             {/* 상단 헤더 */}
             <div className="flex items-center justify-start pb-6">
-                <div className="pr-4">
-                    <button onClick={returnHome}>
-                        <FiArrowLeft className="text-xl text-black" />
-                    </button>
+                <div className="pr-4 pl-2">
+                    <button onClick={returnHome}>✕</button>
                 </div>
                 <h1 className="text-xl font-bold">마이 페이지</h1>
             </div>
