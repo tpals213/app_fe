@@ -21,7 +21,7 @@ const Template9 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
         img.crossOrigin = "Anonymous";
 
         const boxImg = new Image();
-        boxImg.src = "/assets/template_back/event/1to1/ver5/box_event.png";
+        boxImg.src = "/assets/template_back/event/1to1/ver5/box_and_star.png";
         boxImg.crossOrigin = "Anonymous";
 
         img.onload = () => {
@@ -190,7 +190,33 @@ const Template9 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                 >
                     {editBotText}
                 </p>
-                </div>
+            </div>
+
+
+
+            <div
+                className="absolute"
+                style={{
+                    top: `${(365 / 1080) * 19}%`,
+                    left: `${(365 / 1080) * 19}%`,
+                    maxWidth: "70%",
+                    textAlign: "right",
+                }}
+            >
+                <p
+                    style={{
+                        color: "#9BC5C4",
+                        fontFamily: "Pretendard",
+                        fontSize: `${30 * (365 / 1024)}px`,
+                        lineHeight: `${30 * (365 / 1080)}px`,
+                        fontWeight: "600",
+                        whiteSpace: "pre-line",
+                        wordBreak: "keep-all",
+                    }}
+                >
+                    {storeName}
+                </p>
+            </div>
 
             <div
                 className="absolute"

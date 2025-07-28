@@ -19,10 +19,10 @@ const menuItems = [
     { id: 2, label: "내 사진 사용", icon: Passive },
     { id: 3, label: "이벤트 만들기", count: 0, icon: Event },
     { id: 4, label: "카톡 마케팅", icon: OneToOne },
-    { id: 5, label: "AI 모델 생성", count: 0, icon: Banner },
-    { id: 6, label: "콘텐츠 제작", count: 0, icon: Content },
-    { id: 7, label: "메시지 카드", count: 0, icon: Message },
-    { id: 8, label: "네임카드", count: 0, icon: Name },
+    // { id: 5, label: "AI 모델 생성", count: 0, icon: Banner },
+    // { id: 6, label: "콘텐츠 제작", count: 0, icon: Content },
+    // { id: 7, label: "메시지 카드", count: 0, icon: Message },
+    // { id: 8, label: "네임카드", count: 0, icon: Name },
     { id: 9, label: "AI모델생성", count: 0, icon: Model },
 ];
 
