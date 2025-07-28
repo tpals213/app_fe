@@ -28,27 +28,32 @@ const ManualMarketingCamera = () => {
 
     useEffect(() => {
         if (typeof window !== "undefined") {
-            window.receiveCameraImage = function (uri) {
-                console.log("✅ 사진 URI 수신:", uri);
+            window.receiveCameraImage = function (dataUri) {
+                console.log("✅ 사진 URI 수신:", dataUri);
+                setImagePreview(dataUri);  // ✅ <img src={...} />
 
-                // ✅ 이미지 미리보기 설정
-                setImagePreview(uri);
+                try {
+                    // ✅ base64에서 Blob 추출
+                    const arr = dataUri.split(',');
+                    const mime = arr[0].match(/:(.*?);/)[1];
+                    const bstr = atob(arr[1]);
+                    let n = bstr.length;
+                    const u8arr = new Uint8Array(n);
+                    while (n--) {
+                        u8arr[n] = bstr.charCodeAt(n);
+                    }
+                    const blob = new Blob([u8arr], { type: mime });
 
-                // ✅ fetch로 파일 Blob 가져오기
-                fetch(uri)
-                    .then(res => res.blob())
-                    .then(blob => {
-                        const file = new File([blob], "captured.jpg", { type: blob.type });
-                        setImageFile(file); // ← imageFile도 설정해야 다음 단계로 넘어갈 수 있음
-                    })
-                    .catch(err => {
-                        console.error("이미지 blob 변환 실패", err);
-                        alert("이미지를 불러오지 못했습니다.\n" + (err?.message || JSON.stringify(err)));
-                    });
-
+                    const file = new File([blob], "captured.jpg", { type: mime });
+                    setImageFile(file);  // ✅ 다음 단계로 전달
+                } catch (err) {
+                    console.error("base64 처리 실패", err);
+                    alert("이미지를 불러오지 못했습니다.\n" + (err?.message || JSON.stringify(err)));
+                }
             };
         }
     }, []);
+
 
 
 
