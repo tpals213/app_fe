@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
-import NonCheckIcon from "../../../assets/login/non_check_icon.png";
-import CheckIcon from "../../../assets/login/check_icon.png";
+// import NonCheckIcon from "../../../assets/login/non_check_icon.png";
+// import CheckIcon from "../../../assets/login/check_icon.png";
+import { FaCheckCircle, FaRegCircle } from "react-icons/fa";
 
 const AdsRegistStep1 = ({ setIsNextEnabled, onNext }) => {
     const [agreeAll, setAgreeAll] = useState(false);
@@ -61,13 +62,15 @@ const AdsRegistStep1 = ({ setIsNextEnabled, onNext }) => {
                         >
                             {/* 좌측: 아이콘 + 텍스트 */}
                             <div className="flex items-center space-x-4">
-                                <img
-                                    src={agreeAll ? CheckIcon : NonCheckIcon}
-                                    alt="체크 아이콘"
-                                    className=""
-                                />
+                                {agreeAll ? (
+                                    <FaCheckCircle size={16} color="#7864F9" />
+                                ) : (
+                                    <FaRegCircle size={16} color="#D1D5DB" />
+                                )}
                                 <p
-                                    className={`text-xs whitespace-nowrap ${agreeAll ? "text-gray-800" : "text-gray-400"}`}
+                                    className={`text-xs whitespace-nowrap ${
+                                        agreeAll ? "text-gray-800" : "text-gray-400"
+                                    }`}
                                 >
                                     {label}
                                 </p>
