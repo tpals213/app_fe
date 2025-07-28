@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import Icon from "../../assets/icon/wizMarket_icon.png";
@@ -100,6 +100,16 @@ const AdsLogin = () => {
 
 
 
+    const handleLogin = () => {
+
+
+        // 간단한 localStorage 저장 후 이동
+        localStorage.setItem("user_id", 123);
+        localStorage.setItem("store_business_number", "TEST123456");
+
+        navigate("/ads/register");
+    };
+
     // const handleGoogleLogin = () => {
     //     if (window.Android?.startGoogleLogin) {
     //         window.Android.startGoogleLogin();  // 네이티브 호출
@@ -190,6 +200,12 @@ const AdsLogin = () => {
                             className="absolute left-4"
                         />
                         <span className="mx-auto text-gray-400">카카오 아이디로 시작하기</span>
+                    </button>
+                    <button
+                        onClick={handleLogin}
+                        className="w-full bg-[#7864F9] text-white py-2 rounded hover:bg-[#6b59e3] transition"
+                    >
+                        로그인
                     </button>
                     {/* <button
                         type="button"
