@@ -158,7 +158,7 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
             )}
 
             {/* ✅ 텍스트 오버레이 */}
-            <div className="absolute w-[77.73%] top-[13%] left-1/2 transform -translate-x-1/2">
+            <div className="absolute w-[77.73%] top-[13.3%] left-1/2 transform -translate-x-1/2">
                 <p
                     contentEditable
                     suppressContentEditableWarning
@@ -170,7 +170,7 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         fontFamily: "Pretendard",
                         fontSize: `${55 * (365 / 1080)}px`,
                         fontStyle: "normal",
-                        fontWeight: 700,
+                        fontWeight: 600,
                         lineHeight: `${60 * (365 / 1080)}px`,
                         whiteSpace: "pre-line",
                     }}
@@ -178,10 +178,10 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                 >
                     {editTopText}
                 </p>
-            </div>
+                {/* </div>
 
 
-            <div className="absolute w-[77.73%] top-[21%] left-1/2 transform -translate-x-1/2">
+            <div className="absolute w-[77.73%] top-[21%] left-1/2 transform -translate-x-1/2"> */}
                 <p
                     contentEditable
                     suppressContentEditableWarning
@@ -191,10 +191,10 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         color: "#FFFB00",
                         fontFeatureSettings: "'case' on",
                         fontFamily: "Jalnan2TTF",
-                        fontSize: `${74 * (431 / 1080)}px`,
+                        fontSize: `${76 * (365 / 1080)}px`,
                         fontStyle: "normal",
                         fontWeight: 400,
-                        lineHeight: `${80 * (431 / 1080)}px`,
+                        lineHeight: `${85 * (365 / 1080)}px`,
                         whiteSpace: "pre-line",
                     }}
                     data-html2canvas-ignore={isCaptured ? "true" : "false"}
@@ -218,7 +218,7 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         fontWeight: 600,
                         lineHeight: `${50 * (365 / 1024)}px`,
                         whiteSpace: "pre-line",
-                        paddingBottom: "1vw"
+                        paddingBottom: "0.5vw"
                     }}>
                     {storeName}
                 </p>
