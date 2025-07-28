@@ -16,10 +16,38 @@ import { useLocation } from "react-router-dom";
 const ManualMarketingGallery = () => {
 
     useEffect(() => {
-        if (fileInputRef.current) {
-            fileInputRef.current.click();
+        if (typeof window !== "undefined") {
+            if (window.Android?.openGallery) {
+                window.Android.openGallery(); // ✅ 안드로이드에서 갤러리 열기
+            } else if (fileInputRef.current) {
+                fileInputRef.current.click(); // ✅ 일반 브라우저용
+            }
         }
     }, []);
+
+    useEffect(() => {
+    const handleMessageFromAndroid = (event) => {
+        try {
+            const data = JSON.parse(event.data);
+            if (data.type === "SELECT_IMAGE_FROM_NATIVE" && data.payload?.uri) {
+                const fileUri = data.payload.uri;
+
+                // ✅ 이미지 미리보기 표시
+                setImagePreview(fileUri);
+
+                // ✅ 실제 업로드 용도라면 Blob으로 변환하거나, fetch(fileUri) → File 변환 필요
+                // 이 예제에서는 이미지 표시만 함
+            }
+        } catch (e) {
+            console.error("❌ Android 이미지 처리 오류", e);
+        }
+    };
+
+    document.addEventListener("message", handleMessageFromAndroid);
+    return () => document.removeEventListener("message", handleMessageFromAndroid);
+}, []);
+
+
 
     const navigate = useNavigate();
     const location = useLocation();
