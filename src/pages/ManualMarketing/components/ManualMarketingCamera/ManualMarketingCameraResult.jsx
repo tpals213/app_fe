@@ -1,27 +1,27 @@
 import React, { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import AdsSwiper from "../../../Ads/components/detailComponents/AdsSwiper"
-import RetryColor from "../../../../assets/main/retry_color.png"
+import AdsSwiper from "../../../Ads/components/detailComponents/AdsSwiper";
+import RetryColor from "../../../../assets/main/retry_color.png";
 import { toCanvas } from "html-to-image";
 import CameraRegenBottomSheet from "./components/CameraRegenBottomSheet";
-
 
 const ManualMarketingCameraResult = () => {
     const location = useLocation();
     const { state, data, origin } = location.state;
-    const storeBusinessNumber = data.store_business_number
+    const storeBusinessNumber = data.store_business_number;
     const navigate = useNavigate();
-    const [isLoading, setIsLoading] = useState(false)
+    const [isLoading, setIsLoading] = useState(false);
+    const [checkedBox, setCheckedBox] = useState(false);
     const channelToIdMap = {
-        "카카오톡": 1,
+        카카오톡: 1,
         "인스타 스토리": 2,
-        "인스타그램": 3,
+        인스타그램: 3,
     };
 
     const titleToIdMap = {
-        "매장소개": 1,
-        "상품홍보": 2,
-        "이벤트": 3,
+        매장소개: 1,
+        상품홍보: 2,
+        이벤트: 3,
     };
     // 초기 값
     const {
@@ -35,20 +35,28 @@ const ManualMarketingCameraResult = () => {
         main,
         detail_category_name,
         insta_copyright,
-        style
+        style,
     } = state || {};
 
-    const originImage = origin
+    const originImage = origin;
     // 매칭된 숫자 값 추출
     const defaultChannel = channelToIdMap[channel] || "";
     const defaultTitle = titleToIdMap[title] || "";
 
     const imageSrc = `data:image/png;base64,${origin_image?.[0]}`;
 
-    const [weekday, setWeekday] = useState('');
+    const [weekday, setWeekday] = useState("");
 
     useEffect(() => {
-        const daysOfWeek = ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"];
+        const daysOfWeek = [
+            "일요일",
+            "월요일",
+            "화요일",
+            "수요일",
+            "목요일",
+            "금요일",
+            "토요일",
+        ];
         const today = new Date().getDay();
         setWeekday(daysOfWeek[today]);
     }, []);
@@ -65,14 +73,14 @@ const ManualMarketingCameraResult = () => {
 
     // 바텀 시트 설정
     const [open, setOpen] = useState(false);
-    const [regenChannel, setRegenChannel] = useState(channel)
-    const [aiChannel] = useState(channel)
-    const [regenTitle, setRegenTitle] = useState(title)
-    const [aiTitle] = useState(title)
-    const [regenAge, setRegenAge] = useState(core_f)
-    const [aiAge] = useState(core_f)
-    const [regenStyle, setRegenStyle] = useState(style)
-    const [aiStyle] = useState(style)
+    const [regenChannel, setRegenChannel] = useState(channel);
+    const [aiChannel] = useState(channel);
+    const [regenTitle, setRegenTitle] = useState(title);
+    const [aiTitle] = useState(title);
+    const [regenAge, setRegenAge] = useState(core_f);
+    const [aiAge] = useState(core_f);
+    const [regenStyle, setRegenStyle] = useState(style);
+    const [aiStyle] = useState(style);
 
     // 이미지 선택 되게끔
     const handleImageClick = (index) => {
@@ -80,7 +88,9 @@ const ManualMarketingCameraResult = () => {
             // 다수 선택 가능
             if (checkImages.includes(index)) {
                 // 이미 선택된 이미지를 다시 클릭 → 선택 해제
-                const updatedCheckImages = checkImages.filter((i) => i !== index);
+                const updatedCheckImages = checkImages.filter(
+                    (i) => i !== index
+                );
                 const updatedUploadImages = uploadImages.filter(
                     (_, i) => checkImages[i] !== index
                 );
@@ -107,8 +117,7 @@ const ManualMarketingCameraResult = () => {
 
     const returnHome = () => {
         navigate("/ads/main", { state: { storeBusinessNumber } });
-    }
-
+    };
 
     const onUpload = async () => {
         setIsLoading(true);
@@ -119,15 +128,30 @@ const ManualMarketingCameraResult = () => {
         const normalizedTitle = String(title);
         const normalizedUseOption = String(channel);
 
-        if (["1", "매장 소개", "상품홍보", "2", "매장소개"].includes(normalizedTitle)) {
+        if (
+            ["1", "매장 소개", "상품홍보", "2", "매장소개"].includes(
+                normalizedTitle
+            )
+        ) {
             titlePath = "intro";
         } else if (["3", "이벤트"].includes(normalizedTitle)) {
             titlePath = "event";
         }
 
-        if (["1", "인스타스토리", "스토리", "인스타 스토리", "카카오톡", "2"].includes(normalizedUseOption)) {
+        if (
+            [
+                "1",
+                "인스타스토리",
+                "스토리",
+                "인스타 스토리",
+                "카카오톡",
+                "2",
+            ].includes(normalizedUseOption)
+        ) {
             useOptionPath = "4to7";
-        } else if (["3", "인스타그램", "인스타", "피드"].includes(normalizedUseOption)) {
+        } else if (
+            ["3", "인스타그램", "인스타", "피드"].includes(normalizedUseOption)
+        ) {
             useOptionPath = "1to1";
         }
 
@@ -144,20 +168,23 @@ const ManualMarketingCameraResult = () => {
         try {
             const index = checkImages[0];
 
-            const templateElement = document.getElementById(`template_${titlePath}_${useOptionPath}_${index}`);
-            if (!templateElement) throw new Error("템플릿 요소를 찾을 수 없습니다.");
-
-
+            const templateElement = document.getElementById(
+                `template_${titlePath}_${useOptionPath}_${index}`
+            );
+            if (!templateElement)
+                throw new Error("템플릿 요소를 찾을 수 없습니다.");
 
             // ✅ 깜빡임 제거 (클래스 교체)
-            const cursorElements = templateElement.querySelectorAll(".blinking-cursor");
+            const cursorElements =
+                templateElement.querySelectorAll(".blinking-cursor");
             cursorElements.forEach((el) => {
                 el.classList.remove("blinking-cursor");
                 el.classList.add("no-blinking");
             });
 
             // ✅ 테두리 제거 (인라인 스타일로)
-            const editableElements = templateElement.querySelectorAll(".editable-text");
+            const editableElements =
+                templateElement.querySelectorAll(".editable-text");
             editableElements.forEach((el) => {
                 el.setAttribute("data-prev-border", el.style.border || ""); // 백업
                 el.style.border = "none"; // 제거
@@ -186,7 +213,7 @@ const ManualMarketingCameraResult = () => {
                     "원본 사용": 7,
                     "배경만 제거": 8,
                     "배경 AI변경": 9,
-                    "필터": 10,
+                    필터: 10,
                 };
 
                 navigate("/manual/marketing/final", {
@@ -196,11 +223,11 @@ const ManualMarketingCameraResult = () => {
                             title: defaultTitle + "",
                             age: ageStr,
                             channel: defaultChannel + "",
-                            style: styleMap[style]
+                            style: styleMap[style],
                         },
                         instaText: instaText || "",
                         storeBusinessNumber: storeBusinessNumber,
-                        type: "manual"
+                        type: "manual",
                     },
                 });
             } catch (error) {
@@ -226,17 +253,21 @@ const ManualMarketingCameraResult = () => {
             alert("이미지 처리 중 오류가 발생했습니다.");
         } finally {
             const index = checkImages[0];
-            const templateElement = document.getElementById(`template_${titlePath}_${useOptionPath}_${index}`);
+            const templateElement = document.getElementById(
+                `template_${titlePath}_${useOptionPath}_${index}`
+            );
             if (templateElement) {
                 // ✅ 커서 복원
-                const cursorElements = templateElement.querySelectorAll(".no-blinking");
+                const cursorElements =
+                    templateElement.querySelectorAll(".no-blinking");
                 cursorElements.forEach((el) => {
                     el.classList.remove("no-blinking");
                     el.classList.add("blinking-cursor");
                 });
 
                 // ✅ 테두리 복원
-                const editableElements = templateElement.querySelectorAll(".editable-text");
+                const editableElements =
+                    templateElement.querySelectorAll(".editable-text");
                 editableElements.forEach((el) => {
                     el.style.border = el.getAttribute("data-prev-border") || "";
                     el.removeAttribute("data-prev-border");
@@ -351,21 +382,22 @@ const ManualMarketingCameraResult = () => {
     //     }
     // };
 
-
-
     return (
         <div className="p-4 bg-white text-black min-h-screen">
             <div className="flex justify-between items-center pb-4">
                 <button onClick={returnHome}>✕</button>
             </div>
             <div>
-                <p className="text-2xl font-extrabold">홍보이미지가 완성됐어요!</p>
+                <p className="text-2xl font-extrabold">
+                    홍보이미지가 완성됐어요!
+                </p>
                 <p>원하시는 이미지1개를 선택해주세요.</p>
-
             </div>
             <div className="pl-2 pt-4 text-gray-500">
                 <p>· 업로드 채널 : {channel}</p>
-                <p>· 홍보내용 : {title}, {core_f}고객</p>
+                <p>
+                    · 홍보내용 : {title}, {core_f}고객
+                </p>
             </div>
 
             <AdsSwiper
@@ -388,18 +420,30 @@ const ManualMarketingCameraResult = () => {
                         rows={10}
                         value={instaText}
                         onChange={handleTextChange}
-                    // placeholder="인스타그램 문구를 입력하세요"
+                        // placeholder="인스타그램 문구를 입력하세요"
                     />
                 </div>
             )}
+
+            <div className="flex pt-4">
+                <label className="flex items-center px-1">
+                    <input
+                        type="checkbox"
+                        checked={checkedBox}
+                        onChange={(e) => setCheckedBox(e.target.checked)}
+                    />
+                    <p className="px-1">민생 회복 소비 쿠폰</p>
+                </label>
+            </div>
 
             <div className="w-full px-6 flex gap-4 pt-4">
                 {/* 왼쪽 버튼 + 문구 영역 */}
                 <div className="relative w-full pt-6 group">
                     {/* 안내 문구 (hover 시에만 노출) */}
                     <div className="absolute bottom-full left-1 bg-black text-white text-2xs px-3 py-2 rounded-lg z-10 w-48 text-left hidden group-hover:block">
-                        “다시 생성하기”를 하실 경우 현재 생성된 이미지는 삭제되며 복구하실 수 없습니다.
-                        AI 이미지를 새롭게 생성할 경우 토큰이 차감될 수 있습니다.
+                        “다시 생성하기”를 하실 경우 현재 생성된 이미지는
+                        삭제되며 복구하실 수 없습니다. AI 이미지를 새롭게 생성할
+                        경우 토큰이 차감될 수 있습니다.
                         {/* 아래 화살표 꼬리 */}
                         <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-black rotate-45" />
                     </div>
@@ -413,7 +457,8 @@ const ManualMarketingCameraResult = () => {
                         <img src={RetryColor} className="pl-2" alt="재생성" />
                     </button>
                     <CameraRegenBottomSheet
-                        open={open} onOpenChange={setOpen}
+                        open={open}
+                        onOpenChange={setOpen}
                         regenChannel={regenChannel}
                         setRegenChannel={setRegenChannel}
                         aiChannel={aiChannel}
