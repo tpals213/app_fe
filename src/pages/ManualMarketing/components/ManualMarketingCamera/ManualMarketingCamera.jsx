@@ -15,6 +15,7 @@ import { useLocation } from "react-router-dom";
 const ManualMarketingCamera = () => {
 
     useEffect(() => {
+        alert("테스트")
         if (typeof window !== "undefined") {
             if (window.Android?.openCamera) {
                 // ✅ Android WebView 환경: 네이티브에 카메라 열기 요청
