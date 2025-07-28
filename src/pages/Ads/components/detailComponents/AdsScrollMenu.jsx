@@ -79,7 +79,7 @@ const AdsScrollMenu = ({ data }) => {
                 navigate("/event/marketing", { state: data });
                 break;
             default:
-                navigate("/manual");
+                navigate(`/katalk/marketing`, { state: data });
                 break;
         }
     };
