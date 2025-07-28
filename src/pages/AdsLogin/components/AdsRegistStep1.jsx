@@ -1,6 +1,4 @@
 import React, { useState, useEffect } from "react";
-// import NonCheckIcon from "../../../assets/login/non_check_icon.png";
-// import CheckIcon from "../../../assets/login/check_icon.png";
 import { FaCheckCircle, FaRegCircle } from "react-icons/fa";
 
 const AdsRegistStep1 = ({ setIsNextEnabled, onNext }) => {

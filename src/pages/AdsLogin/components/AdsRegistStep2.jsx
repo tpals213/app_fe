@@ -154,13 +154,22 @@ const AdsRegistStep2 = ({ onNext, setStoreInfo }) => {
                     />
                 </div>
                 <div className="pb-4">
-                    <input
-                        className="border p-2 w-full text-sm"
-                        placeholder="도로명주소"
-                        value={roadName}
-                        onChange={(e) => setRoadName(e.target.value)}
-                    />
-                </div>
+  <input
+    className="border p-2 w-full text-sm bg-white cursor-pointer"
+    placeholder="도로명주소"
+    value={roadName}
+    readOnly  // ✅ 직접 입력 못하게
+    onClick={() => {
+      new window.daum.Postcode({
+        oncomplete: (data) => {
+          const fullRoadAddr = data.roadAddress || data.jibunAddress;
+          setRoadName(fullRoadAddr);  // ✅ 도로명 주소 저장
+        },
+      }).open();
+    }}
+  />
+</div>
+
                 <div className="pb-4">
                     <p className="text-gray-400">업종입력</p>
                 </div>
