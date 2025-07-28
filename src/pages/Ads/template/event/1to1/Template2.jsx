@@ -118,18 +118,30 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
 
             {/* ✅ 텍스트 오버레이 */}
             <div className="absolute"
-                style={{ top: `${(69 / 1024) * 120}%`, left: `${(96 / 1024) * 100}%` }}>
-                <p className="text-white text-left break-keep pb-3"
+                style={{
+                    top: `${(365 / 1024) * 28.5}%`,
+                    left: `${(365 / 1024) * 26.5}%`,
+                    width: "60%",
+                    maxWidth: "60%"
+
+                }}>
+                <p className="text-white text-left break-keep"
                     style={{
                         color: "#FFF",
                         fontFeatureSettings: "'case' on",
                         fontFamily: "BlackHanSans",
-                        fontSize: `${48 * (431 / 1024)}px`,
+                        fontSize: `${48 * (365 / 1080)}px`,
                         lineHeight: "normal",
                         whiteSpace: "pre-line",
+                        paddingBottom: "2.5vw"
                     }}>
                     {formatStoreName(storeName)}
                 </p>
+                <div
+                    style={{
+                        position: "relative",
+                        left: `-${(365 / 1024) * 5}%`,
+                    }}>
                 <p
                     contentEditable
                     suppressContentEditableWarning
@@ -139,10 +151,10 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         color: "#FFF",
                         fontFeatureSettings: "'case' on",
                         fontFamily: "Pretendard",
-                        fontSize: `${48 * (431 / 1024)}px`,
+                        fontSize: `${47 * (365 / 1024)}px`,
                         fontStyle: "normal",
-                        fontWeight: 700,
-                        lineHeight: `${55 * (431 / 1024)}px`,
+                        fontWeight: 600,
+                        lineHeight: `${55 * (365 / 1024)}px`,
                         whiteSpace: "pre-line",
                     }}
                     data-html2canvas-ignore={isCaptured ? "true" : "false"}
@@ -158,29 +170,30 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         color: "#FFF",
                         fontFeatureSettings: "'case' on",
                         fontFamily: "Pretendard",
-                        fontSize: `${40 * (431 / 1024)}px`,
+                        fontSize: `${39.5 * (365 / 1080)}px`,
                         fontStyle: "normal",
                         fontWeight: 400,
-                        lineHeight: `${41 * (431 / 1024)}px`,
+                        lineHeight: `${47 * (365 / 1080)}px`,
                         whiteSpace: "pre-line",
                     }}
                     data-html2canvas-ignore={isCaptured ? "true" : "false"}
                 >
                     {editBotText}
                 </p>
+                </div>
             </div>
 
             <div className="absolute w-full"
-                style={{ top: `${(888 / 1024) * 100}%`, left: "50%", transform: "translateX(-50%)" }}>
+                style={{ top: `${(365 / 1024) * 234.5}%`, left: "50%", transform: "translateX(-50%)" }}>
                 <p className="text-white text-center break-keep"
                     style={{
                         color: "#FFF",
                         fontFeatureSettings: "'case' on",
                         fontFamily: "Pretendard",
-                        fontSize: `${36 * (431 / 1024)}px`,
+                        fontSize: `${36 * (365 / 1080)}px`,
                         fontStyle: "normal",
-                        fontWeight: 500,
-                        lineHeight: `${50 * (431 / 1024)}px`,
+                        fontWeight: 400,
+                        lineHeight: `${50 * (365 / 1080)}px`,
                         whiteSpace: "pre-line",
                     }}>
                     {roadName}

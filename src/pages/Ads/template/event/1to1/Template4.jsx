@@ -143,7 +143,7 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                 </p>
             </div>
             <div
-                className="absolute w-[80%] "
+                className="absolute w-[70%] "
                 style={{ top: `${(365 / 1024) * 225}%`, left: `${(365 / 1024) * 13}%` }}
             >
                 <p

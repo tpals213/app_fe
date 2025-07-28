@@ -142,7 +142,7 @@ const Template2 = ({ imageUrl, text, storeName, roadName, weather, tag, weekday,
                         lineHeight: `${100 * (365 / 1024)}px`,
                         whiteSpace: "pre-line",
                         // letterSpacing: "-0.01vw",
-                        paddingBottom: "5vw"
+                        paddingBottom: "4.5vw"
                     }}>
                     {formatStoreName(storeName)}
                 </p>
@@ -163,9 +163,9 @@ const Template2 = ({ imageUrl, text, storeName, roadName, weather, tag, weekday,
                         style={{
                             color: "#000",
                             fontFamily: "GowunDodum",
-                            fontSize: `${33 * (431 / 1024)}px`,
+                            fontSize: `${36 * (365 / 1024)}px`,
                             fontWeight: 400,
-                            lineHeight: `${30 * (431 / 1024)}px`,
+                            lineHeight: `${42 * (365 / 1024)}px`,
                             whiteSpace: "pre-line",
                         }}
                         data-html2canvas-ignore={isCaptured ? "true" : "false"}

@@ -43,15 +43,18 @@ const Template4 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
             const canvas = canvasRef.current;
             const ctx = canvas.getContext("2d");
 
-            const canvasWidth = 1024;
-            const canvasHeight = 1024;
+            const canvasWidth = 1080;
+            const canvasHeight = 1080;
             canvas.width = canvasWidth;
             canvas.height = canvasHeight;
 
-            const archWidth = (585 / 1024) * canvasWidth;
-            const archHeight = (735.97 / 1024) * canvasHeight;
+            ctx.fillStyle = "#FFFFFF";
+            ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+            const archWidth = (585 / 1080) * canvasWidth;
+            const archHeight = (735.97 / 1080) * canvasHeight;
             const archX = (canvasWidth - archWidth) / 2;
-            const archY = (203 / 1024) * canvasHeight;
+            const archY = (203 / 1080) * canvasHeight;
 
             const imgRatio = img.width / img.height;
             const archRatio = archWidth / archHeight;
@@ -116,10 +119,10 @@ const Template4 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
             // 배경 이미지
             ctx.drawImage(
                 bgImg,
-                (453 / 1024) * canvasWidth, // x 위치
+                (453 / 1080) * canvasWidth, // x 위치
                 0, // y 위치
-                (571 / 1024) * canvasWidth, // 너비
-                (1024 / 1024) * canvasHeight // 높이
+                (571 / 1080) * canvasWidth, // 너비
+                (1080 / 1080) * canvasHeight // 높이
             );
 
             // ✅ 최종 이미지 저장
@@ -129,7 +132,7 @@ const Template4 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     }, [imageUrl, text]);
 
     return (
-        <div id="template_intro_1to1_2" className="relative">
+        <div id="template_intro_1to1_4" className="relative">
             {/* ✅ 최종 이미지 출력 */}
             {finalImage ? (
                 <img
@@ -145,7 +148,7 @@ const Template4 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
             <div
                 className="absolute"
                 style={{
-                    top: `${(964 / 1080) * 100}%`, // ✅ 상하 중앙 정렬
+                    top: `${(964 / 1080) * 100}%`, //
                     left: `${(100 / 1080) * 100}%`, //
                     width: `${(880 / 1080) * 100}%`,
                     textAlign: "center",
@@ -191,9 +194,9 @@ const Template4 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         fontFeatureSettings: "'case' on",
                         fontFamily: "Pretendard",
                         fontWeight: 900,
-                        fontSize: `${35 * (431 / 1024)}px`,
+                        fontSize: `${52 * (431 / 1080)}px`,
                         fontStyle: "nomal",
-                        lineHeight: `${68 * (431 / 1024)}px`,
+                        lineHeight: `${68 * (431 / 1080)}px`,
                         whiteSpace: "pre-line",
                         // maxWidth: "68vw",
                         // paddingBottom: "4vw",
@@ -225,7 +228,7 @@ const Template4 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         color: "#000",
                         fontFeatureSettings: "'case' on",
                         fontFamily: "'Pretendard', sans-serif", // ✅ 작은따옴표로 감싸기
-                        fontSize: `${(30 / 1080) * 100}vw`,
+                        fontSize: `${(22 / 1080) * 100}vw`,
                         fontStyle: "normal",
                         fontWeight: "500",
                         lineHeight: `${(36 / 1080) * 100}vw`,

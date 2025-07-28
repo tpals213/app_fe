@@ -115,7 +115,7 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
 
             {/* ✅ 텍스트 오버레이 */}
             <div className="absolute w-[80.5%]"
-                style={{ top: `${(638 / 1792) * 5}%`, left: "50%", transform: "translateX(-50%)" }}>
+                style={{ top: `${(638 / 1792) * 9}%`, left: "50%", transform: "translateX(-50%)" }}>
                 <p
                     contentEditable
                     suppressContentEditableWarning
@@ -126,7 +126,7 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         fontFeatureSettings: "'case' on",
                         fontFamily: "Pretendard",
                         fontSize: `${35 * (365 / 1024)}px`,
-                        lineHeight: `${95 * (365 / 1024)}px`,
+                        lineHeight: `${40 * (365 / 1024)}px`,
                         fontStyle: "normal",
                         fontWeight: 400,
                         whiteSpace: "pre-line",

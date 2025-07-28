@@ -165,7 +165,7 @@ const Template6 = ({
                     ref={textRef}
                     contentEditable
                     suppressContentEditableWarning
-                    onInput={handleBot}
+                    onBlur={handleBot}
                     className={`editable-text blinking-cursor text-left break-keep relative ${
                         isCaptured ? "no-blinking" : ""
                     }`}
@@ -186,7 +186,7 @@ const Template6 = ({
             </div>
 
             <div
-                className="absolute bottom-0 w-full text-center pt-2"
+                className="absolute w-full text-center pt-2"
                 style={{
                     color: "#fff",
                     fontFeatureSettings: "'case' on",
@@ -195,7 +195,8 @@ const Template6 = ({
                     fontStyle: "normal",
                     fontWeight: 400,
                     bottom: `${(80 / 1080) * 100}%`,
-                    whiteSpace: "pre-line"
+                    whiteSpace: "pre-line",
+                    top: `${(906 / 1024) * 100}%`,
                 }}
             >
                 {roadName}

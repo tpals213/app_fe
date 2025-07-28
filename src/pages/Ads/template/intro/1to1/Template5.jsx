@@ -119,7 +119,7 @@ const Template5 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                 const scale = 1;
                 const w = blueImg.naturalWidth * scale;
                 const h = blueImg.naturalHeight * scale;
-                ctx.drawImage(blueImg, originalWidth - w, 0, w, h);
+                ctx.drawImage(blueImg, targetWidth - w, 0, w, h);
                 setFinalImage(canvas.toDataURL("image/png"));
             };
         };
@@ -182,7 +182,6 @@ const Template5 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                     ref={textRef}
                     contentEditable
                     suppressContentEditableWarning
-                    onInput={handleBot}
                     onBlur={handleBot}
                     className={`editable-text blinking-cursor text-center break-keep relative ${
                         isCaptured ? "no-blinking" : ""
@@ -204,11 +203,11 @@ const Template5 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
             </div>
 
             <div
-                className="absolute text-white text-center"
+                className="absolute text-white text-center w-full"
                 style={{
-                    top: `${(966 / 1024) * 100}%`,
-                    left: `${(125 / 1024) * 100}%`,
-                    width: `${(829 / 1024) * 100}%`,
+                    top: `${(926 / 1024) * 100}%`,
+                    left: "50%",
+                    transform: "translateX(-50%)",
                 }}
             >
                 <p
@@ -217,8 +216,9 @@ const Template5 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         color: "#FFF",
                         fontFeatureSettings: "'case' on",
                         fontFamily: "'DoHyeon', sans-serif", // ✅ 작은따옴표로 감싸기
-                        fontSize: `${34.5 * (431 / 1024)}px`,
+                        fontSize: `${32.5 * (431 / 1024)}px`,
                         fontStyle: "normal",
+                        fontWeight: 400,
                         lineHeight: `${42 * (431 / 1024)}px`,
                         whiteSpace: "pre-line",
                     }}

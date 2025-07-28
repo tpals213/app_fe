@@ -24,7 +24,7 @@ const Template7 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
 
         // ✅ 배경 이미지 로드
         const bgImg = new Image();
-        bgImg.src = "/assets/template_back/intro/4to7/ver7/ads_back_intro_4_7_ver_7_back_gray.png"; // 배경 이미지
+        bgImg.src = "/assets/template_back/intro/4to7/ver7/temp7_grad.png"; // 배경 이미지
         bgImg.crossOrigin = "Anonymous";
 
         const img = new Image();

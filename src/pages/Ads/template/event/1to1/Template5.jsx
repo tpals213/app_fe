@@ -144,14 +144,14 @@ const Template9 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                     top: `${(365 / 1024) * 211}%`,
                     left: `${(365 / 1024) * 23}%`,
                     textAlign: "left",
-                    maxWidth: "60%"
+                    width: "53%"
                 }}
             >
                 <p
                     ref={textRef}
                     contentEditable
                     suppressContentEditableWarning
-                    onInput={handleTop}
+                    onBlur={handleTop}
                     className={`editable-text blinking-cursor ${
                         isCaptured ? "no-blinking" : ""
                     }`}
@@ -160,7 +160,7 @@ const Template9 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         fontFamily: "Pretendard",
                         fontSize: `${30 * (365 / 1080)}px`,
                         fontWeight: 700,
-                        lineHeight: `${30 * (365 / 1080)}px`,
+                        lineHeight: `${35 * (365 / 1080)}px`,
                         whiteSpace: "pre-line",
                         wordBreak: "keep-all",
                         paddingBottom: "1vw"
@@ -173,7 +173,7 @@ const Template9 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                     ref={textRef}
                     contentEditable
                     suppressContentEditableWarning
-                    onInput={handleBot}
+                    onBlur={handleBot}
                     className={`editable-text blinking-cursor ${
                         isCaptured ? "no-blinking" : ""
                     }`}
@@ -182,7 +182,7 @@ const Template9 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         fontFamily: "Pretendard",
                         fontSize: `${24 * (365 / 1080)}px`,
                         fontWeight: 500,
-                        lineHeight: `${24 * (365 / 1080)}px`,
+                        lineHeight: `${29 * (365 / 1080)}px`,
                         whiteSpace: "pre-line",
                         wordBreak: "keep-all",
                     }}
