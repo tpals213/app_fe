@@ -116,6 +116,7 @@ const ManualMarketingAIResult = () => {
 
     // 시트 열기
     const handleEdit = (key) => {
+        alert("테스트")
         setEditingKey(editingKey === key ? null : key);
         openOption(key); // ✅ 바텀시트 열기
     };
