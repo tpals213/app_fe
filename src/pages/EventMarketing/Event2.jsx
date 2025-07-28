@@ -1,0 +1,146 @@
+import React, { useState, useEffect } from "react";
+import axios from "axios";
+import { IoIosRefresh  } from "react-icons/io";
+
+// const themes = ["매장홍보", "상품소개", "이벤트", "감사인사"];
+
+const Event2 = ({ data, exData, updateData, onBack, onNext, onHome }) => {
+
+  const [attempted, setAttempted] = useState(false);
+  const isValid =
+    data.theme &&
+    (data.theme !== "상품소개" || (data.customText && data.customText.trim() !== ""));
+
+  const [isLoading, setIsLoading] = useState(false); // 로딩 상태 추가
+  
+  // AI 추천에 따라 자동 선택
+  useEffect(() => {
+    const recommended = "이벤트"
+
+    // 값 반영
+    if (!data.theme) {
+      updateData({ theme: recommended });
+    }
+  }, [data.theme, updateData]);
+
+
+  // 자동생성 요청
+  const genMarketingCopy = async () => {
+    if (!data.theme) {
+      alert("주제를 선택해 주세요.");
+      return;
+    }
+    setIsLoading(true);
+    try {
+      const response = await axios.post(
+        `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/manual/gen/copy`,
+        {
+          store_name: exData.store_name,
+          main: exData.main,
+          temp: exData.temp,
+          road_name: exData.road_name,
+          category: data.category || data.customMenu,
+          age: data.age,
+          channel: data.channel,
+          subChannel: data.subChannel,
+          theme: data.theme,
+        },
+        {
+          headers: { "Content-Type": "application/json" },
+        }
+      );
+      updateData({ customText: response.data.copyright });
+    } catch (error) {
+      console.error("자동화 광고 생성 중 오류:", error);
+      alert("광고 생성에 실패했습니다. 다시 시도해주세요.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+
+
+  return (
+      <div className="p-6">
+      <div className="flex justify-between items-center pb-4">
+        <button onClick={onHome}>✕</button>
+      </div>
+
+      <div className="pt-8 pb-2">
+        <h2 className="text-2xl font-bold">이벤트 내용을 알려주세요.</h2>
+      </div>
+
+
+      {/* 텍스트 입력 */}
+      <div className="pt-24 pb-5">
+            <p className="text-xl pb-1">이벤트 내용</p>
+            <p className="text-base">이벤트에 사용하고 싶은 내용이 있나요? </p>
+            <p className="text-base">최종 이벤트 문구는 AI가 생성해드립니다.</p>
+
+      </div>
+      
+      {/* 텍스트 입력 영역 */}
+      <div className="">
+        <textarea
+          className="w-full border border-[#654AEE] px-3 py-2 rounded-lg"
+          maxLength={100}
+          rows={7}
+          placeholder="예시) 오늘 방문하신 고객에게 테이블당 소주 1병 서비스!!"
+          value={data.customText || ""}
+          onChange={(e) => updateData({ customText: e.target.value })}
+        />
+      </div>
+      <div className="text-right text-sm pt-1 pb-2 text-gray-400">
+        {(data.customText || "").length} / 100자 이내
+      </div>
+
+      <div className="text-left justify-end pb-16">
+        <button
+          onClick={genMarketingCopy}
+          className="bg-[#7864F9] text-white rounded-xl p-4 w-[220px] flex justify-center items-center"
+          disabled={isLoading}
+        >
+          {isLoading ? (
+            <div className="w-5 h-5 border-4 border-white border-t-transparent rounded-full animate-spin" />
+          ) : (
+            <>  
+            <p className="pr-2.5">AI 이벤트 내용 다시 생성</p>
+            
+            <IoIosRefresh />
+            </> 
+          )}
+        </button>
+      </div>
+
+      {attempted && !isValid && (
+        <p className="text-lg text-red-500" style={{ transform: "translateY(-545px)" }}>
+          주제 혹은 상세 내용을 작성해주세요.
+        </p>
+      )}
+
+      {/* 버튼 */}
+      <div className="fixed bottom-0 left-0 w-full px-6 flex gap-4 bg-white py-2">
+        <button
+          className="w-24 py-4 rounded-lg bg-gray-400 text-white"
+          onClick={onBack}
+        >
+          취소
+        </button>
+
+        <button
+          className="flex-1 py-4 rounded-lg bg-[#654AEE] text-white"
+          onClick={() => {
+            setAttempted(true);
+            if (!isValid) return;
+            onNext();
+          }}
+        >
+          다음
+        </button>
+      </div>
+    </div>
+
+  );
+};
+
+export default Event2;

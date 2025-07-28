@@ -76,7 +76,7 @@ const AdsScrollMenu = ({ data }) => {
                 navigate(`/manual/marketing`, { state: data });
                 break;
             case 3:
-                navigate("/event");
+                navigate("/event/marketing", { state: data });
                 break;
             default:
                 navigate("/manual");

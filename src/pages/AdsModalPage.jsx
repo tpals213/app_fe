@@ -40,6 +40,8 @@ import ManualMarketingCameraUpload from "./ManualMarketing/components/ManualMark
 import ManualMarketingCameraFinal from "./ManualMarketing/components/ManualMarketingCamera/ManualMarketingCameraFinal";
 import ManualMarketingGallery from "./ManualMarketing/components/ManualMarketingGallery/ManualMarketingGallery";
 
+import EventMarketing from "./EventMarketing/EventMarketing";
+
 import MyPage from "./MyPage/MyPage";
 import MyRecord from "./MyPage/components/MyRecord";
 import MyTicket from "./MyPage/components/MyTicket";
@@ -88,6 +90,8 @@ const AdsModalPage = ({ type }) => {
     cameraUpload : <ManualMarketingCameraUpload />,
     cameraFinal : <ManualMarketingCameraFinal/>,
     gallery :  <ManualMarketingGallery  />,
+
+    eventMarketing: <EventMarketing />,
 
     mypage: <MyPage />,
     myrecord: <MyRecord />,
