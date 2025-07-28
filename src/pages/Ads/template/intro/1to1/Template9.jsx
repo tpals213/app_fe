@@ -74,6 +74,10 @@ const Template9 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
             ctx.fillStyle = "white";
             ctx.fillRect(0, 0, targetWidth, canvasHeight);
 
+            // 이미지 영역만 다시 어두운 파랑으로 채움
+            ctx.fillStyle = "#2C1E5E";
+            ctx.fillRect(0, 0, targetWidth, targetHeight);
+
             // 7. 이미지 그리기 (위에 배치)
             ctx.drawImage(
                 offscreenCanvas,
@@ -110,7 +114,7 @@ const Template9 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                 style={{
                     backgroundColor: "#9BC5C4",
                     display: "block", // ✅ display: block으로 변경
-                    // padding: "8px 8px", // ✅ 여백 추가          
+                    // padding: "8px 8px", // ✅ 여백 추가
                 }}
             >
                 지금방문!

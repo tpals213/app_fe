@@ -109,7 +109,13 @@ const Template7 = ({
     };
 
     return (
-        <div id="template_intro_1to1_7" className="relative">
+        <div
+            id="template_intro_1to1_7"
+            className="relative"
+            style={{
+                background: "#2C1E5E",
+            }}
+        >
             {/* ✅ 최종 이미지 출력 */}
             {finalImage ? (
                 <img

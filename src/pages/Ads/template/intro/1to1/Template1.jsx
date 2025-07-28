@@ -115,7 +115,13 @@ const Template1 = ({
     const { editBotText, handleBot } = useTextExtraction(text);
 
     return (
-        <div id="template_intro_1to1_1" className="relative">
+        <div
+            id="template_intro_1to1_1"
+            className="relative"
+            style={{
+                background: "#2C1E5E",
+            }}
+        >
             {/* ✅ 최종 이미지 출력 */}
             {finalImage ? (
                 <img
@@ -230,7 +236,7 @@ const Template1 = ({
                     style={{
                         color: "#FFF",
                         fontFeatureSettings: "'case' on",
-                        fontFamily: "DoHyeon", 
+                        fontFamily: "DoHyeon",
                         fontSize: `${34.5 * (431 / 1024)}px`,
                         fontStyle: "normal",
                         fontWeight: 400,

@@ -115,7 +115,13 @@ const Template6 = ({
     };
 
     return (
-        <div id="template_intro_1to1_6" className="relative">
+        <div
+            id="template_intro_1to1_6"
+            className="relative"
+            style={{
+                background: "#2C1E5E",
+            }}
+        >
             {/* ✅ 최종 이미지 출력 */}
             {finalImage ? (
                 <img
@@ -172,12 +178,12 @@ const Template6 = ({
                     style={{
                         color: "#B3CEE9", // 브라운 느낌의 고기 광고 텍스트 컬러
                         fontFamily: "Pretendard",
-                        fontSize: `${36 * (650 /1080)}px`,
+                        fontSize: `${36 * (650 / 1080)}px`,
                         fontWeight: 500,
                         fontStyle: "normal",
                         lineHeight: `${48 * (431 / 1024)}px`,
                         whiteSpace: "pre-line",
-                        overflowWrap: "break-word"
+                        overflowWrap: "break-word",
                     }}
                     data-html2canvas-ignore={isCaptured ? "true" : "false"}
                 >

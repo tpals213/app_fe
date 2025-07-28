@@ -99,7 +99,13 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     const { editBotText, handleBot } = useTextExtraction(text);
 
     return (
-        <div id="template_intro_1to1_3" className="relative">
+        <div
+            id="template_intro_1to1_3"
+            className="relative"
+            style={{
+                background: "#2C1E5E",
+            }}
+        >
             {/* ✅ 최종 이미지 출력 */}
             {finalImage ? (
                 <img

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
-import "../../../../../styles/templateFont.css"
+import "../../../../../styles/templateFont.css";
 import useTextExtraction from "../../../../../hooks/useTextExtraction";
-import "../../../../../styles/templateText.css"
+import "../../../../../styles/templateText.css";
 
 const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     const canvasRef = useRef(null);
@@ -20,7 +20,7 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
 
     //     setTextWidth(lines > 1 ? "11%" : "7.03%");
     // }, [editBotText]);
-    
+
     useEffect(() => {
         if (!imageUrl) return;
 
@@ -38,7 +38,7 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
 
         const frameImg = new Image();
         frameImg.src = "/assets/template_back/intro/1to1/ver2/frame.png";
-        frameImg.crossOrigin = "Anonymous";       
+        frameImg.crossOrigin = "Anonymous";
 
         img.onload = () => {
             const canvas = canvasRef.current;
@@ -56,10 +56,14 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
             let resizedWidth, resizedHeight;
             if (originalRatio > targetRatio) {
                 resizedHeight = targetHeight;
-                resizedWidth = Math.round(originalWidth * (targetHeight / originalHeight));
+                resizedWidth = Math.round(
+                    originalWidth * (targetHeight / originalHeight)
+                );
             } else {
                 resizedWidth = targetWidth;
-                resizedHeight = Math.round(originalHeight * (targetWidth / originalWidth));
+                resizedHeight = Math.round(
+                    originalHeight * (targetWidth / originalWidth)
+                );
             }
 
             // ✅ 오프스크린 캔버스에서 먼저 리사이즈
@@ -70,16 +74,28 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
             offCtx.drawImage(img, 0, 0, resizedWidth, resizedHeight);
 
             // ✅ 중앙 크롭 좌표 계산
-            const cropX = Math.max(0, Math.round((resizedWidth - targetWidth) / 2));
-            const cropY = Math.max(0, Math.round((resizedHeight - targetHeight) / 2));
+            const cropX = Math.max(
+                0,
+                Math.round((resizedWidth - targetWidth) / 2)
+            );
+            const cropY = Math.max(
+                0,
+                Math.round((resizedHeight - targetHeight) / 2)
+            );
 
             // ✅ 최종 캔버스에 그리기
             canvas.width = targetWidth;
             canvas.height = targetHeight;
             ctx.drawImage(
                 offscreenCanvas,
-                cropX, cropY, targetWidth, targetHeight,
-                0, 0, targetWidth, targetHeight
+                cropX,
+                cropY,
+                targetWidth,
+                targetHeight,
+                0,
+                0,
+                targetWidth,
+                targetHeight
             );
 
             // ⬇️ 이후 기존의 선 긋기 및 bgImg, cameraImg 렌더링 코드 추가 ⬇️
@@ -100,7 +116,13 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     }, [imageUrl, text]);
 
     return (
-        <div id="template_intro_1to1_2" className="relative">
+        <div
+            id="template_intro_1to1_2"
+            className="relative"
+            style={{
+                background: "#2C1E5E",
+            }}
+        >
             {/* ✅ 최종 이미지 출력 */}
             {finalImage ? (
                 <img
@@ -113,13 +135,16 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
             )}
 
             {/* ✅ 텍스트 오버레이 */}
-            <div className="absolute"
+            <div
+                className="absolute"
                 style={{
                     top: `${(240 / 1024) * 100}%`, // ✅ 상하 중앙 정렬
-                    left: `${(850 / 1024) * 100}%`, // 
-                    // transform: "translateY(-50%)", // 
-                }}>
-                <p className="text-white text-center overflow-hidden text-ellipsis"
+                    left: `${(850 / 1024) * 100}%`, //
+                    // transform: "translateY(-50%)", //
+                }}
+            >
+                <p
+                    className="text-white text-center overflow-hidden text-ellipsis"
                     style={{
                         color: "#FFF",
                         fontFeatureSettings: "'case' on",
@@ -132,20 +157,28 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         writingMode: "vertical-rl", // ✅ 세로쓰기 (오른쪽에서 왼쪽 방향)
                         textOrientation: "upright", // ✅ 문자를 정상 방향으로 유지
                         whiteSpace: "pre-line",
-                    }}>
+                    }}
+                >
                     {storeName}
                 </p>
             </div>
 
-            <div className="absolute"
-                style={{ bottom: `${(62 / 1024) * 100}%`, left: `${(50 / 1024) * 100}%` }}>
+            <div
+                className="absolute"
+                style={{
+                    bottom: `${(62 / 1024) * 100}%`,
+                    left: `${(50 / 1024) * 100}%`,
+                }}
+            >
                 <p
                     ref={textRef}
                     contentEditable
                     suppressContentEditableWarning
                     // onInput={handleBot} 입력 첫 글자로 가는 문제
                     onBlur={handleBot}
-                    className={`editable-text blinking-cursor text-left break-keep relative ${isCaptured ? "no-blinking" : ""}`}
+                    className={`editable-text blinking-cursor text-left break-keep relative ${
+                        isCaptured ? "no-blinking" : ""
+                    }`}
                     style={{
                         color: "#FFF",
                         fontFeatureSettings: "'case' on",
@@ -153,26 +186,28 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         fontSize: `${53 * (431 / 1024)}px`,
                         fontStyle: "normal",
                         lineHeight: `${53 * (431 / 1024)}px`,
-                        whiteSpace: "pre-line", 
+                        whiteSpace: "pre-line",
                         maxWidth: "68vw",
-                        paddingBottom: "4vw"
+                        paddingBottom: "4vw",
                     }}
                     data-html2canvas-ignore={isCaptured ? "true" : "false"}
                 >
                     {editBotText}
                 </p>
 
-                <p className="text-white text-left overflow-hidden text-ellipsis"
+                <p
+                    className="text-white text-left overflow-hidden text-ellipsis"
                     style={{
                         color: "#FFF",
                         fontFeatureSettings: "'case' on",
-                        fontFamily: "'DoHyeon', sans-serif",  // ✅ 작은따옴표로 감싸기
+                        fontFamily: "'DoHyeon', sans-serif", // ✅ 작은따옴표로 감싸기
                         fontSize: `${34.5 * (431 / 1024)}px`,
                         fontStyle: "normal",
                         fontWeight: 400,
                         lineHeight: `${42 * (431 / 1024)}px`,
-                        paddingLeft: "1vw"
-                    }}>
+                        paddingLeft: "1vw",
+                    }}
+                >
                     {roadName}
                 </p>
             </div>

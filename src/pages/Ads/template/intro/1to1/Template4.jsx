@@ -102,6 +102,9 @@ const Template4 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
             ctx.closePath();
             ctx.clip();
 
+            ctx.fillStyle = "#2C1E5E";
+            ctx.fill();
+
             ctx.drawImage(
                 offscreenCanvas,
                 0,
@@ -213,8 +216,8 @@ const Template4 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                     // bottom: `${(289 / 1080) * 100}%`,
                     left: `${(60 / 1080) * 100}%`,
                     width: `${(750 / 1080) * 100}%`,
-                    transform: "rotate(-90deg)",  
-                    transformOrigin: "top left", 
+                    transform: "rotate(-90deg)",
+                    transformOrigin: "top left",
                     // width: "750px",
                     // height: "36px",
                     display: "flex",

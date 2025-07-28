@@ -130,7 +130,13 @@ const Template5 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     }, [imageUrl, text, editBotText]);
 
     return (
-        <div id="template_intro_1to1_5" className="relative">
+        <div
+            id="template_intro_1to1_5"
+            className="relative"
+            style={{
+                background: "#2C1E5E",
+            }}
+        >
             {/* ✅ 최종 이미지 출력 */}
             {finalImage ? (
                 <img

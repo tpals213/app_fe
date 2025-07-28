@@ -75,6 +75,9 @@ const Template8 = ({
             const cropX = (resizeW - imgW) / 2;
             const cropY = (resizeH - imgH) / 2;
 
+            ctx.fillStyle = "#2C1E5E";
+            ctx.fillRect(imgX, imgY, imgW, imgH);
+
             ctx.drawImage(
                 offCanvas,
                 cropX,
@@ -139,7 +142,13 @@ const Template8 = ({
     };
 
     return (
-        <div id="template_intro_1to1_8" className="relative">
+        <div
+            id="template_intro_1to1_8"
+            className="relative"
+            style={{
+                background: "#2C1E5E",
+            }}
+        >
             {/* ✅ 최종 이미지 출력 */}
             {finalImage ? (
                 <img
