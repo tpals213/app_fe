@@ -42,6 +42,11 @@ import ManualMarketingGallery from "./ManualMarketing/components/ManualMarketing
 
 import EventMarketing from "./EventMarketing/EventMarketing";
 
+import KatalkMarketing from "./KatalkMarketing/KatalkMarketing";
+import KatalkMarketingLoading from "./KatalkMarketing/components/KatalkMarketingLoading";
+import KatalkMarketingResult from "./KatalkMarketing/components/KatalkMarketingResult";
+import KatalkMarketingFinal from "./KatalkMarketing/KatalkMarketingFinal";
+
 import MyPage from "./MyPage/MyPage";
 import MyRecord from "./MyPage/components/MyRecord";
 import MyTicket from "./MyPage/components/MyTicket";
@@ -92,6 +97,11 @@ const AdsModalPage = ({ type }) => {
     gallery :  <ManualMarketingGallery  />,
 
     eventMarketing: <EventMarketing />,
+
+    katalk: <KatalkMarketing />,
+    katalkLoading: <KatalkMarketingLoading />,
+    katalkIResult: <KatalkMarketingResult />,
+    katalkFinal: <KatalkMarketingFinal />,    
 
     mypage: <MyPage />,
     myrecord: <MyRecord />,

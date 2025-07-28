@@ -139,7 +139,7 @@ const Template7 = ({
 
             {/* ✅ 텍스트 오버레이 */}
             <div
-                className="absolute"
+                className="absolute pd-2"
                 style={{
                     top: `${(834 / 1024) * 100}%`,
                     left: `${(130 / 1024) * 100}%`,
@@ -152,7 +152,7 @@ const Template7 = ({
                         color: "#FFFFFF",
                         fontFeatureSettings: "'case' on",
                         fontFamily: '"Pretendard", sns-serif',
-                        fontSize: `${48 * (431 / 1024)}px`,
+                        fontSize: `${40 * (431 / 1024)}px`,
                         fontStyle: "normal",
                         fontWeight: 100,
                         lineHeight: `${84 * (431 / 1024)}px`,
@@ -167,7 +167,7 @@ const Template7 = ({
             <div
                 className="absolute"
                 style={{
-                    top: `${(319 / 1080) * 100}%`,
+                    top: `${(319 / 1024) * 100}%`,
                     left: `${(143 / 1080) * 100}%`,
                     width: `${(776 / 1080) * 100}%`,
                 }}
@@ -183,7 +183,7 @@ const Template7 = ({
                     style={{
                         color: "#fff", // 브라운 느낌의 고기 광고 텍스트 컬러
                         fontFamily: "Pretendard",
-                        fontSize: `${36 * (650 / 1080)}px`,
+                        fontSize: `${26 * (650 / 1080)}px`,
                         fontWeight: 500,
                         fontStyle: "normal",
                         lineHeight: `${50 * (431 / 1024)}px`,
@@ -209,7 +209,7 @@ const Template7 = ({
                         color: "#fff",
                         fontFeatureSettings: "'case' on",
                         fontFamily: "Pretendard",
-                        fontSize: `${32 * (431 / 1024)}px`,
+                        fontSize: `${26 * (431 / 1024)}px`,
                         fontStyle: "normal",
                         fontWeight: 100,
                         bottom: `${(80 / 1080) * 100}%`,

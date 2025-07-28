@@ -181,7 +181,7 @@ const Template6 = ({
                         fontSize: `${36 * (650 / 1080)}px`,
                         fontWeight: 500,
                         fontStyle: "normal",
-                        lineHeight: `${48 * (431 / 1024)}px`,
+                        lineHeight: `${60 * (431 / 1024)}px`,
                         whiteSpace: "pre-line",
                         overflowWrap: "break-word",
                     }}
