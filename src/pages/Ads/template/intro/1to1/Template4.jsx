@@ -128,6 +128,30 @@ const Template4 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                 (1080 / 1080) * canvasHeight // 높이
             );
 
+            // 원 그리기
+            const spotRadius = 89.5;
+            const spotCenterX = canvasWidth - spotRadius - 200; // 오른쪽에서 30px 여백
+            const spotCenterY = spotRadius + 300;
+
+            ctx.beginPath();
+            ctx.arc(spotCenterX, spotCenterY, spotRadius, 0, 2 * Math.PI);
+            ctx.fillStyle = "#8A6336";
+            ctx.fill();
+            ctx.strokeStyle = "#333";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.fillStyle = "white";
+            ctx.font = "30px sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+
+            const lines = ["Special", "Spot"];
+            const lineHeight = 40;
+            lines.forEach((line, i) => {
+                ctx.fillText(line, spotCenterX, spotCenterY + (i - 0.5) * lineHeight);
+            });
+
             // ✅ 최종 이미지 저장
             const finalImageUrl = canvas.toDataURL("image/png");
             setFinalImage(finalImageUrl);
