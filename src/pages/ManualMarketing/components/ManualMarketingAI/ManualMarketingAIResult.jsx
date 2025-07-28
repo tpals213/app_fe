@@ -251,7 +251,10 @@ const ManualMarketingAIResult = () => {
             if (selections.channel === "1" || selections.channel === 1) {
                 // 카카오톡
                 window.Android?.shareKakaoTalk(imageData);
-            } else if (selections.channel === "3" || selections.channel === 3) {
+            } else if (selections.channel === "2" || selections.channel === 2) {
+                // 스토리
+                window.Android?.shareInstagramImageOnly(imageData);
+            }else if (selections.channel === "3" || selections.channel === 3) {
                 // 인스타그램
                 window.Android?.shareInstagramBase64(imageData, instaText);
             } else {
