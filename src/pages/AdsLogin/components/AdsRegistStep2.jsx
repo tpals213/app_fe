@@ -44,7 +44,7 @@ const AdsRegistStep2 = ({ onNext, setStoreInfo }) => {
     const [storeName, setStoreName] = useState("")
     const [roadName, setRoadName] = useState("")
     const [loading, setLoading] = useState(false);
-    
+
 
 
     const searchStore = async () => {
@@ -215,14 +215,14 @@ const AdsRegistStep2 = ({ onNext, setStoreInfo }) => {
             </div>
             {isPostcodeOpen && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
-                    <div className="bg-white w-full max-w-md h-[500px] rounded-lg shadow-lg relative p-4">
+                    <div className="bg-white w-full h-[60vh] rounded-lg shadow-lg relative px-0 overflow-visible">
                         <button
                             onClick={() => setIsPostcodeOpen(false)}
                             className="absolute top-2 right-2 text-gray-500 hover:text-black"
                         >
                             닫기 ✕
                         </button>
-                        <div ref={postcodeRef} className="w-full h-full" />
+                        <div ref={postcodeRef} className="w-[80vh] h-full pt-10" />
                     </div>
                 </div>
             )}
