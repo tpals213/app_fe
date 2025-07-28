@@ -43,7 +43,7 @@ const ManualMarketingCamera = () => {
                 })
                 .catch(err => {
                     console.error("이미지 blob 변환 실패", err);
-                    alert("이미지를 불러오지 못했습니다.");
+                    alert("이미지를 불러오지 못했습니다." + err.message);
                 });
         };
     }
