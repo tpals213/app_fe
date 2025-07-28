@@ -412,6 +412,7 @@ const ManualMarketingCameraResult = () => {
                 weather={main}
                 tag={detail_category_name}
                 weekday={weekday}
+                checkedBox={checkedBox}
             />
             {instaText && (
                 <div>

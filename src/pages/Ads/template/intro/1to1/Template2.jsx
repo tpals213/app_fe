@@ -169,6 +169,7 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         fontFamily: "'DoHyeon', sans-serif",  // ✅ 작은따옴표로 감싸기
                         fontSize: `${34.5 * (431 / 1024)}px`,
                         fontStyle: "normal",
+                        fontWeight: 400,
                         lineHeight: `${42 * (431 / 1024)}px`,
                         paddingLeft: "1vw"
                     }}>

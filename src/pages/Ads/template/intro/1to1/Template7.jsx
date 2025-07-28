@@ -121,6 +121,16 @@ const Template7 = ({
                 <p>이미지 로딩 중...</p>
             )}
 
+            <div
+                className="absolute top-0 left-0 w-full h-full"
+                style={{
+                    backgroundImage: `url("/assets/template_back/intro/1to1/ver7/bg.png")`,
+                    backgroundRepeat: "no-repeat",
+                    // background:
+                    //     "linear-gradient(180deg, #000000 0%, #000000 100%)",
+                }}
+            ></div>
+
             {/* ✅ 텍스트 오버레이 */}
             <div
                 className="absolute"
@@ -160,7 +170,7 @@ const Template7 = ({
                     ref={textRef}
                     contentEditable
                     suppressContentEditableWarning
-                    onInput={handleBot}
+                    onBlur={handleBot}
                     className={`editable-text blinking-cursor text-center break-keep relative ${
                         isCaptured ? "no-blinking" : ""
                     }`}

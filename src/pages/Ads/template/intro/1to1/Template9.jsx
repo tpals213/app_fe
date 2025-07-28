@@ -155,7 +155,7 @@ const Template9 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                     ref={textRef}
                     contentEditable
                     suppressContentEditableWarning
-                    onInput={handleBot}
+                    onBlur={handleBot}
                     className={`editable-text blinking-cursor ${
                         isCaptured ? "no-blinking" : ""
                     }`}

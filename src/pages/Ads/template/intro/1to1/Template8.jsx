@@ -220,7 +220,7 @@ const Template8 = ({
                     ref={textRef}
                     contentEditable
                     suppressContentEditableWarning
-                    onInput={handleBot}
+                    onBlur={handleBot}
                     className={`editable-text blinking-cursor text-center break-keep relative ${
                         isCaptured ? "no-blinking" : ""
                     }`}
