@@ -6,6 +6,8 @@ import Icon from "../../assets/icon/wizMarket_icon.png";
 // import googleLogo from "../../assets/login/google_icon.png";
 // import naverLogo from "../../assets/login/naver_icon.png";
 import kakao from "../../assets/login/kakao_icon.png";
+// import naver from "../../assets/login/naver_icon.png";
+import google from "../../assets/login/google_icon.png";
 
 const AdsLogin = () => {
 
@@ -101,6 +103,17 @@ const AdsLogin = () => {
 
 
 
+    const handleGoogleLogin = () => {
+        if (window.Android?.startGoogleLogin) {
+            window.Android.startGoogleLogin();  // 네이티브 호출
+        } else {
+            alert("Google 로그인 기능을 사용할 수 없습니다.");
+        }
+    };
+    window.googleLoginComplete = function (idToken) {
+        alert("✅ 구글 로그인 성공!\n\n토큰: " + idToken);
+    };
+
 
 
     const handleKakaoLogin = () => {
@@ -180,6 +193,18 @@ const AdsLogin = () => {
                             className="absolute left-4"
                         />
                         <span className="mx-auto text-gray-400">카카오 아이디로 시작하기</span>
+                    </button>
+                    <button
+                        type="button"
+                        className="relative flex items-center w-full py-3 border border-gray-200 rounded-xl bg-white hover:bg-gray-100 transition"
+                        onClick={handleGoogleLogin}
+                    >
+                        <img
+                            src={google}
+                            alt="google Logo"
+                            className="absolute left-4"
+                        />
+                        <span className="mx-auto text-gray-400">구글 아이디로 시작하기</span>
                     </button>
 
                 </div>
