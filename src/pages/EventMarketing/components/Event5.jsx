@@ -2,12 +2,12 @@ import React, { useState } from "react";
 import ai from "../../../assets/manual/ai.png";
 import camera from "../../../assets/manual/camera.png";
 import gallery from "../../../assets/manual/gallery.png";
-import { useNavigate } from "react-router-dom";
+// import { useNavigate } from "react-router-dom";
 import clsx from "clsx";
 
 const Event5 = ({ data, onHome }) => {
     const [hoveredButton, setHoveredButton] = useState(null);
-    const navigate = useNavigate();
+    // const navigate = useNavigate();
 
     // const location = useLocation();
     // const data = location.state; // 여기서 data 꺼내기!
