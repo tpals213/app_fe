@@ -13,17 +13,17 @@ const Event5 = ({ data, onHome }) => {
     // const data = location.state; // 여기서 data 꺼내기!
     // const storeBusinessNumber = data.store_business_number
 
-    const redirectGallery = () => {
-        navigate(`/event/marketing/gallery`, { state: data });
-    };
+    // const redirectGallery = () => {
+    //     navigate(`/event/marketing/gallery`, { state: data });
+    // };
 
-    const redirectCamera = () => {
-        navigate(`/event/marketing/camera`, { state: { data } });
-    };
+    // const redirectCamera = () => {
+    //     navigate(`/event/marketing/camera`, { state: { data } });
+    // };
 
-    const redirectAI = () => {
-        navigate(`/event/marketing/ai`, { state: { data } });
-    };
+    // const redirectAI = () => {
+    //     navigate(`/event/marketing/ai`, { state: { data } });
+    // };
 
 
     return (
@@ -55,7 +55,7 @@ const Event5 = ({ data, onHome }) => {
                                 "flex flex-col items-center group rounded-xl",
                                 hoveredButton === "gallery" ? "bg-[#BFB2FF]" : "bg-gray-200"
                             )}
-                            onClick={redirectGallery}
+                            // onClick={redirectGallery}
                             onMouseEnter={() => setHoveredButton("gallery")}
                             onMouseLeave={() => setHoveredButton(null)}
                         >
@@ -76,7 +76,7 @@ const Event5 = ({ data, onHome }) => {
                                 "flex flex-col items-center group rounded-xl",
                                 hoveredButton === "camera" ? "bg-[#BFB2FF]" : "bg-gray-200"
                             )}
-                            onClick={redirectCamera}
+                            // onClick={redirectCamera}
                             onMouseEnter={() => setHoveredButton("camera")}
                             onMouseLeave={() => setHoveredButton(null)}
                         >
@@ -96,7 +96,7 @@ const Event5 = ({ data, onHome }) => {
                         <button
                             onMouseEnter={() => setHoveredButton("ai")}
                             onMouseLeave={() => setHoveredButton(null)}
-                            onClick={redirectAI}
+                            // onClick={redirectAI}
                             className={clsx(
                                 "flex flex-col items-center group rounded-xl",
                                 hoveredButton === "ai" ? "bg-[#BFB2FF]" : "bg-gray-200"

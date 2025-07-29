@@ -160,12 +160,12 @@ const EventMarketingAIStyle = ({ exData, updateData, aiStyle, onSubmit, onBack, 
 
             {/* 하단 버튼 */}
             <div className="fixed bottom-0 left-0 w-full px-6 flex gap-4 bg-white py-2">
-                <button
+                {/* <button
                     className="w-24 py-4 rounded-lg bg-gray-400 text-white"
                     onClick={onBack}
                 >
                     취소
-                </button>
+                </button> */}
 
                 <button
                     className={`flex-1 py-4 rounded-lg text-white transition ${isValid ? "bg-[#654AEE]" : "bg-gray-300"

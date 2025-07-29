@@ -17,7 +17,7 @@ import axios from "axios";
 const menuItems = [
     { id: 1, label: "AI 자동 마케팅", icon: Auto },
     { id: 2, label: "내 사진 사용", icon: Passive },
-    { id: 3, label: "이벤트 만들기", count: 0, icon: Event },
+    { id: 3, label: "이벤트 만들기", icon: Event },
     { id: 4, label: "카톡 마케팅", icon: OneToOne },
     // { id: 5, label: "AI 모델 생성", count: 0, icon: Banner },
     // { id: 6, label: "콘텐츠 제작", count: 0, icon: Content },
@@ -32,6 +32,7 @@ const AdsScrollMenu = ({ data }) => {
 
     const [autoReco, setAutoReco] = useState(null);
     const [manualReco, setManualReco] = useState(null);
+    const [eventReco, setEventReco] = useState(null); 
     const [directReco, setDirectReco] = useState(null);
 
     useEffect(() => {
@@ -50,10 +51,12 @@ const AdsScrollMenu = ({ data }) => {
                 const records = response.data.record || [];
                 const auto = records.filter((item) => item.upload_type === "auto").length;
                 const manual = records.filter((item) => item.upload_type === "manual").length;
+                const event = records.filter((item) => item.title === "3").length;
                 const direct = records.filter((item) => item.channel === 1).length;
 
                 setAutoReco(auto);
                 setManualReco(manual);
+                setEventReco(event)
                 setDirectReco(direct);
 
             } catch (error) {
@@ -126,6 +129,7 @@ const AdsScrollMenu = ({ data }) => {
 
                     if (item.id === 1 && autoReco !== null) dynamicCount = autoReco;
                     if (item.id === 2 && manualReco !== null) dynamicCount = manualReco;
+                    if (item.id === 3 && eventReco !== null) dynamicCount = eventReco;
                     if (item.id === 4 && directReco !== null) dynamicCount = directReco;
 
                     return (
