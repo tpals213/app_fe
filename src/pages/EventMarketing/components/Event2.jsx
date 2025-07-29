@@ -11,7 +11,8 @@ const Event2 = ({ data, exData, updateData, onBack, onNext, onHome }) => {
     data.theme &&
     (data.theme !== "상품소개" || (data.customText && data.customText.trim() !== ""));
 
-  const [isLoading, setIsLoading] = useState(false); // 로딩 상태 추가
+  const [isLoading, setIsLoading] = useState(false);
+  const [isReloading, setIsReloading] = useState(false); 
 
 
   // 이벤트 생성 요청 (작성한 내용과 무관한 새 내용)
@@ -45,6 +46,34 @@ const Event2 = ({ data, exData, updateData, onBack, onNext, onHome }) => {
     }
   };
 
+  // 이벤트 재생성 요청 (작성한 내용과 같은)
+  const regenMarketingCopy = async () => {
+
+    setIsReloading(true);
+    try {
+      const response = await axios.post(
+        `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/event/regen/copy`,
+        {
+          store_name: exData.store_name,
+          weather: exData.main,
+          temp: exData.temp,
+          road_name: exData.road_name,
+          category: data.category || data.customMenu,
+          custom_text: data.customText,
+          theme: "이벤트",
+        },
+        {
+          headers: { "Content-Type": "application/json" },
+        }
+      );
+      updateData({ customText: response.data.copyright });
+    } catch (error) {
+      console.error("자동화 광고 생성 중 오류:", error);
+      alert("광고 생성에 실패했습니다. 다시 시도해주세요.");
+    } finally {
+      setIsReloading(false);
+    }
+  };
 
 
   return (
@@ -82,21 +111,24 @@ const Event2 = ({ data, exData, updateData, onBack, onNext, onHome }) => {
       </div>
 
       <div className="text-left justify-end pb-16">
-        <button
-          onClick={genMarketingCopy}
-          className="bg-[#7864F9] text-white rounded-xl p-4 w-[220px] flex justify-center items-center"
-          disabled={isLoading}
-        >
-          {isLoading ? (
-            <div className="w-5 h-5 border-4 border-white border-t-transparent rounded-full animate-spin" />
-          ) : (
-            <>  
-            <p className="pr-2.5">AI 이벤트 내용 다시 생성</p>
-            
-            <IoIosRefresh />
-            </> 
-          )}
+        {data.customText ? (
+          <button
+            onClick={regenMarketingCopy}
+            className="bg-[#7864F9] text-white rounded-xl p-4 w-[220px] flex justify-center items-center"
+            disabled={isReloading}
+          >
+            {isReloading ? (
+              <div className="w-5 h-5 border-4 border-white border-t-transparent rounded-full animate-spin" />
+            ) : (
+              <>
+                <p className="pr-2.5">AI 이벤트 내용 다시 생성</p>
+                <IoIosRefresh />
+              </>
+            )}
         </button>
+        ) : (<></>)}
+
+
       </div>
 
       {attempted && !isValid && (
@@ -107,11 +139,26 @@ const Event2 = ({ data, exData, updateData, onBack, onNext, onHome }) => {
 
       {/* 버튼 */}
       <div className="fixed bottom-0 left-0 w-full px-6 flex gap-4 bg-white py-2">
-        <button
+        {/* <button
           className="w-24 py-4 rounded-lg bg-gray-400 text-white"
           onClick={onBack}
         >
           이전
+        </button> */}
+
+        <button
+          className="bg-[#654AEE] text-white rounded-lg flex-1 flex justify-center items-center"
+          onClick={genMarketingCopy}
+          disabled={isLoading}
+        >
+          {isLoading ? (
+            <div className="w-5 h-5 border-4 border-white border-t-transparent flex rounded-full animate-spin" />
+          ) : (
+            <>
+              <p >AI 자동생성</p>
+            </>
+          )}
+
         </button>
 
         <button
@@ -122,6 +169,7 @@ const Event2 = ({ data, exData, updateData, onBack, onNext, onHome }) => {
             onNext();
           }}
         >
+
           다음
         </button>
       </div>

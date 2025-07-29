@@ -62,7 +62,7 @@ const EventMarketingCamera = () => {
     const location = useLocation();
     const data = location.state.data;
     const fileInputRef = useRef();
-    const [imageFile, setImageFile] = useState(null); // ← 추가
+    const [imageFile, setImageFile] = useState(null);
 
     // const [imagePreview, setImagePreview] = useState(SujiImage);
     const [imagePreview, setImagePreview] = useState();
@@ -100,7 +100,9 @@ const EventMarketingCamera = () => {
         if (data) {
             // 기본값 설정
             if (data.age) setSelectedAge(data.age);
-            if (data.channel) setSelectedChannel(data.channel);
+            if (data.channel === "카카오톡") setSelectedChannel(data.channel);
+            else if (data.subChannel === "스토리") setSelectedChannel("인스타 스토리");
+            else setSelectedChannel("인스타그램");
             setSelectedTitle("이벤트");
 
             // aiRec이 존재하면 AI 추천값도 함께 설정
@@ -257,10 +259,11 @@ const EventMarketingCamera = () => {
                 customText: data.customText,
                 category: data.detail_category_name,
                 store_name: data.store_name,
+                store_business_number: data.store_business_number,
                 road_name: data.road_name,
                 main: data.main,
                 temp: data.temp,
-                data: data
+                // data: data
             }
         });
     };
@@ -308,20 +311,7 @@ const EventMarketingCamera = () => {
             {/* 바텀 버튼 */}
             <div className="sticky bottom-0 bg-white px-6 pt-4 pb-6  z-10">
                 <div className="flex gap-4">
-                    {/* <button
-                        className="bg-[#7864F9] text-white rounded-xl py-3 w-full flex justify-center items-center"
-                        onClick={aiReco}
-                        disabled={isLoading}
-                    >
-                        {isLoading ? (
-                            <div className="w-5 h-5 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
-                        ) : (
-                            <>
-                                <span className="text-base">AI자동추천</span>
-                                <span className="text-base pl-2">+</span>
-                            </>
-                        )}
-                    </button> */}
+
                     <button
                         className={clsx(
                             "rounded-xl w-full py-3 text-white",
@@ -337,7 +327,7 @@ const EventMarketingCamera = () => {
 
 
             <BottomSheet
-                isOpen={!!activeSheet}
+                isOpen={activeSheet === "style"}
                 onClose={() => setActiveSheet(null)}
                 height={
                     activeSheet === "channel" ? "h-[43%]" :
