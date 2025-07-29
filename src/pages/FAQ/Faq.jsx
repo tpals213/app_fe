@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useNavigate, useLocation } from "react-router-dom";  // 페이지 이동을 위해 useNavigate 사용
 import FaqList from "./components/FaqList";
-import { FiArrowLeft } from 'react-icons/fi';
+// import { FiArrowLeft } from 'react-icons/fi';
 
 
 const Faq = () => {
@@ -35,28 +35,28 @@ const Faq = () => {
         navigate("/ads/main", { state: { storeBusinessNumber }});
     }
 
-    const handleBack = () => {
-        navigate("/ads/admin", { state: { type: type } });
-    }
+    // const handleBack = () => {
+    //     navigate("/ads/admin", { state: { type: type } });
+    // }
 
     return (
         <div className="mx-auto p-6">
             {/* 뒤로 가기 아이콘 버튼 */}
             {type === "admin" ? (
                 <button
-                    onClick={handleBack}
+                    onClick={handleHome}
                     className="flex items-center text-gray-600 hover:text-black mb-4"
                 >
-                    <FiArrowLeft className="mr-2 text-xl" />
-                    <span>뒤로 가기</span>
+                    ✕
+                    <span className="pl-4">홈으로</span>
                 </button>
             ) : (
                 <button
                     onClick={handleHome}
                     className="flex items-center text-gray-600 hover:text-black mb-4"
                 >
-                    <FiArrowLeft className="pr-2 text-xl" />
-                    <span>홈으로</span>
+                        ✕
+                        <span className="pl-4">홈으로</span>
                 </button>
             )}
 

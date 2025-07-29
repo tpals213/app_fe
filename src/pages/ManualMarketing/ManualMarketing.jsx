@@ -38,7 +38,7 @@ const ManualMarketing = () => {
             <div className="absolute left-6 top-6"
                 onClick={returnHome}
             >
-                <FiArrowLeft className="w-6 h-6 text-gray-600" />
+                <button onClick={returnHome}>✕</button>
             </div>
 
             {/* 중앙 텍스트 */}
