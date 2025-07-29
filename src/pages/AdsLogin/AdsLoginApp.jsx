@@ -209,6 +209,41 @@ const AdsLogin = () => {
             alert("네이버 로그인 기능을 사용할 수 없습니다.");
         }
     };
+    window.naverLoginComplete  = async function (token) {
+        alert(token)
+        // try {
+        //     const response = await axios.post(
+        //         `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/login/google`,
+        //         {
+        //             google_access_token: idToken,
+        //         },
+        //         {
+        //             headers: {
+        //                 "Content-Type": "application/json",
+        //             }
+        //         }
+        //     );
+        //     const result = response.data;
+        //     const { user_id, provider, type, store_business_number } = result.user || {};
+
+        //     localStorage.setItem("user_id", user_id);
+        //     localStorage.setItem("store_business_number", store_business_number);
+        //     localStorage.setItem("provider", provider);
+
+        //     window.Android.saveToken(result.access_token, result.refresh_token);
+
+        //     if (type === "admin") {
+        //         navigate("/ads/admin", { state: { type: type } });
+        //     }
+        //     if (store_business_number) {
+        //         navigate("/ads/main", { state: { storeBusinessNumber: store_business_number } });
+        //     } else {
+        //         navigate("/ads/register");
+        //     }
+        // } catch (error) {
+        //     console.error("로그인 오류:", error);
+        // }
+    };
 
 
 
