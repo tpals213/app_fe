@@ -1,42 +1,35 @@
 import React, { useState } from "react";
-import ai from "../../assets/manual/ai.png";
-import camera from "../../assets/manual/camera.png";
-import gallery from "../../assets/manual/gallery.png";
-import { useNavigate, useLocation } from "react-router-dom";
+import ai from "../../../assets/manual/ai.png";
+import camera from "../../../assets/manual/camera.png";
+import gallery from "../../../assets/manual/gallery.png";
+import { useNavigate } from "react-router-dom";
 import clsx from "clsx";
 
-const Event5 = ({  exData, updateData, aiStyle, onSubmit, onBack, onHome }) => {
+const Event5 = ({ data, onHome }) => {
     const [hoveredButton, setHoveredButton] = useState(null);
-    
     const navigate = useNavigate();
 
-    const location = useLocation();
-    const data = location.state; // 여기서 data 꺼내기!
-    const storeBusinessNumber = data.store_business_number
+    // const location = useLocation();
+    // const data = location.state; // 여기서 data 꺼내기!
+    // const storeBusinessNumber = data.store_business_number
 
-    // const redirectGallery = () => {
-    //     navigate(`/manual/marketing/gallery`, { state: data });
-    // };
+    const redirectGallery = () => {
+        navigate(`/event/marketing/gallery`, { state: data });
+    };
 
-    // const redirectCamera = () => {
-    //     navigate(`/manual/marketing/camera`, { state: data });
-    // };
+    const redirectCamera = () => {
+        navigate(`/event/marketing/camera`, { state: { data } });
+    };
 
-    // const redirectAI = () => {
-    //     navigate(`/manual/marketing/ai`, { state: data });
-    // };
-
-    const returnHome = () => {
-        navigate("/ads/main", { state: { storeBusinessNumber } });
-    }
+    const redirectAI = () => {
+        navigate(`/event/marketing/ai`, { state: { data } });
+    };
 
 
     return (
         <div className="flex flex-col items-center justify-between h-screen px-6 pt-12 pb-10 bg-white">
             {/* 뒤로가기 아이콘 */}
-            <div className="absolute left-6 top-6"
-                onClick={returnHome}
-            >
+            <div className="absolute left-6 top-6">
                 <button onClick={onHome}>✕</button>
             </div>
 
@@ -62,7 +55,7 @@ const Event5 = ({  exData, updateData, aiStyle, onSubmit, onBack, onHome }) => {
                                 "flex flex-col items-center group rounded-xl",
                                 hoveredButton === "gallery" ? "bg-[#BFB2FF]" : "bg-gray-200"
                             )}
-                            // onClick={redirectGallery}
+                            onClick={redirectGallery}
                             onMouseEnter={() => setHoveredButton("gallery")}
                             onMouseLeave={() => setHoveredButton(null)}
                         >
@@ -83,7 +76,7 @@ const Event5 = ({  exData, updateData, aiStyle, onSubmit, onBack, onHome }) => {
                                 "flex flex-col items-center group rounded-xl",
                                 hoveredButton === "camera" ? "bg-[#BFB2FF]" : "bg-gray-200"
                             )}
-                            // onClick={redirectCamera}
+                            onClick={redirectCamera}
                             onMouseEnter={() => setHoveredButton("camera")}
                             onMouseLeave={() => setHoveredButton(null)}
                         >
@@ -103,7 +96,7 @@ const Event5 = ({  exData, updateData, aiStyle, onSubmit, onBack, onHome }) => {
                         <button
                             onMouseEnter={() => setHoveredButton("ai")}
                             onMouseLeave={() => setHoveredButton(null)}
-                            // onClick={redirectAI}
+                            onClick={redirectAI}
                             className={clsx(
                                 "flex flex-col items-center group rounded-xl",
                                 hoveredButton === "ai" ? "bg-[#BFB2FF]" : "bg-gray-200"

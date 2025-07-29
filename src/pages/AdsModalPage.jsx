@@ -41,6 +41,11 @@ import ManualMarketingCameraFinal from "./ManualMarketing/components/ManualMarke
 import ManualMarketingGallery from "./ManualMarketing/components/ManualMarketingGallery/ManualMarketingGallery";
 
 import EventMarketing from "./EventMarketing/EventMarketing";
+import EventMarketingAI from "./EventMarketing/EventMarketingAI";
+import EventMarketingAILoading from "./EventMarketing/components/EventMarketingAILoading";
+import EventMarketingCamera from "./EventMarketing/components/EventMarketingCamera";
+import EventMarketingGallery from "./EventMarketing/components/EventMarketingGallery";
+import EventMarketingCameraLoading from "./EventMarketing/components/EventMarketingCameraLoading";
 
 import KatalkMarketing from "./KatalkMarketing/KatalkMarketing";
 import KatalkMarketingLoading from "./KatalkMarketing/components/KatalkMarketingLoading";
@@ -97,6 +102,11 @@ const AdsModalPage = ({ type }) => {
     gallery :  <ManualMarketingGallery  />,
 
     eventMarketing: <EventMarketing />,
+    eventAI: <EventMarketingAI />,
+    eventAILoading: <EventMarketingAILoading />,
+    eventGallery: <EventMarketingGallery />,
+    eventCamera: <EventMarketingCamera />,
+    eventCameraLoading: <EventMarketingCameraLoading />,
 
     katalk: <KatalkMarketing />,
     katalkLoading: <KatalkMarketingLoading />,

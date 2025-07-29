@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import axios from "axios";
 import { IoIosRefresh  } from "react-icons/io";
 
@@ -12,38 +12,25 @@ const Event2 = ({ data, exData, updateData, onBack, onNext, onHome }) => {
     (data.theme !== "상품소개" || (data.customText && data.customText.trim() !== ""));
 
   const [isLoading, setIsLoading] = useState(false); // 로딩 상태 추가
-  
-  // AI 추천에 따라 자동 선택
-  useEffect(() => {
-    const recommended = "이벤트"
-
-    // 값 반영
-    if (!data.theme) {
-      updateData({ theme: recommended });
-    }
-  }, [data.theme, updateData]);
 
 
-  // 자동생성 요청
+  // 이벤트 생성 요청 (작성한 내용과 무관한 새 내용)
   const genMarketingCopy = async () => {
-    if (!data.theme) {
-      alert("주제를 선택해 주세요.");
-      return;
-    }
+
     setIsLoading(true);
     try {
       const response = await axios.post(
-        `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/manual/gen/copy`,
+        `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/event/gen/copy`,
         {
           store_name: exData.store_name,
-          main: exData.main,
+          weather: exData.main,
           temp: exData.temp,
           road_name: exData.road_name,
           category: data.category || data.customMenu,
-          age: data.age,
-          channel: data.channel,
-          subChannel: data.subChannel,
-          theme: data.theme,
+          // age: data.age,
+          // channel: data.channel,
+          // subChannel: data.subChannel,
+          theme: "이벤트",
         },
         {
           headers: { "Content-Type": "application/json" },
@@ -124,7 +111,7 @@ const Event2 = ({ data, exData, updateData, onBack, onNext, onHome }) => {
           className="w-24 py-4 rounded-lg bg-gray-400 text-white"
           onClick={onBack}
         >
-          취소
+          이전
         </button>
 
         <button

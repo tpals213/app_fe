@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from "react";
-import Blog from "../../assets/sns/blog.png";
-import Feed from "../../assets/sns/feed.png";
-import Kakao from "../../assets/sns/kakao.png";
-import SMS from "../../assets/sns/sms.png";
-import Band from "../../assets/sns/band.png";
-import X_SNS from "../../assets/sns/x.png";
-import Youtube from "../../assets/sns/youtube.png";
+import Blog from "../../../assets/sns/blog.png";
+import Feed from "../../../assets/sns/feed.png";
+import Kakao from "../../../assets/sns/kakao.png";
+import SMS from "../../../assets/sns/sms.png";
+import Band from "../../../assets/sns/band.png";
+import X_SNS from "../../../assets/sns/x.png";
+import Youtube from "../../../assets/sns/youtube.png";
 
 const channels = [
   "카카오톡", "블로그", "문자메시지", "인스타그램",
@@ -136,7 +136,7 @@ const Event4 = ({ data, updateData, aiChannel, onNext, onBack, onHome }) => {
           className="w-24 py-4 rounded-lg bg-gray-400 text-white"
           onClick={onBack}
         >
-          취소
+          이전
         </button>
         <button
           className="flex-1 py-4 rounded-lg bg-[#654AEE] text-white"

@@ -1,10 +1,10 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
-import useTokenInfo from "../../../../hooks/useTokenInfo";
+import useTokenInfo from "../../../hooks/useTokenInfo";
 import FlipNumbers from "react-flip-numbers";
 
-const ManualMarketingAILoading = () => {
+const EventMarketingAILoading = () => {
     const location = useLocation();
     const manualData = location.state;
     const aiRec = manualData.aiRec;
@@ -17,7 +17,12 @@ const ManualMarketingAILoading = () => {
         deductToken,
     } = useTokenInfo();
 
+    const didRun = useRef(false);
+
     useEffect(() => {
+        if (didRun.current) return;
+        didRun.current = true;
+        
         let timers = [];
 
         const sendGenerateRequest = async () => {
@@ -29,7 +34,7 @@ const ManualMarketingAILoading = () => {
             const start = Date.now();
             try {
                 const response = await axios.post(
-                    `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/manual/app`,
+                    `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/event/app`,
                     manualData,
                     {
                         headers: { "Content-Type": "application/json" },
@@ -78,13 +83,15 @@ const ManualMarketingAILoading = () => {
 
         init();
         return () => timers.forEach(clearTimeout);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+    }, [
+        manualData,
+        aiRec,
+        fetchTokenInfo,
+        deductToken,
+        navigate,
+        storeBusinessNumber,
+    ]);
 
-    //     sendGenerateRequest();
-
-    //     return () => timers.forEach(clearTimeout);
-    // }, [manualData, navigate, aiRec]);
 
 
     const renderStep = (status, label) => {
@@ -147,4 +154,4 @@ const ManualMarketingAILoading = () => {
     );
 };
 
-export default ManualMarketingAILoading;
+export default EventMarketingAILoading;

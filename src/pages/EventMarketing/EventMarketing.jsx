@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from "react";
-import Event1 from "./Event1";
-import Event2 from "./Event2";
-import Event3 from "./Event3";
-import Event4 from "./Event4";
-import Event5 from "./Event5";
+import Event1 from "./components/Event1";
+import Event2 from "./components/Event2";
+import Event3 from "./components/Event3";
+import Event4 from "./components/Event4";
+import Event5 from "./components/Event5";
 import { useLocation } from "react-router-dom";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
@@ -17,7 +17,7 @@ const EventMarketing = () => {
         age: "",
         channel: "",
         subChannel: "",
-        theme: "",
+        theme: "이벤트",
         customMenu: "",
         customText: "",
         prompt : "",
@@ -35,9 +35,7 @@ const EventMarketing = () => {
     const data = location.state;
     
     const [aiChannel, setAiChannel] = useState("")
-    // const [aiTitle, setAiTitle] = useState("")
     const [aiAge, setAiAge] = useState("")
-    const [aiStyle, setAiStyle] = useState("")
     const [aiRec, setAiRec] = useState({})
 
     // AI 추천 가져오기
@@ -55,9 +53,7 @@ const EventMarketing = () => {
                 );
                 setAiRec(response.data)
                 setAiChannel(response.data.channel)
-                // setAiTitle(response.data.title)
                 setAiAge(response.data.female_text)
-                setAiStyle(response.data.style)
             } catch (error) {
                 console.error("자동화 광고 생성 중 오류:", error);
                 alert("광고 생성에 실패했습니다. 다시 시도해주세요.");
@@ -83,12 +79,10 @@ const EventMarketing = () => {
         aiRec: aiRec
     }
 
-    // 최종 로딩창으로 넘기기
-    const handleNewAdCreation = () => {
-        navigate(`/manual/marketing/ai/loading`, { state: manualData });
-    };
-
-
+    // // 최종 로딩창으로 넘기기
+    // const handleNewAdCreation = () => {
+    //     navigate(`/manual/marketing/ai/loading`, { state: manualData });
+    // };
 
 
     return (
@@ -137,14 +131,10 @@ const EventMarketing = () => {
 
             {step === 5 && (
                 <Event5
-                    data={formData}
-                    exData={data}
-                    updateData={updateFormData}
-                    aiStyle={aiStyle}
-                    onBack={goBack}
-                    onSubmit={() => {
-                        handleNewAdCreation()
-                    }}
+                    data={manualData}
+                    // data={formData}
+                    // exData={data}
+                    // updateData={updateFormData}
                     onHome={navHome}
                 />
             )}

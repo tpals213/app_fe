@@ -88,7 +88,7 @@ const Event1 = ({ data, updateData, onNext, onHome }) => {
             onNext();
           }}
         >
-          저장하고 다음으로
+          다음
         </button>
       </div>
     </div>
