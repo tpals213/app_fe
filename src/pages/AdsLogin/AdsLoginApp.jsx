@@ -110,49 +110,6 @@ const AdsLogin = () => {
         navigate("/ads/register");
     };
 
-    // 구글 로그인
-    const handleGoogleLogin = () => {
-        if (window.Android?.startGoogleLogin) {
-            window.Android.startGoogleLogin();  // 네이티브 호출
-        } else {
-            alert("Google 로그인 기능을 사용할 수 없습니다.");
-        }
-    };
-    window.googleLoginComplete = async function (idToken) {
-        try {
-            const response = await axios.post(
-                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/login/google`,
-                {
-                    google_access_token: idToken,
-                },
-                {
-                    headers: {
-                        "Content-Type": "application/json",
-                    }
-                }
-            );
-            const result = response.data;
-            const { user_id, provider, type, store_business_number } = result.user || {};
-
-            localStorage.setItem("user_id", user_id);
-            localStorage.setItem("store_business_number", store_business_number);
-            localStorage.setItem("provider", provider);
-
-            window.Android.saveToken(result.access_token, result.refresh_token);
-
-            if (type === "admin") {
-                navigate("/ads/admin", { state: { type: type } });
-            }
-            if (store_business_number) {
-                navigate("/ads/main", { state: { storeBusinessNumber: store_business_number } });
-            } else {
-                navigate("/ads/register");
-            }
-        } catch (error) {
-            console.error("로그인 오류:", error);
-        }
-    };
-
 
     // 카톡 로그인
     const handleKakaoLogin = () => {
@@ -197,6 +154,59 @@ const AdsLogin = () => {
             }
         } catch (error) {
             console.error("로그인 오류:", error);
+        }
+    };
+
+    // 구글 로그인
+    const handleGoogleLogin = () => {
+        if (window.Android?.startGoogleLogin) {
+            window.Android.startGoogleLogin();  // 네이티브 호출
+        } else {
+            alert("Google 로그인 기능을 사용할 수 없습니다.");
+        }
+    };
+    window.googleLoginComplete = async function (idToken) {
+        try {
+            const response = await axios.post(
+                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/login/google`,
+                {
+                    google_access_token: idToken,
+                },
+                {
+                    headers: {
+                        "Content-Type": "application/json",
+                    }
+                }
+            );
+            const result = response.data;
+            const { user_id, provider, type, store_business_number } = result.user || {};
+
+            localStorage.setItem("user_id", user_id);
+            localStorage.setItem("store_business_number", store_business_number);
+            localStorage.setItem("provider", provider);
+
+            window.Android.saveToken(result.access_token, result.refresh_token);
+
+            if (type === "admin") {
+                navigate("/ads/admin", { state: { type: type } });
+            }
+            if (store_business_number) {
+                navigate("/ads/main", { state: { storeBusinessNumber: store_business_number } });
+            } else {
+                navigate("/ads/register");
+            }
+        } catch (error) {
+            console.error("로그인 오류:", error);
+        }
+    };
+
+
+    // 네이버 로그인
+    const handleNaverLogin = () => {
+        if (window.Android?.startNaverLogin) {
+            window.Android.startNaverLogin(); // ✅ 네이티브 호출
+        } else {
+            alert("네이버 로그인 기능을 사용할 수 없습니다.");
         }
     };
 
@@ -250,7 +260,7 @@ const AdsLogin = () => {
                     <button
                         type="button"
                         className="relative flex items-center w-full py-3 border border-gray-200 rounded-xl bg-white hover:bg-gray-100 transition"
-                        onClick={handleKakaoLogin}
+                        onClick={handleNaverLogin}
                     >
                         <img
                             src={naver}
