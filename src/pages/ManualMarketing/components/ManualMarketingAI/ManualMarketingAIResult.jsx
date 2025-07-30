@@ -24,7 +24,7 @@ const titleOptions = {
 };
 
 const channelOptions = {
-    "1": "카카오톡", "2": "인스타스토리", "3": "인스타그램",
+    "1": "카카오톡", "2": "인스타스토리", "3": "인스타그램", "4": "블로그"
 };
 
 const ageOptions = {
@@ -56,11 +56,8 @@ const ManualMarketingAIResult = () => {
         customText
     } = state[0] || {};
     const aiRec = state[1]
-
     const [rePrompt, setRePrompt] = useState(prompt)
-
     const imageSrc = `data:image/png;base64,${origin_image?.[0]}`;
-
     const [weekday, setWeekday] = useState('');
 
     useEffect(() => {
@@ -116,7 +113,6 @@ const ManualMarketingAIResult = () => {
 
     // 시트 열기
     const handleEdit = (key) => {
-        alert("테스트")
         setEditingKey(editingKey === key ? null : key);
         openOption(key); // ✅ 바텀시트 열기
     };
@@ -135,36 +131,7 @@ const ManualMarketingAIResult = () => {
     const [uploadImages, setUploadImages] = useState([]); // 선택된 이미지들
     const [isLoading, setIsLoading] = useState(false)
 
-    // 이미지 선택 되게끔
-    const handleImageClick = (index) => {
-        if (initChannel === 3) {
-            // 다수 선택 가능
-            if (checkImages.includes(index)) {
-                // 이미 선택된 이미지를 다시 클릭 → 선택 해제
-                const updatedCheckImages = checkImages.filter((i) => i !== index);
-                const updatedUploadImages = uploadImages.filter(
-                    (_, i) => checkImages[i] !== index
-                );
-                setCheckImages(updatedCheckImages);
-                setUploadImages(updatedUploadImages);
-            } else {
-                // 새로운 이미지를 추가로 선택
-                setCheckImages([...checkImages, index]);
-                setUploadImages([...uploadImages, [imageSrc][index]]);
-            }
-        } else {
-            // 단일 선택만 가능
-            if (checkImages.includes(index)) {
-                // 이미 선택된 이미지를 클릭하면 선택 해제
-                setCheckImages([]);
-                setUploadImages([]);
-            } else {
-                // 새로운 이미지를 선택
-                setCheckImages([index]);
-                setUploadImages([[imageSrc][index]]);
-            }
-        }
-    };
+
 
     const returnHome = () => {
         navigate(`/ads/main`, { state: { storeBusinessNumber } });
@@ -198,11 +165,78 @@ const ManualMarketingAIResult = () => {
         });
     }
 
+    // 이미지 선택 되게끔
+    const handleImageClick = (index) => {
+        if (initChannel === 3) {
+            // 다수 선택 가능
+            if (checkImages.includes(index)) {
+                // 이미 선택된 이미지를 다시 클릭 → 선택 해제
+                const updatedCheckImages = checkImages.filter((i) => i !== index);
+                const updatedUploadImages = uploadImages.filter(
+                    (_, i) => checkImages[i] !== index
+                );
+                setCheckImages(updatedCheckImages);
+                setUploadImages(updatedUploadImages);
+            } else {
+                // 새로운 이미지를 추가로 선택
+                setCheckImages([...checkImages, index]);
+                setUploadImages([...uploadImages, [imageSrc][index]]);
+            }
+        } else {
+            // 단일 선택만 가능
+            if (checkImages.includes(index)) {
+                // 이미 선택된 이미지를 클릭하면 선택 해제
+                setCheckImages([]);
+                setUploadImages([]);
+            } else {
+                // 새로운 이미지를 선택
+                setCheckImages([index]);
+                setUploadImages([[imageSrc][index]]);
+            }
+        }
+    };
+
+
+    // 템플릿 -> 이미지 캡쳐
+    const captureImageFromTemplate = async (index, titlePath, useOptionPath) => {
+        const templateElement = document.getElementById(`template_${titlePath}_${useOptionPath}_${index}`);
+        if (!templateElement) return null;
+
+        const cursorElements = templateElement.querySelectorAll(".blinking-cursor");
+        cursorElements.forEach((el) => {
+            el.classList.remove("blinking-cursor");
+            el.classList.add("no-blinking");
+        });
+
+        const editableElements = templateElement.querySelectorAll(".editable-text");
+        editableElements.forEach((el) => {
+            el.setAttribute("data-prev-border", el.style.border || "");
+            el.style.border = "none";
+        });
+
+        try {
+            const canvas = await toCanvas(templateElement, { cacheBust: true });
+            return canvas.toDataURL("image/png", 1.0);
+        } catch (e) {
+            console.error("캡처 실패:", index, e);
+            return null;
+        } finally {
+            cursorElements.forEach((el) => {
+                el.classList.remove("no-blinking");
+                el.classList.add("blinking-cursor");
+            });
+            editableElements.forEach((el) => {
+                el.style.border = el.getAttribute("data-prev-border") || "";
+                el.removeAttribute("data-prev-border");
+            });
+        }
+    };
+
+
 
     // 업로드
     const onUpload = async () => {
         setIsLoading(true);
-        const index = checkImages[0];
 
         let useOptionPath = "";
         let titlePath = "";
@@ -219,44 +253,40 @@ const ManualMarketingAIResult = () => {
             useOptionPath = "1to1";
         }
 
-        const templateElement = document.getElementById(`template_${titlePath}_${useOptionPath}_${index}`);
+        const index = checkImages[0];
+        const imageData = await captureImageFromTemplate(index, titlePath, useOptionPath);
 
-        if (!templateElement) {
-            alert("선택한 템플릿을 찾을 수 없습니다.");
+        if (!imageData) {
+            alert("이미지 생성 실패");
             setIsLoading(false);
             return;
         }
 
-        // 🔧 커서 제거
-        const cursorElements = templateElement.querySelectorAll(".blinking-cursor");
-        cursorElements.forEach((el) => {
-            el.classList.remove("blinking-cursor");
-            el.classList.add("no-blinking");
-        });
-
-        // 🔧 테두리 제거
-        const editableElements = templateElement.querySelectorAll(".editable-text");
-        editableElements.forEach((el) => {
-            el.setAttribute("data-prev-border", el.style.border || "");
-            el.style.border = "none";
-        });
-
         try {
-            const canvas = await toCanvas(templateElement, {
-                cacheBust: true,
-            });
-
-            const imageData = canvas.toDataURL("image/png", 1.0);
-
             if (selections.channel === "1" || selections.channel === 1) {
-                // 카카오톡
                 window.Android?.shareKakaoTalk(imageData);
             } else if (selections.channel === "2" || selections.channel === 2) {
-                // 스토리
                 window.Android?.shareInstagramImageOnly(imageData);
-            }else if (selections.channel === "3" || selections.channel === 3) {
-                // 인스타그램
+            } else if (selections.channel === "3" || selections.channel === 3) {
                 window.Android?.shareInstagramBase64(imageData, instaText);
+            } else if (selections.channel === "4" || selections.channel === 4) {
+                const imageDataList = [];
+
+                for (const idx of checkImages) {
+                    const imageData = await captureImageFromTemplate(idx, titlePath, useOptionPath);
+                    if (imageData) {
+                        imageDataList.push(imageData);
+                    }
+                }
+
+                if (imageDataList.length === 0) {
+                    alert("하나 이상의 이미지가 필요합니다.");
+                    setIsLoading(false);
+                    return;
+                }
+
+                // ✅ Android로 여러 개의 이미지 + 텍스트 전달
+                window.Android?.shareBlog?.(JSON.stringify(imageDataList), instaText);
             } else {
                 alert("지원하지 않는 채널입니다.");
             }
@@ -274,21 +304,10 @@ const ManualMarketingAIResult = () => {
             console.error("Error capturing high-quality image:", error);
             alert("이미지 저장 중 오류가 발생했습니다.");
         } finally {
-            // ✅ 커서 복원
-            cursorElements.forEach((el) => {
-                el.classList.remove("no-blinking");
-                el.classList.add("blinking-cursor");
-            });
-
-            // ✅ 테두리 복원
-            editableElements.forEach((el) => {
-                el.style.border = el.getAttribute("data-prev-border") || "";
-                el.removeAttribute("data-prev-border");
-            });
-
             setIsLoading(false);
         }
     };
+
 
     return (
         <div className="p-4 bg-white text-black min-h-screen">

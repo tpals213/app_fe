@@ -2,7 +2,7 @@ import React, { useState } from "react";
 // import ai from "../../assets/manual/ai.png";
 import camera from "../../assets/manual/camera.png";
 import gallery from "../../assets/manual/gallery.png";
-import { FiArrowLeft } from "react-icons/fi";
+// import { FiArrowLeft } from "react-icons/fi";
 import { useNavigate, useLocation } from "react-router-dom";
 import clsx from "clsx";
 
