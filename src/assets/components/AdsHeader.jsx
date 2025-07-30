@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import "swiper/css";
 import "swiper/css/pagination";
@@ -7,41 +7,41 @@ import AdsAlarm from "./AdsAlarm";
 import AdsSideBar from "./AdsSideBar";
 import AI from "../icon/star_icon.png";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
+// import axios from "axios";
 import { FiMenu } from "react-icons/fi"; // 상단에 추가
 
 
-const AdsHeader = ({ imageList, data, showPop, setShowPop }) => {
+const AdsHeader = ({ imageList, data, showPop, setShowPop, token, tokenValid }) => {
   const navigate = useNavigate();
   const [isSidebarOpen, setSidebarOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
 
-  const userId = localStorage.getItem("user_id");
-  const [profile, setProfile] = useState(null);
+  // const userId = localStorage.getItem("user_id");
+  // const [profile, setProfile] = useState(null);
 
-  useEffect(() => {
-    const sendGenerateRequest = async () => {
-      try {
-        const response = await axios.post(
-          `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/get/user/profile`,
-          { userId },
-          {
-            headers: {
-              "Content-Type": "application/json",
-            },
-          }
-        );
+  // useEffect(() => {
+  //   const sendGenerateRequest = async () => {
+  //     try {
+  //       const response = await axios.post(
+  //         `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/get/user/profile`,
+  //         { userId },
+  //         {
+  //           headers: {
+  //             "Content-Type": "application/json",
+  //           },
+  //         }
+  //       );
 
-        const imageUrl = response.data.profile_image?.profile_image;
-        setProfile(imageUrl || "/assets/profile/default_profile.png");  // ✅ 기본 이미지로 설정
-      } catch (error) {
-        console.error("프로필 이미지 불러오기 오류:", error);
-        setProfile("/assets/profile/default_profile.png");  // ✅ 예외 상황도 기본 이미지
-      }
-    };
+  //       const imageUrl = response.data.profile_image?.profile_image;
+  //       setProfile(imageUrl || "/assets/profile/default_profile.png");  // ✅ 기본 이미지로 설정
+  //     } catch (error) {
+  //       console.error("프로필 이미지 불러오기 오류:", error);
+  //       setProfile("/assets/profile/default_profile.png");  // ✅ 예외 상황도 기본 이미지
+  //     }
+  //   };
 
-    sendGenerateRequest();
-  }, [userId]);
+  //   sendGenerateRequest();
+  // }, [userId]);
 
 
 
@@ -54,10 +54,7 @@ const AdsHeader = ({ imageList, data, showPop, setShowPop }) => {
       line3: "마케팅해보기",
     },
     {
-      title: "직접 사진을 올려보세요!",
-      line1: "매장사진이나 상품 사진을 직접촬영",
-      line2: "하거나 이미지를 올려보세요.",
-      line3: "AI가 알아서 마케팅해드립니다.",
+      title: "내 사진을 올려보세요!",
     },
     // {
     //   title: "AI 추천 마케팅",
@@ -74,15 +71,15 @@ const AdsHeader = ({ imageList, data, showPop, setShowPop }) => {
   ];
 
   const hardcodedImage = {
-    path: require("../../assets/main/main.png"),
+    path: require("../../assets/main/header.png"),
     design_id: 99
   };
 
   const mergedImageList = imageList.length === 1 ? [...imageList, hardcodedImage] : imageList;
 
-  const navMyPage = () => {
-    navigate(`/mypage`, { state: data });
-  }
+  // const navMyPage = () => {
+  //   navigate(`/mypage`, { state: data });
+  // }
 
   const navAutoPage = () => {
     const currentImage = mergedImageList[activeIndex];
@@ -110,9 +107,40 @@ const AdsHeader = ({ imageList, data, showPop, setShowPop }) => {
   };
 
   return (
-    <div className="relative w-full ">
+    <div className="relative w-full p-4">
+      <div className="flex justify-between items-center w-full">
+        {/* 왼쪽 영역: 메뉴 버튼 + 가게 정보 */}
+        <div className="flex items-center space-x-4">
+          <button
+            onClick={() => setSidebarOpen(!isSidebarOpen)}
+            className="z-10"
+          >
+            <FiMenu className="w-6 h-6 text-black" />
+          </button>
+
+          <div className="flex flex-col justify-center">
+            <p className="text-2xl font-semibold text-black">{data.store_name}</p>
+            <p className="text-sm text-gray-400">{data.road_name}</p>
+          </div>
+        </div>
+
+        {/* 오른쪽 알림 */}
+        <div className="flex items-center z-10">
+          <AdsAlarm data={data} />
+        </div>
+      </div>
+
+
+      <div className="pt-4">
+        <p className=''>
+          잔여 토큰 : &nbsp;
+          <span className="text-[#634EE8]">{token || 0} </span>
+          | 유효 기간 :
+          <span className="text-[#634EE8]"> {tokenValid || "기한 없음"} </span>
+        </p>
+      </div>
       {/* Swiper 영역 */}
-      <div className="relative w-full ">
+      <div className="pt-8">
         <Swiper
           modules={[Pagination]}
           pagination={{
@@ -121,69 +149,33 @@ const AdsHeader = ({ imageList, data, showPop, setShowPop }) => {
             bulletClass: "custom-bullet",
             bulletActiveClass: "custom-bullet-active",
           }}
-          // loop={imageList.length > 1}  // ✅ 슬라이드 2개 이상일 때만 loop 활성화
-          loop={mergedImageList.length > 1}  // 하드코딩(임시)
-          onSlideChange={(swiper) => setActiveIndex(swiper.realIndex)} // ✅ realIndex 사용
-          className="w-full h-full relative"
+          loop={mergedImageList.length > 1}
+          onSlideChange={(swiper) => setActiveIndex(swiper.realIndex)}
+          className="w-full aspect-[1.6/1] relative rounded-2xl overflow-hidden" // ✅ 비율 고정
           touchEventsTarget="container"
         >
           {mergedImageList.map((img, index) => (
-            <SwiperSlide key={index} className="relative">
-              {img.design_id === 99 ? (
-                <div
-                  className="w-full min-h-[412px] flex items-center justify-center"
-                  style={{ background: "radial-gradient(circle, #D2D2D2 0%, #6C6C6C 100%)" }}
-                >
-                  <div className="w-full h-full flex items-center justify-center px-4">
-                    <img
-                      src={img.path}
-                      alt="직접 업로드 이미지"
-                      className="object-contain"
-                      style={{
-                        // ✅ 너비 1.5배, 높이 5배
-                        transformOrigin: "center",       // ✅ 중앙 기준으로 확대
-                      }}
-                    />
-                  </div>
+            <SwiperSlide key={index} className="relative w-full h-full">
+              {index === 1 && img.design_id === 99 ? (
+                <div className="w-full h-full bg-[#B66DFF] flex items-center justify-center">
+                  <img
+                    src={img.path}
+                    alt={`직접 업로드 이미지 ${index + 1}`}
+                    className="w-4/5 h-4/5 object-contain rounded-xl"
+                  />
                 </div>
               ) : (
                 <img
                   src={img.path}
-                  alt={`추천 이미지 ${index + 1}`}
-                  className="w-full h-full object-cover"
+                  alt={`슬라이드 이미지 ${index + 1}`}
+                  className="w-full h-full object-cover rounded-xl"
                 />
               )}
             </SwiperSlide>
           ))}
         </Swiper>
-
-
-
         {/* 페이지네이션 */}
-        <div className="custom-pagination absolute bottom-4 left-0 right-0 flex justify-center z-20"></div>
-      </div>
-
-      {/* 버튼 영역 */}
-      <div className="absolute top-0 left-0 right-0 flex justify-between items-start p-8 z-20">
-        <button
-          onClick={() => setSidebarOpen(!isSidebarOpen)}
-          className="z-10"
-        >
-          <FiMenu className="w-6 h-6 text-white" />
-        </button>
-
-        <div className="flex items-center space-x-4 z-10">
-          <AdsAlarm data={data} />
-          <button onClick={navMyPage}>
-            <div className="w-6 h-6 rounded-full bg-white flex items-center justify-center">
-              <img
-                src={profile || "/assets/profile/default_profile.png"}
-                alt="마이페이지 아이콘"
-                className="w-6 h-6 rounded-full"
-              />
-            </div>
-          </button>
-        </div>
+        <div className="custom-pagination absolute bottom-2 left-0 right-0 flex justify-center z-20"></div>
       </div>
 
       {/* 마케팅하기 문구 영역 */}

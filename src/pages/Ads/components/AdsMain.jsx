@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import axios from 'axios';
-
+import Main from "../../../assets/main/main.png"
 import "swiper/css";
 import "swiper/css/pagination"; // pagination 스타일 추가
 import "./../../../styles/swiper.css";
@@ -14,7 +14,12 @@ import mainAppData from "../../../stores/mainAppData"
 import imageList from '../../../stores/imageList';
 import { format } from 'date-fns';
 import { useLocation } from "react-router-dom";
+import Insta from "../../../assets/main/insta.png"
+import Blog from "../../../assets/main/blog.png"
+import Band from "../../../assets/main/band.png"
 import BottomSheet from '../../../pages/AutoMarketing/components/detailComponents/BottomSheet/BottomSheet';
+import { FiChevronRight } from "react-icons/fi";
+import AdsMenuBar from "./detailComponents/AdsMenuBar"
 
 const AdsMain = ({ isOpen }) => {
 
@@ -142,10 +147,7 @@ const AdsMain = ({ isOpen }) => {
     if (loading) {
         return (
             <div className="inset-0 flex flex-col items-center justify-center h-screen bg-white z-50">
-                <div className="animate-spin rounded-full h-12 w-12 border-t-4 border-b-4 border-purple-500 pb-6"></div>
-                <p className="text-xl font-bold text-gray-700 animate-puls pt-14">
-                    로딩 중입니다<span className="loading-dots"></span>
-                </p>
+                <img className='w-full h-full' src={Main} alt="" />
             </div>
         );
     }
@@ -159,30 +161,35 @@ const AdsMain = ({ isOpen }) => {
     }
 
     return (
-        <div className="inset-0 flex z-50 bg-opacity-50 h-full">
+        <div className="bg-gray-100 flex  h-full ">
             {appData && (
                 <div className="bg-white shadow-lg w-full overflow-auto" onClick={closeMenu}>
-                    {/* 헤더 영역 */}
-                    <div className="flex justify-between items-center">
-                        <AdsHeader imageList={appData.image_list} data={appData} showPop={showPop} setShowPop={setShowPop} />
-                    </div>
-
-                    <div className='px-4 py-2'>
-                        <div>
-                            <p className='font-extrabold text-xl'>{appData.store_name} 점주님 반갑습니다!</p>
+                    <div className='min-h-[90vh]'>
+                        {/* 헤더 영역 */}
+                        <div className="flex justify-between items-center">
+                            <AdsHeader imageList={appData.image_list} data={appData} showPop={showPop} setShowPop={setShowPop} token={tokenAll} tokenValid={tokenValid} />
                         </div>
-                        <div className='flex flex-row items-center pt-2'>
-                            <img src={Arrow} alt='화살표' className='pr-2' />
-                            <p className=''>
-                                잔여 토큰 : &nbsp;
-                                <span className="text-[#634EE8]">{tokenAll || 0} </span>
-                                | 유효 기간 :
-                                <span className="text-[#634EE8]"> {tokenValid || "기한 없음"} </span>
-                            </p>
-                        </div>
-                    </div>
 
-                    {instaInfo && (
+                        <div className='pt-8 px-4'>
+                            <div className="flex justify-between items-center">
+                                <p className="font-bold text-xl">마케팅 리포트</p>
+                                <div className="flex items-center text-sm text-gray-600 cursor-pointer">
+                                    <span>상세보기</span>
+                                    <FiChevronRight className="w-6 h-6" />
+                                </div>
+                            </div>
+                            <div className='flex flex-row gap-x-4 pt-4 justify-center items-center'>
+                                <img src={Insta} alt='인스타'/>
+                                <img src={Blog} alt="블로그"/>
+                                <img src={Band} alt='밴드'/>
+                            </div>
+                        </div>
+
+
+
+
+
+                        {/* {instaInfo && (
                     <div className="flex flex-row items-center py-4 justify-center w-full">
                         <img src={InstaIcon} alt="인스타그램 아이콘" className="pr-2" />
 
@@ -211,13 +218,15 @@ const AdsMain = ({ isOpen }) => {
                             );
                         })}
                     </div>
-                    )}
+                    )} */}
 
-                    <div className='p-2'>
-                        <AdsScrollMenu data={appData} />
+                        <div className='p-4 pt-16'>
+                            <AdsScrollMenu data={appData} />
+                        </div>
                     </div>
-
-
+                    <div className='p-4'>
+                        <AdsMenuBar fixedKey  = "home" data={appData}/>
+                    </div>
                     <BottomSheet isOpen={showPop} onClose={() => setShowPop(false)} height="h-[45vh]">
                         <h2 className="text-lg font-bold pb-4">AI가 제시하는 오늘의 마케팅 추천</h2>
                         <p className="text-base text-gray-700 pb-4">
@@ -228,7 +237,7 @@ const AdsMain = ({ isOpen }) => {
                             홍보 전략으로는 매장의 건강하고 자연친화적인 콘셉트를 강조하고, 사진과 함께 녹즙의 효능 및 매장 위치와 연락처를 명확히 기재하여 방문을 유도합니다.
                             특별 프로모션 정보나 시음을 제공하여 방문의 동기를 부여하는 것도 효과적입니다..
                         </p>
-                        
+
                     </BottomSheet>
 
                 </div>

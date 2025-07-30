@@ -60,6 +60,7 @@ const AdsAlarm = (data) => {
                 <img
                     src={require("../icon/alarm.png")}
                     alt="알림 아이콘"
+                    className="border-2"
                 />
                 {/* 🔴 빨간불 */}
                 {unreadCount > 0 && (
