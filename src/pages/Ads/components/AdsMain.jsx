@@ -82,7 +82,6 @@ const AdsMain = ({ isOpen }) => {
                     null,
                     { params: { store_business_number: storeBusinessNumber } }
                 );
-
                 const { all_image_list, ...appDataOnly } = response.data;
                 setInstaInfo(response.data.insta_info); // 인스타 정보 저장
 
@@ -91,6 +90,16 @@ const AdsMain = ({ isOpen }) => {
 
                 // ✅ all_image_list는 zustand 별도 저장소로
                 setImageList(storeBusinessNumber, all_image_list);
+                const ageDigit = response.data.ai_age[0];  // 첫 글자만: "4"
+                const aiReco = response.data.ai_data
+                localStorage.setItem("aiAge", ageDigit);
+                localStorage.setItem("aiStyle", aiReco[0])
+                localStorage.setItem("aiCopy", aiReco[1])
+                localStorage.setItem("aiChannel", aiReco[2])
+                localStorage.setItem("aiTitle", aiReco[3])
+                localStorage.setItem("aiDay", aiReco[4])
+                localStorage.setItem("aiTime", aiReco[5])
+
 
             } catch (err) {
                 console.error("초기 데이터 로드 중 오류 발생:", err);
