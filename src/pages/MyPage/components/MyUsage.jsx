@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from "react";
-import { FiArrowLeft } from "react-icons/fi";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
 import PaymentHistory from "./MyPaymentHistory";
 import MyTokenHistory from "./MyTokenHistory";
 
 const MyUsage = () => {
     const navigate = useNavigate();
+    const location = useLocation();
+    const storeBusinessNumber = location.state.storeBusinessNumber
     const [tab, setTab] = useState("token");
 
     const [sortOrder, setSortOrder] = useState("desc");
@@ -35,7 +36,10 @@ const MyUsage = () => {
     }, []);
 
     
-
+    // 🔄 뒤로 가기(홈)
+    const returnHome = () => {
+        navigate("/ads/main", { state: { storeBusinessNumber } });
+    }
     
 
     // 결제 내역 정렬
@@ -52,10 +56,8 @@ const MyUsage = () => {
     return (
         <div className="bg-white min-h-screen px-3 pt-6">
             <div className="flex items-center justify-start pb-6">
-                <div className="pr-4">
-                    <button onClick={() => navigate(-1)}>
-                        <FiArrowLeft className="text-xl text-black" />
-                    </button>
+                <div className="pr-4 pl-2">
+                    <button onClick={returnHome}>✕</button>
                 </div>
                 <h1 className="text-xl font-bold">사용 기록</h1>
             </div>

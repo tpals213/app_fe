@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { FiChevronDown, FiChevronUp, FiArrowLeft } from "react-icons/fi";
+import { FiChevronDown, FiChevronUp } from "react-icons/fi";
 import Ticket from "../../../assets/mypage/ticket.png";
 import TicketChoice from "../../../assets/mypage/ticket_choice.png";
 import AdsScroll from "../../../assets/components/AdsScroll";
@@ -179,10 +179,8 @@ const MyTicket = () => {
     return (
         <div className="bg-white min-h-screen px-3 pt-6">
             <div className="flex items-center justify-start pb-6">
-                <div className="pr-4">
-                    <button onClick={navMyPage}>
-                        <FiArrowLeft className="text-xl text-black" />
-                    </button>
+                <div className="pl-2 pr-4">
+                    <button onClick={navMyPage}>✕</button>
                 </div>
                 <h1 className="text-xl font-bold">이용권 관리</h1>
             </div>

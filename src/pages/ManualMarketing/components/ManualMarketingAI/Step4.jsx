@@ -1,10 +1,9 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import { FiArrowLeft } from "react-icons/fi";
 
 const themes = ["매장홍보", "상품소개", "이벤트", "감사인사"];
 
-const Step4 = ({ data, exData, updateData, aiTitle, onBack, onNext }) => {
+const Step4 = ({ data, exData, updateData, aiTitle, onBack, onNext, onHome }) => {
 
   const [attempted, setAttempted] = useState(false);
   const isValid =
@@ -85,9 +84,7 @@ const Step4 = ({ data, exData, updateData, aiTitle, onBack, onNext }) => {
     <div className="flex flex-col min-h-screen p-6 pb-36">
       {/* 상단 */}
       <div className="flex justify-between items-center pb-4">
-        <button onClick={onBack}>
-          <FiArrowLeft className="w-6 h-6 text-gray-600" />
-        </button>
+        <button onClick={onHome}>✕</button>
       </div>
 
       <div className="pt-8 pb-8">

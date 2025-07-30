@@ -1,9 +1,8 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { FiArrowLeft } from "react-icons/fi";
 
 
-const Step1 = ({ data, exData, updateData, onNext }) => {
+const Step1 = ({ data, exData, updateData, onNext, onHome }) => {
   const navigate = useNavigate();
   const [attempted, setAttempted] = useState(false);
   const isValid = !!data.category || !!data.customMenu?.trim();
@@ -24,9 +23,7 @@ const Step1 = ({ data, exData, updateData, onNext }) => {
   return (
     <div className="p-6">
       <div className="flex justify-between items-center pb-4">
-        <button onClick={onBack}>
-          <FiArrowLeft className="w-6 h-6 text-gray-600" />
-        </button>
+        <button onClick={onHome}>✕</button>
       </div>
 
       <div className="pt-8 pb-2">

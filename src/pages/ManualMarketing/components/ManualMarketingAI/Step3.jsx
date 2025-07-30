@@ -6,7 +6,7 @@ import SMS from "../../../../assets/sns/sms.png";
 import Band from "../../../../assets/sns/band.png";
 import X_SNS from "../../../../assets/sns/x.png";
 import Youtube from "../../../../assets/sns/youtube.png";
-import { FiArrowLeft } from "react-icons/fi";
+// import { FiArrowLeft } from "react-icons/fi";
 
 const channels = [
   "카카오톡", "블로그", "문자메시지", "인스타그램",
@@ -23,7 +23,7 @@ const channelIcons = {
   "유튜브": Youtube,
 };
 
-const Step3 = ({ data, updateData, aiChannel, onNext, onBack }) => {
+const Step3 = ({ data, updateData, aiChannel, onNext, onBack, onHome }) => {
   const [attempted, setAttempted] = useState(false);
   const isValid = data.channel && (data.channel !== "인스타그램" || !!data.subChannel);
 
@@ -47,9 +47,7 @@ const Step3 = ({ data, updateData, aiChannel, onNext, onBack }) => {
   return (
     <div className="p-6">
       <div className="flex justify-between items-center pb-4">
-        <button onClick={onBack}>
-          <FiArrowLeft className="w-6 h-6 text-gray-600" />
-        </button>
+        <button onClick={onHome}>✕</button>
       </div>
 
       <div className="pt-8 pb-8">

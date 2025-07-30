@@ -41,7 +41,7 @@ const AdsNotice = () => {
     }
 
     return (
-        <div className="mx-auto p-6">
+        <div className="mx-auto px-5 py-6">
             {/* 뒤로 가기 아이콘 버튼 */}
             {type === "admin" ? (
                 <button
@@ -56,8 +56,8 @@ const AdsNotice = () => {
                     onClick={handleHome}
                     className="flex items-center text-gray-600 hover:text-black mb-4"
                 >
-                    <FiArrowLeft className="mr-2 text-xl" />
-                    <span>홈으로</span>
+                        ✕
+                        <span className="pl-4">홈으로</span>
                 </button>
             )}
 

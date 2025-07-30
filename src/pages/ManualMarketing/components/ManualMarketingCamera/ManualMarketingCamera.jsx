@@ -7,7 +7,6 @@ import CameraTitleOptionSheet from "./components/CameraTitleOptionSheet";
 import CameraAgeOptionSheet from "./components/CameraAgeOptionSheet";
 import CameraStyleOptionSheet from "./components/CameraStyleOptionSheet";
 import BottomSheet from "../../../AutoMarketing/components/detailComponents/BottomSheet/BottomSheet";
-import { FiArrowLeft } from "react-icons/fi";
 import axios from "axios";
 import { useLocation } from "react-router-dom";
 
@@ -102,7 +101,7 @@ const ManualMarketingCamera = () => {
     };
 
     const returnHome = () => {
-        navigate(`/manual/marketing`, { state: data });
+        navigate(`/ads/main`, { state: { storeBusinessNumber: data.store_business_number } });
     }
 
     // AI자동추천 값 받기
@@ -294,10 +293,8 @@ const ManualMarketingCamera = () => {
                 />
 
                 {/* 헤더 */}
-                <div className="flex justify-between items-center pb-4">
-                    <button onClick={returnHome}>
-                        <FiArrowLeft className="w-6 h-6 text-gray-600" />
-                    </button>
+                <div className="flex justify-between items-center pt-2 pb-4 pl-2">
+                    <button onClick={returnHome}>✕</button>
                     <h2 className="text-sm font-semibold">AI 홍보 이미지 생성</h2>
                     <span className="w-6" />
                 </div>

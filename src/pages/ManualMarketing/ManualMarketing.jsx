@@ -35,9 +35,7 @@ const ManualMarketing = () => {
     return (
         <div className="flex flex-col items-center justify-between h-screen px-6 pt-12 pb-10 bg-white">
             {/* 뒤로가기 아이콘 */}
-            <div className="absolute left-6 top-6"
-                onClick={returnHome}
-            >
+            <div className="absolute left-6 top-6">
                 <button onClick={returnHome}>✕</button>
             </div>
 

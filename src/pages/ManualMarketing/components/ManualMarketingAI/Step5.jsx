@@ -1,5 +1,4 @@
 import React, { useState, useRef, useEffect } from "react";
-import { FiArrowLeft } from "react-icons/fi";
 import useImageListStore  from "../../../../stores/imageList"
 
 
@@ -12,7 +11,7 @@ const styleOptions = [
     { key: "6", label: "예술" },
 ];
 
-const Step5 = ({  exData, updateData, aiStyle, onSubmit, onBack }) => {
+const Step5 = ({ exData, updateData, aiStyle, onSubmit, onBack, onHome }) => {
     const [selectedStyle, setSelectedStyle] = useState(aiStyle || "");
     const [selectedImage, setSelectedImage] = useState(null);
     const [attempted, setAttempted] = useState(false);
@@ -77,9 +76,7 @@ const Step5 = ({  exData, updateData, aiStyle, onSubmit, onBack }) => {
     return (
         <div className="p-6">
             <div className="flex justify-between items-center pb-4">
-                <button onClick={onBack}>
-                    <FiArrowLeft className="w-6 h-6 text-gray-600" />
-                </button>
+                <button onClick={onHome}>✕</button>
             </div>
 
             <div className="pt-8 ">

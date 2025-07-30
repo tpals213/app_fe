@@ -1,6 +1,6 @@
 import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { FiArrowLeft } from 'react-icons/fi';
+// import { FiArrowLeft } from 'react-icons/fi';
 
 const AdsNoticeDetail = () => {
     const location = useLocation();
@@ -21,14 +21,12 @@ const AdsNoticeDetail = () => {
     };
 
     return (
-        <div className="p-6">
+        <div className="py-6 px-5">
             {/* 뒤로 가기 아이콘 버튼 */}
             <button
                 onClick={handleBack}
                 className="flex items-center text-gray-600 hover:text-black mb-4"
-            >
-                <FiArrowLeft className="mr-2 text-xl" />
-                <span>홈으로</span>
+            >✕<span className='pl-4'>홈으로</span>
             </button>
 
             <h2 className="text-2xl font-bold pb-4">{notice.notice_title}</h2>

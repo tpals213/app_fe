@@ -82,7 +82,9 @@ const ManualMarketingAI = () => {
         navigate(`/manual/marketing/ai/loading`, { state: manualData });
     };
 
-
+    const navHome = () => {
+        navigate("/ads/main", { state: { storeBusinessNumber: data.store_business_number } });
+    };
 
 
     return (
@@ -93,6 +95,7 @@ const ManualMarketingAI = () => {
                     exData={data}
                     updateData={updateFormData}
                     onNext={goNext}
+                    onHome={navHome}
                 />
             )}
             {step === 2 && (
@@ -102,6 +105,7 @@ const ManualMarketingAI = () => {
                     aiAge = {aiAge}
                     onNext={goNext}
                     onBack={goBack}
+                    onHome={navHome}
                 />
             )}
             {step === 3 && (
@@ -111,6 +115,7 @@ const ManualMarketingAI = () => {
                     aiChannel={aiChannel}
                     onNext={goNext}
                     onBack={goBack}
+                    onHome={navHome}
                 />
             )}
             {step === 4 && (
@@ -121,6 +126,7 @@ const ManualMarketingAI = () => {
                     aiTitle={aiTitle}
                     onBack={goBack}
                     onNext={goNext}
+                    onHome={navHome}
                 />
             )}
             {step === 5 && (
@@ -133,6 +139,7 @@ const ManualMarketingAI = () => {
                     onSubmit={() => {
                         handleNewAdCreation()
                     }}
+                    onHome={navHome}
                 />
             )}
         </div>
