@@ -167,7 +167,7 @@ const ManualMarketingAIResult = () => {
 
     // 이미지 선택 되게끔
     const handleImageClick = (index) => {
-        if (initChannel === 3 || initChannel === 4) {
+        if (selections.channel === "3" || selections.channel === "4") {
             // 다수 선택 가능
             if (checkImages.includes(index)) {
                 // 이미 선택된 이미지를 다시 클릭 → 선택 해제
