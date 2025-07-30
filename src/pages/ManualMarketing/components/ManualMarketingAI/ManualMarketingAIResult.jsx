@@ -249,7 +249,7 @@ const ManualMarketingAIResult = () => {
 
         if (selections.channel === "1" || selections.channel === "2") {
             useOptionPath = "4to7";
-        } else if (selections.channel === "3") {
+        } else if (selections.channel === "3" || selections.channel === "4") {
             useOptionPath = "1to1";
         }
 

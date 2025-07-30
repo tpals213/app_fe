@@ -35,6 +35,8 @@ const Step3 = ({ data, updateData, aiChannel, onNext, onBack }) => {
 
     if (input === "1" || input === "카카오톡") {
       updateData({ channel: "카카오톡" });
+    } else if (input === "4" || input === "블로그") {
+      updateData({ channel: "블로그"});
     } else if (input === "3" || input === "인스타그램 피드") {
       updateData({ channel: "인스타그램", subChannel: "게시물 피드" });
     } else {
