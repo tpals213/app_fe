@@ -133,11 +133,11 @@ const ManualMarketingFinal = () => {
                 </div>
             </div>
 
-            <div className="pb-4">
+            {/* <div className="pb-4">
                 <div className="items-center justify-center flex border border-[#7864F9] rounded-lg text-m py-3 text-[#7864F9]">
                     <button className="">{channelName} 확인하기</button>
                 </div>
-            </div>
+            </div> */}
 
             <button className="w-full bg-[#7864F9] text-white py-4 rounded-xl text-sm font-semibold" onClick={onSave}>
                 저장 후 홈으로 돌아가기
