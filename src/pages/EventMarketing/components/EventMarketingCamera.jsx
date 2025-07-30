@@ -101,6 +101,7 @@ const EventMarketingCamera = () => {
             // 기본값 설정
             if (data.age) setSelectedAge(data.age);
             if (data.channel === "카카오톡") setSelectedChannel(data.channel);
+            else if (data.channel === "블로그") setSelectedChannel(data.channel)
             else if (data.subChannel === "스토리") setSelectedChannel("인스타 스토리");
             else setSelectedChannel("인스타그램");
             setSelectedTitle("이벤트");

@@ -67,10 +67,11 @@ const Step3 = ({ data, updateData, aiChannel, onNext, onBack, onHome }) => {
 
           const isKakaoReco = channelNum === 1 && ch === "카카오톡";
           const isInstagramReco = [2, 3].includes(channelNum) && ch === "인스타그램";
+          const isBlog = channelNum === 4 && ch === "블로그";
 
           return (
             <div key={ch} className="w-[22%] flex flex-col items-center relative">
-              {(isKakaoReco || isInstagramReco) && (
+              {(isKakaoReco || isInstagramReco || isBlog) && (
                 <div className="absolute -top-2 left-1/2 -translate-x-1/2 -translate-y-full z-10">
                   <div className="bg-[#7864F9] text-white text-[10px] font-bold px-3 py-0.5 rounded-full whitespace-nowrap">
                     AI추천

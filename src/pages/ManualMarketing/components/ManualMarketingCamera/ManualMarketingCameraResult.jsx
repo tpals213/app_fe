@@ -16,6 +16,7 @@ const ManualMarketingCameraResult = () => {
         카카오톡: 1,
         "인스타 스토리": 2,
         인스타그램: 3,
+        "블로그": 4,
     };
 
     const titleToIdMap = {
@@ -150,7 +151,7 @@ const ManualMarketingCameraResult = () => {
         ) {
             useOptionPath = "4to7";
         } else if (
-            ["3", "인스타그램", "인스타", "피드"].includes(normalizedUseOption)
+            ["3", "인스타그램", "인스타", "피드", "블로그", "4"].includes(normalizedUseOption)
         ) {
             useOptionPath = "1to1";
         }
@@ -200,7 +201,7 @@ const ManualMarketingCameraResult = () => {
                 if (channel === "카카오톡") {
                     // 카카오톡
                     window.Android?.shareKakaoTalk(imageData);
-                } else if (channel === "인스타그램") {
+                } else if (channel === "인스타그램" || channel === "블로그") {
                     // 인스타그램
                     window.Android?.shareInstagramBase64(imageData, instaText);
                 } else {

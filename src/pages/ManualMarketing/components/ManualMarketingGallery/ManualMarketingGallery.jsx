@@ -60,7 +60,6 @@ const ManualMarketingGallery = () => {
     const data = location.state;
     const fileInputRef = useRef();
     const [imageFile, setImageFile] = useState(null); // ← 추가
-    console.log("data", data);
     // const [imagePreview, setImagePreview] = useState(SujiImage);
     const [imagePreview, setImagePreview] = useState();
     const [selectedChannel, setSelectedChannel] = useState("홍보채널");
