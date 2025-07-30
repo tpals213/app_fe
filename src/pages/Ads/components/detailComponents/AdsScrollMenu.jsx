@@ -49,8 +49,8 @@ const AdsScrollMenu = ({ data }) => {
                 );
 
                 const records = response.data.record || [];
-                const auto = records.filter((item) => item.upload_type === "auto").length;
-                const manual = records.filter((item) => item.upload_type === "manual").length;
+                const auto = records.filter((item) => item.upload_type === "manual" && item.style <= 6).length;
+                const manual = records.filter((item) => item.upload_type === "manual" && item.style >= 7).length;
                 const event = records.filter((item) => item.title === "3").length;
                 const direct = records.filter((item) => item.channel === 1).length;
 
