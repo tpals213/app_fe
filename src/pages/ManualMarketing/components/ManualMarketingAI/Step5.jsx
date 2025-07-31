@@ -26,21 +26,18 @@ const Step5 = ({ exData, updateData, aiStyle, onSubmit, onBack, onHome }) => {
     const isValid = !!selectedImage;
 
     const normalizeStyle = (input) => {
-        // int로 주어진 경우
-        const inputStr = String(input).trim();
-
         // 문자열화 된 input 검열
-        if (["1", "2", "3", "4", "5", "6"].includes(inputStr)) {
-            return inputStr;
+        if (["1", "2", "3", "4", "5", "6"].includes(input)) {
+            return input;
         }
 
         // label로 주어진 경우 → 해당하는 key 찾기
-        const found = styleOptions.find(option => option.label === inputStr);
+        const found = styleOptions.find(option => option.label === input);
         return found ? found.key : "1"; // 못 찾으면 기본값 "1"
     };
 
     useEffect(() => {
-        const normalized = normalizeStyle(aiStyle);
+        const normalized = aiStyle;
 
         if (!selectedStyle && normalized) {
             setSelectedStyle(normalized);

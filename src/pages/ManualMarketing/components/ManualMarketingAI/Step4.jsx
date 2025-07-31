@@ -14,14 +14,8 @@ const Step4 = ({ data, exData, updateData, aiTitle, onBack, onNext, onHome }) =>
   
   // AI 추천에 따라 자동 선택
   useEffect(() => {
-    const input = String(aiTitle).trim();
-    let recommended = "매장홍보"; // 기본값
-
-    // 숫자 1~3 → 테마 인덱스로 변환
-    if (["1", "2", "3"].includes(input)) {
-      const index = Number(input) - 1;
-      recommended = themes[index];
-    }
+    const index = Number(aiTitle) - 1;
+    const recommended = themes[index];
 
     // 값 반영
     if (!data.theme) {
