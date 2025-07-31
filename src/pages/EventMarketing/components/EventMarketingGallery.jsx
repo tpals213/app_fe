@@ -97,6 +97,7 @@ const EventMarketingGallery = () => {
             // 기본값 설정
             if (data.age) setSelectedAge(data.age);
             if (data.channel === "카카오톡") setSelectedChannel(data.channel);
+            else if (data.channel === "블로그") setSelectedChannel(data.channel)
             else if (data.subChannel === "스토리") setSelectedChannel("인스타 스토리");
             else setSelectedChannel("인스타그램");
 
@@ -116,9 +117,9 @@ const EventMarketingGallery = () => {
                     "3": "이벤트",
                 };
                 const styleMap = {
-                    "4": "원본 사용",
-                    "5": "배경만 제거",
-                    "6": "배경 AI변경",
+                    "7": "원본 사용",
+                    "8": "배경만 제거",
+                    "9": "배경 AI변경",
                 };
 
                 // 채널

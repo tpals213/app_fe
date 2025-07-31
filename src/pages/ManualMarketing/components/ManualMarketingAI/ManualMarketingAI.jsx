@@ -5,7 +5,7 @@ import Step3 from "./Step3";
 import Step4 from "./Step4";
 import Step5 from "./Step5";
 import { useLocation } from "react-router-dom";
-import axios from "axios";
+// import axios from "axios";
 import { useNavigate } from "react-router-dom";
 
 const ManualMarketingAI = () => {
@@ -41,30 +41,50 @@ const ManualMarketingAI = () => {
     const [aiRec, setAiRec] = useState({})
 
     // AI 추천 가져오기
+    // useEffect(() => {
+    //     const sendGenerateRequest = async () => {
+    //         try {
+    //             const response = await axios.post(
+    //                 `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/manual/ai/reco`,
+    //                 data, // 넘어온 data 사용
+    //                 {
+    //                     headers: {
+    //                         "Content-Type": "application/json",
+    //                     },
+    //                 }
+    //             );
+    //             setAiRec(response.data)
+    //             setAiChannel(response.data.channel)
+    //             setAiTitle(response.data.title)
+    //             setAiAge(response.data.female_text)
+    //             setAiStyle(response.data.style)
+    //         } catch (error) {
+    //             console.error("자동화 광고 생성 중 오류:", error);
+    //             alert("광고 생성에 실패했습니다. 다시 시도해주세요.");
+    //         }
+    //     };
+    //     sendGenerateRequest();
+    // }, [data]);
+
+    // local storage에서 추천값 가져오기
     useEffect(() => {
-        const sendGenerateRequest = async () => {
-            try {
-                const response = await axios.post(
-                    `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/manual/ai/reco`,
-                    data, // 넘어온 data 사용
-                    {
-                        headers: {
-                            "Content-Type": "application/json",
-                        },
-                    }
-                );
-                setAiRec(response.data)
-                setAiChannel(response.data.channel)
-                setAiTitle(response.data.title)
-                setAiAge(response.data.female_text)
-                setAiStyle(response.data.style)
-            } catch (error) {
-                console.error("자동화 광고 생성 중 오류:", error);
-                alert("광고 생성에 실패했습니다. 다시 시도해주세요.");
-            }
-        };
-        sendGenerateRequest();
-    }, [data]);
+        const channel = localStorage.getItem("aiChannel") || "1";
+        const title = localStorage.getItem("aiTitle") || "1";
+        const age = localStorage.getItem("aiAge") || "3";
+        const style = localStorage.getItem("aiStyle") || "1";
+
+        setAiChannel(channel);
+        setAiTitle(title);
+        setAiAge(age);
+        setAiStyle(style);
+
+        setAiRec({
+            channel,
+            title,
+            female_text: age,
+            style,
+        });
+    }, []);
 
     const manualData = {
         ...formData,

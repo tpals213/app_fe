@@ -5,6 +5,34 @@ import RetryColor from "../../../../assets/main/retry_color.png";
 import { toCanvas } from "html-to-image";
 import CameraRegenBottomSheet from "./components/CameraRegenBottomSheet";
 
+const channelMap = {
+    "1": "카카오톡",
+    "2": "인스타 스토리",
+    "3": "인스타그램",
+    "4": "블로그"
+};
+
+const titleMap = {
+    "1": "매장소개",
+    "2": "상품홍보",
+    "3": "이벤트",
+};
+
+const styleMap = {
+    "1": "원본 사용",
+    "2": "배경만 제거",
+    "3": "배경 AI변경",
+};
+
+const ageMap = {
+    "1": "10대",
+    "2": "20대",
+    "3": "30대",
+    "4": "40대",
+    "5": "50대",
+    "6": "60대 이상",
+};
+
 const ManualMarketingCameraResult = () => {
     const location = useLocation();
     const { state, data, origin } = location.state;
@@ -75,13 +103,13 @@ const ManualMarketingCameraResult = () => {
     // 바텀 시트 설정
     const [open, setOpen] = useState(false);
     const [regenChannel, setRegenChannel] = useState(channel);
-    const [aiChannel] = useState(channel);
+    const aiChannel = channelMap[localStorage.getItem("aiTitle") || "1"];
     const [regenTitle, setRegenTitle] = useState(title);
-    const [aiTitle] = useState(title);
+    const aiTitle = titleMap[localStorage.getItem("aiTitle") || "1"];
     const [regenAge, setRegenAge] = useState(core_f);
-    const [aiAge] = useState(core_f);
+    const aiAge = ageMap[localStorage.getItem("aiAge") || "3"];
     const [regenStyle, setRegenStyle] = useState(style);
-    const [aiStyle] = useState(style);
+    const aiStyle = styleMap[localStorage.getItem("aiStyle") || "1"];
 
     // 이미지 선택 되게끔
     const handleImageClick = (index) => {

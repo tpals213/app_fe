@@ -7,7 +7,7 @@ import CameraTitleOptionSheet from "./components/CameraTitleOptionSheet";
 import CameraAgeOptionSheet from "./components/CameraAgeOptionSheet";
 import CameraStyleOptionSheet from "./components/CameraStyleOptionSheet";
 import BottomSheet from "../../../AutoMarketing/components/detailComponents/BottomSheet/BottomSheet";
-import axios from "axios";
+// import axios from "axios";
 import { useLocation } from "react-router-dom";
 
 
@@ -77,16 +77,9 @@ const ManualMarketingCamera = () => {
 
     const [activeSheet, setActiveSheet] = useState(null); // ✅ "channel" | "age" | "title" 등
 
-    const [isLoading, setIsLoading] = useState(false)
+    // const [isLoading, setIsLoading] = useState(false)
 
-    const ageMap = {
-        "1": "10대",
-        "2": "20대",
-        "3": "30대",
-        "4": "40대",
-        "5": "50대",
-        "6": "60대 이상"
-    };
+
 
 
     const handleFileChange = (e) => {
@@ -106,69 +99,65 @@ const ManualMarketingCamera = () => {
 
     // AI자동추천 값 받기
     const aiReco = async () => {
-        setIsLoading(true)
-        try {
-            const response = await axios.post(
-                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/manual/camera/ai/reco`,
-                data,
-                { headers: { "Content-Type": "application/json" } }
-            );
+        // setIsLoading(true)
+        // try {
+        //     const response = await axios.post(
+        //         `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/manual/camera/ai/reco`,
+        //         data,
+        //         { headers: { "Content-Type": "application/json" } }
+        //     );
 
-            const res = response.data;
+        //     const res = response.data;
 
-            // 1. 채널
-            const channelMap = {
-                "1": "카카오톡",
-                "2": "인스타 스토리",
-                "3": "인스타그램",
-            };
-            setSelectedChannel(channelMap[res.channel] || "홍보채널");
-            setAiChannel(channelMap[res.channel] || "홍보채널")
+        const channel = localStorage.getItem("aiChannel") || "1";
+        const title = localStorage.getItem("aiTitle") || "1";
+        const age = localStorage.getItem("aiAge") || "3";
+        const style = localStorage.getItem("aiStyle") || "1";
+
+        // 1. 채널
+        const channelMap = {
+            "1": "카카오톡",
+            "2": "인스타 스토리",
+            "3": "인스타그램",
+            "4": "블로그"
+        };
+        setSelectedChannel(channelMap[channel] || "홍보채널");
+        setAiChannel(channelMap[channel] || "홍보채널")
             // 2. 타이틀
-            const titleMap = {
+        const titleMap = {
                 "1": "매장소개",
                 "2": "상품홍보",
                 "3": "이벤트",
-            };
-            setSelectedTitle(titleMap[res.title] || "맞춤주제");
-            setAiTitle(titleMap[res.title] || "맞춤주제")
+        };
+        setSelectedTitle(titleMap[title] || "맞춤주제");
+        setAiTitle(titleMap[title] || "맞춤주제")
             // 3. 스타일
-            const styleMap = {
-                "1": "원본 사용",
-                "2": "배경만 제거",
-                "3": "배경 AI변경",
-            };
-            setSelectedStyle(styleMap[res.style] || "스타일");
-            setAiStyle(styleMap[res.style] || "스타일")
-            // 4. 연령대
-            if (res.core_f) {
-                let mappedAge = null;
+        const styleMap = {
+            "1": "원본 사용",
+            "2": "배경만 제거",
+            "3": "배경 AI변경",
+        };
 
-                if (typeof res.core_f === "string") {
-                    if (["1", "2", "3", "4", "5", "6"].includes(res.core_f)) {
-                        // 숫자 코드로 들어온 경우
-                        mappedAge = ageMap[res.core_f];
-                    } else {
-                        // "여자 40대 (20.7%)" 같은 문자열인 경우
-                        const extractedAge = res.core_f.match(/(10|20|30|40|50|60)대( 이상)?/)?.[0];
-                        mappedAge = extractedAge === "60대 이상" ? "60대이상" : extractedAge;
-                    }
-                }
+        setSelectedStyle(styleMap[style] || "스타일");
+        setAiStyle(styleMap[style] || "스타일")
 
-                if (mappedAge) {
-                    setSelectedAge(mappedAge);
-                    setAiAge(mappedAge);
-                }
-            }
-
-
-
-        } catch (error) {
-            console.error("요청 실패:", error);
-            alert("저장 오류");
-        } finally {
-            setIsLoading(false)
-        }
+        // 4. 연령대
+        const ageMap = {
+            "1": "10대",
+            "2": "20대",
+            "3": "30대",
+            "4": "40대",
+            "5": "50대",
+            "6": "60대 이상",
+        };
+        setSelectedAge(ageMap[age] || "스타일");
+        setAiAge(ageMap[age] || "스타일")
+        // } catch (error) {
+        //     console.error("요청 실패:", error);
+        //     alert("저장 오류");
+        // } finally {
+        //     setIsLoading(false)
+        // }
     };
 
     const isAllSelected = ![
@@ -325,16 +314,16 @@ const ManualMarketingCamera = () => {
                     <button
                         className="bg-[#7864F9] text-white rounded-xl py-3 w-full flex justify-center items-center"
                         onClick={aiReco}
-                        disabled={isLoading}
+                        // disabled={isLoading}
                     >
-                        {isLoading ? (
+                        {/* {isLoading ? (
                             <div className="w-5 h-5 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
                         ) : (
-                            <>
+                            <> */}
                                 <span className="text-base">AI자동추천</span>
                                 <span className="text-base pl-2">+</span>
-                            </>
-                        )}
+                        {/* </>
+                        )} */}
                     </button>
                     <button
                         className={clsx(

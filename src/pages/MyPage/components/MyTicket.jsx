@@ -173,7 +173,7 @@ const MyTicket = () => {
     // });
 
     const navMyPage = () => {
-        navigate(`/mypage`, { state: { store_business_number } });
+        navigate(`/ads/main`, { state: { storeBusinessNumber: store_business_number } });
     }
 
     return (

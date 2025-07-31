@@ -104,6 +104,7 @@ const EventMarketingCamera = () => {
             else if (data.channel === "블로그") setSelectedChannel(data.channel)
             else if (data.subChannel === "스토리") setSelectedChannel("인스타 스토리");
             else setSelectedChannel("인스타그램");
+
             setSelectedTitle("이벤트");
 
             // aiRec이 존재하면 AI 추천값도 함께 설정
@@ -120,9 +121,9 @@ const EventMarketingCamera = () => {
                     "3": "이벤트",
                 };
                 const styleMap = {
-                    "4": "원본 사용",
-                    "5": "배경만 제거",
-                    "6": "배경 AI변경",
+                    "7": "원본 사용",
+                    "8": "배경만 제거",
+                    "9": "배경 AI변경",
                 };
 
                 // 채널

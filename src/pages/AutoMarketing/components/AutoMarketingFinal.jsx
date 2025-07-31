@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import Bar from "../../../assets/auto/timelinebar.png";
 import Kakao from "../../../assets/sns/kakao.png";
 import Feed from "../../../assets/sns/feed.png";
+import blog from "../../../assets/sns/blog.png";
 import Story from "../../../assets/sns/story.png";
 import Save from "../../../assets/auto/save.png";
 import BottomSheet from "./detailComponents/BottomSheet/BottomSheet";
@@ -16,14 +17,16 @@ const AutoMarketingFinal = () => {
 
     const channelNameMap = {
         "1": "카카오톡",
-        "2": "스토리",
+        "2": "인스타그램 스토리",
         "3": "인스타그램",
+        "4": "네이버 블로그",
     };
 
     const channelIconMap = {
         "1": Kakao,
         "2": Story,
         "3": Feed,
+        "4": blog
     };
 
     const titleNameMap = {
@@ -44,7 +47,7 @@ const AutoMarketingFinal = () => {
     const channelName = channelNameMap[selections?.channel] || "채널";
     const titleName = titleNameMap[selections?.title] || "주제";
     const channelIcon = channelIconMap[selections?.channel];
-    const isInstagram = selections?.channel === "3";
+    // const isInstagram = selections?.channel === "3";
     const ageName = ageMap[selections?.age] || "20대"
 
     const [isSheetOpen, setIsSheetOpen] = useState(false);
@@ -140,7 +143,7 @@ const AutoMarketingFinal = () => {
                         </button>
                     </div>
 
-                    {isInstagram && instaText && (
+                    {instaText && (
                         <div className="p-4">
                             <p className="text-base text-gray-600 whitespace-pre-line">
                                 {instaText}

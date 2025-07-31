@@ -5,7 +5,7 @@ import Event3 from "./components/Event3";
 import Event4 from "./components/Event4";
 import Event5 from "./components/Event5";
 import { useLocation } from "react-router-dom";
-import axios from "axios";
+// import axios from "axios";
 import { useNavigate } from "react-router-dom";
 
 const EventMarketing = () => {
@@ -39,29 +39,47 @@ const EventMarketing = () => {
     const [aiRec, setAiRec] = useState({})
 
     // AI 추천 가져오기
-    useEffect(() => {
-        const sendGenerateRequest = async () => {
-            try {
-                const response = await axios.post(
-                    `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/manual/ai/reco`,
-                    data, // 넘어온 data 사용
-                    {
-                        headers: {
-                            "Content-Type": "application/json",
-                        },
-                    }
-                );
-                setAiRec(response.data)
-                setAiChannel(response.data.channel)
-                setAiAge(response.data.female_text)
-            } catch (error) {
-                console.error("자동화 광고 생성 중 오류:", error);
-                alert("광고 생성에 실패했습니다. 다시 시도해주세요.");
-            }
-        };
-        sendGenerateRequest();
-    }, [data]);
+    // useEffect(() => {
+    //     const sendGenerateRequest = async () => {
+    //         try {
+    //             const response = await axios.post(
+    //                 `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/manual/ai/reco`,
+    //                 data, // 넘어온 data 사용
+    //                 {
+    //                     headers: {
+    //                         "Content-Type": "application/json",
+    //                     },
+    //                 }
+    //             );
+    //             setAiRec(response.data)
+    //             setAiChannel(response.data.channel)
+    //             setAiAge(response.data.female_text)
+    //         } catch (error) {
+    //             console.error("자동화 광고 생성 중 오류:", error);
+    //             alert("광고 생성에 실패했습니다. 다시 시도해주세요.");
+    //         }
+    //     };
+    //     sendGenerateRequest();
+    // }, [data]);
     
+    // localStorage에서 ai 추천값 받기
+        useEffect(() => {
+            const channel = localStorage.getItem("aiChannel") || "";
+            const age = localStorage.getItem("aiAge") || "";
+            const style = localStorage.getItem("aiStyle") || "";
+    
+            setAiChannel(channel);
+            setAiAge(age);
+            // setAiStyle(style);
+    
+            setAiRec({
+                channel,
+                title: "3",
+                female_text: age,
+                style,
+            });
+        }, []);
+
     const storeBusinessNumber = data.store_business_number;
 
     const navHome = () => {

@@ -1,12 +1,12 @@
 import React from "react";
 
 const ageOptions = [
-    { key: "10", label: "10대" },
-    { key: "20", label: "20대" },
-    { key: "30", label: "30대" },
-    { key: "40", label: "40대" },
-    { key: "50", label: "50대" },
-    { key: "60", label: "60대 이상" },
+    { key: "1", label: "10대" },
+    { key: "2", label: "20대" },
+    { key: "3", label: "30대" },
+    { key: "4", label: "40대" },
+    { key: "5", label: "50대" },
+    { key: "6", label: "60대 이상" },
 ];
 
 const AgeOptionSheet = ({ selected, recommended, onSelect }) => {

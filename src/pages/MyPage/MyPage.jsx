@@ -9,7 +9,7 @@ const MyPage = () => {
     const navigate = useNavigate();
     const location = useLocation();
     const data = location.state; // 여기서 data 꺼내기!
-    const storeBusinessNumber = localStorage.getItem("store_business_number")
+    const storeBusinessNumber = data.store_business_number
     const userId = localStorage.getItem("user_id")
 
     const [name, setName] = useState("기본 닉네임")

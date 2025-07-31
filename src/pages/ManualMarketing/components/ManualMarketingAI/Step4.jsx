@@ -22,10 +22,6 @@ const Step4 = ({ data, exData, updateData, aiTitle, onBack, onNext, onHome }) =>
       const index = Number(input) - 1;
       recommended = themes[index];
     }
-    // 문자열 매칭 → 정확한 테마명이면 그대로 사용
-    else if (["매장홍보", "상품소개", "이벤트"].includes(input)) {
-      recommended = input;
-    }
 
     // 값 반영
     if (!data.theme) {

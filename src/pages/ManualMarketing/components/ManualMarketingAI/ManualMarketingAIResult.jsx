@@ -28,7 +28,7 @@ const channelOptions = {
 };
 
 const ageOptions = {
-    "10": "10대", "20": "20대", "30": "30대", "40": "40대", "50": "50대", "60": "60대 이상",
+    "1": "10대", "2": "20대", "3": "30대", "4": "40대", "5": "50대", "6": "60대 이상",
 };
 
 const ManualMarketingAIResult = () => {
@@ -86,7 +86,7 @@ const ManualMarketingAIResult = () => {
 
     // 바텀 시트 초기 값 설정
     // 나이
-    const defaultAge = core_f?.match(/\d{2}/)?.[0] || "30"; // 예: "50" 추출
+    const defaultAge = core_f || "3"; // 예: "50" 추출
     const [selectedAge, setSelectedAge] = useState(defaultAge);
 
     // 주제
@@ -160,7 +160,7 @@ const ManualMarketingAIResult = () => {
                 detail_category_name: menu,
                 road_name: road_name,
                 store_business_number: storeBusinessNumber,
-                ad_text: adText || ""
+                ad_text: adText || "",
             },
         });
     }
@@ -378,7 +378,7 @@ const ManualMarketingAIResult = () => {
                 {activeOption === "age" && (
                     <AgeOptionSheet
                         selected={selectedAge}
-                        recommended={aiRec.female_text.match(/\d{2}/)?.[0]}
+                        recommended={aiRec.female_text}
                         onSelect={(value) => {
                             setSelectedAge(value);
                             setSelections(prev => ({ ...prev, age: value }));

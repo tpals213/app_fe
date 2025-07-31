@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import AdsSwiper from "../../Ads/components/detailComponents/AdsSwiper";
 // import AdsSlider from "../../Ads/components/detailComponents/AdsSlider";
@@ -22,11 +22,11 @@ const titleOptions = {
 };
 
 const channelOptions = {
-    "1": "카카오톡", "2": "인스타스토리", "3": "인스타그램",
+    "1": "카카오톡", "2": "인스타스토리", "3": "인스타그램", "4": "블로그",
 };
 
 const ageOptions = {
-    "10": "10대", "20": "20대", "30": "30대", "40": "40대", "50": "50대", "60": "60대 이상",
+    "1": "10대", "2": "20대", "3": "30대", "4": "40대", "5": "50대", "6": "60대 이상",
 };
 
 const AutoMarketingResult = () => {
@@ -105,25 +105,25 @@ const AutoMarketingResult = () => {
 
     // 바텀 시트 초기 값 설정
     // 나이
-    const defaultAge = core_f?.match(/\d{2}/)?.[0] || "30"; // 예: "50" 추출
-    const recommendedAgeRef = useRef(core_f?.match(/\d{2}/)?.[0] || "30");
-    const [selectedAge, setSelectedAge] = useState(recommendedAgeRef.current);
+    const defaultAge = core_f || "3"
+    const recommendedAge = localStorage.getItem("aiAge") || "3";
+    const [selectedAge, setSelectedAge] = useState(defaultAge);
 
     // 주제
     const defaultTitle = initTitle || "1"; // 문자열 "1"로 고정해야 titleOptions 키와 일치
-    const recommendedTitleRef = useRef(defaultTitle);
+    const recommendedTitle = localStorage.getItem("aiTitle") || "1";
     const [selectedTitle, setSelectedTitle] = useState(defaultTitle);
 
     const [adText, setAdText] = useState(ad_text || "");
 
     // 채널
     const defaultChannel = initChannel || "1";
-    const recommendedChannelRef = useRef(defaultChannel)
+    const recommendedChannel = localStorage.getItem("aiChannel") || "1";
     const [selectedChannel, setSelectedChannel] = useState(defaultChannel)
 
     // 스타일
     const defaultStyle = initStyle || "1";
-    const recommendedStyleRef = useRef(defaultStyle)
+    const recommendedStyle = localStorage.getItem("aiStyle") || "1";
     const [selectedStyle, setSelectedStyle] = useState(defaultStyle)
 
     const [selections, setSelections] = useState({
@@ -297,59 +297,96 @@ const AutoMarketingResult = () => {
     //     }
     // };
 
-    const onUpload = async () => {
-        setIsLoading(true);
-        const index = checkImages[0];
+    // 템플릿 -> 이미지 캡쳐
+    const captureImageFromTemplate = async (index, titlePath, useOptionPath) => {
+        const templateElement = document.getElementById(`template_${titlePath}_${useOptionPath}_${index}`);
+        if (!templateElement) return null;
 
-        let useOptionPath = "";
-        let titlePath = "";
-
-        if (selections.title === "1" || selections.title === "2") titlePath = "intro";
-        else if (selections.title === "3") titlePath = "event";
-
-        if (selections.channel === "1" || selections.channel === "2") {
-            useOptionPath = "4to7";
-        } else if (selections.channel === "3") {
-            useOptionPath = "1to1";
-        }
-
-        const templateElement = document.getElementById(
-            `template_${titlePath}_${useOptionPath}_${index}`
-        );
-
-        if (!templateElement) {
-            if (!index) alert("업로드할 템플릿을 선택해 주세요.");
-            setIsLoading(false);
-            return;
-        }
-
-        // ✅ 깜빡임 제거 (클래스 교체)
         const cursorElements = templateElement.querySelectorAll(".blinking-cursor");
         cursorElements.forEach((el) => {
             el.classList.remove("blinking-cursor");
             el.classList.add("no-blinking");
         });
 
-        // ✅ 테두리 제거 (인라인 스타일로)
         const editableElements = templateElement.querySelectorAll(".editable-text");
         editableElements.forEach((el) => {
-            el.setAttribute("data-prev-border", el.style.border || ""); // 백업
-            el.style.border = "none"; // 제거
+            el.setAttribute("data-prev-border", el.style.border || "");
+            el.style.border = "none";
         });
 
         try {
-            const canvas = await toCanvas(templateElement, {
-                cacheBust: true,
+            const canvas = await toCanvas(templateElement, { cacheBust: true });
+            return canvas.toDataURL("image/png", 1.0);
+        } catch (e) {
+            console.error("캡처 실패:", index, e);
+            return null;
+        } finally {
+            cursorElements.forEach((el) => {
+                el.classList.remove("no-blinking");
+                el.classList.add("blinking-cursor");
             });
+            editableElements.forEach((el) => {
+                el.style.border = el.getAttribute("data-prev-border") || "";
+                el.removeAttribute("data-prev-border");
+            });
+        }
+    };
 
-            const imageData = canvas.toDataURL("image/png", 1.0);
 
-            if (selections.channel === "1") {
-                // 카카오톡
+
+    // 업로드
+    const onUpload = async () => {
+        setIsLoading(true);
+
+        let useOptionPath = "";
+        let titlePath = "";
+
+        if (selections.title === "1" || selections.title === "2") {
+            titlePath = "intro";
+        } else if (selections.title === "3") {
+            titlePath = "event";
+        }
+
+        if (selections.channel === "1" || selections.channel === "2") {
+            useOptionPath = "4to7";
+        } else if (selections.channel === "3" || selections.channel === "4") {
+            useOptionPath = "1to1";
+        }
+
+        const index = checkImages[0];
+        const imageData = await captureImageFromTemplate(index, titlePath, useOptionPath);
+
+        if (!imageData) {
+            alert("이미지 생성 실패");
+            setIsLoading(false);
+            return;
+        }
+
+        try {
+            if (selections.channel === "1" || selections.channel === 1) {
                 window.Android?.shareKakaoTalk(imageData);
-            } else if (selections.channel === "3") {
-                // 인스타그램
+            } else if (selections.channel === "2" || selections.channel === 2) {
+                window.Android?.shareInstagramImageOnly(imageData);
+            } else if (selections.channel === "3" || selections.channel === 3) {
                 window.Android?.shareInstagramBase64(imageData, instaText);
+            } else if (selections.channel === "4" || selections.channel === 4) {
+                const imageDataList = [];
+
+                for (const idx of checkImages) {
+                    const imageData = await captureImageFromTemplate(idx, titlePath, useOptionPath);
+                    if (imageData) {
+                        imageDataList.push(imageData);
+                    }
+                }
+
+                if (imageDataList.length === 0) {
+                    alert("하나 이상의 이미지가 필요합니다.");
+                    setIsLoading(false);
+                    return;
+                }
+
+                // ✅ Android로 여러 개의 이미지 + 텍스트 전달
+                window.Android?.shareBlog?.(JSON.stringify(imageDataList), instaText);
             } else {
                 alert("지원하지 않는 채널입니다.");
             }
@@ -364,20 +401,8 @@ const AutoMarketingResult = () => {
             });
         } catch (error) {
             console.error("Error capturing high-quality image:", error);
-            alert("이미지 생성 중 오류가 발생했습니다.");
+            alert("이미지 저장 중 오류가 발생했습니다.");
         } finally {
-            // ✅ 깜빡임 복원
-            cursorElements.forEach((el) => {
-                el.classList.remove("no-blinking");
-                el.classList.add("blinking-cursor");
-            });
-
-            // ✅ 테두리 복원
-            editableElements.forEach((el) => {
-                el.style.border = el.getAttribute("data-prev-border") || "";
-                el.removeAttribute("data-prev-border");
-            });
-
             setIsLoading(false);
         }
     };
@@ -428,7 +453,7 @@ const AutoMarketingResult = () => {
                 {activeOption === "channel" && (
                     <ChannelOptionSheet
                         selected={selectedChannel}
-                        recommended={recommendedChannelRef.current}
+                        recommended={recommendedChannel}
                         onSelect={(value) => {
                             setSelectedChannel(value);
                             setSelections(prev => ({ ...prev, channel: value }));
@@ -439,7 +464,7 @@ const AutoMarketingResult = () => {
                 {activeOption === "title" && (
                     <TitleOptionSheet
                         selected={selectedTitle}
-                        recommended={recommendedTitleRef.current}
+                        recommended={recommendedTitle}
                         onSelect={(value) => {
                             setSelectedTitle(value);
                             setSelections(prev => ({ ...prev, title: value }));
@@ -457,7 +482,7 @@ const AutoMarketingResult = () => {
                 {activeOption === "age" && (
                     <AgeOptionSheet
                         selected={selectedAge}
-                        recommended={recommendedAgeRef.current}
+                        recommended={recommendedAge}
                         onSelect={(value) => {
                             setSelectedAge(value);
                             setSelections(prev => ({ ...prev, age: value }));
@@ -468,7 +493,7 @@ const AutoMarketingResult = () => {
                 {activeOption === "style" && (
                     <StyleOptionSheet
                         selected={selectedStyle}
-                        recommended={recommendedStyleRef.current}
+                        recommended={recommendedStyle}
                         storeBusinessNumber={storeBusinessNumber}
                         onSelect={(value) => {
                             setSelectedStyle(value);

@@ -30,7 +30,7 @@ const AutoMarketingPromptLoading = () => {
             const mainData = {
                 ...data,
             };
-            console.log(mainData)
+
 
             try {
                 const response = await axios.post(
