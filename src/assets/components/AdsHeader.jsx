@@ -1,116 +1,13 @@
 import React, { useState } from "react";
-import { Swiper, SwiperSlide } from "swiper/react";
-import "swiper/css";
-import "swiper/css/pagination";
-import { Pagination } from "swiper/modules";
 import AdsAlarm from "./AdsAlarm";
 import AdsSideBar from "./AdsSideBar";
-import AI from "../icon/star_icon.png";
-import { useNavigate } from "react-router-dom";
 // import axios from "axios";
 import { FiMenu } from "react-icons/fi"; // 상단에 추가
 
 
-const AdsHeader = ({ imageList, data, token, tokenValid }) => {
+const AdsHeader = ({ data, token, tokenValid, tab }) => {
 
-  const navigate = useNavigate();
   const [isSidebarOpen, setSidebarOpen] = useState(false);
-  const [activeIndex, setActiveIndex] = useState(0);
-
-  const aiAgeMap = {
-    "1": "10대",
-    "2": "20대",
-    "3": "30대",
-    "4": "40대",
-    "5": "50대",
-    "6": "60대이상"
-  }
-
-  const aiChannelMap = {
-    "1": "카카오톡",
-    "2": "인스타그램 스토리",
-    "3": "인스타그램 피드",
-    "4": "네이버 블로그",
-  }
-
-  const aiStyleMap = {
-    "1": "3D감성",
-    "2": "포토실사",
-    "3": "캐릭터/만화",
-    "4": "레트로",
-    "5": "AI모델",
-    "6": "예술"
-  }
-
-  const aiAge = localStorage.getItem("aiAge");
-  const aiChannel = localStorage.getItem("aiChannel");
-  const aiStyle = localStorage.getItem("aiStyle");
-
-  const displayAge = aiAgeMap[aiAge];
-  const displayChannel = aiChannelMap[aiChannel];
-  const displayStyle = aiStyleMap[aiStyle];
-
-  const normalizedImageList = Array.isArray(imageList) ? imageList : [imageList];
-
-  // 슬라이드 인덱스에 따라 바뀌는 문구
-  const captions = [
-    {
-      title: "오늘의 AI 추천 마케팅",
-      line1: "#" + displayAge + " #" + displayChannel + " #" + displayStyle
-    },
-    {
-      title: "내 사진을 올려보세요!",
-    },
-    {
-      title: "좋은 가게에도 홍보루틴이 필요합니다.",
-      line1: "AI 가 대신 올려주는 스마트 마케팅 wizAD,",
-      line2: "점주님은 장사에만 집중하세요",
-
-    },
-    // {
-    //   title: "AI 추천 마케팅",
-    //   line1: "맑은 오후, 10대 타깃 전략",
-    //   line2: "키치한 3D 스타일로",
-    //   line3: "이목 집중 유도",
-    // },
-  ];
-
-  const hardcodedImage = {
-    path: require("../../assets/main/header.png"),
-    design_id: 99
-  };
-
-  const headerImage3 = {
-    path: require("../../assets/main/headerImage3.png"),
-    design_id: 100
-  }
-
-  const mergedImageList = [...normalizedImageList, hardcodedImage, headerImage3];
-
-  // const navMyPage = () => {
-  //   navigate(`/mypage`, { state: data });
-  // }
-
-  const navAutoPage = () => {
-    const currentImage = mergedImageList[activeIndex];
-
-    if (currentImage.design_id === 99) {
-      navigate(`/manual/marketing`, {
-        state: { ...data, fromHeader: true },
-      });
-      return;
-    }
-    if (currentImage.design_id === 100) {
-      // 앱 사용법 보기 처리 등
-      return;
-    }
-
-    navigate(`/auto/marketing/prompt/loading`, {
-      state: {
-        data: data,
-      },
-    });
-  };
 
   return (
     <div className="relative w-full p-4">
@@ -123,11 +20,21 @@ const AdsHeader = ({ imageList, data, token, tokenValid }) => {
           >
             <FiMenu className="w-6 h-6 text-black" />
           </button>
-
-          <div className="flex flex-col justify-center">
-            <p className="text-2xl font-semibold text-black">{data.store_name}</p>
-            <p className="text-sm text-gray-400">{data.road_name}</p>
-          </div>
+          {tab === "home" && (
+            <div className="flex flex-col justify-center">
+              <p className="text-2xl font-semibold text-black">{data.store_name}</p>
+              <p className="text-sm text-gray-400">{data.road_name}</p>
+            </div>
+          )}
+          {tab === "reserve" && (
+            <p className="text-2xl font-semibold text-black">광고 예약</p>
+          )}
+          {tab === "report" && (
+            <p className="text-2xl font-semibold text-black">AI 리포트</p>
+          )}
+          {tab === "mypage" && (
+            <p className="text-2xl font-semibold text-black">마이페이지</p>
+          )}
         </div>
 
         {/* 오른쪽 알림 */}
@@ -136,100 +43,18 @@ const AdsHeader = ({ imageList, data, token, tokenValid }) => {
         </div>
       </div>
 
-
-      <div className="pt-4">
-        <p className=''>
-          잔여 토큰 : &nbsp;
-          <span className="text-[#634EE8]">{token || 0} </span>
-          | 유효 기간 :
-          <span className="text-[#634EE8]"> {tokenValid || "기한 없음"} </span>
-        </p>
-      </div>
-      {/* Swiper 영역 */}
-      <div className="pt-8">
-        <Swiper
-          modules={[Pagination]}
-          pagination={{
-            el: ".custom-pagination",
-            clickable: true,
-            bulletClass: "custom-bullet",
-            bulletActiveClass: "custom-bullet-active",
-          }}
-          loop={mergedImageList.length > 1}
-          onSlideChange={(swiper) => setActiveIndex(swiper.realIndex)}
-          className="w-full aspect-[1.6/1] relative rounded-2xl overflow-hidden" // ✅ 비율 고정
-          touchEventsTarget="container"
-        >
-          {mergedImageList.map((img, index) => (
-            <SwiperSlide key={index} className="relative w-full h-full">
-              {index === 1 && img.design_id === 99 ? (
-                <div className="w-full h-full bg-[#B66DFF] flex items-center justify-center">
-                  <img
-                    src={img.path}
-                    alt={`직접 업로드 이미지 ${index + 1}`}
-                    className="w-4/5 h-4/5 object-contain rounded-xl"
-                  />
-                </div>
-              ) : (
-                <img
-                  src={img.path}
-                  alt={`슬라이드 이미지 ${index + 1}`}
-                  className="w-full h-full object-cover rounded-xl"
-                />
-              )}
-            </SwiperSlide>
-          ))}
-        </Swiper>
-        {/* 페이지네이션 */}
-        <div className="custom-pagination absolute bottom-2 left-0 right-0 flex justify-center z-20"></div>
-      </div>
-
-      {/* 마케팅하기 문구 영역 */}
-      <div className="absolute bottom-1 p-8 left-0 right-0 flex flex-col items-start z-10 pointer-events-none">
-        <div>
-          <p className="text-white text-2xl font-extrabold pb-2">
-            {captions[activeIndex]?.title}
-          </p>
-          <p className="text-white text-lg">{captions[activeIndex]?.line1}</p>
-          <p className="text-white text-lg">{captions[activeIndex]?.line2}</p>
-          <p className="text-white text-lg">{captions[activeIndex]?.line3}</p>
-        </div>
-
-        {/* 버튼 렌더링 */}
+      {tab === "home" && (
         <div className="pt-4">
-          {mergedImageList[activeIndex]?.design_id === 99 ? (
-            <div className="pointer-events-auto">
-              <button
-                onClick={navAutoPage}
-                className="cursor-pointer border border-[#8A19D6] bg-[#8A19D6] rounded-xl px-8 py-2 flex items-center"
-              >
-                <span className="text-white text-base">사진 올리기</span>
-                <img src={require("../icon/camera_icon.png")} alt="카메라 아이콘" className="inline-block pl-2" />
-              </button>
-            </div>
-          ) : mergedImageList[activeIndex]?.design_id === 100 ? (
-            <div className="pointer-events-auto">
-              <button
-                // onClick={navManualPage} // 예시: 다른 동작을 원할 경우 별도 함수
-                className="cursor-pointer border border-[#8A19D6] bg-[#8A19D6] rounded-xl px-8 py-2 flex items-center"
-              >
-                <span className="text-white text-base">앱 사용법 보기</span>
-              </button>
-            </div>
-          ) : (
-            <div className="pointer-events-auto flex gap-4">
-              <div
-                onClick={navAutoPage}
-                className="cursor-pointer border-2 border-white rounded-xl px-8 py-2 flex items-center"
-              >
-                <span className="text-white font-bold">광고 만들기</span>
-                <img src={AI} alt="AI 아이콘" className="inline-block pl-2" />
-              </div>
-            </div>
-          )}
-
+          <p className=''>
+            잔여 토큰 : &nbsp;
+            <span className="text-[#634EE8]">{token || 0} </span>
+            | 유효 기간 :
+            <span className="text-[#634EE8]"> {tokenValid || "기한 없음"} </span>
+          </p>
         </div>
-      </div>
+      )}
+
+
 
       {/* 사이드바 및 배경 오버레이 */}
       <AdsSideBar isOpen={isSidebarOpen} onClose={() => setSidebarOpen(false)} data={data} />

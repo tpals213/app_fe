@@ -1,15 +1,13 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { FiEdit2 } from "react-icons/fi";
-import { useLocation } from "react-router-dom";
 import axios from "axios";
 import { FiChevronRight } from "react-icons/fi";
 
-const MyPage = () => {
+const MyPage = ({ data }) => {
     const navigate = useNavigate();
-    const location = useLocation();
-    const data = location.state; // 여기서 data 꺼내기!
-    const storeBusinessNumber = data.store_business_number
+
+    const storeBusinessNumber = localStorage.getItem("store_business_number")
     const userId = localStorage.getItem("user_id")
 
     const [name, setName] = useState("기본 닉네임")
@@ -128,9 +126,7 @@ const MyPage = () => {
         navigate(`/myInfo`, { state: info });
     }
 
-    const returnHome = () => {
-        navigate("/ads/main", { state: { storeBusinessNumber } });
-    }
+
 
 
     const formatPhone = (rawPhone) => {
@@ -164,14 +160,6 @@ const MyPage = () => {
 
     return (
         <div className="min-h-screen bg-white px-3 pt-6 pb-2">
-            {/* 상단 헤더 */}
-            <div className="flex items-center justify-start pb-6">
-                <div className="pr-4 pl-2">
-                    <button onClick={returnHome}>✕</button>
-                </div>
-                <h1 className="text-xl font-bold">마이 페이지</h1>
-            </div>
-
 
             {/* 매장 정보 */}
             <div className="border-b pb-4 ">

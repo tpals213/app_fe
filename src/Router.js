@@ -24,6 +24,7 @@ const Router = () => {
 
 
         <Route path="/ads/main" element={<AdsModalPage type="main" />} />
+        <Route path="/ads/reserve" element={<AdsModalPage type="reserve" />} />
 
         <Route path="/auto/marketing/prompt/loading" element={<AdsModalPage type="autoPrompt" />}/>
         <Route path="/auto/marketing" element={<AdsModalPage type="auto" />}/>

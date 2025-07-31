@@ -136,12 +136,12 @@ const AdsScrollMenu = ({ data }) => {
                         <button
                             key={item.id}
                             onClick={() => redirect(item.id)}
-                            className="flex flex-col items-start p-2 w-32 h-32 rounded-lg shadow-md bg-gray-300 text-white flex-shrink-0
+                            className="flex flex-col items-start p-2 w-28 h-28 rounded-lg shadow-md bg-gray-300 text-white flex-shrink-0
                        hover:bg-[#B3FA60CC] active:bg-[#B3FA60CC]
                        hover:text-black active:text-black
                        transition-colors duration-200"
                         >
-                            <div className="w-10 h-10 bg-gray-300 border border-white rounded-full flex items-center justify-center">
+                            <div className="w-8 h-8 bg-gray-300 border border-white rounded-full flex items-center justify-center">
                                 <img
                                     src={item.icon}
                                     alt={`${item.label} 아이콘`}

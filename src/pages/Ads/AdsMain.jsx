@@ -1,0 +1,143 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import Home from "./components/AdsHome"
+import Reserve from "./components/AdsReserve"
+import Mypage from "../MyPage/MyPage"
+import AdsMenuBar from "./components/detailComponents/AdsMenuBar";
+import { useLocation } from "react-router-dom";
+import { format } from 'date-fns';
+import axios from 'axios';
+import AdsHeader from '../../assets/components/AdsHeader';
+import Main from "../../assets/main/main.png"
+
+const AdsMain = () => {
+    const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const [tab, setTab] = useState("home");
+    const [loading, setLoading] = useState(false);
+    const [tokenAll, setTokenAll] = useState(0);
+    const [tokenValid, setTokenValid] = useState(null);
+    const [instaInfo, setInstaInfo] = useState(null);
+    const [appData, setAppData] = useState("")
+    const [error, setError] = useState(null);
+    const [showSheet, setShowSheet] = useState(false);
+
+    const location = useLocation();
+    const { storeBusinessNumber } = location.state || {};
+
+    const today = useMemo(() => format(new Date(), 'yyyy-MM-dd'), []);
+
+    
+
+    const closeMenu = () => {
+        if (isMenuOpen) {
+            setIsMenuOpen(false);
+        }
+    }
+
+    useEffect(() => {
+        const fetchInitialData = async () => {
+            try {
+                setLoading(true);
+                const response = await axios.post(
+                    `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/select/init/info`,
+                    null,
+                    { params: { store_business_number: storeBusinessNumber } }
+                );
+                const { all_image_list, insta_info, ...appData } = response.data;
+                setAppData(appData)
+                console.log(response.data)
+                setInstaInfo(insta_info);
+                const ageDigit = response.data.ai_age[0];
+                const aiReco = response.data.ai_data;
+                localStorage.setItem("aiAge", ageDigit);
+                localStorage.setItem("aiStyle", aiReco[0]);
+                localStorage.setItem("aiCopy", aiReco[1]);
+                localStorage.setItem("aiChannel", aiReco[2]);
+                localStorage.setItem("aiTitle", aiReco[3]);
+                localStorage.setItem("aiDay", aiReco[4]);
+                localStorage.setItem("aiTime", aiReco[5]);
+                console.log(response.data);
+            } catch (err) {
+                console.error("❌ 초기 데이터 로드 실패:", err);
+                setError("조회 실패")
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        if (storeBusinessNumber) {
+            fetchInitialData();
+        }
+    }, [storeBusinessNumber, today]);
+
+    useEffect(() => {
+        const user_id = localStorage.getItem("user_id");
+
+        const fetchToken = async () => {
+            try {
+                const tokenResponse = await axios.get(
+                    `${process.env.REACT_APP_FASTAPI_ADS_URL}/ticket/token`,
+                    { params: { user_id } }
+                );
+                const { onetime, subscription, valid_until } = tokenResponse.data;
+                setTokenAll(onetime + subscription);
+                setTokenValid(valid_until);
+            } catch (err) {
+                console.error("❌ 토큰 정보 조회 실패:", err);
+            }
+        };
+
+        fetchToken();
+    }, []);
+
+
+    const renderPage = () => {
+        switch (tab) {
+            case "home": return <Home appData={appData} instaInfo={instaInfo} showSheet={showSheet} setShowSheet={setShowSheet}/>;
+            case "reserve": return <Reserve data = {appData} />;
+            case "mypage": return <Mypage data = {appData}/>;
+            default: return <Home />;
+        }
+    };
+
+
+    if (loading) {
+        return (
+            <div className="inset-0 flex flex-col items-center justify-center h-screen bg-white z-50">
+                <img className='w-full h-full' src={Main} alt="" />
+            </div>
+        );
+    }
+
+    if (error) {
+        return (
+            <div className="inset-0 flex items-center justify-center h-screen bg-white z-50">
+                <p className="text-red-500 text-lg font-semibold">{error}</p>
+            </div>
+        );
+    }
+
+
+    return (
+        <div className=" " onClick={closeMenu}>
+            <div className="flex justify-between items-center">
+                <AdsHeader
+                    data={appData}
+                    token={tokenAll}
+                    tokenValid={tokenValid}
+                    tab = {tab}
+                />
+            </div>
+            <div>
+                
+            </div>
+            <div className='min-h-[55vh]'>
+                {renderPage()}
+            </div>
+            <div className="fixed bottom-0 left-0 w-full px-6 flex gap-4 bg-white py-2">
+                <AdsMenuBar tab={tab} setTab={setTab} data = {appData} />
+            </div>
+        </div>
+    );
+};
+
+export default AdsMain;

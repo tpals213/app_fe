@@ -9,7 +9,12 @@ import Admin from "./Admin/Admin"
 import Fee from "./Fee/Fee";
 import AdsLogin from "./AdsLogin/AdsLogin";
 import AdsRegister from "./AdsLogin/AdsRegister";
-import AdsMain from "./Ads/components/AdsMain";
+
+
+import AdsMain from "./Ads/AdsMain";
+import AdsReserve from "./Ads/components/AdsReserve"
+
+
 import AdsNotice from "./Notice/AdsNotice";
 import AdsNoticeCreate from "./Notice/components/AdsNoticeCreate";
 import AdsNoticeDetail from "./Notice/components/AdsNoticeDetail";
@@ -71,7 +76,11 @@ const AdsModalPage = ({ type }) => {
     login: <AdsLogin isOpen={true} onClose={handleClose} storeBusinessNumber={storeBusinessNumber} />,
     appLogin: <AdsLoginApp />,
     register: <AdsRegister />,
-    main: <AdsMain isOpen={true} onClose={handleClose}  />,
+
+
+    main: <AdsMain   />,
+    reserve: <AdsReserve   />,
+
     notice: <AdsNotice />,
     create: <AdsNoticeCreate />,
     detail: <AdsNoticeDetail notice_no={notice_no} />,
