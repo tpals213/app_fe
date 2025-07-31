@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import "./AdsMainBottomSheet.css";
 
-const AdsMainBottomSheet = ({ isOpen, onClose, children, instaInfo }) => {
-  console.log(instaInfo)
+const AdsMainBottomSheet = ({ isOpen, onClose, instaInfo }) => {
+
   const [translateY, setTranslateY] = useState(100);
   const startY = useRef(null);
 

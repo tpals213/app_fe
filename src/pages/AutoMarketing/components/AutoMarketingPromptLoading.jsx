@@ -6,7 +6,7 @@ import FlipNumbers from "react-flip-numbers";
 
 const AutoMarketingPromptLoading = () => {
     const location = useLocation();
-    const { data, prompt, designId } = location.state;
+    const { data } = location.state;
     const storeBusinessNumber = data.store_business_number
     const navigate = useNavigate();
 
@@ -29,9 +29,8 @@ const AutoMarketingPromptLoading = () => {
             const start = Date.now();
             const mainData = {
                 ...data,
-                prompt: prompt,
-                designId: designId,
             };
+            console.log(mainData)
 
             try {
                 const response = await axios.post(

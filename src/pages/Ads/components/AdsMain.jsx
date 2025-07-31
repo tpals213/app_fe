@@ -90,7 +90,7 @@ const AdsMain = ({ isOpen }) => {
                     null,
                     { params: { store_business_number: storeBusinessNumber } }
                 );
-                const { all_image_list, ...appDataOnly } = response.data;
+                const { all_image_list, insta_info, ...appDataOnly } = response.data;
                 setInstaInfo(response.data.insta_info); // 인스타 정보 저장
 
                 // ✅ appData 저장 (init_data + image_list)

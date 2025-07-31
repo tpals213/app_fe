@@ -11,35 +11,35 @@ import { useNavigate } from "react-router-dom";
 import { FiMenu } from "react-icons/fi"; // 상단에 추가
 
 
-const AdsHeader = ({ imageList, data, showPop, setShowPop, token, tokenValid }) => {
+const AdsHeader = ({ imageList, data, token, tokenValid }) => {
 
   const navigate = useNavigate();
   const [isSidebarOpen, setSidebarOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
 
   const aiAgeMap = {
-    "1" : "10대",
-    "2" : "20대",
-    "3" : "30대",
-    "4" : "40대",
-    "5" : "50대",
-    "6" : "60대이상"
+    "1": "10대",
+    "2": "20대",
+    "3": "30대",
+    "4": "40대",
+    "5": "50대",
+    "6": "60대이상"
   }
 
   const aiChannelMap = {
-    "1" : "카카오톡",
-    "2" : "인스타그램 스토리",
-    "3" : "인스타그램 피드",
-    "4" : "네이버 블로그",
+    "1": "카카오톡",
+    "2": "인스타그램 스토리",
+    "3": "인스타그램 피드",
+    "4": "네이버 블로그",
   }
 
   const aiStyleMap = {
-    "1" : "3D감성",
-    "2" : "포토실사",
-    "3" : "캐릭터/만화",
-    "4" : "레트로",
-    "5" : "AI모델",
-    "6" : "예술"
+    "1": "3D감성",
+    "2": "포토실사",
+    "3": "캐릭터/만화",
+    "4": "레트로",
+    "5": "AI모델",
+    "6": "예술"
   }
 
   const aiAge = localStorage.getItem("aiAge");
@@ -48,7 +48,9 @@ const AdsHeader = ({ imageList, data, showPop, setShowPop, token, tokenValid }) 
 
   const displayAge = aiAgeMap[aiAge];
   const displayChannel = aiChannelMap[aiChannel];
-  const displayStyle= aiStyleMap[aiStyle];
+  const displayStyle = aiStyleMap[aiStyle];
+
+  const normalizedImageList = Array.isArray(imageList) ? imageList : [imageList];
 
   // 슬라이드 인덱스에 따라 바뀌는 문구
   const captions = [
@@ -83,7 +85,7 @@ const AdsHeader = ({ imageList, data, showPop, setShowPop, token, tokenValid }) 
     design_id: 100
   }
 
-  const mergedImageList = imageList.length === 1 ? [...imageList, hardcodedImage, headerImage3] : imageList;
+  const mergedImageList = [...normalizedImageList, hardcodedImage, headerImage3];
 
   // const navMyPage = () => {
   //   navigate(`/mypage`, { state: data });
@@ -92,24 +94,20 @@ const AdsHeader = ({ imageList, data, showPop, setShowPop, token, tokenValid }) 
   const navAutoPage = () => {
     const currentImage = mergedImageList[activeIndex];
 
-    // 하드코딩 이미지일 경우에는 다른 페이지 or 무시 or 다르게 처리
     if (currentImage.design_id === 99) {
       navigate(`/manual/marketing`, {
-        state: {
-          ...data,
-          fromHeader: true,
-        },
+        state: { ...data, fromHeader: true },
       });
       return;
     }
-    const prompt = imageList[activeIndex]?.prompt || "";  // 안전하게 접근
-    const design_id = imageList[activeIndex]?.design_id || "";  // 안전하게 접근
+    if (currentImage.design_id === 100) {
+      // 앱 사용법 보기 처리 등
+      return;
+    }
 
     navigate(`/auto/marketing/prompt/loading`, {
       state: {
         data: data,
-        prompt: prompt,
-        designId: design_id
       },
     });
   };
