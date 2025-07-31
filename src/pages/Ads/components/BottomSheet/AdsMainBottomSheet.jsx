@@ -61,9 +61,13 @@ const AdsMainBottomSheet = ({ isOpen, onClose, children, instaInfo }) => {
             </div>
             <div className="pt-4">
               <p>최근 광고 효과 총점</p>
-              <p>포스팅 수 : {instaInfo.posts}</p>
-              <p>팔로워 수 : {instaInfo.followers}</p>
-              <p>팔로잉 수 : {instaInfo.following}</p>
+              {instaInfo && (
+                <>
+                  <p>포스팅 수 : {instaInfo.posts}</p>
+                  <p>팔로워 수 : {instaInfo.followers}</p>
+                  <p>팔로잉 수 : {instaInfo.following}</p>
+                </>
+              )}
             </div>
           </div>
         </div>
