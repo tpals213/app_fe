@@ -11,7 +11,8 @@ import { useNavigate } from "react-router-dom";
 import { FiMenu } from "react-icons/fi"; // 상단에 추가
 
 
-const AdsHeader = ({ imageList, data, showPop, setShowPop, token, tokenValid }) => {
+const AdsHeader = ({ imageList, data, showPop, setShowPop, token, tokenValid, todayTip }) => {
+
   const navigate = useNavigate();
   const [isSidebarOpen, setSidebarOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -49,9 +50,7 @@ const AdsHeader = ({ imageList, data, showPop, setShowPop, token, tokenValid }) 
   const captions = [
     {
       title: "AI 추천 마케팅",
-      line1: "청명한 오늘, 20대 고객에게",
-      line2: "인스타 스토리에 지브리스타일로",
-      line3: "마케팅해보기",
+      line1: todayTip
     },
     {
       title: "내 사진을 올려보세요!",

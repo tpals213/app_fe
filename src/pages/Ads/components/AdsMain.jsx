@@ -7,8 +7,8 @@ import "./../../../styles/swiper.css";
 import "./../../../styles/drag.css";
 import "../../../styles/templateFont.css"
 import AdsHeader from '../../../assets/components/AdsHeader';
-import InstaIcon from "../../../assets/sns/insta.png";
-import Arrow from "../../../assets/main/arrow_icon.png";
+// import InstaIcon from "../../../assets/sns/insta.png";
+// import Arrow from "../../../assets/main/arrow_icon.png";
 import AdsScrollMenu from './detailComponents/AdsScrollMenu';
 import mainAppData from "../../../stores/mainAppData"
 import imageList from '../../../stores/imageList';
@@ -18,6 +18,7 @@ import Insta from "../../../assets/main/insta.png"
 import Blog from "../../../assets/main/blog.png"
 import Band from "../../../assets/main/band.png"
 import BottomSheet from '../../../pages/AutoMarketing/components/detailComponents/BottomSheet/BottomSheet';
+import AdsMainBottomSheet from './BottomSheet/AdsMainBottomSheet';
 import { FiChevronRight } from "react-icons/fi";
 import AdsMenuBar from "./detailComponents/AdsMenuBar"
 
@@ -33,6 +34,8 @@ const AdsMain = ({ isOpen }) => {
     const { storeBusinessNumber } = location.state || {};
     const [instaInfo, setInstaInfo] = useState(null);
     const [showPop, setShowPop] = useState(false);
+    const [showSheet, setShowSheet] = useState(false);
+    const [todayTip, setTodayTip] = useState("")
 
     // 아무곳 클릭해도 메뉴 닫기
     const closeMenu = () => {
@@ -47,19 +50,19 @@ const AdsMain = ({ isOpen }) => {
         setIsMenuOpen(false);
     };
 
-    const imei = (
-        (Number(instaInfo?.posts || 0) * 0.3 +
-            Number(instaInfo?.followers || 0) * 0.6 +
-            Number(instaInfo?.following || 0) * 0.1
-        ) / 100
-    ).toFixed(2);
+    // const imei = (
+    //     (Number(instaInfo?.posts || 0) * 0.3 +
+    //         Number(instaInfo?.followers || 0) * 0.6 +
+    //         Number(instaInfo?.following || 0) * 0.1
+    //     ) / 100
+    // ).toFixed(2);
 
-    const items = [
-        { label: "게시물 수", value: instaInfo?.posts || "0" },
-        { label: "팔로워", value: instaInfo?.followers || "0" },
-        { label: "팔로우", value: instaInfo?.following || "0" },
-        { label: "I-MEI", value: imei },
-    ];
+    // const items = [
+    //     { label: "게시물 수", value: instaInfo?.posts || "0" },
+    //     { label: "팔로워", value: instaInfo?.followers || "0" },
+    //     { label: "팔로우", value: instaInfo?.following || "0" },
+    //     { label: "I-MEI", value: imei },
+    // ];
 
 
     useEffect(() => {
@@ -95,6 +98,7 @@ const AdsMain = ({ isOpen }) => {
 
                 // ✅ all_image_list는 zustand 별도 저장소로
                 setImageList(storeBusinessNumber, all_image_list);
+                setTodayTip(response.data.today_tip)
                 const ageDigit = response.data.ai_age[0];  // 첫 글자만: "4"
                 const aiReco = response.data.ai_data
                 localStorage.setItem("aiAge", ageDigit);
@@ -167,13 +171,21 @@ const AdsMain = ({ isOpen }) => {
                     <div className='min-h-[90vh]'>
                         {/* 헤더 영역 */}
                         <div className="flex justify-between items-center">
-                            <AdsHeader imageList={appData.image_list} data={appData} showPop={showPop} setShowPop={setShowPop} token={tokenAll} tokenValid={tokenValid} />
+                            <AdsHeader 
+                                imageList={appData.image_list} 
+                                data={appData} 
+                                showPop={showPop} 
+                                etShowPop={setShowPop} 
+                                token={tokenAll} 
+                                tokenValid={tokenValid} 
+                                todayTip = {todayTip}
+                            />
                         </div>
 
                         <div className='pt-8 px-4'>
                             <div className="flex justify-between items-center">
                                 <p className="font-bold text-xl">마케팅 리포트</p>
-                                <div className="flex items-center text-sm text-gray-600 cursor-pointer">
+                                <div className="flex items-center text-sm text-gray-600 cursor-pointer" onClick={() => setShowSheet(true)}>
                                     <span>상세보기</span>
                                     <FiChevronRight className="w-6 h-6" />
                                 </div>
@@ -226,6 +238,11 @@ const AdsMain = ({ isOpen }) => {
                     </div>
                     <div className='p-4'>
                         <AdsMenuBar fixedKey  = "home" data={appData}/>
+                    </div>
+                    <div>
+                        <AdsMainBottomSheet isOpen={showSheet} onClose={() => setShowSheet(false)} instaInfo = {instaInfo}>
+
+                        </AdsMainBottomSheet>
                     </div>
                     <BottomSheet isOpen={showPop} onClose={() => setShowPop(false)} height="h-[45vh]">
                         <h2 className="text-lg font-bold pb-4">AI가 제시하는 오늘의 마케팅 추천</h2>

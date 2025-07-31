@@ -18,7 +18,7 @@ const menuList = [
 const AdsMenuBar = ({ fixedKey, data }) => {
     const location = useLocation();
     const navigate = useNavigate();
-    console.log(data)
+
     const getActiveKey = () => {
         if (fixedKey) return fixedKey;  // ✅ 외부에서 고정
         const path = location.pathname;
