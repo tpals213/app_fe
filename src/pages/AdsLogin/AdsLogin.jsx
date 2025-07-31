@@ -41,8 +41,9 @@ const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
                 }
             );
             if (response.data.success) {
-                const { user_id, type } = response.data;
+                const { user_id, type, store_business_number } = response.data;
                 localStorage.setItem("user_id", user_id);
+                localStorage.setItem("store_business_number", store_business_number)
                 // ✅ 사용자 유형에 따라 분기 처리
                 if (type === "admin") {
                     navigate("/ads/admin", { state: { type: type } });

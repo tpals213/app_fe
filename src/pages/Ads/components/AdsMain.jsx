@@ -35,7 +35,7 @@ const AdsMain = ({ isOpen }) => {
     const [instaInfo, setInstaInfo] = useState(null);
     const [showPop, setShowPop] = useState(false);
     const [showSheet, setShowSheet] = useState(false);
-    const [todayTip, setTodayTip] = useState("")
+    // const [todayTip, setTodayTip] = useState("")
 
     // 아무곳 클릭해도 메뉴 닫기
     const closeMenu = () => {
@@ -98,7 +98,7 @@ const AdsMain = ({ isOpen }) => {
 
                 // ✅ all_image_list는 zustand 별도 저장소로
                 setImageList(storeBusinessNumber, all_image_list);
-                setTodayTip(response.data.today_tip)
+                // setTodayTip(response.data.today_tip)
                 const ageDigit = response.data.ai_age[0];  // 첫 글자만: "4"
                 const aiReco = response.data.ai_data
                 localStorage.setItem("aiAge", ageDigit);
@@ -178,7 +178,6 @@ const AdsMain = ({ isOpen }) => {
                                 etShowPop={setShowPop} 
                                 token={tokenAll} 
                                 tokenValid={tokenValid} 
-                                todayTip = {todayTip}
                             />
                         </div>
 
@@ -196,9 +195,6 @@ const AdsMain = ({ isOpen }) => {
                                 <img src={Band} alt='밴드'/>
                             </div>
                         </div>
-
-
-
 
 
                         {/* {instaInfo && (

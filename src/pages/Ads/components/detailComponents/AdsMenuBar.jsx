@@ -42,6 +42,8 @@ const AdsMenuBar = ({ fixedKey, data }) => {
                         onClick={() => {
                             if (item.key === "mypage") {
                                 navigate(item.path, { state: data });
+                            } else if (item.key === "reserve") {
+                                navigate("/auto/marketing", { state: data });
                             } else {
                                 navigate(item.path);
                             }

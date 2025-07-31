@@ -11,56 +11,60 @@ import { useNavigate } from "react-router-dom";
 import { FiMenu } from "react-icons/fi"; // 상단에 추가
 
 
-const AdsHeader = ({ imageList, data, showPop, setShowPop, token, tokenValid, todayTip }) => {
+const AdsHeader = ({ imageList, data, showPop, setShowPop, token, tokenValid }) => {
 
   const navigate = useNavigate();
   const [isSidebarOpen, setSidebarOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
 
-  // const userId = localStorage.getItem("user_id");
-  // const [profile, setProfile] = useState(null);
+  const aiAgeMap = {
+    "1" : "10대",
+    "2" : "20대",
+    "3" : "30대",
+    "4" : "40대",
+    "5" : "50대",
+    "6" : "60대이상"
+  }
 
-  // useEffect(() => {
-  //   const sendGenerateRequest = async () => {
-  //     try {
-  //       const response = await axios.post(
-  //         `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/get/user/profile`,
-  //         { userId },
-  //         {
-  //           headers: {
-  //             "Content-Type": "application/json",
-  //           },
-  //         }
-  //       );
+  const aiChannelMap = {
+    "1" : "카카오톡",
+    "2" : "인스타그램 스토리",
+    "3" : "인스타그램 피드",
+    "4" : "네이버 블로그",
+  }
 
-  //       const imageUrl = response.data.profile_image?.profile_image;
-  //       setProfile(imageUrl || "/assets/profile/default_profile.png");  // ✅ 기본 이미지로 설정
-  //     } catch (error) {
-  //       console.error("프로필 이미지 불러오기 오류:", error);
-  //       setProfile("/assets/profile/default_profile.png");  // ✅ 예외 상황도 기본 이미지
-  //     }
-  //   };
+  const aiStyleMap = {
+    "1" : "3D감성",
+    "2" : "포토실사",
+    "3" : "캐릭터/만화",
+    "4" : "레트로",
+    "5" : "AI모델",
+    "6" : "예술"
+  }
 
-  //   sendGenerateRequest();
-  // }, [userId]);
+  const aiAge = localStorage.getItem("aiAge");
+  const aiChannel = localStorage.getItem("aiChannel");
+  const aiStyle = localStorage.getItem("aiStyle");
 
-
+  const displayAge = aiAgeMap[aiAge];
+  const displayChannel = aiChannelMap[aiChannel];
+  const displayStyle= aiStyleMap[aiStyle];
 
   // 슬라이드 인덱스에 따라 바뀌는 문구
   const captions = [
     {
-      title: "AI 추천 마케팅",
-      line1: todayTip
+      title: "오늘의 AI 추천 마케팅",
+      line1: "#" + displayAge + " #" + displayChannel + " #" + displayStyle
     },
     {
       title: "내 사진을 올려보세요!",
     },
-    // {
-    //   title: "AI 추천 마케팅",
-    //   line1: "비 오는 날, 30대 직장인 공략!",
-    //   line2: "실사 이미지로 감성 자극",
-    //   line3: "마케팅해보기",
-    // },
+    {
+      title: "좋은 가게에도 홍보루틴이 필요합니다.",
+      line1: "AI 가 대신 올려주는 스마트 마케팅 wizAD,",
+      line2: "점주님은 장사에만 집중하세요",
+
+    },
     // {
     //   title: "AI 추천 마케팅",
     //   line1: "맑은 오후, 10대 타깃 전략",
@@ -74,7 +78,12 @@ const AdsHeader = ({ imageList, data, showPop, setShowPop, token, tokenValid, to
     design_id: 99
   };
 
-  const mergedImageList = imageList.length === 1 ? [...imageList, hardcodedImage] : imageList;
+  const headerImage3 = {
+    path: require("../../assets/main/headerImage3.png"),
+    design_id: 100
+  }
+
+  const mergedImageList = imageList.length === 1 ? [...imageList, hardcodedImage, headerImage3] : imageList;
 
   // const navMyPage = () => {
   //   navigate(`/mypage`, { state: data });
@@ -180,7 +189,7 @@ const AdsHeader = ({ imageList, data, showPop, setShowPop, token, tokenValid, to
       {/* 마케팅하기 문구 영역 */}
       <div className="absolute bottom-1 p-8 left-0 right-0 flex flex-col items-start z-10 pointer-events-none">
         <div>
-          <p className="text-white text-3xl font-extrabold pb-2">
+          <p className="text-white text-2xl font-extrabold pb-2">
             {captions[activeIndex]?.title}
           </p>
           <p className="text-white text-lg">{captions[activeIndex]?.line1}</p>
@@ -194,38 +203,33 @@ const AdsHeader = ({ imageList, data, showPop, setShowPop, token, tokenValid, to
             <div className="pointer-events-auto">
               <button
                 onClick={navAutoPage}
-                className="cursor-pointer border border-[#7864F9] bg-[#7864F9] rounded-xl px-4 py-2  flex items-center"
+                className="cursor-pointer border border-[#8A19D6] bg-[#8A19D6] rounded-xl px-8 py-2 flex items-center"
               >
                 <span className="text-white text-base">사진 올리기</span>
                 <img src={require("../icon/camera_icon.png")} alt="카메라 아이콘" className="inline-block pl-2" />
               </button>
             </div>
+          ) : mergedImageList[activeIndex]?.design_id === 100 ? (
+            <div className="pointer-events-auto">
+              <button
+                // onClick={navManualPage} // 예시: 다른 동작을 원할 경우 별도 함수
+                className="cursor-pointer border border-[#8A19D6] bg-[#8A19D6] rounded-xl px-8 py-2 flex items-center"
+              >
+                <span className="text-white text-base">앱 사용법 보기</span>
+              </button>
+            </div>
           ) : (
             <div className="pointer-events-auto flex gap-4">
               <div
-                onClick={navAutoPage} // 또는 원하는 클릭 함수
-                className="cursor-pointer border border-[#7864F9] bg-[#7864F9] rounded-xl px-4 py-2  flex items-center"
+                onClick={navAutoPage}
+                className="cursor-pointer border-2 border-white rounded-xl px-8 py-2 flex items-center"
               >
-                <span className="text-white text-base">마케팅하기</span>
-                <img
-                  src={AI}
-                  alt="AI 아이콘"
-                  className="inline-block pl-2"
-                />
-              </div>
-              <div
-                onClick={() => setShowPop(!showPop)}
-                className="cursor-pointer border border-[#7864F9] bg-[#7864F9] rounded-xl px-4 py-2  flex items-center"
-              >
-                <span className="text-white text-base">꿀팁 보기</span>
-                <img
-                  src={AI}
-                  alt="AI 아이콘"
-                  className="inline-block pl-2"
-                />
+                <span className="text-white font-bold">광고 만들기</span>
+                <img src={AI} alt="AI 아이콘" className="inline-block pl-2" />
               </div>
             </div>
           )}
+
         </div>
       </div>
 
