@@ -29,10 +29,10 @@ const AdsAIInstructionByTitle = ({ useOption, title, setGptRole }) => {
     useEffect(() => {
         switch (title) {
             case "":
-                setGptRole(generateAdRole("매장 소개", "- 제목 : 15자 내외 간결하고 호기심을 유발할 수 있는 제목"));
+                setGptRole(generateAdRole("매장홍보", "- 제목 : 15자 내외 간결하고 호기심을 유발할 수 있는 제목"));
                 break;
         
-            case "매장 소개":
+            case "매장홍보":
                 if (useOption === "") {
                     setGptRole(generateAdRole(title, "- 제목 : 15자 내외 간결하고 호기심을 유발할 수 있는 제목"));
                 } else if (isTallTemplate(useOption)) {

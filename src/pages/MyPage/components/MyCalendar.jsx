@@ -3,7 +3,7 @@ import dayjs from "dayjs";
 import { useNavigate } from "react-router-dom";
 import { FiArrowLeft } from "react-icons/fi";
 import axios from "axios";
-import Band from "../../../assets/sns/band.png"
+// import Band from "../../../assets/sns/band.png"
 import Blog from "../../../assets/sns/blog.png"
 import Feed from "../../../assets/sns/feed.png"
 import Kakao from "../../../assets/sns/kakao.png"
@@ -16,21 +16,21 @@ const channelMap = {
     2: "인스타그램",
     3: "인스타그램",
     4: "블로그",
-    5: "밴드"
+    // 5: "밴드"
 };
 
 const channelIconMap = {
     "카카오톡": Kakao,
     "인스타그램": Feed,
     "블로그": Blog,
-    "밴드": Band
+    // "밴드": Band
 };
 
 // 채널별 색상 매핑
 const channelColorMap = {
     "인스타그램": "#FB3AB7",
     "블로그": "#00CC62",
-    "밴드": "#71FE5A",
+    // "밴드": "#71FE5A",
     "카카오톡": "#FFFB00"
 };
 
@@ -83,9 +83,9 @@ const MyCalendar = () => {
                         case 4:
                             counts.blog += 1;
                             break;
-                        case 5:
-                            counts.band += 1;
-                            break;
+                        // case 5:
+                        //     counts.band += 1;
+                        //     break;
                         default:
                             console.warn("알 수 없는 채널 값:", rec.channel);
                             break;
@@ -253,10 +253,10 @@ const MyCalendar = () => {
                         <p className="text-base font-semibold text-black">{channelCounts.blog}</p>
                         블로그
                     </div>
-                    <div>
+                    {/* <div>
                         <p className="text-base font-semibold text-black">{channelCounts.band}</p>
                         밴드
-                    </div>
+                    </div> */}
                     <div>
                         <p className="text-base font-semibold text-black">{channelCounts.kakao}</p>
                         카카오톡

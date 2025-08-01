@@ -3,7 +3,7 @@ import Blog from "../../../assets/sns/blog.png";
 import Feed from "../../../assets/sns/feed.png";
 import Kakao from "../../../assets/sns/kakao.png";
 import SMS from "../../../assets/sns/sms.png";
-import Band from "../../../assets/sns/band.png";
+// import Band from "../../../assets/sns/band.png";
 import X_SNS from "../../../assets/sns/x.png";
 import Youtube from "../../../assets/sns/youtube.png";
 
@@ -17,7 +17,7 @@ const channelIcons = {
   "블로그": Blog,
   "문자메시지": SMS,
   "인스타그램": Feed,
-  "네이버밴드": Band,
+  // "네이버밴드": Band,
   "X(트위터)": X_SNS,
   "유튜브": Youtube,
 };
