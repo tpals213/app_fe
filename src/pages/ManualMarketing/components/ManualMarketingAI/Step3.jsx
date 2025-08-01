@@ -9,8 +9,8 @@ import Youtube from "../../../../assets/sns/youtube.png";
 // import { FiArrowLeft } from "react-icons/fi";
 
 const channels = [
-  "카카오톡", "블로그", "문자메시지", "인스타그램",
-  "네이버밴드", "X(트위터)", "유튜브"
+  "카카오톡", "블로그", "인스타그램",
+  // "문자메시지", "네이버밴드", "X(트위터)", "유튜브"
 ];
 
 const channelIcons = {

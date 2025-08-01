@@ -3,16 +3,16 @@ import Feed from "../../../../../assets/sns/feed.png";
 import Story from "../../../../../assets/sns/story.png";
 import Kakao from "../../../../../assets/sns/kakao.png";
 import Blog from "../../../../../assets/sns/blog.png";
-import Sms from "../../../../../assets/sns/sms.png";
-import X from "../../../../../assets/sns/x.png";
+// import Sms from "../../../../../assets/sns/sms.png";
+// import X from "../../../../../assets/sns/x.png";
 
 const channels = [
     { name: "인스타그램", img: Feed },
     { name: "인스타스토리", img: Story },
     { name: "카카오톡", img: Kakao },
     { name: "블로그", img: Blog },
-    { name: "문자메시지", img: Sms },
-    { name: "X(트위터)", img: X },
+    // { name: "문자메시지", img: Sms },
+    // { name: "X(트위터)", img: X },
 ];
 
 const CameraRegenChannelSheet = ({ open, onOpenChange, value, onSelect, aiChannel }) => {
