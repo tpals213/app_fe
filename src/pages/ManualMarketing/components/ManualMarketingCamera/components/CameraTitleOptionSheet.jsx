@@ -1,6 +1,7 @@
 import React from "react";
 
-const titleOptions = ["매장소개", "상품홍보", "이벤트", "명함", "감사인사"];
+const titleOptions = ["매장홍보", "상품소개", "이벤트"];
+// , "명함", "감사인사"
 
 const CameraTitleOptionSheet = ({ selected, aiRecommended, onSelect }) => {
 

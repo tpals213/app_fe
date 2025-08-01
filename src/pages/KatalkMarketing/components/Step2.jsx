@@ -2,7 +2,8 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { X } from "lucide-react";
 
-const themes = ["매장홍보", "상품소개", "이벤트", "감사인사"];
+const themes = ["매장홍보", "상품소개", "이벤트"];
+// , "감사인사"
 
 const Step2 = ({ data, exData, updateData, aiTitle, onBack, onNext }) => {
     const [attempted, setAttempted] = useState(false);

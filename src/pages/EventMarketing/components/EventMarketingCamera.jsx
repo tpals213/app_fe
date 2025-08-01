@@ -116,8 +116,8 @@ const EventMarketingCamera = () => {
                     "3": "인스타그램",
                 };
                 const titleMap = {
-                    "1": "매장소개",
-                    "2": "상품홍보",
+                    "1": "매장홍보",
+                    "2": "상품소개",
                     "3": "이벤트",
                 };
                 const styleMap = {

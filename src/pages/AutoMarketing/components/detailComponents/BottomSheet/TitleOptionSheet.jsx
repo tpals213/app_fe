@@ -5,8 +5,8 @@ const titleOptions = {
     "1": "매장홍보",
     "2": "상품소개",
     "3": "이벤트",
-    "4": "명함",
-    "5": "감사인사",
+    // "4": "명함",
+    // "5": "감사인사",
 };
 
 const TitleOptionSheet = ({ selected, recommended, onSelect, detail_category_name, store_name, road_name, main, temp, adText, setAdText }) => {
