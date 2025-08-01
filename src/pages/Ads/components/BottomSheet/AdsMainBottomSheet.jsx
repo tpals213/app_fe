@@ -28,13 +28,22 @@ const AdsMainBottomSheet = ({ isOpen, onClose, instaInfo }) => {
     const endY = e.clientY;
     const delta = endY - startY.current;
 
-    // 위로 드래그 → 확장
-    if (delta < -10) {
-      setTranslateY(openY);
-    }
-    // 아래로 드래그 → 축소
-    else if (delta > 10) {
-      setTranslateY(defaultY);
+    if (translateY === defaultY) {
+      // 기본 상태에서 위로 드래그 → 확장
+      if (delta < -10) {
+        setTranslateY(openY);
+      }
+      // 기본 상태에서 아래로 크게 드래그 → 닫기
+      else if (delta > 30) {
+        setTranslateY(closedY);
+        onClose();
+      }
+      // 작은 드래그는 무시
+    } else if (translateY === openY) {
+      // 확장 상태에서 아래로 드래그 → 축소
+      if (delta > 10) {
+        setTranslateY(defaultY);
+      }
     }
 
     startY.current = null;

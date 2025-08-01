@@ -5,7 +5,7 @@ import "swiper/css";
 import "swiper/css/pagination";
 import { toCanvas } from "html-to-image";
 import Save from "../../../../assets/icon/download.png"
-import Saved from "../../../../assets/icon/downloaded.png"
+import Saved from "../../../../assets/icon/download_reverse.png"
 
 
 // title, useOption 값에 따라 폴더명을 변환하는 매핑 객체
