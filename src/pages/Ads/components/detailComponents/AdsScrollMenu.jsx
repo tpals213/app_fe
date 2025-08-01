@@ -8,14 +8,14 @@ import OneToOne from "../../../../assets/main/1_to_1_icon.png";
 // import Content from "../../../../assets/main/content_icon.png";
 // import Message from "../../../../assets/main/message_icon.png";
 // import Name from "../../../../assets/main/name_icon.png";
-import Model from "../../../../assets/main/model_icon.png";
+// import Model from "../../../../assets/main/model_icon.png";
 
 
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 
 const menuItems = [
-    { id: 1, label: "AI 자동 마케팅", icon: Auto },
+    { id: 1, label: "AI 마케팅", icon: Auto },
     { id: 2, label: "내 사진 사용", icon: Passive },
     { id: 3, label: "이벤트 만들기", icon: Event },
     { id: 4, label: "카톡 마케팅", icon: OneToOne },
@@ -23,7 +23,7 @@ const menuItems = [
     // { id: 6, label: "콘텐츠 제작", count: 0, icon: Content },
     // { id: 7, label: "메시지 카드", count: 0, icon: Message },
     // { id: 8, label: "네임카드", count: 0, icon: Name },
-    { id: 9, label: "AI모델생성", count: 0, icon: Model },
+    // { id: 9, label: "AI모델생성", count: 0, icon: Model },
 ];
 
 const AdsScrollMenu = ({ data }) => {
@@ -136,12 +136,12 @@ const AdsScrollMenu = ({ data }) => {
                         <button
                             key={item.id}
                             onClick={() => redirect(item.id)}
-                            className="flex flex-col items-start p-2 w-28 h-28 rounded-lg shadow-md bg-gray-300 text-white flex-shrink-0
+                            className="flex flex-col items-start p-2 w-28 h-28 rounded-lg shadow-md bg-[#A9BBAE80] text-white flex-shrink-0
                        hover:bg-[#B3FA60CC] active:bg-[#B3FA60CC]
                        hover:text-black active:text-black
                        transition-colors duration-200"
                         >
-                            <div className="w-8 h-8 bg-gray-300 border border-white rounded-full flex items-center justify-center">
+                            <div className="w-8 h-8 border border-white rounded-full flex items-center justify-center">
                                 <img
                                     src={item.icon}
                                     alt={`${item.label} 아이콘`}
