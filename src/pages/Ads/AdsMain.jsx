@@ -25,7 +25,7 @@ const AdsMain = () => {
 
     const location = useLocation();
     const { storeBusinessNumber } = location.state || {};
-    
+
     const { setImageList, getImageList } = useImageListStore();
 
     const today = useMemo(() => format(new Date(), 'yyyy-MM-dd'), []);
@@ -38,6 +38,41 @@ const AdsMain = () => {
         }
     }
 
+    const handleTabChange = async (newTab) => {
+        if (newTab === "report") {
+            try {
+                const store_business_number = localStorage.getItem("store_business_number");
+                if (!store_business_number) {
+                    alert("사업자 번호가 없습니다. 다시 로그인 해주세요.");
+                    return;
+                }
+                const payload = {
+                    store_business_id : store_business_number
+                }
+                const response = await axios.post(
+                    `${process.env.REACT_APP_FASTAPI_REPORT_URL}/report/get/store/uuid`,
+                    payload,
+                    {
+                        headers: { 'Content-Type': 'application/json' },
+                    }
+                );
+
+                const { uuid } = response.data;
+
+                const REPORT_URL = `${process.env.REACT_APP_REPORT}/wizmarket/report/${uuid}`;
+
+                window.location.href = REPORT_URL;
+            } catch (error) {
+                console.error("리포트 열기 실패:", error);
+                alert("리포트 조회 중 오류가 발생했습니다.");
+            }
+        } else {
+            setTab(newTab);
+        }
+    };
+
+
+
     useEffect(() => {
         const fetchInitialData = async () => {
             try {
@@ -46,7 +81,7 @@ const AdsMain = () => {
                 const cachedImageList = getImageList(storeBusinessNumber);
                 const cachedAppData = getAppData(storeBusinessNumber, today)
                 if (cachedImageList && cachedAppData) {
-                    setAppData(cachedAppData); 
+                    setAppData(cachedAppData);
                     return
                 }
 
@@ -56,14 +91,14 @@ const AdsMain = () => {
                     { params: { store_business_number: storeBusinessNumber } }
                 );
                 const { all_image_list, insta_info, ...appData } = response.data;
-                
+
                 setImageList(storeBusinessNumber, all_image_list);
                 setAppData(appData)
                 setAppDataZustand(storeBusinessNumber, today, appData); // ✅ zustand 저장
 
 
                 setInstaInfo(insta_info);
-                
+
                 const ageDigit = response.data.ai_age[0];
                 const aiReco = response.data.ai_data;
                 localStorage.setItem("aiAge", ageDigit);
@@ -152,7 +187,7 @@ const AdsMain = () => {
                 {renderPage()}
             </div>
             <div className="fixed bottom-0 left-0 w-full px-6 flex gap-4 bg-white py-2">
-                <AdsMenuBar tab={tab} setTab={setTab} data={appData} />
+                <AdsMenuBar tab={tab} setTab={handleTabChange} data={appData} />
             </div>
         </div>
     );
