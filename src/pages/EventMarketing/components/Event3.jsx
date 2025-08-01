@@ -5,39 +5,17 @@ const Event3 = ({ data, updateData, aiAge, onNext, onBack, onHome }) => {
 
   const [attempted, setAttempted] = useState(false);
   const isValid = !!data.age;
-  let normalizedAge = null;
 
-  if (typeof aiAge === "string") {
-    if (["1", "2", "3", "4", "5", "6"].includes(aiAge)) {
-      const ageCodeMap = {
+  const ageCodeMap = {
         "1": "10대",
         "2": "20대",
         "3": "30대",
         "4": "40대",
         "5": "50대",
         "6": "60대이상",
-      };
-      normalizedAge = ageCodeMap[aiAge];
-    } else {
-      const extractedAge = aiAge.match(/(10|20|30|40|50|60)대( 이상)?/)?.[0];
-      normalizedAge = extractedAge === "60대 이상" ? "60대이상" : extractedAge;
-    }
-  } else {
-    // 상정 외 값 나올 때
-    if ([1, 2, 3, 4, 5, 6].includes(aiAge)) {
-      const ageCodeMap = {
-        1: "10대",
-        2: "20대",
-        3: "30대",
-        4: "40대",
-        5: "50대",
-        6: "60대이상",
-      };
-      normalizedAge = ageCodeMap[aiAge];
-    } else {
-      normalizedAge = "30대";
-    }
-  }
+  };
+
+  const normalizedAge = ageCodeMap[aiAge];
 
   // AI 추천에 따라 자동 선택
   useEffect(() => {

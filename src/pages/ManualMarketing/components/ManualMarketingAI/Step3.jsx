@@ -31,13 +31,11 @@ const Step3 = ({ data, updateData, aiChannel, onNext, onBack, onHome }) => {
   useEffect(() => {
     if (data.channel) return; // 이미 선택된 경우 자동선택 방지
 
-    const input = String(aiChannel).trim();
-
-    if (input === "1" || input === "카카오톡") {
+    if (aiChannel === "1") {
       updateData({ channel: "카카오톡" });
-    } else if (input === "4" || input === "블로그") {
-      updateData({ channel: "블로그"});
-    } else if (input === "3" || input === "인스타그램 피드") {
+    } else if (aiChannel === "4") {
+      updateData({ channel: "블로그" });
+    } else if (aiChannel === "3") {
       updateData({ channel: "인스타그램", subChannel: "게시물 피드" });
     } else {
       updateData({ channel: "인스타그램", subChannel: "스토리" });

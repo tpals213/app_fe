@@ -38,47 +38,22 @@ const EventMarketing = () => {
     const [aiAge, setAiAge] = useState("")
     const [aiRec, setAiRec] = useState({})
 
-    // AI 추천 가져오기
-    // useEffect(() => {
-    //     const sendGenerateRequest = async () => {
-    //         try {
-    //             const response = await axios.post(
-    //                 `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/manual/ai/reco`,
-    //                 data, // 넘어온 data 사용
-    //                 {
-    //                     headers: {
-    //                         "Content-Type": "application/json",
-    //                     },
-    //                 }
-    //             );
-    //             setAiRec(response.data)
-    //             setAiChannel(response.data.channel)
-    //             setAiAge(response.data.female_text)
-    //         } catch (error) {
-    //             console.error("자동화 광고 생성 중 오류:", error);
-    //             alert("광고 생성에 실패했습니다. 다시 시도해주세요.");
-    //         }
-    //     };
-    //     sendGenerateRequest();
-    // }, [data]);
-    
     // localStorage에서 ai 추천값 받기
-        useEffect(() => {
-            const channel = localStorage.getItem("aiChannel") || "";
-            const age = localStorage.getItem("aiAge") || "";
-            const style = localStorage.getItem("aiStyle") || "";
+    useEffect(() => {
+        const channel = localStorage.getItem("aiChannel") || "1";
+        const age = localStorage.getItem("aiAge") || "3";
+        const style = localStorage.getItem("aiStyle") || "1";
     
-            setAiChannel(channel);
-            setAiAge(age);
-            // setAiStyle(style);
-    
-            setAiRec({
-                channel,
-                title: "3",
-                female_text: age,
-                style,
-            });
-        }, []);
+        setAiChannel(channel);
+        setAiAge(age);
+        // setAiStyle(style);
+        setAiRec({
+            channel,
+            title: "3",
+            female_text: age,
+            style,
+        });
+    }, []);
 
     const storeBusinessNumber = data.store_business_number;
 
@@ -108,7 +83,6 @@ const EventMarketing = () => {
             {step === 1 && (
                 <Event1
                     data={formData}
-                    exData={data}
                     updateData={updateFormData}
                     onNext={goNext}
                     onHome={navHome}
