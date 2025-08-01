@@ -98,6 +98,11 @@ const AdsLogin = () => {
     //     autoLogin();
     // }, [navigate]);
 
+    window.receiveFcmToken = function (token) {
+        console.log("✅ 받은 토큰:", token);
+        alert("푸시 토큰 받음: " + token);
+        // 서버 전송 등
+    }
 
 
     const handleLogin = () => {
@@ -209,7 +214,7 @@ const AdsLogin = () => {
             alert("네이버 로그인 기능을 사용할 수 없습니다.");
         }
     };
-    window.naverLoginComplete  = async function (token) {
+    window.naverLoginComplete = async function (token) {
         try {
             const response = await axios.post(
                 `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/login/naver`,
@@ -278,7 +283,7 @@ const AdsLogin = () => {
                         />
                         <span className="mx-auto text-gray-400">카카오 아이디로 시작하기</span>
                     </button>
-                    
+
                     <button
                         type="button"
                         className="relative flex items-center w-full py-3 border border-gray-200 rounded-xl bg-white hover:bg-gray-100 transition"
