@@ -4,13 +4,15 @@ import HomeActive from "../../../../assets/menu/homeActive.png";
 import Reserve from "../../../../assets/menu/reserve.png";
 import ReserveActive from "../../../../assets/menu/reserveActive.png";
 import Report from "../../../../assets/menu/report.png";
+import ReportActive from "../../../../assets/menu/reportActive.png"
 import Mypage from "../../../../assets/menu/mypage.png";
+import MypageActive from "../../../../assets/menu/mypageActive.png"
 
 const menuList = [
     { key: "home", label: "홈", icon: Home, activeIcon: HomeActive },
     { key: "reserve", label: "광고예약", icon: Reserve, activeIcon: ReserveActive },
-    { key: "report", label: "리포트", icon: Report, activeIcon: null },
-    { key: "mypage", label: "마이페이지", icon: Mypage, activeIcon: null },
+    { key: "report", label: "리포트", icon: Report, activeIcon: ReportActive },
+    { key: "mypage", label: "마이페이지", icon: Mypage, activeIcon: MypageActive },
 ];
 
 const AdsMenuBar = ({ tab, setTab }) => {

@@ -60,6 +60,10 @@ const AdsHeader = ({ imageList, data }) => {
             title: "내 사진을 올려보세요!",
         },
         {
+            title: "오늘의 리포트를 확인해보세요",
+
+        },
+        {
             title: "좋은 가게에도 홍보루틴이 필요합니다.",
             line1: "AI 가 대신 올려주는 스마트 마케팅 wizAD,",
             line2: "점주님은 장사에만 집중하세요",
@@ -78,12 +82,17 @@ const AdsHeader = ({ imageList, data }) => {
         design_id: 99
     };
 
-    const headerImage3 = {
-        path: require("../../assets/main/headerImage3.png"),
+    const headerImage2 = {
+        path: require("../../assets/main/headerImage2.gif"),
         design_id: 100
     }
 
-    const mergedImageList = [...normalizedImageList, hardcodedImage, headerImage3];
+    const headerImage3 = {
+        path: require("../../assets/main/headerImage3.png"),
+        design_id: 101
+    }
+
+    const mergedImageList = [...normalizedImageList, hardcodedImage, headerImage2, headerImage3];
 
     // const navMyPage = () => {
     //   navigate(`/mypage`, { state: data });
@@ -112,7 +121,7 @@ const AdsHeader = ({ imageList, data }) => {
 
     return (
         <div className="relative w-full px-4">
-            
+
             {/* Swiper 영역 */}
             <div className="">
                 <Swiper
@@ -131,11 +140,31 @@ const AdsHeader = ({ imageList, data }) => {
                     {mergedImageList.map((img, index) => (
                         <SwiperSlide key={index} className="relative w-full h-full">
                             {index === 1 && img.design_id === 99 ? (
-                                <div className="w-full h-full bg-[#B66DFF] flex items-center justify-center">
+                                <div 
+                                    className="w-full h-full flex items-center justify-center"
+                                    style={{
+                                        background: " linear-gradient(113.87deg, rgba(182, 109, 255, 0.7) 17.59%, rgba(109, 66, 153, 0.7) 100.03%)",
+                                    }}
+                                
+                                >
                                     <img
                                         src={img.path}
                                         alt={`직접 업로드 이미지 ${index + 1}`}
                                         className="w-4/5 h-4/5 object-contain rounded-xl"
+                                    />
+                                </div>
+                            ) : index === 2 && img.design_id === 100 ? (
+                                <div
+                                    className="w-full h-full flex items-center justify-center"
+                                    style={{
+                                        background: "linear-gradient(113.87deg, rgba(109, 223, 255, 0.7) 17.59%, rgba(66, 109, 153, 0.7) 100.03%)",
+                                        boxShadow: "0px 6px 16px 0px rgba(19, 44, 74, 0.05)",
+                                    }}
+                                >
+                                    <img
+                                        src={img.path}
+                                        alt={`직접 업로드 이미지 ${index + 1}`}
+                                        className=" object-contain rounded-xl"
                                     />
                                 </div>
                             ) : (
@@ -147,6 +176,7 @@ const AdsHeader = ({ imageList, data }) => {
                             )}
                         </SwiperSlide>
                     ))}
+
                 </Swiper>
                 {/* 페이지네이션 */}
                 <div className="custom-pagination absolute bottom-0 left-0 right-0 flex justify-center z-20"></div>
@@ -176,6 +206,15 @@ const AdsHeader = ({ imageList, data }) => {
                             </button>
                         </div>
                     ) : mergedImageList[activeIndex]?.design_id === 100 ? (
+                        <div className="pointer-events-auto">
+                            <button
+                                // onClick={navManualPage} // 예시: 다른 동작을 원할 경우 별도 함수
+                                className="cursor-pointer border border-[#8A19D6] bg-[#8A19D6] rounded-xl px-8 py-2 flex items-center"
+                            >
+                                <span className="text-white text-base">리포트 보기</span>
+                            </button>
+                        </div>
+                    ): mergedImageList[activeIndex]?.design_id === 101 ? (
                         <div className="pointer-events-auto">
                             <button
                                 // onClick={navManualPage} // 예시: 다른 동작을 원할 경우 별도 함수

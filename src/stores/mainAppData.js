@@ -1,24 +1,24 @@
-// useAppDataStore.js
+// stores/mainAppData.js
 import { create } from 'zustand';
 
-const mainAppData = create((set, get) => ({
-    appDataMap: {},
+const useMainAppDataStore = create((set, get) => ({
+  appDataMap: {}, // { [storeBusinessNumber]: { [yyyy-MM-dd]: appData } }
 
-    getAppData: (storeBusinessNumber, date) => {
-        return get().appDataMap?.[storeBusinessNumber]?.[date] || null;
-    },
+  // 저장
+  setAppData: (storeBusinessNumber, date, data) =>
+    set((state) => ({
+      appDataMap: {
+        ...state.appDataMap,
+        [storeBusinessNumber]: {
+          ...(state.appDataMap[storeBusinessNumber] || {}),
+          [date]: data,
+        },
+      },
+    })),
 
-    setAppData: (storeBusinessNumber, date, data) => {
-        set((state) => ({
-            appDataMap: {
-                ...state.appDataMap,
-                [storeBusinessNumber]: {
-                    ...(state.appDataMap[storeBusinessNumber] || {}),
-                    [date]: data,
-                },
-            },
-        }));
-    },
+  // 조회
+  getAppData: (storeBusinessNumber, date) =>
+    get().appDataMap?.[storeBusinessNumber]?.[date] || null,
 }));
 
-export default mainAppData;
+export default useMainAppDataStore;
