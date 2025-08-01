@@ -1,11 +1,11 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import AIReport from "../sideBar/my_store_ai_report.png";
-import Analize from "../sideBar/image_analize.png";
-import ShortForm from "../sideBar/short_form.png";
-import Smart from "../sideBar/smart.png";
-import ColorRing from "../sideBar/color_ring.png";
-import Security from "../sideBar/security_number.png";
+// import AIReport from "../sideBar/my_store_ai_report.png";
+// import Analize from "../sideBar/image_analize.png";
+// import ShortForm from "../sideBar/short_form.png";
+// import Smart from "../sideBar/smart.png";
+// import ColorRing from "../sideBar/color_ring.png";
+// import Security from "../sideBar/security_number.png";
 import Customer from "../sideBar/customer_center.png";
 
 const AdsSideBar = ({ isOpen, onClose, data }) => {
@@ -31,22 +31,23 @@ const AdsSideBar = ({ isOpen, onClose, data }) => {
 
 
   const navItems1 = [
-    "자동 마케팅",
-    "수동 마케팅",
-    "이벤트 생성",
-    "광고배너 만들기",
-    "1:1 마케팅",
-    "감사인사",
-    "내 마케팅 기록",
+    "AI 마케팅",
+    "내 사진 사용",
+    "이벤트 만들기",
+    "카톡 마케팅",
+    // "광고배너 만들기",
+    // "1:1 마케팅",
+    // "감사인사",
+    "내 마케팅 기록보기",
   ];
 
   const navItems2 = [
-    { src: AIReport, label: "내 가게 AI 리포트 보기" },
-    { src: Analize, label: "이미지 분석기" },
-    { src: ShortForm, label: "숏폼 콘텐츠 제작 JCLIP STUDIO" },
-    { src: Smart, label: "스마트 무선 콜백 똑똑비 사용하기" },
-    { src: ColorRing, label: "통화연결음 링고비즈" },
-    { src: Security, label: "안심 번호 서비스" },
+    // { src: AIReport, label: "내 가게 AI 리포트 보기" },
+    // { src: Analize, label: "이미지 분석기" },
+    // { src: ShortForm, label: "숏폼 콘텐츠 제작 JCLIP STUDIO" },
+    // { src: Smart, label: "스마트 무선 콜백 똑똑비 사용하기" },
+    // { src: ColorRing, label: "통화연결음 링고비즈" },
+    // { src: Security, label: "안심 번호 서비스" },
     { src: Customer, label: "고객센터" },
   ];
 
