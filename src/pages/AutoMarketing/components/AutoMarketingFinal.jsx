@@ -5,7 +5,7 @@ import Kakao from "../../../assets/sns/kakao.png";
 import Feed from "../../../assets/sns/feed.png";
 import blog from "../../../assets/sns/blog.png";
 import Story from "../../../assets/sns/story.png";
-import Save from "../../../assets/auto/save.png";
+// import Save from "../../../assets/auto/save.png";
 import BottomSheet from "./detailComponents/BottomSheet/BottomSheet";
 import ReserveOptionSheet from "./detailComponents/BottomSheet/ReserveOptionSheet";
 import axios from "axios";
@@ -70,6 +70,13 @@ const AutoMarketingFinal = () => {
         if (typeof time === "string") return time; // input type="time" 일 경우
         return time.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     };
+
+    // 날짜, 시간 표시
+    const formatDateTime = (date) => {
+        if (!date) return "";
+        return `${formatDate(date)} ${formatTime(date)}`;
+    };
+    const now = new Date();
 
 
     // 저장 처리
@@ -136,11 +143,12 @@ const AutoMarketingFinal = () => {
             <div className="flex flex-row items-start rounded-xl pb-6">
                 <img src={Bar} alt="Bar" className="pr-4" />
                 <div className="flex-1 bg-gray-100 rounded-xl">
-                    <div className="flex justify-between items-center  pt-4">
+                    <div className="flex items-center  pt-4">
                         {channelIcon && <img src={channelIcon} alt="채널 아이콘" />}
-                        <button className="pr-4">
+                        <p className="text-xl font-bold text-left">{formatDateTime(now)}</p>
+                        {/* <button className="pr-4">
                             <img src={Save} alt="저장" className="w-6 h-8" />
-                        </button>
+                        </button> */}
                     </div>
 
                     {instaText && (
@@ -163,7 +171,7 @@ const AutoMarketingFinal = () => {
                 </div>
             </div>
 
-            <button className="pb-2 w-full" onClick={() => setIsSheetOpen(true)}>
+            {/* <button className="pb-2 w-full" onClick={() => setIsSheetOpen(true)}>
                 <div className="bg-[#55555580] py-4 px-4 rounded-xl flex items-center">
                     <p className="text-white text-sm font-medium text-left">
                         {repeat === "없음" ? (
@@ -186,12 +194,12 @@ const AutoMarketingFinal = () => {
                         )}
                     </p>
                 </div>
-            </button>
+            </button> */}
 
-            <p className="text-sm text-gray-600 pb-6">
+            {/* <p className="text-sm text-gray-600 pb-6">
                 이벤트 기간을 설정하시면 이벤트 기간 내에 최대 효과를 낼 수 있도록
                 포스팅 빈도수를 조절하여 자동으로 홍보합니다.
-            </p>
+            </p> */}
 
             <button className="w-full bg-[#7864F9] text-white py-4 rounded-xl text-sm font-semibold" onClick={onSave}>
                 저장 후 홈으로 돌아가기
