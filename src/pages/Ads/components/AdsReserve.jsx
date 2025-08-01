@@ -4,6 +4,8 @@ import { useNavigate } from "react-router-dom"; // ✅ import!
 import Next from "../../../assets/main/next.png";
 import axios from "axios";
 import "../../../styles/scroll.css"; // 오타 없이 정확하게!
+import BottomSheet from "../../AutoMarketing/components/detailComponents/BottomSheet/BottomSheet"
+import AdsReserveContent from "./detailComponents/AdsReserveContent"
 
 const channelMap = {
     1: "카카오톡",
@@ -27,10 +29,14 @@ const styleMap = {
 };
 
 const AdsReserve = (data) => {
-    
+
     const navigate = useNavigate();
     const [marketingList, setMarketingList] = useState([]);
     const userId = localStorage.getItem("user_id");
+
+    const [isSheetOpen, setIsSheetOpen] = useState(false);
+    const openSheet = () => setIsSheetOpen(true);
+    const closeSheet = () => setIsSheetOpen(false);
 
     // 목록 가져오기 (활성화 된)
     useEffect(() => {
@@ -102,14 +108,14 @@ const AdsReserve = (data) => {
                                 마케팅 자동화 모드입니다.
                             </h1>
                             <p className="text-gray-500 break-keep">
-                                언제 소셜 채널이나 블로그에 콘텐츠를 업데이트할지 고민하지 마세요. 
+                                언제 소셜 채널이나 블로그에 콘텐츠를 업데이트할지 고민하지 마세요.
                             </p>
                             <p className="text-gray-500 break-keep">
                                 AI가 지금 상황에 최적화된 마케팅 광고를 선정합니다. 광고예약을 설정하시면 광고 업로드를 AI가 자동으로 수행하며 고객님은 그때그때 확인만 해주세요.
                             </p>
                         </div>
                         <div className="w-full items-center justify-center text-center px-2 ">
-                            <button className="py-3 px-1 text-white bg-[#7864F9] w-full rounded-lg">
+                            <button className="py-3 px-1 text-white bg-[#7864F9] w-full rounded-lg" onClick={openSheet}>
                                 AI 광고 예약 만들기 +
                             </button>
                         </div>
@@ -173,6 +179,12 @@ const AdsReserve = (data) => {
                                 )}
                             </div>
                         </div>
+
+
+                        {/* 바텀시트 */}
+                        <BottomSheet isOpen={isSheetOpen} onClose={closeSheet} height="h-[70%]">
+                            <AdsReserveContent onClose={closeSheet} />
+                        </BottomSheet>
                     </div>
                 </div>
 
