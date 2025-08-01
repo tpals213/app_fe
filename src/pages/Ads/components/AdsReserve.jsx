@@ -101,13 +101,15 @@ const AdsReserve = (data) => {
                             <h1 className="text-2xl font-bold pb-2">
                                 마케팅 자동화 모드입니다.
                             </h1>
-                            <p className="text-gray-500">
+                            <p className="text-gray-500 break-keep">
                                 언제 소셜 채널이나 블로그에 콘텐츠를 업데이트할지 고민하지 마세요. 
+                            </p>
+                            <p className="text-gray-500 break-keep">
                                 AI가 지금 상황에 최적화된 마케팅 광고를 선정합니다. 광고예약을 설정하시면 광고 업로드를 AI가 자동으로 수행하며 고객님은 그때그때 확인만 해주세요.
                             </p>
                         </div>
-                        <div className="w-full items-center justify-center text-center  ">
-                            <button className="py-2 px-1 text-white bg-[#7864F9] w-full rounded-lg">
+                        <div className="w-full items-center justify-center text-center px-2 ">
+                            <button className="py-3 px-1 text-white bg-[#7864F9] w-full rounded-lg">
                                 AI 광고 예약 만들기 +
                             </button>
                         </div>

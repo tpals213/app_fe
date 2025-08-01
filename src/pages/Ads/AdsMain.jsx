@@ -8,6 +8,9 @@ import { format } from 'date-fns';
 import axios from 'axios';
 import AdsHeader from '../../assets/components/AdsHeader';
 import Main from "../../assets/main/main.png"
+import useImageListStore from '../../stores/imageList';
+import useMainAppDataStore from '../../stores/mainAppData';
+
 
 const AdsMain = () => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -22,10 +25,12 @@ const AdsMain = () => {
 
     const location = useLocation();
     const { storeBusinessNumber } = location.state || {};
+    
+    const { setImageList, getImageList } = useImageListStore();
 
     const today = useMemo(() => format(new Date(), 'yyyy-MM-dd'), []);
+    const { setAppData: setAppDataZustand, getAppData } = useMainAppDataStore();
 
-    
 
     const closeMenu = () => {
         if (isMenuOpen) {
@@ -37,15 +42,28 @@ const AdsMain = () => {
         const fetchInitialData = async () => {
             try {
                 setLoading(true);
+
+                const cachedImageList = getImageList(storeBusinessNumber);
+                const cachedAppData = getAppData(storeBusinessNumber, today)
+                if (cachedImageList && cachedAppData) {
+                    setAppData(cachedAppData); 
+                    return
+                }
+
                 const response = await axios.post(
                     `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/select/init/info`,
                     null,
                     { params: { store_business_number: storeBusinessNumber } }
                 );
                 const { all_image_list, insta_info, ...appData } = response.data;
+                
+                setImageList(storeBusinessNumber, all_image_list);
                 setAppData(appData)
-                console.log(response.data)
+                setAppDataZustand(storeBusinessNumber, today, appData); // ✅ zustand 저장
+
+
                 setInstaInfo(insta_info);
+                
                 const ageDigit = response.data.ai_age[0];
                 const aiReco = response.data.ai_data;
                 localStorage.setItem("aiAge", ageDigit);
@@ -55,7 +73,7 @@ const AdsMain = () => {
                 localStorage.setItem("aiTitle", aiReco[3]);
                 localStorage.setItem("aiDay", aiReco[4]);
                 localStorage.setItem("aiTime", aiReco[5]);
-                console.log(response.data);
+
             } catch (err) {
                 console.error("❌ 초기 데이터 로드 실패:", err);
                 setError("조회 실패")
@@ -67,7 +85,7 @@ const AdsMain = () => {
         if (storeBusinessNumber) {
             fetchInitialData();
         }
-    }, [storeBusinessNumber, today]);
+    }, [storeBusinessNumber, today, getAppData, getImageList, setAppDataZustand, setImageList]);
 
     useEffect(() => {
         const user_id = localStorage.getItem("user_id");
@@ -92,9 +110,9 @@ const AdsMain = () => {
 
     const renderPage = () => {
         switch (tab) {
-            case "home": return <Home appData={appData} instaInfo={instaInfo} showSheet={showSheet} setShowSheet={setShowSheet}/>;
-            case "reserve": return <Reserve data = {appData} />;
-            case "mypage": return <Mypage data = {appData}/>;
+            case "home": return <Home appData={appData} instaInfo={instaInfo} showSheet={showSheet} setShowSheet={setShowSheet} />;
+            case "reserve": return <Reserve data={appData} />;
+            case "mypage": return <Mypage data={appData} />;
             default: return <Home />;
         }
     };
@@ -124,17 +142,17 @@ const AdsMain = () => {
                     data={appData}
                     token={tokenAll}
                     tokenValid={tokenValid}
-                    tab = {tab}
+                    tab={tab}
                 />
             </div>
             <div>
-                
+
             </div>
             <div className='min-h-[55vh]'>
                 {renderPage()}
             </div>
             <div className="fixed bottom-0 left-0 w-full px-6 flex gap-4 bg-white py-2">
-                <AdsMenuBar tab={tab} setTab={setTab} data = {appData} />
+                <AdsMenuBar tab={tab} setTab={setTab} data={appData} />
             </div>
         </div>
     );
