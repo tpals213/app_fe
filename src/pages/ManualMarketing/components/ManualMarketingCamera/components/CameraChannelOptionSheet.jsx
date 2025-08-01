@@ -3,16 +3,16 @@ import feed from "../../../../../assets/sns/feed.png";
 import story from "../../../../../assets/sns/story.png";
 import kakao from "../../../../../assets/sns/kakao.png";
 import blog from "../../../../../assets/sns/blog.png";
-import sms from "../../../../../assets/sns/sms.png";
-import x from "../../../../../assets/sns/x.png";
+// import sms from "../../../../../assets/sns/sms.png";
+// import x from "../../../../../assets/sns/x.png";
 
 const channelOptions = [
     { key: "3", label: "인스타그램", src: feed },
     { key: "2", label: "인스타 스토리", src: story },
     { key: "1", label: "카카오톡", src: kakao },
     { key: "4", label: "블로그", src: blog },
-    { key: "5", label: "문자메시지", src: sms },
-    { key: "6", label: "X(트위터)", src: x },
+    // { key: "5", label: "문자메시지", src: sms },
+    // { key: "6", label: "X(트위터)", src: x },
 ];
 
 const CameraChannelOptionSheet = ({ selected, aiRecommended, onSelect }) => {
