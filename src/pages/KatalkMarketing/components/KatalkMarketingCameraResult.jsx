@@ -30,7 +30,7 @@ const ageOptions = {
     "10": "10대", "20": "20대", "30": "30대", "40": "40대", "50": "50대", "60": "60대 이상",
 };
 
-const KatalkMarketingResult = () => {
+const KatalkMarketingCameraResult = () => {
     const { state } = useLocation();
     const navigate = useNavigate();
     const [checkedBox, setCheckedBox] = useState(false);
@@ -409,4 +409,4 @@ const KatalkMarketingResult = () => {
     );
 };
 
-export default KatalkMarketingResult;
+export default KatalkMarketingCameraResult;

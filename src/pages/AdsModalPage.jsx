@@ -53,9 +53,11 @@ import EventMarketingGallery from "./EventMarketing/components/EventMarketingGal
 import EventMarketingCameraLoading from "./EventMarketing/components/EventMarketingCameraLoading";
 
 import KatalkMarketing from "./KatalkMarketing/KatalkMarketing";
-import KatalkMarketingLoading from "./KatalkMarketing/components/KatalkMarketingLoading";
-import KatalkMarketingResult from "./KatalkMarketing/components/KatalkMarketingResult";
-import KatalkMarketingFinal from "./KatalkMarketing/KatalkMarketingFinal";
+import KatalkMarketingLoading from "./KatalkMarketing/components/KatalkMarketingCameraLoading";
+import KatalkMarketingGallery from "./KatalkMarketing/components/KatalkMarketingGallery/KatalkMarketingGallery";
+import KatalkMarketingCamera from "./KatalkMarketing/components/KatalkMarketingCamera";
+import KatalkMarketingCameraLoading from "./KatalkMarketing/components/KatalkMarketingCameraLoading";
+// import KatalkMarketingCameraResult from "./KatalkMarketing/components/KatalkMarketingCameraResult";
 
 import MyPage from "./MyPage/MyPage";
 import MyRecord from "./MyPage/components/MyRecord";
@@ -119,8 +121,10 @@ const AdsModalPage = ({ type }) => {
 
     katalk: <KatalkMarketing />,
     katalkLoading: <KatalkMarketingLoading />,
-    katalkIResult: <KatalkMarketingResult />,
-    katalkFinal: <KatalkMarketingFinal />,    
+    katalkGallery: <KatalkMarketingGallery />,
+    katalkCamera: <KatalkMarketingCamera />,
+    katalkCameraLoading: <KatalkMarketingCameraLoading />,
+    // katalkICameraResult: <KatalkMarketingCameraResult />,
 
     mypage: <MyPage />,
     myrecord: <MyRecord />,

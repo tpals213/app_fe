@@ -58,8 +58,10 @@ const Router = () => {
         
         <Route path="/katalk/marketing" element={<AdsModalPage type="katalk" />}/>
         <Route path="/katalk/marketing/loading" element={<AdsModalPage type="katalkLoading" />}/>
-        <Route path="/katalk/marketing/result" element={<AdsModalPage type="katalkResult" />}/>
-        <Route path="/katalk/marketing/final" element={<AdsModalPage type="katalkFinal" />} />
+        <Route path="/katalk/marketing/gallery" element={<AdsModalPage type="katalkGallery" />} />
+        <Route path="/katalk/marketing/camera" element={<AdsModalPage type="katalkCamera" />} />
+        <Route path="/katalk/marketing/camera/loading" element={<AdsModalPage type="katalkCameraLoading" />} />
+        {/* <Route path="/katalk/marketing/camera/result" element={<AdsModalPage type="katalkCameraResult" />} /> */}
    
         <Route path="/mypage" element={<AdsModalPage type="mypage" />} />
         <Route path="/myrecord" element={<AdsModalPage type="myrecord" />} />

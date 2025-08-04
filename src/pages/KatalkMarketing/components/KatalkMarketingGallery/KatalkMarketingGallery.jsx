@@ -1,23 +1,54 @@
 import React, { useRef, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import clsx from "classnames";
-// import ManualMarketingOptions from "../ManualMarketingCamera/components/ManualMarketingCameraOptions";
-// import CameraChannelOptionSheet from "../ManualMarketingCamera/components/CameraChannelOptionSheet"; // ✅ 추가
-// import CameraTitleOptionSheet from "../ManualMarketingCamera/components/CameraTitleOptionSheet";
-// import CameraAgeOptionSheet from "../ManualMarketingCamera/components/CameraAgeOptionSheet";
-// import CameraStyleOptionSheet from "../ManualMarketingCamera/components/CameraStyleOptionSheet";
+import ManualMarketingOptions from "../../../ManualMarketing/components/ManualMarketingCamera/components/ManualMarketingCameraOptions";
+import CameraChannelOptionSheet from "../../../ManualMarketing/components/ManualMarketingCamera/components/CameraChannelOptionSheet"; // ✅ 추가
+import CameraTitleOptionSheet from "../../../ManualMarketing/components/ManualMarketingCamera/components/CameraTitleOptionSheet";
+import CameraAgeOptionSheet from "../../../ManualMarketing/components/ManualMarketingCamera/components/CameraAgeOptionSheet";
+import CameraStyleOptionSheet from "../../../ManualMarketing/components/ManualMarketingCamera/components/CameraStyleOptionSheet";
 import BottomSheet from "../../../AutoMarketing/components/detailComponents/BottomSheet/BottomSheet";
-import { FiArrowLeft } from "react-icons/fi";
-
-import axios from "axios";
+// import axios from "axios";
 import { useLocation } from "react-router-dom";
 
 
 const KatalkMarketingGallery = () => {
 
     useEffect(() => {
-        if (fileInputRef.current) {
-            fileInputRef.current.click();
+        if (typeof window !== "undefined") {
+            if (window.Android?.openGallery) {
+                window.Android.openGallery(); // ✅ 안드로이드에서 갤러리 열기
+            } else if (fileInputRef.current) {
+                fileInputRef.current.click(); // ✅ 일반 브라우저용
+            }
+        }
+    }, []);
+
+    useEffect(() => {
+        if (typeof window !== "undefined") {
+            window.receiveCameraImage = function (dataUri) {
+                setImagePreview(dataUri);  // ✅ <img src={...} />
+                try {
+                    // ✅ base64 → Blob 변환
+                    const arr = dataUri.split(',');
+                    if (!arr[1]) throw new Error("base64 데이터 없음");
+
+                    const mime = arr[0].match(/:(.*?);/)[1];
+                    const bstr = atob(arr[1]);  // ← 여기서 자주 실패함
+
+                    let n = bstr.length;
+                    const u8arr = new Uint8Array(n);
+                    while (n--) {
+                        u8arr[n] = bstr.charCodeAt(n);
+                    }
+
+                    const blob = new Blob([u8arr], { type: mime });
+                    const file = new File([blob], "captured.jpg", { type: mime });
+                    setImageFile(file);  // ✅ 다음 단계로 전달
+
+                } catch (err) {
+                    alert("❌ base64 처리 실패\n" + (err?.message || JSON.stringify(err)));
+                }
+            };
         }
     }, []);
 
@@ -29,7 +60,7 @@ const KatalkMarketingGallery = () => {
 
     // const [imagePreview, setImagePreview] = useState(SujiImage);
     const [imagePreview, setImagePreview] = useState();
-    // const [selectedChannel, setSelectedChannel] = useState("홍보채널");
+    const [selectedChannel, setSelectedChannel] = useState("홍보채널");
     const [aiChannel, setAiChannel] = useState("")
     const [selectedTitle, setSelectedTitle] = useState("맞춤주제")
     const [aiTitle, setAiTitle] = useState('')
@@ -40,7 +71,7 @@ const KatalkMarketingGallery = () => {
 
     const [activeSheet, setActiveSheet] = useState(null); // ✅ "channel" | "age" | "title" 등
 
-    const [isLoading, setIsLoading] = useState(false)
+    // const [isLoading, setIsLoading] = useState(false)
 
 
     const handleFileChange = (e) => {
@@ -55,61 +86,68 @@ const KatalkMarketingGallery = () => {
     };
 
     const returnHome = () => {
-        navigate(`/katlalk/marketing`, { state: data });
+        navigate(`/ads/main`, { state: { storeBusinessNumber: data.store_business_number } });
     }
 
-    // AI자동추천 값 받기
-    const aiReco = async () => {
-        setIsLoading(true)
-        try {
-            const response = await axios.post(
-                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/katalk/camera/ai/reco`,
-                data,
-                { headers: { "Content-Type": "application/json" } }
-            );
-
-            const res = response.data;
-
-            // 2. 타이틀
-            const titleMap = {
-                "1": "매장홍보",
-                "2": "상품소개",
-                "3": "이벤트",
-            };
-            setSelectedTitle(titleMap[res.title] || "맞춤주제");
-            setAiTitle(titleMap[res.title] || "맞춤주제")
-            // 3. 스타일
-            const styleMap = {
-                "1": "원본 사용",
-                "2": "배경만 제거",
-                "3": "배경 AI변경",
-            };
-            setSelectedStyle(styleMap[res.style] || "스타일");
-            setAiStyle(styleMap[res.style] || "스타일")
-            // 4. 연령대
-            if (res.core_f) {
-                const matched = res.core_f.match(/\d{2}/); // "40", "60" 등 숫자만 추출
-                if (matched) {
-                    const age = parseInt(matched[0]);
-                    if (age < 60) {
-                        setSelectedAge(`${age}대`);
-                        setAiAge(`${age}대`);
-                    } else {
-                        setSelectedAge(`${age}대 이상`);
-                        setAiAge(`${age}대 이상`);
-                    }
-                }
-            }
-
-        } catch (error) {
-            console.error("요청 실패:", error);
-            alert("저장 오류");
-        } finally {
-            setIsLoading(false)
+    useEffect(() => {
+        if (data) {
+            // 기본값 설정
+            setSelectedAge(data.age);
+            setSelectedChannel(data.channel);
+            setSelectedTitle(data.theme);
         }
-    };
+
+        // AI 추천값 설정
+        const aiChannel = localStorage.getItem("aiChannel") || "1";
+        const aiTitle = localStorage.getItem("aiTitle") || "1";
+        const aiAge = localStorage.getItem("aiAge") || "3";
+        const aiStyle = localStorage.getItem("aiStyle") || "1";
+
+        const channelMap = {
+            "1": "카카오톡",
+            "2": "인스타 스토리",
+            "3": "인스타그램",
+            "4": "블로그",
+        };
+        const titleMap = {
+            "1": "매장홍보",
+            "2": "상품소개",
+            "3": "이벤트",
+        }
+        const styleMap = {
+            "7": "원본 사용",
+            "8": "배경만 제거",
+            "9": "배경 AI변경",
+        };
+        const ageMap = {
+            "1": "10대",
+            "2": "20대",
+            "3": "30대",
+            "4": "40대",
+            "5": "50대",
+            "6": "60대이상",
+        };
+
+        // 채널
+        const mappedChannel = channelMap[aiChannel] || "홍보채널";
+        setAiChannel(mappedChannel);
+
+        // 타이틀
+        const mappedTitle = titleMap[aiTitle] || "이벤트";
+        setAiTitle(mappedTitle);
+
+        // 스타일
+        const mappedStyle = styleMap[aiStyle] || "스타일";
+        setSelectedStyle(mappedStyle);
+        setAiStyle(mappedStyle);
+
+        // 연령대
+        const mappedAge = ageMap[aiAge] || "30대";
+        setAiAge(mappedAge);
+    }, [data]);
 
     const isAllSelected = ![
+        selectedChannel === "홍보채널",
         selectedTitle === "맞춤주제",
         selectedAge === "대상고객",
         selectedStyle === "스타일"
@@ -139,9 +177,10 @@ const KatalkMarketingGallery = () => {
 
     // 원본 사용 또는 배경 제거
     const handleGenerateRemoveBg = async () => {
-        navigate("/katalk/marketing/camera/loading", {
+        navigate("/manual/marketing/camera/loading", {
             state: {
                 imageFile,
+                channel: selectedChannel,
                 title: selectedTitle,
                 age: selectedAge,
                 style: selectedStyle,
@@ -197,10 +236,11 @@ const KatalkMarketingGallery = () => {
             return;
         }
 
-        navigate("/katalk/marketing/camera/loading", {
+        navigate("/manual/marketing/camera/loading", {
             state: {
                 imageFile,
                 imageUrl: uploadedImageUrl,
+                channel: selectedChannel,
                 title: selectedTitle,
                 age: selectedAge,
                 style: selectedStyle,
@@ -228,9 +268,7 @@ const KatalkMarketingGallery = () => {
 
                 {/* 헤더 */}
                 <div className="flex justify-between items-center pb-4">
-                    <button onClick={returnHome}>
-                        <FiArrowLeft className="w-6 h-6 text-gray-600" />
-                    </button>
+                    <button onClick={returnHome}>✕</button>
                     <h2 className="text-sm font-semibold">AI 홍보 이미지 생성</h2>
                     <span className="w-6" />
                 </div>
@@ -247,8 +285,8 @@ const KatalkMarketingGallery = () => {
 
 
             {/* 옵션 버튼들 */}
-            <KatalkMarketingOptions
-                // selectedChannel={selectedChannel}
+            <ManualMarketingOptions
+                selectedChannel={selectedChannel}
                 selectedTitle={selectedTitle}
                 selectedAge={selectedAge}
                 selectedStyle={selectedStyle}
@@ -258,20 +296,6 @@ const KatalkMarketingGallery = () => {
             {/* 바텀 버튼 */}
             <div className="sticky bottom-0 bg-white px-6 pt-4 pb-6  z-10">
                 <div className="flex gap-4">
-                    <button
-                        className="bg-[#7864F9] text-white rounded-xl py-3 w-full flex justify-center items-center"
-                        onClick={aiReco}
-                        disabled={isLoading}
-                    >
-                        {isLoading ? (
-                            <div className="w-5 h-5 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
-                        ) : (
-                            <>
-                                <span className="text-base">AI자동추천</span>
-                                <span className="text-base pl-2">+</span>
-                            </>
-                        )}
-                    </button>
                     <button
                         className={clsx(
                             "rounded-xl w-full py-3 text-white",
@@ -287,7 +311,7 @@ const KatalkMarketingGallery = () => {
 
 
             <BottomSheet
-                isOpen={!!activeSheet}
+                isOpen={activeSheet === "style"}
                 onClose={() => setActiveSheet(null)}
                 height={
                     activeSheet === "channel" ? "h-[43%]" :

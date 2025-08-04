@@ -1,17 +1,15 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { X } from "lucide-react";
 
-const Step1 = ({ data, exData, updateData, onNext }) => {
-    const navigate = useNavigate();
+const Step1 = ({ data, exData, updateData, onNext, onHome }) => {
     const [attempted, setAttempted] = useState(false);
     const isValid = !!data.category || !!data.customMenu?.trim();
 
     // const storeBusinessNumber = exData.store_business_number;
 
-      const onBack = () => {
-    navigate(`/manual/marketing/`, { state: exData });
-  };
+    //       const onBack = () => {
+    //     navigate(`/manual/marketing/`, { state: exData });
+    //   };
 
 
     const handleCustomInput = (e) => {
@@ -24,7 +22,7 @@ const Step1 = ({ data, exData, updateData, onNext }) => {
     return (
         <div className="p-6">
             <div className="flex justify-between items-center pb-4">
-                <button onClick={onBack}>
+                <button onClick={onHome}>
                     <X className="w-6 h-6 text-gray-600" />
                 </button>
             </div>
@@ -39,7 +37,7 @@ const Step1 = ({ data, exData, updateData, onNext }) => {
                 <p className="text-gray-500">광고 이미지에 생성될 메뉴예요!</p>
                 <p className="text-gray-500">
                     <span className="text-[#654AEE] font-semibold">
-                        세부 메뉴를 입력하세요.
+                        항목을 입력하세요.
                     </span>
                 </p>
             </div>
@@ -52,7 +50,7 @@ const Step1 = ({ data, exData, updateData, onNext }) => {
 
             <div className="pt-12 pb-8">
                 <h2 className="font-bold">
-                    정확한 세분류 입력은 정교한 이미지 생성이 가능합니다.
+                    정확한 홍보내용 입력은 정교한 AI이미지 생성이 가능합니다.
                 </h2>
             </div>
 
@@ -77,7 +75,7 @@ const Step1 = ({ data, exData, updateData, onNext }) => {
             <div className="fixed bottom-0 left-0 w-full px-6 flex gap-4 bg-white py-2">
                 <button
                     className="w-24 py-4 rounded-lg bg-gray-400 text-white"
-                    onClick={onBack}
+                    onClick={onHome}
                 >
                     취소
                 </button>
@@ -102,7 +100,7 @@ const Step1 = ({ data, exData, updateData, onNext }) => {
                         onNext();
                     }}
                 >
-                    저장하고 다음으로
+                    다음
                 </button>
             </div>
         </div>

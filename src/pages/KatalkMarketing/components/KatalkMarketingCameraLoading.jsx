@@ -4,7 +4,7 @@ import axios from "axios";
 import useTokenInfo from "../../../hooks/useTokenInfo";
 import FlipNumbers from "react-flip-numbers";
 
-const KatalkMarketingLoading = () => {
+const KatalkMarketingCameraLoading = () => {
     const location = useLocation();
     const katalkMarketing = location.state;
     const aiRec = katalkMarketing.aiRec;
@@ -147,4 +147,4 @@ const KatalkMarketingLoading = () => {
     );
 };
 
-export default KatalkMarketingLoading;
+export default KatalkMarketingCameraLoading;

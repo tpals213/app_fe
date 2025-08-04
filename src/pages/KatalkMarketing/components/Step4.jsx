@@ -1,185 +1,116 @@
-// import React, { useState, useRef, useEffect } from "react";
-//  import { X } from "lucide-react";
-// import useImageListStore  from "../../../../stores/imageList"
+import React, { useState } from "react";
+import ai from "../../../assets/manual/ai.png";
+import camera from "../../../assets/manual/camera.png";
+import gallery from "../../../assets/manual/gallery.png";
+import { X } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import clsx from "clsx";
+
+const Step4 = ({ katalkData, onNext, onHome }) => {
+    const [hoveredButton, setHoveredButton] = useState(null);
+
+    const navigate = useNavigate();
+
+    const redirectGallery = () => {
+        navigate(`/katalk/marketing/gallery`, { state: katalkData });
+    };
+
+    const redirectCamera = () => {
+        navigate(`/katalk/marketing/camera`, { state: katalkData });
+    };
+
+    // const redirectAI = () => {
+    //     navigate(`/manual/marketing/ai`, { state: data });
+    // };
+
+    return (
+        <div className="flex flex-col items-center justify-between h-screen px-6 pt-12 pb-10 bg-white">
+            {/* 뒤로가기 아이콘 */}
+            <button className="absolute left-6 top-6"
+                onClick={onHome}
+            >
+                <X className="w-6 h-6 text-gray-600" />
+            </button>
+
+            {/* 중앙 텍스트 */}
+            <div className="flex flex-col items-center justify-center flex-grow pt-60">
+                <h1 className="text-xl font-bold pb-2">홍보이미지를 제작합니다.</h1>
+                <p className="text-lg text-gray-500">직접 사진촬영 혹은 AI모드 중 선택해주세요</p>
+            </div>
+
+            {/* 하단 버튼 영역 */}
+            <div className="pb-16">
+                <div className="flex flex-row gap-3 bg-gray-200 rounded-lg py">
+                    {/* 갤러리 버튼 */}
+                    <div className="relative">
+                        {hoveredButton === "gallery" && (
+                            <div className="absolute -top-12 -right-14 bg-[#AA2DFF] text-white text-sm px-3 py-1 rounded-xl z-10 whitespace-nowrap w-max">
+                                저장된 이미지로 콘텐츠 제작
+                                <div className="absolute -bottom-0.5 right-20 w-2 h-2 bg-[#AA2DFF] rotate-45" />
+                            </div>
+                        )}
+                        <button
+                            className={clsx(
+                                "flex flex-col items-center group rounded-xl",
+                                hoveredButton === "gallery" ? "bg-[#BFB2FF]" : "bg-gray-200"
+                            )}
+                            onClick={redirectGallery}
+                            onMouseEnter={() => setHoveredButton("gallery")}
+                            onMouseLeave={() => setHoveredButton(null)}
+                        >
+                            <img src={gallery} alt="갤러리" />
+                        </button>
+                    </div>
+
+                    {/* 카메라 버튼 */}
+                    <div className="relative">
+                        {hoveredButton === "camera" && (
+                            <div className="absolute -top-12 -right-20 bg-[#AA2DFF] text-white text-sm px-3 py-1 rounded-xl z-10 whitespace-nowrap w-max">
+                                직접 이미지를 촬영하여 컨텐츠 제작
+                                <div className="absolute -bottom-0.5 right-24 w-2 h-2 bg-[#AA2DFF] rotate-45" />
+                            </div>
+                        )}
+                        <button
+                            className={clsx(
+                                "flex flex-col items-center group rounded-xl",
+                                hoveredButton === "camera" ? "bg-[#BFB2FF]" : "bg-gray-200"
+                            )}
+                            onClick={redirectCamera}
+                            onMouseEnter={() => setHoveredButton("camera")}
+                            onMouseLeave={() => setHoveredButton(null)}
+                        >
+                            <img src={camera} alt="카메라" />
+                        </button>
+
+                    </div>
+
+                    {/* AI 버튼 */}
+                    <div className="relative">
+                        {hoveredButton === "ai" && (
+                            <div className="absolute -top-12 -right-6 bg-[#AA2DFF] text-white text-sm px-3 py-1 rounded-xl z-10 whitespace-nowrap w-max">
+                                AI로 콘텐츠 제작
+                                <div className="absolute -bottom-0.5 right-12 w-2 h-2 bg-[#AA2DFF] rotate-45" />
+                            </div>
+                        )}
+                        <button
+                            onMouseEnter={() => setHoveredButton("ai")}
+                            onMouseLeave={() => setHoveredButton(null)}
+                            onClick={() => { onNext() }}
+                            className={clsx(
+                                "flex flex-col items-center group rounded-xl",
+                                hoveredButton === "ai" ? "bg-[#BFB2FF]" : "bg-gray-200"
+                            )}
+                        >
+                            <img src={ai} alt="AI 생성" className="" />
+                        </button>
+
+                    </div>
+                </div>
+            </div>
 
 
-// const styleOptions = [
-//     { key: "1", label: "3D 이미지" },
-//     { key: "2", label: "실사 이미지" },
-//     { key: "3", label: "캐릭터/만화" },
-//     { key: "4", label: "레트로" },
-//     { key: "5", label: "AI모델" },
-//     { key: "6", label: "예술" },
-// ];
+        </div>
+    );
+};
 
-// const Step5 = ({  exData, updateData, aiStyle, onSubmit, onBack }) => {
-//     const [selectedStyle, setSelectedStyle] = useState(aiStyle || "");
-//     const [selectedImage, setSelectedImage] = useState(null);
-//     const [attempted, setAttempted] = useState(false);
-
-//     const { getImageList } = useImageListStore(); // ✅
-//     const imageKatalkList = getImageList(exData.store_business_number) || [];
-
-//     const containerRef = useRef(null);
-//     const styleRefs = useRef({});
-
-
-//     const isValid = !!selectedImage;
-
-//     const normalizeStyle = (input) => {
-//         // int로 주어진 경우
-//         const inputStr = String(input).trim();
-
-//         // 문자열화 된 input 검열
-//         if (["1", "2", "3", "4", "5", "6"].includes(inputStr)) {
-//             return inputStr;
-//         }
-
-//         // label로 주어진 경우 → 해당하는 key 찾기
-//         const found = styleOptions.find(option => option.label === inputStr);
-//         return found ? found.key : "1"; // 못 찾으면 기본값 "1"
-//     };
-
-//     useEffect(() => {
-//         const normalized = normalizeStyle(aiStyle);
-
-//         if (!selectedStyle && normalized) {
-//             setSelectedStyle(normalized);
-//             updateData({ style: normalized });
-//         }
-//     }, [selectedStyle, aiStyle, updateData]);
-
-//     // 드래그 스크롤 기능
-//     let isDragging = false;
-//     let startX = 0;
-//     let scrollLeft = 0;
-
-//     const handleMouseDown = (e) => {
-//         isDragging = true;
-//         startX = e.pageX - containerRef.current.offsetLeft;
-//         scrollLeft = containerRef.current.scrollLeft;
-//     };
-//     const handleMouseLeave = () => (isDragging = false);
-//     const handleMouseUp = () => (isDragging = false);
-//     const handleMouseMove = (e) => {
-//         if (!isDragging) return;
-//         e.preventDefault();
-//         const x = e.pageX - containerRef.current.offsetLeft;
-//         const walk = (x - startX) * 1;
-//         containerRef.current.scrollLeft = scrollLeft - walk;
-//     };
-
-//     const filteredImages = imageKatalkList.filter(
-//         (img) => String(img.design_id) === selectedStyle
-//     );
-
-
-//     return (
-//         <div className="p-6">
-//             <div className="flex justify-between items-center pb-4">
-//                 <button onClick={onBack}>
-//                     <X className="w-6 h-6 text-gray-600" />
-//                 </button>
-//             </div>
-
-//             <div className="pt-8 ">
-//                 <h2 className="text-2xl font-bold pb-2">
-//                     어떤 <span className="text-[#654AEE]">스타일</span>을 사용하고 싶나요?
-//                 </h2>
-//                 {attempted && !isValid && (
-//                     <p className="text-sm text-red-500 pt-1">이미지를 선택해주세요.</p>
-//                 )}
-//             </div>
-
-//             {/* 스타일 선택 드래그 영역 */}
-//             <div
-//                 ref={containerRef}
-//                 className="flex overflow-x-auto space-x-3 pb-6 no-scrollbar cursor-grab active:cursor-grabbing pt-8"
-//                 onMouseDown={handleMouseDown}
-//                 onMouseLeave={handleMouseLeave}
-//                 onMouseUp={handleMouseUp}
-//                 onMouseMove={handleMouseMove}
-//             >
-//                 {styleOptions.map((option) => {
-//                     const isSelected = selectedStyle === option.key;
-//                     const isRecommended = aiStyle === option.key;
-
-//                     return (
-//                         <div
-//                             key={option.key}
-//                             ref={(el) => (styleRefs.current[option.key] = el)}
-//                             className="relative flex-shrink-0 w-36"
-//                         >
-//                             {isRecommended && (
-//                                 <div className="absolute -top-8 left-1/2 -translate-x-1/2 z-50">
-//                                     <div className="bg-[#7864F9] text-white text-2xs font-bold px-3 py-0.5 rounded-full whitespace-nowrap">
-//                                         AI추천
-//                                         <div className="absolute left-1/2 -bottom-1 w-1 h-1 -translate-x-1/2 
-//                       border-l-4 border-r-4 border-t-4 border-l-transparent border-r-transparent border-t-[#7864F9]" />
-//                                     </div>
-//                                 </div>
-//                             )}
-//                             <button
-//                                 onClick={() => {
-//                                     setSelectedStyle(option.key);
-//                                     updateData({ style: option.key });
-//                                     setSelectedImage(null);
-//                                 }}
-//                                 className={`w-full h-8 rounded-xl flex items-center justify-center text-center text-sm font-semibold 
-//                   ${isSelected
-//                                         ? "bg-white text-[#654AEE] border border-[#654AEE]"
-//                                         : "bg-white text-gray-300 border border-gray-300"}`}
-//                             >
-//                                 {option.label}
-//                             </button>
-//                         </div>
-//                     );
-//                 })}
-//             </div>
-
-//             {/* 이미지 선택 */}
-//             <div className="grid grid-cols-2 gap-4 py-4 pb-16">
-//                 {filteredImages.map((img, idx) => (
-//                     <img
-//                         key={idx}
-//                         src={img.path}
-//                         alt={`스타일 이미지 ${idx + 1}`}
-//                         onClick={() => {
-//                             setSelectedImage(img);
-//                             updateData({ prompt: img.prompt });
-//                             updateData({ style: img.design_id });
-//                         }}
-
-//                         className={`rounded-lg w-full object-cover cursor-pointer border-4 transition 
-//               ${selectedImage?.path === img.path ? "border-[#654AEE]" : "border-transparent"}`}
-//                     />
-//                 ))}
-//             </div>
-
-//             {/* 하단 버튼 */}
-//             <div className="fixed bottom-0 left-0 w-full px-6 flex gap-4 bg-white py-2">
-//                 <button
-//                     className="w-24 py-4 rounded-lg bg-gray-400 text-white"
-//                     onClick={onBack}
-//                 >
-//                     취소
-//                 </button>
-
-//                 <button
-//                     className={`flex-1 py-4 rounded-lg text-white transition ${isValid ? "bg-[#654AEE]" : "bg-gray-300"
-//                         }`}
-//                     onClick={() => {
-//                         setAttempted(true);
-//                         if (!isValid) return;
-//                         onSubmit();
-//                     }}
-//                     disabled={!isValid}
-//                 >
-//                     다음
-//                 </button>
-//             </div>
-//         </div>
-//     );
-// };
-
-// export default Step3;
+export default Step4;

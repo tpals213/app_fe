@@ -2,10 +2,10 @@ import React, { useState, useEffect } from "react";
 import Step1 from "./components/Step1";
 import Step2 from "./components/Step2";
 import Step3 from "./components/Step3";
-// import Step4 from "components/Step4";
-// import Step5 from "components/Step5";
+import Step4 from "./components/Step4";
+import Step5 from "./components/Step5";
 import { useLocation } from "react-router-dom";
-import axios from "axios";
+// import axios from "axios";
 import { useNavigate } from "react-router-dom";
 
 const KatalkMarketing = () => {
@@ -15,8 +15,8 @@ const KatalkMarketing = () => {
     const [formData, setFormData] = useState({
         category: "",
         age: "",
-        channel: "",
-        // subChannel: "",
+        channel: "1",
+        subChannel: "",
         theme: "",
         customMenu: "",
         customText: "",
@@ -35,36 +35,21 @@ const KatalkMarketing = () => {
     const data = location.state;
     
     // const [aiChannel, setAiChannel] = useState("")
-    // const [aiTitle, setAiTitle] = useState("")
+    const [aiTitle, setAiTitle] = useState("")
     const [aiAge, setAiAge] = useState("")
-    // const [aiStyle, setAiStyle] = useState("")
-    const [aiRec, setAiRec] = useState({})
+    const [aiStyle, setAiStyle] = useState("")
+    // const [aiRec, setAiRec] = useState({})
 
-    // AI 추천 가져오기
+    // localStorage에서 ai 추천값 받기
     useEffect(() => {
-        const sendGenerateRequest = async () => {
-            try {
-                const response = await axios.post(
-                    `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/manual/ai/reco`,
-                    data, // 넘어온 data 사용
-                    {
-                        headers: {
-                            "Content-Type": "application/json",
-                        },
-                    }
-                );
-                setAiRec(response.data)
-                // setAiChannel(response.data.channel)
-                // setAiTitle(response.data.title)
-                setAiAge(response.data.female_text)
-                // setAiStyle(response.data.style)
-            } catch (error) {
-                console.error("자동화 광고 생성 중 오류:", error);
-                alert("광고 생성에 실패했습니다. 다시 시도해주세요.");
-            }
-        };
-        sendGenerateRequest();
-    }, [data]);
+        const title = localStorage.getItem("aiTitle") || "1";
+        const age = localStorage.getItem("aiAge") || "3";
+        const style = localStorage.getItem("aiStyle") || "1";
+
+        setAiTitle(title);
+        setAiAge(age);
+        setAiStyle(style);
+    }, []);
 
     const katalkData = {
         ...formData,
@@ -73,16 +58,18 @@ const KatalkMarketing = () => {
         detail_category_name : data.detail_category_name,
         store_business_number: data.store_business_number,
         main: data.main,
+        channel: "카카오톡",
         temp: data.temp,
-        aiRec: aiRec
     }
 
     // 최종 로딩창으로 넘기기
     const handleNewAdCreation = () => {
-        navigate(`/katalk/marketing/loading`, { state: katalkData });
+        navigate(`/manual/marketing/ai/loading`, { state: katalkData });
     };
 
-
+    const navHome = () => {
+        navigate("/ads/main", { state: { storeBusinessNumber: data.store_business_number } });
+    };
 
 
     return (
@@ -93,6 +80,7 @@ const KatalkMarketing = () => {
                     exData={data}
                     updateData={updateFormData}
                     onNext={goNext}
+                    onHome={navHome}
                 />
             )}
             {step === 2 && (
@@ -102,28 +90,25 @@ const KatalkMarketing = () => {
                     aiAge = {aiAge}
                     onNext={goNext}
                     onBack={goBack}
+                    onHome={navHome}
                 />
             )}
             {step === 3 && (
                 <Step3
                     data={formData}
-                    updateData={updateFormData}
-                    // aiChannel={aiChannel}
-                    onNext={goNext}
-                    onBack={goBack}
-                    onSubmit={() => {
-                        handleNewAdCreation()
-                    }}
-                />
-            )}
-            {/* {step === 4 && (
-                <Step4
-                    data={formData}
                     exData={data}
                     updateData={updateFormData}
                     aiTitle={aiTitle}
-                    onBack={goBack}
                     onNext={goNext}
+                    onBack={goBack}
+                    onHome={navHome}
+                />
+            )}
+            {step === 4 && (
+                <Step4
+                    katalkData={katalkData}
+                    onNext={goNext}
+                    onHome={navHome}
                 />
             )}
             {step === 5 && (
@@ -136,8 +121,9 @@ const KatalkMarketing = () => {
                     onSubmit={() => {
                         handleNewAdCreation()
                     }}
+                    onHome={navHome}
                 />
-            )} */}
+            )}
         </div>
     );
 };
