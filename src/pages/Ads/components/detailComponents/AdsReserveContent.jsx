@@ -104,7 +104,7 @@ const AdReservationSheetContent = ({ onClose }) => {
             repeat_count: repeatCount,
             upload_times: repeatCycle === "daily"? timeSelections : [repeatTime],  // string[]
             weekly_days: repeatCycle === "weekly" ? englishWeekdays : null,  // ✅ 그냥 배열로
-            monthly_days: repeatCycle === "monthly" ? selectedDates : null,  // ✅ 그냥 배열로
+            monthly_days: repeatCycle === "monthly" ? selectedDates : null
         };
         try {
             await axios.post(
@@ -403,17 +403,17 @@ const AdReservationSheetContent = ({ onClose }) => {
                             const latest = selectedDatesArr[selectedDatesArr.length - 1];
                             if (!latest) return;
 
-                            const day = latest.getDate();
+                            const dateStr = latest.toISOString().split("T")[0];  // 예: "2025-09-02"
 
                             setSelectedDates((prev) => {
-                                const isAlreadySelected = prev.includes(day);
+                                const isAlreadySelected = prev.includes(dateStr);
                                 let updated;
 
                                 if (isAlreadySelected) {
-                                    updated = prev.filter((d) => d !== day);
+                                    updated = prev.filter((d) => d !== dateStr);
                                 } else {
                                     if (repeatCount && prev.length >= repeatCount) return prev;
-                                    updated = [...prev, day];
+                                    updated = [...prev, dateStr];
                                 }
 
                                 // ✅ 선택 후 repeatCount만큼 되면 창 닫기
