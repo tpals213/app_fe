@@ -206,10 +206,10 @@ const MyTicket = () => {
                         <p>※ 단순결제의 경우, 토큰의 유효기간은 존재하지 않습니다.</p>
                         <p>※ 단순결제의 경우, 중도 해지 시 사용한 토큰 수 만큼 차감 후 환불 됩니다.</p>
                         <p>※ 문자 발송의 경우 통신사 정책에 따라 별도 과금이 청구 될 수 있습니다.</p>
-                        
+
                     </div>
                     <AdsScroll>
-                        {basicPlans.map((item, idx) => (
+                        {/* {basicPlans.map((item, idx) => (
                             <div key={idx} className="relative h-32 flex-shrink-0 cursor-pointer" onClick={() => toggleSelect(setSelectedIndexT, selectedIndexT, idx)}>
                                 <img src={selectedIndexT.has(idx) ? TicketChoice : Ticket} className="w-full h-full object-cover" alt="token" />
                                 <div className="absolute -top-4 left-0 w-full h-full p-4 flex flex-col justify-start text-black">
@@ -221,7 +221,38 @@ const MyTicket = () => {
                                     <div className="text-lg text-[#0095FE] font-bold pt-4">{item.TICKET_PRICE.toLocaleString()}원 <span className="text-xs">(VAT 포함)</span></div>
                                 </div>
                             </div>
-                        ))}
+                        ))} */}
+                        {basicPlans.map((item, idx) => {
+                            const isDisabled = idx !== 1;
+                            const isSelected = selectedIndexT.has(idx);
+
+                            return (
+                                <div
+                                    key={idx}
+                                    className={`relative h-32 flex-shrink-0 cursor-pointer ${isDisabled ? "opacity-50 pointer-events-none" : ""}`}
+                                    onClick={() => {
+                                        if (!isDisabled) toggleSelect(setSelectedIndexT, selectedIndexT, idx);
+                                    }}
+                                >
+                                    <img
+                                        src={isSelected ? TicketChoice : Ticket}
+                                        className="w-full h-full object-cover"
+                                        alt="token"
+                                    />
+                                    <div className="absolute -top-4 left-0 w-full h-full p-4 flex flex-col justify-start text-black">
+                                        <div className="flex justify-between items-center">
+                                            <div className="text-lg font-semibold">{item.TICKET_NAME}</div>
+                                            {isSelected && <div className="text-[#0095FE] font-bold">✓</div>}
+                                        </div>
+                                        <div className="text-sm pb-3">AI토큰 {item.TOKEN_AMOUNT}개</div>
+                                        <div className="text-lg text-[#0095FE] font-bold pt-4">
+                                            {item.TICKET_PRICE.toLocaleString()}원 <span className="text-xs">(VAT 포함)</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            );
+                        })}
+
                     </AdsScroll>
 
                     <p className="pt-6 text-lg font-semibold">wizAD 정기 이용권</p>
@@ -234,7 +265,7 @@ const MyTicket = () => {
                         <button onClick={() => setTab2("ticket_y")} className={`flex-1 pb-1 text-center font-semibold ${tab2 === "ticket_y" ? "border-b-4 border-[#0095FE] text-black" : "text-gray-400"}`}>년</button>
                     </div>
 
-                    {tab2 === "ticket_m" && (
+                    {/* {tab2 === "ticket_m" && (
                         <AdsScroll>
                             {monthlyPlans.map((item, idx) => (
                                 <div key={idx} className="relative h-32 flex-shrink-0 cursor-pointer" onClick={() => toggleSelect(setSelectedIndexM, selectedIndexM, idx)}>
@@ -274,7 +305,70 @@ const MyTicket = () => {
                                 </div>
                             ))}
                         </AdsScroll>
+                    )} */}
+                    {tab2 === "ticket_m" && (
+                        <AdsScroll>
+                            {monthlyPlans.map((item, idx) => (
+                                <div
+                                    key={idx}
+                                    className="relative h-32 flex-shrink-0 cursor-not-allowed opacity-50 pointer-events-none"
+                                >
+                                    <img
+                                        src={selectedIndexM.has(idx) ? TicketChoice : Ticket}
+                                        className="w-full h-full object-cover"
+                                        alt="ticket"
+                                    />
+                                    <div className="absolute -top-4 left-0 w-full h-full p-4 flex flex-col justify-start text-black">
+                                        <div className="flex justify-between items-center">
+                                            <div className="text-lg font-semibold">{item.TICKET_NAME}</div>
+                                            {selectedIndexM.has(idx) && (
+                                                <div className="text-[#0095FE] font-bold">✓</div>
+                                            )}
+                                        </div>
+                                        <div className="text-sm pb-6">AI토큰 월 {item.TOKEN_AMOUNT}개</div>
+                                        <div className="text-lg text-[#0095FE] font-bold">
+                                            {item.TICKET_PRICE.toLocaleString()}원{" "}
+                                            <span className="text-xs">(VAT 포함)</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </AdsScroll>
                     )}
+
+                    {tab2 === "ticket_y" && (
+                        <AdsScroll>
+                            {yearlyPlans.map((item, idx) => (
+                                <div
+                                    key={idx}
+                                    className="relative h-32 flex-shrink-0 cursor-not-allowed opacity-50 pointer-events-none"
+                                >
+                                    <img
+                                        src={selectedIndex.has(idx) ? TicketChoice : Ticket}
+                                        className="w-full h-full object-cover"
+                                        alt="ticket"
+                                    />
+                                    <div className="absolute -top-4 left-0 w-full h-full p-4 flex flex-col justify-start text-black">
+                                        <div className="flex justify-between items-center">
+                                            <div className="text-lg font-semibold">{item.TICKET_NAME}</div>
+                                            {selectedIndex.has(idx) && (
+                                                <div className="text-[#0095FE] font-bold">✓</div>
+                                            )}
+                                        </div>
+                                        <div className="text-sm pb-6">AI토큰 월 {item.TOKEN_AMOUNT}개</div>
+                                        <div className="text-sm text-gray-500 line-through">
+                                            {getOriginalPrice(item.TICKET_PRICE).toLocaleString()}원
+                                        </div>
+                                        <div className="text-lg text-[#0095FE] font-bold">
+                                            {item.TICKET_PRICE.toLocaleString()}원{" "}
+                                            <span className="text-xs">(VAT 포함)</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </AdsScroll>
+                    )}
+
 
                     <div className="pt-6 text-xs text-gray-600 pb-4">
                         <button className="w-full flex justify-between items-center font-semibold text-black" onClick={() => setShowBizInfo(!showBizInfo)}>
@@ -316,7 +410,7 @@ const MyTicket = () => {
                                             </>
                                         ) : (
                                             <>
-                                                    <span className="min-w-[16px] text-center pr-0.5">1 개</span>
+                                                <span className="min-w-[16px] text-center pr-0.5">1 개</span>
                                                 <div className="px-3 py-0.5 text-sm" /> {/* 가짜 자리 + 버튼 위치 */}
                                             </>
                                         )}
