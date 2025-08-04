@@ -15,6 +15,7 @@ const AdsRegister = () => {
     const [stepIndex, setStepIndex] = useState(0);
     const [storeInfo, setStoreInfo] = useState(null);
     const [instaAccount, setInstaAccount] = useState("");
+    const [customMenu, setCustomMenu] = useState("")
 
     const goNext = () => {
         if (stepIndex < steps.length - 1) {
@@ -27,6 +28,7 @@ const AdsRegister = () => {
             user_id: parseInt(localStorage.getItem("user_id"), 10),  // 🔥 int 변환
             store_business_number: storeInfo.store_business_number,
             insta_account: instaAccount,
+            custom_menu : customMenu
         };
 
         try {
@@ -54,7 +56,7 @@ const AdsRegister = () => {
     const steps = [
         { Component: Step0 },
         { Component: Step1 },
-        { Component: Step2, props: { setStoreInfo } },   
+        { Component: Step2, props: { setStoreInfo, customMenu, setCustomMenu } },   
         { Component: Step3, props: { storeInfo } },       
         { Component: Step4, props: { instaAccount, setInstaAccount} }, 
         { Component: Step5, props: { goToMain } },

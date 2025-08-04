@@ -5,7 +5,7 @@ import { useCities } from "../../../hooks/useCities";
 import { useCategories } from "../../../hooks/useCategories";
 import axios from 'axios';
 
-const AdsRegistStep2 = ({ onNext, setStoreInfo }) => {
+const AdsRegistStep2 = ({ onNext, setStoreInfo, customMenu, setCustomMenu }) => {
 
     const [isPostcodeOpen, setIsPostcodeOpen] = useState(false);
     const postcodeRef = useRef(null);
@@ -44,7 +44,6 @@ const AdsRegistStep2 = ({ onNext, setStoreInfo }) => {
     const [storeName, setStoreName] = useState("")
     const [roadName, setRoadName] = useState("")
     const [loading, setLoading] = useState(false);
-
 
 
     const searchStore = async () => {
@@ -145,12 +144,17 @@ const AdsRegistStep2 = ({ onNext, setStoreInfo }) => {
                 <h2 className="text- font-bold pb-4">매장 이름과 주소, 세부업종을 입력해주세요.</h2>
                 {/* 여기에 매장 정보 입력 폼 구성 */}
                 <div className="pb-4 ">
-                    <input
-                        className="border border-[#7864F9] p-2 w-full"
-                        placeholder="매장이름"
-                        value={storeName}
-                        onChange={(e) => setStoreName(e.target.value)}
-                    />
+                    <fieldset className="border border-[#7864F9] px-2 pt-2 pb-4 w-full">
+                        <legend className="text-xs text-[#7864F9] px-1">
+                            매장이름
+                        </legend>
+                        <input
+                            className="w-full text-white outline-none"
+                            placeholder="예) 숙성 고기"
+                            value={storeName}
+                            onChange={(e) => setStoreName(e.target.value)}
+                        />
+                    </fieldset>
                 </div>
                 <div className="pb-4">
                     <p className="text-gray-400">주소입력</p>
@@ -169,6 +173,7 @@ const AdsRegistStep2 = ({ onNext, setStoreInfo }) => {
                         setSubDistrict={setSubDistrict}
                     />
                 </div>
+
                 <div className="pb-4">
                     <input
                         className="border p-2 w-full text-sm bg-white cursor-pointer"
@@ -177,9 +182,7 @@ const AdsRegistStep2 = ({ onNext, setStoreInfo }) => {
                         readOnly
                         onClick={() => setIsPostcodeOpen(true)}  // ✅ 모달 열기
                     />
-
                 </div>
-
                 <div className="pb-4">
                     <p className="text-gray-400">업종입력</p>
                 </div>
@@ -196,6 +199,19 @@ const AdsRegistStep2 = ({ onNext, setStoreInfo }) => {
                         detailCategories={detailCategories}
                     />
                 </div>
+                <fieldset className="border border-[#7864F9] px-2 pt-2 pb-4 w-full">
+                    <legend className="text-xs text-[#7864F9] px-1">
+                        세부업종/주요 판매상품
+                    </legend>
+                    <input
+                        className="w-full text-white outline-none"
+                        placeholder="예) 숙성 고기"
+                        value={customMenu}
+                        onChange={(e) => setCustomMenu(e.target.value)}
+                    />
+                </fieldset>
+
+
             </div>
 
             <div className="pt-8">

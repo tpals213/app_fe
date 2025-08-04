@@ -1,34 +1,38 @@
 // components/AdReservationSheetContent.jsx
-import React, { useEffect, useState } from "react";
-import AI from "../../../../assets/icon/star_icon.png"
+import React, { useState } from "react";
+// import AI from "../../../../assets/icon/star_icon.png"
 import "react-datepicker/dist/react-datepicker.css";
 import { DayPicker } from "react-day-picker";
 import { ko } from "date-fns/locale";
 import BottomSheet from "../../../AutoMarketing/components/detailComponents/BottomSheet/BottomSheet";
+import axios from "axios";
+
+
+
 
 const AdReservationSheetContent = ({ onClose }) => {
 
-    const channelLabelMap = {
-        "1": "카카오톡",
-        "2": "스토리",
-        "3": "피드",
-        "4": "블로그",
-    };
+    // const channelLabelMap = {
+    //     "1": "카카오톡",
+    //     "2": "스토리",
+    //     "3": "피드",
+    //     "4": "블로그",
+    // };
 
-    const ageMap = {
-        "1": "10대",
-        "2": "20대",
-        "3": "30대",
-        "4": "40대",
-        "5": "50대",
-        "6": "60대 이상",
-    }
+    // const ageMap = {
+    //     "1": "10대",
+    //     "2": "20대",
+    //     "3": "30대",
+    //     "4": "40대",
+    //     "5": "50대",
+    //     "6": "60대 이상",
+    // }
 
-    const [selectedChannel, setSelectedChannel] = useState("1");
-    const [selectedAge, setSelectedAge] = useState("3");
+    // const [selectedChannel, setSelectedChannel] = useState("1");
+    // const [selectedAge, setSelectedAge] = useState("3");
 
-    const [aiChannelText, setAiChannelText] = useState(""); // ✅ localStorage 전용
-    const [aiAgeText, setAiAgeText] = useState("");
+    // const [aiChannelText, setAiChannelText] = useState(""); // ✅ localStorage 전용
+    // const [aiAgeText, setAiAgeText] = useState("");
 
     const [repeatCycle, setRepeatCycle] = useState("daily");
     const [repeatCount, setRepeatCount] = useState();
@@ -44,37 +48,81 @@ const AdReservationSheetContent = ({ onClose }) => {
     const [timeSelections, setTimeSelections] = useState([]);
     const [repeatTime, setRepeatTime] = useState("")
 
-    useEffect(() => {
-        const channelMap = {
-            "1": "카카오톡",
-            "2": "인스타그램 스토리",
-            "3": "인스타그램 피드",
-            "4": "네이버 블로그"
+    // useEffect(() => {
+    //     const channelMap = {
+    //         "1": "카카오톡",
+    //         "2": "인스타그램 스토리",
+    //         "3": "인스타그램 피드",
+    //         "4": "네이버 블로그"
+    //     };
+
+    //     const ageMap = {
+    //         "1": "10대",
+    //         "2": "20대",
+    //         "3": "30대",
+    //         "4": "40대",
+    //         "5": "50대",
+    //         "6": "60대 이상"
+    //     };
+
+    //     const aiChannel = localStorage.getItem("aiChannel");
+    //     const aiAge = localStorage.getItem("aiAge");
+
+    //     if (aiChannel && channelMap[aiChannel]) {
+    //         setSelectedChannel(aiChannel);
+    //         setAiChannelText(channelMap[aiChannel]);
+    //     }
+
+    //     if (aiAge && ageMap[aiAge]) {
+    //         setSelectedAge(aiAge);
+    //         setAiAgeText(ageMap[aiAge]);
+    //     }
+    // }, []);
+
+    const onSaveReserve = async () => {
+        if (!start || !end || !repeatCycle || !repeatCount) {
+            alert("모든 예약 정보를 입력해주세요.");
+            return;
+        }
+        const koreanToEnglishDayMap = {
+            "월": "Mon",
+            "화": "Tue",
+            "수": "Wed",
+            "목": "Thu",
+            "금": "Fri",
+            "토": "Sat",
+            "일": "Sun"
         };
 
-        const ageMap = {
-            "1": "10대",
-            "2": "20대",
-            "3": "30대",
-            "4": "40대",
-            "5": "50대",
-            "6": "60대 이상"
+        const englishWeekdays = selectedWeekdays.map(day => koreanToEnglishDayMap[day]);
+
+        const payload = {
+            user_id: localStorage.getItem("user_id"),
+            start_date: start.toISOString().split("T")[0],  // YYYY-MM-DD
+            end_date: end.toISOString().split("T")[0],
+            repeat_type: repeatCycle,
+            repeat_count: repeatCount,
+            upload_times: repeatCycle === "daily"? timeSelections : [repeatTime],  // string[]
+            weekly_days: repeatCycle === "weekly" ? englishWeekdays : null,  // ✅ 그냥 배열로
+            monthly_days: repeatCycle === "monthly" ? selectedDates : null,  // ✅ 그냥 배열로
         };
+        console.log(payload)
+        try {
+            const response = await axios.post(
+                    `${process.env.REACT_APP_FASTAPI_ADS_URL}/reserve/insert`,
+                    payload,
+                    {
+                        headers: { 'Content-Type': 'application/json' },
+                    }
+                );
 
-        const aiChannel = localStorage.getItem("aiChannel");
-        const aiAge = localStorage.getItem("aiAge");
-
-        if (aiChannel && channelMap[aiChannel]) {
-            setSelectedChannel(aiChannel);
-            setAiChannelText(channelMap[aiChannel]);
+            alert("예약이 저장되었습니다.");
+            onClose(); // 저장 후 바텀시트 닫기
+        } catch (err) {
+            console.error("예약 저장 실패:", err);
+            alert("예약 저장에 실패했습니다.");
         }
-
-        if (aiAge && ageMap[aiAge]) {
-            setSelectedAge(aiAge);
-            setAiAgeText(ageMap[aiAge]);
-        }
-    }, []);
-
+    };
 
 
     return (
@@ -82,22 +130,22 @@ const AdReservationSheetContent = ({ onClose }) => {
             <h2 className="text-xl font-bold">AI 광고 예약 만들기</h2>
             <div className="pt-4">
                 <p className="break-keep text-sm text-gray-600">
-                    업종과 핵심고객의 마케팅 포인트를 잡아 최적의 효과를 위해 자동으로 예약시스템을 사용합니다. 홍보채널과 대상 고객을 선택하세요.
+                    업종과 핵심고객의 마케팅 포인트를 잡아 최적의 효과를 위해 자동으로 예약시스템을 사용합니다.
                 </p>
                 <div className="pt-4 text-gray-600">
-                    <p className="break-keep text-sm">
+                    {/* <p className="break-keep text-sm">
                         · 추천 핵심고객 : {aiAgeText}
                     </p>
                     <p className="break-keep text-sm">
                         · 추천 주요 마케팅 채널 : {aiChannelText}
-                    </p>
+                    </p> */}
                     <p className="break-keep text-sm">
                         · 홍보주제 및 디자인 스타일은 포스팅할 때 결정합니다.
                     </p>
                 </div>
             </div>
-            <div className="flex justify-between items-center gap-4 pt-4">
-                {/* 왼쪽: 드롭다운 2개 */}
+            {/* <div className="flex justify-between items-center gap-4 pt-4">
+
                 <div className="flex gap-2 h-12">
                     <select
                         className="border py-3 px-5 text-white rounded-lg"
@@ -125,14 +173,14 @@ const AdReservationSheetContent = ({ onClose }) => {
                     </select>
                 </div>
 
-                {/* 오른쪽: AI 추천 버튼 */}
+
                 <div className=" h-12 bg-[#7864F9] flex py-3 px-5  rounded-lg">
                     <button className=" text-white rounded">
                         AI 추천
                     </button>
                     <img src={AI} className="pl-2" alt="AI" />
                 </div>
-            </div>
+            </div> */}
 
             <div className="pt-4">
                 <p className="text-lg font-bold">예약 설정</p>
@@ -189,44 +237,47 @@ const AdReservationSheetContent = ({ onClose }) => {
                     className="h-12 border rounded px-3 text-sm w-16 bg-white"
                 />
             </div>
-            {(repeatCycle === "monthly" || repeatCycle === "weekly") && (
-                <div className="flex gap-4 pt-4">
-                    <div
-                        className="h-12 border rounded px-3 text-sm bg-white flex items-center justify-between cursor-pointer w-full"
-                        onClick={() => {
-                            if (repeatCycle === "monthly" || repeatCycle === "weekly") {
-                                setOpenMonthlyOptionSheet(true);
-                            }
-                        }}
-                    >
-                        <span className="text-gray-700">
-                            {repeatCycle === "weekly" && selectedWeekdays.length > 0
-                                ? selectedWeekdays.join(", ")
-                                : repeatCycle === "monthly" && selectedDates.length > 0
-                                    ? selectedDates.sort((a, b) => a - b).join(", ") + "일"
-                                    : "요일 / 날짜"}
-                        </span>
-
-                        <svg
-                            className="w-4 h-4 text-gray-400 ml-2"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            viewBox="0 0 24 24"
+            {repeatCount >= 1 && (
+                (repeatCycle === "monthly" || repeatCycle === "weekly") && (
+                    <div className="flex gap-4 pt-4">
+                        <div
+                            className="h-12 border rounded px-3 text-sm bg-white flex items-center justify-between cursor-pointer w-full"
+                            onClick={() => {
+                                if (repeatCycle === "monthly" || repeatCycle === "weekly") {
+                                    setOpenMonthlyOptionSheet(true);
+                                }
+                            }}
                         >
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-                        </svg>
+                            <span className="text-gray-700">
+                                {repeatCycle === "weekly" && selectedWeekdays.length > 0
+                                    ? selectedWeekdays.join(", ")
+                                    : repeatCycle === "monthly" && selectedDates.length > 0
+                                        ? selectedDates.sort((a, b) => a - b).join(", ") + "일"
+                                        : "요일 / 날짜"}
+                            </span>
+
+                            <svg
+                                className="w-4 h-4 text-gray-400 ml-2"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                viewBox="0 0 24 24"
+                            >
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </div>
+                        <input
+                            type="time"
+                            className="border px-3 py-1 rounded text-sm w-32"
+                            value={repeatTime}
+                            onChange={(e) => {
+                                setRepeatTime(e.target.value);
+                            }}
+                        />
                     </div>
-                    <input
-                        type="time"
-                        className="border px-3 py-1 rounded text-sm w-32"
-                        value={repeatTime}
-                        onChange={(e) => {
-                            setRepeatTime(e.target.value);
-                        }}
-                    />
-                </div>
+                )
             )}
+
             {repeatCycle === "daily" && repeatCount > 0 && (
                 <div className="pt-4 space-y-2">
                     {Array.from({ length: repeatCount }, (_, i) => (
@@ -253,7 +304,7 @@ const AdReservationSheetContent = ({ onClose }) => {
             <div className="pt-24">
                 <button
                     className="w-full bg-[#7864F9] text-white py-2 rounded"
-                    onClick={onClose}
+                    onClick={onSaveReserve}
                 >
                     저장
                 </button>
