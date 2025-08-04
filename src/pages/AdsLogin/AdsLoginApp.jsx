@@ -99,7 +99,6 @@ const AdsLogin = () => {
     // }, [navigate]);
 
     window.receiveFcmToken = function (token) {
-        alert("푸시 토큰 받음: " + token);
         // 서버 전송 등
         setDeviceToken(token)
     }

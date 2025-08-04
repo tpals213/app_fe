@@ -106,9 +106,8 @@ const AdReservationSheetContent = ({ onClose }) => {
             weekly_days: repeatCycle === "weekly" ? englishWeekdays : null,  // ✅ 그냥 배열로
             monthly_days: repeatCycle === "monthly" ? selectedDates : null,  // ✅ 그냥 배열로
         };
-        console.log(payload)
         try {
-            const response = await axios.post(
+            await axios.post(
                     `${process.env.REACT_APP_FASTAPI_ADS_URL}/reserve/insert`,
                     payload,
                     {
