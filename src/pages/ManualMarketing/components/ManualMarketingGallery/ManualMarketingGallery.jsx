@@ -125,9 +125,9 @@ const ManualMarketingGallery = () => {
         setAiTitle(titleMap[title] || "맞춤주제")
             // 3. 스타일
             const styleMap = {
-                "1": "원본 사용",
-                "2": "배경만 제거",
-                "3": "배경 AI변경",
+                "7": "원본 사용",
+                "8": "배경만 제거",
+                "9": "배경 AI변경",
             };
 
         setSelectedStyle(styleMap[style] || "스타일");
