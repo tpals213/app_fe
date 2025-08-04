@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import Icon from "../../assets/icon/wizMarket_icon.png";
@@ -12,7 +12,7 @@ import google from "../../assets/login/google_icon.png";
 const AdsLogin = () => {
 
     const navigate = useNavigate();
-
+    const [deviceToken, setDeviceToken] = useState("")
 
     // useEffect(() => {
     //     const autoLogin = async () => {
@@ -99,9 +99,9 @@ const AdsLogin = () => {
     // }, [navigate]);
 
     window.receiveFcmToken = function (token) {
-        console.log("✅ 받은 토큰:", token);
         alert("푸시 토큰 받음: " + token);
         // 서버 전송 등
+        setDeviceToken(token)
     }
 
 
@@ -128,12 +128,14 @@ const AdsLogin = () => {
     // 이후 콜백으로 받을 함수
     window.kakaoLoginComplete = async function (token) {
 
+        const payload = {
+            kakao_access_token : token,
+            device_token : deviceToken
+        }
         try {
             const response = await axios.post(
                 `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/login/kakao`,
-                {
-                    kakao_access_token: token,
-                },
+                payload,
                 {
                     headers: {
                         "Content-Type": "application/json",
@@ -171,12 +173,14 @@ const AdsLogin = () => {
         }
     };
     window.googleLoginComplete = async function (idToken) {
+        const payload = {
+            google_access_token : idToken,
+            device_token : deviceToken
+        }
         try {
             const response = await axios.post(
                 `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/login/google`,
-                {
-                    google_access_token: idToken,
-                },
+                payload,
                 {
                     headers: {
                         "Content-Type": "application/json",
@@ -215,12 +219,14 @@ const AdsLogin = () => {
         }
     };
     window.naverLoginComplete = async function (token) {
+        const payload = {
+            naver_access_token : token,
+            device_token : deviceToken
+        }
         try {
             const response = await axios.post(
                 `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/login/naver`,
-                {
-                    naver_access_token: token,
-                },
+                payload,
                 {
                     headers: {
                         "Content-Type": "application/json",
