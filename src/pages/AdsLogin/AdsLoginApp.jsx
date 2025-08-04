@@ -6,7 +6,7 @@ import Icon from "../../assets/icon/wizMarket_icon.png";
 // import googleLogo from "../../assets/login/google_icon.png";
 // import naverLogo from "../../assets/login/naver_icon.png";
 import kakao from "../../assets/login/kakao_icon.png";
-import naver from "../../assets/login/naver_icon.png";
+// import naver from "../../assets/login/naver_icon.png";
 import google from "../../assets/login/google_icon.png";
 
 const AdsLogin = () => {
@@ -210,50 +210,50 @@ const AdsLogin = () => {
     };
 
 
-    // 네이버 로그인
-    const handleNaverLogin = () => {
-        if (window.Android?.startNaverLogin) {
-            window.Android.startNaverLogin(); // ✅ 네이티브 호출
-        } else {
-            alert("네이버 로그인 기능을 사용할 수 없습니다.");
-        }
-    };
-    window.naverLoginComplete = async function (token) {
-        const payload = {
-            naver_access_token : token,
-            device_token : deviceToken
-        }
-        try {
-            const response = await axios.post(
-                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/login/naver`,
-                payload,
-                {
-                    headers: {
-                        "Content-Type": "application/json",
-                    }
-                }
-            );
-            const result = response.data;
-            const { user_id, provider, type, store_business_number } = result.user || {};
+    // // 네이버 로그인
+    // const handleNaverLogin = () => {
+    //     if (window.Android?.startNaverLogin) {
+    //         window.Android.startNaverLogin(); // ✅ 네이티브 호출
+    //     } else {
+    //         alert("네이버 로그인 기능을 사용할 수 없습니다.");
+    //     }
+    // };
+    // window.naverLoginComplete = async function (token) {
+    //     const payload = {
+    //         naver_access_token : token,
+    //         device_token : deviceToken
+    //     }
+    //     try {
+    //         const response = await axios.post(
+    //             `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/login/naver`,
+    //             payload,
+    //             {
+    //                 headers: {
+    //                     "Content-Type": "application/json",
+    //                 }
+    //             }
+    //         );
+    //         const result = response.data;
+    //         const { user_id, provider, type, store_business_number } = result.user || {};
 
-            localStorage.setItem("user_id", user_id);
-            localStorage.setItem("store_business_number", store_business_number);
-            localStorage.setItem("provider", provider);
+    //         localStorage.setItem("user_id", user_id);
+    //         localStorage.setItem("store_business_number", store_business_number);
+    //         localStorage.setItem("provider", provider);
 
-            window.Android.saveToken(result.access_token, result.refresh_token);
+    //         window.Android.saveToken(result.access_token, result.refresh_token);
 
-            if (type === "admin") {
-                navigate("/ads/admin", { state: { type: type } });
-            }
-            if (store_business_number) {
-                navigate("/ads/main", { state: { storeBusinessNumber: store_business_number } });
-            } else {
-                navigate("/ads/register");
-            }
-        } catch (error) {
-            console.error("로그인 오류:", error);
-        }
-    };
+    //         if (type === "admin") {
+    //             navigate("/ads/admin", { state: { type: type } });
+    //         }
+    //         if (store_business_number) {
+    //             navigate("/ads/main", { state: { storeBusinessNumber: store_business_number } });
+    //         } else {
+    //             navigate("/ads/register");
+    //         }
+    //     } catch (error) {
+    //         console.error("로그인 오류:", error);
+    //     }
+    // };
 
 
 
@@ -302,7 +302,7 @@ const AdsLogin = () => {
                         />
                         <span className="mx-auto text-gray-400">구글 아이디로 시작하기</span>
                     </button>
-                    <button
+                    {/* <button
                         type="button"
                         className="relative flex items-center w-full py-3 border border-gray-200 rounded-xl bg-white hover:bg-gray-100 transition"
                         onClick={handleNaverLogin}
@@ -313,7 +313,7 @@ const AdsLogin = () => {
                             className="absolute left-4"
                         />
                         <span className="mx-auto text-gray-400">네이버 아이디로 시작하기</span>
-                    </button>
+                    </button> */}
                     <button
                         onClick={handleLogin}
                         className="w-full bg-[#7864F9] text-white py-2 rounded hover:bg-[#6b59e3] transition"
