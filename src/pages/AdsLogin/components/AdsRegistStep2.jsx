@@ -149,7 +149,7 @@ const AdsRegistStep2 = ({ onNext, setStoreInfo, customMenu, setCustomMenu }) => 
                             매장이름
                         </legend>
                         <input
-                            className="w-full text-white outline-none"
+                            className="w-full text-black outline-none"
                             placeholder="예) 숙성 고기"
                             value={storeName}
                             onChange={(e) => setStoreName(e.target.value)}
@@ -204,7 +204,7 @@ const AdsRegistStep2 = ({ onNext, setStoreInfo, customMenu, setCustomMenu }) => 
                         세부업종/주요 판매상품
                     </legend>
                     <input
-                        className="w-full text-white outline-none"
+                        className="w-full text-black outline-none"
                         placeholder="예) 숙성 고기"
                         value={customMenu}
                         onChange={(e) => setCustomMenu(e.target.value)}
