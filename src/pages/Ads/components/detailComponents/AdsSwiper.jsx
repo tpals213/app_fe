@@ -249,10 +249,16 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
         }}
         className="w-full h-full relative"
         loop={templates.length + 1 >= 3}
+        onSlideChange={(swiper) => {
+          const index = swiper.realIndex; // 현재 슬라이드 인덱스
+          const id = index === 0 ? 0 : templates[index - 1]?.id; // 첫 슬라이드는 원본이므로 id 0
+          handleImageClick(id); // ✅ 자동 실행
+        }} //onSlideChange 추가됨
       >
         {/* 원본 이미지 */}
         <SwiperSlide key={0}>
-          <div className="flex justify-center items-center relative pt-4 pb-4" onClick={() => handleImageClick(0)}>
+          {/* <div className="flex justify-center items-center relative pt-4 pb-4" onClick={() => handleImageClick(0)}> */}
+          <div className="flex justify-center items-center relative pt-4 pb-4">
             <img src={imageTemplateList[0]} alt="원본" className="max-w-full object-cover" />
             <div
               className="absolute top-8 right-3 flex justify-center items-center cursor-pointer z-10"
@@ -304,9 +310,9 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
                   <img src={Save} alt="save" className="" />
                 )}
               </div>
-              <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 flex justify-center items-center cursor-pointer w-16 h-16" >
+              {/* <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 flex justify-center items-center cursor-pointer w-16 h-16" >
                 <img src={checkImages.includes(id) ? require("../../../../assets/icon/check_icon.png") : require("../../../../assets/icon/non_check_icon.png")} alt={checkImages.includes(id) ? "Checked" : "Non-checked"} className="w-full h-full" />
-              </div>
+              </div> */}
               {/* 외부 체크박스에 의해 LuTicketPlus 표시 */}
               {checkedBox && (
                 <div className="absolute bottom-11 right-5 flex items-center justify-center">
