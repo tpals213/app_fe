@@ -101,57 +101,56 @@ const EventMarketingGallery = () => {
             else if (data.subChannel === "스토리") setSelectedChannel("인스타 스토리");
             else setSelectedChannel("인스타그램");
 
-            setSelectedTitle("이벤트");
+            setSelectedTitle(data.theme);
+        }
 
-            // aiRec이 존재하면 AI 추천값도 함께 설정
-            const aiRec = data.aiRec;
-            if (aiRec) {
-                const channelMap = {
-                    "1": "카카오톡",
-                    "2": "인스타 스토리",
-                    "3": "인스타그램",
-                };
-                const titleMap = {
-                    "1": "매장홍보",
-                    "2": "상품소개",
-                    "3": "이벤트",
-                };
-                const styleMap = {
-                    "7": "원본 사용",
-                    "8": "배경만 제거",
-                    "9": "배경 AI변경",
-                };
+        // AI 추천값 설정
+        const aiChannel = localStorage.getItem("aiChannel") || "1";
+        const aiTitle = localStorage.getItem("aiTitle") || "1";
+        const aiAge = localStorage.getItem("aiAge") || "3";
+        const aiStyle = localStorage.getItem("aiStyle") || "1";
+
+        const channelMap = {
+            "1": "카카오톡",
+            "2": "인스타 스토리",
+            "3": "인스타그램",
+            "4": "블로그",
+        };
+        const titleMap = {
+            "1": "매장소개",
+            "2": "상품홍보",
+            "3": "이벤트",
+        }
+        const styleMap = {
+            "7": "원본 사용",
+            "8": "배경만 제거",
+            "9": "배경 AI변경",
+        };
+        const ageMap = {
+            "1": "10대",
+            "2": "20대",
+            "3": "30대",
+            "4": "40대",
+            "5": "50대",
+            "6": "60대이상",
+        };
 
                 // 채널
-                if (aiRec.channel) {
-                    const mappedChannel = channelMap[aiRec.channel] || "홍보채널";
-                    setAiChannel(mappedChannel);
-                }
+        const mappedChannel = channelMap[aiChannel] || "홍보채널";
+        setAiChannel(mappedChannel);
 
                 // 타이틀
-                if (aiRec.title) {
-                    const mappedTitle = titleMap[aiRec.title] || "이벤트";
-                    setAiTitle(mappedTitle);
-                }
+        const mappedTitle = titleMap[aiTitle] || "이벤트";
+        setAiTitle(mappedTitle);
 
                 // 스타일
-                if (aiRec.style) {
-                    const mappedStyle = styleMap[aiRec.style] || "스타일";
-                    setSelectedStyle(mappedStyle);
-                    setAiStyle(mappedStyle);
-                }
+        const mappedStyle = styleMap[aiStyle] || "스타일";
+        setSelectedStyle(mappedStyle);
+        setAiStyle(mappedStyle);
 
-                // 연령대
-                if (aiRec.female_text) {
-                    const raw = aiRec.female_text;
-                    const matched = raw.match(/(10|20|30|40|50|60)대( 이상)?/)?.[0];
-                    const mappedAge = matched === "60대 이상" ? "60대이상" : matched;
-                    if (mappedAge) {
-                        setAiAge(mappedAge);
-                    }
-                }
-            }
-        }
+        // 연령대
+        const mappedAge = ageMap[aiAge] || "30대";
+        setAiAge(mappedAge);
     }, [data]);
 
     const isAllSelected = ![

@@ -1,17 +1,8 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
-
 
 const Step1 = ({ data, exData, updateData, onNext, onHome }) => {
-  const navigate = useNavigate();
   const [attempted, setAttempted] = useState(false);
   const isValid = !!data.category || !!data.customMenu?.trim();
-
-  // const storeBusinessNumber = exData.store_business_number;
-
-  const onBack = () => {
-    navigate(`/manual/marketing/`, { state: exData });
-  };
 
   const handleCustomInput = (e) => {
     updateData({
@@ -69,7 +60,7 @@ const Step1 = ({ data, exData, updateData, onNext, onHome }) => {
       <div className="fixed bottom-0 left-0 w-full px-6 flex gap-4 bg-white py-2">
         <button
           className="w-24 py-4 rounded-lg bg-gray-400 text-white"
-          onClick={onBack}
+          onClick={onHome}
         >
           취소
         </button>

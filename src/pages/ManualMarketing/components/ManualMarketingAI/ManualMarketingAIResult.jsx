@@ -55,7 +55,12 @@ const ManualMarketingAIResult = () => {
         prompt,
         customText
     } = state[0] || {};
-    const aiRec = state[1]
+
+    const aiChannel = localStorage.getItem("aiChannel") || "1";
+    const aiTitle = localStorage.getItem("aiTitle") || "1";
+    const aiAge = localStorage.getItem("aiAge") || "3";
+    const aiStyle = localStorage.getItem("aiStyle") || "1";
+
     const [rePrompt, setRePrompt] = useState(prompt)
     const imageSrc = `data:image/png;base64,${origin_image?.[0]}`;
     const [weekday, setWeekday] = useState('');
@@ -349,7 +354,7 @@ const ManualMarketingAIResult = () => {
                 {activeOption === "channel" && (
                     <ChannelOptionSheet
                         selected={selectedChannel}
-                        recommended={aiRec.channel}
+                        recommended={aiChannel}
                         onSelect={(value) => {
                             setSelectedChannel(value);
                             setSelections(prev => ({ ...prev, channel: value }));
@@ -360,7 +365,7 @@ const ManualMarketingAIResult = () => {
                 {activeOption === "title" && (
                     <TitleOptionSheet
                         selected={selectedTitle}
-                        recommended={aiRec.title}
+                        recommended={aiTitle}
                         onSelect={(value) => {
                             setSelectedTitle(value);
                             setSelections(prev => ({ ...prev, title: value }));
@@ -378,7 +383,7 @@ const ManualMarketingAIResult = () => {
                 {activeOption === "age" && (
                     <AgeOptionSheet
                         selected={selectedAge}
-                        recommended={aiRec.female_text}
+                        recommended={aiAge}
                         onSelect={(value) => {
                             setSelectedAge(value);
                             setSelections(prev => ({ ...prev, age: value }));
@@ -389,7 +394,7 @@ const ManualMarketingAIResult = () => {
                 {activeOption === "style" && (
                     <StyleOptionSheet
                         selected={selectedStyle}
-                        recommended={aiRec.style}
+                        recommended={aiStyle}
                         storeBusinessNumber={storeBusinessNumber}
                         onSelect={(value) => {
                             setSelectedStyle(value);

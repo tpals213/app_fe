@@ -69,6 +69,7 @@ const EventMarketing = () => {
         store_business_number: data.store_business_number,
         main: data.main,
         temp: data.temp,
+        theme: "이벤트",
         aiRec: aiRec
     }
 
