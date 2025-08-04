@@ -344,6 +344,24 @@ const ManualMarketingAIResult = () => {
                 />
             )}
 
+            <div className="flex pt-1">
+                <label className="flex items-center px-1">
+                    <input
+                        type="checkbox"
+                        checked={checkedBox}
+                        onChange={(e) => setCheckedBox(e.target.checked)}
+                    />
+                    <p className="px-1">민생 회복 소비 쿠폰</p>
+                </label>
+            </div>
+            
+            <div className="flex item-center text-l font-bold pt-3">
+                홍보 컨텐츠 생성 설정
+                <div className="text-xs font-nomal text-gray-500 px-2 relative top-[5px]">
+                    항목을 눌러 생성하실 수 있습니다.
+                </div>
+            </div>
+
             <SelectOptionButton selectedTags={selectedTags} onEdit={handleEdit} />
 
             <BottomSheet
@@ -408,17 +426,6 @@ const ManualMarketingAIResult = () => {
                     />
                 )}
             </BottomSheet>
-
-            <div className="flex pt-4">
-                <label className="flex items-center px-1">
-                    <input
-                        type="checkbox"
-                        checked={checkedBox}
-                        onChange={(e) => setCheckedBox(e.target.checked)}
-                    />
-                    <p className="px-1">민생 회복 소비 쿠폰</p>
-                </label>
-            </div>
 
             <div className="flex gap-2 w-full pt-4">
                 <button

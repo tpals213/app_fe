@@ -218,7 +218,7 @@ const Template8 = ({
             </div>
 
             <div
-                className="absolute left-1/2 transform -translate-x-1/2"
+                className="absolute w-full flex justify-center"
                 style={{
                     top: `${(70 / 1024) * 100}%`,
                     // left: `${(143 / 1080) * 100}%`,
@@ -243,6 +243,8 @@ const Template8 = ({
                         whiteSpace: "pre-line",
                         overflowWrap: "break-word",
                         background: "#9BC5C4",
+                        display: "inline-block",
+                        maxWidth: "90%",
                     }}
                     data-html2canvas-ignore={isCaptured ? "true" : "false"}
                 >

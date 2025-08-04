@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import AdsAlarm from "./AdsAlarm";
 import AdsSideBar from "./AdsSideBar";
 // import axios from "axios";
-import { FiMenu } from "react-icons/fi"; // 상단에 추가
+// import { FiMenu } from "react-icons/fi"; // 상단에 추가
 
 
 const AdsHeader = ({ data, token, tokenValid, tab }) => {
@@ -14,12 +14,12 @@ const AdsHeader = ({ data, token, tokenValid, tab }) => {
       <div className="flex justify-between items-center w-full">
         {/* 왼쪽 영역: 메뉴 버튼 + 가게 정보 */}
         <div className="flex items-center space-x-4">
-          <button
+          {/* <button
             onClick={() => setSidebarOpen(!isSidebarOpen)}
             className="z-10"
           >
             <FiMenu className="w-6 h-6 text-black" />
-          </button>
+          </button> */}
           {tab === "home" && (
             <div className="flex flex-col justify-center">
               <p className="text-2xl font-semibold text-black">{data.store_name}</p>
