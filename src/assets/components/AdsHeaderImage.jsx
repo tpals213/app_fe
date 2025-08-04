@@ -6,6 +6,7 @@ import { Pagination } from "swiper/modules";
 import AdsSideBar from "./AdsSideBar";
 import AI from "../icon/star_icon.png";
 import { useNavigate } from "react-router-dom";
+import AppManualBottomSheet from "./AppManualBottomSheet";
 // import axios from "axios";
 
 
@@ -14,6 +15,7 @@ const AdsHeader = ({ imageList, data }) => {
     const navigate = useNavigate();
     const [isSidebarOpen, setSidebarOpen] = useState(false);
     const [activeIndex, setActiveIndex] = useState(0);
+    const [showSheet, setShowSheet] = useState(false);
 
     const aiAgeMap = {
         "1": "10대",
@@ -185,7 +187,7 @@ const AdsHeader = ({ imageList, data }) => {
             {/* 마케팅하기 문구 영역 */}
             <div className="absolute bottom-1 p-8 left-0 right-0 flex flex-col items-start z-10 pointer-events-none">
                 <div>
-                    <p className="text-white text-2xl font-extrabold pb-2">
+                    <p className="text-white text-xl font-extrabold pb-2">
                         {captions[activeIndex]?.title}
                     </p>
                     <p className="text-white text-lg">{captions[activeIndex]?.line1}</p>
@@ -218,10 +220,14 @@ const AdsHeader = ({ imageList, data }) => {
                         <div className="pointer-events-auto">
                             <button
                                 // onClick={navManualPage} // 예시: 다른 동작을 원할 경우 별도 함수
+                                onClick={() => setShowSheet(true)}
                                 className="cursor-pointer border border-[#8A19D6] bg-[#8A19D6] rounded-xl px-8 py-2 flex items-center"
                             >
                                 <span className="text-white text-base">앱 사용법 보기</span>
                             </button>
+                            {showSheet && (
+                                <AppManualBottomSheet isOpen={showSheet} is onClose={() => setShowSheet(false)} />
+                            )}
                         </div>
                     ) : (
                         <div className="pointer-events-auto flex gap-4">

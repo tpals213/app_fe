@@ -48,6 +48,7 @@ const EventMarketingCameraLoading = () => {
       formData.append("title", data.title);
       formData.append("age", data.age);
       formData.append("style", data.style);
+      formData.append("customMenu", data.customMenu)
       formData.append("category", data.category);
       formData.append("customText", data.customText || ""); 
       formData.append("store_name", data.store_name);

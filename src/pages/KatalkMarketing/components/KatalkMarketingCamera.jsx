@@ -185,14 +185,16 @@ const KatalkMarketingCamera = () => {
 
     // 원본 사용 또는 배경 제거
     const handleGenerateRemoveBg = async () => {
-        navigate("/manual/marketing/camera/loading", {
+        navigate("/katalk/marketing/camera/loading", {
             state: {
                 imageFile,
                 channel: selectedChannel,
                 title: selectedTitle,
                 age: selectedAge,
                 style: selectedStyle,
+                customMenu: data.customMenu, 
                 category: data.detail_category_name,
+                customText: data.customText,
                 store_name: data.store_name,
                 road_name: data.road_name,
                 main: data.main,
@@ -252,7 +254,9 @@ const KatalkMarketingCamera = () => {
                 title: selectedTitle,
                 age: selectedAge,
                 style: selectedStyle,
+                customMenu: data.customMenu, 
                 category: data.detail_category_name,
+                customText: data.customText,
                 store_name: data.store_name,
                 road_name: data.road_name,
                 main: data.main,

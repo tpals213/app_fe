@@ -6,10 +6,9 @@ import FlipNumbers from "react-flip-numbers";
 
 const KatalkMarketingCameraLoading = () => {
     const location = useLocation();
-    const katalkMarketing = location.state;
-    const aiRec = katalkMarketing.aiRec;
-    const storeBusinessNumber = katalkMarketing.store_business_number
+    const data = location.state;
     const navigate = useNavigate();
+    const storeBusinessNumber = data.data.store_business_number
     const [stepStates, setStepStates] = useState(["idle", "idle", "idle"]);
     const {
         tokenInfo,
@@ -18,43 +17,71 @@ const KatalkMarketingCameraLoading = () => {
     } = useTokenInfo();
 
     useEffect(() => {
-        let timers = [];
+        const timers = [];
 
-        const sendGenerateRequest = async () => {
+        const fetchData = async () => {
             setStepStates(["loading", "idle", "idle"]);
-
             timers.push(setTimeout(() => setStepStates(["done", "loading", "idle"]), 1200));
             timers.push(setTimeout(() => setStepStates(["done", "done", "loading"]), 2200));
 
-            const start = Date.now();
+            const formData = new FormData();
+            if (data.imageUrl) {
+                formData.append("image_url", data.imageUrl);
+            }
+            if (data.imageFile) {
+                formData.append("image", data.imageFile);
+            }
+
+            if (!data.imageFile) {
+                alert("이미지 정보가 없습니다.");
+                navigate(-1);
+                return;
+            }
+
+            formData.append("channel", data.channel);
+            formData.append("title", data.title);
+            formData.append("age", data.age);
+            formData.append("style", data.style);
+            formData.append("customMenu", data.customMenu)
+            formData.append("category", data.category);
+            formData.append("customText", data.customText || "");
+            formData.append("store_name", data.store_name);
+            formData.append("road_name", data.road_name);
+            formData.append("main", data.main);
+            formData.append("temp", data.temp);
+
             try {
+                const start = Date.now();
                 const response = await axios.post(
-                    `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/katalk/app`,
-                    katalkMarketing,
-                    {
-                        headers: { "Content-Type": "application/json" },
-                    }
+                    `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/event/app/camera`,
+                    formData,
+                    { headers: { "Content-Type": "multipart/form-data" } }
                 );
                 const end = Date.now();
-                const elapsed = end - start;
-                const minVisible = 3000; // 최소 전체 로딩 시간
-                const remaining = elapsed < minVisible ? minVisible - elapsed : 0;
 
+                const elapsed = end - start;
+                const MIN_DISPLAY_TIME = 3000;
+                const remaining = elapsed < MIN_DISPLAY_TIME ? MIN_DISPLAY_TIME - elapsed : 0;
+
+                // ✅ 스타일 완료 표시
                 timers.push(setTimeout(() => {
                     setStepStates(["done", "done", "done"]);
-                }, remaining)); // ✅ 마지막 문구도 응답 직전 타이밍에 맞춰 띄움
+                }, remaining));
 
-                const data = [response.data, aiRec]
-
+                // ✅ 결과 페이지로 이동
                 timers.push(setTimeout(() => {
-                    navigate(`/katalk/marketing/result/`, {
-                        state: data,
+                    navigate("/manual/marketing/camera/result", {
+                        state: {
+                            state: response.data,
+                            data: data.data,
+                            origin: data.imageFile,
+                        },
                     });
-                }, remaining + 800)); // ✅ 마지막 문구 잠깐 보여주고 이동
+                }, remaining + 800)); // 0.8초 보여주고 이동
 
             } catch (error) {
-                console.error("자동화 광고 생성 중 오류:", error);
-                alert("광고 생성에 실패했습니다. 다시 시도해주세요.");
+                console.error("요청 실패:", error);
+                alert("오류 발생");
                 navigate(-1);
             }
         };
@@ -68,7 +95,7 @@ const KatalkMarketingCameraLoading = () => {
                 }
 
                 await deductToken(total); // ✅ 이 시점에서만 차감
-                await sendGenerateRequest(); // ✅ 차감 성공 후에만 생성 요청
+                await fetchData(); // ✅ 차감 성공 후에만 생성 요청
             } catch (err) {
                 console.error("토큰 검사 중 오류:", err);
                 alert("토큰 정보를 불러오는 중 오류가 발생했습니다.");
@@ -81,12 +108,13 @@ const KatalkMarketingCameraLoading = () => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    //     sendGenerateRequest();
+    //   fetchData();
+    //   return () => timers.forEach(clearTimeout);
+    // }, [data, navigate]);
 
-    //     return () => timers.forEach(clearTimeout);
-    // }, [katalkMarketing, navigate, aiRec]);
 
 
+    // ✅ JSX 밖에 renderStep 함수 선언
     const renderStep = (status, label) => {
         if (status === "loading") {
             return (
@@ -106,6 +134,7 @@ const KatalkMarketingCameraLoading = () => {
         return null;
     };
 
+    // ✅ 정상적인 return JSX
     return (
         <div className="fixed inset-0 bg-white z-50 flex flex-col justify-center items-center">
             <div className="text-5xl text-purple-500 pb-8 animate-bounce">
