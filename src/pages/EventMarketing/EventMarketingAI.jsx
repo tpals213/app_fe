@@ -27,12 +27,9 @@ const EventMarketingAI = () => {
 
     const location = useLocation();
     const data = location.state.data;
-    
-    const [aiStyle, setAiStyle] = useState("")
+    const aiStyle = localStorage.getItem("aiStyle") || "1";
 
     useEffect(() => {
-        setAiStyle(data.aiRec.style);
-        
         if (data) {
             setFormData((prev) => ({
             ...prev,

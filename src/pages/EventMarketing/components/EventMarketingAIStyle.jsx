@@ -24,33 +24,14 @@ const EventMarketingAIStyle = ({ exData, updateData, aiStyle, onSubmit, onBack, 
     const styleRefs = useRef({});
     const initializedRef = useRef(false);
 
-
     const isValid = !!selectedImage;
-
-    const normalizeStyle = (input) => {
-        // int로 주어진 경우
-        const inputStr = String(input).trim();
-
-        // 문자열화 된 input 검열
-        if (["1", "2", "3", "4", "5", "6"].includes(inputStr)) {
-            return inputStr;
-        }
-
-        // label로 주어진 경우 → 해당하는 key 찾기
-        const found = styleOptions.find(option => option.label === inputStr);
-        return found ? found.key : "1"; // 못 찾으면 기본값 "1"
-    };
-
 
     useEffect(() => {
         if (initializedRef.current) return; // 이미 한 번 초기화 했으면 무시
 
-        if (aiStyle) {
-            const normalized = normalizeStyle(aiStyle);
-            setSelectedStyle(normalized);
-            updateData({ style: normalized });
-            initializedRef.current = true; // ✅ 한 번만 실행되도록 플래그 설정
-        }
+        setSelectedStyle(aiStyle);
+        updateData({ style: aiStyle });
+        initializedRef.current = true; // ✅ 한 번만 실행되도록 플래그 설정
     }, [aiStyle, updateData]);
 
     // 드래그 스크롤 기능
