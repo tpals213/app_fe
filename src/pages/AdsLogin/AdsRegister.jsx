@@ -26,7 +26,7 @@ const AdsRegister = () => {
     const goToMain = async () => {
         const payload = {
             user_id: parseInt(localStorage.getItem("user_id"), 10),  // 🔥 int 변환
-            store_business_number: storeInfo.store_business_number,
+            store_business_number: storeInfo.store_business_number || localStorage.getItem("store_business_number"),
             insta_account: instaAccount,
             custom_menu : customMenu
         };
@@ -57,7 +57,7 @@ const AdsRegister = () => {
         { Component: Step0 },
         { Component: Step1 },
         { Component: Step2, props: { setStoreInfo, customMenu, setCustomMenu } },   
-        { Component: Step3, props: { storeInfo } },       
+        { Component: Step3, props: { storeInfo} },       
         { Component: Step4, props: { instaAccount, setInstaAccount} }, 
         { Component: Step5, props: { goToMain } },
     ];
@@ -73,9 +73,8 @@ const AdsRegister = () => {
         <div className="flex flex-col h-screen">
             {/* 상단 고정 아이콘 */}
             <div>
-
                 <button
-                    className="shrink-0 px-7 pt-12 pb-4"
+                    className="shrink-0 px-7 pt-6 pb-4"
                     onClick={() => setStepIndex((prev) => prev - 1)}
                 >
                     <FiArrowLeft

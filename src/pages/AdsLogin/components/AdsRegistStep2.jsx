@@ -107,6 +107,7 @@ const AdsRegistStep2 = ({ onNext, setStoreInfo, customMenu, setCustomMenu }) => 
                         );
 
                         setStoreInfo(copyResponse.data);
+                        localStorage.setItem("store_business_number", copyResponse.data[0])
 
                     } catch (copyErr) {
                         console.error("Copy 에러:", copyErr);

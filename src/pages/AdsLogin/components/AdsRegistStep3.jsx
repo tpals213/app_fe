@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import axios from 'axios';
 import { FiCheckCircle, FiCircle } from "react-icons/fi";
 
-const AdsRegistStep3 = ({ storeInfo, onNext }) => {
+const AdsRegistStep3 = ({ storeInfo, onNext}) => {
     const [selectedStore, setSelectedStore] = useState(null);
     const [storeName, setStoreName] = useState("");
     const [roadName, setRoadName] = useState("");
@@ -24,6 +24,7 @@ const AdsRegistStep3 = ({ storeInfo, onNext }) => {
                     );
                     setStoreName(response.data.store_info.STORE_NAME || "");
                     setRoadName(response.data.store_info.ROAD_NAME || "");
+
                 } catch (error) {
                     console.error("Error loading store info:", error);
                     alert("매장 정보 로딩 중 오류가 발생했습니다.");
@@ -82,7 +83,7 @@ const AdsRegistStep3 = ({ storeInfo, onNext }) => {
                                 </div>
                                 <div className="text-sm text-black">
                                     <p className="font-bold">{displayName}</p>
-                                    <p className="mt-1 whitespace-pre-line">{displayAddress}</p>
+                                    <p className="pt-1 whitespace-pre-line">{displayAddress}</p>
                                 </div>
                             </div>
                         );
