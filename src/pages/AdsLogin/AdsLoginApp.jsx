@@ -109,7 +109,6 @@ const AdsLogin = () => {
 
         // 간단한 localStorage 저장 후 이동
         localStorage.setItem("user_id", 123);
-        localStorage.setItem("store_business_number", "TEST123456");
 
         navigate("/ads/register");
     };
