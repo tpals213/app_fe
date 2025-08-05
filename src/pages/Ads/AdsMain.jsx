@@ -61,7 +61,8 @@ const AdsMain = () => {
 
                 const REPORT_URL = `${process.env.REACT_APP_REPORT}/wizmarket/report/${uuid}`;
 
-                window.location.href = REPORT_URL;
+                window.open(REPORT_URL, "_blank");
+
             } catch (error) {
                 console.error("리포트 열기 실패:", error);
                 alert("리포트 조회 중 오류가 발생했습니다.");
