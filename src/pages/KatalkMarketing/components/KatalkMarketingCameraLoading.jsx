@@ -17,6 +17,8 @@ const KatalkMarketingCameraLoading = () => {
     } = useTokenInfo();
 
     useEffect(() => {
+        localStorage.setItem("customMenu", data.customMenu)
+
         const timers = [];
 
         const fetchData = async () => {
@@ -46,6 +48,7 @@ const KatalkMarketingCameraLoading = () => {
             formData.append("category", data.category);
             formData.append("customText", data.customText || "");
             formData.append("store_name", data.store_name);
+            formData.append("store_business_number", storeBusinessNumber)
             formData.append("road_name", data.road_name);
             formData.append("main", data.main);
             formData.append("temp", data.temp);

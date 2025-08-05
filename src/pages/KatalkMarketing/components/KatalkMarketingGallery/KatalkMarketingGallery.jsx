@@ -177,7 +177,7 @@ const KatalkMarketingGallery = () => {
 
     // 원본 사용 또는 배경 제거
     const handleGenerateRemoveBg = async () => {
-        navigate("/manual/marketing/camera/loading", {
+        navigate("/katalk/marketing/camera/loading", {
             state: {
                 imageFile,
                 channel: selectedChannel,
@@ -238,7 +238,7 @@ const KatalkMarketingGallery = () => {
             return;
         }
 
-        navigate("/manual/marketing/camera/loading", {
+        navigate("/katalk/marketing/camera/loading", {
             state: {
                 imageFile,
                 imageUrl: uploadedImageUrl,

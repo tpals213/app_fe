@@ -246,7 +246,7 @@ const KatalkMarketingCamera = () => {
             return;
         }
 
-        navigate("/manual/marketing/camera/loading", {
+        navigate("/katalk/marketing/camera/loading", {
             state: {
                 imageFile,
                 imageUrl: uploadedImageUrl,

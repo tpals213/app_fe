@@ -37,6 +37,7 @@ const EventMarketing = () => {
     const [aiChannel, setAiChannel] = useState("")
     const [aiAge, setAiAge] = useState("")
     const [aiRec, setAiRec] = useState({})
+    const userMenu = localStorage.getItem("customMenu")
 
     // localStorage에서 ai 추천값 받기
     useEffect(() => {
@@ -85,6 +86,7 @@ const EventMarketing = () => {
                 <Event1
                     data={formData}
                     updateData={updateFormData}
+                    userMenu={userMenu}
                     onNext={goNext}
                     onHome={navHome}
                 />

@@ -1,15 +1,18 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { X } from "lucide-react";
 
-const Step1 = ({ data, exData, updateData, onNext, onHome }) => {
+const Step1 = ({ data, userMenu, updateData, onNext, onHome }) => {
     const [attempted, setAttempted] = useState(false);
     const isValid = !!data.category || !!data.customMenu?.trim();
 
-    // const storeBusinessNumber = exData.store_business_number;
+    const [hasInitialized, setHasInitialized] = useState(false);
 
-    //       const onBack = () => {
-    //     navigate(`/manual/marketing/`, { state: exData });
-    //   };
+    useEffect(() => {
+        if (!hasInitialized && !data.customMenu && userMenu) {
+            updateData({ customMenu: userMenu });
+            setHasInitialized(true);
+        }
+    }, [hasInitialized, data.customMenu, userMenu, updateData]);
 
 
     const handleCustomInput = (e) => {

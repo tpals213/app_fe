@@ -39,6 +39,7 @@ const KatalkMarketing = () => {
     const [aiAge, setAiAge] = useState("")
     const [aiStyle, setAiStyle] = useState("")
     // const [aiRec, setAiRec] = useState({})
+    const userMenu = localStorage.getItem("customMenu")
 
     // localStorage에서 ai 추천값 받기
     useEffect(() => {
@@ -77,7 +78,7 @@ const KatalkMarketing = () => {
             {step === 1 && (
                 <Step1
                     data={formData}
-                    exData={data}
+                    userMenu={userMenu}
                     updateData={updateFormData}
                     onNext={goNext}
                     onHome={navHome}

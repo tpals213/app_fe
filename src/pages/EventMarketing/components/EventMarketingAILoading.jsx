@@ -20,6 +20,8 @@ const EventMarketingAILoading = () => {
     const didRun = useRef(false);
 
     useEffect(() => {
+        localStorage.setItem("customMenu", manualData.customMenu)
+
         if (didRun.current) return;
         didRun.current = true;
         

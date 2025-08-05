@@ -20,6 +20,8 @@ const EventMarketingCameraLoading = () => {
   const didRun = useRef(false);
 
   useEffect(() => {
+    localStorage.setItem("customMenu", data.customMenu)
+
     if (didRun.current) return;
     didRun.current = true;
     
@@ -52,6 +54,7 @@ const EventMarketingCameraLoading = () => {
       formData.append("category", data.category);
       formData.append("customText", data.customText || ""); 
       formData.append("store_name", data.store_name);
+      formData.append("store_business_number", storeBusinessNumber)
       formData.append("road_name", data.road_name);
       formData.append("main", data.main);
       formData.append("temp", data.temp);

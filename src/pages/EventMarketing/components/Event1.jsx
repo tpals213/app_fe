@@ -1,10 +1,17 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 
 
-const Event1 = ({ data, updateData, onNext, onHome }) => {
+const Event1 = ({ data, updateData, userMenu, onNext, onHome }) => {
   const [attempted, setAttempted] = useState(false);
   const isValid = !!data.category || !!data.customMenu?.trim();
+  const [hasInitialized, setHasInitialized] = useState(false);
 
+  useEffect(() => {
+    if (!hasInitialized && !data.customMenu && userMenu) {
+      updateData({ customMenu: userMenu });
+      setHasInitialized(true);
+    }
+  }, [hasInitialized, data.customMenu, userMenu, updateData]);
 
 
   const handleCustomInput = (e) => {
@@ -37,7 +44,7 @@ const Event1 = ({ data, updateData, onNext, onHome }) => {
         </p>
       )}
 
-      <div className="pt-12 pb-8">
+      <div className="pt-12 pb-7">
         <h2 className="font-bold">정확한 홍보내용 입력은 정교한 AI이미지 생성이 가능합니다.</h2>
       </div>
 
@@ -48,7 +55,7 @@ const Event1 = ({ data, updateData, onNext, onHome }) => {
         <input
           type="text"
           placeholder="예) 숙성돼지고기 / 망고스무디바나나 / 안경점"
-          // maxLength={20}
+          maxLength={20}
           value={data.customMenu || ""}
           onChange={handleCustomInput}
           className="w-full outline-none placeholder-gray-400 text-base py-2"
@@ -56,9 +63,9 @@ const Event1 = ({ data, updateData, onNext, onHome }) => {
       </fieldset>
 
 
-      {/* <div className="text-right text-sm pt-1 text-gray-400 pb-16">
+      <div className="text-right text-sm pt-1 text-gray-400 pb-16">
         {(data.customMenu || "").length} / 20자 이내
-      </div> */}
+      </div>
 
       <div className="fixed bottom-0 left-0 w-full px-6 flex gap-4 bg-white py-2">
         <button
