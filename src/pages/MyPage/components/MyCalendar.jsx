@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from "react";
 import dayjs from "dayjs";
+import isSameOrBefore from "dayjs/plugin/isSameOrBefore";
+import isSameOrAfter from "dayjs/plugin/isSameOrAfter";
 import { useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
 // import Band from "../../../assets/sns/band.png"
@@ -10,6 +12,8 @@ import { X } from "lucide-react";
 
 import "dayjs/locale/ko";
 dayjs.locale("ko");
+dayjs.extend(isSameOrBefore);
+dayjs.extend(isSameOrAfter);
 
 const channelMap = {
     1: "카카오톡",
@@ -55,7 +59,11 @@ const MyCalendar = () => {
         // band: 0,
     });
 
-    // 사용자 이번달 마케팅 기록 가져오기
+    const today = dayjs();
+    const [currentDate, setCurrentDate] = useState(today);
+    const [selectedDay, setSelectedDay] = useState(null);
+
+    // ✅ 최초 한번: 전체 기록 가져오기
     useEffect(() => {
         const sendGenerateRequest = async () => {
             try {
@@ -70,30 +78,7 @@ const MyCalendar = () => {
                 );
                 const rawRecords = response.data.record || [];
                 const normalized = Array.isArray(rawRecords) ? rawRecords : [rawRecords];
-                setRecords(normalized);
-
-                const counts = { kakao: 0, instagram: 0, blog: 0, band: 0 };
-                normalized.forEach((rec) => {
-                    switch (rec.channel) {
-                        case 1:
-                            counts.kakao += 1;
-                            break;
-                        case 2:
-                        case 3:
-                            counts.instagram += 1;
-                            break;
-                        case 4:
-                            counts.blog += 1;
-                            break;
-                        // case 5:
-                        //     counts.band += 1;
-                        //     break;
-                        default:
-                            console.warn("알 수 없는 채널 값:", rec.channel);
-                            break;
-                    }
-                });
-                setChannelCounts(counts);
+                setRecords(normalized); // ✅ records 상태 업데이트 (다음 useEffect에서 사용됨)
             } catch (error) {
                 console.error("자동화 광고 생성 중 오류:", error);
                 alert("광고 생성에 실패했습니다. 다시 시도해주세요.");
@@ -102,9 +87,41 @@ const MyCalendar = () => {
         sendGenerateRequest();
     }, [userId]);
 
-    const today = dayjs();
-    const [currentDate, setCurrentDate] = useState(today);
-    const [selectedDay, setSelectedDay] = useState(null);
+    //월별 구분
+    useEffect(() => {
+        const filteredRecords = records.filter((rec) => {
+            const start = dayjs(rec.start_date);
+            const end = dayjs(rec.end_date);
+
+            if (!start.isValid() || !end.isValid()) return false;  // ✅ 날짜가 유효하지 않으면 제외
+
+            return (
+                start.isSameOrBefore(currentDate.endOf("month"), "day") &&
+                end.isSameOrAfter(currentDate.startOf("month"), "day")
+            );
+        });
+
+        const counts = { kakao: 0, instagram: 0, blog: 0 };
+
+        filteredRecords.forEach((rec) => {
+            switch (rec.channel) {
+                case 1:
+                    counts.kakao += 1;
+                    break;
+                case 2:
+                case 3:
+                    counts.instagram += 1;
+                    break;
+                case 4:
+                    counts.blog += 1;
+                    break;
+                default:
+                    break;
+            }
+        });
+
+        setChannelCounts(counts);
+    }, [currentDate, records]);
 
     const daysArray = [];
 
@@ -239,13 +256,15 @@ const MyCalendar = () => {
                 `}
             </style>
             <div className="p-4">
-                <div className="flex items-center justify-start pb-4 text-gray-600">
+                <div className="flex items-center justify-start pb-4 text-black">
                     <button
                         className="pr-4"
                         onClick={handleHome}
                     >
                         <X className="text-xl" />
                     </button>
+                    <h1 className="text-xl font-bold">마케팅 기록</h1>
+
                 </div>
 
 
