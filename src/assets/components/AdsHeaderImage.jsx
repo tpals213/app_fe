@@ -181,7 +181,7 @@ const AdsHeader = ({ imageList, data }) => {
 
                 </Swiper>
                 {/* 페이지네이션 */}
-                <div className="custom-pagination absolute bottom-0 left-0 right-0 flex justify-center z-20 transform translate-y-6"></div>
+                <div className="custom-pagination absolute bottom-0 left-0 right-0 flex justify-center z-10 transform translate-y-6"></div>
             </div>
 
             {/* 마케팅하기 문구 영역 */}
