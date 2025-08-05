@@ -1,8 +1,16 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 
-const Step1 = ({ data, exData, updateData, onNext, onHome }) => {
+const Step1 = ({ data, userMenu, updateData, onNext, onHome }) => {
   const [attempted, setAttempted] = useState(false);
   const isValid = !!data.category || !!data.customMenu?.trim();
+  const [hasInitialized, setHasInitialized] = useState(false);
+
+  useEffect(() => {
+    if (!hasInitialized && !data.customMenu && userMenu) {
+      updateData({ customMenu: userMenu });
+      setHasInitialized(true);
+    }
+  }, [hasInitialized, data.customMenu, userMenu, updateData]);
 
   const handleCustomInput = (e) => {
     updateData({
@@ -46,10 +54,11 @@ const Step1 = ({ data, exData, updateData, onNext, onHome }) => {
           type="text"
           placeholder="예) 숙성돼지고기"
           maxLength={20}
-          value={data.customMenu || ""}
+          value={data.customMenu || ""}  // ✅ 여기! userMenu → data.customMenu
           onChange={handleCustomInput}
           className="w-full outline-none placeholder-gray-400 text-base py-2"
         />
+
       </fieldset>
 
 

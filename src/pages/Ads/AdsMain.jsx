@@ -108,6 +108,7 @@ const AdsMain = () => {
                 localStorage.setItem("aiTitle", aiReco[3]);
                 localStorage.setItem("aiDay", aiReco[4]);
                 localStorage.setItem("aiTime", aiReco[5]);
+                localStorage.setItem("customMenu", response.data.custom_menu)
 
             } catch (err) {
                 console.error("❌ 초기 데이터 로드 실패:", err);

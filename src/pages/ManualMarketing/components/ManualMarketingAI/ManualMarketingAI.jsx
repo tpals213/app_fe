@@ -39,6 +39,7 @@ const ManualMarketingAI = () => {
     const [aiAge, setAiAge] = useState("")
     const [aiStyle, setAiStyle] = useState("")
     const [aiRec, setAiRec] = useState({})
+    const userMenu = localStorage.getItem("customMenu")
 
     // AI 추천 가져오기
     // useEffect(() => {
@@ -112,7 +113,7 @@ const ManualMarketingAI = () => {
             {step === 1 && (
                 <Step1
                     data={formData}
-                    exData={data}
+                    userMenu = {userMenu}
                     updateData={updateFormData}
                     onNext={goNext}
                     onHome={navHome}
