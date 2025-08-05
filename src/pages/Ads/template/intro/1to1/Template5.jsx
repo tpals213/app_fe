@@ -43,85 +43,101 @@ const Template5 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
         bubbleImg.src = "/assets/template_back/intro/1to1/ver5/bubble.png";
         bubbleImg.crossOrigin = "Anonymous";
 
-        img.onload = () => {
-            const canvas = canvasRef.current;
-            const ctx = canvas.getContext("2d");
+        let loadedCount = 0;
+        const totalImages = 3;
 
-            const targetWidth = 1024;
-            const targetHeight = 1024;
+        const checkAllLoadedAndDraw = () => {
+            if (loadedCount === totalImages) {
+                const canvas = canvasRef.current;
+                const ctx = canvas.getContext("2d");
 
-            const originalWidth = img.width;
-            const originalHeight = img.height;
+                const targetWidth = 1024;
+                const targetHeight = 1024;
 
-            const originalRatio = originalWidth / originalHeight;
-            const targetRatio = targetWidth / targetHeight;
+                const originalWidth = img.width;
+                const originalHeight = img.height;
 
-            let resizedWidth, resizedHeight;
-            if (originalRatio > targetRatio) {
-                resizedHeight = targetHeight;
-                resizedWidth = Math.round(
-                    originalWidth * (targetHeight / originalHeight)
+                const originalRatio = originalWidth / originalHeight;
+                const targetRatio = targetWidth / targetHeight;
+
+                let resizedWidth, resizedHeight;
+                if (originalRatio > targetRatio) {
+                    resizedHeight = targetHeight;
+                    resizedWidth = Math.round(
+                        originalWidth * (targetHeight / originalHeight)
+                    );
+                } else {
+                    resizedWidth = targetWidth;
+                    resizedHeight = Math.round(
+                        originalHeight * (targetWidth / originalWidth)
+                    );
+                }
+
+                // ✅ 오프스크린 캔버스 생성
+                const offscreenCanvas = document.createElement("canvas");
+                offscreenCanvas.width = resizedWidth;
+                offscreenCanvas.height = resizedHeight;
+                const offCtx = offscreenCanvas.getContext("2d");
+                offCtx.drawImage(img, 0, 0, resizedWidth, resizedHeight);
+
+                // ✅ 중앙 크롭 위치 계산
+                const cropX = Math.max(
+                    0,
+                    Math.floor((resizedWidth - targetWidth) / 2)
                 );
-            } else {
-                resizedWidth = targetWidth;
-                resizedHeight = Math.round(
-                    originalHeight * (targetWidth / originalWidth)
+                const cropY = Math.max(
+                    0,
+                    Math.floor((resizedHeight - targetHeight) / 2)
                 );
-            }
 
-            // ✅ 오프스크린 캔버스 생성
-            const offscreenCanvas = document.createElement("canvas");
-            offscreenCanvas.width = resizedWidth;
-            offscreenCanvas.height = resizedHeight;
-            const offCtx = offscreenCanvas.getContext("2d");
-            offCtx.drawImage(img, 0, 0, resizedWidth, resizedHeight);
+                // ✅ 최종 캔버스 그리기
+                canvas.width = targetWidth;
+                canvas.height = targetHeight;
+                ctx.drawImage(
+                    offscreenCanvas,
+                    cropX,
+                    cropY,
+                    targetWidth,
+                    targetHeight,
+                    0,
+                    0,
+                    targetWidth,
+                    targetHeight
+                );
 
-            // ✅ 중앙 크롭 위치 계산
-            const cropX = Math.max(
-                0,
-                Math.floor((resizedWidth - targetWidth) / 2)
-            );
-            const cropY = Math.max(
-                0,
-                Math.floor((resizedHeight - targetHeight) / 2)
-            );
+                // 그라데이션
+                const gradient = ctx.createLinearGradient(
+                    0,
+                    0,
+                    0,
+                    targetHeight * 0.32
+                );
+                gradient.addColorStop(0, "rgba(0, 0, 0, 0.8)");
+                gradient.addColorStop(1, "rgba(41, 41, 41, 0)");
+                ctx.fillStyle = gradient;
+                ctx.fillRect(0, 0, targetWidth, targetHeight * 0.32);
 
-            // ✅ 최종 캔버스 그리기
-            canvas.width = targetWidth;
-            canvas.height = targetHeight;
-            ctx.drawImage(
-                offscreenCanvas,
-                cropX,
-                cropY,
-                targetWidth,
-                targetHeight,
-                0,
-                0,
-                targetWidth,
-                targetHeight
-            );
+                ctx.drawImage(bubbleImg, 122, 512, 447, 427);
 
-            // 그라데이션
-            const gradient = ctx.createLinearGradient(
-                0,
-                0,
-                0,
-                targetHeight * 0.32
-            );
-            gradient.addColorStop(0, "rgba(0, 0, 0, 0.8)");
-            gradient.addColorStop(1, "rgba(41, 41, 41, 0)");
-            ctx.fillStyle = gradient;
-            ctx.fillRect(0, 0, targetWidth, targetHeight * 0.32);
-
-            ctx.drawImage(bubbleImg, 122, 512, 447, 427);
-
-            blueImg.onload = () => {
                 const scale = 1;
                 const w = blueImg.naturalWidth * scale;
                 const h = blueImg.naturalHeight * scale;
                 ctx.drawImage(blueImg, targetWidth - w, 0, w, h);
                 setFinalImage(canvas.toDataURL("image/png"));
-            };
+            }
+        };
+
+        img.onload = () => {
+            loadedCount++;
+            checkAllLoadedAndDraw();
+        };
+        blueImg.onload = () => {
+            loadedCount++;
+            checkAllLoadedAndDraw();
+        };
+        bubbleImg.onload = () => {
+            loadedCount++;
+            checkAllLoadedAndDraw();
         };
 
         //     const finalImageUrl = canvas.toDataURL("image/png");
