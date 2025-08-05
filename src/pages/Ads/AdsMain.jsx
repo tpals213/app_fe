@@ -46,9 +46,11 @@ const AdsMain = () => {
                     alert("사업자 번호가 없습니다. 다시 로그인 해주세요.");
                     return;
                 }
+
                 const payload = {
-                    store_business_id : store_business_number
-                }
+                    store_business_id: store_business_number
+                };
+
                 const response = await axios.post(
                     `${process.env.REACT_APP_FASTAPI_REPORT_URL}/report/get/store/uuid`,
                     payload,
@@ -58,10 +60,15 @@ const AdsMain = () => {
                 );
 
                 const { uuid } = response.data;
-
                 const REPORT_URL = `${process.env.REACT_APP_REPORT}/wizmarket/report/${uuid}`;
 
-                window.open(REPORT_URL, "_blank");
+                // ✅ Android WebView 환경이면 native로 열기 요청
+                if (window.Android?.openExternalLink) {
+                    window.Android.openExternalLink(REPORT_URL);
+                } else {
+                    // ✅ 일반 브라우저 환경
+                    window.open(REPORT_URL, "_blank");
+                }
 
             } catch (error) {
                 console.error("리포트 열기 실패:", error);
@@ -71,6 +78,7 @@ const AdsMain = () => {
             setTab(newTab);
         }
     };
+
 
 
 
