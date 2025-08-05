@@ -6,6 +6,8 @@ import AdsScroll from "../../../assets/components/AdsScroll";
 import { useNavigate } from "react-router-dom";
 import { useLocation } from "react-router-dom";
 import axios from "axios";
+import PaymentHistory from "./MyPaymentHistory";
+import MyTokenHistory from "./MyTokenHistory";
 
 const MyTicket = () => {
     const navigate = useNavigate();
@@ -20,7 +22,8 @@ const MyTicket = () => {
     // const [sortOrder, setSortOrder] = useState("desc");
     const [planList, setPlanList] = useState([]);
     const [quantities, setQuantities] = useState(planList.map(() => 1)); // 기본 수량 1
-    // const [paymentList, setPaymentList] = useState([])
+    const [sortOrder, setSortOrder] = useState("desc");
+    const [paymentList, setPaymentList] = useState([])    
 
     const fetchPlans = async () => {
         try {
@@ -32,25 +35,25 @@ const MyTicket = () => {
     };
 
     // 결제 내역 호출
-    // const fetchPaymentList = async () => {
-    //     try {
-    //         const user_id = localStorage.getItem("user_id");
-    //         const res = await axios.get(
-    //             `${process.env.REACT_APP_FASTAPI_ADS_URL}/ticket/list`,
-    //             {
-    //                 params: { user_id },
-    //             }
-    //         );
-    //         setPaymentList(res.data || []);
-    //     } catch (err) {
-    //         console.error("결제 내역 조회 실패", err);
-    //     }
-    // }
+    const fetchPaymentList = async () => {
+        try {
+            const user_id = localStorage.getItem("user_id");
+            const res = await axios.get(
+                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ticket/list`,
+                {
+                    params: { user_id },
+                }
+            );
+            setPaymentList(res.data || []);
+        } catch (err) {
+            console.error("결제 내역 조회 실패", err);
+        }
+    }
 
     useEffect(() => {
         fetchPlans();
         setTab2("ticket_y");
-        // fetchPaymentList();
+        fetchPaymentList();
     }, []);
 
     const toggleSelect = (setFn, selectedSet, idx) => {
@@ -166,18 +169,19 @@ const MyTicket = () => {
     const getOriginalPrice = (discounted) => Math.round(parsePrice(discounted) / 0.8);
 
     // 결제 내역 정렬
-    // const toggleSortOrder = () => {
-    //     setSortOrder(prev => (prev === "desc" ? "asc" : "desc"));
-    // };
+    const toggleSortOrder = () => {
+        setSortOrder(prev => (prev === "desc" ? "asc" : "desc"));
+    };
 
-    // const sortedPayments = [...paymentList].sort((a, b) => {
-    //     const aDate = new Date(a[2]); // 결제일
-    //     const bDate = new Date(b[2]);
-    //     return sortOrder === "desc" ? bDate - aDate : aDate - bDate;
-    // });
+    const sortedPayments = [...paymentList].sort((a, b) => {
+        const aDate = new Date(a[2]); // 결제일
+        const bDate = new Date(b[2]);
+        return sortOrder === "desc" ? bDate - aDate : aDate - bDate;
+    });
 
     const navMyPage = () => {
-        navigate(`/ads/main`, { state: { storeBusinessNumber: store_business_number } });
+        // navigate(`/ads/main`, { state: { storeBusinessNumber: store_business_number } });
+        navigate("/ads/main", { state: { tab: "mypage" } });
     }
 
     return (
@@ -201,6 +205,10 @@ const MyTicket = () => {
                     onClick={() => setTab("history")}
                     className={`flex-1 pb-2 text-center font-semibold ${tab === "history" ? "border-b-4 border-[#0095FE] text-black" : "text-gray-400"}`}
                 >결제 내역</button>
+                <button
+                    onClick={() => setTab("token")}
+                    className={`flex-1 pb-2 text-center font-semibold ${tab === "token" ? "border-b-4 border-[#0095FE] text-black" : "text-gray-400"}`}
+                >토큰 사용 기록</button>
             </div>
 
             {tab === "ticket" && (
@@ -443,13 +451,21 @@ const MyTicket = () => {
             )}
 
 
-            {/* {tab === "history" && (
+            {tab === "history" && (
                 <PaymentHistory
                     payments={sortedPayments}
                     sortOrder={sortOrder}
                     toggleSortOrder={toggleSortOrder}
                 />
-            )} */}
+            )}
+
+            {tab === "token" && (
+                <MyTokenHistory
+                    payments={sortedPayments}
+                    sortOrder={sortOrder}
+                    toggleSortOrder={toggleSortOrder}
+                />
+            )}
         </div>
     );
 };

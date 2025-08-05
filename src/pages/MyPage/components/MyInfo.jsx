@@ -73,12 +73,17 @@ const MyInfo = () => {
     alert("저장되었습니다.");
   };
 
+  const goMypage = () => {
+      navigate("/ads/main", { state: { tab: "mypage" } });
+    };    
+
   return (
     <div className="min-h-screen bg-white px-3 pt-6">
       {/* 상단 헤더 */}
       <div className="flex items-center justify-start pb-6">
         <div className="pr-4">
-          <button onClick={() => navigate(-1)}>
+          {/* <button onClick={() => navigate(-1)}> */}
+          <button onClick={goMypage}>
             <FiArrowLeft className="text-xl text-black" />
           </button>
         </div>

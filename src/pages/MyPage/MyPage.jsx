@@ -97,16 +97,16 @@ const MyPage = ({ data }) => {
     const handlePrivacy = () => navigate("/privacy");
 
     const menuItems = [
-        { label: "토큰 사용 기록", onClick: handleTokenUsage },
-        { label: "고객 센터", onClick: handleCustomerSupport },
-        { label: "이메일 문의", onClick: handleEmail },
-        { label: "카카오톡 문의", onClick: handleKakao },
+        // { label: "토큰 사용 기록", onClick: handleTokenUsage },
+        // { label: "고객 센터", onClick: handleCustomerSupport },
+        // { label: "이메일 문의", onClick: handleEmail },
+        // { label: "카카오톡 문의", onClick: handleKakao },
         { label: "자주 묻는 질문", onClick: handleFAQ },
-        { label: "wizMarket 홈페이지", onClick: () => window.open("https://wizmarket.com", "_blank") },
-        { label: "환경설정", onClick: handleSettings },
+        // { label: "wizMarket 홈페이지", onClick: () => window.open("https://wizmarket.com", "_blank") },
+        // { label: "환경설정", onClick: handleSettings },
         { label: "공지사항", onClick: handleToNoticeList },
-        { label: "서비스 이용약관", onClick: handleTerms },
-        { label: "개인정보처리방침", onClick: handlePrivacy },
+        // { label: "서비스 이용약관", onClick: handleTerms },
+        // { label: "개인정보처리방침", onClick: handlePrivacy },
     ];
 
 
@@ -219,13 +219,13 @@ const MyPage = ({ data }) => {
                     </div>
                 </div>
             </div>
-
+            <div className="flex-1 bg-gray-100 py-2 px-6"></div>
             {/* 이용권 정보 */}
             <div className="py-4 px-2 border-b border-gray-200">
                 <div className="flex justify-between items-center">
                     <div>
                         <p className="text-sm text-gray-500 pb-4">이용권 정보</p>
-                        {ticketInfo.ticket_name ? (
+                        {/* {ticketInfo.ticket_name ? (
                             <div>
                                 <p className="text-2xl font-bold text-[#0095FE] ">{ticketInfo.ticket_name}</p>
                                 <p className="text-lg">
@@ -236,6 +236,17 @@ const MyPage = ({ data }) => {
                                 구독 중인<br />
                                 <span className="text-[#0095FE] text-xl font-semibold">이용권</span> 이 없습니다.
                             </p>
+                        )} */}
+                        {ticketInfo.token_amount === undefined ? (
+                            // 아직 API 응답 오기 전
+                            <p className="text-lg text-gray-400">로딩 중...</p>
+                        ) : ticketInfo.token_amount > 0 ? (
+                            <p className="text-lg">
+                                토큰이<br />
+                                <span className="text-[#0095FE] text-xl font-semibold">{ticketInfo.token_amount}</span> 개 남았어요! 😊
+                            </p>
+                        ) : (
+                            <p className="text-lg">잔여 토큰이 없습니다.</p>
                         )}
                     </div>
                     <div className="pt-8">
@@ -247,7 +258,7 @@ const MyPage = ({ data }) => {
             </div>
 
             {/* 토큰 정보 */}
-            <div className="py-4 px-2 border-b border-gray-200">
+            {/* <div className="py-4 px-2 border-b border-gray-200">
                 <div className="flex justify-between items-center">
                     <div>
                         <p className="text-sm text-gray-500 pb-4">토큰 정보</p>
@@ -269,13 +280,16 @@ const MyPage = ({ data }) => {
                         </button>
                     </div>
                 </div>
-            </div>
+            </div> */}
 
             {/* 메뉴 리스트 */}
             <ul className="text-sm text-gray-700">
+                <div className="flex-1 bg-gray-100 py-2 px-6"></div>
+                {/* <div className="w-full flex justify-between items-center px-2 py-3">고객 센터</div> */}
                 {menuItems.map((item, index, array) => {
                     const isFirst = index === 0;
                     const isLast = index === array.length - 1;
+                    const isSettings = item.label === "환경설정";
 
                     return (
                         <li
@@ -283,6 +297,8 @@ const MyPage = ({ data }) => {
                             className={`${!isFirst ? "border-t" : ""
                                 } ${!isLast ? "border-b" : ""} border-gray-100`}
                         >
+                            {/* 환경설정 위에 구분용 여백 */}
+                            {isSettings && <div className="h-4" />}
                             <button
                                 onClick={item.onClick}
                                 className="w-full flex justify-between items-center hover:bg-gray-100 px-2 py-3"
@@ -307,6 +323,7 @@ const MyPage = ({ data }) => {
 
 
             {/* 로그아웃 */}
+            <div className="flex-1 bg-gray-100 py-2 px-6"></div>
             <div className="pt-2">
                 <button
                     onClick={handleLogout}
@@ -316,6 +333,7 @@ const MyPage = ({ data }) => {
                     <FiChevronRight className="text-lg text-black" />
                 </button>
             </div>
+            <div className="flex-1 bg-gray-100 py-2 px-6"></div>
 
         </div>
     );

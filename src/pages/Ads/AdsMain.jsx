@@ -14,7 +14,7 @@ import useMainAppDataStore from '../../stores/mainAppData';
 
 const AdsMain = () => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
-    const [tab, setTab] = useState("home");
+    // const [tab, setTab] = useState("home");
     const [loading, setLoading] = useState(false);
     const [tokenAll, setTokenAll] = useState(0);
     const [tokenValid, setTokenValid] = useState(null);
@@ -24,7 +24,10 @@ const AdsMain = () => {
     const [showSheet, setShowSheet] = useState(false);
 
     const location = useLocation();
-    const { storeBusinessNumber } = location.state || {};
+    // const { storeBusinessNumber } = location.state || {};
+    const initialState = location.state || {};
+    const storeBusinessNumber = initialState.storeBusinessNumber || localStorage.getItem("store_business_number");
+    const [tab, setTab] = useState(initialState.tab || "home");
 
     const { setImageList, getImageList } = useImageListStore();
 
@@ -151,6 +154,14 @@ const AdsMain = () => {
 
         fetchToken();
     }, []);
+
+    useEffect(() => {
+        if (location.state?.tab) {
+            setTab(location.state.tab);
+            // ❗ 브라우저 히스토리에서 state 제거 (다시 홈으로 왔을 때 오류 방지)
+            window.history.replaceState({}, document.title);
+        }
+    }, [location.state]);
 
 
     const renderPage = () => {
