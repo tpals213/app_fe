@@ -85,16 +85,16 @@ const MyPage = ({ data }) => {
         navigate('/ads/notice', { state: { storeBusinessNumber } });  // 목록 페이지로 이동
     };
 
-    const handleTokenUsage = () => navigate("/token/usage", { state: { storeBusinessNumber } });
-    const handleCustomerSupport = () => alert("고객센터 연결 예정");
-    const handleEmail = () => window.location.href = "mailto:support@example.com";
-    const handleKakao = () => window.open("https://pf.kakao.com/_abcd", "_blank");
+    // const handleTokenUsage = () => navigate("/token/usage", { state: { storeBusinessNumber } });
+    // const handleCustomerSupport = () => alert("고객센터 연결 예정");
+    // const handleEmail = () => window.location.href = "mailto:support@example.com";
+    // const handleKakao = () => window.open("https://pf.kakao.com/_abcd", "_blank");
     const handleFAQ = () => {
         navigate('/ads/faq', { state: { storeBusinessNumber } });  // 목록 페이지로 이동
     };
-    const handleSettings = () => navigate("/settings");
-    const handleTerms = () => navigate("/terms");
-    const handlePrivacy = () => navigate("/privacy");
+    // const handleSettings = () => navigate("/settings");
+    // const handleTerms = () => navigate("/terms");
+    // const handlePrivacy = () => navigate("/privacy");
 
     const menuItems = [
         // { label: "토큰 사용 기록", onClick: handleTokenUsage },

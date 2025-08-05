@@ -4,15 +4,15 @@ import Ticket from "../../../assets/mypage/ticket.png";
 import TicketChoice from "../../../assets/mypage/ticket_choice.png";
 import AdsScroll from "../../../assets/components/AdsScroll";
 import { useNavigate } from "react-router-dom";
-import { useLocation } from "react-router-dom";
+// import { useLocation } from "react-router-dom";
 import axios from "axios";
 import PaymentHistory from "./MyPaymentHistory";
 import MyTokenHistory from "./MyTokenHistory";
 
 const MyTicket = () => {
     const navigate = useNavigate();
-    const location = useLocation();
-    const store_business_number = location.state.storeBusinessNumber;
+    // const location = useLocation();
+    // const store_business_number = location.state.storeBusinessNumber;
     const [tab, setTab] = useState("ticket");
     const [tab2, setTab2] = useState("ticket_m");
     const [selectedIndexT, setSelectedIndexT] = useState(new Set());
@@ -154,15 +154,23 @@ const MyTicket = () => {
             if (response.status === 200 || response.status === 201) {
                 alert("결제가 완료되었습니다!");
                 // fetchPaymentList(); // 결제 내역 업데이트
-            }
-            if (response.status === 400) {
-                alert("이미 토큰을 구매하였습니다. 필요시 XXX 로 연락 부탁 드립니다.");
-            }
-            else {
+            } else {
                 alert("결제는 처리되었지만 응답이 비정상입니다.");
-            }
+                console.error("결제 요청 실패:", response);
+            }            
         } catch (error) {
-            console.error("결제 요청 실패:", error);
+            if (error.response) {
+                if (error.response.status === 400) {
+                    alert("이미 토큰을 구매하였습니다. 필요시 XXX 로 연락 부탁 드립니다.");
+                }
+                else {
+                    alert(`서버 오류가 발생했습니다. [${error.response.status}]`);
+                }      
+                console.error("서버 응답 오류:", error.response);    
+            } else {
+                alert("서버와 연결할 수 없습니다. 네트워크 상태를 확인해주세요.");
+                console.error("요청 자체 실패:", error);
+            }
         }
     }
 
@@ -221,7 +229,7 @@ const MyTicket = () => {
 
                     </div>
                     <AdsScroll>
-                        {/* {basicPlans.map((item, idx) => (
+                        {basicPlans.map((item, idx) => (
                             <div key={idx} className="relative h-32 flex-shrink-0 cursor-pointer" onClick={() => toggleSelect(setSelectedIndexT, selectedIndexT, idx)}>
                                 <img src={selectedIndexT.has(idx) ? TicketChoice : Ticket} className="w-full h-full object-cover" alt="token" />
                                 <div className="absolute -top-4 left-0 w-full h-full p-4 flex flex-col justify-start text-black">
@@ -233,8 +241,8 @@ const MyTicket = () => {
                                     <div className="text-lg text-[#0095FE] font-bold pt-4">{item.TICKET_PRICE.toLocaleString()}원 <span className="text-xs">(VAT 포함)</span></div>
                                 </div>
                             </div>
-                        ))} */}
-                        {basicPlans.map((item, idx) => {
+                        ))}
+                        {/* {basicPlans.map((item, idx) => {
                             const isDisabled = idx !== 1;
                             const isSelected = selectedIndexT.has(idx);
 
@@ -263,11 +271,11 @@ const MyTicket = () => {
                                     </div>
                                 </div>
                             );
-                        })}
+                        })} */}
 
                     </AdsScroll>
 
-                    <p className="pt-6 text-lg font-semibold">wizAD 정기 이용권</p>
+                    {/* <p className="pt-6 text-lg font-semibold">wizAD 정기 이용권</p>
                     <div className="text-gray-500 text-xs pb-4">
                         <p>※ 정기결제의 경우, 선택하신 이용 기간 기준으로 자동으로 결제됩니다.</p>
                         <p>※ 중도 해지 시 할인 받은 금액 만큼 차감 후 환불 처리 됩니다.</p>
@@ -275,9 +283,9 @@ const MyTicket = () => {
                     <div className="flex pb-4">
                         <button onClick={() => setTab2("ticket_m")} className={`flex-1 pb-1 text-center font-semibold ${tab2 === "ticket_m" ? "border-b-4 border-[#0095FE] text-black" : "text-gray-400"}`}>월</button>
                         <button onClick={() => setTab2("ticket_y")} className={`flex-1 pb-1 text-center font-semibold ${tab2 === "ticket_y" ? "border-b-4 border-[#0095FE] text-black" : "text-gray-400"}`}>년</button>
-                    </div>
+                    </div> */}
 
-                    {/* {tab2 === "ticket_m" && (
+                    {tab2 === "ticket_m" && (
                         <AdsScroll>
                             {monthlyPlans.map((item, idx) => (
                                 <div key={idx} className="relative h-32 flex-shrink-0 cursor-pointer" onClick={() => toggleSelect(setSelectedIndexM, selectedIndexM, idx)}>
@@ -317,7 +325,7 @@ const MyTicket = () => {
                                 </div>
                             ))}
                         </AdsScroll>
-                    )} */}
+                    )}
                     {tab2 === "ticket_m" && (
                         <AdsScroll>
                             {monthlyPlans.map((item, idx) => (
