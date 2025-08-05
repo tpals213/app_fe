@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from "react";
 import dayjs from "dayjs";
-import { useNavigate } from "react-router-dom";
-import { FiArrowLeft } from "react-icons/fi";
+import { useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
 // import Band from "../../../assets/sns/band.png"
 import Blog from "../../../assets/sns/blog.png"
 import Feed from "../../../assets/sns/feed.png"
 import Kakao from "../../../assets/sns/kakao.png"
+import { X } from "lucide-react";
 
 import "dayjs/locale/ko";
 dayjs.locale("ko");
@@ -44,13 +44,15 @@ const titleMap = {
 const MyCalendar = () => {
     const navigate = useNavigate();
     const userId = localStorage.getItem("user_id");
+    const location = useLocation();
+    const storeBusinessNumber = location.state.store_business_number;
 
     const [records, setRecords] = useState([]);
     const [channelCounts, setChannelCounts] = useState({
         kakao: 0,
         instagram: 0,
         blog: 0,
-        band: 0,
+        // band: 0,
     });
 
     // 사용자 이번달 마케팅 기록 가져오기
@@ -217,6 +219,9 @@ const MyCalendar = () => {
         setSelectedDay(dayjs()); // 또는 setSelectedDay(today);
     }, []);  // ✅ 빈 배열로 고정
 
+    const handleHome = () => {
+        navigate("/ads/main", { state: { storeBusinessNumber } });
+    }
 
     return (
         <div
@@ -234,13 +239,13 @@ const MyCalendar = () => {
                 `}
             </style>
             <div className="p-4">
-                <div className="flex items-center justify-start pb-4">
-                    <div className="pr-4">
-                        <button onClick={() => navigate(-1)}>
-                            <FiArrowLeft className="text-xl text-black" />
-                        </button>
-                    </div>
-                    <h1 className="text-xl font-bold">마이 페이지</h1>
+                <div className="flex items-center justify-start pb-4 text-gray-600">
+                    <button
+                        className="pr-4"
+                        onClick={handleHome}
+                    >
+                        <X className="text-xl" />
+                    </button>
                 </div>
 
 
