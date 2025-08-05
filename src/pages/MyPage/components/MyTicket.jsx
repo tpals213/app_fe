@@ -151,7 +151,11 @@ const MyTicket = () => {
             if (response.status === 200 || response.status === 201) {
                 alert("결제가 완료되었습니다!");
                 // fetchPaymentList(); // 결제 내역 업데이트
-            } else {
+            }
+            if (response.status === 400) {
+                alert("이미 토큰을 구매하였습니다. 필요시 XXX 로 연락 부탁 드립니다.");
+            }
+            else {
                 alert("결제는 처리되었지만 응답이 비정상입니다.");
             }
         } catch (error) {
