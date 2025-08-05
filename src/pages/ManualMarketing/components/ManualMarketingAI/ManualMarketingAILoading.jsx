@@ -18,7 +18,6 @@ const ManualMarketingAILoading = () => {
     } = useTokenInfo();
 
     useEffect(() => {
-        console.log(manualData)
         localStorage.setItem("customMenu", manualData.customMenu)
         let timers = [];
 
