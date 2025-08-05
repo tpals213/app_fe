@@ -68,7 +68,7 @@ const Router = () => {
         <Route path="/myticket" element={<AdsModalPage type="myticket" />} />
         <Route path="/myinfo" element={<AdsModalPage type="myinfo" />} />
         <Route path="/mycalendar" element={<AdsModalPage type="mycalendar" />} />
-        <Route path="/token/usage" element={<AdsModalPage type="myusage" />} />
+        {/* <Route path="/token/usage" element={<AdsModalPage type="myusage" />} /> */}
       </Routes>
     </BrowserRouter>
   );

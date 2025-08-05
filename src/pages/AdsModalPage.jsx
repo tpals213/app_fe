@@ -64,7 +64,7 @@ import MyRecord from "./MyPage/components/MyRecord";
 import MyTicket from "./MyPage/components/MyTicket";
 import MyCalendar from "./MyPage/components/MyCalendar";
 import MyInfo from "./MyPage/components/MyInfo";
-import MyUsage from "./MyPage/components/MyUsage";
+// import MyUsage from "./MyPage/components/MyUsage";
 
 const AdsModalPage = ({ type }) => {
   const { storeBusinessNumber, notice_no } = useParams();
@@ -131,7 +131,7 @@ const AdsModalPage = ({ type }) => {
     myticket: <MyTicket />,
     mycalendar: <MyCalendar />,
     myinfo: <MyInfo  />,
-    myusage: <MyUsage />
+    // myusage: <MyUsage />
   };
 
   return ComponentMap[type] ?? null;  // 없으면 null 반환
