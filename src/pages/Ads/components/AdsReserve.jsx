@@ -11,7 +11,7 @@ import AdsReserveContent from "./detailComponents/AdsReserveContent"
 
 const AdsReserve = (data) => {
 
-    const navigate = useNavigate();
+    // const navigate = useNavigate();
     const [reserveList, setReserveList] = useState([]);
     const userId = localStorage.getItem("user_id");
 
@@ -49,7 +49,16 @@ const AdsReserve = (data) => {
                         },
                     }
                 );
-                setReserveList(response.data)
+                const rawList = response.data;
+
+                const parsedList = rawList.map((item) => ({
+                    ...item,
+                    upload_times: typeof item.upload_times === "string" ? JSON.parse(item.upload_times) : item.upload_times,
+                    weekly_days: typeof item.weekly_days === "string" ? JSON.parse(item.weekly_days) : item.weekly_days,
+                    monthly_days: typeof item.monthly_days === "string" ? JSON.parse(item.monthly_days) : item.monthly_days,
+                }));
+
+                setReserveList(parsedList);
             } catch (error) {
                 console.error("자동화 광고 생성 중 오류:", error);
                 // alert("광고 생성에 실패했습니다. 다시 시도해주세요.");
@@ -58,6 +67,19 @@ const AdsReserve = (data) => {
 
         sendGenerateRequest();
     }, [userId]);
+
+    const handleReserveCreated = (newItem) => {
+        const parsedItem = {
+            ...newItem,
+            upload_times: typeof newItem.upload_times === "string" ? JSON.parse(newItem.upload_times) : newItem.upload_times,
+            weekly_days: typeof newItem.weekly_days === "string" ? JSON.parse(newItem.weekly_days) : newItem.weekly_days,
+            monthly_days: typeof newItem.monthly_days === "string" ? JSON.parse(newItem.monthly_days) : newItem.monthly_days,
+        };
+
+        setReserveList((prev) => [parsedItem, ...prev]); // 최신순으로 추가
+    };
+
+
 
 
     // 푸시 알람 예약 활성화/ 비활성화
@@ -95,12 +117,6 @@ const AdsReserve = (data) => {
     };
 
 
-
-    const moveUpdate = (item, data) => {
-        navigate(`/auto/marketing/update`, {
-            state: { item, data },
-        });
-    };
 
     return (
         <div className="bg-gray-100 flex  h-full ">
@@ -165,17 +181,31 @@ const AdsReserve = (data) => {
                                                 {/* weekly: 요일만 반복, 시간은 upload_times[0] 하나만 사용 */}
                                                 {item.repeat_type === "weekly" &&
                                                     item.weekly_days?.map((day, i) => {
+                                                        const dayKoreanMap = {
+                                                            "Mon": "월",
+                                                            "Tue": "화",
+                                                            "Wed": "수",
+                                                            "Thu": "목",
+                                                            "Fri": "금",
+                                                            "Sat": "토",
+                                                            "Sun": "일",
+                                                        };
+                                                        const koreanDay = dayKoreanMap[day] || day;
+
                                                         const time = item.upload_times[0] || "";
                                                         const [hour, minute] = time.split(":").map(Number);
                                                         const ampm = hour < 12 ? "AM" : "PM";
                                                         const hour12 = hour % 12 === 0 ? 12 : hour % 12;
                                                         const formattedTime = `${ampm} ${hour12}:${minute.toString().padStart(2, "0")}`;
+
                                                         return (
                                                             <span key={i} className="text-[#0095FE] bg-[#E6F4FF] text-sm font-medium px-2.5 py-1 rounded">
-                                                                {day} {formattedTime}
+                                                                {koreanDay} {formattedTime}
                                                             </span>
                                                         );
-                                                    })}
+                                                    })
+                                                }
+
 
                                                 {/* monthly: 날짜만 반복, 시간은 upload_times[0] 하나만 사용 */}
                                                 {item.repeat_type === "monthly" &&
@@ -230,7 +260,10 @@ const AdsReserve = (data) => {
                         </div>
                         {/* 바텀시트 */}
                         <BottomSheet isOpen={isSheetOpen} onClose={closeSheet} height="h-[63%]">
-                            <AdsReserveContent onClose={closeSheet} />
+                            <AdsReserveContent
+                                onClose={closeSheet}
+                                onCreated={handleReserveCreated}
+                            />
                         </BottomSheet>
                         <BottomSheet isOpen={isEditSheetOpen} onClose={closeEditSheet} height="h-[63%]">
                             <AdsReserveContent
