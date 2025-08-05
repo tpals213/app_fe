@@ -417,16 +417,17 @@ const ManualMarketingCameraResult = () => {
                 <button onClick={returnHome}>✕</button>
             </div>
             <div>
-                <p className="text-2xl font-extrabold">
+                <p className="text-xl">
                     홍보이미지가 완성됐어요!
                 </p>
-                <p>원하시는 이미지1개를 선택해주세요.</p>
+                <p className="text-2xl font-extrabold">원하시는 이미지1개를 선택해주세요.</p>
             </div>
-            <div className="pl-2 pt-4 text-gray-500">
+            <div className="pl-2 pt-1 text-gray-500 text-xs">
                 <p>· 업로드 채널 : {channel}</p>
                 <p>
                     · 홍보내용 : {title}, {core_f}고객
                 </p>
+                <p>· 이미지가 마음에 안드시면 ‘다시 생성하기'로 재생성해주세요. 경우에 따라서 안어울리는 이미지가 생성될 수 있습니다. </p>
             </div>
 
             <AdsSwiper
