@@ -7,7 +7,7 @@ import CameraRegenBottomSheet from "./components/CameraRegenBottomSheet";
 
 const channelMap = {
     "1": "카카오톡",
-    "2": "인스타 스토리",
+    "2": "인스타스토리",
     "3": "인스타그램",
     "4": "블로그"
 };
@@ -42,9 +42,9 @@ const ManualMarketingCameraResult = () => {
     const [checkedBox, setCheckedBox] = useState(false);
     const channelToIdMap = {
         카카오톡: 1,
-        "인스타 스토리": 2,
+        인스타스토리: 2,
         인스타그램: 3,
-        "블로그": 4,
+        블로그: 4,
     };
 
     const titleToIdMap = {
@@ -69,8 +69,8 @@ const ManualMarketingCameraResult = () => {
 
     const originImage = origin;
     // 매칭된 숫자 값 추출
-    const defaultChannel = channelToIdMap[channel] || "";
-    const defaultTitle = titleToIdMap[title] || "";
+    const defaultChannel = channelToIdMap[channel] || "1";
+    const defaultTitle = titleToIdMap[title] || "1";
 
     const imageSrc = `data:image/png;base64,${origin_image?.[0]}`;
 
