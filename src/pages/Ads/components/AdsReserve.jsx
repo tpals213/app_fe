@@ -2,52 +2,46 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom"; // ✅ import!
 // import Back from "../../assets/login/back_icon.png";
 import Next from "../../../assets/main/next.png";
+import Reserve from "../../../assets/main/reserve.png"
 import axios from "axios";
 import "../../../styles/scroll.css"; // 오타 없이 정확하게!
 import BottomSheet from "../../AutoMarketing/components/detailComponents/BottomSheet/BottomSheet"
 import AdsReserveContent from "./detailComponents/AdsReserveContent"
 
-const channelMap = {
-    1: "카카오톡",
-    2: "인스타스토리",
-    3: "인스타포스팅",
-};
-
-const titleMap = {
-    1: "매장 홍보",
-    2: "상품 소개",
-    3: "이벤트",
-};
-
-const styleMap = {
-    1: "3D감성",
-    2: "포토실사",
-    3: "캐릭터/만화",
-    4: "레트로",
-    5: "AI모델",
-    6: "예술",
-};
 
 const AdsReserve = (data) => {
 
     const navigate = useNavigate();
-    const [marketingList, setMarketingList] = useState([]);
+    const [reserveList, setReserveList] = useState([]);
     const userId = localStorage.getItem("user_id");
 
     const [isSheetOpen, setIsSheetOpen] = useState(false);
     const openSheet = () => setIsSheetOpen(true);
     const closeSheet = () => setIsSheetOpen(false);
 
+    const [editItem, setEditItem] = useState(null); // 수정할 항목
+    const [isEditSheetOpen, setIsEditSheetOpen] = useState(false);
+
+    const openEditSheet = (item) => {
+        setEditItem(item);
+        setIsEditSheetOpen(true);
+    };
+
+    const closeEditSheet = () => {
+        setIsEditSheetOpen(false);
+        setEditItem(null);
+    };
+
+
     // 목록 가져오기 (활성화 된)
     useEffect(() => {
         const sendGenerateRequest = async () => {
             const recentData = {
-                user_id: userId,
-                type: "auto",
+                user_id: Number(userId),
             };
             try {
                 const response = await axios.post(
-                    `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/get/user/recent/record/auto`,
+                    `${process.env.REACT_APP_FASTAPI_ADS_URL}/reserve/get/user/list`,
                     recentData,
                     {
                         headers: {
@@ -55,31 +49,7 @@ const AdsReserve = (data) => {
                         },
                     }
                 );
-                const sortedList = response.data.reco_list
-                    .sort(
-                        (a, b) =>
-                            new Date(b.start_date) - new Date(a.start_date)
-                    ) // 최신 날짜 우선
-                    .map((item, index) => ({
-                        src: item.image_path,
-                        id: item.user_record_id,
-                        prompt: `${channelMap[item.channel]} / ${titleMap[item.title]
-                            }`,
-                        uploadTime: item.upload_time,
-                        alertCheck: item.alert_check,
-                        tags: [
-                            channelMap[item.channel],
-                            titleMap[item.title],
-                            `${item.age}대`,
-                            styleMap[item.style],
-                            `${item.start_date}~${item.end_date}`,
-                            item.repeat_time
-                                ? `${item.repeat_time} 포스팅`
-                                : "",
-                        ].filter(Boolean),
-                    }));
-
-                setMarketingList(sortedList);
+                setReserveList(response.data)
             } catch (error) {
                 console.error("자동화 광고 생성 중 오류:", error);
                 // alert("광고 생성에 실패했습니다. 다시 시도해주세요.");
@@ -88,6 +58,41 @@ const AdsReserve = (data) => {
 
         sendGenerateRequest();
     }, [userId]);
+
+
+    // 푸시 알람 예약 활성화/ 비활성화
+    const toggleReserveStatus = async (reserveId) => {
+        try {
+            const response = await axios.post(`${process.env.REACT_APP_FASTAPI_ADS_URL}/reserve/update/status`, {
+                reserve_id: reserveId,
+            });
+
+            if (response.data.success) {
+                // ✅ reserve_id 기준으로 상태값만 업데이트
+                setReserveList((prevList) =>
+                    prevList.map((item) =>
+                        item.reserve_id === reserveId
+                            ? { ...item, is_active: item.is_active === 1 ? 0 : 1 }
+                            : item
+                    )
+                );
+            }
+        } catch (err) {
+            console.error("상태 업데이트 실패:", err);
+            alert("상태 변경에 실패했습니다.");
+        }
+    };
+
+    const formatDate = (isoString) => {
+        const date = new Date(isoString);
+        const yyyy = date.getFullYear();
+        const mm = String(date.getMonth() + 1).padStart(2, "0");
+        const dd = String(date.getDate()).padStart(2, "0");
+        const hh = String(date.getHours()).padStart(2, "0");
+        const mi = String(date.getMinutes()).padStart(2, "0");
+
+        return `${yyyy}-${mm}-${dd} ${hh}:${mi}`;
+    };
 
 
 
@@ -120,71 +125,121 @@ const AdsReserve = (data) => {
                             </button>
                         </div>
                         <h2 className="font-bold py-6">AI 광고예약 목록</h2>
-                        <div className="flex-grow overflow-y-auto pr-2 custom-scrollbar max-h-[50vh] border border-gray-300 p-4 rounded-lg">
+                        <div className="flex-grow overflow-y-auto  custom-scrollbar max-h-[50vh] rounded-lg">
                             <div className="space-y-4">
-                                {marketingList.length === 0 ? (
-                                    <div className="text-gray-500 text-sm">
-                                        자동화 마케팅 목록이 없습니다
-                                    </div>
-                                ) : (
-                                    marketingList.map((item) => (
-                                        <div
-                                            key={item.id}
-                                            className="flex border rounded-2xl items-start space-x-4 shadow-sm"
-                                        >
-                                            <img
-                                                src={item.src}
-                                                alt="예시 이미지"
-                                                className="w-20 aspect-square object-cover rounded-md"
-                                            />
-
-                                            {/* 상세내용 */}
-                                            <div className="">
-                                                <p className="py-1 text-sm font-semibold">
-                                                    Prompt : {item.prompt}
-                                                </p>
-                                                <div className="flex flex-row">
-                                                    <div className="flex flex-wrap gap-2">
-                                                        {item.tags.map((tag, idx) => (
-                                                            <span
-                                                                key={idx}
-                                                                className="bg-blue-100 text-blue-600 rounded-lg px-1 py-1 text-2xs"
-                                                            >
-                                                                {tag}
-                                                            </span>
-                                                        ))}
-                                                    </div>
-                                                    <div className="p-2">
-                                                        <img
-                                                            src={Next}
-                                                            alt="다음"
-                                                            className="w-6 h-4"
-                                                        />
-                                                    </div>
-                                                </div>
-
-                                                <div className="py-2">
-                                                    <button
-                                                        className="py-1 px-4 border border-[#7864F9] text-black rounded-md text-sm"
-                                                        onClick={() =>
-                                                            moveUpdate(item, data)
-                                                        }
-                                                    >
-                                                        수정하기
-                                                    </button>
-                                                </div>
+                                {reserveList.map((item) => (
+                                    <div key={item.reserve_id} className="flex border justify-between items-center rounded-lg">
+                                        <div className="p-2 pb-4 rounded-lg flex flex-col gap-3 bg-white shadow-sm">
+                                            {/* 만든 날짜 범위 */}
+                                            <div className="text-black px-2 py-1 rounded w-fit">
+                                                <p>{formatDate(item.created_at)} 등록</p>
                                             </div>
+                                            {/* 날짜 범위 */}
+                                            <div className="text-[#0095FE] bg-[#E6F4FF] text-sm font-medium  px-2.5 py-1 rounded w-fit">
+                                                {item.start_date} ~ {item.end_date}
+                                            </div>
+                                            {/* 상단 태그 정보 */}
+                                            <div className="flex flex-wrap gap-2">
+                                                <span className="text-[#0095FE] bg-[#E6F4FF] text-sm font-medium px-2.5 py-1 rounded">
+                                                    {item.repeat_type === "daily"
+                                                        ? `매일 ${item.repeat_count}회`
+                                                        : item.repeat_type === "weekly"
+                                                            ? `주 ${item.repeat_count}회`
+                                                            : `월 ${item.repeat_count}회`}
+                                                </span>
+
+                                                {/* daily: 각각 다른 시간 표시 */}
+                                                {item.repeat_type === "daily" && item.upload_times.map((time, i) => {
+                                                    const [hour, minute] = time.split(":").map(Number);
+                                                    const ampm = hour < 12 ? "AM" : "PM";
+                                                    const hour12 = hour % 12 === 0 ? 12 : hour % 12;
+                                                    const formattedTime = `${ampm} ${hour12}:${minute.toString().padStart(2, "0")}`;
+
+                                                    return (
+                                                        <span key={i} className="text-[#0095FE] bg-[#E6F4FF] text-sm font-medium px-2.5 py-1 rounded">
+                                                            {formattedTime}
+                                                        </span>
+                                                    );
+                                                })}
+
+                                                {/* weekly: 요일만 반복, 시간은 upload_times[0] 하나만 사용 */}
+                                                {item.repeat_type === "weekly" &&
+                                                    item.weekly_days?.map((day, i) => {
+                                                        const time = item.upload_times[0] || "";
+                                                        const [hour, minute] = time.split(":").map(Number);
+                                                        const ampm = hour < 12 ? "AM" : "PM";
+                                                        const hour12 = hour % 12 === 0 ? 12 : hour % 12;
+                                                        const formattedTime = `${ampm} ${hour12}:${minute.toString().padStart(2, "0")}`;
+                                                        return (
+                                                            <span key={i} className="text-[#0095FE] bg-[#E6F4FF] text-sm font-medium px-2.5 py-1 rounded">
+                                                                {day} {formattedTime}
+                                                            </span>
+                                                        );
+                                                    })}
+
+                                                {/* monthly: 날짜만 반복, 시간은 upload_times[0] 하나만 사용 */}
+                                                {item.repeat_type === "monthly" &&
+                                                    item.monthly_days?.map((day, i) => {
+                                                        const time = item.upload_times[0] || "";
+                                                        const [hour, minute] = time.split(":").map(Number);
+                                                        const ampm = hour < 12 ? "AM" : "PM";
+                                                        const hour12 = hour % 12 === 0 ? 12 : hour % 12;
+                                                        const formattedTime = `${ampm} ${hour12}:${minute.toString().padStart(2, "0")}`;
+                                                        return (
+                                                            <span key={i} className="text-[#0095FE] bg-[#E6F4FF] text-sm font-medium px-2.5 py-1 rounded">
+                                                                {parseInt(day)}일 {formattedTime}
+                                                            </span>
+                                                        );
+                                                    })}
+                                            </div>
+
+
+                                            {/* 상태 버튼 */}
+                                            <div className="pt-1">
+                                                <button
+                                                    onClick={() => toggleReserveStatus(item.reserve_id)}
+                                                    className={`text-lg font-semibold px-4 py-1 rounded-xl flex items-center gap-2 w-fit ${item.is_active === 1
+                                                        ? "bg-[#7864F9] text-white"
+                                                        : "bg-gray-300 text-gray-700"
+                                                        }`}
+                                                >
+                                                    {item.is_active === 1 ? "실행 중" : "대기 중"}
+                                                    <span className="text-lg pl-4">
+                                                        {item.is_active === 1 ? (
+                                                            "⏸"
+                                                        ) : (
+                                                            <img src={Reserve} alt="재생" className="" />
+                                                        )}
+                                                    </span>
+                                                </button>
+
+                                            </div>
+
                                         </div>
-                                    ))
-                                )}
+                                        <div>
+                                            <img
+                                                src={Next}
+                                                className="w-6 h-6 cursor-pointer"
+                                                alt="수정하기"
+                                                onClick={() => openEditSheet(item)}
+                                            />
+                                        </div>
+                                    </div>
+                                ))}
                             </div>
                         </div>
-
-
                         {/* 바텀시트 */}
-                        <BottomSheet isOpen={isSheetOpen} onClose={closeSheet} height="h-[70%]">
+                        <BottomSheet isOpen={isSheetOpen} onClose={closeSheet} height="h-[63%]">
                             <AdsReserveContent onClose={closeSheet} />
                         </BottomSheet>
+                        <BottomSheet isOpen={isEditSheetOpen} onClose={closeEditSheet} height="h-[63%]">
+                            <AdsReserveContent
+                                onClose={closeEditSheet}
+                                mode="edit" // ✅ 구분용
+                                initialData={editItem} // ✅ 초기값 전달
+                            />
+                        </BottomSheet>
+
                     </div>
                 </div>
 

@@ -1,5 +1,5 @@
 // components/AdReservationSheetContent.jsx
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 // import AI from "../../../../assets/icon/star_icon.png"
 import "react-datepicker/dist/react-datepicker.css";
 import { DayPicker } from "react-day-picker";
@@ -8,9 +8,48 @@ import BottomSheet from "../../../AutoMarketing/components/detailComponents/Bott
 import axios from "axios";
 
 
+const AdReservationSheetContent = ({ onClose, mode = "create", initialData = null }) => {
+
+    useEffect(() => {
+        if (mode === "edit" && initialData) {
+            setRepeatCycle(initialData.repeat_type);
+            setRepeatCount(initialData.repeat_count);
+            setStart(new Date(initialData.start_date));
+            setEnd(new Date(initialData.end_date));
+
+            if (initialData.repeat_type === "daily") {
+                setTimeSelections(initialData.upload_times);
+            } else {
+                setRepeatTime(initialData.upload_times?.[0] || "");
+            }
+
+            if (initialData.weekly_days) {
+                const koreanMap = {
+                    "Mon": "월", "Tue": "화", "Wed": "수", "Thu": "목", "Fri": "금", "Sat": "토", "Sun": "일"
+                };
+                setSelectedWeekdays(initialData.weekly_days.map(eng => koreanMap[eng]));
+            }
+
+            if (initialData.monthly_days) {
+                setSelectedDates(initialData.monthly_days);
+            }
+        }
+    }, [mode, initialData]);
+
+    console.log(initialData)
+
+    const onDeleteReserve = () => {
+        // 삭제 처리 코드
+        console.log("삭제됨");
+    };
+
+    const onUpdateReserve = () => {
+        // 수정 처리 코드
+        console.log("수정됨");
+    };
 
 
-const AdReservationSheetContent = ({ onClose }) => {
+
 
     // const channelLabelMap = {
     //     "1": "카카오톡",
@@ -35,7 +74,7 @@ const AdReservationSheetContent = ({ onClose }) => {
     // const [aiAgeText, setAiAgeText] = useState("");
 
     const [repeatCycle, setRepeatCycle] = useState("daily");
-    const [repeatCount, setRepeatCount] = useState();
+    const [repeatCount, setRepeatCount] = useState(0);
 
     const [start, setStart] = useState(null);
     const [end, setEnd] = useState(null);
@@ -102,18 +141,18 @@ const AdReservationSheetContent = ({ onClose }) => {
             end_date: end.toISOString().split("T")[0],
             repeat_type: repeatCycle,
             repeat_count: repeatCount,
-            upload_times: repeatCycle === "daily"? timeSelections : [repeatTime],  // string[]
+            upload_times: repeatCycle === "daily" ? timeSelections : [repeatTime],  // string[]
             weekly_days: repeatCycle === "weekly" ? englishWeekdays : null,  // ✅ 그냥 배열로
             monthly_days: repeatCycle === "monthly" ? selectedDates : null
         };
         try {
             await axios.post(
-                    `${process.env.REACT_APP_FASTAPI_ADS_URL}/reserve/insert`,
-                    payload,
-                    {
-                        headers: { 'Content-Type': 'application/json' },
-                    }
-                );
+                `${process.env.REACT_APP_FASTAPI_ADS_URL}/reserve/insert`,
+                payload,
+                {
+                    headers: { 'Content-Type': 'application/json' },
+                }
+            );
 
             alert("예약이 저장되었습니다.");
             onClose(); // 저장 후 바텀시트 닫기
@@ -238,7 +277,7 @@ const AdReservationSheetContent = ({ onClose }) => {
             </div>
             {repeatCount >= 1 && (
                 (repeatCycle === "monthly" || repeatCycle === "weekly") && (
-                    <div className="flex gap-4 pt-4">
+                    <div className="flex gap-4 pt-4 h-52">
                         <div
                             className="h-12 border rounded px-3 text-sm bg-white flex items-center justify-between cursor-pointer w-full"
                             onClick={() => {
@@ -267,7 +306,7 @@ const AdReservationSheetContent = ({ onClose }) => {
                         </div>
                         <input
                             type="time"
-                            className="border px-3 py-1 rounded text-sm w-32"
+                            className="border px-3 py-1 h-12 rounded text-sm w-32"
                             value={repeatTime}
                             onChange={(e) => {
                                 setRepeatTime(e.target.value);
@@ -278,36 +317,72 @@ const AdReservationSheetContent = ({ onClose }) => {
             )}
 
             {repeatCycle === "daily" && repeatCount > 0 && (
-                <div className="pt-4 space-y-2">
-                    {Array.from({ length: repeatCount }, (_, i) => (
-                        <div key={i} className="flex items-center gap-3">
-                            <span className="text-sm w-10">{i + 1}회</span>
-                            <input
-                                type="time"
-                                className="border px-3 py-1 rounded text-sm w-32"
-                                value={timeSelections[i] || ""}
-                                onChange={(e) => {
-                                    const newTimes = [...timeSelections];
-                                    newTimes[i] = e.target.value;
-                                    setTimeSelections(newTimes);
-                                }}
-                            />
-                        </div>
-                    ))}
+                <div className="pt-4">
+                    <div
+                        className="space-y-2 h-52 overflow-y-auto pr-1"
+                        style={{
+                            scrollbarWidth: "none",     // Firefox
+                            msOverflowStyle: "none"     // IE 10+
+                        }}
+                    >
+
+
+                        {Array.from({ length: repeatCount }, (_, i) => (
+                            <div key={i} className="flex items-center gap-3">
+                                <span className="text-sm w-10">{i + 1}회</span>
+                                <input
+                                    type="time"
+                                    className="border px-3 py-1 rounded text-sm w-32"
+                                    value={timeSelections[i] || ""}
+                                    onChange={(e) => {
+                                        const newTimes = [...timeSelections];
+                                        newTimes[i] = e.target.value;
+                                        setTimeSelections(newTimes);
+                                    }}
+                                />
+                            </div>
+                        ))}
+                    </div>
                 </div>
             )}
 
+            <div className="pt-8">
+                {mode === "edit" ? (
+                    <div className="flex gap-2">
+                        {/* 취소 버튼 */}
+                        <button
+                            className="flex-1 bg-gray-300 text-gray-800 py-2 rounded-lg"
+                            onClick={onClose}
+                        >
+                            취소
+                        </button>
 
+                        {/* 삭제 버튼 */}
+                        <button
+                            className="flex-1 bg-red-500 text-white py-2 rounded-lg"
+                            onClick={onDeleteReserve}
+                        >
+                            삭제
+                        </button>
 
-
-            <div className="pt-24">
-                <button
-                    className="w-full bg-[#7864F9] text-white py-2 rounded"
-                    onClick={onSaveReserve}
-                >
-                    저장
-                </button>
+                        {/* 수정 버튼 (2배 넓이) */}
+                        <button
+                            className="flex-[2] bg-[#7864F9] text-white py-2 rounded-lg"
+                            onClick={onUpdateReserve}
+                        >
+                            수정
+                        </button>
+                    </div>
+                ) : (
+                    <button
+                        className="w-full bg-[#7864F9] text-white py-2 rounded-lg"
+                        onClick={onSaveReserve}
+                    >
+                        저장
+                    </button>
+                )}
             </div>
+
 
             <BottomSheet isOpen={openSheet} onClose={() => setOpenSheet(false)} height="h-[55%]">
                 <div className="text-center text-sm text-gray-500 pb-4">날짜를 선택하세요.</div>
