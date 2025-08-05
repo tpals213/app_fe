@@ -200,6 +200,10 @@ const AutoMarketingFinal = () => {
                 이벤트 기간을 설정하시면 이벤트 기간 내에 최대 효과를 낼 수 있도록
                 포스팅 빈도수를 조절하여 자동으로 홍보합니다.
             </p> */}
+            
+            <div className="pb-4 text-sm">
+                <p>매번 홍보콘텐츠를 제작하고 업로드하시는게 번거로우시다면 최적의 AI마케팅 자동화(<span className="font-bold">JIMA</span>)를 이용하여 자동으로 광고를 노출해보세요.</p>
+            </div>
 
             <button className="w-full bg-[#7864F9] text-white py-4 rounded-xl text-sm font-semibold" onClick={onSave}>
                 저장 후 홈으로 돌아가기
