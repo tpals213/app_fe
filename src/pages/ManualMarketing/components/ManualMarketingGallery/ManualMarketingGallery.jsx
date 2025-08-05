@@ -112,6 +112,7 @@ const ManualMarketingGallery = () => {
                 "1": "카카오톡",
                 "2": "인스타 스토리",
                 "3": "인스타그램",
+                "4": "블로그"
             };
         setSelectedChannel(channelMap[channel] || "홍보채널");
         setAiChannel(channelMap[channel] || "홍보채널")
