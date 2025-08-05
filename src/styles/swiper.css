@@ -46,3 +46,22 @@
     border-radius: 15px;
     transition: all 0.3s ease;
 }
+/* 비활성 막대 (연한 회색) */
+.short-bullet {
+    background-color: #d1d5db;
+    /* Tailwind의 gray-300과 비슷 */
+    width: 7px;
+    height: 7px;
+    border-radius: 15px;
+    margin: 0 4px;
+    transition: all 0.3s ease;
+}
+
+/* 활성 막대 (#7864F9) */
+.short-bullet-active {
+    background-color: #8A19D6;
+    width: 15px;
+    height: 7px;
+    border-radius: 15px;
+    transition: all 0.3s ease;
+}
