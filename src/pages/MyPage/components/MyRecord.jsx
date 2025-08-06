@@ -25,11 +25,15 @@ const MyRecord = () => {
         }
     });
 
+    const goMypage = () => {
+      navigate("/ads/main", { state: { tab: "mypage" } });
+    };
+
     return (
         <div className="min-h-screen bg-white px-4 pt-6">
             {/* 헤더 */}
             <div className="flex items-center space-x-2 pb-4">
-                <button onClick={() => navigate(-1)}>
+                <button onClick={goMypage}>
                     <FiArrowLeft className="text-xl text-black" />
                 </button>
                 <h1 className="text-xl font-bold">{title}</h1>
