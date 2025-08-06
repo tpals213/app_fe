@@ -398,7 +398,7 @@ const AdReservationSheetContent = ({ onClose, mode = "create", initialData = nul
             {repeatCycle === "daily" && repeatCount > 0 && (
                 <div className="pt-4">
                     <div
-                        className="space-y-2 h-52 overflow-y-auto pr-1"
+                        className="space-y-2 h-32 overflow-y-auto pr-1"
                         style={{
                             scrollbarWidth: "none",     // Firefox
                             msOverflowStyle: "none"     // IE 10+
