@@ -26,7 +26,7 @@ const AdsRegister = () => {
     const goToMain = async () => {
 
         const store_business_number = storeInfo.STORE_BUSINESS_NUMBER || localStorage.getItem("store_business_number")
-        alert(store_business_number)
+
         const payload = {
             user_id: parseInt(localStorage.getItem("user_id"), 10),  // 🔥 int 변환
             store_business_number: store_business_number,
