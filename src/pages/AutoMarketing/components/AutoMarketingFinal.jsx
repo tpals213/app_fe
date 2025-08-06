@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import Bar from "../../../assets/auto/timelinebar.png";
 import Kakao from "../../../assets/sns/kakao.png";
 import Feed from "../../../assets/sns/feed.png";
-import blog from "../../../assets/sns/blog.png";
+// import blog from "../../../assets/sns/blog.png";
 import Story from "../../../assets/sns/story.png";
 // import Save from "../../../assets/auto/save.png";
 import BottomSheet from "./detailComponents/BottomSheet/BottomSheet";
@@ -19,14 +19,14 @@ const AutoMarketingFinal = () => {
         "1": "카카오톡",
         "2": "인스타그램 스토리",
         "3": "인스타그램",
-        "4": "네이버 블로그",
+        // "4": "네이버 블로그",
     };
 
     const channelIconMap = {
         "1": Kakao,
         "2": Story,
         "3": Feed,
-        "4": blog
+        // "4": blog
     };
 
     const titleNameMap = {

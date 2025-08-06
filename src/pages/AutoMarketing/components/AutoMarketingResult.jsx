@@ -23,7 +23,7 @@ const titleOptions = {
 };
 
 const channelOptions = {
-    "1": "카카오톡", "2": "인스타스토리", "3": "인스타그램", "4": "블로그",
+    "1": "카카오톡", "2": "인스타스토리", "3": "인스타그램",
 };
 
 const ageOptions = {

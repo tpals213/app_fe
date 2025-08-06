@@ -10,7 +10,7 @@ const channelMap = {
     "1": "카카오톡",
     "2": "인스타스토리",
     "3": "인스타그램",
-    "4": "블로그"
+    // "4": "블로그"
 };
 
 const titleMap = {
@@ -230,9 +230,12 @@ const ManualMarketingCameraResult = () => {
                 if (channel === "카카오톡") {
                     // 카카오톡
                     window.Android?.shareKakaoTalk(imageData);
-                } else if (channel === "인스타그램" || channel === "블로그") {
+                } else if (channel === "인스타그램") {
                     // 인스타그램
                     window.Android?.shareInstagramBase64(imageData, instaText);
+                // } else if (channel === "블로그") {
+                //     // 블로그는 앱 전용 공유를 지원하지 않아서 직접 만들어야 함
+                //     window.Android?.saveImageToGallery(imageData);
                 } else {
                     alert("지원하지 않는 채널입니다.");
                 }

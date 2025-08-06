@@ -190,7 +190,7 @@ const MyPage = ({ data }) => {
                         <p className="text-xl font-semibold text-black">{channelCounts.instagram}</p>
                         인스타그램
                     </div>
-                    <div
+                    {/* <div
                         className="cursor-pointer"
                         onClick={() => navigate("/myrecord", {
                             state: { title: "블로그", recordList: records, channelType: "blog" }
@@ -198,7 +198,7 @@ const MyPage = ({ data }) => {
                     >
                         <p className="text-xl font-semibold text-black">{channelCounts.blog}</p>
                         블로그
-                    </div>
+                    </div> */}
                     {/* <div
                         className="cursor-pointer"
                         onClick={() => navigate("/myrecord", {

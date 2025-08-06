@@ -5,7 +5,7 @@ import isSameOrAfter from "dayjs/plugin/isSameOrAfter";
 import { useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
 // import Band from "../../../assets/sns/band.png"
-import Blog from "../../../assets/sns/blog.png"
+// import Blog from "../../../assets/sns/blog.png"
 import Feed from "../../../assets/sns/feed.png"
 import Kakao from "../../../assets/sns/kakao.png"
 import { X } from "lucide-react";
@@ -19,21 +19,21 @@ const channelMap = {
     1: "카카오톡",
     2: "인스타그램",
     3: "인스타그램",
-    4: "블로그",
+    // 4: "블로그",
     // 5: "밴드"
 };
 
 const channelIconMap = {
     "카카오톡": Kakao,
     "인스타그램": Feed,
-    "블로그": Blog,
+    // "블로그": Blog,
     // "밴드": Band
 };
 
 // 채널별 색상 매핑
 const channelColorMap = {
     "인스타그램": "#FB3AB7",
-    "블로그": "#00CC62",
+    // "블로그": "#00CC62",
     // "밴드": "#71FE5A",
     "카카오톡": "#FFFB00"
 };
@@ -101,7 +101,7 @@ const MyCalendar = () => {
             );
         });
 
-        const counts = { kakao: 0, instagram: 0, blog: 0 };
+        const counts = { kakao: 0, instagram: 0 };
 
         filteredRecords.forEach((rec) => {
             switch (rec.channel) {
@@ -112,9 +112,9 @@ const MyCalendar = () => {
                 case 3:
                     counts.instagram += 1;
                     break;
-                case 4:
-                    counts.blog += 1;
-                    break;
+                // case 4:
+                //     counts.blog += 1;
+                //     break;
                 default:
                     break;
             }
@@ -273,10 +273,10 @@ const MyCalendar = () => {
                         <p className="text-base font-semibold text-black">{channelCounts.instagram}</p>
                         인스타그램
                     </div>
-                    <div>
+                    {/* <div>
                         <p className="text-base font-semibold text-black">{channelCounts.blog}</p>
                         블로그
-                    </div>
+                    </div> */}
                     {/* <div>
                         <p className="text-base font-semibold text-black">{channelCounts.band}</p>
                         밴드
