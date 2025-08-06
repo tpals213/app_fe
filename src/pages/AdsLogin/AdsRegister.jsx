@@ -25,9 +25,11 @@ const AdsRegister = () => {
 
     const goToMain = async () => {
 
+        const store_business_number = storeInfo.STORE_BUSINESS_NUMBER || localStorage.getItem("store_business_number")
+
         const payload = {
             user_id: parseInt(localStorage.getItem("user_id"), 10),  // 🔥 int 변환
-            store_business_number: storeInfo.STORE_BUSINESS_NUMBER || localStorage.getItem("store_business_number"),
+            store_business_number: store_business_number,
             insta_account: instaAccount,
             custom_menu : customMenu
         };
@@ -43,7 +45,7 @@ const AdsRegister = () => {
                 }
             );
             if (response.status === 200 && response.data.success) {
-                navigate("/ads/main", { state: { storeBusinessNumber: storeInfo.store_business_number } });
+                navigate("/ads/main", { state: { storeBusinessNumber: store_business_number} });
             } else {
                 alert("저장 실패");
             }
