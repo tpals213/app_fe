@@ -271,7 +271,7 @@ const KatalkMarketingGallery = () => {
                 />
 
                 {/* 헤더 */}
-                <div className="flex justify-between items-center pb-4">
+                <div className="flex justify-between items-center pb-4 pt-2">
                     <button onClick={returnHome}>
                         <X className="w-6 h-6 text-gray-600" />
                     </button>

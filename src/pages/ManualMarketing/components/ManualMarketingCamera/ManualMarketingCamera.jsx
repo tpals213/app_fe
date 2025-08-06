@@ -9,7 +9,7 @@ import CameraStyleOptionSheet from "./components/CameraStyleOptionSheet";
 import BottomSheet from "../../../AutoMarketing/components/detailComponents/BottomSheet/BottomSheet";
 // import axios from "axios";
 import { useLocation } from "react-router-dom";
-
+import { X } from "lucide-react";
 
 const ManualMarketingCamera = () => {
 
@@ -282,9 +282,11 @@ const ManualMarketingCamera = () => {
                 />
 
                 {/* 헤더 */}
-                <div className="flex justify-between items-center pt-2 pb-4 pl-2">
-                    <button onClick={returnHome}>✕</button>
-                    <h2 className="text-sm font-semibold">AI 홍보 이미지 생성</h2>
+                <div className="flex justify-between items-center pb-4 pt-2">
+                    <button onClick={returnHome}>
+                        <X className="w-6 h-6 text-gray-600" />
+                    </button>
+                    <h2 className="text-lg font-semibold">AI 홍보 이미지 생성</h2>
                     <span className="w-6" />
                 </div>
 

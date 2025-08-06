@@ -5,6 +5,7 @@ import gallery from "../../assets/manual/gallery.png";
 // import { FiArrowLeft } from "react-icons/fi";
 import { useNavigate, useLocation } from "react-router-dom";
 import clsx from "clsx";
+import { X } from "lucide-react";
 
 const ManualMarketing = () => {
     const [hoveredButton, setHoveredButton] = useState(null);
@@ -36,7 +37,9 @@ const ManualMarketing = () => {
         <div className="flex flex-col items-center justify-between h-screen px-6 pt-12 pb-10 bg-white">
             {/* 뒤로가기 아이콘 */}
             <div className="absolute left-6 top-6">
-                <button onClick={returnHome}>✕</button>
+                <button onClick={returnHome}>
+                    <X className="w-6 h-6 text-gray-600" />
+                </button>
             </div>
 
             {/* 중앙 텍스트 */}

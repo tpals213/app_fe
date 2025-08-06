@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-
+import { X } from "lucide-react";
 
 const Event1 = ({ data, updateData, userMenu, onNext, onHome }) => {
   const [attempted, setAttempted] = useState(false);
@@ -22,12 +22,14 @@ const Event1 = ({ data, updateData, userMenu, onNext, onHome }) => {
   };
 
   return (
-    <div className="p-6">
-      <div className="flex justify-between items-center pb-4">
-        <button onClick={onHome}>✕</button>
+    <div className="min-h-screen px-6">
+      <div className="flex shrink-0 pt-6 pb-4">
+        <button onClick={onHome}>
+          <X className="w-6 h-6 text-gray-600" />
+        </button>
       </div>
 
-      <div className="pt-8 pb-2">
+      <div className="pb-2">
         <h2 className="text-2xl font-bold">홍보하고 싶은 내용은 무엇인가요?</h2>
       </div>
 

@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import useImageListStore from "../../../stores/imageList"
 // import { use } from "react";
-
+import { X } from "lucide-react";
 
 const styleOptions = [
     { key: "1", label: "3D 이미지" },
@@ -60,12 +60,14 @@ const EventMarketingAIStyle = ({ exData, updateData, aiStyle, onSubmit, onBack, 
 
 
     return (
-        <div className="p-6">
-            <div className="flex justify-between items-center pb-4">
-                <button onClick={onHome}>✕</button>
+        <div className="min-h-screen px-6">
+            <div className="flex shrink-0 pt-6 pb-4">
+                <button onClick={onHome}>
+                    <X className="w-6 h-6 text-gray-600" />
+                </button>
             </div>
 
-            <div className="pt-8 ">
+            <div >
                 <h2 className="text-2xl font-bold pb-2">
                     어떤 <span className="text-[#654AEE]">스타일</span>을 사용하고 싶나요?
                 </h2>

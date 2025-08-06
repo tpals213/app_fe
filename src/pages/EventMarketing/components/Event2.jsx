@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import axios from "axios";
 import { IoIosRefresh  } from "react-icons/io";
+import { X } from "lucide-react";
 
 // const themes = ["매장홍보", "상품소개", "이벤트", "감사인사"];
 
@@ -77,18 +78,20 @@ const Event2 = ({ data, exData, updateData, onBack, onNext, onHome }) => {
 
 
   return (
-      <div className="p-6">
-      <div className="flex justify-between items-center pb-4">
-        <button onClick={onHome}>✕</button>
+    <div className="min-h-screen px-6">
+      <div className="flex shrink-0 pt-6 pb-4">
+        <button onClick={onHome}>
+          <X className="w-6 h-6 text-gray-600" />
+        </button>
       </div>
 
-      <div className="pt-8 pb-2">
+      <div className="pb-2">
         <h2 className="text-2xl font-bold">이벤트 내용을 알려주세요.</h2>
       </div>
 
 
       {/* 텍스트 입력 */}
-      <div className="pt-24 pb-5">
+      <div className="pt-24 pb-3">
             <p className="text-xl pb-1">이벤트 내용</p>
             <p className="text-base">이벤트에 사용하고 싶은 내용이 있나요? </p>
             <p className="text-base">최종 이벤트 문구는 AI가 생성해드립니다.</p>

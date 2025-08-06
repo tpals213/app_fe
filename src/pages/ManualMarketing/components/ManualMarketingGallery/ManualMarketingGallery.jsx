@@ -7,7 +7,7 @@ import CameraTitleOptionSheet from "../ManualMarketingCamera/components/CameraTi
 import CameraAgeOptionSheet from "../ManualMarketingCamera/components/CameraAgeOptionSheet";
 import CameraStyleOptionSheet from "../ManualMarketingCamera/components/CameraStyleOptionSheet";
 import BottomSheet from "../../../AutoMarketing/components/detailComponents/BottomSheet/BottomSheet";
-
+import { X } from "lucide-react";
 // import axios from "axios";
 import { useLocation } from "react-router-dom";
 
@@ -264,7 +264,7 @@ const ManualMarketingGallery = () => {
 
     return (
         <div className="min-h-screen flex flex-col bg-white">
-            <div className="flex-grow p-4">
+            <div className="flex flex-col p-4">
                 <input
                     ref={fileInputRef}
                     type="file"
@@ -274,9 +274,11 @@ const ManualMarketingGallery = () => {
                 />
 
                 {/* 헤더 */}
-                <div className="flex justify-between items-center pt-2 pb-4 pl-2">
-                    <button onClick={returnHome}>✕</button>
-                    <h2 className="text-sm font-semibold">AI 홍보 이미지 생성</h2>
+                <div className="flex justify-between items-center pb-4 pt-2">
+                    <button onClick={returnHome}>
+                        <X className="w-6 h-6 text-gray-600" />
+                    </button>
+                    <h2 className="text-lg font-semibold">AI 홍보 이미지 생성</h2>
                     <span className="w-6" />
                 </div>
 
