@@ -74,15 +74,15 @@ const Step3 = ({ data, exData, updateData, aiTitle, onBack, onNext, onHome }) =>
     };
 
     return (
-        <div className="flex flex-col min-h-screen p-6 pb-36">
+        <div className="min-h-screen px-6">
             {/* 상단 */}
-            <div className="flex justify-between items-center pb-4">
+            <div className="flex shrink-0 pt-6 pb-4">
                 <button onClick={onHome}>
                     <X className="w-6 h-6 text-gray-600" />
                 </button>
             </div>
 
-            <div className="pt-8 pb-8">
+            <div className="pb-10">
                 <h2 className="text-2xl font-bold">
                     어떤 <span className="text-[#654AEE] text-2xl">주제</span>의
                     홍보를 하고싶나요?
@@ -172,7 +172,7 @@ const Step3 = ({ data, exData, updateData, aiTitle, onBack, onNext, onHome }) =>
                 {(data.customText || "").length} / 100자 이내
             </div>
 
-            <div className="flex justify-end pb-16">
+            <div className="flex justify-end">
                 <button
                     onClick={genMarketingCopy}
                     className="bg-[#7864F9] text-white rounded-xl p-4 w-[180px] flex justify-center items-center"

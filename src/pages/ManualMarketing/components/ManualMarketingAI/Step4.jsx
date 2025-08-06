@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
+import { X } from "lucide-react";
 
 const themes = ["매장홍보", "상품소개", "이벤트"];
 // , "감사인사"
@@ -72,13 +73,13 @@ const Step4 = ({ data, exData, updateData, aiTitle, onBack, onNext, onHome }) =>
 
 
   return (
-    <div className="flex flex-col min-h-screen p-6 pb-36">
-      {/* 상단 */}
-      <div className="flex justify-between items-center pb-4">
-        <button onClick={onHome}>✕</button>
+    <div className="min-h-screen px-6 pb-6">
+      <div className="flex shrink-0 pt-6 pb-4">
+        <button onClick={onHome}>
+          <X className="w-6 h-6 text-gray-600" />
+        </button>
       </div>
-
-      <div className="pt-8 pb-8">
+      <div className="pb-10">
         <h2 className="text-2xl font-bold">어떤 <span className="text-[#654AEE] text-2xl">주제</span>의 홍보를 하고싶나요?</h2>
       </div>
 

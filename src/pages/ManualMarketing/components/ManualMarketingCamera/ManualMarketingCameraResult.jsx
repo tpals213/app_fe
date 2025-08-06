@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import AdsSwiper from "../../../Ads/components/detailComponents/AdsSwiper";
 import RetryColor from "../../../../assets/main/retry_color.png";
 import { toCanvas } from "html-to-image";
+import { X } from "lucide-react";
 import CameraRegenBottomSheet from "./components/CameraRegenBottomSheet";
 
 const channelMap = {
@@ -414,7 +415,9 @@ const ManualMarketingCameraResult = () => {
     return (
         <div className="p-4 bg-white text-black min-h-screen">
             <div className="flex justify-between items-center pb-4">
-                <button onClick={returnHome}>✕</button>
+                <button onClick={returnHome}>
+                    <X className="w-6 h-6 text-gray-600" />
+                </button>
             </div>
             <div>
                 <p className="text-xl">

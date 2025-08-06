@@ -11,6 +11,7 @@ import TitleOptionSheet from "./detailComponents/BottomSheet/TitleOptionSheet"
 import ChannelOptionSheet from "./detailComponents/BottomSheet/ChannelOptionSheet";
 import StyleOptionSheet from "./detailComponents/BottomSheet/StyleOptionSheet";
 import { toCanvas } from "html-to-image";
+import { X } from "lucide-react";
 
 const styleOptions = {
     "1": "3D 감성", "2": "포토실사", "3": "캐릭터/만화",
@@ -415,8 +416,10 @@ const AutoMarketingResult = () => {
 
     return (
         <div className="p-4 bg-white text-black min-h-screen">
-            <div className="flex justify-between items-center pt-4">
-                <button onClick={returnHome}>✕</button>
+            <div className="flex justify-between items-center">
+                <button onClick={returnHome}>
+                    <X className="w-6 h-6 text-gray-600" />
+                </button>
                 <h2 className="text-lg font-semibold">AI 홍보 이미지 생성</h2>
                 <span className="w-6" />
             </div>

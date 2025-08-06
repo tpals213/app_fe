@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { X } from "lucide-react";
 
 const Step2 = ({ data, updateData, aiAge, onNext, onBack, onHome }) => {
   const options = ["10대", "20대", "30대", "40대", "50대", "60대이상"];
@@ -25,11 +26,13 @@ const Step2 = ({ data, updateData, aiAge, onNext, onBack, onHome }) => {
   }, [normalizedAge, data.age, updateData]);
 
   return (
-    <div className="p-6">
-      <div className="flex justify-between items-center pb-4">
-        <button onClick={onHome}>✕</button>
+    <div className="min-h-screen px-6">
+      <div className="flex shrink-0 pt-6 pb-4">
+        <button onClick={onHome}>
+          <X className="w-6 h-6 text-gray-600" />
+        </button>
       </div>
-      <div className="pt-8 pb-2">
+      <div className="pb-2">
         <h2 className="text-2xl font-bold pb-2">
           어떤 <span className="text-[#654AEE] text-2xl">고객</span>에게 홍보를 하고싶나요?
         </h2>

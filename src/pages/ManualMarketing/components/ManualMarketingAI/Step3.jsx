@@ -6,7 +6,7 @@ import SMS from "../../../../assets/sns/sms.png";
 import Band from "../../../../assets/sns/band.png";
 import X_SNS from "../../../../assets/sns/x.png";
 import Youtube from "../../../../assets/sns/youtube.png";
-// import { FiArrowLeft } from "react-icons/fi";
+import { X } from "lucide-react";
 
 const channels = [
   "카카오톡", "블로그", "인스타그램",
@@ -43,12 +43,14 @@ const Step3 = ({ data, updateData, aiChannel, onNext, onBack, onHome }) => {
   }, [aiChannel, data.channel, updateData]);
 
   return (
-    <div className="p-6">
-      <div className="flex justify-between items-center pb-4">
-        <button onClick={onHome}>✕</button>
+    <div className="min-h-screen px-6">
+      <div className="flex shrink-0 pt-6 pb-4">
+        <button onClick={onHome}>
+          <X className="w-6 h-6 text-gray-600" />
+        </button>
       </div>
 
-      <div className="pt-8 pb-8">
+      <div className="pb-8">
         <h2 className="text-2xl font-bold pb-2">
           어떤 <span className="text-[#654AEE] text-2xl">채널</span>에 홍보를 하고싶나요?
         </h2>

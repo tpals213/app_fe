@@ -10,7 +10,7 @@ import TitleOptionSheet from "../../../AutoMarketing/components/detailComponents
 import ChannelOptionSheet from "../../../AutoMarketing/components/detailComponents/BottomSheet/ChannelOptionSheet";
 import StyleOptionSheet from "../../../AutoMarketing/components/detailComponents/BottomSheet/StyleOptionSheet";
 import { toCanvas } from "html-to-image";
-
+import { X } from "lucide-react";
 
 
 
@@ -316,8 +316,10 @@ const ManualMarketingAIResult = () => {
 
     return (
         <div className="p-4 bg-white text-black min-h-screen">
-            <div className="flex justify-between items-center pb-4">
-                <button onClick={returnHome}>✕</button>
+            <div className="flex justify-between items-center">
+                <button onClick={returnHome}>
+                    <X className="w-6 h-6 text-gray-600" />
+                </button>
                 <h2 className="text-lg font-semibold">AI 홍보 이미지 생성</h2>
                 <span className="w-6" />
             </div>
