@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom"; // ✅ import!
 // import Back from "../../assets/login/back_icon.png";
 import Next from "../../../assets/main/next.png";
 import Reserve from "../../../assets/main/reserve.png"
@@ -11,7 +10,6 @@ import AdsReserveContent from "./detailComponents/AdsReserveContent"
 
 const AdsReserve = (data) => {
 
-    // const navigate = useNavigate();
     const [reserveList, setReserveList] = useState([]);
     const userId = localStorage.getItem("user_id");
 
@@ -78,6 +76,26 @@ const AdsReserve = (data) => {
 
         setReserveList((prev) => [parsedItem, ...prev]); // 최신순으로 추가
     };
+
+    const handleReserveDeleted = (deletedId) => {
+        setReserveList((prev) => prev.filter(item => item.reserve_id !== deletedId));
+    };
+
+    const handleReserveUpdated = (updatedItem) => {
+        const parsedItem = {
+            ...updatedItem,
+            upload_times: typeof updatedItem.upload_times === "string" ? JSON.parse(updatedItem.upload_times) : updatedItem.upload_times,
+            weekly_days: typeof updatedItem.weekly_days === "string" ? JSON.parse(updatedItem.weekly_days) : updatedItem.weekly_days,
+            monthly_days: typeof updatedItem.monthly_days === "string" ? JSON.parse(updatedItem.monthly_days) : updatedItem.monthly_days,
+        };
+
+        setReserveList((prevList) =>
+            prevList.map((item) =>
+                item.reserve_id === parsedItem.reserve_id ? parsedItem : item
+            )
+        );
+    };
+
 
 
 
@@ -270,6 +288,8 @@ const AdsReserve = (data) => {
                                 onClose={closeEditSheet}
                                 mode="edit" // ✅ 구분용
                                 initialData={editItem} // ✅ 초기값 전달
+                                onDeleted={handleReserveDeleted}
+                                onUpdated={handleReserveUpdated}
                             />
                         </BottomSheet>
 

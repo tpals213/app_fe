@@ -8,7 +8,7 @@ import BottomSheet from "../../../AutoMarketing/components/detailComponents/Bott
 import axios from "axios";
 
 
-const AdReservationSheetContent = ({ onClose, mode = "create", initialData = null, onCreated }) => {
+const AdReservationSheetContent = ({ onClose, mode = "create", initialData = null, onCreated, onDeleted, onUpdated }) => {
 
     useEffect(() => {
         if (mode === "edit" && initialData) {
@@ -36,14 +36,78 @@ const AdReservationSheetContent = ({ onClose, mode = "create", initialData = nul
         }
     }, [mode, initialData]);
 
-    const onDeleteReserve = () => {
-        // 삭제 처리 코드
-        console.log("삭제됨");
+    const onDeleteReserve = async () => {
+        const payload = { reserve_id: initialData.reserve_id };
+
+        try {
+            await axios.post(
+                `${process.env.REACT_APP_FASTAPI_ADS_URL}/reserve/delete`,
+                payload,
+                { headers: { 'Content-Type': 'application/json' } }
+            );
+
+            alert("예약이 삭제되었습니다.");  // ✅ 메시지 수정
+            if (onDeleted) {
+                onDeleted(initialData.reserve_id); // ✅ 부모 리스트 갱신
+            }
+            onClose();
+        } catch (err) {
+            console.error("예약 삭제 실패:", err);
+            alert("예약 삭제에 실패했습니다.");
+        }
     };
 
-    const onUpdateReserve = () => {
+
+    const onUpdateReserve = async () => {
         // 수정 처리 코드
-        console.log("수정됨");
+        const koreanToEnglishDayMap = {
+            "월": "Mon",
+            "화": "Tue",
+            "수": "Wed",
+            "목": "Thu",
+            "금": "Fri",
+            "토": "Sat",
+            "일": "Sun"
+        };
+
+        const englishWeekdays = selectedWeekdays.map(day => koreanToEnglishDayMap[day]);
+
+        const payload = {
+            reserve_id: initialData.reserve_id,
+            user_id: localStorage.getItem("user_id"),
+            start_date: formatDateLocal(start),  // ✅ 수정
+            end_date: formatDateLocal(end),      // ✅ 수정
+            repeat_type: repeatCycle,
+            repeat_count: repeatCount,
+            upload_times: repeatCycle === "daily" ? timeSelections : [repeatTime],
+            weekly_days: repeatCycle === "weekly" ? englishWeekdays : null,
+            monthly_days: repeatCycle === "monthly" ? selectedDates : null
+        };
+        try {
+            const response = await axios.post(
+                `${process.env.REACT_APP_FASTAPI_ADS_URL}/reserve/update`,
+                payload,
+                {
+                    headers: { 'Content-Type': 'application/json' },
+                }
+            );
+
+            alert("예약이 수정되었습니다.");
+            const updatedItem = response.data;
+            if (onUpdated) {
+                const parsedItem = {
+                    ...updatedItem,
+                    upload_times: typeof updatedItem.upload_times === "string" ? JSON.parse(updatedItem.upload_times) : updatedItem.upload_times,
+                    weekly_days: typeof updatedItem.weekly_days === "string" ? JSON.parse(updatedItem.weekly_days) : updatedItem.weekly_days,
+                    monthly_days: typeof updatedItem.monthly_days === "string" ? JSON.parse(updatedItem.monthly_days) : updatedItem.monthly_days,
+                };
+                onUpdated(parsedItem);
+            }
+            onClose(); // 저장 후 바텀시트 닫기
+        } catch (err) {
+            console.error("예약 수정 실패:", err);
+            alert("예약 수정에 실패했습니다.");
+        }
     };
 
 
@@ -160,7 +224,6 @@ const AdReservationSheetContent = ({ onClose, mode = "create", initialData = nul
             );
 
             alert("예약이 저장되었습니다.");
-            console.log(response.data)
             const newItem = response.data;
             if (onCreated) {
                 const parsedItem = {
