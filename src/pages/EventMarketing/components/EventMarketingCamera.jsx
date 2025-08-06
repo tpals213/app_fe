@@ -123,7 +123,7 @@ const EventMarketingCamera = () => {
                 const styleMap = {
                     "7": "원본 사용",
                     "8": "배경만 제거",
-                    "9": "배경 AI변경",
+                    // "9": "배경 AI변경",
                 };
 
                 // 채널
