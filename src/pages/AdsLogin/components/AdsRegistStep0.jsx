@@ -6,10 +6,10 @@ const AdsRegistStep0 = ({ onNext }) => {
 
     return (
         <div className="flex flex-col min-h-screen px-6 pb-32">
-            <div className="min-h-[70vh]">
+            <div className="min-h-[60vh]">
 
 
-                <div className="pb-32">
+                <div className="pb-16">
                     <img src={wizAdIcon} alt="WizAd Icon" className="" />
                 </div>
                 <div>

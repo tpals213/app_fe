@@ -6,7 +6,7 @@ const AdsRegistStep5 = ({ goToMain }) => {
 
     return (
         <div className="flex flex-col min-h-screen px-6 pb-32">
-            <div className="min-h-[70vh]">
+            <div className="min-h-[60vh]">
 
 
 

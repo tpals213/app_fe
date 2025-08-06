@@ -141,7 +141,7 @@ const AdsRegistStep2 = ({ onNext, setStoreInfo, customMenu, setCustomMenu }) => 
 
     return (
         <div className="flex flex-col min-h-screen px-6 pb-32">
-            <div className="min-h-[70vh]">
+            <div className="min-h-[60vh]">
                 <h2 className="text- font-bold pb-4">매장 이름과 주소, 세부업종을 입력해주세요.</h2>
                 {/* 여기에 매장 정보 입력 폼 구성 */}
                 <div className="pb-4 ">

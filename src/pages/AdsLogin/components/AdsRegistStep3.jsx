@@ -51,7 +51,7 @@ const AdsRegistStep3 = ({ storeInfo, setStoreInfo, onNext}) => {
 
     return (
         <div className="flex flex-col min-h-screen px-6 pb-32">
-            <div className="min-h-[70vh]">
+            <div className="min-h-[60vh]">
                 <h2 className="text-xl pb-4">내 매장 확인을 해주세요</h2>
                 <h2 className="text-base font-bold">등록된 가게글을 선택해주세요.</h2>
                 <h2 className="text-sm text-gray-400 pb-4">

@@ -21,7 +21,7 @@ const AdsRegistStep1 = ({ setIsNextEnabled, onNext }) => {
 
     return (
         <div className="flex flex-col min-h-screen px-6 pb-32">
-            <div className="min-h-[70vh]">
+            <div className="min-h-[60vh]">
                 {/* 단계 표시 */}
 
                 {/* 타이틀 및 설명 */}

@@ -4,7 +4,7 @@ const AdsRegistStep4 = ({ onNext, instaAccount, setInstaAccount }) => {
     return (
         <div className="flex flex-col min-h-screen px-6 pb-32">
             {/* 상단 영역 */}
-            <div className="min-h-[70vh]">
+            <div className="min-h-[60vh]">
                 {/* 인스타그램 입력 폼 */}
                 <div className="">
                     <div className="pb-24">
