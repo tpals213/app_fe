@@ -58,7 +58,7 @@ const Event1 = ({ data, updateData, userMenu, onNext, onHome }) => {
           type="text"
           placeholder="예) 숙성돼지고기 / 망고스무디바나나 / 안경점"
           maxLength={20}
-          value={data.customMenu || ""}
+          value={["null", null].includes(data?.customMenu) ? "" : data?.customMenu}
           onChange={handleCustomInput}
           className="w-full outline-none placeholder-gray-400 text-base py-2"
         />

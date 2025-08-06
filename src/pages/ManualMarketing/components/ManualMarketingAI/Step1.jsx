@@ -57,7 +57,7 @@ const Step1 = ({ data, userMenu, updateData, onNext, onHome }) => {
           type="text"
           placeholder="예) 숙성돼지고기"
           maxLength={20}
-          value={data.customMenu || ""}  // ✅ 여기! userMenu → data.customMenu
+          value={["null", null].includes(data?.customMenu) ? "" : data?.customMenu}
           onChange={handleCustomInput}
           className="w-full outline-none placeholder-gray-400 text-base py-2"
         />
