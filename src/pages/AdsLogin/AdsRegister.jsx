@@ -24,9 +24,10 @@ const AdsRegister = () => {
     };
 
     const goToMain = async () => {
+
         const payload = {
             user_id: parseInt(localStorage.getItem("user_id"), 10),  // 🔥 int 변환
-            store_business_number: storeInfo.store_business_number || localStorage.getItem("store_business_number"),
+            store_business_number: storeInfo.STORE_BUSINESS_NUMBER || localStorage.getItem("store_business_number"),
             insta_account: instaAccount,
             custom_menu : customMenu
         };
@@ -57,7 +58,7 @@ const AdsRegister = () => {
         { Component: Step0 },
         { Component: Step1 },
         { Component: Step2, props: { setStoreInfo, customMenu, setCustomMenu } },   
-        { Component: Step3, props: { storeInfo} },       
+        { Component: Step3, props: { storeInfo, setStoreInfo} },       
         { Component: Step4, props: { instaAccount, setInstaAccount} }, 
         { Component: Step5, props: { goToMain } },
     ];

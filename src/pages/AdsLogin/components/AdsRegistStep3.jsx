@@ -2,10 +2,11 @@ import React, { useEffect, useState } from "react";
 import axios from 'axios';
 import { FiCheckCircle, FiCircle } from "react-icons/fi";
 
-const AdsRegistStep3 = ({ storeInfo, onNext}) => {
+const AdsRegistStep3 = ({ storeInfo, setStoreInfo, onNext}) => {
     const [selectedStore, setSelectedStore] = useState(null);
     const [storeName, setStoreName] = useState("");
     const [roadName, setRoadName] = useState("");
+    const [storeBusinessNumber, setStoreBusinessNumber] = useState("")
     console.log(storeInfo)
 
     // ✅ storeInfo가 1개일 경우 자동 선택 및 상세정보 불러오기
@@ -39,6 +40,7 @@ const AdsRegistStep3 = ({ storeInfo, onNext}) => {
         setSelectedStore(store);
         setStoreName(store.STORE_NAME);
         setRoadName(store.ROAD_NAME_ADDRESS);
+        setStoreBusinessNumber(store.STORE_BUSINESS_NUMBER)
     };
 
     const handleNext = () => {
@@ -46,7 +48,8 @@ const AdsRegistStep3 = ({ storeInfo, onNext}) => {
             alert("매장을 선택해주세요.");
             return;
         }
-        onNext(selectedStore);
+        setStoreInfo(selectedStore);
+        onNext();
     };
 
     return (
