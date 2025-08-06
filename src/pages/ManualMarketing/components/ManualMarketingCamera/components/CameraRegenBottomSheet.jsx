@@ -166,7 +166,7 @@ const CameraRegenBottomSheet = ({
                         <h2 className="text-xl font-bold">AI 홍보이미지 다시 생성</h2>
                         <p className="text-sm text-gray-500 pt-2">
                             ‘다시 생성하기’를 하실 경우 현재 생성된 이미지는 삭제되며 복구하실 수 없습니다. <br />
-                            AI이미지를 새롭게 생성할 경우 <span className="font-semibold">0.5 토큰</span>이 차감됩니다.
+                            AI이미지를 새롭게 생성할 경우 <span className="font-semibold">1 토큰</span>이 차감됩니다.
                         </p>
 
                         <p className="text-sm text-gray-500 pt-2">

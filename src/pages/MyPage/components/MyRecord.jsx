@@ -36,7 +36,7 @@ const MyRecord = () => {
             </div>
 
             {/* 통계 (예시로 더미 데이터) */}
-            <div className="flex justify-around text-center text-sm text-gray-500 py-4 border-b">
+            {/* <div className="flex justify-around text-center text-sm text-gray-500 py-4 border-b">
                 <div>
                     <p className="text-lg font-bold text-black">2.3K</p>
                     좋아요
@@ -57,7 +57,7 @@ const MyRecord = () => {
                     <p className="text-lg font-bold  text-red-500">14%</p>
                     참여율
                 </div>
-            </div>
+            </div> */}
 
             {/* 이미지 그리드 */}
             <div className="grid grid-cols-3 pt-4">
