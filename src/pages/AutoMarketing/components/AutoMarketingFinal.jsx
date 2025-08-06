@@ -81,12 +81,32 @@ const AutoMarketingFinal = () => {
 
     // 저장 처리
     // const StrDate = (date) => date?.toISOString().split("T")[0];
-    function StrDate(date) {
-        return date.toLocaleDateString('sv-SE');
-    }
-    const formattedDateRange = dateRange
-        .filter(Boolean)        // null 값 제거
-        .map(StrDate);
+    // function StrDate(date) {
+    //     return date.toLocaleDateString('sv-SE');
+    // }
+    // const formattedDateRange = dateRange
+    //     .filter(Boolean)        // null 값 제거
+    //     .map(StrDate);
+
+    //메뉴얼용
+    const getFormattedDate = () => {
+        const now = new Date();
+
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const date = String(now.getDate()).padStart(2, '0');
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+
+        return {
+            // fullDate: `${year}-${month}-${date} ${hours}:${minutes}`, // 전체 문자열
+            onlyDate: `${year}-${month}-${date}`, // 날짜만
+            onlyTime: `${hours}:${minutes}`      // 시간만
+        };
+    };
+
+    const { onlyDate, onlyTime: ManualTime } = getFormattedDate();
+    const manualDateRange = [onlyDate, onlyDate]
 
     const onSave = async () => {
         const userId = localStorage.getItem("user_id")
@@ -96,9 +116,9 @@ const AutoMarketingFinal = () => {
             age: selections.age,
             style: selections.style + "",
             channel: selections.channel,
-            repeat: repeat,
-            date_range: formattedDateRange,
-            upload_time: uploadTime,
+            repeat: "없음",
+            date_range: manualDateRange,
+            upload_time: ManualTime,
             alert_check: alertCheck,
             user_id: userId,
             image: image,
