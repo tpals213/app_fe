@@ -6,7 +6,6 @@ const AdsRegistStep3 = ({ storeInfo, setStoreInfo, onNext}) => {
     const [selectedStore, setSelectedStore] = useState(null);
     const [storeName, setStoreName] = useState("");
     const [roadName, setRoadName] = useState("");
-    const [setStoreBusinessNumber] = useState("")
 
     // ✅ storeInfo가 1개일 경우 자동 선택 및 상세정보 불러오기
     useEffect(() => {
@@ -39,7 +38,6 @@ const AdsRegistStep3 = ({ storeInfo, setStoreInfo, onNext}) => {
         setSelectedStore(store);
         setStoreName(store.STORE_NAME);
         setRoadName(store.ROAD_NAME_ADDRESS);
-        setStoreBusinessNumber(store.STORE_BUSINESS_NUMBER)
     };
 
     const handleNext = () => {
