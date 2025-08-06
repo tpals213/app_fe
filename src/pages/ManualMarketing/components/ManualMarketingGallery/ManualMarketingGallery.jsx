@@ -73,7 +73,7 @@ const ManualMarketingGallery = () => {
 
     const [activeSheet, setActiveSheet] = useState(null); // ✅ "channel" | "age" | "title" 등
 
-    // const [isLoading, setIsLoading] = useState(false)
+    const [isLoading, setIsLoading] = useState(false)
 
 
     const handleFileChange = (e) => {
@@ -205,6 +205,8 @@ const ManualMarketingGallery = () => {
 
     // 배경 AI 변환
     const handleGenerateAIBackground = async () => {
+        setIsLoading(true)
+
         const kakaoJsKey = process.env.REACT_APP_KAKAO_JS_API_KEY;
         if (!kakaoJsKey) {
             console.error("Kakao JavaScript Key가 설정되지 않았습니다.");
@@ -241,6 +243,8 @@ const ManualMarketingGallery = () => {
         } catch (uploadError) {
             console.error("❌ 카카오 이미지 업로드 중 오류 발생:", uploadError);
             return;
+        } finally {
+            setIsLoading(false)
         }
 
         navigate("/manual/marketing/camera/loading", {
@@ -322,12 +326,19 @@ const ManualMarketingGallery = () => {
                     <button
                         className={clsx(
                             "rounded-xl w-full py-3 text-white",
+                            "flex justify-center items-center",
                             isAllSelected ? "bg-[#7864F9]" : "bg-gray-200 cursor-not-allowed"
                         )}
-                        disabled={!isAllSelected}
+                        disabled={!isAllSelected && isLoading}
                         onClick={onGenerate}
                     >
+                        {isLoading ? (
+                            <div className="w-5 h-5 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
+                        ) : (
+                            <>
                         이미지 생성
+                            </>
+                        )}
                     </button>
                 </div>
             </div>
