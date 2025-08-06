@@ -415,18 +415,18 @@ const MyTicket = () => {
                                             <span className="text-xs text-gray-500 ml-1">({item.billingCycle})</span>
                                         )}
                                     </span>
-                                    <div className="flex items-center gap-2">
+                                    <div className="flex items-center gap-2 pr-4">
                                         {item.type === "basic" ? (
                                             <>
-                                                <button
+                                                {/* <button
                                                     onClick={() => changeQuantity(item.key, -1)}
                                                     className="px-2 py-0.5 text-sm border rounded text-[#0095FE] border-[#0095FE]"
-                                                >–</button>
+                                                >–</button> */}
                                                 <span className="min-w-[16px] text-center">{quantities[item.key] || 1} 개</span>
-                                                <button
+                                                {/* <button
                                                     onClick={() => changeQuantity(item.key, +1)}
                                                     className="px-2 py-0.5 text-sm border rounded text-[#0095FE] border-[#0095FE]"
-                                                >+</button>
+                                                >+</button> */}
                                             </>
                                         ) : (
                                             <>
