@@ -279,6 +279,14 @@ const KatalkMarketingGallery = () => {
         return () => window.removeEventListener("focus", handleFocus);
     }, [imageFile, navigate]);
 
+    useEffect(() => {
+        // ✅ 네이티브에서 실패 알림 받을 함수 등록
+        window.onCameraCancelled = () => {
+            console.log("카메라/갤러리 취소됨");
+            navigate(-1);  // 또는 returnHome();
+        };
+    }, [navigate]);
+
     return (
         <div className="min-h-screen flex flex-col bg-white">
             <div className="flex flex-col p-4">

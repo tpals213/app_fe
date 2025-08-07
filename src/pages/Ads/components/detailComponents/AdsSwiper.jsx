@@ -172,7 +172,7 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
           iconElement.className = "w-16 h-16 object-contain";
           iconElement.style.position = "absolute";
           iconElement.style.bottom = "28px";
-          iconElement.style.right = "20px"; 
+          iconElement.style.right = "20px";
           iconElement.style.zIndex = "99";
 
           templateElement.style.position = "relative"; // 템플릿 요소에 position relative 추가
@@ -195,14 +195,28 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
 
         // ✅ Blob으로 변환
         canvas.toBlob((blob) => {
-          const link = document.createElement("a");
-          link.href = URL.createObjectURL(blob);
-          link.download = `template_image_${id}_${Date.now()}.png`;
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
-          URL.revokeObjectURL(link.href);
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            const base64Data = reader.result; // ← data:image/png;base64,...
+
+            // ✅ Android WebView 환경일 경우 → 네이티브 저장
+            if (window.Android?.saveCapturedImageBase64) {
+              window.Android.saveCapturedImageBase64(base64Data);
+              return;
+            }
+
+            // ✅ 일반 브라우저 환경 → 기존 방식으로 다운로드
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = `template_image_${id}_${Date.now()}.png`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(link.href);
+          };
+          reader.readAsDataURL(blob);
         }, "image/png", 1.0);
+
       }
     } catch (err) {
       console.error("저장 중 오류 발생:", err);
@@ -277,8 +291,8 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
             {/* <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 flex justify-center items-center cursor-pointer w-16 h-16">
               <img src={checkImages.includes(0) ? require("../../../../assets/icon/check_icon.png") : require("../../../../assets/icon/non_check_icon.png")} alt={checkImages.includes(0) ? "Checked" : "Non-checked"} className="w-full h-full" />
             </div> */}
-            
-            {/* 외부 체크박스에 의해 LuTicketPlus 표시 */}              
+
+            {/* 외부 체크박스에 의해 LuTicketPlus 표시 */}
             {/* {checkedBox && (
               <div className="absolute bottom-11 right-5 flex items-center justify-center">
                 <img src={require("../../../../assets/icon/coupon.png")}
@@ -287,7 +301,7 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
                 />
             </div>
             )} */}
-            </div>
+          </div>
         </SwiperSlide>
 
         {/* 동적 템플릿 */}
@@ -321,8 +335,8 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
                     alt="쿠폰"
                     className="w-16 h-16"
                   />
-              </div>
-              )}            
+                </div>
+              )}
             </div>
           </SwiperSlide>
         ))}
