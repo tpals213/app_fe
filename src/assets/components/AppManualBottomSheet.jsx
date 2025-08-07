@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import adsExample from '../../assets/main/AppBottom.png';
+import adsExample from "../../assets/main/AppBottom.png";
 
 const AppManualBottomSheet = ({ isOpen, onClose, instaInfo }) => {
     const [translateY, setTranslateY] = useState(100);
@@ -34,7 +34,9 @@ const AppManualBottomSheet = ({ isOpen, onClose, instaInfo }) => {
         // 기본 상태에서 아래로 크게 드래그 → 닫기
         else if (delta > 30) {
             setTranslateY(closedY);
-            onClose();
+            setTimeout(() => {
+                onClose();
+            }, 300);
         }
 
         startY.current = null;
@@ -83,7 +85,11 @@ const AppManualBottomSheet = ({ isOpen, onClose, instaInfo }) => {
                                 <p>다음 버튼을 눌러 이미지를 생성합니다!</p>
                             </div>
                         </div>
-                        <img className="pt-4" src={adsExample} alt="예시 사진" />
+                        <img
+                            className="pt-4"
+                            src={adsExample}
+                            alt="예시 사진"
+                        />
                     </div>
                 </div>
             </div>
