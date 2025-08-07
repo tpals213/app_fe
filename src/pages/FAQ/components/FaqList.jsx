@@ -32,9 +32,7 @@ const FaqList = ({ faqList, setFaqList, type, storeBusinessNumber }) => {
                 { faq_id },  // ✅ 삭제할 ID 전송
                 { headers: { "Content-Type": "application/json" } }
             );
-
             if (response.status === 201) {
-                alert("FAQ가 삭제되었습니다.");
                 setFaqList((prevList) => prevList.filter(faq => faq.faq_id !== faq_id));
             } else {
                 alert("FAQ 삭제 실패");

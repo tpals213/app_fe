@@ -21,7 +21,8 @@ const MyTicket = () => {
     const [showBizInfo, setShowBizInfo] = useState(false);
     // const [sortOrder, setSortOrder] = useState("desc");
     const [planList, setPlanList] = useState([]);
-    const [quantities, setQuantities] = useState(planList.map(() => 1)); // 기본 수량 1
+    // const [quantities, setQuantities] = useState(planList.map(() => 1)); // 기본 수량 1
+    const [quantities] = useState(planList.map(() => 1)); // 기본 수량 1
     const [sortOrder, setSortOrder] = useState("desc");
     const [paymentList, setPaymentList] = useState([])    
 
@@ -73,13 +74,13 @@ const MyTicket = () => {
     const yearlyPlans = planList.filter(p => p.TICKET_TYPE !== "basic" && p.BILLING_CYCLE === 12);
 
 
-    const changeQuantity = (key, delta) => {
-        setQuantities(prev => {
-            const current = prev[key] || 1;
-            const next = Math.max(1, current + delta);
-            return { ...prev, [key]: next };
-        });
-    };
+    // const changeQuantity = (key, delta) => {
+    //     setQuantities(prev => {
+    //         const current = prev[key] || 1;
+    //         const next = Math.max(1, current + delta);
+    //         return { ...prev, [key]: next };
+    //     });
+    // };
 
 
     const getQuantity = (idx) => quantities[idx] || 1;

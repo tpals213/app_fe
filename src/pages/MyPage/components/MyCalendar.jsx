@@ -6,8 +6,8 @@ import { useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
 // import Band from "../../../assets/sns/band.png"
 // import Blog from "../../../assets/sns/blog.png"
-import Feed from "../../../assets/sns/feed.png"
-import Kakao from "../../../assets/sns/kakao.png"
+import Feed from "../../../assets/sns/insta_mini.png"
+import Kakao from "../../../assets/sns/kakao_mini.png"
 import { X } from "lucide-react";
 
 import "dayjs/locale/ko";
@@ -371,13 +371,13 @@ const MyCalendar = () => {
                                             alt="기록 이미지"
                                             className="w-full h-full object-cover border"
                                         />
-                                        <div className="absolute bottom-1 left-1 bg-black/50 text-center rounded pr-1 flex flex-row items-center">
+                                        <div className="absolute bottom-1 left-1 text-center rounded pr-1 flex flex-row items-center">
                                             <img
                                                 src={channelIconMap[channelMap[rec.channel]]}
-                                                alt="채널 아이콘"
-                                                className="w-6 h-6"
+                                                alt=""
+                                                className="pr-1"
                                             />
-                                            <span className="text-white text-xs">{titleMap[rec.title]}</span>
+                                            <span className="text-white text-sm">{titleMap[rec.title]}</span>
                                         </div>
                                     </div>
                                 ))}

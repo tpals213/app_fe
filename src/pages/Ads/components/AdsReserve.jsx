@@ -138,9 +138,9 @@ const AdsReserve = (data) => {
 
     return (
         <div className="bg-gray-100 flex  h-full ">
-            <div className="bg-white shadow-lg w-full overflow-auto">
+            <div className="bg-white w-full overflow-auto">
                 {/* 로딩 화면 */}
-                <div className='min-h-[90vh]'>
+                <div className=''>
                     <div className="p-4">
                         <div className="pb-6">
                             <h1 className="text-2xl font-bold pb-2">
@@ -159,7 +159,7 @@ const AdsReserve = (data) => {
                             </button>
                         </div>
                         <h2 className="font-bold py-6">AI 광고예약 목록</h2>
-                        <div className="flex-grow overflow-y-auto  custom-scrollbar max-h-[50vh] rounded-lg">
+                        <div className="space-y-4">
                             <div className="space-y-4">
                                 {reserveList.map((item) => (
                                     <div key={item.reserve_id} className="flex border justify-between items-center rounded-lg">

@@ -114,11 +114,11 @@ const MyPage = ({ data }) => {
 
 
 
-    const handleLogout = () => {
-        // 로그아웃 로직
-        localStorage.removeItem("user_id")
-        navigate(`/ads/login/${storeBusinessNumber}`);
-    };
+    // const handleLogout = () => {
+    //     // 로그아웃 로직
+    //     localStorage.removeItem("user_id")
+    //     navigate(`/ads/login/${storeBusinessNumber}`);
+    // };
 
     const moveTicket = () => {
         navigate("/myticket", { state: { storeBusinessNumber } });
@@ -161,7 +161,7 @@ const MyPage = ({ data }) => {
 
 
     return (
-        <div className="min-h-screen bg-white px-3 pt-6 pb-2">
+        <div className=" bg-white px-3 pt-6 pb-2">
 
             {/* 매장 정보 */}
             <div className="border-b pb-4 ">
@@ -327,7 +327,7 @@ const MyPage = ({ data }) => {
 
             {/* 로그아웃 */}
             <div className="flex-1 bg-gray-100 py-2 px-6"></div>
-            <div className="pt-2">
+            {/* <div className="pt-2">
                 <button
                     onClick={handleLogout}
                     className="w-full flex justify-between items-center text-sm text-black px-2 py-2"
@@ -335,7 +335,7 @@ const MyPage = ({ data }) => {
                     <span>로그아웃</span>
                     <FiChevronRight className="text-lg text-black" />
                 </button>
-            </div>
+            </div> */}
             <div className="flex-1 bg-gray-100 py-2 px-6"></div>
 
         </div>
