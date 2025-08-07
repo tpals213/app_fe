@@ -161,7 +161,7 @@ const MyTicket = () => {
         } catch (error) {
             if (error.response) {
                 if (error.response.status === 400) {
-                    alert("이미 토큰을 구매하였습니다. 필요시 XXX 로 연락 부탁 드립니다.");
+                    alert("이미 토큰을 구매하였습니다.");
                 }
                 else {
                     alert(`서버 오류가 발생했습니다. [${error.response.status}]`);

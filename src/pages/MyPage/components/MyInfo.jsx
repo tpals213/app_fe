@@ -12,6 +12,7 @@ const MyInfo = () => {
   const [nickname, setNickname] = useState(info.nickname || "");
   const [phone, setPhone] = useState(info.phone?.trim() || "");
   const [gender, setGender] = useState(info.gender || "남");
+  const [custom_menu, setCustomMenu] = useState(info.custom_menu || "");
 
   // 생년월일 포맷팅 함수
   // 입력값이 6자리 숫자 문자열로 가정하고, 2자리 연도, 2자리 월, 2자리 일을 추출하여 YYYY-MM-DD 형식으로 변환
@@ -51,6 +52,7 @@ const MyInfo = () => {
       gender: gender,
       birth_year: formatBirthToSixDigits(birth),
       profile_image: profile,
+      custom_menu: custom_menu,
     }
 
     try {
@@ -70,7 +72,7 @@ const MyInfo = () => {
       console.error("요청 실패:", error);
       alert("저장 오류")
     }
-    alert("저장되었습니다.");
+    // alert("저장되었습니다.");
   };
 
   const goMypage = () => {
@@ -163,6 +165,17 @@ const MyInfo = () => {
             value={birth}
             onChange={(e) => setBirth(e.target.value)}
             className="w-full px-3 py-2 border rounded text-sm"
+          />
+        </div>
+
+        {/* 세부 업종 */}
+        <div className="pb-4">
+          <label className="text-sm text-gray-600">세부 업종</label>
+          <input
+            value={custom_menu}
+            onChange={(e) => setCustomMenu(e.target.value)}
+            className="w-full px-3 py-2 border rounded text-sm"
+            placeholder="세부업종 입력"
           />
         </div>
 
