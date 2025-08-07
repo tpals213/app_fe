@@ -99,7 +99,7 @@ const ManualMarketingCameraResult = () => {
 
     // 생성된 이미지 처리
     const [checkImages, setCheckImages] = useState([]); // 선택된 이미지들의 인덱스
-    const [uploadImages, setUploadImages] = useState([]); // 선택된 이미지들
+    // const [uploadImages, setUploadImages] = useState([]); // 선택된 이미지들
 
     // 바텀 시트 설정
     const [open, setOpen] = useState(false);
@@ -136,11 +136,11 @@ const ManualMarketingCameraResult = () => {
             if (checkImages.includes(index)) {
                 // 이미 선택된 이미지를 클릭하면 선택 해제
                 setCheckImages([]);
-                setUploadImages([]);
+                // setUploadImages([]);
             } else {
                 // 새로운 이미지를 선택
                 setCheckImages([index]);
-                setUploadImages([[imageSrc][index]]);
+                // setUploadImages([[imageSrc][index]]);
             }
         // }
     };
@@ -151,7 +151,7 @@ const ManualMarketingCameraResult = () => {
 
     const onUpload = async () => {
         setIsLoading(true);
-        const index = checkImages[0];
+        // const index = checkImages[0];
 
         let useOptionPath = "";
         let titlePath = "";
