@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import { useNavigate, useLocation } from "react-router-dom"; 
+import { useNavigate, useLocation } from "react-router-dom";
 
-const AdsNoticeCreate = () => {
+const AdsFaqCreate = () => {
     const [title, setTitle] = useState("");
     const [content, setContent] = useState("");
     const [tag, setTag] = useState("");
@@ -16,6 +16,7 @@ const AdsNoticeCreate = () => {
     const location = useLocation();
     const type = location.state?.type || {};  // 없을 수도 있으니 fallback 필요
     const storeBusinessNumber = location.state.storeBusinessNumber
+    const faq = location.state?.faq || null;
 
     useEffect(() => {
         // 태그 목록 불러오기
@@ -30,6 +31,14 @@ const AdsNoticeCreate = () => {
         };
         fetchTags();
     }, []);
+
+    useEffect(() => {
+        if (faq) {
+            setTitle(faq.question);
+            setContent(faq.answer);
+            setTag(faq.category_name);  // 태그 이름 기준
+        }
+    }, [faq]);
 
     const handleTagChange = (e) => {
         const selected = e.target.value;
@@ -55,15 +64,30 @@ const AdsNoticeCreate = () => {
         setLoading(true);
 
         try {
-            const response = await axios.post(`${process.env.REACT_APP_FASTAPI_ADS_URL}/faq/create`, {
-                question: title,
-                answer: content,
-                name: finalTag,
-            });
+            if (faq) {
+                const response = await axios.post(`${process.env.REACT_APP_FASTAPI_ADS_URL}/faq/update`, {
+                    faq_id: faq.faq_id,
+                    question: title,
+                    answer: content,
+                    name: finalTag,
+                });
 
-            if (response.status === 201) {
-                setError("FAQ 생성 성공.");
+                if (response.status === 201) {
+                    setError("FAQ 수정 성공.");
+                }
             }
+            else {
+                const response = await axios.post(`${process.env.REACT_APP_FASTAPI_ADS_URL}/faq/create`, {
+                    question: title,
+                    answer: content,
+                    name: finalTag,
+                });
+
+                if (response.status === 201) {
+                    setError("FAQ 생성 성공.");
+                }
+            }
+
         } catch (error) {
             setError("FAQ 생성하는데 실패했습니다.");
             console.error(error);
@@ -72,12 +96,14 @@ const AdsNoticeCreate = () => {
         }
     };
 
-    const handleGoToList = () => navigate("/ads/faq", { state: { storeBusinessNumber : storeBusinessNumber, type : type }});
+    const handleGoToList = () => navigate("/ads/faq", { state: { storeBusinessNumber: storeBusinessNumber, type: type } });
 
     return (
         <div className="max-w-lg mx-auto p-6">
             <div className="flex justify-between items-center pb-4">
-                <h2 className="text-2xl font-bold">FAQ 작성</h2>
+                <h2 className="text-2xl font-bold">
+                    {faq ? "FAQ 수정" : "FAQ 작성"}
+                </h2>
                 <button onClick={handleGoToList} className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700">목록</button>
             </div>
 
@@ -91,7 +117,7 @@ const AdsNoticeCreate = () => {
 
                 <div>
                     <label htmlFor="content" className="block text-sm font-medium text-gray-700">답변</label>
-                    <textarea id="content" value={content} onChange={(e) => setContent(e.target.value)} rows="4" className="block w-full p-2 border rounded-lg" />
+                    <textarea id="content" value={content} onChange={(e) => setContent(e.target.value)} rows="10" className="block w-full p-2 border rounded-lg" />
                 </div>
 
                 <div>
@@ -127,4 +153,4 @@ const AdsNoticeCreate = () => {
     );
 };
 
-export default AdsNoticeCreate;
+export default AdsFaqCreate;

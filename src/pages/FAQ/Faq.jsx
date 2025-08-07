@@ -38,6 +38,7 @@ const Faq = () => {
     // const handleBack = () => {
     //     navigate("/ads/admin", { state: { type: type } });
     // }
+    
 
     return (
         <div className="mx-auto p-6">
@@ -75,7 +76,9 @@ const Faq = () => {
             {/* AdsNoticeList 컴포넌트 사용 */}
             <FaqList
                 faqList={faqList}
-                storeBusinessNumber={storeBusinessNumber}
+                setFaqList={setFaqList} 
+                storeBusinessNumber = {storeBusinessNumber}
+                type  = {type}
             />
         </div>
     );

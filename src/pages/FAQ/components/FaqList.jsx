@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
+import { useNavigate } from "react-router-dom";  // 페이지 이동을 위해 useNavigate 사용
+import axios from 'axios';
 
-const FaqList = ({ faqList }) => {
+const FaqList = ({ faqList, setFaqList, type, storeBusinessNumber }) => {
+    const navigate = useNavigate(); // useNavigate 훅 사용
     const [selectedCategory, setSelectedCategory] = useState('All');
     const [openIndex, setOpenIndex] = useState(null);
 
@@ -15,6 +18,34 @@ const FaqList = ({ faqList }) => {
     const toggleAnswer = (index) => {
         setOpenIndex(prev => (prev === index ? null : index));
     };
+
+    const handleEdit = (faq) => {
+        navigate('/ads/faq/create', { state: { storeBusinessNumber: storeBusinessNumber, type: type, faq: faq } }); // '/ads/notice/create' 경로로 이동
+    };
+
+    const handleDelete = async (faq_id) => {
+        if (!window.confirm("정말 삭제하시겠습니까?")) return;
+
+        try {
+            const response = await axios.post(
+                `${process.env.REACT_APP_FASTAPI_ADS_URL}/faq/delete`,
+                { faq_id },  // ✅ 삭제할 ID 전송
+                { headers: { "Content-Type": "application/json" } }
+            );
+
+            if (response.status === 201) {
+                alert("FAQ가 삭제되었습니다.");
+                setFaqList((prevList) => prevList.filter(faq => faq.faq_id !== faq_id));
+            } else {
+                alert("FAQ 삭제 실패");
+            }
+        } catch (error) {
+            console.error("FAQ 삭제 실패:", error);
+            alert("삭제 중 오류가 발생했습니다.");
+        }
+    };
+
+
 
     return (
         <div className="max-w-xl mx-auto px-4">
@@ -49,7 +80,25 @@ const FaqList = ({ faqList }) => {
                                 </span>
                             </div>
                             {openIndex === index && (
-                                <div className="pt-2 text-gray-700 text-sm border-t">{faq.answer}</div>
+                                <div className="pt-2 text-gray-700 text-sm border-t">
+                                    <p className="whitespace-pre-line">{faq.answer}</p>
+                                    {type === "admin" && (
+                                        <div className="flex gap-2 justify-end pt-4">
+                                            <button
+                                                className="px-3 py-1 bg-yellow-400 text-white text-sm rounded hover:bg-yellow-500"
+                                                onClick={() => handleEdit(faq)}
+                                            >
+                                                수정
+                                            </button>
+                                            <button
+                                                className="px-3 py-1 bg-red-500 text-white text-sm rounded hover:bg-red-600"
+                                                onClick={() => handleDelete(faq.faq_id)}
+                                            >
+                                                삭제
+                                            </button>
+                                        </div>
+                                    )}
+                                </div>
                             )}
                         </div>
                     ))
