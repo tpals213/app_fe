@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";  // useNavigate 훅 추가
+import { PiBell } from "react-icons/pi";
 
 const AdsAlarm = (data) => {
     const [open, setOpen] = useState(false);
@@ -57,16 +58,17 @@ const AdsAlarm = (data) => {
         <div className="relative pt-1">
             {/* 알람 버튼 */}
             <button onClick={() => setOpen(!open)}>
-                <img
+                <PiBell className="text-2xl" alt="알림 아이콘" />
+                {/* <img
                     src={require("../icon/alarm.png")}
                     alt="알림 아이콘"
-                />
+                /> */}
                 {/* 🔴 빨간불 */}
                 {unreadCount > 0 && (
-                    <span className="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full animate-ping" />
+                    <span className="absolute top-1.5 right-0.5 w-2 h-2 bg-red-500 rounded-full animate-ping" />
                 )}
                 {unreadCount > 0 && (
-                    <span className="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full" />
+                    <span className="absolute top-1.5 right-0.5 w-2 h-2 bg-red-500 rounded-full" />
                 )}
             </button>
 

@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import AdsAlarm from "./AdsAlarm";
 import AdsSideBar from "./AdsSideBar";
 import { useNavigate } from "react-router-dom";
-import { IoCalendarOutline } from "react-icons/io5";
+import { PiCalendarDots } from "react-icons/pi";
 // import axios from "axios";
 // import { FiMenu } from "react-icons/fi"; // 상단에 추가
 
@@ -40,12 +40,12 @@ const AdsHeader = ({ data, token, tokenValid, tab }) => {
         </div>
 
         {/* 오른쪽 알림 & 캘린더 */}
-        <div className="flex items-center space-x-4 z-10">
+        <div className="flex items-center space-x-3 z-10 pr-1">
           <button
             className="flex items-center z-10"
             onClick={() => { navigate(`/mycalendar`, { state: data }) }}
           >
-            <IoCalendarOutline className="text-xl" />
+            <PiCalendarDots className="text-2xl" />
           </button>
           <div className="flex items-center z-10">
             <AdsAlarm data={data} />
