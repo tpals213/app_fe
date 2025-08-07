@@ -192,8 +192,8 @@ const AdsMain = () => {
 
 
     return (
-        <div className=" " onClick={closeMenu}>
-            <div className="flex justify-between items-center">
+        <div onClick={closeMenu}>
+            <div className="flex justify-between items-center relative z-[999]">
                 <AdsHeader
                     data={appData}
                     token={tokenAll}
@@ -204,7 +204,7 @@ const AdsMain = () => {
             <div>
 
             </div>
-            <div className='min-h-[55vh]'>
+            <div className='min-h-[55vh]  relative z-[0]'>
                 {renderPage()}
             </div>
             <div className="fixed bottom-0 left-0 w-full px-6 flex gap-4 bg-white py-2">
