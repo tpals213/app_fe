@@ -48,7 +48,6 @@ const Faq = () => {
                     className="flex items-center text-gray-600 hover:text-black mb-4"
                 >
                     ✕
-                    <span className="pl-4">홈으로</span>
                 </button>
             ) : (
                 <button
@@ -56,7 +55,6 @@ const Faq = () => {
                     className="flex items-center text-gray-600 hover:text-black mb-4"
                 >
                         ✕
-                        <span className="pl-4">홈으로</span>
                 </button>
             )}
 

@@ -85,23 +85,23 @@ const AdsNoticeCreate = () => {
 
             <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
-                    <label htmlFor="title" className="block text-sm font-medium text-gray-700">제목</label>
+                    <label htmlFor="title" className="block text-sm font-medium text-gray-700">질문</label>
                     <input type="text" id="title" value={title} onChange={(e) => setTitle(e.target.value)} className="block w-full p-2 border rounded-lg" />
                 </div>
 
                 <div>
-                    <label htmlFor="content" className="block text-sm font-medium text-gray-700">내용</label>
+                    <label htmlFor="content" className="block text-sm font-medium text-gray-700">답변</label>
                     <textarea id="content" value={content} onChange={(e) => setContent(e.target.value)} rows="4" className="block w-full p-2 border rounded-lg" />
                 </div>
 
                 <div>
-                    <label htmlFor="tag" className="block text-sm font-medium text-gray-700">태그</label>
+                    <label htmlFor="tag" className="block text-sm font-medium text-gray-700">카테고리</label>
                     <select id="tag" value={tag} onChange={handleTagChange} className="block w-full p-2 border rounded-lg">
-                        <option value="">태그를 선택하세요</option>
+                        <option value="">카테고리를 선택하세요</option>
                         {tagList.map((t) => (
                             <option key={t} value={t}>{t}</option>
                         ))}
-                        <option value="__custom__">태그 추가하기</option>
+                        <option value="__custom__">카테고리 추가하기</option>
                     </select>
 
                     {showCustomTagInput && (
