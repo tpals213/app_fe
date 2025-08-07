@@ -79,7 +79,7 @@ const EventMarketingCamera = () => {
 
     const [isLoading, setIsLoading] = useState(false)
 
- 
+
     const handleFileChange = (e) => {
         const file = e.target.files[0];
         if (!file) return;
@@ -92,7 +92,7 @@ const EventMarketingCamera = () => {
     };
 
     const returnHome = () => {
-        navigate(`/ads/main`, { state: {storeBusinessNumber: data.store_business_number} });
+        navigate(`/ads/main`, { state: { storeBusinessNumber: data.store_business_number } });
     }
 
 
@@ -276,6 +276,22 @@ const EventMarketingCamera = () => {
         });
     };
 
+    useEffect(() => {
+        const input = fileInputRef.current;
+        if (!input) return;
+
+        const handleFocus = () => {
+            // 일정 시간 뒤에도 imageFile이 없으면 취소로 판단
+            setTimeout(() => {
+                if (!imageFile) {
+                    navigate(-1); // 또는 returnHome()
+                }
+            }, 500); // 0.5초 후 확인
+        };
+
+        window.addEventListener("focus", handleFocus);
+        return () => window.removeEventListener("focus", handleFocus);
+    }, [imageFile, navigate]);
 
     return (
         <div className="min-h-screen flex flex-col bg-white">
@@ -335,7 +351,7 @@ const EventMarketingCamera = () => {
                             <div className="w-5 h-5 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
                         ) : (
                             <>
-                        이미지 생성
+                                이미지 생성
                             </>
                         )}
                     </button>

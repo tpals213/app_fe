@@ -135,15 +135,15 @@ const EventMarketingGallery = () => {
             "6": "60대이상",
         };
 
-                // 채널
+        // 채널
         const mappedChannel = channelMap[aiChannel] || "홍보채널";
         setAiChannel(mappedChannel);
 
-                // 타이틀
+        // 타이틀
         const mappedTitle = titleMap[aiTitle] || "이벤트";
         setAiTitle(mappedTitle);
 
-                // 스타일
+        // 스타일
         const mappedStyle = styleMap[aiStyle] || "스타일";
         setSelectedStyle(mappedStyle);
         setAiStyle(mappedStyle);
@@ -272,6 +272,23 @@ const EventMarketingGallery = () => {
         });
     };
 
+    useEffect(() => {
+        const input = fileInputRef.current;
+        if (!input) return;
+
+        const handleFocus = () => {
+            // 일정 시간 뒤에도 imageFile이 없으면 취소로 판단
+            setTimeout(() => {
+                if (!imageFile) {
+                    navigate(-1); // 또는 returnHome()
+                }
+            }, 500); // 0.5초 후 확인
+        };
+
+        window.addEventListener("focus", handleFocus);
+        return () => window.removeEventListener("focus", handleFocus);
+    }, [imageFile, navigate]);
+
 
     return (
         <div className="min-h-screen flex flex-col bg-white">
@@ -329,7 +346,7 @@ const EventMarketingGallery = () => {
                             <div className="w-5 h-5 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
                         ) : (
                             <>
-                        이미지 생성
+                                이미지 생성
                             </>
                         )}
                     </button>

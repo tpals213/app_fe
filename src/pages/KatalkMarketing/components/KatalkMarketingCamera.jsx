@@ -192,7 +192,7 @@ const KatalkMarketingCamera = () => {
                 title: selectedTitle,
                 age: selectedAge,
                 style: selectedStyle,
-                customMenu: data.customMenu, 
+                customMenu: data.customMenu,
                 category: data.detail_category_name,
                 customText: data.customText,
                 store_name: data.store_name,
@@ -258,7 +258,7 @@ const KatalkMarketingCamera = () => {
                 title: selectedTitle,
                 age: selectedAge,
                 style: selectedStyle,
-                customMenu: data.customMenu, 
+                customMenu: data.customMenu,
                 category: data.detail_category_name,
                 customText: data.customText,
                 store_name: data.store_name,
@@ -269,6 +269,23 @@ const KatalkMarketingCamera = () => {
             }
         });
     };
+
+    useEffect(() => {
+        const input = fileInputRef.current;
+        if (!input) return;
+
+        const handleFocus = () => {
+            // 일정 시간 뒤에도 imageFile이 없으면 취소로 판단
+            setTimeout(() => {
+                if (!imageFile) {
+                    navigate(-1); // 또는 returnHome()
+                }
+            }, 500); // 0.5초 후 확인
+        };
+
+        window.addEventListener("focus", handleFocus);
+        return () => window.removeEventListener("focus", handleFocus);
+    }, [imageFile, navigate]);
 
 
     return (
@@ -328,7 +345,7 @@ const KatalkMarketingCamera = () => {
                             <div className="w-5 h-5 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
                         ) : (
                             <>
-                        이미지 생성
+                                이미지 생성
                             </>
                         )}
                     </button>

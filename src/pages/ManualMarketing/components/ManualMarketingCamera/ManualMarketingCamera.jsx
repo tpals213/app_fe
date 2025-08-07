@@ -123,15 +123,15 @@ const ManualMarketingCamera = () => {
         };
         setSelectedChannel(channelMap[channel] || "홍보채널");
         setAiChannel(channelMap[channel] || "홍보채널")
-            // 2. 타이틀
+        // 2. 타이틀
         const titleMap = {
-                "1": "매장홍보",
-                "2": "상품소개",
-                "3": "이벤트",
+            "1": "매장홍보",
+            "2": "상품소개",
+            "3": "이벤트",
         };
         setSelectedTitle(titleMap[title] || "맞춤주제");
         setAiTitle(titleMap[title] || "맞춤주제")
-            // 3. 스타일
+        // 3. 스타일
         const styleMap = {
             "7": "원본 사용",
             "8": "배경만 제거",
@@ -272,6 +272,24 @@ const ManualMarketingCamera = () => {
         });
     };
 
+    useEffect(() => {
+        const input = fileInputRef.current;
+        if (!input) return;
+
+        const handleFocus = () => {
+            // 일정 시간 뒤에도 imageFile이 없으면 취소로 판단
+            setTimeout(() => {
+                if (!imageFile) {
+                    navigate(-1); // 또는 returnHome()
+                }
+            }, 500); // 0.5초 후 확인
+        };
+
+        window.addEventListener("focus", handleFocus);
+        return () => window.removeEventListener("focus", handleFocus);
+    }, [imageFile, navigate]);
+
+
 
     return (
         <div className="min-h-screen flex flex-col bg-white">
@@ -320,14 +338,14 @@ const ManualMarketingCamera = () => {
                     <button
                         className="bg-[#7864F9] text-white rounded-xl py-3 w-full flex justify-center items-center"
                         onClick={aiReco}
-                        // disabled={isLoading}
+                    // disabled={isLoading}
                     >
                         {/* {isLoading ? (
                             <div className="w-5 h-5 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
                         ) : (
                             <> */}
-                                <span className="text-base">AI자동추천</span>
-                                <span className="text-base pl-2">+</span>
+                        <span className="text-base">AI자동추천</span>
+                        <span className="text-base pl-2">+</span>
                         {/* </>
                         )} */}
                     </button>
@@ -344,7 +362,7 @@ const ManualMarketingCamera = () => {
                             <div className="w-5 h-5 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
                         ) : (
                             <>
-                        이미지 생성
+                                이미지 생성
                             </>
                         )}
                     </button>
