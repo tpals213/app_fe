@@ -277,21 +277,21 @@ const EventMarketingCamera = () => {
     };
 
     useEffect(() => {
-        const input = fileInputRef.current;
-        if (!input) return;
+        if (typeof window === "undefined") return;
 
         const handleFocus = () => {
-            // 일정 시간 뒤에도 imageFile이 없으면 취소로 판단
+            // focus 발생 후 일정 시간 후 imageFile 상태 확인
             setTimeout(() => {
-                if (!imageFile) {
-                    navigate(-1); // 또는 returnHome()
+                const input = fileInputRef.current;
+                if (input?.files?.length === 0) {
+                    navigate(-1); // 실제 선택 안 했을 때만 뒤로 감
                 }
-            }, 500); // 0.5초 후 확인
+            }, 300);
         };
 
         window.addEventListener("focus", handleFocus);
         return () => window.removeEventListener("focus", handleFocus);
-    }, [imageFile, navigate]);
+    }, [navigate]);
 
     useEffect(() => {
         // ✅ 네이티브에서 실패 알림 받을 함수 등록
