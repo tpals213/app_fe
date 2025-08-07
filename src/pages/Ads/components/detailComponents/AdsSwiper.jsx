@@ -121,7 +121,7 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
       titlePath = "event";
     }
 
-    if (["1", "인스타스토리", "스토리", "카카오톡", "2"].includes(normalizedUseOption)) {
+    if (["1", "인스타스토리", "스토리", "카카오톡", "2", "인스타 스토리"].includes(normalizedUseOption)) {
       useOptionPath = "4to7";
     } else if (["3", "인스타그램", "인스타", "피드"].includes(normalizedUseOption)) {
       useOptionPath = "1to1";

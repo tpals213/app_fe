@@ -8,7 +8,7 @@ import CameraRegenBottomSheet from "./components/CameraRegenBottomSheet";
 
 const channelMap = {
     "1": "카카오톡",
-    "2": "인스타스토리",
+    "2": "인스타 스토리",
     "3": "인스타그램",
     // "4": "블로그"
 };
@@ -43,7 +43,7 @@ const ManualMarketingCameraResult = () => {
     const [checkedBox, setCheckedBox] = useState(false);
     const channelToIdMap = {
         카카오톡: 1,
-        인스타스토리: 2,
+        "인스타 스토리": 2,
         인스타그램: 3,
         블로그: 4,
     };
@@ -114,24 +114,24 @@ const ManualMarketingCameraResult = () => {
 
     // 이미지 선택 되게끔
     const handleImageClick = (index) => {
-        if (defaultChannel === 2) {
-            // 다수 선택 가능
-            if (checkImages.includes(index)) {
-                // 이미 선택된 이미지를 다시 클릭 → 선택 해제
-                const updatedCheckImages = checkImages.filter(
-                    (i) => i !== index
-                );
-                const updatedUploadImages = uploadImages.filter(
-                    (_, i) => checkImages[i] !== index
-                );
-                setCheckImages(updatedCheckImages);
-                setUploadImages(updatedUploadImages);
-            } else {
-                // 새로운 이미지를 추가로 선택
-                setCheckImages([...checkImages, index]);
-                setUploadImages([...uploadImages, [imageSrc][index]]);
-            }
-        } else {
+        // if (defaultChannel === 2) {
+        //     // 다수 선택 가능
+        //     if (checkImages.includes(index)) {
+        //         // 이미 선택된 이미지를 다시 클릭 → 선택 해제
+        //         const updatedCheckImages = checkImages.filter(
+        //             (i) => i !== index
+        //         );
+        //         const updatedUploadImages = uploadImages.filter(
+        //             (_, i) => checkImages[i] !== index
+        //         );
+        //         setCheckImages(updatedCheckImages);
+        //         setUploadImages(updatedUploadImages);
+        //     } else {
+        //         // 새로운 이미지를 추가로 선택
+        //         setCheckImages([...checkImages, index]);
+        //         setUploadImages([...uploadImages, [imageSrc][index]]);
+        //     }
+        // } else {
             // 단일 선택만 가능
             if (checkImages.includes(index)) {
                 // 이미 선택된 이미지를 클릭하면 선택 해제
@@ -142,7 +142,7 @@ const ManualMarketingCameraResult = () => {
                 setCheckImages([index]);
                 setUploadImages([[imageSrc][index]]);
             }
-        }
+        // }
     };
 
     const returnHome = () => {
@@ -185,15 +185,15 @@ const ManualMarketingCameraResult = () => {
             useOptionPath = "1to1";
         }
 
-        const templateElement = document.getElementById(
-            `template_${titlePath}_${useOptionPath}_${index}`
-        );
+        // const templateElement = document.getElementById(
+        //     `template_${titlePath}_${useOptionPath}_${index}`
+        // );
 
-        if (!templateElement) {
-            if (!index) alert("업로드할 템플릿을 선택해 주세요.");
-            setIsLoading(false);
-            return;
-        }
+        // if (!templateElement) {
+        //     if (!index) alert("업로드할 템플릿을 선택해 주세요.");
+        //     setIsLoading(false);
+        //     return;
+        // }
 
         try {
             const index = checkImages[0];
@@ -228,16 +228,16 @@ const ManualMarketingCameraResult = () => {
                 const imageData = canvas.toDataURL("image/png", 1.0);
 
                 if (channel === "카카오톡") {
-                    // 카카오톡
                     window.Android?.shareKakaoTalk(imageData);
+                } else if (channel === "인스타 스토리") {
+                    window.Android?.shareInstagramImageOnly(imageData);
                 } else if (channel === "인스타그램") {
-                    // 인스타그램
                     window.Android?.shareInstagramBase64(imageData, instaText);
                 // } else if (channel === "블로그") {
-                //     // 블로그는 앱 전용 공유를 지원하지 않아서 직접 만들어야 함
-                //     window.Android?.saveImageToGallery(imageData);
+                    //     // 블로그는 앱 전용 공유를 지원하지 않아서 직접 만들어야 함 (manualai 참고)
                 } else {
                     alert("지원하지 않는 채널입니다.");
+                    return;
                 }
 
                 const ageStr = core_f.match(/\d+/)?.[0];

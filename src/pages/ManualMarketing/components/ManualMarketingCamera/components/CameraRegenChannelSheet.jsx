@@ -8,7 +8,7 @@ import Kakao from "../../../../../assets/sns/kakao.png";
 
 const channels = [
     { name: "인스타그램", img: Feed },
-    { name: "인스타스토리", img: Story },
+    { name: "인스타 스토리", img: Story },
     { name: "카카오톡", img: Kakao },
     // { name: "블로그", img: Blog },
     // { name: "문자메시지", img: Sms },
