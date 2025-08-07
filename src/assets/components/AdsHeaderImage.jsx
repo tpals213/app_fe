@@ -201,11 +201,22 @@ const AdsHeader = ({ imageList, data }) => {
                                     />
                                 </div>
                             ) : (
-                                <img
-                                    src={img.path}
-                                    alt={`슬라이드 이미지 ${index + 1}`}
-                                    className="w-full h-full object-cover rounded-xl"
-                                />
+                                        <div className="relative w-full h-full rounded-xl overflow-hidden">
+                                            {/* 이미지 */}
+                                            <img
+                                                src={img.path}
+                                                alt={`슬라이드 이미지 ${index + 1}`}
+                                                className="w-full h-full object-cover"
+                                            />
+
+                                            {/* 그라디언트 오버레이 */}
+                                            <div
+                                                className="absolute inset-0 rounded-xl"
+                                                style={{
+                                                    background: "linear-gradient(0deg, rgba(0, 0, 0, 0.6) 14.19%, rgba(150, 150, 150, 0) 88.64%)",
+                                                }}
+                                            />
+                                        </div>
                             )}
                         </SwiperSlide>
                     ))}
