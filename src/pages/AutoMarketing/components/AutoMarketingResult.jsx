@@ -46,6 +46,7 @@ const AutoMarketingResult = () => {
         core_f,
         store_name,
         road_name,
+        district_name,
         main,
         temp,
         detail_category_name,
@@ -214,7 +215,9 @@ const AutoMarketingResult = () => {
                 temp: temp,
                 store_name: store_name,
                 detail_category_name: detail_category_name,
+                custom_menu: localStorage.getItem("customMenu"),
                 road_name: road_name,
+                district_name: district_name,
                 store_business_number: storeBusinessNumber,
                 ad_text: adText
             },

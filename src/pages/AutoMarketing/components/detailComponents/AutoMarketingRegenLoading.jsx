@@ -24,7 +24,9 @@ const AutoMarketingRegenLoading = () => {
         temp,
         store_name,
         detail_category_name,
+        custom_menu,
         road_name,
+        district_name,
         store_business_number,
         ad_text,
     } = state || {};
@@ -63,7 +65,9 @@ const AutoMarketingRegenLoading = () => {
                 temp,
                 store_name,
                 detail_category_name,
+                custom_menu,
                 road_name,
+                district_name,
                 ad_text,
             };
 
