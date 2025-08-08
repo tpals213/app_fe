@@ -326,6 +326,7 @@ const EventMarketingGallery = () => {
                     />
                 </div>
             </div>
+            <div className="px-6 pt-2 text-center">스타일 버튼을 눌러 스타일을 선택해주세요</div>
 
 
             {/* 옵션 버튼들 */}
