@@ -43,8 +43,10 @@ const ManualMarketingCameraLoading = () => {
       formData.append("age", data.age);
       formData.append("style", data.style);
       formData.append("category", data.category);
+      formData.append("custom_menu", localStorage.getItem("customMenu"))
       formData.append("store_name", data.store_name);
       formData.append("road_name", data.road_name);
+      formData.append("district_name", data.district_name);
       formData.append("main", data.main);
       formData.append("temp", data.temp);
 

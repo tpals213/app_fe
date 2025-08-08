@@ -189,6 +189,7 @@ const KatalkMarketingGallery = () => {
                 customText: data.customText,
                 store_name: data.store_name,
                 road_name: data.road_name,
+                district_name: data.district_name,
                 main: data.main,
                 temp: data.temp,
                 data: data
@@ -255,6 +256,7 @@ const KatalkMarketingGallery = () => {
                 customText: data.customText,
                 store_name: data.store_name,
                 road_name: data.road_name,
+                district_name: data.district_name,
                 main: data.main,
                 temp: data.temp,
                 data: data

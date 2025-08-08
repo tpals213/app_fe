@@ -65,9 +65,10 @@ const CameraRegenBottomSheet = ({
                 title: regenTitle,
                 age: regenAge,
                 style: regenStyle,
-                category: data.detail_category_name,
+                category: data.detail_category_name || data.category,
                 store_name: data.store_name,
                 road_name: data.road_name,
+                district_name: data.district_name,
                 main: data.main,
                 temp: data.temp,
                 data: data
@@ -128,6 +129,7 @@ const CameraRegenBottomSheet = ({
                 category: data.detail_category_name,
                 store_name: data.store_name,
                 road_name: data.road_name,
+                district_name: data.district_name,
                 main: data.main,
                 temp: data.temp,
                 data: data
