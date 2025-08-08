@@ -1,6 +1,7 @@
 import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 // import { FiArrowLeft } from 'react-icons/fi';
+ import { X } from "lucide-react";
 
 const AdsNoticeDetail = () => {
     const location = useLocation();
@@ -26,7 +27,8 @@ const AdsNoticeDetail = () => {
             <button
                 onClick={handleBack}
                 className="flex items-center text-gray-600 hover:text-black mb-4"
-            >✕<span className='pl-4'>홈으로</span>
+            ><X className="w-6 h-6 text-gray-600" />
+            {/* <span className='pl-4'>홈으로</span> */}
             </button>
 
             <h2 className="text-2xl font-bold pb-4">{notice.notice_title}</h2>

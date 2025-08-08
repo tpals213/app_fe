@@ -80,7 +80,7 @@ const AdsAlarm = (data) => {
 
                     {/* 공지사항 */}
                     {notices.length > 0 ? (
-                        notices.map((notice) => {
+                        notices.map((notice, index) => {
                             const isUnread = unreadNoticeNos.includes(notice.notice_no);
                             return (
                                 <div
@@ -89,7 +89,7 @@ const AdsAlarm = (data) => {
                                     onClick={() => handleNoticeClick(notice)}
                                 >
                                     <p className="text-sm font-semibold flex items-center gap-1">
-                                        {notice.notice_no}. {notice.notice_title}
+                                        {index + 1}. {notice.notice_title}
                                         {isUnread && (
                                             <span className="pl-1 w-2 h-2 bg-red-500 rounded-full" />
                                         )}

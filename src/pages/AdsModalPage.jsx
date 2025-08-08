@@ -85,6 +85,7 @@ const AdsModalPage = ({ type }) => {
 
     notice: <AdsNotice />,
     create: <AdsNoticeCreate />,
+    edit: <AdsNoticeCreate />,
     detail: <AdsNoticeDetail notice_no={notice_no} />,
 
     faq: <AdsFaq />,

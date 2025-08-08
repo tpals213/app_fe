@@ -3,6 +3,7 @@ import axios from "axios";
 import { useNavigate, useLocation } from "react-router-dom";  // 페이지 이동을 위해 useNavigate 사용
 import AdsNoticeList from "./components/AdsNoticeList";
 import { FiArrowLeft } from 'react-icons/fi';
+ import { X } from "lucide-react";
 
 
 const AdsNotice = () => {
@@ -13,18 +14,25 @@ const AdsNotice = () => {
     const type = location.state?.type || {};  // 없을 수도 있으니 fallback 필요
     const storeBusinessNumber = location.state.storeBusinessNumber
 
-    useEffect(() => {
+    // useEffect(() => {
         const fetchNotices = async () => {
             try {
                 const response = await axios.get(`${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/get/notice`);
-                setNotices(response.data);
+                setNotices(response.data || []);
             } catch (error) {
                 console.error("공지사항 불러오기 실패:", error);
             }
         };
-
+        
+    useEffect(() => {
         fetchNotices();
     }, []);
+
+    useEffect(() => {
+        if (location.state?.noticeUpdated) {
+            fetchNotices();  // ✅ 수정 시 재요청
+        }
+    }, [location.state?.noticeUpdated]);
 
     // 글쓰기 페이지로 이동
     const handleCreateNotice = () => {
@@ -56,8 +64,8 @@ const AdsNotice = () => {
                     onClick={handleHome}
                     className="flex items-center text-gray-600 hover:text-black mb-4"
                 >
-                        ✕
-                        <span className="pl-4">홈으로</span>
+                        <X className="w-6 h-6 text-gray-600" />
+                        {/* <span className="pl-4">홈으로</span> */}
                 </button>
             )}
 
@@ -79,6 +87,7 @@ const AdsNotice = () => {
             <AdsNoticeList
                 notices={notices}
                 storeBusinessNumber={storeBusinessNumber}
+                onDeleteComplete={fetchNotices}
             />
         </div>
     );
