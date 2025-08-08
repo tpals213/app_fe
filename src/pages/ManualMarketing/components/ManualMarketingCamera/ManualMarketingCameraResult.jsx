@@ -283,7 +283,7 @@ const ManualMarketingCameraResult = () => {
             }
         } catch (error) {
             console.error("이미지 변환 실패:", error);
-            alert("이미지 처리 중 오류가 발생했습니다.");
+            alert("채널과 주제를 변경시 이미지 재생성을 먼저 해주세요.");
         } finally {
             const index = checkImages[0];
             const templateElement = document.getElementById(
