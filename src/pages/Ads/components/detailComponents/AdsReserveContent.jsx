@@ -304,7 +304,7 @@ const AdReservationSheetContent = ({ onClose, mode = "create", initialData = nul
             </div>
 
             {/* 날짜 설정 영역 */}
-            <div className="flex w-full gap-2 overflow-y-auto h- 48">
+            <div className="flex w-full gap-2 overflow-y-auto scroll-hide">
                 {/* 날짜 선택 (홍보 기간) */}
                 <div className="flex-1">
                     <div
