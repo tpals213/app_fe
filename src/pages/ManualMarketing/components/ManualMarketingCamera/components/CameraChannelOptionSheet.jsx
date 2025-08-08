@@ -2,7 +2,7 @@ import React from "react";
 import feed from "../../../../../assets/sns/feed.png";
 import story from "../../../../../assets/sns/story.png";
 import kakao from "../../../../../assets/sns/kakao.png";
-import blog from "../../../../../assets/sns/blog.png";
+// import blog from "../../../../../assets/sns/blog.png";
 // import sms from "../../../../../assets/sns/sms.png";
 // import x from "../../../../../assets/sns/x.png";
 
