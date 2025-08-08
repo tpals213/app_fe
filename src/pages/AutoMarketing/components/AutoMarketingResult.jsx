@@ -361,7 +361,7 @@ const AutoMarketingResult = () => {
         const imageData = await captureImageFromTemplate(index, titlePath, useOptionPath);
 
         if (!imageData) {
-            alert("이미지 생성 실패");
+            alert("채널과 주제를 변경시 이미지 재생성을 먼저 해주세요.");
             setIsLoading(false);
             return;
         }
