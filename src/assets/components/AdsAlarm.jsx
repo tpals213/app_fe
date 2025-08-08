@@ -74,38 +74,41 @@ const AdsAlarm = (data) => {
 
             {/* 드롭다운 알림창 */}
             {open && (
-                <div className="absolute -right-2 top-10 w-52 max-h-60 bg-white border border-gray-200 rounded-md shadow-lg z-[50] overflow-y-auto">
-                    {/* 꼬리표 */}
-                    <div className="absolute -top-2 right-2 w-4 h-4 bg-white rotate-45 border-l border-t border-gray-200 z-[60]" />
+                <>
+                    <div className="absolute -right-2 top-10 w-52 max-h-60 bg-white border border-gray-200 rounded-md shadow-lg z-[50] overflow-y-auto">
 
-                    {/* 공지사항 */}
-                    {notices.length > 0 ? (
-                        notices.map((notice, index) => {
-                            const isUnread = unreadNoticeNos.includes(notice.notice_no);
-                            return (
-                                <div
-                                    key={notice.notice_no}
-                                    className="p-4 border-b border-gray-100 cursor-pointer"
-                                    onClick={() => handleNoticeClick(notice)}
-                                >
-                                    <p className="text-sm font-semibold flex items-center gap-1">
-                                        {index + 1}. {notice.notice_title}
-                                        {isUnread && (
-                                            <span className="pl-1 w-2 h-2 bg-red-500 rounded-full" />
-                                        )}
-                                    </p>
-                                    <p className="text-sm text-gray-600 line-clamp-2">
-                                        {notice.notice_content}
-                                    </p>
-                                </div>
-                            );
-                        })
-                    ) : (
-                        <div className="p-4 text-center text-gray-500">
-                            공지사항이 없습니다.
-                        </div>
-                    )}
-                </div>
+                        {/* 공지사항 */}
+                        {notices.length > 0 ? (
+                            notices.map((notice, index) => {
+                                const isUnread = unreadNoticeNos.includes(notice.notice_no);
+                                return (
+                                    <div
+                                        key={notice.notice_no}
+                                        className="p-4 border-b border-gray-100 cursor-pointer"
+                                        onClick={() => handleNoticeClick(notice)}
+                                    >
+                                        <p className="text-sm font-semibold flex items-center gap-1">
+                                            {index + 1}. {notice.notice_title}
+                                            {isUnread && (
+                                                <span className="pl-1 w-2 h-2 bg-red-500 rounded-full" />
+                                            )}
+                                        </p>
+                                        <p className="text-sm text-gray-600 line-clamp-2">
+                                            {notice.notice_content}
+                                        </p>
+                                    </div>
+                                );
+                            })
+                        ) : (
+                            <div className="p-4 text-center text-gray-500">
+                                공지사항이 없습니다.
+                            </div>
+                        )}
+                    </div>
+
+                    {/* 말풍선 꼬리표 */}
+                    <div className="absolute top-8 right-1 w-4 h-4 bg-white rotate-45 border-l border-t border-gray-200 z-[60] " />
+                </>
             )}
 
         </div>
