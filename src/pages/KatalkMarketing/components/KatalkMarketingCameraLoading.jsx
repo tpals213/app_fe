@@ -50,6 +50,7 @@ const KatalkMarketingCameraLoading = () => {
             formData.append("store_name", data.store_name);
             formData.append("store_business_number", storeBusinessNumber)
             formData.append("road_name", data.road_name);
+            formData.append("district_name", data.district_name);
             formData.append("main", data.main);
             formData.append("temp", data.temp);
 

@@ -202,6 +202,7 @@ const EventMarketingCamera = () => {
                 store_name: data.store_name,
                 store_business_number: data.store_business_number,
                 road_name: data.road_name,
+                district_name: data.district_name,
                 main: data.main,
                 temp: data.temp,
                 // aiRec: data.aiRec
@@ -269,6 +270,7 @@ const EventMarketingCamera = () => {
                 store_name: data.store_name,
                 store_business_number: data.store_business_number,
                 road_name: data.road_name,
+                district_name: data.district_name,
                 main: data.main,
                 temp: data.temp,
                 // data: data
