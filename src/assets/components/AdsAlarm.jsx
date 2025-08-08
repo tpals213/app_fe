@@ -88,7 +88,7 @@ const AdsAlarm = (data) => {
                                         onClick={() => handleNoticeClick(notice)}
                                     >
                                         <p className="text-sm font-semibold flex items-center gap-1">
-                                            {index + 1}. {notice.notice_title}
+                                            {notice.notice_title}
                                             {isUnread && (
                                                 <span className="pl-1 w-2 h-2 bg-red-500 rounded-full" />
                                             )}
