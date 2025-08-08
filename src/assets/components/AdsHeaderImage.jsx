@@ -8,7 +8,7 @@ import AI from "../icon/star_icon.png";
 import { useNavigate } from "react-router-dom";
 import AppManualBottomSheet from "./AppManualBottomSheet";
 import axios from "axios";
-
+import BottomSheet from "../../pages/AutoMarketing/components/detailComponents/BottomSheet/BottomSheet";
 
 const AdsHeader = ({ imageList, data }) => {
 
@@ -173,12 +173,12 @@ const AdsHeader = ({ imageList, data }) => {
                     {mergedImageList.map((img, index) => (
                         <SwiperSlide key={index} className="relative w-full h-full">
                             {index === 1 && img.design_id === 99 ? (
-                                <div 
+                                <div
                                     className="w-full h-full flex items-center justify-center"
                                     style={{
                                         background: " linear-gradient(113.87deg, rgba(182, 109, 255, 0.7) 17.59%, rgba(109, 66, 153, 0.7) 100.03%)",
                                     }}
-                                
+
                                 >
                                     <img
                                         src={img.path}
@@ -201,22 +201,22 @@ const AdsHeader = ({ imageList, data }) => {
                                     />
                                 </div>
                             ) : (
-                                        <div className="relative w-full h-full rounded-xl overflow-hidden">
-                                            {/* 이미지 */}
-                                            <img
-                                                src={img.path}
-                                                alt={`슬라이드 이미지 ${index + 1}`}
-                                                className="w-full h-full object-cover"
-                                            />
+                                <div className="relative w-full h-full rounded-xl overflow-hidden">
+                                    {/* 이미지 */}
+                                    <img
+                                        src={img.path}
+                                        alt={`슬라이드 이미지 ${index + 1}`}
+                                        className="w-full h-full object-cover"
+                                    />
 
-                                            {/* 그라디언트 오버레이 */}
-                                            <div
-                                                className="absolute inset-0 rounded-xl"
-                                                style={{
-                                                    background: "linear-gradient(0deg, rgba(0, 0, 0, 0.6) 14.19%, rgba(150, 150, 150, 0) 88.64%)",
-                                                }}
-                                            />
-                                        </div>
+                                    {/* 그라디언트 오버레이 */}
+                                    <div
+                                        className="absolute inset-0 rounded-xl"
+                                        style={{
+                                            background: "linear-gradient(0deg, rgba(0, 0, 0, 0.6) 14.19%, rgba(150, 150, 150, 0) 88.64%)",
+                                        }}
+                                    />
+                                </div>
                             )}
                         </SwiperSlide>
                     ))}
@@ -252,13 +252,13 @@ const AdsHeader = ({ imageList, data }) => {
                     ) : mergedImageList[activeIndex]?.design_id === 100 ? (
                         <div className="pointer-events-auto">
                             <button
-                                    onClick={handleTabChange} 
+                                onClick={handleTabChange}
                                 className="cursor-pointer border border-[#8A19D6] bg-[#8A19D6] rounded-xl px-8 py-2 flex items-center"
                             >
                                 <span className="text-white text-base">리포트 보기</span>
                             </button>
                         </div>
-                    ): mergedImageList[activeIndex]?.design_id === 101 ? (
+                    ) : mergedImageList[activeIndex]?.design_id === 101 ? (
                         <div className="pointer-events-auto">
                             <button
                                 // onClick={navManualPage} // 예시: 다른 동작을 원할 경우 별도 함수
@@ -267,9 +267,9 @@ const AdsHeader = ({ imageList, data }) => {
                             >
                                 <span className="text-white text-base">앱 사용법 보기</span>
                             </button>
-                            {showSheet && (
-                                <AppManualBottomSheet isOpen={showSheet} is onClose={() => setShowSheet(false)} />
-                            )}
+                            {/* {showSheet && (
+                                <AppManualBottomSheet isOpen={showSheet} onClose={() => setShowSheet(false)} />
+                            )} */}
                         </div>
                     ) : (
                         <div className="pointer-events-auto flex gap-4">
@@ -294,6 +294,11 @@ const AdsHeader = ({ imageList, data }) => {
                     className="fixed inset-0 bg-black/50 z-40"
                 ></div>
             )}
+            <BottomSheet isOpen={showSheet} onClose={() => setShowSheet(false)} height="h-[63%]">
+                <AppManualBottomSheet
+                    onClose={() => setShowSheet(false)}
+                />
+            </BottomSheet>
         </div>
     );
 };

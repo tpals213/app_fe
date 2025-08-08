@@ -356,7 +356,7 @@ const AdReservationSheetContent = ({ onClose, mode = "create", initialData = nul
             </div>
             {repeatCount >= 1 && (
                 (repeatCycle === "monthly" || repeatCycle === "weekly") && (
-                    <div className="flex gap-4 pt-4 h-52">
+                    <div className="flex gap-4 pt-4 h-36">
                         <div
                             className="h-12 border rounded px-3 text-sm bg-white flex items-center justify-between cursor-pointer w-full"
                             onClick={() => {
@@ -374,7 +374,7 @@ const AdReservationSheetContent = ({ onClose, mode = "create", initialData = nul
                             </span>
 
                             <svg
-                                className="w-4 h-4 text-gray-400 ml-2"
+                                className="w-4 h-4 text-gray-400 pl-2"
                                 fill="none"
                                 stroke="currentColor"
                                 strokeWidth="2"
@@ -398,7 +398,7 @@ const AdReservationSheetContent = ({ onClose, mode = "create", initialData = nul
             {repeatCycle === "daily" && repeatCount > 0 && (
                 <div className="pt-4">
                     <div
-                        className="space-y-2 h-32 overflow-y-auto pr-1"
+                        className="space-y-2 h-36 overflow-y-auto pr-1"
                         style={{
                             scrollbarWidth: "none",     // Firefox
                             msOverflowStyle: "none"     // IE 10+
@@ -504,7 +504,7 @@ const AdReservationSheetContent = ({ onClose, mode = "create", initialData = nul
                 isOpen={openMonthlyOptionSheet}
                 onClose={() => setOpenMonthlyOptionSheet(false)}
                 height={
-                    repeatCycle === "weekly" ? "h-[15%]" :
+                    repeatCycle === "weekly" ? "h-[25%]" :
                         repeatCycle === "monthly" ? "h-[45%]" :
                             "h-[40%]"
                 }

@@ -204,7 +204,7 @@ const AdsMain = () => {
             <div>
 
             </div>
-            <div className=' relative z-[0]'>
+            <div className=' relative z-[0] h-[80vh]'>
                 {renderPage()}
             </div>
             <div className="fixed bottom-0 left-0 w-full px-6 flex gap-4 bg-white py-2">

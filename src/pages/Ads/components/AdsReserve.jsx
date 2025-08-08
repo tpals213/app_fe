@@ -48,14 +48,13 @@ const AdsReserve = (data) => {
                     }
                 );
                 const rawList = response.data;
-
                 const parsedList = rawList.map((item) => ({
                     ...item,
                     upload_times: typeof item.upload_times === "string" ? JSON.parse(item.upload_times) : item.upload_times,
                     weekly_days: typeof item.weekly_days === "string" ? JSON.parse(item.weekly_days) : item.weekly_days,
                     monthly_days: typeof item.monthly_days === "string" ? JSON.parse(item.monthly_days) : item.monthly_days,
                 }));
-
+                
                 setReserveList(parsedList);
             } catch (error) {
                 console.error("자동화 광고 생성 중 오류:", error);
@@ -277,13 +276,13 @@ const AdsReserve = (data) => {
                             </div>
                         </div>
                         {/* 바텀시트 */}
-                        <BottomSheet isOpen={isSheetOpen} onClose={closeSheet} height="h-[63%]">
+                        <BottomSheet isOpen={isSheetOpen} onClose={closeSheet} height="h-[73%]">
                             <AdsReserveContent
                                 onClose={closeSheet}
                                 onCreated={handleReserveCreated}
                             />
                         </BottomSheet>
-                        <BottomSheet isOpen={isEditSheetOpen} onClose={closeEditSheet} height="h-[63%]">
+                        <BottomSheet isOpen={isEditSheetOpen} onClose={closeEditSheet} height="h-[73%]">
                             <AdsReserveContent
                                 onClose={closeEditSheet}
                                 mode="edit" // ✅ 구분용
