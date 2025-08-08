@@ -54,7 +54,7 @@ const AdsSideBar = ({ isOpen, onClose, data }) => {
   return (
     <div
       className={`
-        fixed top-0 left-0 h-screen overflow-y-auto w-[75%] bg-white shadow-md z-50 flex flex-col p-6
+        fixed top-0 left-0 h-screen overflow-y-auto w-[75vh] bg-white shadow-md z-50 flex flex-col p-6
         transform transition-transform duration-300 ease-in-out
         ${isOpen ? "translate-x-0" : "-translate-x-full"}
       `}

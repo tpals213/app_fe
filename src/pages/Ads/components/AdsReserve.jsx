@@ -276,13 +276,13 @@ const AdsReserve = (data) => {
                             </div>
                         </div>
                         {/* 바텀시트 */}
-                        <BottomSheet isOpen={isSheetOpen} onClose={closeSheet} height="h-[73%]">
+                        <BottomSheet isOpen={isSheetOpen} onClose={closeSheet} height="h-[80vh]">
                             <AdsReserveContent
                                 onClose={closeSheet}
                                 onCreated={handleReserveCreated}
                             />
                         </BottomSheet>
-                        <BottomSheet isOpen={isEditSheetOpen} onClose={closeEditSheet} height="h-[73%]">
+                        <BottomSheet isOpen={isEditSheetOpen} onClose={closeEditSheet} height="h-[80vh]">
                             <AdsReserveContent
                                 onClose={closeEditSheet}
                                 mode="edit" // ✅ 구분용

@@ -292,7 +292,7 @@ const AdsHeader = ({ imageList, data }) => {
                     className="fixed inset-0 bg-black/50 z-40"
                 ></div>
             )}
-            <BottomSheet isOpen={showSheet} onClose={() => setShowSheet(false)} height="h-[63%]">
+            <BottomSheet isOpen={showSheet} onClose={() => setShowSheet(false)} height="h-[63vh]">
                 <AppManualBottomSheet
                     onClose={() => setShowSheet(false)}
                 />
