@@ -24,7 +24,8 @@ const MyTicket = () => {
     // const [quantities, setQuantities] = useState(planList.map(() => 1)); // 기본 수량 1
     const [quantities] = useState(planList.map(() => 1)); // 기본 수량 1
     const [sortOrder, setSortOrder] = useState("desc");
-    const [paymentList, setPaymentList] = useState([])    
+    const [paymentList, setPaymentList] = useState([]);
+    const [isPurchasing, setIsPurchasing] = useState(false);
 
     const fetchPlans = async () => {
         try {
@@ -129,6 +130,13 @@ const MyTicket = () => {
 
     // 결제 버튼
     const onPurchase = async () => {
+        if (allSelectedItems.length === 0) {
+            alert("구매할 항목을 선택해주세요.");
+            return;
+        }
+
+        setIsPurchasing(true);
+        
         const now = new Date();
         const user_id = localStorage.getItem("user_id");
 
@@ -154,7 +162,8 @@ const MyTicket = () => {
 
             if (response.status === 200 || response.status === 201) {
                 alert("결제가 완료되었습니다!");
-                // fetchPaymentList(); // 결제 내역 업데이트
+                fetchPaymentList(); // 결제 내역 업데이트
+                await fetchPaymentList();
             } else {
                 alert("결제는 처리되었지만 응답이 비정상입니다.");
                 console.error("결제 요청 실패:", response);
@@ -165,9 +174,8 @@ const MyTicket = () => {
                     alert("이미 토큰을 구매하였습니다.");
                 }
                 else {
-                    alert(`서버 오류가 발생했습니다. [${error.response.status}]`);
-                }      
-                console.error("서버 응답 오류:", error.response);    
+                    alert("이용권을 선택해주세요.");
+                }        
             } else {
                 alert("서버와 연결할 수 없습니다. 네트워크 상태를 확인해주세요.");
                 console.error("요청 자체 실패:", error);
@@ -450,10 +458,13 @@ const MyTicket = () => {
                     <div className="sticky bottom-0 left-0 right-0 bg-white p-4">
                         <button
                             onClick={onPurchase}
-                            className="bg-[#0095FE] text-white w-full py-3 rounded-lg text-center font-bold"
+                            disabled={isPurchasing || allSelectedItems.length === 0}
+                            className={`bg-[#0095FE] text-white w-full py-3 rounded-lg text-center font-bold
+                            ${isPurchasing || allSelectedItems.length === 0 ? "opacity-20 cursor-not-allowed" : ""}`}
                         >
                             {/* 선택했을 때만 가능하게 */}
-                            구매하기
+                            {/* 구매하기 */}
+                            {isPurchasing ? "처리 중..." : "구매하기"}
                         </button>
                     </div>
                 </div>
