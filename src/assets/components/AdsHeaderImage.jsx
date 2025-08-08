@@ -173,8 +173,8 @@ const AdsHeader = ({ imageList, data }) => {
                     {mergedImageList.map((img, index) => (
                         <SwiperSlide key={index} className="relative w-full h-full">
                             {index === 1 && img.design_id === 99 ? (
-                                <div
-                                    className="w-full h-full flex items-center justify-center"
+                                <div 
+                                    className="w-full h-full flex items-center justify-center rounded-xl"
                                     style={{
                                         background: " linear-gradient(113.87deg, rgba(182, 109, 255, 0.7) 17.59%, rgba(109, 66, 153, 0.7) 100.03%)",
                                     }}
@@ -183,12 +183,12 @@ const AdsHeader = ({ imageList, data }) => {
                                     <img
                                         src={img.path}
                                         alt={`직접 업로드 이미지 ${index + 1}`}
-                                        className="w-4/5 h-4/5 object-contain rounded-xl"
+                                        className="w-4/5 h-4/5 object-contain"
                                     />
                                 </div>
                             ) : index === 2 && img.design_id === 100 ? (
                                 <div
-                                    className="w-full h-full flex items-center justify-center"
+                                        className="w-full h-full flex items-center justify-center rounded-xl"
                                     style={{
                                         background: "linear-gradient(113.87deg, rgba(109, 223, 255, 0.7) 17.59%, rgba(66, 109, 153, 0.7) 100.03%)",
                                         boxShadow: "0px 6px 16px 0px rgba(19, 44, 74, 0.05)",
@@ -197,27 +197,84 @@ const AdsHeader = ({ imageList, data }) => {
                                     <img
                                         src={img.path}
                                         alt={`직접 업로드 이미지 ${index + 1}`}
-                                        className=" object-contain rounded-xl"
+                                            className=" object-contain"
                                     />
                                 </div>
                             ) : (
-                                <div className="relative w-full h-full rounded-xl overflow-hidden">
-                                    {/* 이미지 */}
-                                    <img
-                                        src={img.path}
-                                        alt={`슬라이드 이미지 ${index + 1}`}
-                                        className="w-full h-full object-cover"
-                                    />
+                                        <div className="relative w-full h-full rounded-xl overflow-hidden">
+                                            {/* 이미지 */}
+                                            <img
+                                                src={img.path}
+                                                alt={`슬라이드 이미지 ${index + 1}`}
+                                                className="w-full h-full object-cover"
+                                            />
 
-                                    {/* 그라디언트 오버레이 */}
-                                    <div
-                                        className="absolute inset-0 rounded-xl"
-                                        style={{
-                                            background: "linear-gradient(0deg, rgba(0, 0, 0, 0.6) 14.19%, rgba(150, 150, 150, 0) 88.64%)",
-                                        }}
-                                    />
-                                </div>
+                                            {/* 그라디언트 오버레이 */}
+                                            <div
+                                                className="absolute inset-0 rounded-xl"
+                                                style={{
+                                                    background: "linear-gradient(0deg, rgba(0, 0, 0, 0.6) 14.19%, rgba(150, 150, 150, 0) 88.64%)",
+                                                }}
+                                            />
+                                        </div>
                             )}
+
+                            {/* 마케팅하기 문구 영역 */}
+                            <div className="absolute -bottom-3 p-8 -left-3 flex flex-col items-start z-10 pointer-events-none">
+                                <div>
+                                    <p className="text-white text-xl font-extrabold pb-2">
+                                        {captions[index]?.title}
+                                    </p>
+                                    <p className="text-white text-lg">{captions[index]?.line1}</p>
+                                    <p className="text-white text-lg">{captions[index]?.line2}</p>
+                                    <p className="text-white text-lg">{captions[index]?.line3}</p>
+                                </div>
+
+                                {/* 버튼 렌더링 */}
+                                <div className="pt-4">
+                                    {mergedImageList[index]?.design_id === 99 ? (
+                                        <div className="pointer-events-auto">
+                                            <button
+                                                onClick={navAutoPage}
+                                                className="cursor-pointer border border-[#8A19D6] bg-[#8A19D6] rounded-xl px-8 py-2 flex items-center"
+                                            >
+                                                <span className="text-white text-base">사진 올리기</span>
+                                                <img src={require("../icon/camera_icon.png")} alt="카메라 아이콘" className="inline-block pl-2" />
+                                            </button>
+                                        </div>
+                                    ) : mergedImageList[index]?.design_id === 100 ? (
+                                        <div className="pointer-events-auto">
+                                            <button
+                                                onClick={handleTabChange}
+                                                className="cursor-pointer border border-[#8A19D6] bg-[#8A19D6] rounded-xl px-8 py-2 flex items-center"
+                                            >
+                                                <span className="text-white text-base">리포트 보기</span>
+                                            </button>
+                                        </div>
+                                        ) : mergedImageList[index]?.design_id === 101 ? (
+                                            <div className="pointer-events-auto">
+                                                <button
+                                                    // onClick={navManualPage} // 예시: 다른 동작을 원할 경우 별도 함수
+                                                    onClick={() => setShowSheet(true)}
+                                                    className="cursor-pointer border border-[#8A19D6] bg-[#8A19D6] rounded-xl px-8 py-2 flex items-center"
+                                                >
+                                                    <span className="text-white text-base">앱 사용법 보기</span>
+                                                </button>
+                                        </div>
+                                    ) : (
+                                        <div className="pointer-events-auto flex gap-4">
+                                            <div
+                                                onClick={navAutoPage}
+                                                className="cursor-pointer border-2 border-white rounded-xl px-8 py-2 flex items-center"
+                                            >
+                                                <span className="text-white font-bold">광고 만들기</span>
+                                                <img src={AI} alt="AI 아이콘" className="inline-block pl-2" />
+                                            </div>
+                                        </div>
+                                    )}
+
+                                </div>
+                            </div>
                         </SwiperSlide>
                     ))}
 
@@ -226,65 +283,6 @@ const AdsHeader = ({ imageList, data }) => {
                 <div className="custom-pagination absolute bottom-0 left-0 right-0 flex justify-center z-10 transform translate-y-6"></div>
             </div>
 
-            {/* 마케팅하기 문구 영역 */}
-            <div className="absolute bottom-1 p-8 left-0 right-0 flex flex-col items-start z-10 pointer-events-none">
-                <div>
-                    <p className="text-white text-xl font-extrabold pb-2">
-                        {captions[activeIndex]?.title}
-                    </p>
-                    <p className="text-white text-lg">{captions[activeIndex]?.line1}</p>
-                    <p className="text-white text-lg">{captions[activeIndex]?.line2}</p>
-                    <p className="text-white text-lg">{captions[activeIndex]?.line3}</p>
-                </div>
-
-                {/* 버튼 렌더링 */}
-                <div className="pt-4">
-                    {mergedImageList[activeIndex]?.design_id === 99 ? (
-                        <div className="pointer-events-auto">
-                            <button
-                                onClick={navAutoPage}
-                                className="cursor-pointer border border-[#8A19D6] bg-[#8A19D6] rounded-xl px-8 py-2 flex items-center"
-                            >
-                                <span className="text-white text-base">사진 올리기</span>
-                                <img src={require("../icon/camera_icon.png")} alt="카메라 아이콘" className="inline-block pl-2" />
-                            </button>
-                        </div>
-                    ) : mergedImageList[activeIndex]?.design_id === 100 ? (
-                        <div className="pointer-events-auto">
-                            <button
-                                onClick={handleTabChange}
-                                className="cursor-pointer border border-[#8A19D6] bg-[#8A19D6] rounded-xl px-8 py-2 flex items-center"
-                            >
-                                <span className="text-white text-base">리포트 보기</span>
-                            </button>
-                        </div>
-                    ) : mergedImageList[activeIndex]?.design_id === 101 ? (
-                        <div className="pointer-events-auto">
-                            <button
-                                // onClick={navManualPage} // 예시: 다른 동작을 원할 경우 별도 함수
-                                onClick={() => setShowSheet(true)}
-                                className="cursor-pointer border border-[#8A19D6] bg-[#8A19D6] rounded-xl px-8 py-2 flex items-center"
-                            >
-                                <span className="text-white text-base">앱 사용법 보기</span>
-                            </button>
-                            {/* {showSheet && (
-                                <AppManualBottomSheet isOpen={showSheet} onClose={() => setShowSheet(false)} />
-                            )} */}
-                        </div>
-                    ) : (
-                        <div className="pointer-events-auto flex gap-4">
-                            <div
-                                onClick={navAutoPage}
-                                className="cursor-pointer border-2 border-white rounded-xl px-8 py-2 flex items-center"
-                            >
-                                <span className="text-white font-bold">광고 만들기</span>
-                                <img src={AI} alt="AI 아이콘" className="inline-block pl-2" />
-                            </div>
-                        </div>
-                    )}
-
-                </div>
-            </div>
 
             {/* 사이드바 및 배경 오버레이 */}
             <AdsSideBar isOpen={isSidebarOpen} onClose={() => setSidebarOpen(false)} data={data} />
