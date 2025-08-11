@@ -239,10 +239,10 @@ const AdsHeader = ({ imageList, data }) => {
                                     <p className="text-white text-xl font-extrabold pb-2">
                                         {captions[index]?.title}
                                     </p>
-                                    <p className="text-white text-lg leading-tight">
+                                    <p className="text-white leading-tight">
                                         {captions[index]?.line1}
                                     </p>
-                                    <p className="text-white text-lg leading-tight">
+                                    <p className="text-white leading-tight">
                                         {captions[index]?.line2}
                                     </p>
 
