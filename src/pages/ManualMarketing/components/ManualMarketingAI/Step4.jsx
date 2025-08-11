@@ -125,18 +125,18 @@ const Step4 = ({ data, exData, updateData, aiTitle, onBack, onNext, onHome }) =>
       <div className="pt-4 pb-2">
         {data.theme === "상품소개" ? (
           <>
-            <p className="text-xl pb-1">(필수사항) 상품소개 내용</p>
-            <p className="text-base">어떤 상품을 홍보하실 건가요?</p>
-            <p className="text-base">홍보하실 상품내용을 구체적으로 알려주세요.</p>
-            <p className="text-base">
+            <p className="text-lg pb-1">(필수사항) 상품소개 내용</p>
+            <p className="text-sm">어떤 상품을 홍보하실 건가요?</p>
+            <p className="text-sm">홍보하실 상품내용을 구체적으로 알려주세요.</p>
+            <p className="text-sm">
               최종 광고문구는 AI가 생성해드립니다. 최종 이미지 선택시 텍스트 문구는 수정하실 수 있습니다.
             </p>
           </>
         ) : (
           <>
-            <p className="text-xl pb-1">(선택사항) 광고 내용</p>
-            <p className="text-base">광고에 사용하고 싶은 내용이 있나요?</p>
-            <p className="text-base">
+            <p className="text-lg pb-1">(선택사항) 광고 내용</p>
+            <p className="text-sm">광고에 사용하고 싶은 내용이 있나요?</p>
+            <p className="text-sm">
               최종 광고문구는 AI가 생성해드립니다. 최종 이미지 선택시 텍스트 문구는 수정하실 수 있습니다.
             </p>
           </>
@@ -147,7 +147,7 @@ const Step4 = ({ data, exData, updateData, aiTitle, onBack, onNext, onHome }) =>
         <textarea
           className="w-full border border-[#654AEE] px-3 py-2 rounded-lg"
           maxLength={100}
-          rows={7}
+          rows={5}
           placeholder="예시) 오늘 방문하신 고객에게 테이블당 소주 1병 서비스!!"
           value={data.customText || ""}
           onChange={(e) => updateData({ customText: e.target.value })}
