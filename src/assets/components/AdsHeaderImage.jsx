@@ -191,9 +191,9 @@ const AdsHeader = ({ imageList, data }) => {
                                         src={img.path}
                                         alt={`직접 업로드 이미지 ${index + 1}`}
                                         className="w-4/5 h-4/5 object-contain"
-                                    />                                    
+                                    />
                                     <img src={BannerFilter} alt="배너 필터"
-                                    className="absolute inset-0 w-full h-full object-cover pointer-events-none z-10" />
+                                        className="absolute inset-0 w-full h-full object-cover pointer-events-none z-10" />
                                 </div>
                             ) : index === 2 && img.design_id === 100 ? (
                                 <div
@@ -211,7 +211,7 @@ const AdsHeader = ({ imageList, data }) => {
                                         className=" object-contain"
                                     />
                                     <img src={BannerFilter} alt="배너 필터"
-                                    className="absolute inset-0 w-full h-full object-cover pointer-events-none z-10" />
+                                        className="absolute inset-0 w-full h-full object-cover pointer-events-none z-10" />
                                 </div>
                             ) : (
                                 <div className="relative w-full h-full rounded-xl overflow-hidden">
@@ -239,21 +239,19 @@ const AdsHeader = ({ imageList, data }) => {
                                     <p className="text-white text-xl font-extrabold pb-2">
                                         {captions[index]?.title}
                                     </p>
-                                    <p className="text-white text-lg">
+                                    <p className="text-white text-lg leading-tight">
                                         {captions[index]?.line1}
                                     </p>
-                                    <p className="text-white text-lg">
+                                    <p className="text-white text-lg leading-tight">
                                         {captions[index]?.line2}
                                     </p>
-                                    <p className="text-white text-lg">
-                                        {captions[index]?.line3}
-                                    </p>
+
                                 </div>
 
                                 {/* 버튼 렌더링 */}
                                 <div className="pt-4">
                                     {mergedImageList[index]?.design_id ===
-                                    99 ? (
+                                        99 ? (
                                         <div className="pointer-events-auto">
                                             <button
                                                 onClick={navAutoPage}
@@ -270,7 +268,7 @@ const AdsHeader = ({ imageList, data }) => {
                                             </button>
                                         </div>
                                     ) : mergedImageList[index]?.design_id ===
-                                      100 ? (
+                                        100 ? (
                                         <div className="pointer-events-auto">
                                             <button
                                                 onClick={handleTabChange}
@@ -282,7 +280,7 @@ const AdsHeader = ({ imageList, data }) => {
                                             </button>
                                         </div>
                                     ) : mergedImageList[index]?.design_id ===
-                                      101 ? (
+                                        101 ? (
                                         <div className="pointer-events-auto">
                                             <button
                                                 // onClick={navManualPage} // 예시: 다른 동작을 원할 경우 별도 함수
