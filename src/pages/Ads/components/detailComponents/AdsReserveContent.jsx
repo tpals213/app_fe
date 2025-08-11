@@ -463,7 +463,7 @@ const AdReservationSheetContent = ({ onClose, mode = "create", initialData = nul
             </div>
 
 
-            <BottomSheet isOpen={openSheet} onClose={() => setOpenSheet(false)} height="h-[55vh]">
+            <BottomSheet isOpen={openSheet} onClose={() => setOpenSheet(false)} height="h-[70vh]">
                 <div className="text-center text-sm text-gray-500 pb-4">날짜를 선택하세요.</div>
                 <DayPicker
                     mode="range"
