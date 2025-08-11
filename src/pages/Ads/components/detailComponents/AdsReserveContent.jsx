@@ -550,14 +550,14 @@ const AdReservationSheetContent = ({ onClose, mode = "create", initialData = nul
                 {repeatCycle === "monthly" && (
                     <DayPicker
                         mode="multiple"
-                        selected={selectedDates.map((day) => new Date(2025, 7, day))} // 2025-08 dummy month
+                        selected={selectedDates.map((day) => new Date(2025, 7, day))}
                         onSelect={(selectedDatesArr) => {
                             if (!Array.isArray(selectedDatesArr)) return;
 
                             const latest = selectedDatesArr[selectedDatesArr.length - 1];
                             if (!latest) return;
 
-                            const dateStr = latest.toISOString().split("T")[0];  // 예: "2025-09-02"
+                            const dateStr = latest.toISOString().split("T")[0];
 
                             setSelectedDates((prev) => {
                                 const isAlreadySelected = prev.includes(dateStr);
@@ -570,24 +570,28 @@ const AdReservationSheetContent = ({ onClose, mode = "create", initialData = nul
                                     updated = [...prev, dateStr];
                                 }
 
-                                // ✅ 선택 후 repeatCount만큼 되면 창 닫기
                                 if (repeatCount && updated.length === repeatCount) {
-                                    setTimeout(() => setOpenMonthlyOptionSheet(false), 100); // 살짝 딜레이 줘야 반응 자연스러움
+                                    setTimeout(() => setOpenMonthlyOptionSheet(false), 100);
                                 }
 
                                 return updated;
                             });
                         }}
                         disabled={(date) => {
-                            // ✅ 선택 범위 제한: start ~ end 사이만 허용
                             if (!start || !end) return true;
                             return date < start || date > end;
                         }}
-
                         showOutsideDays
                         numberOfMonths={1}
                         locale={ko}
+
+                        // ✅ 선택된 날짜 스타일 적용
+                        classNames={{
+                            day_selected: "bg-blue-500 text-white rounded-full", // 파란 배경, 흰 글씨, 둥근 버튼 느낌
+                            day_today: "border border-blue-400 text-blue-600", // 오늘 날짜 스타일 (선택 전용)
+                        }}
                     />
+
                 )}
             </BottomSheet>
 
