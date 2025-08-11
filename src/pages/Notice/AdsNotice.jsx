@@ -88,6 +88,7 @@ const AdsNotice = () => {
                 notices={notices}
                 storeBusinessNumber={storeBusinessNumber}
                 onDeleteComplete={fetchNotices}
+                type={type}
             />
         </div>
     );

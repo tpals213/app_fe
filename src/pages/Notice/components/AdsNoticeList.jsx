@@ -12,7 +12,7 @@ const formatDate = (dateString) => {
     ).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
 };
 
-const AdsNoticeList = ({ notices, storeBusinessNumber, onDeleteComplete }) => {
+const AdsNoticeList = ({ notices, storeBusinessNumber, onDeleteComplete, type }) => {
     const navigate = useNavigate();
 
     // 제목 클릭 시 상세페이지로 이동
@@ -86,31 +86,30 @@ const AdsNoticeList = ({ notices, storeBusinessNumber, onDeleteComplete }) => {
                                     {formatDate(notice.created_at)}
                                 </td>
                                 <td className="px-4 py-2">
-                                    <div className="flex gap-2">
-                                        <button
-                                            // onClick={() => handleEditClick(notice)}
-                                            onClick={(e) => {
-                                                e.stopPropagation(); // ✅ td 클릭 막기
-                                                handleEditClick(notice);
-                                            }}
-                                            className="text-blue-500 hover:underline"
-                                        >
-                                            수정
-                                        </button>
-                                        <button
-                                            // onClick={() => handleDeleteClick(notice.notice_no)}
-                                            onClick={(e) => {
-                                                e.stopPropagation(); // ✅ td 클릭 막기
-                                                handleDeleteClick(
-                                                    notice.notice_no
-                                                );
-                                            }}
-                                            className="text-red-500 hover:underline"
-                                        >
-                                            삭제
-                                        </button>
-                                    </div>
+                                    {type === "admin" && ( // ✅ admin일 때만 보이게
+                                        <div className="flex gap-2">
+                                            <button
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    handleEditClick(notice);
+                                                }}
+                                                className="text-blue-500 hover:underline"
+                                            >
+                                                수정
+                                            </button>
+                                            <button
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    handleDeleteClick(notice.notice_no);
+                                                }}
+                                                className="text-red-500 hover:underline"
+                                            >
+                                                삭제
+                                            </button>
+                                        </div>
+                                    )}
                                 </td>
+
                             </tr>
                         ))}
                     </tbody>
