@@ -505,7 +505,7 @@ const AdReservationSheetContent = ({ onClose, mode = "create", initialData = nul
                 onClose={() => setOpenMonthlyOptionSheet(false)}
                 height={
                     repeatCycle === "weekly" ? "h-[25vh]" :
-                        repeatCycle === "monthly" ? "h-[60vh]" :
+                        repeatCycle === "monthly" ? "h-[70vh]" :
                             "h-[60vh]"
                 }
             >
