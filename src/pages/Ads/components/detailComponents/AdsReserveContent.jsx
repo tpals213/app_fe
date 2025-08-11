@@ -241,6 +241,21 @@ const AdReservationSheetContent = ({ onClose, mode = "create", initialData = nul
         }
     };
 
+    /** 유틸: Date -> "YYYY-MM-DD" (로컬 기준, toISOString 대신 사용) */
+    const formatDate = (d) => {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+    };
+
+    /** 유틸: "YYYY-MM-DD" -> Date (타임존 안전하게 생성) */
+    const parseIsoDate = (iso) => {
+        const [y, m, d] = iso.split("-");
+        return new Date(Number(y), Number(m) - 1, Number(d));
+    };
+
+
 
     return (
         <div className="">
@@ -550,14 +565,15 @@ const AdReservationSheetContent = ({ onClose, mode = "create", initialData = nul
                 {repeatCycle === "monthly" && (
                     <DayPicker
                         mode="multiple"
-                        selected={selectedDates.map((day) => new Date(2025, 7, day))}
+                        // selectedDates가 "YYYY-MM-DD" 문자열 배열이라면 이렇게 Date 배열로 변환해서 넘겨야 선택 표시가 된다.
+                        selected={selectedDates.map(parseIsoDate)}
+
                         onSelect={(selectedDatesArr) => {
                             if (!Array.isArray(selectedDatesArr)) return;
-
                             const latest = selectedDatesArr[selectedDatesArr.length - 1];
                             if (!latest) return;
 
-                            const dateStr = latest.toISOString().split("T")[0];
+                            const dateStr = formatDate(latest); // 로컬 기준 YYYY-MM-DD
 
                             setSelectedDates((prev) => {
                                 const isAlreadySelected = prev.includes(dateStr);
@@ -573,22 +589,22 @@ const AdReservationSheetContent = ({ onClose, mode = "create", initialData = nul
                                 if (repeatCount && updated.length === repeatCount) {
                                     setTimeout(() => setOpenMonthlyOptionSheet(false), 100);
                                 }
-
                                 return updated;
                             });
                         }}
+
                         disabled={(date) => {
                             if (!start || !end) return true;
                             return date < start || date > end;
                         }}
+
                         showOutsideDays
                         numberOfMonths={1}
                         locale={ko}
 
-                        // ✅ 선택된 날짜 스타일 적용
-                        classNames={{
-                            day_selected: "bg-blue-500 text-white rounded-full", // 파란 배경, 흰 글씨, 둥근 버튼 느낌
-                            day_today: "border border-blue-400 text-blue-600", // 오늘 날짜 스타일 (선택 전용)
+                        // 선택된 날짜에 Tailwind 클래스 적용 (static 문자열이면 Tailwind purge 없어야 함)
+                        modifiersClassNames={{
+                            selected: "bg-blue-500 text-white rounded-full",
                         }}
                     />
 
