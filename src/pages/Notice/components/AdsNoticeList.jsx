@@ -66,7 +66,7 @@ const AdsNoticeList = ({ notices, storeBusinessNumber, onDeleteComplete, type })
                             <th className="px-4 py-3 text-left">번호</th>
                             <th className="px-4 py-3 text-left">제목</th>
                             <th className="px-4 py-3 text-left">작성일</th>
-                            <th className="px-4 py-3 text-left">비고</th>
+                            {type === "admin" && (<th className="px-4 py-3 text-left">비고</th>)}
                         </tr>
                     </thead>
                     <tbody>
@@ -85,8 +85,8 @@ const AdsNoticeList = ({ notices, storeBusinessNumber, onDeleteComplete, type })
                                 <td className="px-4 py-2 text-gray-500">
                                     {formatDate(notice.created_at)}
                                 </td>
-                                <td className="px-4 py-2">
-                                    {type === "admin" && ( // ✅ admin일 때만 보이게
+                                {type === "admin" && ( // ✅ admin일 때만 보이게
+                                    <td className="px-4 py-2">                                    
                                         <div className="flex gap-2">
                                             <button
                                                 onClick={(e) => {
@@ -107,8 +107,8 @@ const AdsNoticeList = ({ notices, storeBusinessNumber, onDeleteComplete, type })
                                                 삭제
                                             </button>
                                         </div>
-                                    )}
-                                </td>
+                                    </td>
+                                )}
 
                             </tr>
                         ))}

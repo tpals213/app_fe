@@ -464,7 +464,7 @@ const MyTicket = () => {
                         >
                             {/* 선택했을 때만 가능하게 */}
                             {/* 구매하기 */}
-                            {isPurchasing ? "처리 중..." : "구매하기"}
+                            {isPurchasing ? "구매완료" : "구매하기"}
                         </button>
                     </div>
                 </div>
