@@ -154,38 +154,38 @@ const AutoMarketingResult = () => {
 
     // 생성된 이미지 처리
     const [checkImages, setCheckImages] = useState([]); // 선택된 이미지들의 인덱스
-    const [uploadImages, setUploadImages] = useState([]); // 선택된 이미지들
+    // const [uploadImages, setUploadImages] = useState([]); // 선택된 이미지들
 
 
     // 이미지 선택 되게끔
     const handleImageClick = (index) => {
-        if (initChannel === 3) {
-            // 다수 선택 가능
-            if (checkImages.includes(index)) {
-                // 이미 선택된 이미지를 다시 클릭 → 선택 해제
-                const updatedCheckImages = checkImages.filter((i) => i !== index);
-                const updatedUploadImages = uploadImages.filter(
-                    (_, i) => checkImages[i] !== index
-                );
-                setCheckImages(updatedCheckImages);
-                setUploadImages(updatedUploadImages);
-            } else {
-                // 새로운 이미지를 추가로 선택
-                setCheckImages([...checkImages, index]);
-                setUploadImages([...uploadImages, [imageSrc][index]]);
-            }
-        } else {
+        // if (initChannel === 3) {
+        //     // 다수 선택 가능
+        //     if (checkImages.includes(index)) {
+        //         // 이미 선택된 이미지를 다시 클릭 → 선택 해제
+        //         const updatedCheckImages = checkImages.filter((i) => i !== index);
+        //         const updatedUploadImages = uploadImages.filter(
+        //             (_, i) => checkImages[i] !== index
+        //         );
+        //         setCheckImages(updatedCheckImages);
+        //         setUploadImages(updatedUploadImages);
+        //     } else {
+        //         // 새로운 이미지를 추가로 선택
+        //         setCheckImages([...checkImages, index]);
+        //         setUploadImages([...uploadImages, [imageSrc][index]]);
+        //     }
+        // } else {
             // 단일 선택만 가능
             if (checkImages.includes(index)) {
                 // 이미 선택된 이미지를 클릭하면 선택 해제
                 setCheckImages([]);
-                setUploadImages([]);
+                // setUploadImages([]);
             } else {
                 // 새로운 이미지를 선택
                 setCheckImages([index]);
-                setUploadImages([[imageSrc][index]]);
+                // setUploadImages([[imageSrc][index]]);
             }
-        }
+        // }
     };
 
     const returnHome = () => {
@@ -360,11 +360,11 @@ const AutoMarketingResult = () => {
         const index = checkImages[0];
         const imageData = await captureImageFromTemplate(index, titlePath, useOptionPath);
 
-        if (!imageData) {
-            alert("채널과 주제를 변경시 이미지 재생성을 먼저 해주세요.");
-            setIsLoading(false);
-            return;
-        }
+        // if (!imageData) {
+        //     alert("채널과 주제를 변경시 이미지 재생성을 먼저 해주세요.");
+        //     setIsLoading(false);
+        //     return;
+        // }
 
         try {
             if (selections.channel === "1" || selections.channel === 1) {
@@ -411,7 +411,10 @@ const AutoMarketingResult = () => {
         }
     };
 
-
+    // 초기값과 현재 selections 비교
+    const hasChanged =
+        selections.title !== defaultTitle ||
+        selections.channel !== defaultChannel
 
    
 
@@ -468,6 +471,11 @@ const AutoMarketingResult = () => {
             </div>
 
             <SelectOptionButton selectedTags={selectedTags} onEdit={handleEdit} />
+            {hasChanged && (
+                <p className="pt-2 text-sm text-red-500">
+                    채널과 주제를 변경 시 이미지 재생성을 먼저 해주세요.
+                </p>
+            )}
 
             <BottomSheet
                 isOpen={!!activeOption}
@@ -545,8 +553,11 @@ const AutoMarketingResult = () => {
                 {/* 오른쪽 업로드 버튼 */}
                 <button
                     onClick={onUpload}
-                    disabled={isLoading}
-                    className="flex-grow py-3 bg-[#7864F9] text-white rounded-xl text-base flex justify-center items-center h-12 w-full"
+                    disabled={isLoading || hasChanged}
+                    className={`flex-grow py-3 rounded-xl text-base flex justify-center items-center h-12 w-full ${isLoading || hasChanged
+                        ? "bg-gray-300 text-gray-500 cursor-not-allowed"
+                        : "bg-[#7864F9] text-white"
+                        }`}
                 >
                     {isLoading ? (
                         <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
