@@ -9,7 +9,7 @@ import TitleOptionSheet from "../../AutoMarketing/components/detailComponents/Bo
 // import ChannelOptionSheet from "../../AutoMarketing/components/detailComponents/BottomSheet/ChannelOptionSheet";
 import StyleOptionSheet from "../../AutoMarketing/components/detailComponents/BottomSheet/StyleOptionSheet";
 import { toCanvas } from "html-to-image";
-
+import couponImg from "../../../../assets/icon/coupon.png";
 
 
 
@@ -67,6 +67,26 @@ const KatalkMarketingCameraResult = () => {
         const today = new Date().getDay();
         setWeekday(daysOfWeek[today]);
     }, []);
+    
+    function loadReadyImage(src) {
+        return new Promise((resolve, reject) => {
+            const img = new Image();
+            img.crossOrigin = "anonymous";
+            img.onload = () => {
+                if (img.decode) {
+                    img.decode().then(() => resolve(img)).catch(() => resolve(img));
+                } else {
+                    resolve(img);
+                }
+            };
+            img.onerror = reject;
+            img.src = src;
+        });
+    }
+
+    function nextFrame() {
+        return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    }
 
     // 바텀 시트 설정 값
     const [activeOption, setActiveOption] = useState(null);
@@ -239,7 +259,25 @@ const KatalkMarketingCameraResult = () => {
             el.style.border = "none";
         });
 
+        let couponEl = null;
         try {
+            if (checkedBox) {
+                await loadReadyImage(couponImg); // 로드 보장
+                couponEl = document.createElement("img");
+                couponEl.src = couponImg;
+                couponEl.alt = "쿠폰";
+                couponEl.className = "w-16 h-16 object-contain";
+                couponEl.style.position = "absolute";
+                couponEl.style.bottom = "28px";   // AdsSwiper onSave와 동일 좌표
+                couponEl.style.right  = "20px";
+                couponEl.style.zIndex = "99";
+                // 템플릿 루트가 기준이 되도록
+                if (getComputedStyle(templateElement).position === "static") {
+                    templateElement.style.position = "relative";
+                }
+                templateElement.appendChild(couponEl);
+                await nextFrame();
+            }
             const canvas = await toCanvas(templateElement, {
                 cacheBust: true,
             });
@@ -258,6 +296,7 @@ const KatalkMarketingCameraResult = () => {
             console.error("Error capturing high-quality image:", error);
             alert("이미지 저장 중 오류가 발생했습니다.");
         } finally {
+            if (couponEl && couponEl.parentNode) templateElement.removeChild(couponEl);
             // ✅ 커서 복원
             cursorElements.forEach((el) => {
                 el.classList.remove("no-blinking");

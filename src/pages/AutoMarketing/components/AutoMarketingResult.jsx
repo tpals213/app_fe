@@ -12,6 +12,7 @@ import ChannelOptionSheet from "./detailComponents/BottomSheet/ChannelOptionShee
 import StyleOptionSheet from "./detailComponents/BottomSheet/StyleOptionSheet";
 import { toCanvas } from "html-to-image";
 import { X } from "lucide-react";
+import couponImg from "../../../assets/icon/coupon.png";
 
 const styleOptions = {
     "1": "3D 감성", "2": "포토실사", "3": "캐릭터/만화",
@@ -59,6 +60,26 @@ const AutoMarketingResult = () => {
     const [weekday, setWeekday] = useState('');
     const [isLoading, setIsLoading] = useState(false)
     const [checkedBox, setCheckedBox] = useState(false);
+    
+    function loadReadyImage(src) {
+        return new Promise((resolve, reject) => {
+            const img = new Image();
+            img.crossOrigin = "anonymous";
+            img.onload = () => {
+                if (img.decode) {
+                    img.decode().then(() => resolve(img)).catch(() => resolve(img));
+                } else {
+                    resolve(img);
+                }
+            };
+            img.onerror = reject;
+            img.src = src;
+        });
+    }
+
+    function nextFrame() {
+        return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    }
 
     useEffect(() => {
         const handleMessage = (event) => {
@@ -318,13 +339,32 @@ const AutoMarketingResult = () => {
             el.style.border = "none";
         });
 
+        let couponEl = null;
         try {
+            if (checkedBox) {
+                await loadReadyImage(couponImg); // 로드 보장
+                couponEl = document.createElement("img");
+                couponEl.src = couponImg;
+                couponEl.alt = "쿠폰";
+                couponEl.className = "w-16 h-16 object-contain";
+                couponEl.style.position = "absolute";
+                couponEl.style.bottom = "28px";   // AdsSwiper onSave와 동일 좌표
+                couponEl.style.right  = "20px";
+                couponEl.style.zIndex = "99";
+                // 템플릿 루트가 기준이 되도록
+                if (getComputedStyle(templateElement).position === "static") {
+                    templateElement.style.position = "relative";
+                }
+                templateElement.appendChild(couponEl);
+                await nextFrame();
+            }
             const canvas = await toCanvas(templateElement, { cacheBust: true });
             return canvas.toDataURL("image/png", 1.0);
         } catch (e) {
             console.error("캡처 실패:", index, e);
             return null;
         } finally {
+            if (couponEl && couponEl.parentNode) templateElement.removeChild(couponEl);
             cursorElements.forEach((el) => {
                 el.classList.remove("no-blinking");
                 el.classList.add("blinking-cursor");
