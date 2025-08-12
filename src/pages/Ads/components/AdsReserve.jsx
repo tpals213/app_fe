@@ -48,6 +48,7 @@ const AdsReserve = (data) => {
                     }
                 );
                 const rawList = response.data;
+                console.log(response.data)
                 const parsedList = rawList.map((item) => ({
                     ...item,
                     upload_times: typeof item.upload_times === "string" ? JSON.parse(item.upload_times) : item.upload_times,

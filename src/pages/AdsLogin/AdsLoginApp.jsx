@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import Icon from "../../assets/icon/wizMarket_icon.png";
@@ -13,18 +13,42 @@ const AdsLogin = () => {
 
     const navigate = useNavigate();
     const [deviceToken, setDeviceToken] = useState("")
+    const tokenReadyRef = useRef(false);
+
+    useEffect(() => {
+        window.receiveFcmToken = (token) => {
+            setDeviceToken(token);
+            tokenReadyRef.current = true;
+        };
+        // 혹시 놓쳤을 때를 대비해 네이티브에 재요청 메서드가 있다면 호출
+        window.Android?.requestFcmToken?.();
+    }, []);
 
     useEffect(() => {
         const autoLogin = async () => {
             if (!window.Android?.getToken) return;
 
+            await new Promise((resolve) => {
+                if (tokenReadyRef.current) return resolve();
+                const iv = setInterval(() => {
+                    if (tokenReadyRef.current) { clearInterval(iv); resolve(); }
+                }, 50);
+                setTimeout(() => { clearInterval(iv); resolve(); }, 1500);
+            });
+
+
             const accessToken = window.Android.getToken();
             if (!accessToken) return;
+
+            const payload = {
+                access_token: accessToken,
+                device_token: deviceToken || null, // 비었으면 null로(서버에서 무시 처리)
+            };
 
             try {
                 const response = await axios.post(
                     `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/auto/login`,
-                    { access_token: accessToken },
+                    payload,
                     { headers: { "Content-Type": "application/json" } }
                 );
 
@@ -96,12 +120,12 @@ const AdsLogin = () => {
         };
 
         autoLogin();
-    }, [navigate]);
+    }, [navigate, deviceToken]);
 
-    window.receiveFcmToken = function (token) {
-        // 서버 전송 등
-        setDeviceToken(token)
-    }
+    // window.receiveFcmToken = function (token) {
+    //     // 서버 전송 등
+    //     setDeviceToken(token)
+    // }
 
 
     const handleLogin = () => {
@@ -127,8 +151,8 @@ const AdsLogin = () => {
     window.kakaoLoginComplete = async function (token) {
 
         const payload = {
-            kakao_access_token : token,
-            device_token : deviceToken
+            kakao_access_token: token,
+            device_token: deviceToken
         }
         try {
             const response = await axios.post(
@@ -172,8 +196,8 @@ const AdsLogin = () => {
     };
     window.googleLoginComplete = async function (idToken) {
         const payload = {
-            google_access_token : idToken,
-            device_token : deviceToken
+            google_access_token: idToken,
+            device_token: deviceToken
         }
         try {
             const response = await axios.post(
