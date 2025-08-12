@@ -10,6 +10,20 @@ import axios from "axios";
 
 const AdReservationSheetContent = ({ onClose, mode = "create", initialData = null, onCreated, onDeleted, onUpdated }) => {
 
+    const [repeatCycle, setRepeatCycle] = useState("daily");
+    const [repeatCount, setRepeatCount] = useState(0);
+
+    const [start, setStart] = useState(null);
+    const [end, setEnd] = useState(null);
+    const [selectStep, setSelectStep] = useState(0);
+    const [openSheet, setOpenSheet] = useState(false); // 바텀시트 상태
+    const [openMonthlyOptionSheet, setOpenMonthlyOptionSheet] = useState(false);
+
+    const [selectedWeekdays, setSelectedWeekdays] = useState([]); // ["화", "목"]
+    const [selectedDates, setSelectedDates] = useState([]); // [3, 15]
+    const [timeSelections, setTimeSelections] = useState([]);
+    const [repeatTime, setRepeatTime] = useState("")
+
     useEffect(() => {
         if (mode === "edit" && initialData) {
             setRepeatCycle(initialData.repeat_type);
@@ -36,6 +50,18 @@ const AdReservationSheetContent = ({ onClose, mode = "create", initialData = nul
         }
     }, [mode, initialData]);
 
+
+    // repeatCount 또는 repeatCycle 바뀔 때 timeSelections 길이 보정
+    useEffect(() => {
+        if (repeatCycle !== "daily") return;
+        setTimeSelections(prev => {
+            const next = prev.slice(0, repeatCount);   // ✅ 초과분 제거
+            while (next.length < repeatCount) next.push(""); // 부족분 빈값 채우기(선택사항)
+            return next;
+        });
+    }, [repeatCount, repeatCycle]);
+
+
     const onDeleteReserve = async () => {
         const payload = { reserve_id: initialData.reserve_id };
 
@@ -58,6 +84,14 @@ const AdReservationSheetContent = ({ onClose, mode = "create", initialData = nul
     };
 
 
+    const buildUploadTimes = () => {
+        if (repeatCycle === "daily") {
+            // ✅ 화면에 보이는 개수만, 빈값 제거
+            return timeSelections.slice(0, repeatCount).filter(Boolean);
+        }
+        return [repeatTime]; // weekly/monthly
+    };
+
     const onUpdateReserve = async () => {
         // 수정 처리 코드
         const koreanToEnglishDayMap = {
@@ -79,7 +113,7 @@ const AdReservationSheetContent = ({ onClose, mode = "create", initialData = nul
             end_date: formatDateLocal(end),      // ✅ 수정
             repeat_type: repeatCycle,
             repeat_count: repeatCount,
-            upload_times: repeatCycle === "daily" ? timeSelections : [repeatTime],
+            upload_times: buildUploadTimes(),
             weekly_days: repeatCycle === "weekly" ? englishWeekdays : null,
             monthly_days: repeatCycle === "monthly" ? selectedDates : null
         };
@@ -111,82 +145,6 @@ const AdReservationSheetContent = ({ onClose, mode = "create", initialData = nul
     };
 
 
-
-
-    // const channelLabelMap = {
-    //     "1": "카카오톡",
-    //     "2": "스토리",
-    //     "3": "피드",
-    //     "4": "블로그",
-    // };
-
-    // const ageMap = {
-    //     "1": "10대",
-    //     "2": "20대",
-    //     "3": "30대",
-    //     "4": "40대",
-    //     "5": "50대",
-    //     "6": "60대 이상",
-    // }
-
-    // const [selectedChannel, setSelectedChannel] = useState("1");
-    // const [selectedAge, setSelectedAge] = useState("3");
-
-    // const [aiChannelText, setAiChannelText] = useState(""); // ✅ localStorage 전용
-    // const [aiAgeText, setAiAgeText] = useState("");
-
-    const [repeatCycle, setRepeatCycle] = useState("daily");
-    const [repeatCount, setRepeatCount] = useState(0);
-
-    const [start, setStart] = useState(null);
-    const [end, setEnd] = useState(null);
-    const [selectStep, setSelectStep] = useState(0);
-    const [openSheet, setOpenSheet] = useState(false); // 바텀시트 상태
-    const [openMonthlyOptionSheet, setOpenMonthlyOptionSheet] = useState(false);
-
-    const [selectedWeekdays, setSelectedWeekdays] = useState([]); // ["화", "목"]
-    const [selectedDates, setSelectedDates] = useState([]); // [3, 15]
-    const [timeSelections, setTimeSelections] = useState([]);
-    const [repeatTime, setRepeatTime] = useState("")
-
-    // useEffect(() => {
-    //     const channelMap = {
-    //         "1": "카카오톡",
-    //         "2": "인스타그램 스토리",
-    //         "3": "인스타그램 피드",
-    //         "4": "네이버 블로그"
-    //     };
-
-    //     const ageMap = {
-    //         "1": "10대",
-    //         "2": "20대",
-    //         "3": "30대",
-    //         "4": "40대",
-    //         "5": "50대",
-    //         "6": "60대 이상"
-    //     };
-
-    //     const aiChannel = localStorage.getItem("aiChannel");
-    //     const aiAge = localStorage.getItem("aiAge");
-
-    //     if (aiChannel && channelMap[aiChannel]) {
-    //         setSelectedChannel(aiChannel);
-    //         setAiChannelText(channelMap[aiChannel]);
-    //     }
-
-    //     if (aiAge && ageMap[aiAge]) {
-    //         setSelectedAge(aiAge);
-    //         setAiAgeText(ageMap[aiAge]);
-    //     }
-    // }, []);
-
-    const formatDateLocal = (date) => {
-        const year = date.getFullYear();
-        const month = `${date.getMonth() + 1}`.padStart(2, "0");
-        const day = `${date.getDate()}`.padStart(2, "0");
-        return `${year}-${month}-${day}`;
-    };
-
     const onSaveReserve = async () => {
         if (!start || !end || !repeatCycle || !repeatCount) {
             alert("모든 예약 정보를 입력해주세요.");
@@ -210,7 +168,7 @@ const AdReservationSheetContent = ({ onClose, mode = "create", initialData = nul
             end_date: formatDateLocal(end),      // ✅ 수정
             repeat_type: repeatCycle,
             repeat_count: repeatCount,
-            upload_times: repeatCycle === "daily" ? timeSelections : [repeatTime],
+            upload_times: buildUploadTimes(),
             weekly_days: repeatCycle === "weekly" ? englishWeekdays : null,
             monthly_days: repeatCycle === "monthly" ? selectedDates : null
         };
@@ -240,6 +198,16 @@ const AdReservationSheetContent = ({ onClose, mode = "create", initialData = nul
             alert("예약 저장에 실패했습니다.");
         }
     };
+
+
+    const formatDateLocal = (date) => {
+        const year = date.getFullYear();
+        const month = `${date.getMonth() + 1}`.padStart(2, "0");
+        const day = `${date.getDate()}`.padStart(2, "0");
+        return `${year}-${month}-${day}`;
+    };
+
+
 
     /** 유틸: Date -> "YYYY-MM-DD" (로컬 기준, toISOString 대신 사용) */
     const formatDate = (d) => {
