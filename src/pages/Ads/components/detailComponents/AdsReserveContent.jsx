@@ -23,6 +23,8 @@ const AdReservationSheetContent = ({ onClose, mode = "create", initialData = nul
     const [selectedDates, setSelectedDates] = useState([]); // [3, 15]
     const [timeSelections, setTimeSelections] = useState([]);
     const [repeatTime, setRepeatTime] = useState("")
+    const [tempRange, setTempRange] = useState({ from: null, to: null });
+
 
     useEffect(() => {
         if (mode === "edit" && initialData) {
@@ -292,7 +294,12 @@ const AdReservationSheetContent = ({ onClose, mode = "create", initialData = nul
                 <div className="flex-1">
                     <div
                         className="w-full h-12 border border-gray-300 rounded px-4 py-3 bg-white cursor-pointer text-sm text-gray-700 flex justify-between items-center"
-                        onClick={() => setOpenSheet(true)}
+                        onClick={() => {
+                            // 이전 값 보여주되, 선택은 새로 시작할 수 있게 단계는 0으로
+                            setTempRange({ from: null, to: null });
+                            setSelectStep(0);
+                            setOpenSheet(true);
+                        }}
                     >
                         {start && end ? (
                             <span>{`${start.toLocaleDateString()} ~ ${end.toLocaleDateString()}`}</span>
@@ -450,21 +457,23 @@ const AdReservationSheetContent = ({ onClose, mode = "create", initialData = nul
                 <div className="text-center text-sm text-gray-500 pb-4">날짜를 선택하세요.</div>
                 <DayPicker
                     mode="range"
-                    selected={{ from: start, to: end }}
+                    selected={tempRange}
+                    defaultMonth={start || new Date()}                 // ✅ 임시 상태로 컨트롤
                     onSelect={(range) => {
-                        const today = new Date();
-                        today.setHours(0, 0, 0, 0);
-
+                        const today = new Date(); today.setHours(0, 0, 0, 0);
                         const from = range?.from ?? null;
                         const to = range?.to ?? null;
 
-                        if (from && from >= today) {
-                            setStart(from);
-                            setEnd(to);
+                        setTempRange({ from, to: selectStep === 0 ? null : to }); // ✅ 첫 클릭은 시작일만 고정
 
-                            if (selectStep === 0) {
-                                setSelectStep(1);
-                            } else if (selectStep === 1 && to) {
+                        if (selectStep === 0) {
+                            if (from && from >= today) {
+                                setSelectStep(1); // 종료일 선택 단계로
+                            }
+                        } else if (selectStep === 1) {
+                            if (from && to) {
+                                setStart(from);
+                                setEnd(to);
                                 setOpenSheet(false);
                                 setSelectStep(0);
                             }
@@ -473,13 +482,18 @@ const AdReservationSheetContent = ({ onClose, mode = "create", initialData = nul
                     locale={ko}
                     numberOfMonths={1}
                     disabled={(date) => {
-                        const today = new Date();
-                        today.setHours(0, 0, 0, 0);
-
-                        if (!start) return date < today;
-                        return date < start;
+                        const today = new Date(); today.setHours(0, 0, 0, 0);
+                        if (selectStep === 0) {
+                            // 시작일 선택 중 → 오늘 이전만 비활성
+                            return date < today;
+                        }
+                        // 종료일 선택 중 → 시작일 이전은 비활성
+                        const from = tempRange.from;
+                        if (!from) return date < today;
+                        return date < from;
                     }}
                 />
+
 
             </BottomSheet>
 
