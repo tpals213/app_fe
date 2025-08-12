@@ -134,7 +134,7 @@ const ManualMarketingAIResult = () => {
 
     // 생성된 이미지 처리
     const [checkImages, setCheckImages] = useState([]); // 선택된 이미지들의 인덱스
-    const [uploadImages, setUploadImages] = useState([]); // 선택된 이미지들
+    // const [uploadImages, setUploadImages] = useState([]); // 선택된 이미지들
     const [isLoading, setIsLoading] = useState(false)
 
 
@@ -175,33 +175,33 @@ const ManualMarketingAIResult = () => {
 
     // 이미지 선택 되게끔
     const handleImageClick = (index) => {
-        if (selections.channel === "3" || selections.channel === "4") {
-            // 다수 선택 가능
-            if (checkImages.includes(index)) {
-                // 이미 선택된 이미지를 다시 클릭 → 선택 해제
-                const updatedCheckImages = checkImages.filter((i) => i !== index);
-                const updatedUploadImages = uploadImages.filter(
-                    (_, i) => checkImages[i] !== index
-                );
-                setCheckImages(updatedCheckImages);
-                setUploadImages(updatedUploadImages);
-            } else {
-                // 새로운 이미지를 추가로 선택
-                setCheckImages([...checkImages, index]);
-                setUploadImages([...uploadImages, [imageSrc][index]]);
-            }
-        } else {
+        // if (selections.channel === "3" || selections.channel === "4") {
+        //     // 다수 선택 가능
+        //     if (checkImages.includes(index)) {
+        //         // 이미 선택된 이미지를 다시 클릭 → 선택 해제
+        //         const updatedCheckImages = checkImages.filter((i) => i !== index);
+        //         const updatedUploadImages = uploadImages.filter(
+        //             (_, i) => checkImages[i] !== index
+        //         );
+        //         setCheckImages(updatedCheckImages);
+        //         setUploadImages(updatedUploadImages);
+        //     } else {
+        //         // 새로운 이미지를 추가로 선택
+        //         setCheckImages([...checkImages, index]);
+        //         setUploadImages([...uploadImages, [imageSrc][index]]);
+        //     }
+        // } else {
             // 단일 선택만 가능
             if (checkImages.includes(index)) {
                 // 이미 선택된 이미지를 클릭하면 선택 해제
                 setCheckImages([]);
-                setUploadImages([]);
+                // setUploadImages([]);
             } else {
                 // 새로운 이미지를 선택
                 setCheckImages([index]);
-                setUploadImages([[imageSrc][index]]);
+                // setUploadImages([[imageSrc][index]]);
             }
-        }
+        // }
     };
 
 
