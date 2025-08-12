@@ -12,6 +12,7 @@ import { useLocation } from "react-router-dom";
 import { X } from "lucide-react";
 
 const ManualMarketingCamera = () => {
+    const [styleMsg, setStyleMsg] = useState(false);
 
     useEffect(() => {
         if (typeof window !== "undefined") {
@@ -108,6 +109,7 @@ const ManualMarketingCamera = () => {
         //     );
 
         //     const res = response.data;
+        setStyleMsg(true);
 
         const channel = localStorage.getItem("aiChannel") || "1";
         const title = localStorage.getItem("aiTitle") || "1";
@@ -332,7 +334,7 @@ const ManualMarketingCamera = () => {
                     />
                 </div>
             </div>
-            <div className="px-6 pt-2 text-center">스타일 버튼을 눌러 스타일을 선택해주세요</div>
+            {styleMsg && (<div className="px-6 pt-2 text-center">스타일 버튼을 눌러 스타일을 선택해주세요</div>)}
 
 
             {/* 옵션 버튼들 */}

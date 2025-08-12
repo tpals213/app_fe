@@ -13,6 +13,7 @@ import { useLocation } from "react-router-dom";
 
 
 const ManualMarketingGallery = () => {
+    const [styleMsg, setStyleMsg] = useState(false);
 
     useEffect(() => {
         if (typeof window !== "undefined") {
@@ -93,6 +94,7 @@ const ManualMarketingGallery = () => {
 
     // AI자동추천 값 받기
     const aiReco = async () => {
+        setStyleMsg(true);
         // setIsLoading(true)
         // try {
         //     const response = await axios.post(
@@ -322,7 +324,7 @@ const ManualMarketingGallery = () => {
                     />
                 </div>
             </div>
-            <div className="px-6 pt-2 text-center">스타일 버튼을 눌러 스타일을 선택해주세요</div>
+            {styleMsg && (<div className="px-6 pt-2 text-center">스타일 버튼을 눌러 스타일을 선택해주세요</div>)}
 
 
             {/* 옵션 버튼들 */}
