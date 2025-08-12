@@ -303,11 +303,11 @@ const ManualMarketingAIResult = () => {
         const index = checkImages[0];
         const imageData = await captureImageFromTemplate(index, titlePath, useOptionPath);
 
-        if (!imageData) {
-            alert("채널과 주제를 변경시 이미지 재생성을 먼저 해주세요.");
-            setIsLoading(false);
-            return;
-        }
+        // if (!imageData) {
+        //     alert("채널과 주제를 변경시 이미지 재생성을 먼저 해주세요.");
+        //     setIsLoading(false);
+        //     return;
+        // }
 
         try {
             if (selections.channel === "1" || selections.channel === 1) {
@@ -354,6 +354,11 @@ const ManualMarketingAIResult = () => {
             setIsLoading(false);
         }
     };
+
+    // 초기값과 현재 selections 비교
+    const hasChanged =
+        selections.title !== defaultTitle ||
+        selections.channel !== defaultChannel
 
 
     return (
@@ -407,6 +412,12 @@ const ManualMarketingAIResult = () => {
             </div>
 
             <SelectOptionButton selectedTags={selectedTags} onEdit={handleEdit} />
+
+            {hasChanged && (
+                <p className="pt-2 text-sm text-red-500">
+                    채널과 주제를 변경 시 이미지 재생성을 먼저 해주세요.
+                </p>
+            )}
 
             <BottomSheet
                 isOpen={!!activeOption}
@@ -481,8 +492,11 @@ const ManualMarketingAIResult = () => {
                 </button>
                 <button
                     onClick={onUpload}
-                    disabled={isLoading}
-                    className="flex-grow py-3 bg-[#7864F9] text-white rounded-xl text-base flex justify-center items-center h-12 w-full"
+                    disabled={isLoading || hasChanged}
+                    className={`flex-grow py-3 rounded-xl text-base flex justify-center items-center h-12 w-full ${isLoading || hasChanged
+                        ? "bg-gray-300 text-gray-500 cursor-not-allowed"
+                        : "bg-[#7864F9] text-white"
+                        }`}
                 >
                     {isLoading ? (
                         <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />

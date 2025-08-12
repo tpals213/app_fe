@@ -32,7 +32,8 @@ const CameraRegenBottomSheet = ({
     setRegenStyle,
     aiStyle,
     originImage,
-    data
+    data,
+    hasChanged,
 }) => {
 
     const navigate = useNavigate();
@@ -189,6 +190,12 @@ const CameraRegenBottomSheet = ({
                                 <button>{regenStyle}</button>
                             </div>
                         </div>
+
+                        {hasChanged && (
+                            <p className="pt-3 text-sm text-red-500">
+                                채널과 주제를 변경 시 이미지 재생성을 먼저 해주세요.
+                            </p>
+                        )}
 
                         <div className="flex pt-6 gap-2">
                             <button

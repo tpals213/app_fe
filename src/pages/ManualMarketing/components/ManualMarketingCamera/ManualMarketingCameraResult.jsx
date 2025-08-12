@@ -455,6 +455,12 @@ const ManualMarketingCameraResult = () => {
     //     }
     // };
 
+    // 초기값과 현재 selections 비교
+    const hasChanged =
+        regenTitle !== title ||
+        regenChannel !== channel
+
+
     return (
         <div className="p-4 bg-white text-black min-h-screen">
             <div className="flex justify-between items-center pb-4">
@@ -550,15 +556,20 @@ const ManualMarketingCameraResult = () => {
                         aiStyle={aiStyle}
                         originImage={originImage}
                         data={data}
+                        hasChanged={hasChanged}
                     />
                 </div>
 
                 {/* 오른쪽 버튼 */}
                 <div className="w-full pt-6">
                     <button
-                        className="bg-[#7864F9] rounded-xl w-full py-3 whitespace-nowrap text-white flex justify-center items-center h-12"
+                        // className="bg-[#7864F9] rounded-xl w-full py-3 whitespace-nowrap text-white flex justify-center items-center h-12"
+                        className={`flex-grow py-3 rounded-xl text-base flex justify-center items-center h-12 w-full ${isLoading || hasChanged
+                            ? "bg-gray-300 text-gray-500 cursor-not-allowed"
+                            : "bg-[#7864F9] text-white"
+                            }`}
                         onClick={onUpload}
-                        disabled={isLoading}
+                        disabled={isLoading || hasChanged}
                     >
                         {isLoading ? (
                             <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
