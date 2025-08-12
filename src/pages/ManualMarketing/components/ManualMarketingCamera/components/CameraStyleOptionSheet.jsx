@@ -1,6 +1,6 @@
 import React from "react";
 
-const styleOptions = ["원본 사용", "배경만 제거"];
+const styleOptions = ["원본 사용", "배경만 제거", "배경 AI변경"];
 
 const CameraStyleOptionSheet = ({ selected, aiRecommended, onSelect }) => {
 

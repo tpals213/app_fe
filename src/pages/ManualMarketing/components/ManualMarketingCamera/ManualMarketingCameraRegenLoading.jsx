@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
 import useTokenInfo from "../../../../hooks/useTokenInfo";
+import { loadKakaoSdk } from "../../../../hooks/loadKakaoSdk";
 import FlipNumbers from "react-flip-numbers";
 
 const ManualMarketingCameraRegenLoading = () => {
@@ -27,9 +28,31 @@ const ManualMarketingCameraRegenLoading = () => {
       timers.push(setTimeout(() => setStepStates(["done", "done", "loading"]), 2200));
 
       const formData = new FormData();
-      if (data.originImage) formData.append("image", data.originImage);
-      else if (data.imageUrl) formData.append("image_url", data.imageUrl);
-      else {
+
+      // 업로드 함수: URL을 반환
+      const uploadToKakao = async (file) => {
+        const Kakao = await loadKakaoSdk();
+        const res = await Kakao.Share.uploadImage({ file: [file] });
+        return res?.infos?.original?.url ?? null;
+      };
+
+      let uploadedImageUrl = null;
+
+      if (data.style === "배경 AI변경") {
+        try {
+          uploadedImageUrl = await uploadToKakao(data.originImage); // 업로드 완료 대기
+          formData.append("image_url", uploadedImageUrl);
+        } catch (e) {
+          console.error("카카오 업로드 실패:", e);
+          alert(e.message || "업로드 중 오류가 발생했습니다.");
+          navigate(-1);
+          return;
+        }
+      }
+
+      if (data.originImage) {
+        formData.append("image", data.originImage);
+      } else {
         alert("이미지 정보가 없습니다.");
         navigate(-1);
         return;

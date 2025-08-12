@@ -77,7 +77,7 @@ const EventMarketingCamera = () => {
 
     const [activeSheet, setActiveSheet] = useState(null); // ✅ "channel" | "age" | "title" 등
 
-    const [isLoading, setIsLoading] = useState(false)
+    // const [isLoading, setIsLoading] = useState(false)
 
 
     const handleFileChange = (e) => {
@@ -123,7 +123,7 @@ const EventMarketingCamera = () => {
                 const styleMap = {
                     "7": "원본 사용",
                     "8": "배경만 제거",
-                    // "9": "배경 AI변경",
+                    "9": "배경 AI변경",
                 };
 
                 // 채널
@@ -177,7 +177,7 @@ const EventMarketingCamera = () => {
                 handleGenerateRemoveBg();
                 break;
             case "배경 AI변경":
-                handleGenerateAIBackground();
+                handleGenerateRemoveBg();
                 break;
             // case "필터":
             //     handleGenerateWithFilter();
@@ -210,73 +210,6 @@ const EventMarketingCamera = () => {
         });
     };
 
-
-
-    // 배경 AI 변환
-    const handleGenerateAIBackground = async () => {
-        setIsLoading(true)
-
-        const kakaoJsKey = process.env.REACT_APP_KAKAO_JS_API_KEY;
-        if (!kakaoJsKey) {
-            console.error("Kakao JavaScript Key가 설정되지 않았습니다.");
-            return;
-        }
-
-        if (!window.Kakao) {
-            const script = document.createElement("script");
-            script.src = "https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js";
-            script.async = true;
-            script.onload = () => {
-                if (!window.Kakao.isInitialized()) {
-                    window.Kakao.init(kakaoJsKey);
-                }
-                handleGenerateAIBackground(); // ✅ 인자 없이 재호출
-            };
-            document.body.appendChild(script);
-            return;
-        }
-
-        if (!window.Kakao.isInitialized()) {
-            window.Kakao.init(kakaoJsKey);
-        }
-
-        let uploadedImageUrl = null;
-        try {
-            const response = await window.Kakao.Share.uploadImage({ file: [imageFile] });
-            if (response?.infos?.original?.url) {
-                uploadedImageUrl = response.infos.original.url;
-            } else {
-                console.error("❌ 카카오 이미지 업로드 실패 (응답 없음):", response);
-                return;
-            }
-        } catch (uploadError) {
-            console.error("❌ 카카오 이미지 업로드 중 오류 발생:", uploadError);
-            return;
-        } finally {
-            setIsLoading(false)
-        }
-
-        navigate("/event/marketing/camera/loading", {
-            state: {
-                imageFile,
-                imageUrl: uploadedImageUrl,
-                channel: selectedChannel,
-                title: selectedTitle,
-                age: selectedAge,
-                style: selectedStyle,
-                customMenu: data.customMenu,
-                customText: data.customText,
-                category: data.detail_category_name,
-                store_name: data.store_name,
-                store_business_number: data.store_business_number,
-                road_name: data.road_name,
-                district_name: data.district_name,
-                main: data.main,
-                temp: data.temp,
-                // data: data
-            }
-        });
-    };
 
     useEffect(() => {
         if (typeof window === "undefined") return;
@@ -354,16 +287,16 @@ const EventMarketingCamera = () => {
                             "flex justify-center items-center",
                             isAllSelected ? "bg-[#7864F9]" : "bg-gray-200 cursor-not-allowed"
                         )}
-                        disabled={!isAllSelected && isLoading}
+                        disabled={!isAllSelected}
                         onClick={onGenerate}
                     >
-                        {isLoading ? (
+                        {/* {isLoading ? (
                             <div className="w-5 h-5 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
                         ) : (
-                            <>
+                            <> */}
                                 이미지 생성
-                            </>
-                        )}
+                        {/* </>
+                        )} */}
                     </button>
                 </div>
             </div>

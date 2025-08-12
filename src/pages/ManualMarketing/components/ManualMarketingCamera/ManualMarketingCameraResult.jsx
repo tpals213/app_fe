@@ -284,7 +284,7 @@ const ManualMarketingCameraResult = () => {
                 const styleMap = {
                     "원본 사용": 7,
                     "배경만 제거": 8,
-                    // "배경 AI변경": 9,
+                    "배경 AI변경": 9,
                     // 필터: 10,
                 };
 
