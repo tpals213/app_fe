@@ -74,8 +74,11 @@ const AdsAlarm = (data) => {
 
             {/* 드롭다운 알림창 */}
             {open && (
-                <>
-                    <div className="absolute -right-2 top-10 w-52 max-h-60 bg-white border border-gray-200 rounded-md shadow-lg z-[50] overflow-y-auto">
+                <div
+                    className="relative z-[1000]"
+                    onClick={(e) => e.stopPropagation()}   // ← 내부 클릭은 닫기 방지
+                >
+                    <div className="absolute -right-2 top-3 w-52 max-h-60 bg-white border border-gray-200 rounded-md shadow-lg z-[50] overflow-y-auto">
 
                         {/* 공지사항 */}
                         {notices.length > 0 ? (
@@ -107,8 +110,16 @@ const AdsAlarm = (data) => {
                     </div>
 
                     {/* 말풍선 꼬리표 */}
-                    <div className="absolute top-8 right-1 w-4 h-4 bg-white rotate-45 border-l border-t border-gray-200 z-[60] " />
-                </>
+                    <div className="absolute top-1 right-1 w-4 h-4 bg-white rotate-45 border-l border-t border-gray-200 z-[60] " />
+                </div>
+            )}
+
+            {/* 알림창 열렸을 때 백드롭 렌더 : 클릭 인식용 */}
+            {open && (
+                <div
+                    className="fixed inset-0 z-[999] bg-transparent"
+                    onClick={() => setOpen(false)}
+                />
             )}
 
         </div>
