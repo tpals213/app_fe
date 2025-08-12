@@ -106,6 +106,47 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
   };
 
 
+  // 유틸: 이미지 URL → base64 (fetch 시도 후 실패하면 canvas로 폴백)
+  async function imageUrlToBase64(src) {
+    // 이미 data URL이면 그대로 반환
+    if (typeof src === "string" && src.startsWith("data:")) return src;
+    // 1) fetch -> blob -> FileReader
+    try {
+      const res = await fetch(src, { cache: "no-store" });
+      const blob = await res.blob();
+      const base64 = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+      return base64; // "data:image/...;base64,...."
+    } catch (_) {
+      // 2) canvas 폴백 (서버가 CORS 허용해야 동작)
+      await new Promise((r) => setTimeout(r, 0));
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.decoding = "async";
+      img.referrerPolicy = "no-referrer";
+      const base64 = await new Promise((resolve, reject) => {
+        img.onload = () => {
+          try {
+            const canvas = document.createElement("canvas");
+            canvas.width = img.naturalWidth;
+            canvas.height = img.naturalHeight;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0);
+            resolve(canvas.toDataURL("image/png", 1.0));
+          } catch (e) {
+            reject(e);
+          }
+        };
+        img.onerror = reject;
+        img.src = src;
+      });
+      return base64;
+    }
+  }
 
   const onSave = async (id) => {
     const index = id;
@@ -132,18 +173,28 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
 
     try {
       if (id === 0) {
-        // ✅ 원본 이미지 저장 (Blob 방식 적용)
+        // ✅ 원본도 템플릿과 동일하게: Base64로 네이티브에 전달
         const imageUrl = imageTemplateList[0];
-        const response = await fetch(imageUrl);
-        const blob = await response.blob();
-
-        const link = document.createElement("a");
-        link.href = URL.createObjectURL(blob);
-        link.download = `original_image_${Date.now()}.png`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(link.href);
+        const base64 = await imageUrlToBase64(imageUrl);
+        const filename = `original_image_${Date.now()}.png`;
+        if (window.Android?.saveCapturedImageBase64) {
+          // 네이티브에서 MediaStore에 저장
+          // (필요 시 두 번째 파라미터로 파일명 전달하도록 네이티브 시그니처 확장 권장)
+          try {
+            window.Android.saveCapturedImageBase64(base64, filename);
+          } catch {
+            // 구 시그니처(파라미터 1개) 호환
+            window.Android.saveCapturedImageBase64(base64);
+          }
+        } else {
+          // 브라우저 환경 폴백: 다운로드
+          const a = document.createElement("a");
+          a.href = base64;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        }
       } else {
         // ✅ 템플릿 캡처
         // console.log(`template_${titlePath}_${useOptionPath}_${index}`)
