@@ -63,6 +63,16 @@ const AdReservationSheetContent = ({ onClose, mode = "create", initialData = nul
         });
     }, [repeatCount, repeatCycle]);
 
+    // 파일 상단 컴포넌트 내부
+    const openOptionSheetFresh = () => {
+        if (repeatCycle === "weekly") {
+            setSelectedWeekdays([]);  // 요일 초기화
+        } else if (repeatCycle === "monthly") {
+            setSelectedDates([]);     // 날짜 초기화 (문자열/Date 배열 모두 빈배열이면 OK)
+        }
+        setOpenMonthlyOptionSheet(true);
+    };
+
 
     const onDeleteReserve = async () => {
         const payload = { reserve_id: initialData.reserve_id };
@@ -351,7 +361,7 @@ const AdReservationSheetContent = ({ onClose, mode = "create", initialData = nul
                             className="h-12 border rounded px-3 text-sm bg-white flex items-center justify-between cursor-pointer w-full"
                             onClick={() => {
                                 if (repeatCycle === "monthly" || repeatCycle === "weekly") {
-                                    setOpenMonthlyOptionSheet(true);
+                                    openOptionSheetFresh(); // ✅ 열 때 초기화 후 오픈
                                 }
                             }}
                         >
@@ -547,50 +557,47 @@ const AdReservationSheetContent = ({ onClose, mode = "create", initialData = nul
                 {repeatCycle === "monthly" && (
                     <DayPicker
                         mode="multiple"
-                        // selectedDates가 "YYYY-MM-DD" 문자열 배열이라면 이렇게 Date 배열로 변환해서 넘겨야 선택 표시가 된다.
                         selected={selectedDates.map(parseIsoDate)}
+                        onSelect={(dates) => {
+                            // dates: Date[] | undefined (DayPicker가 토글 결과를 줌)
+                            if (!Array.isArray(dates)) {
+                                setSelectedDates([]);
+                                return;
+                            }
 
-                        onSelect={(selectedDatesArr) => {
-                            if (!Array.isArray(selectedDatesArr)) return;
-                            const latest = selectedDatesArr[selectedDatesArr.length - 1];
-                            if (!latest) return;
+                            // 현재 상태를 문자열로
+                            const prevStrings = new Set(selectedDates);
+                            const nextStrings = dates.map(formatDate);
 
-                            const dateStr = formatDate(latest); // 로컬 기준 YYYY-MM-DD
+                            // 추가/삭제 판별
+                            const added = nextStrings.filter(d => !prevStrings.has(d));
+                            const removed = selectedDates.filter(d => !nextStrings.includes(d));
 
-                            setSelectedDates((prev) => {
-                                const isAlreadySelected = prev.includes(dateStr);
-                                let updated;
+                            // 최대 개수 초과 시: "추가" 동작만 무시(삭제는 허용)
+                            if (repeatCount && added.length > 0 && nextStrings.length > repeatCount) {
+                                // 아무 것도 set 하지 않으면 UI는 기존 selectedDates(컨트롤드)로 유지됨
+                                return;
+                            }
 
-                                if (isAlreadySelected) {
-                                    updated = prev.filter((d) => d !== dateStr);
-                                } else {
-                                    if (repeatCount && prev.length >= repeatCount) return prev;
-                                    updated = [...prev, dateStr];
-                                }
+                            setSelectedDates(nextStrings);
 
-                                if (repeatCount && updated.length === repeatCount) {
-                                    setTimeout(() => setOpenMonthlyOptionSheet(false), 100);
-                                }
-                                return updated;
-                            });
+                            if (repeatCount && nextStrings.length === repeatCount) {
+                                setTimeout(() => setOpenMonthlyOptionSheet(false), 100);
+                            }
                         }}
-
                         disabled={(date) => {
                             if (!start || !end) return true;
                             return date < start || date > end;
                         }}
-
                         showOutsideDays
                         numberOfMonths={1}
                         locale={ko}
-
-                        // 선택된 날짜에 Tailwind 클래스 적용 (static 문자열이면 Tailwind purge 없어야 함)
                         modifiersClassNames={{
                             selected: "bg-blue-500 text-white rounded-full",
                         }}
                     />
-
                 )}
+
             </BottomSheet>
 
         </div>
