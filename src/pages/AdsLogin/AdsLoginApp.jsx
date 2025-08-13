@@ -21,6 +21,7 @@ const AdsLogin = () => {
             setDeviceToken(token);
             setDeviceId(deviceId)
             tokenReadyRef.current = true;
+            alert(deviceId)
         };
         // 혹시 놓쳤을 때를 대비해 네이티브에 재요청 메서드가 있다면 호출
         window.Android?.requestFcmToken?.();
