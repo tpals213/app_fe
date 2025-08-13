@@ -13,6 +13,7 @@ const MyInfo = () => {
   const [phone, setPhone] = useState(info.phone?.trim() || "");
   const [gender, setGender] = useState(info.gender || "남");
   const [registerTag, setRegisterTag] = useState(info.register_tag || "");
+  const [message, setMessage] = useState("")
 
   // 생년월일 포맷팅 함수
   // 입력값이 6자리 숫자 문자열로 가정하고, 2자리 연도, 2자리 월, 2자리 일을 추출하여 YYYY-MM-DD 형식으로 변환
@@ -66,7 +67,7 @@ const MyInfo = () => {
         }
       );
       if (response.data.success) {
-
+        setMessage("수정 성공")
       }
     } catch (error) {
       console.error("요청 실패:", error);
@@ -178,6 +179,12 @@ const MyInfo = () => {
             placeholder="세부업종 입력"
           />
         </div>
+
+        {message && (
+          <div>
+            <p className="text-blue-400">{message}</p>
+          </div>
+        )}
 
         {/* 저장 버튼 */}
         <button
