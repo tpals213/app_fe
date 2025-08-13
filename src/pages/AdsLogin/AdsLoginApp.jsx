@@ -13,17 +13,21 @@ const AdsLogin = () => {
 
     const navigate = useNavigate();
     const [deviceToken, setDeviceToken] = useState("")
-    const [deviceId, setDeviceId] = useState("")
+    const [androidId, setAndrodId] = useState("")
     const tokenReadyRef = useRef(false);
 
     useEffect(() => {
-        window.receiveFcmToken = (token, deviceId) => {
-            setDeviceToken(token);
-            setDeviceId(deviceId)
+        window.receiveFcmToken = (payload) => {
+            // payload = { token: "...", deviceId: "..." }
+            const { token, deviceId } = payload || {};
+            console.log("receiveFcmToken payload:", payload);
+            setDeviceToken(token || "");
+            setAndrodId(deviceId || "");
             tokenReadyRef.current = true;
-            alert(deviceId)
+            alert(deviceId ?? "(no deviceId)");
         };
-        // 혹시 놓쳤을 때를 대비해 네이티브에 재요청 메서드가 있다면 호출
+
+        // 네이티브로 요청 (정의 이후 호출)
         window.Android?.requestFcmToken?.();
     }, []);
 
@@ -114,7 +118,7 @@ const AdsLogin = () => {
     window.receiveFcmToken = function (token, deviceId) {
         // 서버 전송 등
         setDeviceToken(token)
-        setDeviceId(deviceId)
+        setAndrodId(deviceId)
     }
 
 
@@ -143,7 +147,7 @@ const AdsLogin = () => {
         const payload = {
             kakao_access_token: token,
             device_token: deviceToken,
-            device_id : deviceId
+            android_id: androidId
         }
         try {
             const response = await axios.post(
@@ -189,7 +193,7 @@ const AdsLogin = () => {
         const payload = {
             google_access_token: idToken,
             device_token: deviceToken,
-            device_id : deviceId
+            android_id: androidId
         }
         try {
             const response = await axios.post(
