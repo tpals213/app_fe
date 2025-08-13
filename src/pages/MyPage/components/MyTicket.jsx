@@ -180,6 +180,8 @@ const MyTicket = () => {
                 alert("서버와 연결할 수 없습니다. 네트워크 상태를 확인해주세요.");
                 console.error("요청 자체 실패:", error);
             }
+        } finally {
+            setIsPurchasing(false)
         }
     }
 
@@ -464,7 +466,7 @@ const MyTicket = () => {
                         >
                             {/* 선택했을 때만 가능하게 */}
                             {/* 구매하기 */}
-                            {isPurchasing ? "구매완료" : "구매하기"}
+                            {isPurchasing ? "처리 중" : "구매하기"}
                         </button>
                     </div>
                 </div>
