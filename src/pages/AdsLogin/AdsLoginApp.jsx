@@ -13,23 +13,23 @@ const AdsLogin = () => {
 
     const navigate = useNavigate();
     const [deviceToken, setDeviceToken] = useState("")
-    const [androidId, setAndrodId] = useState("")
+    const [androidId, setAndroidId] = useState("")
     const tokenReadyRef = useRef(false);
 
-    useEffect(() => {
-        window.receiveFcmToken = (payload) => {
-            // payload = { token: "...", deviceId: "..." }
-            const { token, deviceId } = payload || {};
-            console.log("receiveFcmToken payload:", payload);
-            setDeviceToken(token || "");
-            setAndrodId(deviceId || "");
-            tokenReadyRef.current = true;
-            alert(deviceId ?? "(no deviceId)");
-        };
+    // useEffect(() => {
+    //     window.sendTokenToWeb = (payload) => {
+    //         // payload = { token: "...", deviceId: "..." }
+    //         const { token, deviceId } = payload || {};
+    //         console.log("receiveFcmToken payload:", payload);
+    //         setDeviceToken(token || "");
+    //         setAndroidId(deviceId || "");
+    //         tokenReadyRef.current = true;
+    //         alert(deviceId ?? "(no deviceId)");
+    //     };
 
-        // 네이티브로 요청 (정의 이후 호출)
-        window.Android?.requestFcmToken?.();
-    }, []);
+    //     // 네이티브로 요청 (정의 이후 호출)
+    //     window.Android?.sendTokenToWeb?.();
+    // }, []);
 
     // useEffect(() => {
     //     const autoLogin = async () => {
@@ -115,10 +115,10 @@ const AdsLogin = () => {
     //     autoLogin();
     // }, [navigate]);
 
-    window.receiveFcmToken = function (token, deviceId) {
+    window.sendTokenToWeb = function (token, deviceId) {
         // 서버 전송 등
         setDeviceToken(token)
-        setAndrodId(deviceId)
+        setAndroidId(deviceId)
     }
 
 
