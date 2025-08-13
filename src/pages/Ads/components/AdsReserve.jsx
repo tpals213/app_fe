@@ -55,7 +55,7 @@ const AdsReserve = (data) => {
                     weekly_days: typeof item.weekly_days === "string" ? JSON.parse(item.weekly_days) : item.weekly_days,
                     monthly_days: typeof item.monthly_days === "string" ? JSON.parse(item.monthly_days) : item.monthly_days,
                 }));
-                
+
                 setReserveList(parsedList);
             } catch (error) {
                 console.error("자동화 광고 생성 중 오류:", error);
@@ -226,19 +226,36 @@ const AdsReserve = (data) => {
 
 
                                                 {/* monthly: 날짜만 반복, 시간은 upload_times[0] 하나만 사용 */}
-                                                {item.repeat_type === "monthly" &&
-                                                    item.monthly_days?.map((day, i) => {
-                                                        const time = item.upload_times[0] || "";
-                                                        const [hour, minute] = time.split(":").map(Number);
+                                                {/* monthly: 날짜만 반복, 시간은 upload_times[0] 하나만 사용 */}
+                                                {item.repeat_type === "monthly" && Array.isArray(item.monthly_days) &&
+                                                    item.monthly_days.map((day, i) => {
+                                                        const time = item.upload_times?.[0] || "";
+                                                        const [hour = 0, minute = 0] = time.split(":").map((n) => Number(n));
                                                         const ampm = hour < 12 ? "AM" : "PM";
                                                         const hour12 = hour % 12 === 0 ? 12 : hour % 12;
-                                                        const formattedTime = `${ampm} ${hour12}:${minute.toString().padStart(2, "0")}`;
+                                                        const formattedTime = `${ampm} ${hour12}:${String(minute).padStart(2, "0")}`;
+
+                                                        // day가 1~31 숫자/숫자문자열이면 그대로, ISO 날짜면 일(day-of-month)만 추출
+                                                        const getDayNumber = (d) => {
+                                                            if (typeof d === "number") return d;
+                                                            if (typeof d === "string") {
+                                                                if (/^\d{1,2}$/.test(d)) return Number(d); // "1"~"31"
+                                                                const dt = new Date(d.includes("T") ? d : `${d}T00:00:00`);
+                                                                if (!isNaN(dt)) return dt.getDate();
+                                                            }
+                                                            return d; // 예외: 원본 그대로
+                                                        };
+
+                                                        const dayNum = getDayNumber(day);
+
                                                         return (
                                                             <span key={i} className="text-[#0095FE] bg-[#E6F4FF] text-sm font-medium px-2.5 py-1 rounded">
-                                                                {parseInt(day)}일 {formattedTime}
+                                                                {dayNum}일 {formattedTime}
                                                             </span>
                                                         );
-                                                    })}
+                                                    })
+                                                }
+
                                             </div>
 
 
