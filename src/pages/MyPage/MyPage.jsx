@@ -14,7 +14,7 @@ const MyPage = ({ data }) => {
     const [phone, setPhone] = useState("")
     const [birth, setBirth] = useState("")
     const [gender, setGender] = useState("")
-    const [custom_menu, setCustomMenu] = useState("")
+    const [registerTag, setRegisterTag] = useState("")
     const [info, setInfo] = useState([])
     const [records, setRecords] = useState([]);
     const [ticketInfo, setTicketInfo] = useState([]);
@@ -42,7 +42,7 @@ const MyPage = ({ data }) => {
                     setPhone(response.data.info.phone);
                     setBirth(response.data.info.birth_year);
                     setGender(response.data.info.gender);
-                    setCustomMenu(response.data.info.custom_menu);
+                    setRegisterTag(response.data.info.register_tag);
                     setInfo(response.data.info);
                 }
                 // console.log(response.data)
@@ -174,8 +174,7 @@ const MyPage = ({ data }) => {
                         </p>
                         <p className="text-sm text-gray-700">{gender}</p>
                         <p className="text-sm text-gray-700">{formatBirth(birth)}</p>
-                        <p className="text-sm text-gray-700">{custom_menu}</p>
-                        <p className="text-sm text-gray-700">{data.detail_category_name}</p>
+                        <p className="text-sm text-gray-700">{registerTag}</p>
                     </div>
                     <div className="pr-4" onClick={moveMyInfo}>
                         <FiEdit2 className="text-xl text-gray-500" />
