@@ -71,7 +71,7 @@ const KatalkMarketingGallery = () => {
 
     const [activeSheet, setActiveSheet] = useState(null); // ✅ "channel" | "age" | "title" 등
 
-    // const [isLoading, setIsLoading] = useState(false)
+    const [isLoading, setIsLoading] = useState(false)
 
 
     const handleFileChange = (e) => {
@@ -176,24 +176,32 @@ const KatalkMarketingGallery = () => {
     };
 
     const handleGenerateRemoveBg = async () => {
-        navigate("/katalk/marketing/camera/loading", {
-            state: {
-                imageFile,
-                channel: selectedChannel,
-                title: selectedTitle,
-                age: selectedAge,
-                style: selectedStyle,
-                customMenu: data.customMenu,
-                category: data.detail_category_name,
-                customText: data.customText,
-                store_name: data.store_name,
-                road_name: data.road_name,
-                district_name: data.district_name,
-                main: data.main,
-                temp: data.temp,
-                data: data
-            }
-        });
+        setIsLoading(true);
+
+        try {
+            // ✅ 0.5초 대기
+            await new Promise((res) => setTimeout(res, 500));
+            navigate("/katalk/marketing/camera/loading", {
+                state: {
+                    imageFile,
+                    channel: selectedChannel,
+                    title: selectedTitle,
+                    age: selectedAge,
+                    style: selectedStyle,
+                    customMenu: data.customMenu,
+                    category: data.detail_category_name,
+                    customText: data.customText,
+                    store_name: data.store_name,
+                    road_name: data.road_name,
+                    district_name: data.district_name,
+                    main: data.main,
+                    temp: data.temp,
+                    data: data
+                }
+            });
+        } finally {
+            setIsLoading(false);
+        }
     };
 
 
@@ -273,13 +281,13 @@ const KatalkMarketingGallery = () => {
                         disabled={!isAllSelected}
                         onClick={onGenerate}
                     >
-                        {/* {isLoading ? (
+                        {isLoading ? (
                             <div className="w-5 h-5 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
                         ) : (
-                            <> */}
+                                <>
                                 이미지 생성
-                        {/* </>
-                        )} */}
+                            </>
+                        )}
                     </button>
                 </div>
             </div>

@@ -35,6 +35,7 @@ const CameraRegenBottomSheet = ({
     data,
     hasChanged,
 }) => {
+    const [regenLoading, setRegenLoading] = useState(false)
 
     const navigate = useNavigate();
 
@@ -47,7 +48,8 @@ const CameraRegenBottomSheet = ({
                 handleGenerateRemoveBg();
                 break;
             case "배경 AI변경":
-                handleGenerateAIBackground();
+                handleGenerateRemoveBg();
+                // handleGenerateAIBackground();
                 break;
             // case "필터":
             //     handleGenerateWithFilter();
@@ -59,83 +61,31 @@ const CameraRegenBottomSheet = ({
 
     // 원본 사용 또는 배경 제거
     const handleGenerateRemoveBg = async () => {
-        navigate("/manual/marketing/camera/regen/loading", {
-            state: {
-                originImage,
-                channel: regenChannel,
-                title: regenTitle,
-                age: regenAge,
-                style: regenStyle,
-                category: data.detail_category_name || data.category,
-                store_name: data.store_name,
-                road_name: data.road_name,
-                district_name: data.district_name,
-                main: data.main,
-                temp: data.temp,
-                data: data
-            }
-        });
-    };
+        setRegenLoading(true);
 
-
-
-    // 배경 AI 변환
-    const handleGenerateAIBackground = async () => {
-        const kakaoJsKey = process.env.REACT_APP_KAKAO_JS_API_KEY;
-        if (!kakaoJsKey) {
-            console.error("Kakao JavaScript Key가 설정되지 않았습니다.");
-            return;
-        }
-
-        if (!window.Kakao) {
-            const script = document.createElement("script");
-            script.src = "https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js";
-            script.async = true;
-            script.onload = () => {
-                if (!window.Kakao.isInitialized()) {
-                    window.Kakao.init(kakaoJsKey);
-                }
-                handleGenerateAIBackground(); // ✅ 인자 없이 재호출
-            };
-            document.body.appendChild(script);
-            return;
-        }
-
-        if (!window.Kakao.isInitialized()) {
-            window.Kakao.init(kakaoJsKey);
-        }
-
-        let uploadedImageUrl = null;
         try {
-            const response = await window.Kakao.Share.uploadImage({ file: [originImage] });
-            if (response?.infos?.original?.url) {
-                uploadedImageUrl = response.infos.original.url;
-            } else {
-                console.error("❌ 카카오 이미지 업로드 실패 (응답 없음):", response);
-                return;
-            }
-        } catch (uploadError) {
-            console.error("❌ 카카오 이미지 업로드 중 오류 발생:", uploadError);
-            return;
+            // ✅ 0.5초 대기
+            await new Promise((res) => setTimeout(res, 500));
+            navigate("/manual/marketing/camera/regen/loading", {
+                state: {
+                    originImage,
+                    channel: regenChannel,
+                    title: regenTitle,
+                    age: regenAge,
+                    style: regenStyle,
+                    category: data.detail_category_name || data.category,
+                    store_name: data.store_name,
+                    road_name: data.road_name,
+                    district_name: data.district_name,
+                    main: data.main,
+                    temp: data.temp,
+                    data: data
+                }
+            });
+        } finally {
+            setRegenLoading(false);
+            onOpenChange(false);
         }
-
-        navigate("/manual/marketing/camera/regen/loading", {
-            state: {
-                originImage,
-                imageUrl: uploadedImageUrl,
-                channel: regenChannel,
-                title: regenTitle,
-                age: regenAge,
-                style: regenStyle,
-                category: data.detail_category_name,
-                store_name: data.store_name,
-                road_name: data.road_name,
-                district_name: data.district_name,
-                main: data.main,
-                temp: data.temp,
-                data: data
-            }
-        });
     };
 
     const [openChannelSheet, setOpenChannelSheet] = useState(false);
@@ -212,13 +162,18 @@ const CameraRegenBottomSheet = ({
                             </button>
 
                             <button
-                                onClick={() => {
-                                    onGenerate();
-                                    onOpenChange(false);
-                                }}
+                                disabled={regenLoading}
+                                onClick={onGenerate}
                                 className="flex-1 py-3 rounded-xl bg-[#7864F9] text-white text-sm font-semibold"
                             >
-                                홍보콘텐츠 다시 생성
+                                {/* 홍보콘텐츠 다시 생성 */}
+                                {regenLoading ? (
+                                    <div className="mx-auto w-5 h-5 border-4 border-white border-t-transparent rounded-full animate-spin" />
+                                ) : (
+                                    <>
+                                            홍보콘텐츠 다시 생성
+                                    </>
+                                )}
                             </button>
                         </div>
 

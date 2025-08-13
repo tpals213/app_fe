@@ -68,20 +68,49 @@ const ManualMarketingCamera = () => {
     // const [imagePreview, setImagePreview] = useState(SujiImage);
     const [imagePreview, setImagePreview] = useState();
     const [selectedChannel, setSelectedChannel] = useState("홍보채널");
-    const [aiChannel, setAiChannel] = useState("")
     const [selectedTitle, setSelectedTitle] = useState("맞춤주제")
-    const [aiTitle, setAiTitle] = useState('')
     const [selectedAge, setSelectedAge] = useState("대상고객")
-    const [aiAge, setAiAge] = useState('')
     const [selectedStyle, setSelectedStyle] = useState("스타일")
-    const [aiStyle, setAiStyle] = useState("")
 
     const [activeSheet, setActiveSheet] = useState(null); // ✅ "channel" | "age" | "title" 등
 
-    // const [isLoading, setIsLoading] = useState(false)
+    const [isLoading, setIsLoading] = useState(false)
 
+    const channel = localStorage.getItem("aiChannel") || "1";
+    const title = localStorage.getItem("aiTitle") || "1";
+    const age = localStorage.getItem("aiAge") || "3";
+    const style = localStorage.getItem("aiStyle") || "1";
 
+    const channelMap = {
+        "1": "카카오톡",
+        "2": "인스타 스토리",
+        "3": "인스타그램",
+        // "4": "블로그"
+    };
+    const titleMap = {
+        "1": "매장홍보",
+        "2": "상품소개",
+        "3": "이벤트",
+    };
+    const styleMap = {
+        "7": "원본 사용",
+        "8": "배경만 제거",
+        "9": "배경 AI변경",
+    };
 
+    const ageMap = {
+        "1": "10대",
+        "2": "20대",
+        "3": "30대",
+        "4": "40대",
+        "5": "50대",
+        "6": "60대 이상",
+    };
+
+    const aiChannel = channelMap[channel] || "홍보채널"
+    const aiTitle = titleMap[title] || "맞춤주제"
+    const aiStyle = styleMap[style] || "스타일"
+    const aiAge = ageMap[age] || "스타일"
 
     const handleFileChange = (e) => {
         const file = e.target.files[0];
@@ -111,49 +140,10 @@ const ManualMarketingCamera = () => {
         //     const res = response.data;
         setStyleMsg(true);
 
-        const channel = localStorage.getItem("aiChannel") || "1";
-        const title = localStorage.getItem("aiTitle") || "1";
-        const age = localStorage.getItem("aiAge") || "3";
-        const style = localStorage.getItem("aiStyle") || "1";
-
-        // 1. 채널
-        const channelMap = {
-            "1": "카카오톡",
-            "2": "인스타 스토리",
-            "3": "인스타그램",
-            // "4": "블로그"
-        };
         setSelectedChannel(channelMap[channel] || "홍보채널");
-        setAiChannel(channelMap[channel] || "홍보채널")
-        // 2. 타이틀
-        const titleMap = {
-            "1": "매장홍보",
-            "2": "상품소개",
-            "3": "이벤트",
-        };
         setSelectedTitle(titleMap[title] || "맞춤주제");
-        setAiTitle(titleMap[title] || "맞춤주제")
-        // 3. 스타일
-        const styleMap = {
-            "7": "원본 사용",
-            "8": "배경만 제거",
-            "9": "배경 AI변경",
-        };
-
         setSelectedStyle(styleMap[style] || "스타일");
-        setAiStyle(styleMap[style] || "스타일")
-
-        // 4. 연령대
-        const ageMap = {
-            "1": "10대",
-            "2": "20대",
-            "3": "30대",
-            "4": "40대",
-            "5": "50대",
-            "6": "60대 이상",
-        };
         setSelectedAge(ageMap[age] || "스타일");
-        setAiAge(ageMap[age] || "스타일")
         // } catch (error) {
         //     console.error("요청 실패:", error);
         //     alert("저장 오류");
@@ -194,22 +184,31 @@ const ManualMarketingCamera = () => {
 
     // 원본 사용 또는 배경 제거
     const handleGenerateRemoveBg = async () => {
-        navigate("/manual/marketing/camera/loading", {
-            state: {
-                imageFile,
-                channel: selectedChannel,
-                title: selectedTitle,
-                age: selectedAge,
-                style: selectedStyle,
-                category: data.detail_category_name,
-                store_name: data.store_name,
-                road_name: data.road_name,
-                district_name: data.district_name,
-                main: data.main,
-                temp: data.temp,
-                data: data
-            }
-        });
+        setIsLoading(true);
+
+        try {
+            // ✅ 0.5초 대기
+            await new Promise((res) => setTimeout(res, 500));
+
+            navigate("/manual/marketing/camera/loading", {
+                state: {
+                    imageFile,
+                    channel: selectedChannel,
+                    title: selectedTitle,
+                    age: selectedAge,
+                    style: selectedStyle,
+                    category: data.detail_category_name,
+                    store_name: data.store_name,
+                    road_name: data.road_name,
+                    district_name: data.district_name,
+                    main: data.main,
+                    temp: data.temp,
+                    data: data
+                }
+            });
+        } finally {
+            setIsLoading(false);
+        }
     };
 
 
@@ -307,16 +306,16 @@ const ManualMarketingCamera = () => {
                             "flex justify-center items-center",
                             isAllSelected ? "bg-[#7864F9]" : "bg-gray-200 cursor-not-allowed"
                         )}
-                        disabled={!isAllSelected}
+                        disabled={!isAllSelected || isLoading}
                         onClick={onGenerate}
                     >
-                        {/* {isLoading ? (
+                        {isLoading ? (
                             <div className="w-5 h-5 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
                         ) : (
-                            <> */}
+                                <>
                                 이미지 생성
-                        {/* </>
-                        )} */}
+                            </>
+                        )}
                     </button>
                 </div>
             </div>

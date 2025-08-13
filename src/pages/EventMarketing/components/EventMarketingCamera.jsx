@@ -77,7 +77,7 @@ const EventMarketingCamera = () => {
 
     const [activeSheet, setActiveSheet] = useState(null); // ✅ "channel" | "age" | "title" 등
 
-    // const [isLoading, setIsLoading] = useState(false)
+    const [isLoading, setIsLoading] = useState(false)
 
 
     const handleFileChange = (e) => {
@@ -189,25 +189,33 @@ const EventMarketingCamera = () => {
 
     // 원본 사용 또는 배경 제거
     const handleGenerateRemoveBg = async () => {
-        navigate("/event/marketing/camera/loading", {
-            state: {
-                imageFile,
-                channel: selectedChannel,
-                title: selectedTitle,
-                age: selectedAge,
-                style: selectedStyle,
-                customMenu: data.customMenu,
-                customText: data.customText,
-                category: data.detail_category_name,
-                store_name: data.store_name,
-                store_business_number: data.store_business_number,
-                road_name: data.road_name,
-                district_name: data.district_name,
-                main: data.main,
-                temp: data.temp,
-                // aiRec: data.aiRec
-            }
-        });
+        setIsLoading(true);
+
+        try {
+            // ✅ 0.5초 대기
+            await new Promise((res) => setTimeout(res, 500));
+            navigate("/event/marketing/camera/loading", {
+                state: {
+                    imageFile,
+                    channel: selectedChannel,
+                    title: selectedTitle,
+                    age: selectedAge,
+                    style: selectedStyle,
+                    customMenu: data.customMenu,
+                    customText: data.customText,
+                    category: data.detail_category_name,
+                    store_name: data.store_name,
+                    store_business_number: data.store_business_number,
+                    road_name: data.road_name,
+                    district_name: data.district_name,
+                    main: data.main,
+                    temp: data.temp,
+                    // aiRec: data.aiRec
+                }
+            });
+        } finally {
+            setIsLoading(false);
+        }
     };
 
 
@@ -286,16 +294,16 @@ const EventMarketingCamera = () => {
                             "flex justify-center items-center",
                             isAllSelected ? "bg-[#7864F9]" : "bg-gray-200 cursor-not-allowed"
                         )}
-                        disabled={!isAllSelected}
+                        disabled={!isAllSelected || isLoading}
                         onClick={onGenerate}
                     >
-                        {/* {isLoading ? (
+                        {isLoading ? (
                             <div className="w-5 h-5 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
                         ) : (
-                            <> */}
+                                <>
                                 이미지 생성
-                        {/* </>
-                        )} */}
+                            </>
+                        )}
                     </button>
                 </div>
             </div>
