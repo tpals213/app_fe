@@ -13,11 +13,13 @@ const AdsLogin = () => {
 
     const navigate = useNavigate();
     const [deviceToken, setDeviceToken] = useState("")
+    // const [androidId, setAndroidId] = useState("")
     const tokenReadyRef = useRef(false);
 
     useEffect(() => {
         window.receiveFcmToken = (token) => {
             setDeviceToken(token);
+            // setAndroidId(deviceId)
             tokenReadyRef.current = true;
         };
         // 혹시 놓쳤을 때를 대비해 네이티브에 재요청 메서드가 있다면 호출
@@ -111,6 +113,7 @@ const AdsLogin = () => {
     window.receiveFcmToken = function (token) {
         // 서버 전송 등
         setDeviceToken(token)
+        // setAndroidId(deviceId)
     }
 
 
@@ -138,7 +141,8 @@ const AdsLogin = () => {
 
         const payload = {
             kakao_access_token: token,
-            device_token: deviceToken
+            device_token: deviceToken,
+            // android_id : androidId
         }
         try {
             const response = await axios.post(
@@ -183,7 +187,8 @@ const AdsLogin = () => {
     window.googleLoginComplete = async function (idToken) {
         const payload = {
             google_access_token: idToken,
-            device_token: deviceToken
+            device_token: deviceToken,
+            // android_id : androidId
         }
         try {
             const response = await axios.post(
