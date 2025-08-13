@@ -5,7 +5,7 @@ import { useCities } from "../../../hooks/useCities";
 import { useCategories } from "../../../hooks/useCategories";
 import axios from 'axios';
 
-const AdsRegistStep2 = ({ onNext, setStoreInfo, customMenu, setCustomMenu }) => {
+const AdsRegistStep2 = ({ onNext, setStoreInfo, registerTag, setRegisterTag }) => {
 
     const [isPostcodeOpen, setIsPostcodeOpen] = useState(false);
     const postcodeRef = useRef(null);
@@ -207,8 +207,8 @@ const AdsRegistStep2 = ({ onNext, setStoreInfo, customMenu, setCustomMenu }) => 
                     <input
                         className="w-full text-black outline-none"
                         placeholder="예) 숙성 고기"
-                        value={customMenu}
-                        onChange={(e) => setCustomMenu(e.target.value)}
+                        value={registerTag}
+                        onChange={(e) => setRegisterTag(e.target.value)}
                     />
                 </fieldset>
 

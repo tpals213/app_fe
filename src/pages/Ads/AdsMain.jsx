@@ -120,6 +120,7 @@ const AdsMain = () => {
                 localStorage.setItem("aiTitle", aiReco[3]);
                 localStorage.setItem("aiDay", aiReco[4]);
                 localStorage.setItem("aiTime", aiReco[5]);
+                localStorage.setItem("registerTag", response.data.register_tag)
                 localStorage.setItem("customMenu", response.data.custom_menu)
 
             } catch (err) {
