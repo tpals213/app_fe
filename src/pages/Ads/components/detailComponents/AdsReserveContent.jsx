@@ -571,7 +571,7 @@ const AdReservationSheetContent = ({ onClose, mode = "create", initialData = nul
 
                             // 추가/삭제 판별
                             const added = nextStrings.filter(d => !prevStrings.has(d));
-                            const removed = selectedDates.filter(d => !nextStrings.includes(d));
+                            
 
                             // 최대 개수 초과 시: "추가" 동작만 무시(삭제는 허용)
                             if (repeatCount && added.length > 0 && nextStrings.length > repeatCount) {
