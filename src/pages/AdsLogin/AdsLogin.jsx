@@ -93,7 +93,7 @@ const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
                 }
             );
             const result = response.data;
-            console.log("🔐 로그인 성공:", result);
+            // console.log("🔐 로그인 성공:", result);
             const {
                 id,
                 nickname,

@@ -231,7 +231,6 @@ const EventMarketingCamera = () => {
     useEffect(() => {
         // ✅ 네이티브에서 실패 알림 받을 함수 등록
         window.onCameraCancelled = () => {
-            console.log("카메라/갤러리 취소됨");
             navigate(-1);  // 또는 returnHome();
         };
     }, [navigate]);
