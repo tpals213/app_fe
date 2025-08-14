@@ -149,13 +149,7 @@ const CameraRegenBottomSheet = ({
 
                         <div className="flex pt-6 gap-2">
                             <button
-                                onClick={() => {
-                                    setRegenChannel(aiChannel);
-                                    setRegenTitle(aiTitle);
-                                    setRegenAge(aiAge);
-                                    setRegenStyle(aiStyle);
-                                    onOpenChange(false);
-                                }}
+                                onClick={() => { onOpenChange(false); }}
                                 className="flex-1 py-3 rounded-xl bg-gray-200 text-gray-700 text-sm font-semibold"
                             >
                                 취소
