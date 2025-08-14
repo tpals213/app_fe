@@ -23,13 +23,15 @@ const AdsRegister = () => {
         }
     };
 
+    let storeBusinessNumber = "";
+
     const goToMain = async () => {
 
-        const store_business_number = storeInfo.STORE_BUSINESS_NUMBER || localStorage.getItem("store_business_number")
+        storeBusinessNumber = storeInfo.STORE_BUSINESS_NUMBER || localStorage.getItem("store_business_number")
 
         const payload = {
             user_id: parseInt(localStorage.getItem("user_id"), 10),  // 🔥 int 변환
-            store_business_number: store_business_number,
+            store_business_number: storeBusinessNumber,
             insta_account: instaAccount,
             register_tag : registerTag
         };
@@ -45,7 +47,7 @@ const AdsRegister = () => {
                 }
             );
             if (response.status === 200 && response.data.success) {
-                navigate("/ads/main", { state: { storeBusinessNumber: store_business_number} });
+                navigate("/ads/main", { state: { storeBusinessNumber } });
             } else {
                 alert("저장 실패");
             }
@@ -78,7 +80,15 @@ const AdsRegister = () => {
             <div>
                 <button
                     className="shrink-0 px-7 pt-6 pb-4"
-                    onClick={() => setStepIndex((prev) => prev - 1)}
+                    onClick={() => {
+                        if (stepIndex === 0) {
+                            navigate("/ads/login/", {
+                                state: { storeBusinessNumber }
+                            });
+                        } else {
+                            setStepIndex((prev) => prev - 1);
+                        }
+                    }}
                 >
                     <FiArrowLeft
                         className="w-6 h-6 text-gray-600"
