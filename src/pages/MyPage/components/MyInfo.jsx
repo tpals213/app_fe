@@ -68,6 +68,13 @@ const MyInfo = () => {
       );
       if (response.data.success) {
         setMessage("수정 성공")
+        // ✅ 로컬스토리지 동기화 (빈 값이면 제거)
+        const tag = (registerTag ?? "").trim();
+        if (tag) {
+          localStorage.setItem("registerTag", tag);
+        } else {
+          localStorage.removeItem("registerTag");
+        }
       }
     } catch (error) {
       console.error("요청 실패:", error);

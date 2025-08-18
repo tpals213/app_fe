@@ -51,10 +51,15 @@ const AutoMarketingResult = () => {
         main,
         temp,
         detail_category_name,
+        register_tag,
         prompt,
         ad_text
     } = state || {};
 
+    const effectiveTag =
+        register_tag ??
+        localStorage.getItem("registerTag") ??
+        detail_category_name;
 
     const imageSrc = `data:image/png;base64,${origin_image?.[0]}`;
     const [weekday, setWeekday] = useState('');
@@ -481,7 +486,8 @@ const AutoMarketingResult = () => {
                 storeName={store_name}
                 roadName={road_name}
                 weather={main}
-                tag={detail_category_name}
+                // tag={detail_category_name}
+                tag={effectiveTag}
                 weekday={weekday}
                 checkedBox={checkedBox}
             />

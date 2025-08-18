@@ -9,6 +9,7 @@ const AutoMarketingPromptLoading = () => {
     const { data } = location.state;
     const storeBusinessNumber = data.store_business_number
     const navigate = useNavigate();
+    // const [, setRegisterTag] = useState(() => localStorage.getItem("registerTag") || "");
 
     const [stepStates, setStepStates] = useState(["idle", "idle", "idle"]);
     const {
@@ -27,8 +28,14 @@ const AutoMarketingPromptLoading = () => {
             timers.push(setTimeout(() => setStepStates(["done", "done", "loading"]), 2200));
 
             const start = Date.now();
+            // const userIdStr = localStorage.getItem("user_id");
+            // const userId = userIdStr && userIdStr.trim() !== "" ? parseInt(userIdStr, 10) : null;
+            const latestTag = localStorage.getItem("registerTag");
             const mainData = {
                 ...data,
+                register_tag: latestTag ?? data.register_tag ?? "",
+                // user_id: userId,
+                // register_tag: data?.register_tag ?? localStorage.getItem("registerTag") ?? "",
             };
 
 
@@ -40,6 +47,11 @@ const AutoMarketingPromptLoading = () => {
                         headers: { "Content-Type": "application/json" },
                     }
                 );
+                // const raw = response.data?.register_tag;
+                // const fallback = data?.register_tag ?? localStorage.getItem("registerTag") ?? "";
+                // const nextTag = (raw ?? "").trim() || fallback;   // ← 항상 최종값 확정
+                // localStorage.setItem("registerTag", nextTag);      // ← 로컬스토리지 동기화
+                // setRegisterTag(nextTag);                           // ← 상태도 동기화
                 const end = Date.now();
 
                 const elapsed = end - start;
@@ -56,6 +68,7 @@ const AutoMarketingPromptLoading = () => {
 
                     navigate(`/auto/marketing/result`, {
                         state: response.data,
+                        // state: { ...response.data, register_tag: nextTag }, 
                     });
                 }, remaining + 800)); // 문구 약간 보여준 후 이동
 
