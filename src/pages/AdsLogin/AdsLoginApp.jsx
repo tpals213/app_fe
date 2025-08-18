@@ -13,11 +13,13 @@ const AdsLogin = () => {
 
     const navigate = useNavigate();
     const [deviceToken, setDeviceToken] = useState("")
+    const [installationId, setInstallationId] = useState("")
     const tokenReadyRef = useRef(false);
 
     useEffect(() => {
-        window.receiveFcmToken = (token) => {
+        window.receiveFcmToken = (token, installationId) => {
             setDeviceToken(token);
+            setInstallationId(installationId)
             tokenReadyRef.current = true;
         };
         // 혹시 놓쳤을 때를 대비해 네이티브에 재요청 메서드가 있다면 호출
@@ -111,7 +113,7 @@ const AdsLogin = () => {
     window.receiveFcmToken = function (token, installationId) {
         // 서버 전송 등
         setDeviceToken(token)
-        alert(installationId)
+        setInstallationId(installationId)
     }
 
 
@@ -184,7 +186,8 @@ const AdsLogin = () => {
     window.googleLoginComplete = async function (idToken) {
         const payload = {
             google_access_token: idToken,
-            device_token: deviceToken
+            device_token: deviceToken,
+            installation_id : installationId
         }
         try {
             const response = await axios.post(
