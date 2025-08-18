@@ -10,8 +10,10 @@ const ManualMarketingCameraLoading = () => {
   const data = location.state;
   const navigate = useNavigate();
   const storeBusinessNumber = data.data.store_business_number
-  const style = data.style
   const [stepStates, setStepStates] = useState(["idle", "idle", "idle"]);
+  const style = data.style
+  const [isTokenLoading, setIsTokenLoading] = useState(style !== "배경 AI변경");
+
   const {
     tokenInfo,
     fetchTokenInfo,
@@ -128,12 +130,16 @@ const ManualMarketingCameraLoading = () => {
           navigate("/myticket", { state: { storeBusinessNumber } });
         }
       } else {
-        await fetchTokenInfo();
+        setIsTokenLoading(true);
+        fetchTokenInfo()
+          .catch(() => { })     // 실패해도 UI는 유지
+          .finally(() => setIsTokenLoading(false));
+
         await fetchData();
       }
     };
 
-    tokenRun()
+    void tokenRun()
 
     return () => timers.forEach(clearTimeout);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -180,16 +186,16 @@ const ManualMarketingCameraLoading = () => {
 
       )}
       <div className="text-center text-sm text-gray-500 pb-4">
-        {Number.isFinite(tokenInfo.total) ? (
+        잔여 토큰
+        {!isTokenLoading ? (
           <>
-            잔여 토큰
             <div className="pt-2">
               <FlipNumbers
                 height={16}
                 width={12}
                 color="#6B21A8"
                 background="transparent"
-                numbers={tokenInfo.total.toString()}
+                numbers={String(tokenInfo.total)}
                 play
                 duration={1.3}
                 perspective={80}
@@ -197,7 +203,12 @@ const ManualMarketingCameraLoading = () => {
             </div>
           </>
         ) : (
-            `(잔여 토큰 로딩중...)`
+            <div className="pt-2 flex justify-center">
+              <div
+                className="w-4 h-4 rounded-full border-2 border-gray-300 border-t-purple-500 animate-spin"
+                aria-label="로딩중"
+              />
+            </div>
         )}
       </div>
       <p className="text-center font-semibold pb-4">조금만 기다려주세요...</p>

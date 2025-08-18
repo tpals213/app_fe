@@ -10,6 +10,8 @@ const KatalkMarketingCameraLoading = () => {
     const data = location.state;
     const navigate = useNavigate();
     const storeBusinessNumber = data.data.store_business_number
+    const style = data.style
+    const [isTokenLoading, setIsTokenLoading] = useState(style !== "배경 AI변경");
     const [stepStates, setStepStates] = useState(["idle", "idle", "idle"]);
     const {
         tokenInfo,
@@ -21,6 +23,7 @@ const KatalkMarketingCameraLoading = () => {
         localStorage.setItem("customMenu", data.customMenu)
 
         const timers = [];
+        const isBgAI = data.style === "배경 AI변경";
 
         const fetchData = async () => {
             setStepStates(["loading", "idle", "idle"]);
@@ -38,7 +41,7 @@ const KatalkMarketingCameraLoading = () => {
 
             let uploadedImageUrl = null;
 
-            if (data.style === "배경 AI변경") {
+            if (isBgAI) {
                 try {
                     uploadedImageUrl = await uploadToKakao(data.imageFile); // 업로드 완료 대기
                     formData.append("image_url", uploadedImageUrl);
@@ -61,7 +64,7 @@ const KatalkMarketingCameraLoading = () => {
             formData.append("channel", data.channel);
             formData.append("title", data.title);
             formData.append("age", data.age);
-            formData.append("style", data.style);
+            formData.append("style", style);
             formData.append("customMenu", data.customMenu)
             formData.append("category", data.category);
             formData.append("customText", data.customText || "");
@@ -108,27 +111,32 @@ const KatalkMarketingCameraLoading = () => {
             }
         };
 
-        const init = async () => {
-            try {
-                const total = await fetchTokenInfo();
-                if (!Number.isFinite(total) || total <= 0) {
-                    alert("이용 가능한 토큰이 없습니다. 결제 페이지로 이동합니다.");
-                    return navigate("/myticket", { state: { storeBusinessNumber } });
+        const tokenRun = async () => {
+            if (isBgAI) {
+                try {
+                    const total = await fetchTokenInfo();
+                    if (!Number.isFinite(total) || total <= 0) {
+                        alert("이용 가능한 토큰이 없습니다. 결제 페이지로 이동합니다.");
+                        return navigate("/myticket", { state: { storeBusinessNumber } });
+                    }
+                    await deductToken(total);
+                    await fetchData();
+                } catch (e) {
+                    console.error(e);
+                    alert("토큰 정보를 불러오는 중 오류가 발생했습니다.");
+                    navigate("/myticket", { state: { storeBusinessNumber } });
                 }
-
-                await deductToken(total); // ✅ 이 시점에서만 차감
-                await fetchData(); // ✅ 차감 성공 후에만 생성 요청
-            } catch (err) {
-                console.error("토큰 검사 중 오류:", err);
-                alert("토큰 정보를 불러오는 중 오류가 발생했습니다.");
-                navigate("/myticket", { state: { storeBusinessNumber } });
+            } else {
+                setIsTokenLoading(true);
+                fetchTokenInfo()
+                    .finally(() => setIsTokenLoading(false));
+                await fetchData();
             }
         };
 
-        init();
+        void tokenRun();
         return () => timers.forEach(clearTimeout);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+    }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
     //   fetchData();
     //   return () => timers.forEach(clearTimeout);
@@ -164,9 +172,14 @@ const KatalkMarketingCameraLoading = () => {
                     <path d="M10 0C4.5 0 0 4.5 0 10s4.5 10 10 10 10-4.5 10-10S15.5 0 10 0z" />
                 </svg>
             </div>
-            <p className="text-center font-bold text-lg pb-2">토큰 1개가 소모됩니다.</p>
+            {style === "배경 AI변경" ? (
+                <p className="text-center font-bold text-lg pb-2">토큰 1개가 소모됩니다.</p>
+            ) : (
+                <p className="text-center font-bold text-lg pb-2">{style}에는 토큰이 소모되지 않습니다.</p>
+
+            )}
             <div className="text-center text-sm text-gray-500 pb-4">
-                {Number.isFinite(tokenInfo.total) ? (
+                {!isTokenLoading ? (
                     <>
                         잔여 토큰{" "}
                         <div className="pt-2">
@@ -175,7 +188,7 @@ const KatalkMarketingCameraLoading = () => {
                                 width={12}
                                 color="#6B21A8"
                                 background="transparent"
-                                numbers={tokenInfo.total.toString()}
+                                numbers={String(tokenInfo.total)}
                                 play
                                 duration={1.3}
                                 perspective={80}
