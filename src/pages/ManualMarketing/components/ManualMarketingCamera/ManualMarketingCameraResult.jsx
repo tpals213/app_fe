@@ -125,7 +125,7 @@ const ManualMarketingCameraResult = () => {
     // 바텀 시트 설정
     const [open, setOpen] = useState(false);
     const [regenChannel, setRegenChannel] = useState(channel);
-    const aiChannel = channelMap[localStorage.getItem("aiTitle") || "1"];
+    const aiChannel = channelMap[localStorage.getItem("aiChannel") || "1"];
     const [regenTitle, setRegenTitle] = useState(title);
     const aiTitle = titleMap[localStorage.getItem("aiTitle") || "1"];
     const [regenAge, setRegenAge] = useState(core_f);
