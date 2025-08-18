@@ -108,9 +108,10 @@ const AdsLogin = () => {
     //     autoLogin();
     // }, [navigate]);
 
-    window.receiveFcmToken = function (token) {
+    window.receiveFcmToken = function (token, installationId) {
         // 서버 전송 등
         setDeviceToken(token)
+        alert(installationId)
     }
 
 
