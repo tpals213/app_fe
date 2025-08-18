@@ -141,7 +141,8 @@ const AdsLogin = () => {
 
         const payload = {
             kakao_access_token: token,
-            device_token: deviceToken
+            device_token: deviceToken,
+            installation_id : installationId
         }
         try {
             const response = await axios.post(
