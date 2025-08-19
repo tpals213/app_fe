@@ -25,7 +25,7 @@ const AutoMarketingRegenLoading = () => {
         store_name,
         detail_category_name,
         custom_menu,
-        register_tag,
+        // register_tag,
         road_name,
         district_name,
         store_business_number,

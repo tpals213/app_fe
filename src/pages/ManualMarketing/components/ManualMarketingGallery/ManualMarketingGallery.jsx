@@ -14,6 +14,15 @@ import { useLocation } from "react-router-dom";
 
 const ManualMarketingGallery = () => {
     const [styleMsg, setStyleMsg] = useState(false);
+    const [revealReco, setRevealReco] = useState(false); // 추천값 표시 애니메이션용
+    const delayTimerRef = useRef(null)
+
+    useEffect(() => {
+        return () => {
+            if (delayTimerRef.current) clearTimeout(delayTimerRef.current);
+        };
+    }, []);
+    
 
     useEffect(() => {
         if (typeof window !== "undefined") {
@@ -125,13 +134,19 @@ const ManualMarketingGallery = () => {
 
     // AI자동추천 값 받기
     const aiReco = async () => {
-        setStyleMsg(true);
         // setIsLoading(true)
+        setRevealReco(false);
+        if (delayTimerRef.current) clearTimeout(delayTimerRef.current);
 
-        setSelectedChannel(channelMap[channel] || "홍보채널");
-        setSelectedTitle(titleMap[title] || "맞춤주제");
-        setSelectedStyle(styleMap[style] || "스타일");
-        setSelectedAge(ageMap[age] || "스타일");
+        delayTimerRef.current = setTimeout(() => {
+            setStyleMsg(true);
+
+            setSelectedChannel(channelMap[channel] || "홍보채널");
+            setSelectedTitle(titleMap[title] || "맞춤주제");
+            setSelectedStyle(styleMap[style] || "스타일");
+            setSelectedAge(ageMap[age] || "스타일");
+            requestAnimationFrame(() => setRevealReco(true));
+        }, 1000); // 1초 후 실행   
     };
 
     const isAllSelected = ![
@@ -311,17 +326,21 @@ const ManualMarketingGallery = () => {
                     />
                 </div>
             </div>
-            {styleMsg && (<div className="px-6 pt-2 text-center">스타일 버튼을 눌러 스타일을 선택해주세요</div>)}
-
-
-            {/* 옵션 버튼들 */}
-            <ManualMarketingOptions
-                selectedChannel={selectedChannel}
-                selectedTitle={selectedTitle}
-                selectedAge={selectedAge}
-                selectedStyle={selectedStyle}
-                onOpenSheet={(key) => setActiveSheet(key)}
-            />
+            
+            <div
+                className={`transition-all duration-700 ease-out
+                            ${revealReco ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2"}`}
+                >
+                {styleMsg && (<div className="px-6 pt-2 text-center">스타일 버튼을 눌러 스타일을 선택해주세요</div>)}
+                {/* 옵션 버튼들 */}
+                <ManualMarketingOptions
+                    selectedChannel={selectedChannel}
+                    selectedTitle={selectedTitle}
+                    selectedAge={selectedAge}
+                    selectedStyle={selectedStyle}
+                    onOpenSheet={(key) => setActiveSheet(key)}
+                />
+            </div>
 
             {/* 바텀 버튼 */}
             <div className="sticky bottom-0 bg-white px-6 pt-4 pb-6  z-10">
