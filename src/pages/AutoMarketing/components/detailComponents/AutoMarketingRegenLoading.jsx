@@ -66,7 +66,7 @@ const AutoMarketingRegenLoading = () => {
                 temp,
                 store_name,
                 detail_category_name,
-                register_tag,
+                ...(localStorage.getItem("registerTag") ? { register_tag: localStorage.getItem("registerTag") } : {}),
                 custom_menu,
                 road_name,
                 district_name,
