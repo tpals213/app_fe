@@ -15,7 +15,7 @@ const AdsRegistStep3 = ({ storeInfo, setStoreInfo, onNext}) => {
 
             const fetchStoreInfo = async () => {
                 try {
-                    const payload = { store_business_number: store };
+                    const payload = { store_business_number: store.STORE_BUSINESS_NUMBER };
                     const response = await axios.post(
                         `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/loc/store/info`,
                         payload,
