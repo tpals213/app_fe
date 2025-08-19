@@ -161,13 +161,7 @@ const MyTicket = () => {
             );
 
             if (response.status === 200 || response.status === 201) {
-                // alert("결제가 완료되었습니다!");
-                const { message, bonus_granted } = response.data;
-                const baseMsg = message || "결제가 완료되었습니다!";
-                const bonusMsg = bonus_granted
-                    ? "첫 구매 결제 혜택으로 토큰 5개를 추가 지급해드립니다!"
-                    : null;
-                alert(bonusMsg ? `${baseMsg}\n\n🎁 ${bonusMsg}` : baseMsg);
+                alert("결제가 완료되었습니다!");
                 fetchPaymentList(); // 결제 내역 업데이트
                 await fetchPaymentList();
             } else {
