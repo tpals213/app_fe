@@ -27,7 +27,7 @@ const EventMarketingCameraLoading = () => {
 
     if (didRun.current) return;
     didRun.current = true;
-    
+
     const timers = [];
 
     const fetchData = async () => {
@@ -72,7 +72,7 @@ const EventMarketingCameraLoading = () => {
       formData.append("style", data.style);
       formData.append("customMenu", data.customMenu)
       formData.append("category", data.category);
-      formData.append("customText", data.customText || ""); 
+      formData.append("customText", data.customText || "");
       formData.append("store_name", data.store_name);
       formData.append("store_business_number", storeBusinessNumber)
       formData.append("road_name", data.road_name);
@@ -186,24 +186,27 @@ const EventMarketingCameraLoading = () => {
 
       )}
       <div className="text-center text-sm text-gray-500 pb-4">
+        잔여 토큰
         {!isTokenLoading ? (
-          <>
-            잔여 토큰
-            <div className="pt-2">
-              <FlipNumbers
-                height={16}
-                width={12}
-                color="#6B21A8"
-                background="transparent"
-                numbers={String(tokenInfo.total)}
-                play
-                duration={1.3}
-                perspective={80}
-              />
-            </div>
-          </>
+          <div className="pt-2">
+            <FlipNumbers
+              height={16}
+              width={12}
+              color="#6B21A8"
+              background="transparent"
+              numbers={String(tokenInfo.total)}
+              play
+              duration={1.3}
+              perspective={80}
+            />
+          </div>
         ) : (
-            `(잔여 토큰 로딩중...)`
+          <div className="pt-2 flex justify-center">
+            <div
+              className="w-4 h-4 rounded-full border-2 border-gray-300 border-t-purple-500 animate-spin"
+              aria-label="로딩중"
+            />
+          </div>
         )}
       </div>
       <p className="text-center font-semibold pb-4">조금만 기다려주세요...</p>
