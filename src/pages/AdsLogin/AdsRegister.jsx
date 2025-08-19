@@ -14,7 +14,7 @@ const AdsRegister = () => {
     const navigate = useNavigate();
     const [stepIndex, setStepIndex] = useState(0);
     const [storeInfo, setStoreInfo] = useState({});
-    const [instaAccount, setInstaAccount] = useState("");
+    // const [instaAccount, setInstaAccount] = useState("");
     const [registerTag, setRegisterTag] = useState("")
 
     const goNext = () => {
@@ -33,7 +33,7 @@ const AdsRegister = () => {
         const payload = {
             user_id: parseInt(localStorage.getItem("user_id"), 10),  // 🔥 int 변환
             store_business_number: storeBusinessNumber,
-            insta_account: instaAccount,
+            insta_account: "",
             register_tag : registerTag
         };
 
