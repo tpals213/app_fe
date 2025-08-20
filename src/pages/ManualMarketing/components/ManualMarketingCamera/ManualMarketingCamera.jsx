@@ -291,15 +291,15 @@ const ManualMarketingCamera = () => {
                             ${revealReco ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2"}`}
                 >
                 {styleMsg && (<div className="px-6 pt-2 text-center">스타일 버튼을 눌러 스타일을 선택해주세요</div>)}
-                {/* 옵션 버튼들 */}
-                <ManualMarketingOptions
-                    selectedChannel={selectedChannel}
-                    selectedTitle={selectedTitle}
-                    selectedAge={selectedAge}
-                    selectedStyle={selectedStyle}
-                    onOpenSheet={(key) => setActiveSheet(key)}
-                />
             </div>
+            {/* 옵션 버튼들 */}
+            <ManualMarketingOptions
+                selectedChannel={selectedChannel}
+                selectedTitle={selectedTitle}
+                selectedAge={selectedAge}
+                selectedStyle={selectedStyle}
+                onOpenSheet={(key) => setActiveSheet(key)}
+            />
 
             {/* 바텀 버튼 */}
             <div className="sticky bottom-0 bg-white px-6 pt-4 pb-6  z-10">

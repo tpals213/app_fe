@@ -59,6 +59,7 @@ const AdsScrollMenu = ({ data }) => {
                 setEventReco(event)
                 setDirectReco(direct);
 
+                localStorage.setItem("registerTag", response.data.info.register_tag);
             } catch (error) {
                 console.error("자동화 광고 생성 중 오류:", error);
                 alert("광고 생성에 실패했습니다. 다시 시도해주세요.");
