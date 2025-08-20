@@ -11,7 +11,7 @@ const ManualMarketingCameraRegenLoading = () => {
   const navigate = useNavigate();
   const storeBusinessNumber = data.data.store_business_number
   const style = data.style
-  const [isTokenLoading, setIsTokenLoading] = useState(style !== "배경 AI변경");
+  // const [isTokenLoading, setIsTokenLoading] = useState(style !== "배경 AI변경");
   const [stepStates, setStepStates] = useState(["idle", "idle", "idle"]);
   const {
     tokenInfo,
@@ -127,10 +127,10 @@ const ManualMarketingCameraRegenLoading = () => {
           navigate("/myticket", { state: { storeBusinessNumber } });
         }
       } else {
-        setIsTokenLoading(true);
+        // setIsTokenLoading(true);
         fetchTokenInfo()
           .catch(() => { })     // 실패해도 UI는 유지
-          .finally(() => setIsTokenLoading(false));
+          // .finally(() => setIsTokenLoading(false));
 
         await fetchData();
       }
