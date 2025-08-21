@@ -9,7 +9,7 @@ import TitleOptionSheet from "../../AutoMarketing/components/detailComponents/Bo
 // import ChannelOptionSheet from "../../AutoMarketing/components/detailComponents/BottomSheet/ChannelOptionSheet";
 import StyleOptionSheet from "../../AutoMarketing/components/detailComponents/BottomSheet/StyleOptionSheet";
 import { toCanvas } from "html-to-image";
-import couponImg from "../../../../assets/icon/coupon.png";
+import couponImg from "../../../../assets/image/icon/coupon.png";
 
 
 

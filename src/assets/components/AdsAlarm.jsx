@@ -60,7 +60,7 @@ const AdsAlarm = (data) => {
             <button onClick={() => setOpen(!open)}>
                 <PiBell className="text-2xl" alt="알림 아이콘" />
                 {/* <img
-                    src={require("../icon/alarm.png")}
+                    src={require("../image/icon/alarm.png")}
                     alt="알림 아이콘"
                 /> */}
                 {/* 🔴 빨간불 */}

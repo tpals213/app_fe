@@ -206,7 +206,7 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured, tag }) => 
                 }}
             >
                 <img
-                    src={require("../../../../../assets/icon/site.png")}
+                    src={require("../../../../../assets/image/icon/site.png")}
                     alt="위즈 아이콘"
                     style={{
                         width: "1.1em",  // 글자 크기 기준

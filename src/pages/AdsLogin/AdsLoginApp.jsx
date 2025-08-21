@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import Icon from "../../assets/icon/wizMarket_icon.png";
+import Icon from "../../assets/image/icon/wizMarket_icon.png";
 // import appleLogo from "../../assets/image/login/apple_icon.png";
 // import googleLogo from "../../assets/image/login/google_icon.png";
 // import naverLogo from "../../assets/image/login/naver_icon.png";

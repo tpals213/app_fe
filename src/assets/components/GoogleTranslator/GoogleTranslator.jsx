@@ -118,7 +118,7 @@ const GoogleTranslator = () => {
                 <div
                     className="w-[1.36rem] h-[1.36rem] bg-center bg-contain bg-no-repeat"
                     style={{
-                        backgroundImage: `url(${require('../../icon/language_icon.png')})`,
+                        backgroundImage: `url(${require('../../image/icon/language_icon.png')})`,
                     }}
                 ></div>
                 <span className="text-sm">{chooseCountry.name}</span>

@@ -1,12 +1,12 @@
 import React from "react";
-import Home from "../../../../assets/menu/home.png";
-import HomeActive from "../../../../assets/menu/homeActive.png";
-import Reserve from "../../../../assets/menu/reserve.png";
-import ReserveActive from "../../../../assets/menu/reserveActive.png";
-import Report from "../../../../assets/menu/report.png";
-import ReportActive from "../../../../assets/menu/reportActive.png"
-import Mypage from "../../../../assets/menu/mypage.png";
-import MypageActive from "../../../../assets/menu/mypageActive.png"
+import Home from "../../../../assets/image/menu/home.png";
+import HomeActive from "../../../../assets/image/menu/homeActive.png";
+import Reserve from "../../../../assets/image/menu/reserve.png";
+import ReserveActive from "../../../../assets/image/menu/reserveActive.png";
+import Report from "../../../../assets/image/menu/report.png";
+import ReportActive from "../../../../assets/image/menu/reportActive.png"
+import Mypage from "../../../../assets/image/menu/mypage.png";
+import MypageActive from "../../../../assets/image/menu/mypageActive.png"
 
 const menuList = [
     { key: "home", label: "홈", icon: Home, activeIcon: HomeActive },

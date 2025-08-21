@@ -4,8 +4,8 @@ import { Pagination } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/pagination";
 import { toCanvas } from "html-to-image";
-import Save from "../../../../assets/icon/download.png"
-import Saved from "../../../../assets/icon/download_reverse.png"
+import Save from "../../../../assets/image/icon/download.png"
+import Saved from "../../../../assets/image/icon/download_reverse.png"
 
 
 // title, useOption 값에 따라 폴더명을 변환하는 매핑 객체
@@ -36,7 +36,7 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
   // title, useOption 값을 변환하여 템플릿 경로 결정
   const folderTitle = titleMap[title] || title;
   const folderUseOption = useOptionMap[useOption] || useOption;
-  const couponImgUrl = require("../../../../assets/icon/coupon.png");
+  const couponImgUrl = require("../../../../assets/image/icon/coupon.png");
 
   // 체크박스
   // const fileInputRef = useRef(null);
@@ -340,13 +340,13 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
             </div>
 
             {/* <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 flex justify-center items-center cursor-pointer w-16 h-16">
-              <img src={checkImages.includes(0) ? require("../../../../assets/icon/check_icon.png") : require("../../../../assets/icon/non_check_icon.png")} alt={checkImages.includes(0) ? "Checked" : "Non-checked"} className="w-full h-full" />
+              <img src={checkImages.includes(0) ? require("../../../../assets/image/icon/check_icon.png") : require("../../../../assets/image/icon/non_check_icon.png")} alt={checkImages.includes(0) ? "Checked" : "Non-checked"} className="w-full h-full" />
             </div> */}
 
             {/* 외부 체크박스에 의해 LuTicketPlus 표시 */}
             {/* {checkedBox && (
               <div className="absolute bottom-11 right-5 flex items-center justify-center">
-                <img src={require("../../../../assets/icon/coupon.png")}
+                <img src={require("../../../../assets/image/icon/coupon.png")}
                   alt="쿠폰"
                   className="w-16 h-16"
                 />
@@ -376,13 +376,13 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
                 )}
               </div>
               {/* <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 flex justify-center items-center cursor-pointer w-16 h-16" >
-                <img src={checkImages.includes(id) ? require("../../../../assets/icon/check_icon.png") : require("../../../../assets/icon/non_check_icon.png")} alt={checkImages.includes(id) ? "Checked" : "Non-checked"} className="w-full h-full" />
+                <img src={checkImages.includes(id) ? require("../../../../assets/image/icon/check_icon.png") : require("../../../../assets/image/icon/non_check_icon.png")} alt={checkImages.includes(id) ? "Checked" : "Non-checked"} className="w-full h-full" />
               </div> */}
               {/* 외부 체크박스에 의해 LuTicketPlus 표시 */}
               {checkedBox && (
                 <div className="absolute bottom-11 right-5 flex items-center justify-center">
                   <img
-                    src={require("../../../../assets/icon/coupon.png")}
+                    src={require("../../../../assets/image/icon/coupon.png")}
                     alt="쿠폰"
                     className="w-16 h-16"
                   />

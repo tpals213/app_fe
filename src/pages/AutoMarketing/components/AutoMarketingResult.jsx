@@ -12,7 +12,7 @@ import ChannelOptionSheet from "./detailComponents/BottomSheet/ChannelOptionShee
 import StyleOptionSheet from "./detailComponents/BottomSheet/StyleOptionSheet";
 import { toCanvas } from "html-to-image";
 import { X } from "lucide-react";
-import couponImg from "../../../assets/icon/coupon.png";
+import couponImg from "../../../assets/image/icon/coupon.png";
 
 const styleOptions = {
     "1": "3D 감성", "2": "포토실사", "3": "캐릭터/만화",

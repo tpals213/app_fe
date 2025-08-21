@@ -4,7 +4,7 @@ import "swiper/css";
 import "swiper/css/pagination";
 import { Pagination } from "swiper/modules";
 import AdsSideBar from "./AdsSideBar";
-import AI from "../icon/star_icon.png";
+import AI from "../image/icon/star_icon.png";
 import { useNavigate } from "react-router-dom";
 import AppManualBottomSheet from "./AppManualBottomSheet";
 import axios from "axios";
@@ -261,7 +261,7 @@ const AdsHeader = ({ imageList, data }) => {
                                                     사진 올리기
                                                 </span>
                                                 <img
-                                                    src={require("../icon/camera_icon.png")}
+                                                    src={require("../image/icon/camera_icon.png")}
                                                     alt="카메라 아이콘"
                                                     className="inline-block pl-2"
                                                 />

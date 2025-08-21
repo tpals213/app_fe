@@ -1,6 +1,6 @@
 // components/AdReservationSheetContent.jsx
 import React, { useState, useEffect } from "react";
-// import AI from "../../../../assets/icon/star_icon.png"
+// import AI from "../../../../assets/image/icon/star_icon.png"
 import "react-datepicker/dist/react-datepicker.css";
 import { DayPicker } from "react-day-picker";
 import { ko } from "date-fns/locale";

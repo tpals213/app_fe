@@ -1,7 +1,7 @@
 import React, { useState } from "react";
-import ai from "../../../assets/manual/ai.png";
-import camera from "../../../assets/manual/camera.png";
-import gallery from "../../../assets/manual/gallery.png";
+import ai from "../../../assets/image/manual/ai.png";
+import camera from "../../../assets/image/manual/camera.png";
+import gallery from "../../../assets/image/manual/gallery.png";
 import { X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import clsx from "clsx";

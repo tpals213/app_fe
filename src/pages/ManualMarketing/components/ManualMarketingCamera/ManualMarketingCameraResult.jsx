@@ -5,7 +5,7 @@ import RetryColor from "../../../../assets/main/retry_color.png";
 import { toCanvas } from "html-to-image";
 import { X } from "lucide-react";
 import CameraRegenBottomSheet from "./components/CameraRegenBottomSheet";
-import couponImg from "../../../../assets/icon/coupon.png";
+import couponImg from "../../../../assets/image/icon/coupon.png";
 
 const channelMap = {
     "1": "카카오톡",
