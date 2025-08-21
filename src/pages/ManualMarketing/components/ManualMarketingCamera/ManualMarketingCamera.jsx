@@ -215,6 +215,7 @@ const ManualMarketingCamera = () => {
                     title: selectedTitle,
                     age: selectedAge,
                     style: selectedStyle,
+                    bg_prompt: selectedBgPrompt, // 프롬프트 추가
                     category: data.detail_category_name,
                     store_name: data.store_name,
                     road_name: data.road_name,
