@@ -14,7 +14,7 @@ import { useLocation } from "react-router-dom";
 
 const ManualMarketingGallery = () => {
     const [styleMsg, setStyleMsg] = useState(false);
-    const [revealReco, setRevealReco] = useState(false); // 추천값 표시 애니메이션용
+    // const [revealReco, setRevealReco] = useState(false); // 추천값 표시 애니메이션용
     const delayTimerRef = useRef(null)
 
     useEffect(() => {
@@ -80,6 +80,7 @@ const ManualMarketingGallery = () => {
     const [activeSheet, setActiveSheet] = useState(null); // ✅ "channel" | "age" | "title" 등
 
     const [isLoading, setIsLoading] = useState(false)
+    const [loading, setLoading] = useState(false);
 
     const channel = localStorage.getItem("aiChannel") || "1";
     const title = localStorage.getItem("aiTitle") || "1";
@@ -134,8 +135,8 @@ const ManualMarketingGallery = () => {
 
     // AI자동추천 값 받기
     const aiReco = async () => {
-        // setIsLoading(true)
-        setRevealReco(false);
+        setLoading(true)
+        // setRevealReco(false);
         if (delayTimerRef.current) clearTimeout(delayTimerRef.current);
 
         delayTimerRef.current = setTimeout(() => {
@@ -145,8 +146,9 @@ const ManualMarketingGallery = () => {
             setSelectedTitle(titleMap[title] || "맞춤주제");
             setSelectedStyle(styleMap[style] || "스타일");
             setSelectedAge(ageMap[age] || "스타일");
-            requestAnimationFrame(() => setRevealReco(true));
-        }, 1000); // 1초 후 실행   
+            // requestAnimationFrame(() => setRevealReco(true));
+            setLoading(false);
+        }, 700); // 0.7초 후 실행   
     };
 
     const isAllSelected = ![
@@ -327,12 +329,12 @@ const ManualMarketingGallery = () => {
                 </div>
             </div>
             
-            <div
+            {/* <div
                 className={`transition-all duration-700 ease-out
                             ${revealReco ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2"}`}
-                >
+                > */}
                 {styleMsg && (<div className="px-6 pt-2 text-center">스타일 버튼을 눌러 스타일을 선택해주세요</div>)}
-            </div>
+            {/* </div> */}
             {/* 옵션 버튼들 */}
             <ManualMarketingOptions
                 selectedChannel={selectedChannel}
@@ -348,16 +350,16 @@ const ManualMarketingGallery = () => {
                     <button
                         className="bg-[#7864F9] text-white rounded-xl py-3 w-full flex justify-center items-center"
                         onClick={aiReco}
-                    // disabled={isLoading}
+                        disabled={loading}
                     >
-                        {/* {isLoading ? (
+                        {loading ? (
                             <div className="w-5 h-5 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
                         ) : (
-                            <> */}
+                            <>
                         <span className="text-base">AI자동추천</span>
                         <span className="text-base pl-2">+</span>
-                        {/* </>
-                        )} */}
+                        </>
+                        )}
                     </button>
                     <button
                         className={clsx(
@@ -428,6 +430,7 @@ const ManualMarketingGallery = () => {
                         onSelect={(val) => {
                             setSelectedStyle(val);
                             setActiveSheet(null);
+                            setStyleMsg(false); // 스타일 선택 후 메시지 숨김
                         }}
                     />
                 )}
