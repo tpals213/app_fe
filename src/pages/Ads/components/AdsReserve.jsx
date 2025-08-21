@@ -139,9 +139,11 @@ const AdsReserve = (data) => {
     return (
         <div className="bg-gray-100 flex h-full">
             <style>
-                {`div::-webkit-scrollbar {display: none}`}
+                {`
+                    .scrollbar-none::-webkit-scrollbar { display: none; }
+                `}
             </style>
-            <div className="bg-white w-full overflow-auto">
+            <div className="bg-white w-full overflow-auto scrollbar-none">
                 {/* 로딩 화면 */}
                 <div className=''>
                     <div className="p-4">
