@@ -1,10 +1,10 @@
 import { motion, AnimatePresence } from "framer-motion";
-import Feed from "../../../../../assets/sns/feed.png";
-import Story from "../../../../../assets/sns/story.png";
-import Kakao from "../../../../../assets/sns/kakao.png";
-// import Blog from "../../../../../assets/sns/blog.png";
-// import Sms from "../../../../../assets/sns/sms.png";
-// import X from "../../../../../assets/sns/x.png";
+import Feed from "../../../../../assets/image/sns/feed.png";
+import Story from "../../../../../assets/image/sns/story.png";
+import Kakao from "../../../../../assets/image/sns/kakao.png";
+// import Blog from "../../../../../assets/image/sns/blog.png";
+// import Sms from "../../../../../assets/image/sns/sms.png";
+// import X from "../../../../../assets/image/sns/x.png";
 
 const channels = [
     { name: "인스타그램", img: Feed },

@@ -4,10 +4,10 @@ import isSameOrBefore from "dayjs/plugin/isSameOrBefore";
 import isSameOrAfter from "dayjs/plugin/isSameOrAfter";
 import { useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
-// import Band from "../../../assets/sns/band.png"
-// import Blog from "../../../assets/sns/blog.png"
-import Feed from "../../../assets/sns/insta_mini.png"
-import Kakao from "../../../assets/sns/kakao_mini.png"
+// import Band from "../../../assets/image/sns/band.png"
+// import Blog from "../../../assets/image/sns/blog.png"
+import Feed from "../../../assets/image/sns/insta_mini.png"
+import Kakao from "../../../assets/image/sns/kakao_mini.png"
 import { X } from "lucide-react";
 
 import "dayjs/locale/ko";

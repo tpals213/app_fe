@@ -3,7 +3,7 @@ import "swiper/css/pagination"; // pagination 스타일 추가
 import "./../../../styles/swiper.css";
 import "./../../../styles/drag.css";
 import "../../../styles/templateFont.css"
-// import InstaIcon from "../../../assets/sns/insta.png";
+// import InstaIcon from "../../../assets/image/sns/insta.png";
 // import Arrow from "../../../assets/main/arrow_icon.png";
 import AdsScrollMenu from './detailComponents/AdsScrollMenu';
 // import Insta from "../../../assets/main/insta.png"

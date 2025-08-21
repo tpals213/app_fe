@@ -1,12 +1,12 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
-// import AIReport from "../sideBar/my_store_ai_report.png";
-// import Analize from "../sideBar/image_analize.png";
-// import ShortForm from "../sideBar/short_form.png";
-// import Smart from "../sideBar/smart.png";
-// import ColorRing from "../sideBar/color_ring.png";
-// import Security from "../sideBar/security_number.png";
-import Customer from "../sideBar/customer_center.png";
+// import AIReport from "../image/sideBar/my_store_ai_report.png";
+// import Analize from "../image/sideBar/image_analize.png";
+// import ShortForm from "../image/sideBar/short_form.png";
+// import Smart from "../image/sideBar/smart.png";
+// import ColorRing from "../image/sideBar/color_ring.png";
+// import Security from "../image/sideBar/security_number.png";
+import Customer from "../image/sideBar/customer_center.png";
 
 const AdsSideBar = ({ isOpen, onClose, data }) => {
   const navigate = useNavigate();

@@ -1,10 +1,10 @@
 import React from "react";
-import feed from "../../../../../assets/sns/feed.png";
-import story from "../../../../../assets/sns/story.png";
-import kakao from "../../../../../assets/sns/kakao.png";
-// import blog from "../../../../../assets/sns/blog.png";
-// import sms from "../../../../../assets/sns/sms.png";
-// import x from "../../../../../assets/sns/x.png";
+import feed from "../../../../../assets/image/sns/feed.png";
+import story from "../../../../../assets/image/sns/story.png";
+import kakao from "../../../../../assets/image/sns/kakao.png";
+// import blog from "../../../../../assets/image/sns/blog.png";
+// import sms from "../../../../../assets/image/sns/sms.png";
+// import x from "../../../../../assets/image/sns/x.png";
 
 const channelOptions = [
     { key: "3", label: "인스타그램", src: feed },

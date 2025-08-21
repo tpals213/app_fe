@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { FiChevronDown, FiChevronUp } from "react-icons/fi";
-import Ticket from "../../../assets/mypage/ticket.png";
-import TicketChoice from "../../../assets/mypage/ticket_choice.png";
+import Ticket from "../../../assets/image/mypage/ticket.png";
+import TicketChoice from "../../../assets/image/mypage/ticket_choice.png";
 import AdsScroll from "../../../assets/components/AdsScroll";
 import { useNavigate } from "react-router-dom";
 // import { useLocation } from "react-router-dom";

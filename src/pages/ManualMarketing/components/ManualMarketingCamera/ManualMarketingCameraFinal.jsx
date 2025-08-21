@@ -1,9 +1,9 @@
 import React, {  } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import Bar from "../../../../assets/image/auto/timelinebar.png";
-import Kakao from "../../../../assets/sns/kakao.png";
-import Feed from "../../../../assets/sns/feed.png";
-import Story from "../../../../assets/sns/story.png";
+import Kakao from "../../../../assets/image/sns/kakao.png";
+import Feed from "../../../../assets/image/sns/feed.png";
+import Story from "../../../../assets/image/sns/story.png";
 
 
 const ManualMarketingCameraFinal = () => {
