@@ -137,7 +137,10 @@ const AdsReserve = (data) => {
 
 
     return (
-        <div className="bg-gray-100 flex  h-full ">
+        <div className="bg-gray-100 flex h-full">
+            <style>
+                {`div::-webkit-scrollbar {display: none}`}
+            </style>
             <div className="bg-white w-full overflow-auto">
                 {/* 로딩 화면 */}
                 <div className=''>
@@ -294,13 +297,13 @@ const AdsReserve = (data) => {
                             </div>
                         </div>
                         {/* 바텀시트 */}
-                        <BottomSheet isOpen={isSheetOpen} onClose={closeSheet} height="h-[80vh]">
+                        <BottomSheet isOpen={isSheetOpen} onClose={closeSheet} height="h-[90vh]">
                             <AdsReserveContent
                                 onClose={closeSheet}
                                 onCreated={handleReserveCreated}
                             />
                         </BottomSheet>
-                        <BottomSheet isOpen={isEditSheetOpen} onClose={closeEditSheet} height="h-[80vh]">
+                        <BottomSheet isOpen={isEditSheetOpen} onClose={closeEditSheet} height="h-[90vh]">
                             <AdsReserveContent
                                 onClose={closeEditSheet}
                                 mode="edit" // ✅ 구분용
