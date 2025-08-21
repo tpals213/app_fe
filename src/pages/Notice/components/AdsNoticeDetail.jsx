@@ -32,7 +32,7 @@ const AdsNoticeDetail = () => {
             </button>
 
             <h2 className="text-2xl font-bold pb-4">{notice.notice_title}</h2>
-            <p className="text-gray-600 pb-4">{notice.notice_content}</p>
+            <p className="text-gray-600 pb-4 whitespace-pre-line">{notice.notice_content}</p>
             <p className="text-gray-400 text-sm pb-8">{notice.created_at}</p>
 
             {/* 목록으로 돌아가기 */}

@@ -30,7 +30,7 @@ const ManualMarketingCameraLoading = () => {
 
       const formData = new FormData();
 
-      // 업로드 함수: URL을 반환
+      // 카톡 업로드 함수: URL을 반환
       const uploadToKakao = async (file) => {
         const Kakao = await loadKakaoSdk();
         const res = await Kakao.Share.uploadImage({ file: [file] });
@@ -39,7 +39,7 @@ const ManualMarketingCameraLoading = () => {
 
       let uploadedImageUrl = null;
 
-      if (style === "배경 AI변경") {
+      if (style === "배경 AI변경" && !data.bg_prompt) {
         try {
           uploadedImageUrl = await uploadToKakao(data.imageFile); // 업로드 완료 대기
           formData.append("image_url", uploadedImageUrl);
@@ -51,9 +51,9 @@ const ManualMarketingCameraLoading = () => {
         }
       }
 
-      // if (uploadedImageUrl) {
-      //   formData.append("image_url", uploadedImageUrl);
-      // }
+      if (uploadedImageUrl) {
+        formData.append("image_url", uploadedImageUrl);
+      }
 
       if (data.imageFile) {
         formData.append("image", data.imageFile);
