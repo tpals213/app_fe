@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import AdsSwiper from "../../../Ads/components/detailComponents/AdsSwiper";
 import SelectOptionButton from "../../../AutoMarketing/components/detailComponents/SelectOptionButton";
 import InstaTextArea from "../../../AutoMarketing/components/detailComponents/InstaTextArea";
-import RetryColor from "../../../../assets/main/retry_color.png"
+import RetryColor from "../../../../assets/image/main/retry_color.png"
 import BottomSheet from "../../../AutoMarketing/components/detailComponents/BottomSheet/BottomSheet";
 import AgeOptionSheet from "../../../AutoMarketing/components/detailComponents/BottomSheet/AgeOptinSheet";
 import TitleOptionSheet from "../../../AutoMarketing/components/detailComponents/BottomSheet/TitleOptionSheet";

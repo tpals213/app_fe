@@ -1,14 +1,14 @@
 import React, { useRef, useEffect, useState } from "react";
 import "../../../../styles/drag.css";
-import Auto from "../../../../assets/main/auto_icon.png";
-import Passive from "../../../../assets/main/camera_icon.png";
-import Event from "../../../../assets/main/event_icon.png";
-import OneToOne from "../../../../assets/main/1_to_1_icon.png";
-// import Banner from "../../../../assets/main/banner_icon.png";
-// import Content from "../../../../assets/main/content_icon.png";
-// import Message from "../../../../assets/main/message_icon.png";
-// import Name from "../../../../assets/main/name_icon.png";
-// import Model from "../../../../assets/main/model_icon.png";
+import Auto from "../../../../assets/image/main/auto_icon.png";
+import Passive from "../../../../assets/image/main/camera_icon.png";
+import Event from "../../../../assets/image/main/event_icon.png";
+import OneToOne from "../../../../assets/image/main/1_to_1_icon.png";
+// import Banner from "../../../../assets/image/main/banner_icon.png";
+// import Content from "../../../../assets/image/main/content_icon.png";
+// import Message from "../../../../assets/image/main/message_icon.png";
+// import Name from "../../../../assets/image/main/name_icon.png";
+// import Model from "../../../../assets/image/main/model_icon.png";
 
 
 import { useNavigate } from "react-router-dom";

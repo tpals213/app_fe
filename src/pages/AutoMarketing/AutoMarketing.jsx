@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom"; // ✅ import!
 // import Back from "../../assets/image/login/back_icon.png";
 import { useLocation } from "react-router-dom";
-import Next from "../../assets/main/next.png";
+import Next from "../../assets/image/main/next.png";
 import axios from "axios";
 import "../../styles/scroll.css"; // 오타 없이 정확하게!
 import { FiArrowLeft } from "react-icons/fi";

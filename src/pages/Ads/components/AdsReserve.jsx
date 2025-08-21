@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 // import Back from "../../assets/image/login/back_icon.png";
-import Next from "../../../assets/main/next.png";
-import Reserve from "../../../assets/main/reserve.png"
+import Next from "../../../assets/image/main/next.png";
+import Reserve from "../../../assets/image/main/reserve.png"
 import axios from "axios";
 import "../../../styles/scroll.css"; // 오타 없이 정확하게!
 import BottomSheet from "../../AutoMarketing/components/detailComponents/BottomSheet/BottomSheet"

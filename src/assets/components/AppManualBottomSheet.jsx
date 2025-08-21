@@ -1,6 +1,6 @@
 // AppManualBottomSheet.jsx
 import React from "react";
-import adsExample from "../../assets/main/AppBottom.png";
+import adsExample from "../../assets/image/main/AppBottom.png";
 
 const AppManualBottomSheet = () => {
     return (

@@ -9,7 +9,7 @@ import { useNavigate } from "react-router-dom";
 import AppManualBottomSheet from "./AppManualBottomSheet";
 import axios from "axios";
 import BottomSheet from "../../pages/AutoMarketing/components/detailComponents/BottomSheet/BottomSheet";
-import BannerFilter from "../main/banner_gr.png"
+import BannerFilter from "../image/main/banner_gr.png"
 
 const AdsHeader = ({ imageList, data }) => {
     const navigate = useNavigate();
@@ -81,17 +81,17 @@ const AdsHeader = ({ imageList, data }) => {
     ];
 
     const hardcodedImage = {
-        path: require("../../assets/main/header.png"),
+        path: require("../../assets/image/main/header.png"),
         design_id: 99,
     };
 
     const headerImage2 = {
-        path: require("../../assets/main/headerImage2.gif"),
+        path: require("../../assets/image/main/headerImage2.gif"),
         design_id: 100,
     };
 
     const headerImage3 = {
-        path: require("../../assets/main/headerImage3.png"),
+        path: require("../../assets/image/main/headerImage3.png"),
         design_id: 101,
     };
 

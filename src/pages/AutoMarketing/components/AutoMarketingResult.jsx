@@ -4,7 +4,7 @@ import AdsSwiper from "../../Ads/components/detailComponents/AdsSwiper";
 // import AdsSlider from "../../Ads/components/detailComponents/AdsSlider";
 import SelectOptionButton from "../components/detailComponents/SelectOptionButton"
 import InstaTextArea from "../components/detailComponents/InstaTextArea"
-import RetryColor from "../../../assets/main/retry_color.png"
+import RetryColor from "../../../assets/image/main/retry_color.png"
 import BottomSheet from "./detailComponents/BottomSheet/BottomSheet";
 import AgeOptionSheet from "./detailComponents/BottomSheet/AgeOptinSheet";
 import TitleOptionSheet from "./detailComponents/BottomSheet/TitleOptionSheet"

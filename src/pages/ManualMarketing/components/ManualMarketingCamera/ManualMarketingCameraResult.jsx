@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import AdsSwiper from "../../../Ads/components/detailComponents/AdsSwiper";
-import RetryColor from "../../../../assets/main/retry_color.png";
+import RetryColor from "../../../../assets/image/main/retry_color.png";
 import { toCanvas } from "html-to-image";
 import { X } from "lucide-react";
 import CameraRegenBottomSheet from "./components/CameraRegenBottomSheet";

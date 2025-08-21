@@ -7,7 +7,7 @@ import { useLocation } from "react-router-dom";
 import { format } from 'date-fns';
 import axios from 'axios';
 import AdsHeader from '../../assets/components/AdsHeader';
-import Main from "../../assets/main/main.png"
+import Main from "../../assets/image/main/main.png"
 import useImageListStore from '../../stores/imageList';
 import useMainAppDataStore from '../../stores/mainAppData';
 
