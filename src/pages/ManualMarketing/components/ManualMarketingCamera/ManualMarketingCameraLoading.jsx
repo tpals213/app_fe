@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
 import useTokenInfo from "../../../../hooks/useTokenInfo";
 import FlipNumbers from "react-flip-numbers";
-import { loadKakaoSdk } from "../../../../hooks/loadKakaoSdk";
+// import { loadKakaoSdk } from "../../../../hooks/loadKakaoSdk";
 
 const ManualMarketingCameraLoading = () => {
   const location = useLocation();
@@ -30,26 +30,26 @@ const ManualMarketingCameraLoading = () => {
 
       const formData = new FormData();
 
-      // 업로드 함수: URL을 반환
-      const uploadToKakao = async (file) => {
-        const Kakao = await loadKakaoSdk();
-        const res = await Kakao.Share.uploadImage({ file: [file] });
-        return res?.infos?.original?.url ?? null;
-      };
+      // 카톡 업로드 함수: URL을 반환
+      // const uploadToKakao = async (file) => {
+      //   const Kakao = await loadKakaoSdk();
+      //   const res = await Kakao.Share.uploadImage({ file: [file] });
+      //   return res?.infos?.original?.url ?? null;
+      // };
 
-      let uploadedImageUrl = null;
+      // let uploadedImageUrl = null;
 
-      if (style === "배경 AI변경") {
-        try {
-          uploadedImageUrl = await uploadToKakao(data.imageFile); // 업로드 완료 대기
-          formData.append("image_url", uploadedImageUrl);
-        } catch (e) {
-          console.error("카카오 업로드 실패:", e);
-          alert(e.message || "업로드 중 오류가 발생했습니다.");
-          navigate(-1);
-          return;
-        }
-      }
+      // if (style === "배경 AI변경") {
+      //   try {
+      //     uploadedImageUrl = await uploadToKakao(data.imageFile); // 업로드 완료 대기
+      //     formData.append("image_url", uploadedImageUrl);
+      //   } catch (e) {
+      //     console.error("카카오 업로드 실패:", e);
+      //     alert(e.message || "업로드 중 오류가 발생했습니다.");
+      //     navigate(-1);
+      //     return;
+      //   }
+      // }
 
       // if (uploadedImageUrl) {
       //   formData.append("image_url", uploadedImageUrl);
