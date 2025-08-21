@@ -153,16 +153,16 @@ const ManualMarketingCameraResult = () => {
         //         setUploadImages([...uploadImages, [imageSrc][index]]);
         //     }
         // } else {
-            // 단일 선택만 가능
-            if (checkImages.includes(index)) {
-                // 이미 선택된 이미지를 클릭하면 선택 해제
-                setCheckImages([]);
-                // setUploadImages([]);
-            } else {
-                // 새로운 이미지를 선택
-                setCheckImages([index]);
-                // setUploadImages([[imageSrc][index]]);
-            }
+        // 단일 선택만 가능
+        if (checkImages.includes(index)) {
+            // 이미 선택된 이미지를 클릭하면 선택 해제
+            setCheckImages([]);
+            // setUploadImages([]);
+        } else {
+            // 새로운 이미지를 선택
+            setCheckImages([index]);
+            // setUploadImages([[imageSrc][index]]);
+        }
         // }
     };
 
@@ -222,7 +222,12 @@ const ManualMarketingCameraResult = () => {
             const templateElement = document.getElementById(
                 `template_${titlePath}_${useOptionPath}_${index}`
             );
-            if (!templateElement)
+
+            if (!index) {
+                alert("템플릿이 적용된 이미지를 선택해 주세요.");
+                setIsLoading(false);
+                return;
+            } else if (!templateElement)
                 throw new Error("템플릿 요소를 찾을 수 없습니다.");
 
             // ✅ 깜빡임 제거 (클래스 교체)
@@ -251,7 +256,7 @@ const ManualMarketingCameraResult = () => {
                     couponEl.className = "w-16 h-16 object-contain";
                     couponEl.style.position = "absolute";
                     couponEl.style.bottom = "28px";   // AdsSwiper onSave와 동일 좌표
-                    couponEl.style.right  = "20px";
+                    couponEl.style.right = "20px";
                     couponEl.style.zIndex = "99";
                     // 템플릿 루트가 기준이 되도록
                     if (getComputedStyle(templateElement).position === "static") {
@@ -272,7 +277,7 @@ const ManualMarketingCameraResult = () => {
                     window.Android?.shareInstagramImageOnly(imageData);
                 } else if (channel === "인스타그램") {
                     window.Android?.shareInstagramBase64(imageData, instaText);
-                // } else if (channel === "블로그") {
+                    // } else if (channel === "블로그") {
                     //     // 블로그는 앱 전용 공유를 지원하지 않아서 직접 만들어야 함 (manualai 참고)
                 } else {
                     alert("지원하지 않는 채널입니다.");
@@ -503,7 +508,7 @@ const ManualMarketingCameraResult = () => {
                         rows={10}
                         value={instaText}
                         onChange={handleTextChange}
-                        // placeholder="인스타그램 문구를 입력하세요"
+                    // placeholder="인스타그램 문구를 입력하세요"
                     />
                 </div>
             )}
