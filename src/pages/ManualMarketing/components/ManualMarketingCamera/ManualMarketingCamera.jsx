@@ -79,6 +79,7 @@ const ManualMarketingCamera = () => {
     const [selectedTitle, setSelectedTitle] = useState("맞춤주제")
     const [selectedAge, setSelectedAge] = useState("대상고객")
     const [selectedStyle, setSelectedStyle] = useState("스타일")
+    const [selectedBgPrompt, setSelectedBgPrompt] = useState("");
 
     const [activeSheet, setActiveSheet] = useState(null); // ✅ "channel" | "age" | "title" 등
 
@@ -387,8 +388,9 @@ const ManualMarketingCamera = () => {
                     <CameraStyleOptionSheet
                         selected={selectedStyle}
                         aiRecommended={aiStyle}
-                        onSelect={(val) => {
+                        onSelect={(val, prompt) => {
                             setSelectedStyle(val);
+                            setSelectedBgPrompt(prompt || ""); // 프롬프트가 있을 경우 저장
                             setActiveSheet(null);
                             setStyleMsg(false); // 스타일 선택 후 메시지 숨김
                         }}
