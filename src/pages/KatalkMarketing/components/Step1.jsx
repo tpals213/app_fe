@@ -3,8 +3,9 @@ import { X } from "lucide-react";
 
 const Step1 = ({ data, userMenu, updateData, onNext, onHome }) => {
     const [attempted, setAttempted] = useState(false);
-    const isValid = !!data.category || !!data.customMenu?.trim();
-
+    // const isValid = !!data.category || !!data.customMenu?.trim();
+    const customMenu = (data?.customMenu ?? "").trim();
+    const isValid = customMenu.length > 0 && customMenu !== "null";
     const [hasInitialized, setHasInitialized] = useState(false);
 
     useEffect(() => {
@@ -84,7 +85,10 @@ const Step1 = ({ data, userMenu, updateData, onNext, onHome }) => {
                 </button>
 
                 <button
-                    className="flex-1 py-4 rounded-lg bg-[#654AEE] text-white"
+                    // className="flex-1 py-4 rounded-lg bg-[#654AEE] text-white"
+                    className={`flex-1 py-4 rounded-lg text-white ${
+                        isValid ? "bg-[#654AEE]" : "bg-gray-300 cursor-not-allowed"
+                    }`}
                     onClick={() => {
                         setAttempted(true);
                         if (!isValid) return;
