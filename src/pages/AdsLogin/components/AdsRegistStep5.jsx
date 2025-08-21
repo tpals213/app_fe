@@ -1,4 +1,4 @@
-import completeIcon from "../../../assets/login/complete_icon.png";
+import completeIcon from "../../../assets/image/login/complete_icon.png";
 
 
 const AdsRegistStep5 = ({ goToMain }) => {

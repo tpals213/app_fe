@@ -1,11 +1,11 @@
 import React, { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import Bar from "../../../assets/auto/timelinebar.png";
+import Bar from "../../../assets/image/auto/timelinebar.png";
 import Kakao from "../../../assets/sns/kakao.png";
 import Feed from "../../../assets/sns/feed.png";
 // import blog from "../../../assets/sns/blog.png";
 import Story from "../../../assets/sns/story.png";
-// import Save from "../../../assets/auto/save.png";
+// import Save from "../../../assets/image/auto/save.png";
 import BottomSheet from "./detailComponents/BottomSheet/BottomSheet";
 import ReserveOptionSheet from "./detailComponents/BottomSheet/ReserveOptionSheet";
 import axios from "axios";

@@ -1,8 +1,8 @@
 import React from "react";
-import Cafe from "../../../../../../assets/bgExImage/cafe.png";
-import Clothes from "../../../../../../assets/bgExImage/clothes.png";
-import Hair from "../../../../../../assets/bgExImage/hair.png";
-import Meat from "../../../../../../assets/bgExImage/meat.png";
+import Cafe from "../../../../../../assets/image/bgExImage/cafe.png";
+import Clothes from "../../../../../../assets/image/bgExImage/clothes.png";
+import Hair from "../../../../../../assets/image/bgExImage/hair.png";
+import Meat from "../../../../../../assets/image/bgExImage/meat.png";
 import BgPrompts from "./bgPrompts";
 
 // 예시 이미지 + 프롬프트 매핑

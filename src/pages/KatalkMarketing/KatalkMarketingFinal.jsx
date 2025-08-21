@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import Bar from "../../assets/auto/timelinebar.png";
+import Bar from "../../assets/image/auto/timelinebar.png";
 // import Kakao from "../../assets/sns/kakao.png";
 // import Feed from "../../assets/sns/feed.png";
 // import Story from "../../assets/sns/story.png";

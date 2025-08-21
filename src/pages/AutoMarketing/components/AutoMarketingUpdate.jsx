@@ -8,7 +8,7 @@ import "react-day-picker/dist/style.css";
 import { useNavigate } from "react-router-dom";
 import { X } from "lucide-react"; // 또는 다른 아이콘 패키지
 import axios from "axios";
-import Delete from "../../../assets/auto/delete_icon.png"
+import Delete from "../../../assets/image/auto/delete_icon.png"
 
 
 const AutoMarketingUpdate = () => {

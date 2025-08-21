@@ -2,12 +2,12 @@ import React, { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import Icon from "../../assets/icon/wizMarket_icon.png";
-// import appleLogo from "../../assets/login/apple_icon.png";
-// import googleLogo from "../../assets/login/google_icon.png";
-// import naverLogo from "../../assets/login/naver_icon.png";
-import kakao from "../../assets/login/kakao_icon.png";
-// import naver from "../../assets/login/naver_icon.png";
-import google from "../../assets/login/google_icon.png";
+// import appleLogo from "../../assets/image/login/apple_icon.png";
+// import googleLogo from "../../assets/image/login/google_icon.png";
+// import naverLogo from "../../assets/image/login/naver_icon.png";
+import kakao from "../../assets/image/login/kakao_icon.png";
+// import naver from "../../assets/image/login/naver_icon.png";
+import google from "../../assets/image/login/google_icon.png";
 
 const AdsLogin = () => {
 

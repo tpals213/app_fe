@@ -1,4 +1,4 @@
-import registIcon from "../../../assets/login/regist.gif";
+import registIcon from "../../../assets/image/login/regist.gif";
 import wizAdIcon from "../../../assets/icon/wizAd_icon.png";
 
 const AdsRegistStep0 = ({ onNext }) => {

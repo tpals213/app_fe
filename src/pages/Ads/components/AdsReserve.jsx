@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-// import Back from "../../assets/login/back_icon.png";
+// import Back from "../../assets/image/login/back_icon.png";
 import Next from "../../../assets/main/next.png";
 import Reserve from "../../../assets/main/reserve.png"
 import axios from "axios";
