@@ -126,17 +126,17 @@ const CameraRegenBottomSheet = ({
                             홍보채널, 홍보주제, 타깃고객, 이미지 스타일 등을 다시 설정해서 홍보 이미지를 생성하실 수 있습니다.
                         </p>
 
-                        <div className="flex flex-row items-center justify-center gap-2 pt-4 whitespace-nowrap text-center">
-                            <div className="bg-gray-300 px-4 py-2 rounded-lg w-full" onClick={() => setOpenChannelSheet(true)}>
+                        <div className="flex flex-wrap items-center justify-start gap-2 pt-4">
+                            <div className="bg-gray-300 px-4 py-2 rounded-lg shrink-0 whitespace-nowrap" onClick={() => setOpenChannelSheet(true)}>
                                 <button>{regenChannel}</button>
                             </div>
-                            <div className="bg-gray-300 px-4 py-2 rounded-lg w-full" onClick={() => setOpenTitleSheet(true)}>
+                            <div className="bg-gray-300 px-4 py-2 rounded-lg" onClick={() => setOpenTitleSheet(true)}>
                                 <button>{regenTitle}</button>
                             </div>
-                            <div className="bg-gray-300 px-4 py-2 rounded-lg w-full" onClick={() => setOpenAgeSheet(true)}>
+                            <div className="bg-gray-300 px-4 py-2 rounded-lg" onClick={() => setOpenAgeSheet(true)}>
                                 <button>{regenAge}</button>
                             </div>
-                            <div className="bg-gray-300 px-4 py-2 rounded-lg w-full" onClick={() => setOpenStyleSheet(true)}>
+                            <div className="bg-gray-300 px-4 py-2 rounded-lg" onClick={() => setOpenStyleSheet(true)}>
                                 <button>{regenStyle}</button>
                             </div>
                         </div>
