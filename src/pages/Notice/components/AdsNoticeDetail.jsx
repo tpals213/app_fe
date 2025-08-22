@@ -3,6 +3,15 @@ import { useLocation, useNavigate } from 'react-router-dom';
 // import { FiArrowLeft } from 'react-icons/fi';
  import { X } from "lucide-react";
 
+ const formatDate = (dateString) => {
+  const d = new Date(dateString);
+  if (isNaN(d)) return "";
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const dd = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${dd}`;
+};
+
 const AdsNoticeDetail = () => {
     const location = useLocation();
     const { notice, storeBusinessNumber } = location.state || {};
@@ -33,7 +42,7 @@ const AdsNoticeDetail = () => {
 
             <h2 className="text-2xl font-bold pb-4">{notice.notice_title}</h2>
             <p className="text-gray-600 pb-4 whitespace-pre-line">{notice.notice_content}</p>
-            <p className="text-gray-400 text-sm pb-8">{notice.created_at}</p>
+            <p className="text-gray-400 text-sm pb-8">{formatDate(notice.created_at)}</p>
 
             {/* 목록으로 돌아가기 */}
             <div>

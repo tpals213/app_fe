@@ -263,13 +263,18 @@ const MyCalendar = () => {
                     >
                         <X className="text-xl" />
                     </button>
-                    <h1 className="text-xl font-bold">마케팅 기록</h1>
+                    <h1 className="text-xl font-bold">월별 마케팅 기록</h1>
 
                 </div>
 
 
                 <div className="flex justify-around pb-6 text-center text-xs text-gray-500">
-                    <div>
+                    <div
+                        className="cursor-pointer"
+                        onClick={() => navigate("/myrecord", {
+                            state: { title: "인스타그램", recordList: records, channelType: "instagram" }
+                        })}
+                    >
                         <p className="text-base font-semibold text-black">{channelCounts.instagram}</p>
                         인스타그램
                     </div>
@@ -281,7 +286,12 @@ const MyCalendar = () => {
                         <p className="text-base font-semibold text-black">{channelCounts.band}</p>
                         밴드
                     </div> */}
-                    <div>
+                    <div
+                        className="cursor-pointer"
+                        onClick={() => navigate("/myrecord", {
+                            state: { title: "카카오톡", recordList: records, channelType: "kakao" }
+                        })}
+                    >
                         <p className="text-base font-semibold text-black">{channelCounts.kakao}</p>
                         카카오톡
                     </div>

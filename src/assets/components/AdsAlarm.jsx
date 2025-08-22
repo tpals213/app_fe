@@ -78,7 +78,7 @@ const AdsAlarm = (data) => {
                     className="relative z-[1000]"
                     onClick={(e) => e.stopPropagation()}   // ← 내부 클릭은 닫기 방지
                 >
-                    <div className="absolute -right-2 top-3 w-52 max-h-60 bg-white border border-gray-200 rounded-md shadow-lg z-[50] overflow-y-auto">
+                    <div className="absolute -right-2 top-3 w-64 max-h-40 bg-white border border-gray-200 rounded-md shadow-lg z-[50] overflow-y-auto">
 
                         {/* 공지사항 */}
                         {notices.length > 0 ? (
@@ -90,13 +90,13 @@ const AdsAlarm = (data) => {
                                         className="p-4 border-b border-gray-100 cursor-pointer"
                                         onClick={() => handleNoticeClick(notice)}
                                     >
-                                        <p className="text-sm font-semibold flex items-center gap-1">
+                                        <p className="text-sm font-semibold items-center gap-1 line-clamp-1">
                                             {notice.notice_title}
                                             {isUnread && (
                                                 <span className="pl-1 w-2 h-2 bg-red-500 rounded-full" />
                                             )}
                                         </p>
-                                        <p className="text-sm text-gray-600 line-clamp-2">
+                                        <p className="text-sm text-gray-600 line-clamp-1">
                                             {notice.notice_content}
                                         </p>
                                     </div>
