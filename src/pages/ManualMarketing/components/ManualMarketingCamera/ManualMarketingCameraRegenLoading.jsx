@@ -115,7 +115,7 @@ const ManualMarketingCameraRegenLoading = () => {
       } catch (error) {
         console.error("요청 실패:", error);
         alert("이미지 생성에 실패하였습니다.");
-        navigate(`/manual/marketing`, {state: data});
+        navigate(`/ads/main`, {state: storeBusinessNumber});
       }
     };
 
