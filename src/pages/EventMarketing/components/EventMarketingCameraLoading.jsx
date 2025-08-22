@@ -30,7 +30,7 @@ const EventMarketingCameraLoading = () => {
 
     const timers = [];
 
-    const fetchData = async () => {
+    const fetchData = async (timers, token) => {
       setStepStates(["loading", "idle", "idle"]);
       timers.push(setTimeout(() => setStepStates(["done", "loading", "idle"]), 1200));
       timers.push(setTimeout(() => setStepStates(["done", "done", "loading"]), 2200));
@@ -46,7 +46,7 @@ const EventMarketingCameraLoading = () => {
 
       let uploadedImageUrl = null;
 
-      if (data.style === "배경 AI변경") {
+      if (style === "배경 AI변경") {
         try {
           uploadedImageUrl = await uploadToKakao(data.imageFile); // 업로드 완료 대기
           formData.append("image_url", uploadedImageUrl);
@@ -93,6 +93,15 @@ const EventMarketingCameraLoading = () => {
         const MIN_DISPLAY_TIME = 3000;
         const remaining = elapsed < MIN_DISPLAY_TIME ? MIN_DISPLAY_TIME - elapsed : 0;
 
+        // token 차감
+        if (style === "배경 AI변경" && response.status === 200) {
+          try {
+            await deductToken(token);
+          } catch (err) {
+            console.error("토큰 차감 실패: ", err)
+          }
+        }
+
         // ✅ 스타일 완료 표시
         timers.push(setTimeout(() => {
           setStepStates(["done", "done", "done"]);
@@ -111,34 +120,31 @@ const EventMarketingCameraLoading = () => {
 
       } catch (error) {
         console.error("요청 실패:", error);
-        alert("오류 발생");
-        navigate(-1);
+        alert("이미지 생성에 실패하였습니다.");
+        navigate(-2);
       }
     };
 
     const tokenRun = async () => {
       if (style === "배경 AI변경") {
         try {
-          const total = await fetchTokenInfo();
-          if (!Number.isFinite(total) || total <= 0) {
+          const token = await fetchTokenInfo();
+          if (!Number.isFinite(token) || token <= 0) {
             alert("이용 가능한 토큰이 없습니다. 결제 페이지로 이동합니다.");
             return navigate("/myticket", { state: { storeBusinessNumber } });
           }
 
-          await deductToken(total); // ✅ 이 시점에서만 차감
-          await fetchData(); // ✅ 차감 성공 후에만 생성 요청
+          await fetchData(timers, token); 
         } catch (err) {
           console.error("토큰 검사 중 오류:", err);
           alert("토큰 정보를 불러오는 중 오류가 발생했습니다.");
           navigate("/myticket", { state: { storeBusinessNumber } });
         }
       } else {
-        // setIsTokenLoading(true);
         fetchTokenInfo()
           .catch(() => { })
-          // .finally(() => setIsTokenLoading(false));
 
-        await fetchData();
+        await fetchData(timers, null);
       }
     };
 

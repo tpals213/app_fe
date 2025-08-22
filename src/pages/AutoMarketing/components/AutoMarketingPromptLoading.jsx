@@ -21,7 +21,7 @@ const AutoMarketingPromptLoading = () => {
     useEffect(() => {
         const timers = [];
 
-        const sendGenerateRequest = async () => {
+        const sendGenerateRequest = async (timers, token) => {
             // 단계별 메시지 시작
             setStepStates(["loading", "idle", "idle"]);
             timers.push(setTimeout(() => setStepStates(["done", "loading", "idle"]), 1200));
@@ -58,6 +58,14 @@ const AutoMarketingPromptLoading = () => {
                 const MIN_DISPLAY_TIME = 3000;
                 const remaining = elapsed < MIN_DISPLAY_TIME ? MIN_DISPLAY_TIME - elapsed : 0;
 
+                if (response.status === 200) {
+                    try {
+                        await deductToken(token);
+                    } catch (err) {
+                        console.error("토큰 차감 실패: ", err)
+                    }
+                }
+
                 // ✅ 스타일 분석 완료 메시지를 응답 기준으로 보여줌
                 timers.push(setTimeout(() => {
                     setStepStates(["done", "done", "done"]);
@@ -74,7 +82,7 @@ const AutoMarketingPromptLoading = () => {
 
             } catch (error) {
                 console.error("자동화 광고 생성 중 오류:", error);
-                alert("광고 생성에 실패했습니다. 다시 시도해주세요.");
+                alert("이미지 생성에 실패하였습니다.");
                 navigate(-1);
             }
         };
@@ -87,8 +95,7 @@ const AutoMarketingPromptLoading = () => {
                     return navigate("/myticket", { state: { storeBusinessNumber } });
                 }
 
-                await deductToken(total); // ✅ 이 시점에서만 차감
-                await sendGenerateRequest(); // ✅ 차감 성공 후에만 생성 요청
+                await sendGenerateRequest(timers, total);
             } catch (err) {
                 console.error("토큰 검사 중 오류:", err);
                 alert("토큰 정보를 불러오는 중 오류가 발생했습니다.");
@@ -147,7 +154,7 @@ const AutoMarketingPromptLoading = () => {
                         </div>
                     </>
                 ) : (
-                        `(잔여 토큰 로딩중...)`
+                    `(잔여 토큰 로딩중...)`
                 )}
             </div>
             <p className="text-center font-semibold pb-4">조금만 기다려주세요...</p>

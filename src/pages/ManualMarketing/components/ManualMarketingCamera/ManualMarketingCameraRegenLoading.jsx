@@ -22,7 +22,7 @@ const ManualMarketingCameraRegenLoading = () => {
   useEffect(() => {
     const timers = [];
 
-    const fetchData = async () => {
+    const fetchData = async (timers, token) => {
       // 1단계: 홍보메뉴 시작
       setStepStates(["loading", "idle", "idle"]);
 
@@ -87,6 +87,15 @@ const ManualMarketingCameraRegenLoading = () => {
         const MIN_DISPLAY_TIME = 3000;
         const remaining = elapsed < MIN_DISPLAY_TIME ? MIN_DISPLAY_TIME - elapsed : 0;
 
+        // 토큰 차감
+        if (style === "배경 AI변경" && response.status === 200) {
+          try {
+            await deductToken(token);
+          } catch (err) {
+            console.error("토큰 차감 실패: ", err);
+          }
+        }
+
         // ✅ 마지막 문구는 API 응답 직전에 맞춰 출력
         timers.push(setTimeout(() => {
           setStepStates(["done", "done", "done"]);
@@ -105,11 +114,12 @@ const ManualMarketingCameraRegenLoading = () => {
 
       } catch (error) {
         console.error("요청 실패:", error);
-        alert("오류 발생");
-        navigate(-1);
+        alert("이미지 생성에 실패하였습니다.");
+        navigate(`/manual/marketing`, {state: data});
       }
     };
 
+    //토큰 유무 검사
     const tokenRun = async () => {
       if (style === "배경 AI변경") {
         try {
@@ -119,20 +129,16 @@ const ManualMarketingCameraRegenLoading = () => {
             return navigate("/myticket", { state: { storeBusinessNumber } });
           }
 
-          await deductToken(total); // ✅ 이 시점에서만 차감
-          await fetchData(); // ✅ 차감 성공 후에만 생성 요청
+          await fetchData(timers, fetchData);
         } catch (err) {
           console.error("토큰 검사 중 오류:", err);
           alert("토큰 정보를 불러오는 중 오류가 발생했습니다.");
           navigate("/myticket", { state: { storeBusinessNumber } });
         }
       } else {
-        // setIsTokenLoading(true);
-        fetchTokenInfo()
-          .catch(() => { })     // 실패해도 UI는 유지
-          // .finally(() => setIsTokenLoading(false));
+        fetchTokenInfo().catch(() => { })     // 실패해도 UI는 유지
 
-        await fetchData();
+        await fetchData(timers, fetchData);
       }
     };
 
@@ -141,12 +147,6 @@ const ManualMarketingCameraRegenLoading = () => {
     return () => timers.forEach(clearTimeout);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  //   fetchData();
-
-  //   return () => timers.forEach(clearTimeout);
-  // }, [data, navigate]);
-
 
 
   // ✅ JSX 밖에 renderStep 함수 선언

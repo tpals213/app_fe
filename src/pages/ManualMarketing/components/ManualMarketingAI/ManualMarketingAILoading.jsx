@@ -21,7 +21,7 @@ const ManualMarketingAILoading = () => {
         localStorage.setItem("customMenu", manualData.customMenu)
         let timers = [];
 
-        const sendGenerateRequest = async () => {
+        const sendGenerateRequest = async (timers, token) => {
             setStepStates(["loading", "idle", "idle"]);
 
             timers.push(setTimeout(() => setStepStates(["done", "loading", "idle"]), 1200));
@@ -41,6 +41,14 @@ const ManualMarketingAILoading = () => {
                 const minVisible = 3000; // 최소 전체 로딩 시간
                 const remaining = elapsed < minVisible ? minVisible - elapsed : 0;
 
+                if (response.status === 200) {
+                    try {
+                        await deductToken(token);
+                    } catch (err) {
+                        console.error("토큰 차감 실패: ", err)
+                    }
+                }
+
                 timers.push(setTimeout(() => {
                     setStepStates(["done", "done", "done"]);
                 }, remaining)); // ✅ 마지막 문구도 응답 직전 타이밍에 맞춰 띄움
@@ -55,7 +63,7 @@ const ManualMarketingAILoading = () => {
 
             } catch (error) {
                 console.error("자동화 광고 생성 중 오류:", error);
-                alert("광고 생성에 실패했습니다. 다시 시도해주세요.");
+                alert("이미지 생성에 실패하였습니다.");
                 navigate(-1);
             }
         };
@@ -68,8 +76,7 @@ const ManualMarketingAILoading = () => {
                     return navigate("/myticket", { state: { storeBusinessNumber } });
                 }
 
-                await deductToken(total); // ✅ 이 시점에서만 차감
-                await sendGenerateRequest(); // ✅ 차감 성공 후에만 생성 요청
+                await sendGenerateRequest(timers, total);
             } catch (err) {
                 console.error("토큰 검사 중 오류:", err);
                 alert("토큰 정보를 불러오는 중 오류가 발생했습니다.");
@@ -133,7 +140,7 @@ const ManualMarketingAILoading = () => {
                         </div>
                     </>
                 ) : (
-                        `(잔여 토큰 로딩중...)`
+                    `(잔여 토큰 로딩중...)`
                 )}
             </div>
             <p className="text-center font-semibold pb-4">조금만 기다려주세요...</p>

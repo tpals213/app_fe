@@ -23,7 +23,7 @@ const ManualMarketingCameraLoading = () => {
   useEffect(() => {
     const timers = [];
 
-    const fetchData = async () => {
+    const fetchData = async (timers, token) => {
       setStepStates(["loading", "idle", "idle"]);
       timers.push(setTimeout(() => setStepStates(["done", "loading", "idle"]), 1200));
       timers.push(setTimeout(() => setStepStates(["done", "done", "loading"]), 2200));
@@ -91,6 +91,14 @@ const ManualMarketingCameraLoading = () => {
         const MIN_DISPLAY_TIME = 3000;
         const remaining = elapsed < MIN_DISPLAY_TIME ? MIN_DISPLAY_TIME - elapsed : 0;
 
+        if (style === "배경 AI변경" && response.status===200) {
+          try{
+            await deductToken(token);
+          } catch (err) {
+            console.error("토큰 차감 실패: ", err);
+          }
+        }
+
         // ✅ 스타일 완료 표시
         timers.push(setTimeout(() => {
           setStepStates(["done", "done", "done"]);
@@ -109,7 +117,7 @@ const ManualMarketingCameraLoading = () => {
 
       } catch (error) {
         console.error("요청 실패:", error);
-        alert("오류 발생");
+        alert("이미지 생성에 실패하였습니다.");
         navigate(-1);
       }
     };
@@ -123,8 +131,7 @@ const ManualMarketingCameraLoading = () => {
             return navigate("/myticket", { state: { storeBusinessNumber } });
           }
 
-          await deductToken(total); // ✅ 이 시점에서만 차감
-          await fetchData(); // ✅ 차감 성공 후에만 생성 요청
+          await fetchData(timers, fetchData);
         } catch (err) {
           console.error("토큰 검사 중 오류:", err);
           alert("토큰 정보를 불러오는 중 오류가 발생했습니다.");
@@ -134,9 +141,9 @@ const ManualMarketingCameraLoading = () => {
         // setIsTokenLoading(true);
         fetchTokenInfo()
           .catch(() => { })     // 실패해도 UI는 유지
-          // .finally(() => setIsTokenLoading(false));
+        // .finally(() => setIsTokenLoading(false));
 
-        await fetchData();
+        await fetchData(timers, null);
       }
     };
 
@@ -203,7 +210,7 @@ const ManualMarketingCameraLoading = () => {
               />
             </div>
           </>
-        ) }
+        )}
       </div>
       <p className="text-center font-semibold pb-4">조금만 기다려주세요...</p>
       <p className="text-center font-bold text-lg pb-2">내 가게에 딱! 맞는</p>

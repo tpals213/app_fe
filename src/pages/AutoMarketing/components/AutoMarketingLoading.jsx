@@ -19,7 +19,7 @@ const AutoMarketingLoading = () => {
   useEffect(() => {
     const timers = [];
 
-    const sendGenerateRequest = async () => {
+    const sendGenerateRequest = async (timers, total) => {
       // 단계별 상태 변경
       setStepStates(["loading", "idle", "idle"]);
       timers.push(setTimeout(() => setStepStates(["done", "loading", "idle"]), 1200));
@@ -40,6 +40,14 @@ const AutoMarketingLoading = () => {
         const MIN_DISPLAY_TIME = 3000;
         const remaining = elapsed < MIN_DISPLAY_TIME ? MIN_DISPLAY_TIME - elapsed : 0;
 
+        if (response.status === 200) {
+          try {
+            await deductToken(total);
+          } catch (err) {
+            console.error("토큰 차감 실패: ", err)
+          }
+        }
+
         // ✅ 스타일 분석 완료 문구는 응답 직전에 등장
         timers.push(setTimeout(() => {
           setStepStates(["done", "done", "done"]);
@@ -55,7 +63,7 @@ const AutoMarketingLoading = () => {
 
       } catch (error) {
         console.error("자동화 광고 생성 중 오류:", error);
-        alert("광고 생성에 실패했습니다. 다시 시도해주세요.");
+        alert("이미지 생성에 실패하였습니다.");
         navigate(-1);
       }
     };
@@ -68,8 +76,7 @@ const AutoMarketingLoading = () => {
           return navigate("/myticket", { state: { storeBusinessNumber } });
         }
 
-        await deductToken(total); // ✅ 이 시점에서만 차감
-        await sendGenerateRequest(); // ✅ 차감 성공 후에만 생성 요청
+        await sendGenerateRequest(timers, total);
       } catch (err) {
         console.error("토큰 검사 중 오류:", err);
         alert("토큰 정보를 불러오는 중 오류가 발생했습니다.");
@@ -119,20 +126,20 @@ const AutoMarketingLoading = () => {
           <>
             잔여 토큰{" "}
             <div className="pt-2">
-            <FlipNumbers
-              height={16}
-              width={12}
-              color="#6B21A8"
-              background="transparent"
-              numbers={tokenInfo.total.toString()}
-              play
-              duration={1.3}
-              perspective={80}
-            />
+              <FlipNumbers
+                height={16}
+                width={12}
+                color="#6B21A8"
+                background="transparent"
+                numbers={tokenInfo.total.toString()}
+                play
+                duration={1.3}
+                perspective={80}
+              />
             </div>
           </>
         ) : (
-            `(잔여 토큰 로딩중...)`
+          `(잔여 토큰 로딩중...)`
         )}
       </div>
 

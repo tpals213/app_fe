@@ -25,7 +25,7 @@ const KatalkMarketingCameraLoading = () => {
         const timers = [];
         const isBgAI = data.style === "배경 AI변경";
 
-        const fetchData = async () => {
+        const fetchData = async (timers, token) => {
             setStepStates(["loading", "idle", "idle"]);
             timers.push(setTimeout(() => setStepStates(["done", "loading", "idle"]), 1200));
             timers.push(setTimeout(() => setStepStates(["done", "done", "loading"]), 2200));
@@ -88,6 +88,15 @@ const KatalkMarketingCameraLoading = () => {
                 const MIN_DISPLAY_TIME = 3000;
                 const remaining = elapsed < MIN_DISPLAY_TIME ? MIN_DISPLAY_TIME - elapsed : 0;
 
+                // token 차감
+                if (style === "배경 AI변경" && response.status === 200) {
+                    try {
+                        await deductToken(token);
+                    } catch (err) {
+                        console.error("토큰 차감 실패: ", err)
+                    }
+                }
+
                 // ✅ 스타일 완료 표시
                 timers.push(setTimeout(() => {
                     setStepStates(["done", "done", "done"]);
@@ -106,31 +115,30 @@ const KatalkMarketingCameraLoading = () => {
 
             } catch (error) {
                 console.error("요청 실패:", error);
-                alert("오류 발생");
-                navigate(-1);
+                alert("이미지 생성에 실패하였습니다.");
+                navigate(-2);
             }
         };
 
         const tokenRun = async () => {
             if (isBgAI) {
                 try {
-                    const total = await fetchTokenInfo();
-                    if (!Number.isFinite(total) || total <= 0) {
+                    const token = await fetchTokenInfo();
+                    if (!Number.isFinite(token) || token <= 0) {
                         alert("이용 가능한 토큰이 없습니다. 결제 페이지로 이동합니다.");
                         return navigate("/myticket", { state: { storeBusinessNumber } });
                     }
-                    await deductToken(total);
-                    await fetchData();
+
+                    await fetchData(timers, token);
                 } catch (e) {
                     console.error(e);
                     alert("토큰 정보를 불러오는 중 오류가 발생했습니다.");
                     navigate("/myticket", { state: { storeBusinessNumber } });
                 }
             } else {
-                // setIsTokenLoading(true);
                 fetchTokenInfo()
-                    // .finally(() => setIsTokenLoading(false));
-                await fetchData();
+
+                await fetchData(timers, null);
             }
         };
 
@@ -138,9 +146,7 @@ const KatalkMarketingCameraLoading = () => {
         return () => timers.forEach(clearTimeout);
     }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-    //   fetchData();
-    //   return () => timers.forEach(clearTimeout);
-    // }, [data, navigate]);
+
 
 
 
