@@ -9,7 +9,7 @@ import Admin from "./Admin/Admin"
 import Fee from "./Fee/Fee";
 import AdsLogin from "./AdsLogin/AdsLogin";
 import AdsRegister from "./AdsLogin/AdsRegister";
-
+import AdsIntro from "./AdsLogin/AdsIntro";
 
 import AdsMain from "./Ads/AdsMain";
 import AdsReserve from "./Ads/components/AdsReserve"
@@ -80,7 +80,7 @@ const AdsModalPage = ({ type }) => {
     login: <AdsLogin isOpen={true} onClose={handleClose} storeBusinessNumber={storeBusinessNumber} />,
     appLogin: <AdsLoginApp />,
     register: <AdsRegister />,
-
+    intro: <AdsIntro />,
 
     main: <AdsMain   />,
     reserve: <AdsReserve   />,
