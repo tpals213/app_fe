@@ -14,7 +14,6 @@ import AdsRegister from "./AdsLogin/AdsRegister";
 import AdsMain from "./Ads/AdsMain";
 import AdsReserve from "./Ads/components/AdsReserve"
 
-
 import AdsNotice from "./Notice/AdsNotice";
 import AdsNoticeCreate from "./Notice/components/AdsNoticeCreate";
 import AdsNoticeDetail from "./Notice/components/AdsNoticeDetail";
@@ -65,6 +64,9 @@ import MyTicket from "./MyPage/components/MyTicket";
 import MyCalendar from "./MyPage/components/MyCalendar";
 import MyInfo from "./MyPage/components/MyInfo";
 // import MyUsage from "./MyPage/components/MyUsage";
+
+import CMSMain from "./CMS/Main/Main";
+import BusinessList from "./CMS/BusinessRegister/BusinessList";
 
 const AdsModalPage = ({ type }) => {
   const { storeBusinessNumber, notice_no } = useParams();
@@ -133,6 +135,11 @@ const AdsModalPage = ({ type }) => {
     mycalendar: <MyCalendar />,
     myinfo: <MyInfo  />,
     // myusage: <MyUsage />
+
+    cms : <CMSMain />,
+    businessList : <BusinessList />
+
+
   };
 
   return ComponentMap[type] ?? null;  // 없으면 null 반환
