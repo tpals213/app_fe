@@ -120,7 +120,7 @@ const ManualMarketingCamera = () => {
     const aiChannel = channelMap[channel] || "홍보채널"
     const aiTitle = titleMap[title] || "맞춤주제"
     const aiStyle = styleMap[style] || "스타일"
-    const aiAge = ageMap[age] || "스타일"
+    const aiAge = ageMap[age] || "대상고객"
 
     const handleFileChange = (e) => {
         const file = e.target.files[0];
@@ -158,7 +158,7 @@ const ManualMarketingCamera = () => {
             setSelectedChannel(channelMap[channel] || "홍보채널");
             setSelectedTitle(titleMap[title] || "맞춤주제");
             setSelectedStyle(styleMap[style] || "스타일");
-            setSelectedAge(ageMap[age] || "스타일");
+            setSelectedAge(ageMap[age] || "대상고객");
             // requestAnimationFrame(() => setRevealReco(true));
             setLoading(false);
         }, 700); // 0.7초 후 실행        

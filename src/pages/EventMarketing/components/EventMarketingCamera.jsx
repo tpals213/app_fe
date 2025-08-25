@@ -74,6 +74,7 @@ const EventMarketingCamera = () => {
     const [aiAge, setAiAge] = useState('')
     const [selectedStyle, setSelectedStyle] = useState("스타일")
     const [aiStyle, setAiStyle] = useState("")
+    const [selectedBgPrompt, setSelectedBgPrompt] = useState("");
 
     const [activeSheet, setActiveSheet] = useState(null); // ✅ "channel" | "age" | "title" 등
 
@@ -201,6 +202,7 @@ const EventMarketingCamera = () => {
                     title: selectedTitle,
                     age: selectedAge,
                     style: selectedStyle,
+                    bg_prompt: selectedBgPrompt,
                     customMenu: data.customMenu,
                     customText: data.customText,
                     category: data.detail_category_name,
@@ -300,7 +302,7 @@ const EventMarketingCamera = () => {
                         {isLoading ? (
                             <div className="w-5 h-5 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
                         ) : (
-                                <>
+                            <>
                                 이미지 생성
                             </>
                         )}
@@ -354,8 +356,9 @@ const EventMarketingCamera = () => {
                     <CameraStyleOptionSheet
                         selected={selectedStyle}
                         aiRecommended={aiStyle}
-                        onSelect={(val) => {
+                        onSelect={(val, prompt) => {
                             setSelectedStyle(val);
+                            setSelectedBgPrompt(prompt || "");
                             setActiveSheet(null);
                         }}
                     />

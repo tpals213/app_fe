@@ -76,6 +76,7 @@ const ManualMarketingGallery = () => {
     const [selectedTitle, setSelectedTitle] = useState("맞춤주제")
     const [selectedAge, setSelectedAge] = useState("대상고객")
     const [selectedStyle, setSelectedStyle] = useState("스타일")
+    const [selectedBgPrompt, setSelectedBgPrompt] = useState("");
 
     const [activeSheet, setActiveSheet] = useState(null); // ✅ "channel" | "age" | "title" 등
 
@@ -116,7 +117,7 @@ const ManualMarketingGallery = () => {
     const aiChannel = channelMap[channel] || "홍보채널"
     const aiTitle = titleMap[title] || "맞춤주제"
     const aiStyle = styleMap[style] || "스타일"
-    const aiAge = ageMap[age] || "스타일"
+    const aiAge = ageMap[age] || "대상고객"
 
     const handleFileChange = (e) => {
         const file = e.target.files[0];
@@ -145,7 +146,7 @@ const ManualMarketingGallery = () => {
             setSelectedChannel(channelMap[channel] || "홍보채널");
             setSelectedTitle(titleMap[title] || "맞춤주제");
             setSelectedStyle(styleMap[style] || "스타일");
-            setSelectedAge(ageMap[age] || "스타일");
+            setSelectedAge(ageMap[age] || "대상고객");
             // requestAnimationFrame(() => setRevealReco(true));
             setLoading(false);
         }, 700); // 0.7초 후 실행   
@@ -195,6 +196,7 @@ const ManualMarketingGallery = () => {
                     title: selectedTitle,
                     age: selectedAge,
                     style: selectedStyle,
+                    bg_prompt: selectedBgPrompt, 
                     category: data.detail_category_name,
                     store_name: data.store_name,
                     road_name: data.road_name,
@@ -427,8 +429,9 @@ const ManualMarketingGallery = () => {
                     <CameraStyleOptionSheet
                         selected={selectedStyle}
                         aiRecommended={aiStyle}
-                        onSelect={(val) => {
+                        onSelect={(val, prompt) => {
                             setSelectedStyle(val);
+                            setSelectedBgPrompt(prompt || "");
                             setActiveSheet(null);
                             setStyleMsg(false); // 스타일 선택 후 메시지 숨김
                         }}

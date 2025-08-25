@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
 import useTokenInfo from "../../../hooks/useTokenInfo";
 import FlipNumbers from "react-flip-numbers";
-import { loadKakaoSdk } from "../../../hooks/loadKakaoSdk";
+// import { loadKakaoSdk } from "../../../hooks/loadKakaoSdk";
 // import { use } from "react";
 
 const EventMarketingCameraLoading = () => {
@@ -37,27 +37,6 @@ const EventMarketingCameraLoading = () => {
 
       const formData = new FormData();
 
-      // 업로드 함수: URL을 반환
-      const uploadToKakao = async (file) => {
-        const Kakao = await loadKakaoSdk();
-        const res = await Kakao.Share.uploadImage({ file: [file] });
-        return res?.infos?.original?.url ?? null;
-      };
-
-      let uploadedImageUrl = null;
-
-      if (style === "배경 AI변경") {
-        try {
-          uploadedImageUrl = await uploadToKakao(data.imageFile); // 업로드 완료 대기
-          formData.append("image_url", uploadedImageUrl);
-        } catch (e) {
-          console.error("카카오 업로드 실패:", e);
-          alert(e.message || "업로드 중 오류가 발생했습니다.");
-          navigate(-1);
-          return;
-        }
-      }
-
       if (data.imageFile) {
         formData.append("image", data.imageFile);
       } else {
@@ -70,6 +49,7 @@ const EventMarketingCameraLoading = () => {
       formData.append("title", data.title);
       formData.append("age", data.age);
       formData.append("style", data.style);
+      formData.append("bg_prompt", data.bg_prompt || "");
       formData.append("customMenu", data.customMenu)
       formData.append("category", data.category);
       formData.append("customText", data.customText || "");
