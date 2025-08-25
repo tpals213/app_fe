@@ -90,13 +90,22 @@ const AdsAlarm = (data) => {
                                         className="p-4 border-b border-gray-100 cursor-pointer"
                                         onClick={() => handleNoticeClick(notice)}
                                     >
-                                        <p className="text-sm font-semibold items-center gap-1 line-clamp-1">
-                                            {notice.notice_title}
+                                        {/* 제목 */}
+                                        <p
+                                            className={`pl-1 relative text-sm font-semibold min-w-0 ${isUnread ? "text-gray-900" : "text-gray-500"
+                                                }`}
+                                        >
                                             {isUnread && (
-                                                <span className="pl-1 w-2 h-2 bg-red-500 rounded-full" />
+                                                <span
+                                                    className="pointer-events-none absolute -left-1.5 w-2 h-2 bg-red-500 rounded-full"
+                                                    aria-hidden="true"
+                                                />
                                             )}
+                                            <span className="block truncate">{notice.notice_title}</span>
                                         </p>
-                                        <p className="text-sm text-gray-600 line-clamp-1">
+
+                                        {/* 내용 */}
+                                        <p className={`pl-1 text-sm line-clamp-1 ${isUnread ? "text-gray-600" : "text-gray-400"}`}>
                                             {notice.notice_content}
                                         </p>
                                     </div>
