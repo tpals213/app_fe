@@ -47,7 +47,7 @@ const EventMarketingAI = () => {
         store_business_number: data.store_business_number,
         main: data.main,
         temp: data.temp,
-        aiRec: data.aiRec
+        // aiRec: data.aiRec
     }
 
     // 최종 로딩창으로 넘기기

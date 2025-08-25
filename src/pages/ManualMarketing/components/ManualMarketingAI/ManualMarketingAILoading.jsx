@@ -7,7 +7,7 @@ import FlipNumbers from "react-flip-numbers";
 const ManualMarketingAILoading = () => {
     const location = useLocation();
     const manualData = location.state;
-    const aiRec = manualData.aiRec;
+    // const aiRec = manualData.aiRec;
     const storeBusinessNumber = manualData.store_business_number
     const navigate = useNavigate();
     const [stepStates, setStepStates] = useState(["idle", "idle", "idle"]);
@@ -53,7 +53,7 @@ const ManualMarketingAILoading = () => {
                     setStepStates(["done", "done", "done"]);
                 }, remaining)); // ✅ 마지막 문구도 응답 직전 타이밍에 맞춰 띄움
 
-                const data = [response.data, aiRec]
+                const data = [response.data]
 
                 timers.push(setTimeout(() => {
                     navigate(`/manual/marketing/ai/result/`, {

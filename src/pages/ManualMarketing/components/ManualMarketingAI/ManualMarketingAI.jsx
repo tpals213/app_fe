@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Step1 from "./Step1";
 import Step2 from "./Step2";
 import Step3 from "./Step3";
@@ -33,12 +33,6 @@ const ManualMarketingAI = () => {
 
     const location = useLocation();
     const data = location.state;
-    
-    const [aiChannel, setAiChannel] = useState("")
-    const [aiTitle, setAiTitle] = useState("")
-    const [aiAge, setAiAge] = useState("")
-    const [aiStyle, setAiStyle] = useState("")
-    const [aiRec, setAiRec] = useState({})
     const userMenu = localStorage.getItem("customMenu")
 
     // AI 추천 가져오기
@@ -68,24 +62,11 @@ const ManualMarketingAI = () => {
     // }, [data]);
 
     // local storage에서 추천값 가져오기
-    useEffect(() => {
-        const channel = localStorage.getItem("aiChannel") || "1";
-        const title = localStorage.getItem("aiTitle") || "1";
-        const age = localStorage.getItem("aiAge") || "3";
-        const style = localStorage.getItem("aiStyle") || "1";
 
-        setAiChannel(channel);
-        setAiTitle(title);
-        setAiAge(age);
-        setAiStyle(style);
-
-        setAiRec({
-            channel,
-            title,
-            female_text: age,
-            style,
-        });
-    }, []);
+    const aiChannel = localStorage.getItem("aiChannel") || "1";
+    const aiTitle = localStorage.getItem("aiTitle") || "1";
+    const aiAge = localStorage.getItem("aiAge") || "3";
+    const aiStyle = localStorage.getItem("aiStyle") || "1";
 
     const manualData = {
         ...formData,
@@ -96,7 +77,7 @@ const ManualMarketingAI = () => {
         store_business_number: data.store_business_number,
         main: data.main,
         temp: data.temp,
-        aiRec: aiRec
+        // aiRec: aiRec
     }
 
     // 최종 로딩창으로 넘기기

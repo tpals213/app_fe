@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Event1 from "./components/Event1";
 import Event2 from "./components/Event2";
 import Event3 from "./components/Event3";
@@ -34,27 +34,10 @@ const EventMarketing = () => {
     const location = useLocation();
     const data = location.state;
     
-    const [aiChannel, setAiChannel] = useState("")
-    const [aiAge, setAiAge] = useState("")
-    const [aiRec, setAiRec] = useState({})
+    const aiChannel = localStorage.getItem("aiChannel") || "1";
+    const aiAge = localStorage.getItem("aiAge") || "3";
+    // const aiStyle = localStorage.getItem("aiStyle") || "1";
     const userMenu = localStorage.getItem("customMenu")
-
-    // localStorage에서 ai 추천값 받기
-    useEffect(() => {
-        const channel = localStorage.getItem("aiChannel") || "1";
-        const age = localStorage.getItem("aiAge") || "3";
-        const style = localStorage.getItem("aiStyle") || "1";
-    
-        setAiChannel(channel);
-        setAiAge(age);
-        // setAiStyle(style);
-        setAiRec({
-            channel,
-            title: "3",
-            female_text: age,
-            style,
-        });
-    }, []);
 
     const storeBusinessNumber = data.store_business_number;
 
@@ -72,7 +55,7 @@ const EventMarketing = () => {
         main: data.main,
         temp: data.temp,
         theme: "이벤트",
-        aiRec: aiRec
+        // aiRec: aiRec
     }
 
     // // 최종 로딩창으로 넘기기

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Step1 from "./components/Step1";
 import Step2 from "./components/Step2";
 import Step3 from "./components/Step3";
@@ -34,23 +34,10 @@ const KatalkMarketing = () => {
     const location = useLocation();
     const data = location.state;
     
-    // const [aiChannel, setAiChannel] = useState("")
-    const [aiTitle, setAiTitle] = useState("")
-    const [aiAge, setAiAge] = useState("")
-    const [aiStyle, setAiStyle] = useState("")
-    // const [aiRec, setAiRec] = useState({})
+    const aiTitle = localStorage.getItem("aiTitle") || "1";
+    const aiAge = localStorage.getItem("aiAge") || "3";
+    const aiStyle = localStorage.getItem("aiStyle") || "1";
     const userMenu = localStorage.getItem("customMenu")
-
-    // localStorage에서 ai 추천값 받기
-    useEffect(() => {
-        const title = localStorage.getItem("aiTitle") || "1";
-        const age = localStorage.getItem("aiAge") || "3";
-        const style = localStorage.getItem("aiStyle") || "1";
-
-        setAiTitle(title);
-        setAiAge(age);
-        setAiStyle(style);
-    }, []);
 
     const katalkData = {
         ...formData,
