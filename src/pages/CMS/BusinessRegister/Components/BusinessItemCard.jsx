@@ -48,7 +48,7 @@ const BusinessItemCard = ({ item, apiBase, fmtBytes, onApprove, onReject }) => {
             반려
           </button>
           <a
-            href={downloadUrl}
+            href={fileUrl}
             target="_blank"
             rel="noreferrer"
             className="text-sm px-2 py-1 rounded border text-[#7864F9] border-[#7864F9] hover:bg-[#7864F9] hover:text-white transition"

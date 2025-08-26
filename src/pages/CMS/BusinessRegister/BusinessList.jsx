@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import axios from "axios";
 import LeftNav from "../CommonComponents/LeftNav";
 import TopHeader from "../CommonComponents/TopHeader";
@@ -35,7 +35,8 @@ const BusinessList = () => {
 
     const maxPage = useMemo(() => Math.max(1, Math.ceil(total / pageSize)), [total, pageSize]);
 
-    const fetchList = async () => {
+    // ✅ fetchList를 useCallback으로 메모이즈 & 외부에서도 호출 가능
+    const fetchList = useCallback(async () => {
         try {
             setLoading(true);
             setErr("");
@@ -57,38 +58,61 @@ const BusinessList = () => {
         } finally {
             setLoading(false);
         }
+    }, [ page, pageSize, userId, status, dateFrom, dateTo]);
+
+    // ✅ deps에 fetchList만 넣으면 ESLint 경고 X
+    useEffect(() => {
+        fetchList();
+    }, [fetchList]);
+
+    // 검색/초기화는 상태만 바꿈 → useEffect가 자동 재조회
+    const onSearch = (e) => {
+        e.preventDefault();
+        setPage(1);
+        // fetchList 호출 필요 없음 (필터 값이 이미 state에 반영되어 있고 useEffect가 동작)
     };
-
-    useEffect(() => { fetchList(); /* eslint-disable-next-line */ }, [page, pageSize]);
-
-    const onSearch = (e) => { e.preventDefault(); setPage(1); fetchList(); };
-    const onReset = () => { setUserId(""); setStatus(""); setDateFrom(""); setDateTo(""); setPage(1); fetchList(); };
+    const onReset = () => {
+        setUserId("");
+        setStatus("");
+        setDateFrom("");
+        setDateTo("");
+        setPage(1);
+    };
 
     const onApprove = async (id) => {
         try {
             setActionLoading(true);
             await axios.post(`${API}/cms/verification/${id}/approve`);
-            fetchList();
+            await fetchList();
         } catch (e) {
             alert(e?.response?.data?.detail || e.message || "승인 처리 중 오류");
-        } finally { setActionLoading(false); }
+        } finally {
+            setActionLoading(false);
+        }
     };
 
-    const openReject = (item) => { setRejectTarget(item); setRejectNotes(item?.notes || ""); };
+    const openReject = (item) => {
+        setRejectTarget(item);
+        setRejectNotes(item?.notes || "");
+    };
     const onRejectConfirm = async () => {
         if (!rejectTarget) return;
         try {
             setActionLoading(true);
             await axios.post(`${API}/cms/verification/${rejectTarget.id}/reject`, { notes: rejectNotes });
-            setRejectTarget(null); setRejectNotes(""); fetchList();
+            setRejectTarget(null);
+            setRejectNotes("");
+            await fetchList();
         } catch (e) {
             alert(e?.response?.data?.detail || e.message || "반려 처리 중 오류");
-        } finally { setActionLoading(false); }
+        } finally {
+            setActionLoading(false);
+        }
     };
 
     return (
         <div className="min-h-screen bg-neutral-50">
-            <div className="mx-auto max-w-[1280px] bg-white rounded-2xl shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_40px_80px_-24px_rgba(0,0,0,0.12)] overflow-hidden">
+            <div className="mx-auto w-full bg-white rounded-2xl shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_40px_80px_-24px_rgba(0,0,0,0.12)] overflow-hidden">
                 <div className="flex">
                     <LeftNav activeKey="business-list" />
                     <div className="flex-1 min-w-0">
@@ -112,7 +136,7 @@ const BusinessList = () => {
                                 {!loading && !err && items.length === 0 && <p className="text-sm text-gray-500">데이터가 없습니다.</p>}
 
                                 {!loading && !err && items.length > 0 && (
-                                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-2 gap-3">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
                                         {items.map((it) => (
                                             <BusinessItemCard
                                                 key={it.id}
