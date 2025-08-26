@@ -1,105 +1,140 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import axios from "axios";
 import LeftNav from "../CommonComponents/LeftNav";
 import TopHeader from "../CommonComponents/TopHeader";
+import BusinessFilters from "./Components/BusinessFilters";
+import BusinessItemCard from "./Components/BusinessItemCard";
+import RejectModal from "./Components/RejectModal";
 
-const API = process.env.REACT_APP_FASTAPI_ADS_URL; // 예: http://localhost:8000
+const API = process.env.REACT_APP_FASTAPI_ADS_URL;
 
 const fmtBytes = (bytes) => {
-    if (!bytes && bytes !== 0) return "-";
-    const units = ["B", "KB", "MB", "GB"];
+    if (!Number.isFinite(bytes)) return "-";
+    const units = ["B", "KB", "MB", "GB", "TB"];
     let v = bytes, i = 0;
     while (v >= 1024 && i < units.length - 1) { v /= 1024; i++; }
     return `${v.toFixed(2)} ${units[i]}`;
 };
 
 const BusinessList = () => {
-    const [files, setFiles] = useState([]);
+    const [userId, setUserId] = useState("");
+    const [status, setStatus] = useState("");
+    const [dateFrom, setDateFrom] = useState("");
+    const [dateTo, setDateTo] = useState("");
+    const [page, setPage] = useState(1);
+    const [pageSize, setPageSize] = useState(20);
+
+    const [items, setItems] = useState([]);
+    const [total, setTotal] = useState(0);
     const [loading, setLoading] = useState(true);
     const [err, setErr] = useState("");
 
-    useEffect(() => {
-        const run = async () => {
-            try {
-                setLoading(true);
-                const { data } = await axios.get(`${API}/cms/check/business/list`);
-                if (data?.ok) setFiles(data.files || []);
-                else setErr("목록을 불러오지 못했습니다.");
-            } catch (e) {
-                setErr(e?.response?.data?.detail || e.message || "오류가 발생했습니다.");
-            } finally {
-                setLoading(false);
+    const [actionLoading, setActionLoading] = useState(false);
+    const [rejectTarget, setRejectTarget] = useState(null);
+    const [rejectNotes, setRejectNotes] = useState("");
+
+    const maxPage = useMemo(() => Math.max(1, Math.ceil(total / pageSize)), [total, pageSize]);
+
+    const fetchList = async () => {
+        try {
+            setLoading(true);
+            setErr("");
+            const params = { page, page_size: pageSize };
+            if (userId.trim()) params.user_id = userId.trim();
+            if (status) params.status = status;
+            if (dateFrom) params.date_from = dateFrom;
+            if (dateTo) params.date_to = dateTo;
+
+            const { data } = await axios.get(`${API}/cms/verification/list`, { params });
+            if (data?.ok) {
+                setItems(data.items || []);
+                setTotal(data.total ?? 0);
+            } else {
+                setErr("목록을 불러오지 못했습니다.");
             }
-        };
-        run();
-    }, []);
+        } catch (e) {
+            setErr(e?.response?.data?.detail || e.message || "오류가 발생했습니다.");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => { fetchList(); /* eslint-disable-next-line */ }, [page, pageSize]);
+
+    const onSearch = (e) => { e.preventDefault(); setPage(1); fetchList(); };
+    const onReset = () => { setUserId(""); setStatus(""); setDateFrom(""); setDateTo(""); setPage(1); fetchList(); };
+
+    const onApprove = async (id) => {
+        try {
+            setActionLoading(true);
+            await axios.post(`${API}/cms/verification/${id}/approve`);
+            fetchList();
+        } catch (e) {
+            alert(e?.response?.data?.detail || e.message || "승인 처리 중 오류");
+        } finally { setActionLoading(false); }
+    };
+
+    const openReject = (item) => { setRejectTarget(item); setRejectNotes(item?.notes || ""); };
+    const onRejectConfirm = async () => {
+        if (!rejectTarget) return;
+        try {
+            setActionLoading(true);
+            await axios.post(`${API}/cms/verification/${rejectTarget.id}/reject`, { notes: rejectNotes });
+            setRejectTarget(null); setRejectNotes(""); fetchList();
+        } catch (e) {
+            alert(e?.response?.data?.detail || e.message || "반려 처리 중 오류");
+        } finally { setActionLoading(false); }
+    };
 
     return (
         <div className="min-h-screen bg-neutral-50">
             <div className="mx-auto max-w-[1280px] bg-white rounded-2xl shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_40px_80px_-24px_rgba(0,0,0,0.12)] overflow-hidden">
                 <div className="flex">
-                    {/* Left Nav */}
                     <LeftNav activeKey="business-list" />
-
-                    {/* Right content */}
                     <div className="flex-1 min-w-0">
-                        {/* Top header */}
                         <TopHeader activeKey="links" />
-
-
                         <main className="flex flex-col gap-4 p-4 overflow-x-hidden w-full">
                             <section className="p-4">
-                                <h2 className="text-xl font-semibold mb-3">업로드된 사업자등록증</h2>
+                                <h2 className="text-xl font-semibold mb-4">사업자등록증 제출 현황</h2>
+
+                                <BusinessFilters
+                                    userId={userId} setUserId={setUserId}
+                                    status={status} setStatus={setStatus}
+                                    dateFrom={dateFrom} setDateFrom={setDateFrom}
+                                    dateTo={dateTo} setDateTo={setDateTo}
+                                    pageSize={pageSize} setPageSize={setPageSize} setPage={setPage}
+                                    onSearch={onSearch} onReset={onReset}
+                                    total={total}
+                                />
 
                                 {loading && <p className="text-sm text-gray-500">불러오는 중...</p>}
                                 {err && <p className="text-sm text-red-500">{err}</p>}
+                                {!loading && !err && items.length === 0 && <p className="text-sm text-gray-500">데이터가 없습니다.</p>}
 
-                                {!loading && !err && files.length === 0 && (
-                                    <p className="text-sm text-gray-500">파일이 없습니다.</p>
+                                {!loading && !err && items.length > 0 && (
+                                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-2 gap-3">
+                                        {items.map((it) => (
+                                            <BusinessItemCard
+                                                key={it.id}
+                                                item={it}
+                                                apiBase={API}
+                                                fmtBytes={fmtBytes}
+                                                onApprove={onApprove}
+                                                onReject={() => openReject(it)}
+                                            />
+                                        ))}
+                                    </div>
                                 )}
 
-                                {!loading && !err && files.length > 0 && (
-                                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-                                        {files.map((f) => {
-                                            const fileUrl = `${API}/cms/check/business/file/${encodeURIComponent(f.saved_name)}`;
-                                            const isImg = (f.content_type || "").startsWith("image/");
-                                            return (
-                                                <div key={f.saved_name} className="border rounded-lg p-3 flex gap-3 items-start">
-                                                    <div className="w-24 h-24 border rounded overflow-hidden flex items-center justify-center bg-gray-50">
-                                                        {isImg ? (
-                                                            <img
-                                                                src={fileUrl}
-                                                                alt={f.original_filename}
-                                                                className="object-contain w-full h-full"
-                                                            />
-                                                        ) : (
-                                                            <span className="text-xs text-gray-500">미리보기 없음</span>
-                                                        )}
-                                                    </div>
-
-                                                    <div className="flex-1 min-w-0">
-                                                        <div className="font-medium truncate">{f.original_filename}</div>
-                                                        <div className="text-xs text-gray-500">
-                                                            {f.content_type} • {fmtBytes(f.size_bytes)}
-                                                        </div>
-                                                        <div className="text-xs text-gray-400">
-                                                            {new Date(f.modified_at).toLocaleString()}
-                                                        </div>
-
-                                                        <div className="mt-2 flex gap-2">
-                                                            <a
-                                                                href={fileUrl}
-                                                                target="_blank"
-                                                                rel="noreferrer"
-                                                                className="text-sm px-2 py-1 rounded border text-[#7864F9] border-[#7864F9] hover:bg-[#7864F9] hover:text-white transition"
-                                                            >
-                                                                보기/다운로드
-                                                            </a>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            );
-                                        })}
+                                {!loading && !err && maxPage > 1 && (
+                                    <div className="mt-4 flex items-center justify-center gap-2">
+                                        <button className="px-3 py-1 border rounded disabled:opacity-40"
+                                            onClick={() => setPage(p => Math.max(1, p - 1))}
+                                            disabled={page <= 1}>이전</button>
+                                        <span className="text-sm text-gray-700">{page} / {maxPage}</span>
+                                        <button className="px-3 py-1 border rounded disabled:opacity-40"
+                                            onClick={() => setPage(p => Math.min(maxPage, p + 1))}
+                                            disabled={page >= maxPage}>다음</button>
                                     </div>
                                 )}
                             </section>
@@ -107,6 +142,16 @@ const BusinessList = () => {
                     </div>
                 </div>
             </div>
+
+            <RejectModal
+                open={!!rejectTarget}
+                filename={rejectTarget?.original_filename}
+                notes={rejectNotes}
+                setNotes={setRejectNotes}
+                onClose={() => { setRejectTarget(null); setRejectNotes(""); }}
+                onConfirm={onRejectConfirm}
+                loading={actionLoading}
+            />
         </div>
     );
 };
