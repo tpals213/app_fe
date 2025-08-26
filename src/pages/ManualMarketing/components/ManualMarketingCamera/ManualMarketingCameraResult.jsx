@@ -67,6 +67,7 @@ const ManualMarketingCameraResult = () => {
         detail_category_name,
         insta_copyright,
         style,
+        prompt,
     } = state || {};
 
     const originImage = origin;
@@ -132,6 +133,7 @@ const ManualMarketingCameraResult = () => {
     const aiAge = ageMap[localStorage.getItem("aiAge") || "3"];
     const [regenStyle, setRegenStyle] = useState(style);
     const aiStyle = styleMap[localStorage.getItem("aiStyle") || "1"];
+    const [bgPrompt, setBgPrompt] = useState(prompt);
 
     // 이미지 선택 되게끔
     const handleImageClick = (index) => {
@@ -562,6 +564,8 @@ const ManualMarketingCameraResult = () => {
                         originImage={originImage}
                         data={data}
                         hasChanged={hasChanged}
+                        bgPrompt={bgPrompt}
+                        setBgPrompt={setBgPrompt}
                     />
                 </div>
 

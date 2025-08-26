@@ -1,8 +1,31 @@
+import React, { useState } from "react"
 import { motion, AnimatePresence } from "framer-motion";
+import BottomSheet from "../../../../AutoMarketing/components/detailComponents/BottomSheet/BottomSheet";
+import CameraAiBgExImageSheet from "./detailComponents/CameraAiBgExImageSheet";
 
 const styleOptions = ["원본 사용", "배경만 제거", "배경 AI변경"];
 
 const CameraRegenStyleSheet = ({ open, onOpenChange, value, onSelect, aiStyle }) => {
+    const [isSheetOpen, setIsSheetOpen] = useState(false);
+    const [selectedBgPrompt, setSelectedBgPrompt] = useState("");
+
+    const handleSelect = (style) => {
+        if (style === "배경 AI변경") {
+            setIsSheetOpen(true);
+        } else {
+            onSelect(style, null); 
+            onOpenChange(false);
+        }
+    };
+
+    // 2차 바텀시트에서 프롬프트 선택 후 최종 반영
+    const handleBgPromptSelect = (prompt) => {
+        setSelectedBgPrompt(prompt);
+        onSelect("배경 AI변경", prompt); 
+        setIsSheetOpen(false);
+        onOpenChange(false)
+    };
+
     return (
         <AnimatePresence>
             {open && (
@@ -38,12 +61,11 @@ const CameraRegenStyleSheet = ({ open, onOpenChange, value, onSelect, aiStyle })
                                 >
                                     <button
                                         onClick={() => {
-                                            onSelect(option);
-                                            onOpenChange(false);
+                                            handleSelect(option)
                                         }}
                                         className={`px-4 py-2 rounded-xl text-sm transition ${value === option
-                                                ? "bg-[#7864F9] text-white"
-                                                : "bg-gray-200 text-gray-700"
+                                            ? "bg-[#7864F9] text-white"
+                                            : "bg-gray-200 text-gray-700"
                                             }`}
                                     >
                                         {option}
@@ -61,6 +83,17 @@ const CameraRegenStyleSheet = ({ open, onOpenChange, value, onSelect, aiStyle })
                                 </div>
                             ))}
                         </div>
+
+                        <BottomSheet
+                            isOpen={isSheetOpen}
+                            onClose={() => setIsSheetOpen(false)}
+                            height="h-[60%]"
+                        >
+                            <CameraAiBgExImageSheet
+                                selected={selectedBgPrompt}
+                                onSelect={handleBgPromptSelect}
+                            />
+                        </BottomSheet>
                     </motion.div>
                 </>
             )}

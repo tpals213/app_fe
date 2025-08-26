@@ -34,6 +34,8 @@ const CameraRegenBottomSheet = ({
     originImage,
     data,
     hasChanged,
+    bgPrompt,
+    setBgPrompt,
 }) => {
     const [regenLoading, setRegenLoading] = useState(false)
 
@@ -73,6 +75,7 @@ const CameraRegenBottomSheet = ({
                     title: regenTitle,
                     age: regenAge,
                     style: regenStyle,
+                    bg_prompt: bgPrompt,
                     category: data.detail_category_name || data.category,
                     store_name: data.store_name,
                     road_name: data.road_name,
@@ -165,7 +168,7 @@ const CameraRegenBottomSheet = ({
                                     <div className="mx-auto w-5 h-5 border-4 border-white border-t-transparent rounded-full animate-spin" />
                                 ) : (
                                     <>
-                                            홍보콘텐츠 다시 생성
+                                        홍보콘텐츠 다시 생성
                                     </>
                                 )}
                             </button>
@@ -198,7 +201,10 @@ const CameraRegenBottomSheet = ({
                             onOpenChange={setOpenStyleSheet}
                             value={regenStyle}
                             aiStyle={aiStyle}
-                            onSelect={setRegenStyle}
+                            onSelect={(val, prompt) => {
+                                setRegenStyle(val);
+                                setBgPrompt(prompt||"");
+                            }}
                         />
                     </motion.div>
                 </>
