@@ -7,7 +7,7 @@ const BusinessItemCard = ({ item, apiBase, fmtBytes, onApprove, onReject }) => {
   const normalized = raw.replace(/\\/g, "/");
   const webPath = normalized.replace(/^app\//i, ""); // "uploads/..."
   const fileUrl = `${apiBase}/${encodeURI(webPath)}`;
-  const downloadUrl = `${apiBase}/cms/verification/${item.id}/download`;
+  // const downloadUrl = `${apiBase}/cms/verification/${item.id}/download`;
 
   const isImg = (item.content_type || "").startsWith("image/");
 
