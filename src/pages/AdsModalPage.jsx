@@ -54,7 +54,6 @@ import KatalkMarketingLoading from "./KatalkMarketing/components/KatalkMarketing
 import KatalkMarketingGallery from "./KatalkMarketing/components/KatalkMarketingGallery/KatalkMarketingGallery";
 import KatalkMarketingCamera from "./KatalkMarketing/components/KatalkMarketingCamera";
 import KatalkMarketingCameraLoading from "./KatalkMarketing/components/KatalkMarketingCameraLoading";
-// import KatalkMarketingCameraResult from "./KatalkMarketing/components/KatalkMarketingCameraResult";
 
 import MyPage from "./MyPage/MyPage";
 import MyRecord from "./MyPage/components/MyRecord";
@@ -66,6 +65,8 @@ import MyInfo from "./MyPage/components/MyInfo";
 import CMSMain from "./CMS/Main/Main";
 import BusinessList from "./CMS/BusinessRegister/BusinessList";
 import CmsNotice from "./CMS/CmsNotice/CmsNotice";
+import CmsFaq from "./CMS/CmsFaq/CmsFaq";
+import CmsFaqCreate from "./CMS/CmsFaq/CmsFaqCreate";
 
 const AdsModalPage = ({ type }) => {
   const { storeBusinessNumber, notice_no } = useParams();
@@ -74,15 +75,15 @@ const AdsModalPage = ({ type }) => {
 
   const ComponentMap = {
     admin: <Admin />,
-    fee : <Fee />,
+    fee: <Fee />,
 
     login: <AdsLogin isOpen={true} onClose={handleClose} storeBusinessNumber={storeBusinessNumber} />,
 
     register: <AdsRegister />,
     intro: <AdsIntro />,
 
-    main: <AdsMain   />,
-    reserve: <AdsReserve   />,
+    main: <AdsMain />,
+    reserve: <AdsReserve />,
 
     notice: <AdsNotice />,
     create: <AdsNoticeCreate />,
@@ -90,15 +91,15 @@ const AdsModalPage = ({ type }) => {
     detail: <AdsNoticeDetail notice_no={notice_no} />,
 
     faq: <AdsFaq />,
-    faqCreate: <AdsFaqCreate/>,
-    
-    autoPrompt: <AutoMarketingPromptLoading  />,
-    auto: <AutoMarketing  />,
-    autoLoading: <AutoMarketingLoading  />,
+    faqCreate: <AdsFaqCreate />,
+
+    autoPrompt: <AutoMarketingPromptLoading />,
+    auto: <AutoMarketing />,
+    autoLoading: <AutoMarketingLoading />,
     autoResult: <AutoMarketingResult />,
     autoRegenLoading: <AutoMarketingRegenLoading />,
-    autoUpdate: <AutoMarketingUpdate  />,
-    autoFinal : <AutoMarketingFinal />,
+    autoUpdate: <AutoMarketingUpdate />,
+    autoFinal: <AutoMarketingFinal />,
 
     manual: <ManualMarketing />,
     manualAI: <ManualMarketingAI />,
@@ -106,13 +107,13 @@ const AdsModalPage = ({ type }) => {
     manualAIResult: <ManualMarketingAIResult />,
     manualFinal: <ManualMarketingFinal />,
 
-    camera: <ManualMarketingCamera  />,
-    cameraLoading: <ManualMarketingCameraLoading/>,
-    cameraResult : <ManualMarketingCameraResult />,
-    cameraRegenLoading: <ManualMarketingCameraRegenLoading/>,
-    cameraUpload : <ManualMarketingCameraUpload />,
-    cameraFinal : <ManualMarketingCameraFinal/>,
-    gallery :  <ManualMarketingGallery  />,
+    camera: <ManualMarketingCamera />,
+    cameraLoading: <ManualMarketingCameraLoading />,
+    cameraResult: <ManualMarketingCameraResult />,
+    cameraRegenLoading: <ManualMarketingCameraRegenLoading />,
+    cameraUpload: <ManualMarketingCameraUpload />,
+    cameraFinal: <ManualMarketingCameraFinal />,
+    gallery: <ManualMarketingGallery />,
 
     eventMarketing: <EventMarketing />,
     eventAI: <EventMarketingAI />,
@@ -126,19 +127,19 @@ const AdsModalPage = ({ type }) => {
     katalkGallery: <KatalkMarketingGallery />,
     katalkCamera: <KatalkMarketingCamera />,
     katalkCameraLoading: <KatalkMarketingCameraLoading />,
-    // katalkICameraResult: <KatalkMarketingCameraResult />,
 
     mypage: <MyPage />,
     myrecord: <MyRecord />,
     myticket: <MyTicket />,
     mycalendar: <MyCalendar />,
-    myinfo: <MyInfo  />,
+    myinfo: <MyInfo />,
     // myusage: <MyUsage />
 
-    cms : <CMSMain />,
-    businessList : <BusinessList />,
-    cmsNotice : <CmsNotice />,
-
+    cms: <CMSMain />,
+    businessList: <BusinessList />,
+    cmsNotice: <CmsNotice />,
+    cmsFaq: <CmsFaq />,
+    cmsFaqCreate: <CmsFaqCreate />,
   };
 
   return ComponentMap[type] ?? null;  // 없으면 null 반환

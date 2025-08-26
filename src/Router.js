@@ -10,6 +10,9 @@ const Router = () => {
         <Route path="/cms" element={<AdsModalPage type="cms" />} />
         <Route path="/cms/business/list" element={<AdsModalPage type="businessList"/>} />
         <Route path="/cms/notice" element={<AdsModalPage type="cmsNotice"/>} />
+        <Route path="/cms/faq" element={<AdsModalPage type="cmsFaq"/>} />
+        <Route path="/cms/faq/create" element={<AdsModalPage type="cmsFaqCreate"/>} />
+
 
         <Route path="/ads/admin" element={<AdsModalPage type="admin" />} />
         <Route path="/ads/fee" element={<AdsModalPage type="fee" />} />
@@ -66,7 +69,6 @@ const Router = () => {
         <Route path="/katalk/marketing/gallery" element={<AdsModalPage type="katalkGallery" />} />
         <Route path="/katalk/marketing/camera" element={<AdsModalPage type="katalkCamera" />} />
         <Route path="/katalk/marketing/camera/loading" element={<AdsModalPage type="katalkCameraLoading" />} />
-        {/* <Route path="/katalk/marketing/camera/result" element={<AdsModalPage type="katalkCameraResult" />} /> */}
    
         <Route path="/mypage" element={<AdsModalPage type="mypage" />} />
         <Route path="/myrecord" element={<AdsModalPage type="myrecord" />} />
