@@ -94,9 +94,7 @@ const CmsFaq = () => {
     const y = dt.getFullYear();
     const m = String(dt.getMonth() + 1).padStart(2, "0");
     const day = String(dt.getDate()).padStart(2, "0");
-    const hh = String(dt.getHours()).padStart(2, "0");
-    const mm = String(dt.getMinutes()).padStart(2, "0");
-    return `${y}-${m}-${day} ${hh}:${mm}`;
+    return `${y}-${m}-${day}`;
   };
 
   return (
@@ -110,12 +108,7 @@ const CmsFaq = () => {
           <div className="flex-1 min-w-0">
             <TopHeader activeKey="links" />
 
-            <main className="flex flex-col gap-4 p-4 overflow-x-hidden
-                                sm:w-full
-                                md:w-[60vw]
-                                lg:w-[50vw]
-                                xl:w-[45vw]"
-            >
+            <main className="flex flex-col gap-4 p-4 overflow-x-hidden w-full">
               <section className="p-4">
                 <div className="flex justify-between items-center pb-4">
                   <h2 className="text-xl font-semibold mb-3">FAQ</h2>
@@ -165,10 +158,10 @@ const CmsFaq = () => {
                 <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
                   <table className="w-full table-fixed">
                     <colgroup>
-                      <col className="w-[7vw]" />
+                      <col className="w-[10vw]" />
                       <col className="w-[10vw]" />
                       <col />
-                      <col className="w-[8vw]" />
+                      <col className="w-[10vw]" />
                     </colgroup>
 
                     <thead className="bg-gray-50 text-gray-600 text-sm">
@@ -200,7 +193,7 @@ const CmsFaq = () => {
                             tabIndex={0}
                             role="button"
                           >
-                            <td className="px-4 py-3 align-top">
+                            <td className="px-4 py-3 align-top text-center">
                               <span className="inline-flex items-center rounded-md bg-gray-100 px-2 py-1 text-xs text-gray-700">
                                 {faq.category_name || "미분류"}
                               </span>
