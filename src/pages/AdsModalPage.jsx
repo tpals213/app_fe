@@ -67,6 +67,7 @@ import MyInfo from "./MyPage/components/MyInfo";
 
 import CMSMain from "./CMS/Main/Main";
 import BusinessList from "./CMS/BusinessRegister/BusinessList";
+import CmsNotice from "./CMS/CmsNotice/CmsNotice";
 
 const AdsModalPage = ({ type }) => {
   const { storeBusinessNumber, notice_no } = useParams();
@@ -137,8 +138,8 @@ const AdsModalPage = ({ type }) => {
     // myusage: <MyUsage />
 
     cms : <CMSMain />,
-    businessList : <BusinessList />
-
+    businessList : <BusinessList />,
+    cmsNotice : <CmsNotice />,
 
   };
 
