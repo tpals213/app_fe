@@ -1,0 +1,17 @@
+/* 페이지네이션 점(회색 기본, 검정 활성) - 원형 고정 */
+.regist-custom-pagination .swiper-pagination-bullet {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: #d4d4d4;
+  opacity: 1;
+  margin: 0 8px; /* 점 간격 */
+}
+
+/* 활성 점도 '막대'로 늘어나지 않게 width 고정 */
+.regist-custom-pagination .swiper-pagination-bullet-active {
+  background: #000000;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+}

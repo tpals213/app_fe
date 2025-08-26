@@ -1,8 +1,8 @@
 const ShopIndicator = ({ currentStep }) => {
     const steps = [
       { number: 1, label: "사업자번호 인증" },
-      { number: 2, label: "필수약관동의" },
-      { number: 3, label: "세부업종선택" },
+      { number: 2, label: "매장 확인" },
+      { number: 3, label: "SNS 계정" },
       { number: 4, label: "가입 완료" },
     ];
   

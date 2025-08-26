@@ -2,8 +2,7 @@ const StepIndicator = ({ currentStep }) => {
     const steps = [
       { number: 1, label: "약관동의" },
       { number: 2, label: "본인인증" },
-      { number: 3, label: "로그인 설정" },
-      { number: 4, label: "가입 완료" },
+      { number: 3, label: "가입 완료" },
     ];
   
     return (
@@ -19,7 +18,7 @@ const StepIndicator = ({ currentStep }) => {
               }`}
             >
               <div
-                className={`w-6 h-6 flex items-center justify-center rounded-full text-sm font-semibold
+                className={`w-4 h-4 flex items-center justify-center rounded-full text-sm font-semibold
                   ${
                     isActive
                       ? "bg-[#7864F9] text-white"

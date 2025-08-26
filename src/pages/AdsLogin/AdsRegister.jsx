@@ -4,8 +4,12 @@ import Step0 from "./components/AdsRegistStep0";
 import Step1 from "./components/AdsRegistStep1";
 import Step2 from "./components/AdsRegistStep2";
 import Step3 from "./components/AdsRegistStep3";
-// import Step4 from "./components/AdsRegistStep4";
+import Step4 from "./components/AdsRegistStep4";
 import Step5 from "./components/AdsRegistStep5";
+import Step6 from "./components/AdsRegistStep6";
+
+// import Step5 from "./components/AdsRegistStepLast";
+
 import { FiArrowLeft } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
@@ -18,6 +22,7 @@ const AdsRegister = () => {
     const [registerTag, setRegisterTag] = useState("")
 
     const goNext = () => {
+        localStorage.setItem("user_id", 96); // 임시로 user_id 저장
         if (stepIndex < steps.length - 1) {
             setStepIndex((prev) => prev + 1);
         }
@@ -62,10 +67,13 @@ const AdsRegister = () => {
     const steps = [
         { Component: Step0 },
         { Component: Step1 },
-        { Component: Step2, props: { setStoreInfo, registerTag, setRegisterTag } },   
-        { Component: Step3, props: { storeInfo, setStoreInfo} },       
-        // { Component: Step4, props: { instaAccount, setInstaAccount} }, 
-        { Component: Step5, props: { goToMain } },
+        { Component: Step2 },  
+        { Component: Step3 }, 
+        { Component: Step4 }, 
+        { Component: Step5 }, 
+        { Component: Step6 },
+
+        // { Component: Step5, props: { goToMain } },
     ];
 
     const CurrentStep = steps[stepIndex].Component;

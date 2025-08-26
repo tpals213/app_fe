@@ -1,102 +1,143 @@
-import React, { useEffect, useState } from "react";
-import axios from 'axios';
-import { FiCheckCircle, FiCircle } from "react-icons/fi";
+import React, { useRef, useState } from "react";
+import StepIndicator from "./detailComponents/StepIndicator"; // Assuming you have a StepIndicator component
 
-const AdsRegistStep3 = ({ storeInfo, setStoreInfo, onNext}) => {
-    const [selectedStore, setSelectedStore] = useState(null);
-    const [storeName, setStoreName] = useState("");
-    const [roadName, setRoadName] = useState("");
+const CARRIERS = ["SKT", "KT", "LG U+", "알뜰폰"];
 
-    // ✅ storeInfo가 1개일 경우 자동 선택 및 상세정보 불러오기
-    useEffect(() => {
-        if (Array.isArray(storeInfo) && storeInfo.length === 1) {
-            const store = storeInfo[0];
-            setSelectedStore(store);
+const AdsRegistStep3 = ({ onBack, onNext }) => {
+    const [name, setName] = useState("");
+    const [rrn1, setRrn1] = useState(""); // 앞 6
+    const [rrn2, setRrn2] = useState(""); // 뒤 7
+    const [phone, setPhone] = useState("");
+    const [carrier, setCarrier] = useState("");
 
-            const fetchStoreInfo = async () => {
-                try {
-                    const payload = { store_business_number: store.STORE_BUSINESS_NUMBER };
-                    const response = await axios.post(
-                        `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/loc/store/info`,
-                        payload,
-                        { headers: { 'Content-Type': 'application/json' } }
-                    );
-                    setStoreName(response.data.store_info.STORE_NAME || "");
-                    setRoadName(response.data.store_info.ROAD_NAME || "");
+    const rrn2Ref = useRef(null);
 
-                } catch (error) {
-                    console.error("Error loading store info:", error);
-                    alert("매장 정보 로딩 중 오류가 발생했습니다.");
-                }
-            };
+    const onlyDigits = (v) => v.replace(/\D/g, "");
 
-            fetchStoreInfo();
-        }
-    }, [storeInfo]);
-
-    const handleSelect = (store) => {
-        setSelectedStore(store);
-        setStoreName(store.STORE_NAME);
-        setRoadName(store.ROAD_NAME_ADDRESS);
+    const handleRrn1 = (e) => {
+        const v = onlyDigits(e.target.value).slice(0, 6);
+        setRrn1(v);
+        if (v.length === 6) rrn2Ref.current?.focus();
     };
 
-    const handleNext = () => {
-        if (!selectedStore) {
-            alert("매장을 선택해주세요.");
-            return;
-        }
-        setStoreInfo(selectedStore);
-        onNext();
+    const handleRrn2 = (e) => setRrn2(onlyDigits(e.target.value).slice(0, 7));
+    const handlePhone = (e) => setPhone(onlyDigits(e.target.value).slice(0, 11));
+
+    const isValid =
+        name.trim().length > 1 &&
+        rrn1.length === 6 &&
+        rrn2.length === 7 &&
+        (phone.length === 10 || phone.length === 11) &&
+        !!carrier;
+
+    const submit = () => {
+        if (!isValid) return;
+        onNext?.({
+            name: name.trim(),
+            rrn: `${rrn1}-${rrn2}`, // 실제로는 암호화/토큰화 권장
+            phone,
+            carrier,
+        });
     };
 
     return (
         <div className="flex flex-col min-h-screen px-6 pb-32">
             <div className="min-h-[60vh]">
-                <h2 className="text-xl pb-4">내 매장 확인을 해주세요</h2>
-                <h2 className="text-base font-bold">등록된 가게글을 선택해주세요.</h2>
-                <h2 className="text-sm text-gray-400 pb-4">
-                    본인과 관계 없는 사업장을 등록하는 경우 이용이 제한될 수 있습니다.
-                </h2>
 
-                <div
-                    className="space-y-3 max-h-[50vh] overflow-y-auto scrollbar-hide pr-1"
-                >
-                    {storeInfo.map((store) => {
-                        const isSelected = selectedStore?.STORE_BUSINESS_NUMBER === store.STORE_BUSINESS_NUMBER;
-                        const displayName = store.STORE_NAME || storeName;
-                        const displayAddress = store.ROAD_NAME_ADDRESS || roadName;
+                {/* 단계 표시 */}
+                <StepIndicator currentStep={2} totalSteps={4} />
 
-                        return (
-                            <div
-                                key={store.STORE_BUSINESS_NUMBER}
-                                onClick={() => handleSelect(store)}
-                                className={`flex items-center gap-3 cursor-pointer rounded-xl p-4 transition-all w-full border
-          ${isSelected ? "bg-[#654AEE1F] border-[#654AEE]" : "bg-white border-gray-200"}
-        `}
-                            >
-                                <div className="pt-0.5">
-                                    {isSelected ? (
-                                        <FiCheckCircle className="w-5 h-5 text-[#654AEE]" />
-                                    ) : (
-                                        <FiCircle className="w-5 h-5 text-gray-400" />
-                                    )}
-                                </div>
-                                <div className="text-sm text-black">
-                                    <p className="font-bold">{displayName}</p>
-                                    <p className="pt-1 whitespace-pre-line">{displayAddress}</p>
-                                </div>
-                            </div>
-                        );
-                    })}
+                <h1 className="text-xl pt-8 font-bold leading-snug">
+                    본인인증을 위해 아래 인증정보를 입력해 주세요.
+                </h1>
+
+                {/* 이름 */}
+                <label className="block pt-8 w-full">
+                    <span className="text-[#7864F9] text-sm">이름</span>
+                    <div className="pt-2">
+                        <input
+                            value={name}
+                            onChange={(e) => setName(e.target.value)}
+                            className="w-full rounded-md border-2 border-[#7864F9] px-4 py-3 outline-none"
+                            placeholder=""
+                        />
+                    </div>
+                </label>
+
+                {/* 주민등록번호 */}
+                <div className="block pt-6 w-full">
+                    <span className="text-[#7864F9] text-sm">주민등록번호</span>
+                    <div className="pt-2 flex items-center gap-3">
+                        <input
+                            value={rrn1}
+                            onChange={handleRrn1}
+                            inputMode="numeric"
+                            pattern="[0-9]*"
+                            maxLength={6}
+                            className="w-1/2 rounded-md border-2 border-[#7864F9] px-4 py-3 outline-none"
+                            placeholder=""
+                        />
+                        <span className="text-2xl -mx-1 select-none">-</span>
+                        <input
+                            ref={rrn2Ref}
+                            value={rrn2}
+                            onChange={handleRrn2}
+                            inputMode="numeric"
+                            pattern="[0-9]*"
+                            maxLength={7}
+                            type="password"
+                            className="w-1/2 rounded-md border-2 border-[#7864F9] px-4 py-3 outline-none tracking-widest"
+                            placeholder=""
+                        />
+                    </div>
                 </div>
 
+                {/* 휴대폰번호 */}
+                <label className="block mt-6">
+                    <span className="text-[#7864F9] text-sm">휴대폰번호</span>
+                    <div className="pt-2">
+                        <input
+                            value={phone}
+                            onChange={handlePhone}
+                            inputMode="numeric"
+                            pattern="[0-9]*"
+                            maxLength={11}
+                            className="w-full rounded-md border-2 border-[#7864F9] px-4 py-3 outline-none placeholder-gray-400"
+                            placeholder="- 없이 숫자만 입력"
+                        />
+                    </div>
+                </label>
 
+                {/* 통신사 선택 */}
+                <label className="block mt-6">
+                    <span className="text-[#7864F9] text-sm">통신사 선택</span>
+                    <div className="pt-2">
+                        <select
+                            value={carrier}
+                            onChange={(e) => setCarrier(e.target.value)}
+                            className="w-full rounded-md border-2 border-[#7864F9] px-4 py-3 outline-none bg-white"
+                        >
+                            <option value="" disabled>
+                                통신사를 선택하세요
+                            </option>
+                            {CARRIERS.map((c) => (
+                                <option key={c} value={c}>
+                                    {c}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+                </label>
             </div>
 
+            {/* 하단 고정 버튼 */}
             <div className="pt-8">
                 <button
-                    onClick={handleNext}
-                    className={`w-full py-3 rounded-lg text-base font-semibold flex items-center justify-center gap-2 transition bg-[#7864F9] text-white`}
+                    onClick={submit}
+                    disabled={!isValid}
+                    className={`w-full py-3 rounded-lg text-base font-semibold flex items-center justify-center gap-2 transition
+                    ${isValid ? "bg-[#7864F9] text-white" : "bg-gray-200 text-white cursor-not-allowed"}
+                    `}
                 >
                     다음 <span className="text-lg">→</span>
                 </button>

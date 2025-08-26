@@ -1,50 +1,109 @@
+import React, { useEffect, useMemo, useState } from "react";
+import StepIndicator from "./detailComponents/StepIndicator";
 
+const COUNTDOWN_SEC = 180; // 3분
 
-const AdsRegistStep4 = ({ onNext, instaAccount, setInstaAccount }) => {
+const AdsRegistStep4 = ({ onBack, onNext, onResend }) => {
+    const [verifyNumber, setVerifyNumber] = useState("");
+    const [timeLeft, setTimeLeft] = useState(COUNTDOWN_SEC);
+    const [resending, setResending] = useState(false);
+
+    // 타이머
+    useEffect(() => {
+        if (timeLeft <= 0) return;
+        const t = setInterval(() => setTimeLeft((s) => s - 1), 1000);
+        return () => clearInterval(t);
+    }, [timeLeft]);
+
+    const isExpired = timeLeft <= 0;
+    const isValid = verifyNumber.length > 1 && !isExpired;
+
+    const mmss = useMemo(() => {
+        const m = String(Math.floor(timeLeft / 60)).padStart(2, "0");
+        const s = String(timeLeft % 60).padStart(2, "0");
+        return `${m}:${s}`;
+    }, [timeLeft]);
+
+    const handleResend = async () => {
+        if (resending) return;
+        try {
+            setResending(true);
+            if (onResend) {
+                await onResend(); // API 호출
+            }
+            setTimeLeft(COUNTDOWN_SEC); // 타이머 리셋
+            setVerifyNumber("");
+        } finally {
+            setResending(false);
+        }
+    };
+
     return (
         <div className="flex flex-col min-h-screen px-6 pb-32">
-            {/* 상단 영역 */}
             <div className="min-h-[60vh]">
-                {/* 인스타그램 입력 폼 */}
-                <div className="">
-                    <div className="pb-24">
-                        <p className="text-base font-semibold pb-4">활동중인 채널 및 계정을 입력해주세요.</p>
+                {/* 단계 표시 */}
+                <StepIndicator currentStep={2} totalSteps={3} />
+
+                <h1 className="text-xl pt-8 font-bold leading-snug">
+                    발송된 인증번호를 입력해주세요
+                </h1>
+
+                {/* 인증번호 + 재전송 버튼 */}
+                <label className="block pt-8 w-full">
+                    <span className="text-[#7864F9] text-sm">인증번호</span>
+                    <div className="pt-2 flex items-center gap-2">
+                        <input
+                            value={verifyNumber}
+                            onChange={(e) =>
+                                setVerifyNumber(e.target.value.replace(/\D/g, "").slice(0, 6))
+                            }
+                            inputMode="numeric"
+                            maxLength={6}
+                            className="flex-1 rounded-md border-2 border-[#7864F9] px-4 py-2 outline-none tracking-widest"
+                            placeholder=""
+                        />
+                        <button
+                            type="button"
+                            onClick={handleResend}
+                            disabled={resending}
+                            className={`shrink-0 h-full rounded-md border-2 text-sm px-4 py-2 transition ${resending
+                                    ? "bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed"
+                                    : "bg-white text-[#7864F9] border-[#7864F9] hover:bg-[#7864F9] hover:text-white"
+                                }`}
+                        >
+                            {resending ? "재전송 중" : "인증 재전송"}
+                        </button>
                     </div>
+                </label>
 
 
-                    <div className="flex items-center gap-4 pb-4">
-                        <div className="w-1/2">
-                            <label className="text-sm text-violet-500 font-medium mb-1 block">채널 입력</label>
-                            <input
-                                type="text"
-                                value="인스타그램"
-                                readOnly
-                                className="w-full px-3 py-2 border border-violet-400 rounded-md text-sm bg-gray-100 text-gray-600"
-                            />
-                        </div>
-                        <div className="w-1/2">
-                            <label className="text-sm text-violet-500 font-medium mb-1 block">계정 입력</label>
-                            <input
-                                type="text"
-                                placeholder="wizmarket__"
-                                value={instaAccount}
-                                onChange={(e) => setInstaAccount(e.target.value)}
-                                className="w-full px-3 py-2 border border-violet-400 rounded-md text-sm"
-                            />
-                        </div>
-                    </div>
-
-                    <div className="bg-black text-white text-sm px-4 py-3 rounded-md">
-                        소셜 마케팅 효과를 분석하고 콘텐츠를 업로드하는데 사용됩니다.
-                    </div>
+                {/* 안내 + 유효시간 */}
+                <div className="flex items-center justify-between pt-4">
+                    <p className="text-sm text-gray-500">
+                        {isExpired
+                            ? "인증번호 유효시간이 만료되었습니다."
+                            : "인증번호가 발송되었습니다."}
+                    </p>
+                    <span
+                        className={`text-sm ${isExpired ? "text-red-500" : "text-gray-500"
+                            }`}
+                    >
+                        유효시간 {mmss}
+                    </span>
                 </div>
             </div>
 
-            {/* 버튼 */}
+            {/* 하단 버튼 */}
             <div className="pt-8">
                 <button
                     onClick={onNext}
-                    className={`w-full py-3 rounded-lg text-base font-semibold flex items-center justify-center gap-2 transition bg-[#7864F9] text-white`}
+                    disabled={!isValid}
+                    className={`w-full py-3 rounded-lg text-base font-semibold flex items-center justify-center gap-2 transition
+            ${isValid
+                            ? "bg-[#7864F9] text-white"
+                            : "bg-gray-200 text-white cursor-not-allowed"
+                        }
+          `}
                 >
                     다음 <span className="text-lg">→</span>
                 </button>
