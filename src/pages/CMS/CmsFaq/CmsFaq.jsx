@@ -123,7 +123,7 @@ const CmsFaq = () => {
                       value={searchText}
                       onChange={(e) => setSearchText(e.target.value)}
                       placeholder="검색어를 입력하세요 (카테고리, 제목, 내용)"
-                      className="w-[20vw] h-10 px-3 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-[25vw] h-10 px-3 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                     <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none text-xl">
                       <SlMagnifier />
@@ -188,7 +188,7 @@ const CmsFaq = () => {
                           <tr
                             key={faq.faq_id}
                             className="border-t border-gray-100 hover:bg-gray-50 cursor-pointer"
-                            onClick={() => handleEdit(faq)}                      // ✅ 행 클릭 시 이동
+                            onClick={() => handleEdit(faq)} 
                             onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && handleEdit(faq)}
                             tabIndex={0}
                             role="button"
@@ -211,7 +211,7 @@ const CmsFaq = () => {
                               </p>
                             </td>
 
-                            <td className="px-4 py-3 align-top text-gray-500">
+                            <td className="px-4 py-3 text-center align-top text-gray-500">
                               {formatDate(faq.created_at)}
                             </td>
                           </tr>
