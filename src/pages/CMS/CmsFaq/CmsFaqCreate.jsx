@@ -125,7 +125,7 @@ const CmsFaqCreate = () => {
 
     return (
         <div className="min-h-screen bg-neutral-50">
-            <div className="mx-auto w-full bg-white rounded-2xl shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_40px_80px_-24px_rgba(0,0,0,0.12)] overflow-hidden">
+            <div className="mx-auto max-w-[1280px] bg-white rounded-2xl shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_40px_80px_-24px_rgba(0,0,0,0.12)] overflow-hidden">
                 <div className="flex">
                     {/* Left Nav */}
                     <LeftNav activeKey="faq" />
@@ -133,16 +133,10 @@ const CmsFaqCreate = () => {
                     {/* Right content */}
                     <div className="flex-1 min-w-0">
                         {/* Top header */}
-                        <TopHeader activeKey="links" />
+                        <TopHeader activeKey="" />
 
                         <main
-                            className="
-                                flex flex-col gap-4 p-8 overflow-x-hidden 
-                                w-full
-                                sm:w-full
-                                md:w-[60vw]
-                                lg:w-[720px]
-                        ">
+                            className="flex flex-col gap-4 p-8 overflow-x-hidden max-w-[650px]">
                             <div className="flex justify-between items-center pb-4">
                                 <h2 className="text-xl font-semibold mb-3">
                                     <button

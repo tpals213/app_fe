@@ -112,7 +112,7 @@ const BusinessList = () => {
 
     return (
         <div className="min-h-screen bg-neutral-50">
-            <div className="mx-auto w-full bg-white rounded-2xl shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_40px_80px_-24px_rgba(0,0,0,0.12)] overflow-hidden">
+            <div className="mx-auto max-w-[1280px] bg-white rounded-2xl shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_40px_80px_-24px_rgba(0,0,0,0.12)] overflow-hidden">
                 <div className="flex">
                     <LeftNav activeKey="business-list" />
                     <div className="flex-1 min-w-0">
@@ -136,7 +136,7 @@ const BusinessList = () => {
                                 {!loading && !err && items.length === 0 && <p className="text-sm text-gray-500">데이터가 없습니다.</p>}
 
                                 {!loading && !err && items.length > 0 && (
-                                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                                         {items.map((it) => (
                                             <BusinessItemCard
                                                 key={it.id}

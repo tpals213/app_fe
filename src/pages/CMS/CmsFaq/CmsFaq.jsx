@@ -99,14 +99,14 @@ const CmsFaq = () => {
 
   return (
     <div className="min-h-screen bg-neutral-50">
-      <div className="mx-auto max-w-full bg-white rounded-2xl shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_40px_80px_-24px_rgba(0,0,0,0.12)] overflow-hidden">
+      <div className="mx-auto max-w-[1280px] bg-white rounded-2xl shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_40px_80px_-24px_rgba(0,0,0,0.12)] overflow-hidden">
         <div className="flex">
           {/* Left Nav */}
           <LeftNav activeKey="faq" />
 
           {/* Right content */}
           <div className="flex-1 min-w-0">
-            <TopHeader activeKey="links" />
+            <TopHeader activeKey="" />
 
             <main className="flex flex-col gap-4 p-4 overflow-x-hidden w-full">
               <section className="p-4">

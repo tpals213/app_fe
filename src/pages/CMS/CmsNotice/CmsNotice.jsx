@@ -73,7 +73,7 @@ const CmsNotice = () => {
 
     return (
         <div className="min-h-screen bg-neutral-50">
-            <div className="mx-auto max-w-full bg-white rounded-2xl shadow overflow-hidden">
+            <div className="mx-auto max-w-[1280px] bg-white rounded-2xl shadow overflow-hidden">
                 <div className="flex">
                     <LeftNav activeKey="notice" />
                     <div className="flex-1 min-w-0">
