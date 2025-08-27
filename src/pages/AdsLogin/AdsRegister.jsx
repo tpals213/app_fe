@@ -39,7 +39,7 @@ const AdsRegister = () => {
             user_id: parseInt(localStorage.getItem("user_id"), 10),  // 🔥 int 변환
             store_business_number: storeBusinessNumber,
             insta_account: "",
-            register_tag : registerTag
+            register_tag: registerTag
         };
 
         try {
@@ -67,10 +67,10 @@ const AdsRegister = () => {
     const steps = [
         { Component: Step0 },
         { Component: Step1 },
-        { Component: Step2 },  
-        { Component: Step3 }, 
-        { Component: Step4 }, 
-        { Component: Step5 }, 
+        { Component: Step2 },
+        { Component: Step3 },
+        { Component: Step4 },
+        { Component: Step5 },
         { Component: Step6 },
 
         // { Component: Step5, props: { goToMain } },
@@ -87,26 +87,25 @@ const AdsRegister = () => {
         <div className="flex flex-col h-screen">
             {/* 상단 고정 아이콘 */}
             <div>
-                <button
-                    className="shrink-0 px-7 pt-6 pb-4"
-                    onClick={() => {
-                        if (stepIndex === 0) {
-                            navigate("/ads/login/", {
-                                state: { storeBusinessNumber }
-                            });
-                        } else {
-                            setStepIndex((prev) => prev - 1);
-                        }
-                    }}
-                >
-                    <FiArrowLeft
-                        className="w-6 h-6 text-gray-600"
-                        style={{ transform: "translateY(-5px)" }}
-                    />
-                </button>
+                {stepIndex > 0 && (
+                    <button
+                        className="shrink-0 px-7 pt-6 pb-4"
+                        onClick={() => {
+                            if (stepIndex === 0) {
+                                navigate("/ads/login/", { state: { storeBusinessNumber } });
+                            } else {
+                                setStepIndex((prev) => prev - 1);
+                            }
+                        }}
+                    >
+                        <FiArrowLeft
+                            className="w-6 h-6 text-gray-600"
+                            style={{ transform: "translateY(-5px)" }}
+                        />
+                    </button>
+                )}
 
             </div>
-
             {/* 가운데: 슬라이드로 전환되는 콘텐츠 */}
             <div className="flex-grow relative overflow-hidden px-6">
                 <AnimatePresence mode="wait">
