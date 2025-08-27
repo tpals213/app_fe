@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import axios from "axios";
 import { useNavigate, useLocation } from "react-router-dom";  // 페이지 이동을 위해 useNavigate 사용
 import AdsNoticeList from "./components/AdsNoticeList";
@@ -11,28 +11,28 @@ const AdsNotice = () => {
     const navigate = useNavigate(); // useNavigate 훅 사용
 
     const location = useLocation();
-    const type = location.state?.type || {};  // 없을 수도 있으니 fallback 필요
-    const storeBusinessNumber = location.state.storeBusinessNumber
+    const type = location.state?.type ?? "";
+    const storeBusinessNumber = location.state.storeBusinessNumber ?? "";
 
     // useEffect(() => {
-        const fetchNotices = async () => {
+        const fetchNotices = useCallback(async () => {
             try {
                 const response = await axios.get(`${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/get/notice`);
                 setNotices(response.data || []);
             } catch (error) {
                 console.error("공지사항 불러오기 실패:", error);
             }
-        };
+        },[]);
         
     useEffect(() => {
         fetchNotices();
-    }, []);
+    }, [fetchNotices]);
 
     useEffect(() => {
         if (location.state?.noticeUpdated) {
             fetchNotices();  // ✅ 수정 시 재요청
         }
-    }, [location.state?.noticeUpdated]);
+    }, [location.state?.noticeUpdated, fetchNotices]);
 
     // 글쓰기 페이지로 이동
     const handleCreateNotice = () => {

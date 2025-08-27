@@ -18,19 +18,22 @@ const AdsNoticeList = ({ notices, storeBusinessNumber, onDeleteComplete, type })
     // 제목 클릭 시 상세페이지로 이동
     const handleNoticeClick = (notice) => {
         navigate(`/ads/notice/${notice.notice_no}`, {
-            state: { notice, storeBusinessNumber }, // 공지사항 정보를 state로 전달
+            state: { notice, storeBusinessNumber ,type }, // 공지사항 정보를 state로 전달
         });
     };
 
     // 수정 클릭 시
     const handleEditClick = (notice) => {
+        if (type !== "admin") return;
         navigate(`/ads/notice/edit/${notice.notice_no}`, {
-            state: { notice, storeBusinessNumber },
+            state: { notice, storeBusinessNumber, type: "admin" },
         });
     };
 
     // 삭제 처리
     const handleDeleteClick = async (notice_no) => {
+        if (type !== "admin") return;
+
         const confirmed = window.confirm(
             "정말 이 공지사항을 삭제하시겠습니까?"
         );
@@ -60,60 +63,106 @@ const AdsNoticeList = ({ notices, storeBusinessNumber, onDeleteComplete, type })
                     공지사항이 없습니다.
                 </div>
             ) : (
-                <table className="w-full table-auto text-sm">
-                    <thead className="bg-gray-100">
-                        <tr>
-                            <th className="px-4 py-3 text-left">번호</th>
-                            <th className="px-4 py-3 text-left">제목</th>
-                            <th className="px-4 py-3 text-left">작성일</th>
-                            {type === "admin" && (<th className="px-4 py-3 text-left">비고</th>)}
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {notices.map((notice, index) => (
-                            <tr key={notice.notice_no} className="border-t">
-                                <td className="px-4 py-2">
-                                    {/* {notice.notice_no} */}
+                <ul className="divide-y">
+                    {notices.map((notice, index) => (
+                        <li
+                            key={notice.notice_no}
+                            onClick={() => handleNoticeClick(notice)}
+                            className="group flex items-start justify-between p-4 cursor-pointer hover:bg-gray-50"
+                        >
+                            <div className="flex items-start gap-3">
+                                <div className="w-8 h-8 flex items-center justify-center text-sm text-gray-500 bg-gray-100 rounded">
                                     {index + 1}
-                                </td>
-                                <td
-                                    onClick={() => handleNoticeClick(notice)} // 공지사항 전체 객체 전달
-                                    className="px-4 py-2 font-medium text-blue-600 cursor-pointer hover:underline"
-                                >
-                                    {notice.notice_title}
-                                </td>
-                                <td className="px-4 py-2 text-gray-500">
-                                    {formatDate(notice.created_at)}
-                                </td>
-                                {type === "admin" && ( // ✅ admin일 때만 보이게
-                                    <td className="px-4 py-2">                                    
-                                        <div className="flex gap-2">
-                                            <button
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    handleEditClick(notice);
-                                                }}
-                                                className="text-blue-500 hover:underline"
-                                            >
-                                                수정
-                                            </button>
-                                            <button
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    handleDeleteClick(notice.notice_no);
-                                                }}
-                                                className="text-red-500 hover:underline"
-                                            >
-                                                삭제
-                                            </button>
-                                        </div>
-                                    </td>
-                                )}
+                                </div>
+                                <div>
+                                    <p className="text-sm font-medium text-blue-600 group-hover:underline line-clamp-1">
+                                        {notice.notice_title}
+                                    </p>
+                                    <p className="text-xs text-gray-500 mt-1">
+                                        {formatDate(notice.created_at)}
+                                    </p>
+                                </div>
+                            </div>
 
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
+                            {type === "admin" && (
+                                <div className="shrink-0 flex gap-2">
+                                    <button
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            handleEditClick(notice);
+                                        }}
+                                        className="px-2 py-1 text-xs text-blue-600 hover:underline"
+                                    >
+                                        수정
+                                    </button>
+                                    <button
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            handleDeleteClick(notice.notice_no);
+                                        }}
+                                        className="px-2 py-1 text-xs text-red-600 hover:underline"
+                                    >
+                                        삭제
+                                    </button>
+                                </div>
+                            )}
+                        </li>
+                    ))}
+                </ul>
+                // <table className="w-full table-auto text-sm">
+                //     <thead className="bg-gray-100">
+                //         <tr>
+                //             <th className="px-3 py-3 text-left">No</th>
+                //             <th className="px-4 py-3 text-left">제목</th>
+                //             <th className="px-4 py-3 text-left">작성일</th>
+                //             {type === "admin" && (<th className="px-4 py-3 text-left">비고</th>)}
+                //         </tr>
+                //     </thead>
+                //     <tbody>
+                //         {notices.map((notice, index) => (
+                //             <tr key={notice.notice_no} className="border-t">
+                //                 <td className="px-4 py-2">
+                //                     {/* {notice.notice_no} */}
+                //                     {index + 1}
+                //                 </td>
+                //                 <td
+                //                     onClick={() => handleNoticeClick(notice)} // 공지사항 전체 객체 전달
+                //                     className="px-4 py-2 font-medium text-blue-600 cursor-pointer hover:underline"
+                //                 >
+                //                     {notice.notice_title}
+                //                 </td>
+                //                 <td className="px-4 py-2 text-gray-500">
+                //                     {formatDate(notice.created_at)}
+                //                 </td>
+                //                 {type === "admin" && ( // ✅ admin일 때만 보이게
+                //                     <td className="px-4 py-2">                                    
+                //                         <div className="flex gap-2">
+                //                             <button
+                //                                 onClick={(e) => {
+                //                                     e.stopPropagation();
+                //                                     handleEditClick(notice);
+                //                                 }}
+                //                                 className="text-blue-500 hover:underline"
+                //                             >
+                //                                 수정
+                //                             </button>
+                //                             <button
+                //                                 onClick={(e) => {
+                //                                     e.stopPropagation();
+                //                                     handleDeleteClick(notice.notice_no);
+                //                                 }}
+                //                                 className="text-red-500 hover:underline"
+                //                             >
+                //                                 삭제
+                //                             </button>
+                //                         </div>
+                //                     </td>
+                //                 )}
+
+                //             </tr>
+                //         ))}
+                //     </tbody>
+                // </table>
             )}
         </div>
     );

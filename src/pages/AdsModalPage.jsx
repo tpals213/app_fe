@@ -64,6 +64,8 @@ import MyInfo from "./MyPage/components/MyInfo";
 import CMSMain from "./CMS/Main/Main";
 import BusinessList from "./CMS/BusinessRegister/BusinessList";
 import CmsNotice from "./CMS/CmsNotice/CmsNotice";
+import CmsNoticeCreate from "./CMS/CmsNotice/CmsNoticeCreate";
+import CmsNoticeDetail from "./CMS/CmsNotice/CmsNoticeDetail";
 import CmsFaq from "./CMS/CmsFaq/CmsFaq";
 import CmsFaqCreate from "./CMS/CmsFaq/CmsFaqCreate";
 
@@ -136,6 +138,8 @@ const AdsModalPage = ({ type }) => {
     cms: <CMSMain />,
     businessList: <BusinessList />,
     cmsNotice: <CmsNotice />,
+    CmsNoticeCreate: <CmsNoticeCreate />,
+    CmsNoticeDetail: <CmsNoticeDetail />,
     cmsFaq: <CmsFaq />,
     cmsFaqCreate: <CmsFaqCreate />,
   };

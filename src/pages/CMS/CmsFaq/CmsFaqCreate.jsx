@@ -231,7 +231,7 @@ const CmsFaqCreate = () => {
                                         disabled={loading}
                                         className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
                                     >
-                                        {loading ? "대기" : "수정"}
+                                        {loading ? "대기" : "저장"}
                                     </button>
                                 </div>
                             </form>
