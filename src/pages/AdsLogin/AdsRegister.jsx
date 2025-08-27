@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { FiArrowLeft } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
@@ -30,10 +30,10 @@ const AdsRegister = () => {
     const [deviceToken, setDeviceToken] = useState("");
     const [installationId, setInstallationId] = useState("");
 
-    const [isNextEnabled, setIsNextEnabled] = useState(false);
+    const [, setIsNextEnabled] = useState(false);
 
     // === 공통 분기 함수 ===
-    const routeByStatus = (resume) => {
+    const routeByStatus = useCallback((resume) => {
         const { status, last_step, store_business_number } = resume || {};
 
         if (status === "ACTIVE") {
@@ -52,14 +52,13 @@ const AdsRegister = () => {
             setStepIndex(Math.min(last_step ?? 0, 7));
             return;
         }
-        // NEW or unknown
         setStepIndex(0);
-    };
+    }, [navigate]);
 
-    const resumeAndRoute = async () => {
+    const resumeAndRoute = useCallback(async () => {
         const { data } = await axios.get(`${API}/ads/auth/resume`);
         routeByStatus(data);
-    };
+    }, [routeByStatus]);
 
     // === 앱 시작 부트스트랩 (자동로그인 토큰 적용 + /resume) ===
     useEffect(() => {
@@ -74,14 +73,14 @@ const AdsRegister = () => {
                 }
                 await resumeAndRoute();
             } catch (e) {
-                // 실패 시 가장 첫 단계로
                 setStepIndex(0);
             } finally {
                 setBooting(false);
             }
         };
         bootstrap();
-    }, []);
+    }, [resumeAndRoute]);
+
 
     // === 네이티브 콜백 수신 (FCM/설치ID + SNS 로그인 완료) ===
     useEffect(() => {
@@ -140,7 +139,7 @@ const AdsRegister = () => {
             delete window.kakaoLoginComplete;
             delete window.googleLoginComplete;
         };
-    }, [deviceToken, installationId]); // 토큰 준비 후 콜백 재바인딩
+    }, [deviceToken, installationId, resumeAndRoute]);// 토큰 준비 후 콜백 재바인딩
 
     // === (선택) 메인 저장 함수 (기존 코드 유지 가능) ===
     const goToMain = async () => {
@@ -154,13 +153,13 @@ const AdsRegister = () => {
 
     const steps = [
         { Component: Step0 },
-        { Component: Step1,},
+        { Component: Step1, },
         { Component: Step2, props: { setIsNextEnabled } },
         { Component: Step3 },
         { Component: Step4 },
         { Component: Step5 },
         { Component: Step6 },
-        { Component: Step7, props: { registerTag, setRegisterTag }}, // Step7이 준비되면 활성화
+        { Component: Step7, props: { registerTag, setRegisterTag } }, // Step7이 준비되면 활성화
         { Component: Step8 },
         { Component: Step9, props: { goToMain } },
     ];

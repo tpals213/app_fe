@@ -2,9 +2,9 @@ import React, { useRef, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import clsx from "classnames";
 import ManualMarketingOptions from "../../../ManualMarketing/components/ManualMarketingCamera/components/ManualMarketingCameraOptions";
-import CameraChannelOptionSheet from "../../../ManualMarketing/components/ManualMarketingCamera/components/CameraChannelOptionSheet"; // ✅ 추가
-import CameraTitleOptionSheet from "../../../ManualMarketing/components/ManualMarketingCamera/components/CameraTitleOptionSheet";
-import CameraAgeOptionSheet from "../../../ManualMarketing/components/ManualMarketingCamera/components/CameraAgeOptionSheet";
+// import CameraChannelOptionSheet from "../../../ManualMarketing/components/ManualMarketingCamera/components/CameraChannelOptionSheet"; // ✅ 추가
+// import CameraTitleOptionSheet from "../../../ManualMarketing/components/ManualMarketingCamera/components/CameraTitleOptionSheet";
+// import CameraAgeOptionSheet from "../../../ManualMarketing/components/ManualMarketingCamera/components/CameraAgeOptionSheet";
 import CameraStyleOptionSheet from "../../../ManualMarketing/components/ManualMarketingCamera/components/CameraStyleOptionSheet";
 import BottomSheet from "../../../AutoMarketing/components/detailComponents/BottomSheet/BottomSheet";
 // import axios from "axios";
