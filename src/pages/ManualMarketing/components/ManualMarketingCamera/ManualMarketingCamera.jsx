@@ -106,6 +106,8 @@ const ManualMarketingCamera = () => {
         "7": "원본 사용",
         "8": "배경만 제거",
         "9": "배경 AI변경",
+        "10": "필터",
+        "11": "흑백 -> 컬러"
     };
 
     const ageMap = {

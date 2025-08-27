@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import BottomSheet from "../../../../AutoMarketing/components/detailComponents/BottomSheet/BottomSheet";
 import CameraAiBgExImageSheet from "./detailComponents/CameraAiBgExImageSheet";
 
-const styleOptions = ["원본 사용", "배경만 제거", "배경 AI변경"];
+const styleOptions = ["원본 사용", "배경만 제거", "배경 AI변경", "필터", "흑백 -> 컬러"];
 
 const CameraStyleOptionSheet = ({ selected, onSelect }) => {
     const [isSheetOpen, setIsSheetOpen] = useState(false);
