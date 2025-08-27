@@ -14,7 +14,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 
 const AdsNoticeDetail = () => {
     const location = useLocation();
-    const { notice, storeBusinessNumber } = location.state || {};
+    const { notice, storeBusinessNumber, type } = location.state || {};
     const navigate = useNavigate();
 
     if (!notice) {
@@ -22,12 +22,20 @@ const AdsNoticeDetail = () => {
     }
     // 🔄 뒤로 가기(홈)
     const handleBack = () => {
-        navigate("/ads/main", { state: { storeBusinessNumber } });
+        if (type === "admin") {
+            navigate("/ads/main", { state: { storeBusinessNumber, type: "admin" } });
+        } else {
+            navigate("/ads/main", { state: { storeBusinessNumber } });
+        }
     }
 
     // 📄 목록 → /ads/notice
     const handleBackToList = () => {
-        navigate('/ads/notice', { state: { storeBusinessNumber } });
+        if (type === "admin") {
+            navigate("/ads/notice", { state: { storeBusinessNumber, type: "admin" } });
+        } else {
+            navigate("/ads/notice", { state: { storeBusinessNumber } });
+        }
     };
 
     return (
