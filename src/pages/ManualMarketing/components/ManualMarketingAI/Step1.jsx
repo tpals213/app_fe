@@ -76,7 +76,7 @@ const Step1 = ({ data, userMenu, updateData, onNext, onHome }) => {
           className="w-24 py-4 rounded-lg bg-gray-400 text-white"
           onClick={onHome}
         >
-          취소
+          이전
         </button>
 
         <button

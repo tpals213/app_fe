@@ -140,7 +140,7 @@ const Step3 = ({ data, updateData, aiChannel, onNext, onBack, onHome }) => {
           className="w-24 py-4 rounded-lg bg-gray-400 text-white"
           onClick={onBack}
         >
-          취소
+          이전
         </button>
         <button
           className="flex-1 py-4 rounded-lg bg-[#654AEE] text-white"

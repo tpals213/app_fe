@@ -147,7 +147,7 @@ const Step5 = ({ exData, updateData, aiStyle, onSubmit, onBack, onHome }) => {
                     className="w-24 py-4 rounded-lg bg-gray-400 text-white"
                     onClick={onBack}
                 >
-                    취소
+                    이전
                 </button>
 
                 <button
