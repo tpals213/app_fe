@@ -1,6 +1,8 @@
 import React, { useRef, useState } from "react";
 import ShopIndicator from "./detailComponents/ShopIndicator";
 import axios from "axios";
+import { FiHelpCircle } from "react-icons/fi";
+
 
 const MAX_SIZE_MB = 10; // 파일 최대 10MB
 const ACCEPTED_TYPES = [
@@ -228,9 +230,27 @@ const AdsRegistStep6 = ({ onNext }) => {
 
 
                 </div>
-                <p className="font-pretendard text-sm pt-4 text-gray-500">
-                    사업자등록번호를 왜 확인해야하나요?
-                </p>
+                <div className="relative inline-flex items-center gap-2 group pt-4">
+                    <p className="font-pretendard text-sm text-gray-500">
+                        사업자등록번호를 왜 확인해야하나요?
+                    </p>
+
+                    {/* 도움말 아이콘 */}
+                    <FiHelpCircle
+                        className="w-4 h-4 text-black cursor-pointer group-hover:text-gray-700"
+                        aria-label="도움말"
+                        tabIndex={0} // 키보드 포커스 접근성
+                    />
+
+                    {/* 툴팁: 아이콘/문장 바로 아래 */}
+                    <div className="absolute left-0 top-full mt-2 z-10 hidden group-hover:block group-focus-within:block">
+                        <div className="inline-block bg-black text-white text-sm px-4 py-2 rounded-lg max-w-[25vh] shadow-lg">
+                            내 매장 인증과 함께 매장 정보를 보호하고 위즈마켓이 보유한 데이터를 연동하여
+                            가장 효과적인 초개인화 마케팅을 실현하기 위함입니다.
+                        </div>
+                    </div>
+                </div>
+
             </div>
 
             {/* 하단 다음 버튼 */}
@@ -239,8 +259,8 @@ const AdsRegistStep6 = ({ onNext }) => {
                     onClick={onNext}
                     // disabled={!canGoNext}
                     className={`w-full py-3 rounded-lg text-base font-semibold flex items-center justify-center gap-2 transition ${canGoNext
-                            ? "bg-[#7864F9] text-white"
-                            : "bg-gray-200 text-white cursor-not-allowed"
+                        ? "bg-[#7864F9] text-white"
+                        : "bg-gray-200 text-white cursor-not-allowed"
                         }`}
                 >
                     다음

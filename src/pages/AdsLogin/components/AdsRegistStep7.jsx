@@ -127,6 +127,11 @@ const AdsRegistStep7 = ({ onNext, registerTag, setRegisterTag }) => {
                         onChange={(e) => setRegisterTag(e.target.value)}
                     />
                 </fieldset>
+                <div className="py-4 max-w-[25vh]">
+                    <div className="inline-block bg-black text-white text-sm px-4 py-2 rounded-lg">
+                        세부업종 직접입력은 AI가 이미지를 더 구체적으로 생성하기 위해 필요합니다.
+                    </div>
+                </div>
             </div>
 
             {/* 버튼 */}
