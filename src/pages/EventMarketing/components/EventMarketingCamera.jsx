@@ -2,9 +2,9 @@ import React, { useRef, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import clsx from "classnames";
 import ManualMarketingOptions from "../../ManualMarketing/components/ManualMarketingCamera/components/ManualMarketingCameraOptions";
-import CameraChannelOptionSheet from "../../ManualMarketing/components/ManualMarketingCamera/components/CameraChannelOptionSheet"; // ✅ 추가
-import CameraTitleOptionSheet from "../../ManualMarketing/components/ManualMarketingCamera/components/CameraTitleOptionSheet";
-import CameraAgeOptionSheet from "../../ManualMarketing/components/ManualMarketingCamera/components/CameraAgeOptionSheet";
+// import CameraChannelOptionSheet from "../../ManualMarketing/components/ManualMarketingCamera/components/CameraChannelOptionSheet";
+// import CameraTitleOptionSheet from "../../ManualMarketing/components/ManualMarketingCamera/components/CameraTitleOptionSheet";
+// import CameraAgeOptionSheet from "../../ManualMarketing/components/ManualMarketingCamera/components/CameraAgeOptionSheet";
 import CameraStyleOptionSheet from "../../ManualMarketing/components/ManualMarketingCamera/components/CameraStyleOptionSheet";
 import BottomSheet from "../../AutoMarketing/components/detailComponents/BottomSheet/BottomSheet";
 // import axios from "axios";
@@ -67,13 +67,13 @@ const EventMarketingCamera = () => {
     // const [imagePreview, setImagePreview] = useState(SujiImage);
     const [imagePreview, setImagePreview] = useState();
     const [selectedChannel, setSelectedChannel] = useState("홍보채널");
-    const [aiChannel, setAiChannel] = useState("")
+    // const [aiChannel, setAiChannel] = useState("")
     const [selectedTitle, setSelectedTitle] = useState("이벤트")
-    const [aiTitle, setAiTitle] = useState('')
+    // const [aiTitle, setAiTitle] = useState('')
     const [selectedAge, setSelectedAge] = useState("대상고객")
-    const [aiAge, setAiAge] = useState('')
+    // const [aiAge, setAiAge] = useState('')
     const [selectedStyle, setSelectedStyle] = useState("스타일")
-    const [aiStyle, setAiStyle] = useState("")
+    // const [aiStyle, setAiStyle] = useState("")
     const [selectedBgPrompt, setSelectedBgPrompt] = useState("");
 
     const [activeSheet, setActiveSheet] = useState(null); // ✅ "channel" | "age" | "title" 등
@@ -109,53 +109,53 @@ const EventMarketingCamera = () => {
             setSelectedTitle("이벤트");
 
             // aiRec이 존재하면 AI 추천값도 함께 설정
-            const aiRec = data.aiRec;
-            if (aiRec) {
-                const channelMap = {
-                    "1": "카카오톡",
-                    "2": "인스타 스토리",
-                    "3": "인스타그램",
-                };
-                const titleMap = {
-                    "1": "매장홍보",
-                    "2": "상품소개",
-                    "3": "이벤트",
-                };
-                const styleMap = {
-                    "7": "원본 사용",
-                    "8": "배경만 제거",
-                    "9": "배경 AI변경",
-                };
+            // const aiRec = data.aiRec;
+            // if (aiRec) {
+            //     const channelMap = {
+            //         "1": "카카오톡",
+            //         "2": "인스타 스토리",
+            //         "3": "인스타그램",
+            //     };
+            //     const titleMap = {
+            //         "1": "매장홍보",
+            //         "2": "상품소개",
+            //         "3": "이벤트",
+            //     };
+            //     const styleMap = {
+            //         "7": "원본 사용",
+            //         "8": "배경만 제거",
+            //         "9": "배경 AI변경",
+            //     };
 
-                // 채널
-                if (aiRec.channel) {
-                    const mappedChannel = channelMap[aiRec.channel] || "홍보채널";
-                    setAiChannel(mappedChannel);
-                }
+            //     // 채널
+            //     if (aiRec.channel) {
+            //         const mappedChannel = channelMap[aiRec.channel] || "홍보채널";
+            //         setAiChannel(mappedChannel);
+            //     }
 
-                // 타이틀
-                if (aiRec.title) {
-                    const mappedTitle = titleMap[aiRec.title] || "이벤트";
-                    setAiTitle(mappedTitle);
-                }
+            //     // 타이틀
+            //     if (aiRec.title) {
+            //         const mappedTitle = titleMap[aiRec.title] || "이벤트";
+            //         setAiTitle(mappedTitle);
+            //     }
 
-                // 스타일
-                if (aiRec.style) {
-                    const mappedStyle = styleMap[aiRec.style] || "스타일";
-                    setSelectedStyle(mappedStyle);
-                    setAiStyle(mappedStyle);
-                }
+            //     // 스타일
+            //     if (aiRec.style) {
+            //         const mappedStyle = styleMap[aiRec.style] || "스타일";
+            //         setSelectedStyle(mappedStyle);
+            //         setAiStyle(mappedStyle);
+            //     }
 
-                // 연령대
-                if (aiRec.female_text) {
-                    const raw = aiRec.female_text;
-                    const matched = raw.match(/(10|20|30|40|50|60)대( 이상)?/)?.[0];
-                    const mappedAge = matched === "60대 이상" ? "60대이상" : matched;
-                    if (mappedAge) {
-                        setAiAge(mappedAge);
-                    }
-                }
-            }
+            //     // 연령대
+            //     if (aiRec.female_text) {
+            //         const raw = aiRec.female_text;
+            //         const matched = raw.match(/(10|20|30|40|50|60)대( 이상)?/)?.[0];
+            //         const mappedAge = matched === "60대 이상" ? "60대이상" : matched;
+            //         if (mappedAge) {
+            //             setAiAge(mappedAge);
+            //         }
+            //     }
+            // }
         }
     }, [data]);
 
@@ -315,14 +315,14 @@ const EventMarketingCamera = () => {
                 isOpen={activeSheet === "style"}
                 onClose={() => setActiveSheet(null)}
                 height={
-                    activeSheet === "channel" ? "h-[43%]" :
-                        activeSheet === "title" ? "h-[50%]" :
-                            activeSheet === "age" ? "h-[40%]" :
-                                activeSheet === "style" ? "h-[35%]" :
-                                    "h-[43%]"
+                    // activeSheet === "channel" ? "h-[43%]" :
+                    //     activeSheet === "title" ? "h-[50%]" :
+                    //         activeSheet === "age" ? "h-[40%]" :
+                    activeSheet === "style" ? "h-[35%]" :
+                        "h-[43%]"
                 }
             >
-                {activeSheet === "channel" && (
+                {/* {activeSheet === "channel" && (
                     <CameraChannelOptionSheet
                         selected={selectedChannel}
                         aiRecommended={aiChannel}
@@ -351,18 +351,16 @@ const EventMarketingCamera = () => {
                             setActiveSheet(null);
                         }}
                     />
-                )}
-                {activeSheet === "style" && (
-                    <CameraStyleOptionSheet
-                        selected={selectedStyle}
-                        aiRecommended={aiStyle}
-                        onSelect={(val, prompt) => {
-                            setSelectedStyle(val);
-                            setSelectedBgPrompt(prompt || "");
-                            setActiveSheet(null);
-                        }}
-                    />
-                )}
+                )} */}
+                <CameraStyleOptionSheet
+                    selected={selectedStyle}
+                    // aiRecommended={aiStyle}
+                    onSelect={(val, prompt) => {
+                        setSelectedStyle(val);
+                        setSelectedBgPrompt(prompt || "");
+                        setActiveSheet(null);
+                    }}
+                />
             </BottomSheet>
 
         </div>

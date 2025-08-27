@@ -66,13 +66,10 @@ const KatalkMarketingCamera = () => {
     // const [imagePreview, setImagePreview] = useState(SujiImage);
     const [imagePreview, setImagePreview] = useState();
     const [selectedChannel, setSelectedChannel] = useState("홍보채널");
-    const [aiChannel, setAiChannel] = useState("")
     const [selectedTitle, setSelectedTitle] = useState("맞춤주제")
-    const [aiTitle, setAiTitle] = useState('')
     const [selectedAge, setSelectedAge] = useState("대상고객")
-    const [aiAge, setAiAge] = useState('')
     const [selectedStyle, setSelectedStyle] = useState("스타일")
-    const [aiStyle, setAiStyle] = useState("")
+    // const [aiStyle, setAiStyle] = useState("")
     const [selectedBgPrompt, setSelectedBgPrompt] = useState("");
 
     const [activeSheet, setActiveSheet] = useState(null); // ✅ "channel" | "age" | "title" 등
@@ -106,53 +103,19 @@ const KatalkMarketingCamera = () => {
             setSelectedTitle(data.theme);
         }
 
-        // AI 추천값 설정
-        const aiChannel = localStorage.getItem("aiChannel") || "1";
-        const aiTitle = localStorage.getItem("aiTitle") || "1";
-        const aiAge = localStorage.getItem("aiAge") || "3";
-        const aiStyle = localStorage.getItem("aiStyle") || "1";
+        // // AI 추천값 설정
+        // const aiStyle = localStorage.getItem("aiStyle") || "1";
 
-        const channelMap = {
-            "1": "카카오톡",
-            "2": "인스타 스토리",
-            "3": "인스타그램",
-            // "4": "블로그",
-        };
-        const titleMap = {
-            "1": "매장홍보",
-            "2": "상품소개",
-            "3": "이벤트",
-        }
-        const styleMap = {
-            "7": "원본 사용",
-            "8": "배경만 제거",
-            "9": "배경 AI변경",
-        };
-        const ageMap = {
-            "1": "10대",
-            "2": "20대",
-            "3": "30대",
-            "4": "40대",
-            "5": "50대",
-            "6": "60대이상",
-        };
+        // const styleMap = {
+        //     "7": "원본 사용",
+        //     "8": "배경만 제거",
+        //     "9": "배경 AI변경",
+        // };
 
-        // 채널
-        const mappedChannel = channelMap[aiChannel] || "홍보채널";
-        setAiChannel(mappedChannel);
-
-        // 타이틀
-        const mappedTitle = titleMap[aiTitle] || "이벤트";
-        setAiTitle(mappedTitle);
-
-        // 스타일
-        const mappedStyle = styleMap[aiStyle] || "스타일";
-        setSelectedStyle(mappedStyle);
-        setAiStyle(mappedStyle);
-
-        // 연령대
-        const mappedAge = ageMap[aiAge] || "30대";
-        setAiAge(mappedAge);
+        // // 스타일
+        // const mappedStyle = styleMap[aiStyle] || "스타일";
+        // setSelectedStyle(mappedStyle);
+        // setAiStyle(mappedStyle);
     }, [data]);
 
     const isAllSelected = ![
@@ -311,54 +274,19 @@ const KatalkMarketingCamera = () => {
                 isOpen={activeSheet === "style"}
                 onClose={() => setActiveSheet(null)}
                 height={
-                    activeSheet === "channel" ? "h-[43%]" :
-                        activeSheet === "title" ? "h-[50%]" :
-                            activeSheet === "age" ? "h-[40%]" :
-                                activeSheet === "style" ? "h-[35%]" :
-                                    "h-[43%]"
+                    activeSheet === "style" ? "h-[35%]" :
+                        "h-[43%]"
                 }
             >
-                {activeSheet === "channel" && (
-                    <CameraChannelOptionSheet
-                        selected={selectedChannel}
-                        aiRecommended={aiChannel}
-                        onSelect={(val) => {
-                            setSelectedChannel(val);
-                            setActiveSheet(null);
-                        }}
-                    />
-                )}
-                {activeSheet === "title" && (
-                    <CameraTitleOptionSheet
-                        selected={selectedTitle}
-                        aiRecommended={aiTitle}
-                        onSelect={(val) => {
-                            setSelectedTitle(val);
-                            setActiveSheet(null);
-                        }}
-                    />
-                )}
-                {activeSheet === "age" && (
-                    <CameraAgeOptionSheet
-                        selected={selectedAge}
-                        aiRecommended={aiAge}
-                        onSelect={(val) => {
-                            setSelectedAge(val);
-                            setActiveSheet(null);
-                        }}
-                    />
-                )}
-                {activeSheet === "style" && (
-                    <CameraStyleOptionSheet
-                        selected={selectedStyle}
-                        aiRecommended={aiStyle}
-                        onSelect={(val, prompt) => {
-                            setSelectedStyle(val);
-                            setSelectedBgPrompt(prompt || "");
-                            setActiveSheet(null);
-                        }}
-                    />
-                )}
+                <CameraStyleOptionSheet
+                    selected={selectedStyle}
+                    // aiRecommended={aiStyle}
+                    onSelect={(val, prompt) => {
+                        setSelectedStyle(val);
+                        setSelectedBgPrompt(prompt || "");
+                        setActiveSheet(null);
+                    }}
+                />
             </BottomSheet>
 
         </div>

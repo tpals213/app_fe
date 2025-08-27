@@ -63,13 +63,10 @@ const EventMarketingGallery = () => {
     // const [imagePreview, setImagePreview] = useState(SujiImage);
     const [imagePreview, setImagePreview] = useState();
     const [selectedChannel, setSelectedChannel] = useState("홍보채널");
-    const [aiChannel, setAiChannel] = useState("")
     const [selectedTitle, setSelectedTitle] = useState("맞춤주제")
-    const [aiTitle, setAiTitle] = useState('')
     const [selectedAge, setSelectedAge] = useState("대상고객")
-    const [aiAge, setAiAge] = useState('')
     const [selectedStyle, setSelectedStyle] = useState("스타일")
-    const [aiStyle, setAiStyle] = useState("")
+    // const [aiStyle, setAiStyle] = useState("")
     const [selectedBgPrompt, setSelectedBgPrompt] = useState("");
 
     const [activeSheet, setActiveSheet] = useState(null); // ✅ "channel" | "age" | "title" 등
@@ -103,55 +100,19 @@ const EventMarketingGallery = () => {
             else setSelectedChannel("인스타그램");
 
             setSelectedTitle(data.theme);
+
+            // const styleMap = {
+            //     "7": "원본 사용",
+            //     "8": "배경만 제거",
+            //     "9": "배경 AI변경",
+            // };
+
+            // // 스타일
+            // const aiStyle = localStorage.getItem("aiStyle") || "1";
+            // const mappedStyle = styleMap[aiStyle] || "스타일";
+            // setSelectedStyle(mappedStyle);
+            // setAiStyle(mappedStyle);
         }
-
-        // AI 추천값 설정
-        const aiChannel = localStorage.getItem("aiChannel") || "1";
-        const aiTitle = localStorage.getItem("aiTitle") || "1";
-        const aiAge = localStorage.getItem("aiAge") || "3";
-        const aiStyle = localStorage.getItem("aiStyle") || "1";
-
-        const channelMap = {
-            "1": "카카오톡",
-            "2": "인스타 스토리",
-            "3": "인스타그램",
-            // "4": "블로그",
-        };
-        const titleMap = {
-            "1": "매장소개",
-            "2": "상품홍보",
-            "3": "이벤트",
-        }
-        const styleMap = {
-            "7": "원본 사용",
-            "8": "배경만 제거",
-            "9": "배경 AI변경",
-        };
-        const ageMap = {
-            "1": "10대",
-            "2": "20대",
-            "3": "30대",
-            "4": "40대",
-            "5": "50대",
-            "6": "60대이상",
-        };
-
-        // 채널
-        const mappedChannel = channelMap[aiChannel] || "홍보채널";
-        setAiChannel(mappedChannel);
-
-        // 타이틀
-        const mappedTitle = titleMap[aiTitle] || "이벤트";
-        setAiTitle(mappedTitle);
-
-        // 스타일
-        const mappedStyle = styleMap[aiStyle] || "스타일";
-        setSelectedStyle(mappedStyle);
-        setAiStyle(mappedStyle);
-
-        // 연령대
-        const mappedAge = ageMap[aiAge] || "30대";
-        setAiAge(mappedAge);
     }, [data]);
 
     const isAllSelected = ![
@@ -208,7 +169,6 @@ const EventMarketingGallery = () => {
                     main: data.main,
                     temp: data.temp,
                     // data: data
-                    // aiRec: data.aiRec
                 }
             });
         } finally {
@@ -310,54 +270,19 @@ const EventMarketingGallery = () => {
                 isOpen={activeSheet === "style"}
                 onClose={() => setActiveSheet(null)}
                 height={
-                    activeSheet === "channel" ? "h-[43%]" :
-                        activeSheet === "title" ? "h-[50%]" :
-                            activeSheet === "age" ? "h-[30%]" :
-                                activeSheet === "style" ? "h-[25%]" :
-                                    "h-[43%]"
+                    activeSheet === "style" ? "h-[25%]" :
+                        "h-[43%]"
                 }
             >
-                {activeSheet === "channel" && (
-                    <CameraChannelOptionSheet
-                        selected={selectedChannel}
-                        aiRecommended={aiChannel}
-                        onSelect={(val) => {
-                            setSelectedChannel(val);
-                            setActiveSheet(null);
-                        }}
-                    />
-                )}
-                {activeSheet === "title" && (
-                    <CameraTitleOptionSheet
-                        selected={selectedTitle}
-                        aiRecommended={aiTitle}
-                        onSelect={(val) => {
-                            setSelectedTitle(val);
-                            setActiveSheet(null);
-                        }}
-                    />
-                )}
-                {activeSheet === "age" && (
-                    <CameraAgeOptionSheet
-                        selected={selectedAge}
-                        aiRecommended={aiAge}
-                        onSelect={(val) => {
-                            setSelectedAge(val);
-                            setActiveSheet(null);
-                        }}
-                    />
-                )}
-                {activeSheet === "style" && (
-                    <CameraStyleOptionSheet
-                        selected={selectedStyle}
-                        aiRecommended={aiStyle}
-                        onSelect={(val, prompt) => {
-                            setSelectedStyle(val);
-                            setSelectedBgPrompt(prompt || "");
-                            setActiveSheet(null);
-                        }}
-                    />
-                )}
+                <CameraStyleOptionSheet
+                    selected={selectedStyle}
+                    // aiRecommended={aiStyle}
+                    onSelect={(val, prompt) => {
+                        setSelectedStyle(val);
+                        setSelectedBgPrompt(prompt || "");
+                        setActiveSheet(null);
+                    }}
+                />
             </BottomSheet>
 
         </div>
