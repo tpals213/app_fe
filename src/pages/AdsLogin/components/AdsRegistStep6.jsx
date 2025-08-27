@@ -237,7 +237,7 @@ const AdsRegistStep6 = ({ onNext }) => {
             <div className="pt-8">
                 <button
                     onClick={onNext}
-                    disabled={!canGoNext}
+                    // disabled={!canGoNext}
                     className={`w-full py-3 rounded-lg text-base font-semibold flex items-center justify-center gap-2 transition ${canGoNext
                             ? "bg-[#7864F9] text-white"
                             : "bg-gray-200 text-white cursor-not-allowed"

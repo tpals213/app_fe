@@ -1,5 +1,9 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { FiArrowLeft } from "react-icons/fi";
+import { useNavigate } from "react-router-dom";
+import axios from "axios";
+
 import Step0 from "./components/AdsRegistStep0";
 import Step1 from "./components/AdsRegistStep1";
 import Step2 from "./components/AdsRegistStep2";
@@ -7,81 +11,170 @@ import Step3 from "./components/AdsRegistStep3";
 import Step4 from "./components/AdsRegistStep4";
 import Step5 from "./components/AdsRegistStep5";
 import Step6 from "./components/AdsRegistStep6";
+import Step7 from "./components/AdsRegistStep7";
+import Step8 from "./components/AdsRegistStep8";
+import Step9 from "./components/AdsRegistStep9";
 
-// import Step5 from "./components/AdsRegistStepLast";
+const API = process.env.REACT_APP_FASTAPI_ADS_URL;
 
-import { FiArrowLeft } from "react-icons/fi";
-import { useNavigate } from "react-router-dom";
-import axios from "axios";
+// ✅ Step7이 아직 없다면 승인 후 임시로 6단계에 붙잡아두기
+// Step7 추가 시 7로 변경
+const APPROVED_STEP_INDEX = 7; // TODO: Step7 추가되면 7로 바꾸세요.
 
 const AdsRegister = () => {
     const navigate = useNavigate();
     const [stepIndex, setStepIndex] = useState(0);
-    const [storeInfo, setStoreInfo] = useState({});
-    // const [instaAccount, setInstaAccount] = useState("");
-    const [registerTag, setRegisterTag] = useState("")
+    const [registerTag, setRegisterTag] = useState("");
+    const [booting, setBooting] = useState(true);
 
-    const goNext = () => {
-        localStorage.setItem("user_id", 96); // 임시로 user_id 저장
-        if (stepIndex < steps.length - 1) {
-            setStepIndex((prev) => prev + 1);
+    const [deviceToken, setDeviceToken] = useState("");
+    const [installationId, setInstallationId] = useState("");
+
+    const [isNextEnabled, setIsNextEnabled] = useState(false);
+
+    // === 공통 분기 함수 ===
+    const routeByStatus = (resume) => {
+        const { status, last_step, store_business_number } = resume || {};
+
+        if (status === "ACTIVE") {
+            navigate("/ads/main", { state: { storeBusinessNumber: store_business_number } });
+            return;
         }
+        if (status === "APPROVED") {
+            setStepIndex(APPROVED_STEP_INDEX);
+            return;
+        }
+        if (status === "PENDING_APPROVAL") {
+            setStepIndex(6);
+            return;
+        }
+        if (status === "IN_PROGRESS") {
+            setStepIndex(Math.min(last_step ?? 0, 7));
+            return;
+        }
+        // NEW or unknown
+        setStepIndex(0);
     };
 
-    let storeBusinessNumber = "";
+    const resumeAndRoute = async () => {
+        const { data } = await axios.get(`${API}/ads/auth/resume`);
+        routeByStatus(data);
+    };
 
-    const goToMain = async () => {
+    // === 앱 시작 부트스트랩 (자동로그인 토큰 적용 + /resume) ===
+    useEffect(() => {
+        const bootstrap = async () => {
+            try {
+                const jwtFromNative = window.Android?.getToken?.();
+                const jwtFromWeb = localStorage.getItem("access_token");
+                const jwt = jwtFromNative || jwtFromWeb;
 
-        // storeBusinessNumber = storeInfo.STORE_BUSINESS_NUMBER || localStorage.getItem("store_business_number")
-        storeBusinessNumber = storeInfo?.STORE_BUSINESS_NUMBER ?? localStorage.getItem("store_business_number") ?? ""
+                if (jwt) {
+                    axios.defaults.headers.common["Authorization"] = `Bearer ${jwt}`;
+                }
+                await resumeAndRoute();
+            } catch (e) {
+                // 실패 시 가장 첫 단계로
+                setStepIndex(0);
+            } finally {
+                setBooting(false);
+            }
+        };
+        bootstrap();
+    }, []);
 
-        const payload = {
-            user_id: parseInt(localStorage.getItem("user_id"), 10),  // 🔥 int 변환
-            store_business_number: storeBusinessNumber,
-            insta_account: "",
-            register_tag: registerTag
+    // === 네이티브 콜백 수신 (FCM/설치ID + SNS 로그인 완료) ===
+    useEffect(() => {
+        // FCM/설치ID
+        window.receiveFcmToken = (token, installId) => {
+            setDeviceToken(token);
+            setInstallationId(installId);
+        };
+        window.Android?.requestFcmToken?.();
+
+        // 카카오 로그인 완료
+        window.kakaoLoginComplete = async (kakaoAccessToken) => {
+            try {
+                const { data } = await axios.post(
+                    `${API}/ads/login/kakao`,
+                    {
+                        kakao_access_token: kakaoAccessToken,
+                        device_token: deviceToken,
+                        installation_id: installationId,
+                    },
+                    { headers: { "Content-Type": "application/json" } }
+                );
+                // 네이티브 저장 (가능하면)
+                window.Android?.saveToken?.(data.access_token, data.refresh_token);
+                axios.defaults.headers.common["Authorization"] = `Bearer ${data.access_token}`;
+                await resumeAndRoute();
+            } catch (err) {
+                console.error("카카오 로그인 처리 실패:", err);
+                alert("카카오 로그인에 실패했습니다. 다시 시도해 주세요.");
+            }
         };
 
-        try {
-            const response = await axios.post(
-                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/update/user/store/info`,
-                payload,
-                {
-                    headers: {
-                        'Content-Type': 'application/json',
+        // 구글 로그인 완료
+        window.googleLoginComplete = async (googleIdToken) => {
+            try {
+                const { data } = await axios.post(
+                    `${API}/ads/login/google`,
+                    {
+                        google_access_token: googleIdToken,
+                        device_token: deviceToken,
+                        installation_id: installationId,
                     },
-                }
-            );
-            if (response.status === 200 && response.data.success) {
-                navigate("/ads/main", { state: { storeBusinessNumber: storeBusinessNumber } });
-            } else {
-                alert("저장 실패");
+                    { headers: { "Content-Type": "application/json" } }
+                );
+                window.Android?.saveToken?.(data.access_token, data.refresh_token);
+                axios.defaults.headers.common["Authorization"] = `Bearer ${data.access_token}`;
+                await resumeAndRoute();
+            } catch (err) {
+                console.error("구글 로그인 처리 실패:", err);
+                alert("구글 로그인에 실패했습니다. 다시 시도해 주세요.");
             }
-        } catch (error) {
-            console.error("Error saving store info:", error);
-            alert("매장 정보 저장 중 오류가 발생했습니다.");
-        }
+        };
+
+        return () => {
+            delete window.receiveFcmToken;
+            delete window.kakaoLoginComplete;
+            delete window.googleLoginComplete;
+        };
+    }, [deviceToken, installationId]); // 토큰 준비 후 콜백 재바인딩
+
+    // === (선택) 메인 저장 함수 (기존 코드 유지 가능) ===
+    const goToMain = async () => {
+        console.log(1)
     };
 
+    // === 다음 스텝 기본 이동(로컬) ===
+    const goNext = () => {
+        if (stepIndex < steps.length - 1) setStepIndex((prev) => prev + 1);
+    };
 
     const steps = [
         { Component: Step0 },
-        { Component: Step1 },
-        { Component: Step2 },
+        { Component: Step1,},
+        { Component: Step2, props: { setIsNextEnabled } },
         { Component: Step3 },
         { Component: Step4 },
         { Component: Step5 },
         { Component: Step6 },
-
-        // { Component: Step5, props: { goToMain } },
+        { Component: Step7, props: { registerTag, setRegisterTag }}, // Step7이 준비되면 활성화
+        { Component: Step8 },
+        { Component: Step9, props: { goToMain } },
     ];
 
     const CurrentStep = steps[stepIndex].Component;
+    const { props = {} } = steps[stepIndex];
 
 
 
-    const [, setIsNextEnabled] = useState(false);
-    const { props = {} } = steps[stepIndex]; // ✅ Component 제거
+    if (booting) {
+        return <div className="h-screen flex items-center justify-center">로딩…</div>;
+    }
+
+    let storeBusinessNumberLocal = ""; // 뒤로가기 시 사용 (기존 코드 유지용)
 
     return (
         <div className="flex flex-col h-screen">
@@ -92,21 +185,18 @@ const AdsRegister = () => {
                         className="shrink-0 px-7 pt-6 pb-4"
                         onClick={() => {
                             if (stepIndex === 0) {
-                                navigate("/ads/login/", { state: { storeBusinessNumber } });
+                                navigate("/ads/login/", { state: { storeBusinessNumber: storeBusinessNumberLocal } });
                             } else {
                                 setStepIndex((prev) => prev - 1);
                             }
                         }}
                     >
-                        <FiArrowLeft
-                            className="w-6 h-6 text-gray-600"
-                            style={{ transform: "translateY(-5px)" }}
-                        />
+                        <FiArrowLeft className="w-6 h-6 text-gray-600" style={{ transform: "translateY(-5px)" }} />
                     </button>
                 )}
-
             </div>
-            {/* 가운데: 슬라이드로 전환되는 콘텐츠 */}
+
+            {/* 가운데: 슬라이드 전환 영역 */}
             <div className="flex-grow relative overflow-hidden px-6">
                 <AnimatePresence mode="wait">
                     <motion.div
@@ -115,13 +205,9 @@ const AdsRegister = () => {
                         animate={{ x: 0, opacity: 1 }}
                         exit={{ x: -100, opacity: 0 }}
                         transition={{ duration: 0.4 }}
-                        className=" w-full h-full  "
+                        className="w-full h-full"
                     >
-                        <CurrentStep
-                            {...props}
-                            setIsNextEnabled={setIsNextEnabled}
-                            onNext={goNext}
-                        />
+                        <CurrentStep {...props} onNext={goNext} />
                     </motion.div>
                 </AnimatePresence>
             </div>

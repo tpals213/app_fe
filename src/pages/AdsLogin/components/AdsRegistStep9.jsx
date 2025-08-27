@@ -1,13 +1,13 @@
 import completeIcon from "../../../assets/image/login/complete_icon.png";
+import ShopIndicator from "./detailComponents/ShopIndicator";
 
-
-const AdsRegistStep5 = ({ goToMain }) => {
+const AdsRegistStep9 = ({ goToMain }) => {
 
 
     return (
         <div className="flex flex-col min-h-screen px-6 pb-32">
             <div className="min-h-[60vh]">
-
+                <ShopIndicator currentStep={4} totalSteps={4} />
 
 
                 <div className="py-16">
@@ -24,7 +24,7 @@ const AdsRegistStep5 = ({ goToMain }) => {
             </div>
             <div className="pt-8">
                 <button
-                    onClick={ goToMain }
+                    onClick={goToMain}
                     className={`w-full py-3 rounded-lg text-base font-semibold flex items-center justify-center gap-2 transition bg-[#7864F9] text-white`}
                 >
                     홈으로 이동하기
@@ -34,4 +34,4 @@ const AdsRegistStep5 = ({ goToMain }) => {
     );
 };
 
-export default AdsRegistStep5;
+export default AdsRegistStep9;
