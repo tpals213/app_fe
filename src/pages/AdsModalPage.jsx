@@ -69,6 +69,13 @@ import CmsNoticeDetail from "./CMS/CmsNotice/CmsNoticeDetail";
 import CmsFaq from "./CMS/CmsFaq/CmsFaq";
 import CmsFaqCreate from "./CMS/CmsFaq/CmsFaqCreate";
 
+
+import Home from "./Home/Home";
+
+
+
+
+
 const AdsModalPage = ({ type }) => {
   const { storeBusinessNumber, notice_no } = useParams();
 
@@ -142,6 +149,9 @@ const AdsModalPage = ({ type }) => {
     CmsNoticeDetail: <CmsNoticeDetail />,
     cmsFaq: <CmsFaq />,
     cmsFaqCreate: <CmsFaqCreate />,
+
+
+    home: <Home />,
   };
 
   return ComponentMap[type] ?? null;  // 없으면 null 반환
