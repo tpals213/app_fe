@@ -43,6 +43,7 @@ const ManualMarketingCameraLoading = () => {
       formData.append("age", data.age);
       formData.append("style", style);
       formData.append("bg_prompt", data.bg_prompt || ""); // 프롬프트가 있을 경우 저장
+      formData.append("filter", data.filter || "") // 필터 index
       formData.append("category", data.category);
       // formData.append("custom_menu", localStorage.getItem("customMenu"))
       formData.append("custom_menu", data.custom_menu);
