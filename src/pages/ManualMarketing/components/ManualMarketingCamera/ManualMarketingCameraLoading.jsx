@@ -66,8 +66,8 @@ const ManualMarketingCameraLoading = () => {
         const MIN_DISPLAY_TIME = 3000;
         const remaining = elapsed < MIN_DISPLAY_TIME ? MIN_DISPLAY_TIME - elapsed : 0;
 
-        if (style === "배경 AI변경" && response.status===200) {
-          try{
+        if ((style === "배경 AI변경" || style === "필터") && response.status === 200) {
+          try {
             await deductToken(token);
           } catch (err) {
             console.error("토큰 차감 실패: ", err);
@@ -98,7 +98,7 @@ const ManualMarketingCameraLoading = () => {
     };
 
     const tokenRun = async () => {
-      if (style === "배경 AI변경") {
+      if (style === "배경 AI변경" || style === "필터") {
         try {
           const total = await fetchTokenInfo();
           if (!Number.isFinite(total) || total <= 0) {
@@ -162,14 +162,14 @@ const ManualMarketingCameraLoading = () => {
           <path d="M10 0C4.5 0 0 4.5 0 10s4.5 10 10 10 10-4.5 10-10S15.5 0 10 0z" />
         </svg>
       </div>
-      {style === "배경 AI변경" ? (
+      {(style === "배경 AI변경" || style === "필터") ? (
         <p className="text-center font-bold text-lg pb-2">토큰 1개가 소모됩니다.</p>
       ) : (
         <p className="text-center font-bold text-lg pb-2">{style}에는 토큰이 소모되지 않습니다.</p>
 
       )}
       <div className="text-center text-sm text-gray-500 pb-4">
-        {(style === "배경 AI변경") && (
+        {(style === "배경 AI변경" || style === "필터") && (
           <>
             잔여 토큰
             <div className="pt-2">

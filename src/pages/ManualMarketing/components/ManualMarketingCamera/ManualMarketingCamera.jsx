@@ -183,27 +183,32 @@ const ManualMarketingCamera = () => {
     // 선택된 값들로 템플릿 생성
     // 분기 나누기
     const onGenerate = () => {
-        switch (selectedStyle) {
-            case "원본 사용":
-                handleGenerateRemoveBg();
-                break;
-            case "배경만 제거":
-                handleGenerateRemoveBg();
-                break;
-            case "배경 AI변경":
-                handleGenerateRemoveBg();
-                // handleGenerateAIBackground();
-                break;
-            // case "필터":
-            //     handleGenerateWithFilter();
-            //     break;
-            default:
-                alert("스타일을 선택해주세요.");
+        if (!!selectedStyle) {
+            handleImage();
+        } else {
+            alert("스타일을 선택해주세요.");
         }
+        // switch (selectedStyle) {
+        //     case "원본 사용":
+        //         handleGenerateRemoveBg();
+        //         break;
+        //     case "배경만 제거":
+        //         handleGenerateRemoveBg();
+        //         break;
+        //     case "배경 AI변경":
+        //         handleGenerateRemoveBg();
+        //         // handleGenerateAIBackground();
+        //         break;
+        //     // case "필터":
+        //     //     handleGenerateWithFilter();
+        //     //     break;
+        //     default:
+        //         alert("스타일을 선택해주세요.");
+        // }
     };
 
     // 원본 사용 또는 배경 제거
-    const handleGenerateRemoveBg = async () => {
+    const handleImage = async () => {
         setIsLoading(true);
 
         try {
@@ -292,12 +297,12 @@ const ManualMarketingCamera = () => {
                     />
                 </div>
             </div>
-            
+
             {/* <div
                 className={`transition-all duration-700 ease-out
                             ${revealReco ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2"}`}
                 > */}
-                {styleMsg && (<div className="px-6 pt-2 text-center">스타일 버튼을 눌러 스타일을 선택해주세요</div>)}
+            {styleMsg && (<div className="px-6 pt-2 text-center">스타일 버튼을 눌러 스타일을 선택해주세요</div>)}
             {/* </div> */}
             {/* 옵션 버튼들 */}
             <ManualMarketingOptions
@@ -320,9 +325,9 @@ const ManualMarketingCamera = () => {
                             <div className="w-5 h-5 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
                         ) : (
                             <>
-                        <span className="text-base">AI자동추천</span>
-                        <span className="text-base pl-2">+</span>
-                        </>
+                                <span className="text-base">AI자동추천</span>
+                                <span className="text-base pl-2">+</span>
+                            </>
                         )}
                     </button>
                     <button
@@ -337,7 +342,7 @@ const ManualMarketingCamera = () => {
                         {isLoading ? (
                             <div className="w-5 h-5 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
                         ) : (
-                                <>
+                            <>
                                 이미지 생성
                             </>
                         )}
