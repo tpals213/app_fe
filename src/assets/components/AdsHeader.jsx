@@ -59,8 +59,8 @@ const AdsHeader = ({ data, token, tokenValid, tab }) => {
           <p className=''>
             잔여 토큰 : &nbsp;
             <span className="text-[#634EE8]">{token || 0} </span>
-            | 유효 기간 :
-            <span className="text-[#634EE8]"> {tokenValid || "기한 없음"} </span>
+            {/* | 유효 기간 :
+            <span className="text-[#634EE8]"> {tokenValid || "기한 없음"} </span> */}
           </p>
         </div>
       )}

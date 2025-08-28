@@ -42,7 +42,7 @@ const AdsHome = ({ appData, instaInfo, showSheet, setShowSheet }) => {
                                 <img src={Band} alt='밴드' /> */}
                             </div>
                         </div>
-                        <div className="fixed bottom-[136px] left-0 w-full overflow-x-auto">
+                        <div className="w-full overflow-x-auto">
                             <div className='p-4 pt-8'>
                                 <AdsScrollMenu data={appData} />
                             </div>
