@@ -1,7 +1,7 @@
 import React from "react";
-import vintage from "../../../../../../assets/image/filter/0.jpg";
-import two_d from "../../../../../../assets/image/filter/2.jpg";
-import refresh from "../../../../../../assets/image/filter/3.jpg";
+import vintage from "../../../../../../assets/image/filter/0s.jpg";
+import two_d from "../../../../../../assets/image/filter/2s.jpg";
+import refresh from "../../../../../../assets/image/filter/3s.jpg";
 import BgPrompts from "./bgPrompts";
 
 // 예시 이미지 + 필터 인덱스 매핑
