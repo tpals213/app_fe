@@ -108,7 +108,6 @@ const ManualMarketingCamera = () => {
         "8": "배경만 제거",
         "9": "배경 AI변경",
         "10": "필터",
-        "11": "흑백 -> 컬러"
     };
 
     const ageMap = {
@@ -208,7 +207,7 @@ const ManualMarketingCamera = () => {
         // }
     };
 
-    // 원본 사용 또는 배경 제거
+    // loading으로 전송
     const handleImage = async () => {
         setIsLoading(true);
 

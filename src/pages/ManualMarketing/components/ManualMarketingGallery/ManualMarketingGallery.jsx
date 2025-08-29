@@ -22,7 +22,7 @@ const ManualMarketingGallery = () => {
             if (delayTimerRef.current) clearTimeout(delayTimerRef.current);
         };
     }, []);
-    
+
 
     useEffect(() => {
         if (typeof window !== "undefined") {
@@ -77,6 +77,7 @@ const ManualMarketingGallery = () => {
     const [selectedAge, setSelectedAge] = useState("대상고객")
     const [selectedStyle, setSelectedStyle] = useState("스타일")
     const [selectedBgPrompt, setSelectedBgPrompt] = useState("");
+    const [selectedFilter, setSelectedFilter] = useState("");
 
     const [activeSheet, setActiveSheet] = useState(null); // ✅ "channel" | "age" | "title" 등
 
@@ -103,6 +104,7 @@ const ManualMarketingGallery = () => {
         "7": "원본 사용",
         "8": "배경만 제거",
         "9": "배경 AI변경",
+        "10": "필터",
     };
 
     const ageMap = {
@@ -163,27 +165,15 @@ const ManualMarketingGallery = () => {
     // 선택된 값들로 템플릿 생성
     // 분기 나누기
     const onGenerate = () => {
-        switch (selectedStyle) {
-            case "원본 사용":
-                handleGenerateRemoveBg();
-                break;
-            case "배경만 제거":
-                handleGenerateRemoveBg();
-                break;
-            case "배경 AI변경":
-                handleGenerateRemoveBg();
-                // handleGenerateAIBackground();
-                break;
-            // case "필터":
-            //     handleGenerateWithFilter();
-            //     break;
-            default:
-                alert("스타일을 선택해주세요.");
+        if (!!selectedStyle) {
+            handleImage();
+        } else {
+            alert("스타일을 선택해주세요.");
         }
     };
 
-    // 원본 사용 또는 배경 제거
-    const handleGenerateRemoveBg = async () => {
+    // loading으로 전송
+    const handleImage = async () => {
         setIsLoading(true);
 
         try {
@@ -196,7 +186,8 @@ const ManualMarketingGallery = () => {
                     title: selectedTitle,
                     age: selectedAge,
                     style: selectedStyle,
-                    bg_prompt: selectedBgPrompt, 
+                    bg_prompt: selectedBgPrompt,
+                    filter: selectedFilter,
                     category: data.detail_category_name,
                     store_name: data.store_name,
                     road_name: data.road_name,
@@ -330,12 +321,12 @@ const ManualMarketingGallery = () => {
                     />
                 </div>
             </div>
-            
+
             {/* <div
                 className={`transition-all duration-700 ease-out
                             ${revealReco ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2"}`}
                 > */}
-                {styleMsg && (<div className="px-6 pt-2 text-center">스타일 버튼을 눌러 스타일을 선택해주세요</div>)}
+            {styleMsg && (<div className="px-6 pt-2 text-center">스타일 버튼을 눌러 스타일을 선택해주세요</div>)}
             {/* </div> */}
             {/* 옵션 버튼들 */}
             <ManualMarketingOptions
@@ -358,9 +349,9 @@ const ManualMarketingGallery = () => {
                             <div className="w-5 h-5 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
                         ) : (
                             <>
-                        <span className="text-base">AI자동추천</span>
-                        <span className="text-base pl-2">+</span>
-                        </>
+                                <span className="text-base">AI자동추천</span>
+                                <span className="text-base pl-2">+</span>
+                            </>
                         )}
                     </button>
                     <button
@@ -375,7 +366,7 @@ const ManualMarketingGallery = () => {
                         {isLoading ? (
                             <div className="w-5 h-5 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
                         ) : (
-                                <>
+                            <>
                                 이미지 생성
                             </>
                         )}
@@ -429,9 +420,10 @@ const ManualMarketingGallery = () => {
                     <CameraStyleOptionSheet
                         selected={selectedStyle}
                         aiRecommended={aiStyle}
-                        onSelect={(val, prompt) => {
+                        onSelect={(val, prompt, filter) => {
                             setSelectedStyle(val);
                             setSelectedBgPrompt(prompt || "");
+                            setSelectedFilter(filter || "")
                             setActiveSheet(null);
                             setStyleMsg(false); // 스타일 선택 후 메시지 숨김
                         }}

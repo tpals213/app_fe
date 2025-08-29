@@ -23,7 +23,8 @@ const titleMap = {
 const styleMap = {
     "7": "원본 사용",
     "8": "배경만 제거",
-    // "9": "배경 AI변경",
+    "9": "배경 AI변경",
+    "10": "필터"
 };
 
 const ageMap = {
@@ -68,6 +69,7 @@ const ManualMarketingCameraResult = () => {
         insta_copyright,
         style,
         prompt,
+        filter_idx,
     } = state || {};
 
     const originImage = origin;
@@ -134,6 +136,7 @@ const ManualMarketingCameraResult = () => {
     const [regenStyle, setRegenStyle] = useState(style);
     const aiStyle = styleMap[localStorage.getItem("aiStyle") || "1"];
     const [bgPrompt, setBgPrompt] = useState(prompt);
+    const [filter, setFilter] = useState(filter_idx);
 
     // 이미지 선택 되게끔
     const handleImageClick = (index) => {
@@ -292,7 +295,7 @@ const ManualMarketingCameraResult = () => {
                     "원본 사용": 7,
                     "배경만 제거": 8,
                     "배경 AI변경": 9,
-                    // 필터: 10,
+                    "필터": 10,
                 };
 
                 navigate("/manual/marketing/final", {
@@ -566,6 +569,8 @@ const ManualMarketingCameraResult = () => {
                         hasChanged={hasChanged}
                         bgPrompt={bgPrompt}
                         setBgPrompt={setBgPrompt}
+                        filter={filter}
+                        setFilter={setFilter}
                     />
                 </div>
 

@@ -68,6 +68,7 @@ const EventMarketingGallery = () => {
     const [selectedStyle, setSelectedStyle] = useState("스타일")
     // const [aiStyle, setAiStyle] = useState("")
     const [selectedBgPrompt, setSelectedBgPrompt] = useState("");
+    const [selectedFilter, setSelectedFilter] = useState("");
 
     const [activeSheet, setActiveSheet] = useState(null); // ✅ "channel" | "age" | "title" 등
 
@@ -126,26 +127,15 @@ const EventMarketingGallery = () => {
     // 선택된 값들로 템플릿 생성
     // 분기 나누기
     const onGenerate = () => {
-        switch (selectedStyle) {
-            case "원본 사용":
-                handleGenerateRemoveBg();
-                break;
-            case "배경만 제거":
-                handleGenerateRemoveBg();
-                break;
-            case "배경 AI변경":
-                handleGenerateRemoveBg();
-                break;
-            // case "필터":
-            //     handleGenerateWithFilter();
-            //     break;
-            default:
-                alert("스타일을 선택해주세요.");
+        if (!!selectedStyle) {
+            handleImage();
+        } else {
+            alert("스타일을 선택해주세요.");
         }
     };
 
-    // 원본 사용 또는 배경 제거
-    const handleGenerateRemoveBg = async () => {
+    // loading으로 전송
+    const handleImage = async () => {
         setIsLoading(true);
 
         try {
@@ -159,6 +149,7 @@ const EventMarketingGallery = () => {
                     age: selectedAge,
                     style: selectedStyle,
                     bg_prompt: selectedBgPrompt,
+                    filter: selectedFilter,
                     customMenu: data.customMenu,
                     customText: data.customText,
                     category: data.detail_category_name,
@@ -277,9 +268,10 @@ const EventMarketingGallery = () => {
                 <CameraStyleOptionSheet
                     selected={selectedStyle}
                     // aiRecommended={aiStyle}
-                    onSelect={(val, prompt) => {
+                    onSelect={(val, prompt, filter) => {
                         setSelectedStyle(val);
                         setSelectedBgPrompt(prompt || "");
+                        setSelectedFilter(filter)
                         setActiveSheet(null);
                     }}
                 />

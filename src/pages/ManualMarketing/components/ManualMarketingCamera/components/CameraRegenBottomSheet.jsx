@@ -36,33 +36,23 @@ const CameraRegenBottomSheet = ({
     hasChanged,
     bgPrompt,
     setBgPrompt,
+    filter,
+    setFilter
 }) => {
     const [regenLoading, setRegenLoading] = useState(false)
 
     const navigate = useNavigate();
 
     const onGenerate = () => {
-        switch (regenStyle) {
-            case "원본 사용":
-                handleGenerateRemoveBg();
-                break;
-            case "배경만 제거":
-                handleGenerateRemoveBg();
-                break;
-            case "배경 AI변경":
-                handleGenerateRemoveBg();
-                // handleGenerateAIBackground();
-                break;
-            // case "필터":
-            //     handleGenerateWithFilter();
-            //     break;
-            default:
-                alert("스타일을 선택해주세요.");
+        if (!!regenStyle) {
+            handleImage();
+        } else {
+            alert("스타일을 선택해주세요.");
         }
     };
 
-    // 원본 사용 또는 배경 제거
-    const handleGenerateRemoveBg = async () => {
+    // loading으로 전송
+    const handleImage = async () => {
         setRegenLoading(true);
 
         try {
@@ -76,6 +66,7 @@ const CameraRegenBottomSheet = ({
                     age: regenAge,
                     style: regenStyle,
                     bg_prompt: bgPrompt,
+                    filter: filter,
                     category: data.detail_category_name || data.category,
                     store_name: data.store_name,
                     road_name: data.road_name,
@@ -201,9 +192,11 @@ const CameraRegenBottomSheet = ({
                             onOpenChange={setOpenStyleSheet}
                             value={regenStyle}
                             aiStyle={aiStyle}
-                            onSelect={(val, prompt) => {
+                            onSelect={(val, prompt, filter) => {
                                 setRegenStyle(val);
                                 setBgPrompt(prompt||"");
+                                setFilter(filter)
+                                setOpenStyleSheet(false);
                             }}
                         />
                     </motion.div>

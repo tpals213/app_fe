@@ -4,7 +4,7 @@ import BottomSheet from "../../../../AutoMarketing/components/detailComponents/B
 import CameraAiBgExImageSheet from "./detailComponents/CameraAiBgExImageSheet";
 import CameraFilterImageSheet from "./detailComponents/CameraFilterImageSheet";
 
-const styleOptions = ["원본 사용", "배경만 제거", "배경 AI변경", "필터", "흑백 -> 컬러"];
+const styleOptions = ["원본 사용", "배경만 제거", "배경 AI변경", "필터"];
 
 const CameraStyleOptionSheet = ({ selected, onSelect }) => {
     const [activeSheet, setActiveSheet] = useState(null);

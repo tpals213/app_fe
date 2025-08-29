@@ -2,29 +2,39 @@ import React, { useState } from "react"
 import { motion, AnimatePresence } from "framer-motion";
 import BottomSheet from "../../../../AutoMarketing/components/detailComponents/BottomSheet/BottomSheet";
 import CameraAiBgExImageSheet from "./detailComponents/CameraAiBgExImageSheet";
+import CameraFilterImageSheet from "./detailComponents/CameraFilterImageSheet";
 
-const styleOptions = ["원본 사용", "배경만 제거", "배경 AI변경"];
+const styleOptions = ["원본 사용", "배경만 제거", "배경 AI변경", "필터"];
 
-const CameraRegenStyleSheet = ({ open, onOpenChange, value, onSelect, aiStyle }) => {
-    const [isSheetOpen, setIsSheetOpen] = useState(false);
+const CameraRegenStyleSheet = ({ open, onOpenChange, value, aiStyle, onSelect }) => {
+    const [activeSheet, setActiveSheet] = useState(null);
     const [selectedBgPrompt, setSelectedBgPrompt] = useState("");
+    const [selectedFilter, setSelectedFilter] = useState("");
 
     const handleSelect = (style) => {
         if (style === "배경 AI변경") {
-            setIsSheetOpen(true);
+            setActiveSheet("bg");
+        } else if (style === "필터") {
+            setActiveSheet("filter");
         } else {
-            onSelect(style, null); 
-            onOpenChange(false);
+            onSelect(style, null, null);
+            setActiveSheet(null);
         }
     };
 
-    // 2차 바텀시트에서 프롬프트 선택 후 최종 반영
+    // 2차 바텀시트에서 상세 선택
     const handleBgPromptSelect = (prompt) => {
         setSelectedBgPrompt(prompt);
-        onSelect("배경 AI변경", prompt); 
-        setIsSheetOpen(false);
-        onOpenChange(false)
+        onSelect("배경 AI변경", prompt, null);
+        setActiveSheet(null);
     };
+
+    const handleFilterSelect = (filter) => {
+        setSelectedFilter(filter);
+        onSelect("필터", null, filter);
+        setActiveSheet(null);
+    };
+
 
     return (
         <AnimatePresence>
@@ -85,14 +95,22 @@ const CameraRegenStyleSheet = ({ open, onOpenChange, value, onSelect, aiStyle })
                         </div>
 
                         <BottomSheet
-                            isOpen={isSheetOpen}
-                            onClose={() => setIsSheetOpen(false)}
+                            isOpen={activeSheet !== null}
+                            onClose={() => setActiveSheet(null)}
                             height="h-[60%]"
                         >
-                            <CameraAiBgExImageSheet
-                                selected={selectedBgPrompt}
-                                onSelect={handleBgPromptSelect}
-                            />
+                            {activeSheet === "bg" && (
+                                <CameraAiBgExImageSheet
+                                    selected={selectedBgPrompt}
+                                    onSelect={handleBgPromptSelect}
+                                />
+                            )}
+                            {activeSheet === "filter" && (
+                                <CameraFilterImageSheet
+                                    selected={selectedFilter}
+                                    onSelect={handleFilterSelect}
+                                />
+                            )}
                         </BottomSheet>
                     </motion.div>
                 </>
