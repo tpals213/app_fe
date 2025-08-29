@@ -30,6 +30,29 @@ const AdsReserve = (data) => {
         setEditItem(null);
     };
 
+    const [messages, setMessages] = useState({}); // { [reserve_id]: "메시지" }
+
+    const isFutureStartDate = (dateStr) => {
+        if (!dateStr) return false;
+        // YYYY-MM-DD 대비 안전하게 파싱
+        const d = new Date(dateStr.includes("T") ? dateStr : `${dateStr}T00:00:00`);
+        const today = new Date();
+        // 오늘 00:00 기준 비교
+        const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        return d.getTime() > startOfToday.getTime();
+    };
+
+    const showMsg = (id, text) => {
+        setMessages((m) => ({ ...m, [id]: text }));
+        setTimeout(() => {
+            setMessages((m) => {
+                const copy = { ...m };
+                delete copy[id];
+                return copy;
+            });
+        }, 2500);
+    };
+
 
     // 목록 가져오기 (활성화 된)
     useEffect(() => {
@@ -97,31 +120,58 @@ const AdsReserve = (data) => {
     };
 
 
+    const isExpiredEndDate = (dateStr) => {
+        if (!dateStr) return false;
+        // YYYY-MM-DD 안전 파싱 후 "오늘 00:00" 기준 이전인지 판별
+        const d = new Date(dateStr.includes("T") ? dateStr : `${dateStr}T00:00:00`);
+        const today = new Date();
+        const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        return d.getTime() < startOfToday.getTime();
+    };
 
 
 
     // 푸시 알람 예약 활성화/ 비활성화
-    const toggleReserveStatus = async (reserveId) => {
-        try {
-            const response = await axios.post(`${process.env.REACT_APP_FASTAPI_ADS_URL}/reserve/update/status`, {
-                reserve_id: reserveId,
-            });
+    const requestToggleReserveStatus = async (reserveId) => {
+        const response = await axios.post(
+            `${process.env.REACT_APP_FASTAPI_ADS_URL}/reserve/update/status`,
+            { reserve_id: reserveId }
+        );
+        return response?.data?.success === true;
+    };
 
-            if (response.data.success) {
-                // ✅ reserve_id 기준으로 상태값만 업데이트
+    const handleStatusClick = async (item) => {
+        const futureStart = isFutureStartDate(item.start_date);
+        const expired = isExpiredEndDate(item.end_date);
+
+        if (futureStart) {
+            showMsg(item.reserve_id, "시작일이 아직 도래하지 않아 상태를 변경할 수 없습니다.");
+            return;
+        }
+        if (expired) {
+            showMsg(item.reserve_id, "기간이 만료된 예약은 상태를 변경할 수 없습니다.");
+            return;
+        }
+
+        try {
+            const ok = await requestToggleReserveStatus(item.reserve_id);
+            if (ok) {
                 setReserveList((prevList) =>
-                    prevList.map((item) =>
-                        item.reserve_id === reserveId
-                            ? { ...item, is_active: item.is_active === 1 ? 0 : 1 }
-                            : item
+                    prevList.map((row) =>
+                        row.reserve_id === item.reserve_id
+                            ? { ...row, is_active: row.is_active === 1 ? 0 : 1 }
+                            : row
                     )
                 );
+            } else {
+                showMsg(item.reserve_id, "상태 변경에 실패했습니다. 잠시 후 다시 시도해주세요.");
             }
         } catch (err) {
             console.error("상태 업데이트 실패:", err);
-            alert("상태 변경에 실패했습니다.");
+            showMsg(item.reserve_id, "상태 변경에 실패했습니다.");
         }
     };
+
 
     const formatDate = (isoString) => {
         const date = new Date(isoString);
@@ -265,25 +315,46 @@ const AdsReserve = (data) => {
 
 
                                             {/* 상태 버튼 */}
-                                            <div className="pt-1">
-                                                <button
-                                                    onClick={() => toggleReserveStatus(item.reserve_id)}
-                                                    className={`text-lg font-semibold px-4 py-1 rounded-xl flex items-center gap-2 w-fit ${item.is_active === 1
-                                                        ? "bg-[#7864F9] text-white"
-                                                        : "bg-gray-300 text-gray-700"
-                                                        }`}
-                                                >
-                                                    {item.is_active === 1 ? "실행 중" : "대기 중"}
-                                                    <span className="text-lg pl-4">
-                                                        {item.is_active === 1 ? (
-                                                            "⏸"
-                                                        ) : (
-                                                            <img src={Reserve} alt="재생" className="" />
-                                                        )}
-                                                    </span>
-                                                </button>
+                                            {(() => {
+                                                const futureStart = isFutureStartDate(item.start_date);
+                                                const expired = isExpiredEndDate(item.end_date);
 
-                                            </div>
+                                                // 시작일이 미래면 화면상 강제 '대기 중'
+                                                const effectiveActive = futureStart ? 0 : item.is_active;
+
+                                                const statusLabel = expired
+                                                    ? "기간 만료"
+                                                    : (effectiveActive === 1 ? "실행 중" : "대기 중");
+
+                                                const btnClass = expired
+                                                    ? "bg-gray-200 text-gray-400 cursor-not-allowed"
+                                                    : (effectiveActive === 1 ? "bg-[#7864F9] text-white" : "bg-gray-300 text-gray-700");
+
+                                                return (
+                                                    <>
+                                                        <div className="pt-1">
+                                                            <button
+                                                                onClick={() => handleStatusClick(item)}
+                                                                className={`text-lg font-semibold px-4 py-1 rounded-xl flex items-center gap-2 w-fit ${btnClass}`}
+                                                            >
+                                                                {statusLabel}
+                                                                <span className="text-lg pl-4">
+                                                                    {expired
+                                                                        ? "🔒"
+                                                                        : (effectiveActive === 1 ? "⏸" : <img src={Reserve} alt="재생" className="" />)}
+                                                                </span>
+                                                            </button>
+                                                        </div>
+
+                                                        {messages[item.reserve_id] && (
+                                                            <p className="mt-2 text-sm text-[#7864F9]">
+                                                                {messages[item.reserve_id]}
+                                                            </p>
+                                                        )}
+                                                    </>
+                                                );
+                                            })()}
+
 
                                         </div>
                                         <div>

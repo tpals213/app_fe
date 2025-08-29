@@ -167,7 +167,7 @@ const AdsMain = () => {
 
     const renderPage = () => {
         switch (tab) {
-            case "home": return <Home appData={appData} instaInfo={instaInfo} showSheet={showSheet} setShowSheet={setShowSheet} />;
+            case "home": return <Home appData={appData} imageList = {imageList} instaInfo={instaInfo} showSheet={showSheet} setShowSheet={setShowSheet} />;
             case "reserve": return <Reserve data={appData} />;
             case "mypage": return <Mypage data={appData} />;
             default: return <Home />;
@@ -190,6 +190,9 @@ const AdsMain = () => {
             </div>
         );
     }
+
+    const imageList = getImageList(storeBusinessNumber) || [];
+
 
 
     return (
