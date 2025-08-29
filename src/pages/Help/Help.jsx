@@ -1,0 +1,377 @@
+// pages/Help/Help.jsx
+import React, { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import checkOn from "../../assets/image/home/checkOn.png"
+import checkOff from "../../assets/image/home/checkOff.png"
+
+const EMAIL_DOMAINS = ["선택안함", "naver.com", "gmail.com", "nate.com", "daum.net"];
+const INQUIRY_TYPES = [
+    "제품 일반문의",
+    "제품 불편문의",
+    "서비스 불편문의",
+    "아이디어/제안/칭찬",
+    "개인정보 문의",
+    "기타 문의",
+];
+
+const Help = () => {
+    /** 공통 드롭다운 */
+    const Dropdown = ({ value, onChange, options = [], placeholder = "선택안함", className = "" }) => {
+        const [open, setOpen] = useState(false);
+        const ref = useRef(null);
+
+
+        useEffect(() => {
+            const onDoc = (e) => {
+                if (!ref.current) return;
+                if (!ref.current.contains(e.target)) setOpen(false);
+            };
+            document.addEventListener("mousedown", onDoc);
+            return () => document.removeEventListener("mousedown", onDoc);
+        }, []);
+
+        return (
+            <div ref={ref} className={`relative ${className}`}>
+                <button
+                    type="button"
+                    className="w-full h-11 px-4 border rounded-lg text-left flex items-center justify-between"
+                    onClick={() => setOpen((v) => !v)}
+                >
+                    <span className={value ? "text-gray-900" : "text-gray-400"}>
+                        {value || placeholder}
+                    </span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" className="opacity-70">
+                        <path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2" />
+                    </svg>
+                </button>
+                {open && (
+                    <div className="absolute z-10 w-full rounded-xl border bg-white shadow-lg py-2 top-12">
+                        {options.map((opt) => (
+                            <button
+                                key={opt}
+                                type="button"
+                                className={`w-full text-left px-4 py-2 hover:bg-gray-50 ${opt === value ? "text-violet-600 font-medium" : "text-gray-700"}`}
+                                onClick={() => {
+                                    onChange(opt);
+                                    setOpen(false);
+                                }}
+                            >
+                                {opt}
+                            </button>
+                        ))}
+                    </div>
+                )}
+            </div>
+        );
+    };
+
+    // 동의서 스크롤/동의
+    const scrollRef = useRef(null);
+    const [scrolledEnd, setScrolledEnd] = useState(false);
+    const [agree, setAgree] = useState(false);
+
+    useEffect(() => {
+        const el = scrollRef.current;
+        if (!el) return;
+        const onScroll = () => {
+            if (el.scrollTop + el.clientHeight >= el.scrollHeight - 1) {
+                setScrolledEnd(true);
+            }
+        };
+        el.addEventListener("scroll", onScroll);
+        return () => el.removeEventListener("scroll", onScroll);
+    }, []);
+
+    const navigate = useNavigate();
+    const handleClick = (e) => {
+        e.preventDefault();
+        window.alert("로그인이 필요합니다.");
+        if (window.history.length > 1) {
+            navigate(-1);
+        } else {
+            navigate("/"); // 이전 내역 없으면 홈으로
+        }
+    };
+
+    // 폼 상태 (UI 전용)
+    const [name, setName] = useState("");
+    const [emailId, setEmailId] = useState("");
+    const [emailDomain, setEmailDomain] = useState("");
+    const [emailPick, setEmailPick] = useState("선택안함");
+    const [phone1, setPhone1] = useState("");
+    const [phone2, setPhone2] = useState("");
+    const [phone3, setPhone3] = useState("");
+    const [inquiryType, setInquiryType] = useState("제품 일반문의");
+    const [content, setContent] = useState("");
+    const [fileNames, setFileNames] = useState(["", "", ""]);
+
+    // 이메일 도메인 선택 로직
+    useEffect(() => {
+        if (emailPick !== "선택안함") setEmailDomain(emailPick);
+    }, [emailPick]);
+
+    const pickFile = (idx) => {
+        const input = document.getElementById(`help-file-${idx}`);
+        if (input) input.click();
+    };
+
+    const onFileChange = (idx, e) => {
+        const f = e.target.files?.[0];
+        const name = f ? f.name : "";
+        setFileNames((prev) => prev.map((v, i) => (i === idx ? name : v)));
+    };
+
+    return (
+        <div className="min-h-screen bg-white">
+            <div className="max-w-6xl mx-auto px-6 py-10 grid grid-cols-12 gap-8">
+                {/* 좌측 사이드 */}
+                <aside className="col-span-12 lg:col-span-3">
+                    <div className="pb-3 pl-4">
+                        <h2 className="text-xl font-extrabold text-gray-900">고객센터</h2>
+                    </div>
+                    <div className="rounded-2xl border p-2">
+                        <button className="w-full flex items-center justify-between px-4 py-3 rounded-xl hover:bg-gray-50">
+                            <a href="/ads/faq" onClick={handleClick} className="text-gray-700">자주 찾는 질문</a>
+                            <span className="text-gray-300">›</span>
+                        </button>
+                        <button className="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-violet-50 text-violet-600 font-semibold">
+                            <span>1:1 문의</span>
+                            <span>›</span>
+                        </button>
+                        <button className="w-full flex items-center justify-between px-4 py-3 rounded-xl hover:bg-gray-50">
+                            <a href="/ads/notice" onClick={handleClick} className="text-gray-700">공지사항</a>
+                            <span className="text-gray-300">›</span>
+                        </button>
+                    </div>
+                </aside>
+
+                {/* 메인 */}
+                <main className="col-span-12 lg:col-span-9">
+                    <h1 className="text-2xl font-extrabold tracking-tight">1:1 문의</h1>
+                    <p className="text-gray-500 pt-2 pb-6">
+                        궁금한 사항을 문의해주세요. 최대한 빠른 시일 내에 답변드리겠습니다.
+                        <br /> (토, 일 공휴일 문의는 평일 운영시간 순차적으로 답변됩니다.)
+                    </p>
+
+                    {/* 개인정보 동의서 */}
+                    <section className="rounded-2xl border p-6">
+                        <h2 className="text-lg font-bold">개인정보 수집·이용 동의서</h2>
+                        <div
+                            ref={scrollRef}
+                            className="h-56 overflow-y-auto rounded-xl border p-4 text-sm leading-6 text-black pt-3"
+                        >
+                            <p className="font-medium">개인정보 수집·이용 동의서</p>
+                            <p className="pt-2">
+                                제이예스 주식회사(이하 “회사”라 합니다)는 고객님의 개인정보를 중요시하며,
+                                「정보통신망 이용촉진 및 정보보호 등에 관한 법률」, 「개인정보보호법」 등 관련 법규를 준수하고 있습니다.
+                            </p>
+
+                            <p className="pt-4 font-medium">1. 개인정보 수집 및 이용 목적</p>
+                            <p>- 고객 문의에 대한 답변 전달</p>
+
+                            <p className="pt-4 font-medium">2. 수집하는 개인정보 항목</p>
+                            <p>- 필수항목: 이름, 휴대폰번호, 이메일, 문의 종류, 제목, 문의내용</p>
+                            <p>- 선택항목: 첨부파일</p>
+
+                            <p className="pt-4 font-medium">3. 개인정보의 보유 및 이용기간</p>
+                            <p>
+                                이용자의 개인정보는 수집·이용 목적 달성 시 지체 없이 파기됩니다.
+                                다만, 관련 법령에서 정한 바에 따라 보관이 필요한 경우 해당 기간 동안 보관할 수 있습니다.
+                            </p>
+                            <p className="pt-2">- 보존 항목: 이름, 휴대폰번호, 이메일</p>
+                            <p>- 보존 근거: 전자상거래 등에서의 소비자보호에 관한 법률</p>
+                            <p>- 보존 기간: 3년</p>
+
+                            <p className="pt-4  font-medium">4. 동의를 거부할 권리 및 동의 거부에 따른 불이익</p>
+                            <p>
+                                이용자는 본 서버스의 개인정보 수집•이용에 대한 동의를 거부할 권리가 있으나, 
+                                필수항목 수집•이용에 대한 동의 거부 시 본 서비스를 이용할 수 없습니다.
+                            </p>
+                        </div>
+
+                        <div className="pt-4 flex justify-center">
+                            <button
+                                type="button"
+                                disabled={!scrolledEnd}
+                                onClick={() => setAgree((v) => !v)}
+                                className={`h-12 rounded-full border px-4 flex items-center justify-center gap-2 transition
+                                    ${!scrolledEnd
+                                        ? "cursor-not-allowed text-gray-400 border-gray-200 bg-white"
+                                        : agree
+                                            ? "text-violet-600 border-violet-300 bg-white"
+                                            : "text-gray-600 border-gray-300 bg-white hover:bg-gray-50"}`}
+                            >
+                                <img src={!scrolledEnd ? checkOff : (agree ? checkOn : checkOff)} alt="체크 이미지"
+                                    className={`w-3.5 h-3.5 ${!scrolledEnd ? "opacity-30" : agree ? "opacity-100" : "opacity-0"}`} />
+                                개인정보 수집 및 이용에 동의합니다.
+                            </button>
+                        </div>
+                    </section>
+
+                    {/* 문의 작성 폼 */}
+                    <section className="rounded-2xl border p-6 mt-8">
+                        {/* 이름 */}
+                        <div className="grid grid-cols-12 gap-4">
+                            <label className="col-span-12 md:col-span-2 flex items-center text-sm font-semibold text-gray-700">
+                                <span className="text-red-500 pr-1">*</span> 이름
+                            </label>
+                            <div className="col-span-12 md:col-span-10">
+                                <input
+                                    className="w-full h-11 px-4 border rounded-lg"
+                                    value={name}
+                                    onChange={(e) => setName(e.target.value)}
+                                    placeholder=""
+                                />
+                            </div>
+                        </div>
+
+                        {/* 이메일 */}
+                        <div className="grid grid-cols-12 gap-4 pt-4">
+                            <label className="col-span-12 md:col-span-2 flex items-center text-sm font-semibold text-gray-700">
+                                <span className="text-red-500 pr-1">*</span> 이메일
+                            </label>
+                            <div className="col-span-12 md:col-span-10 grid grid-cols-12 gap-2">
+                                <input
+                                    className="col-span-4 h-11 px-4 border rounded-lg"
+                                    value={emailId}
+                                    onChange={(e) => setEmailId(e.target.value)}
+                                />
+                                <div className="col-span-1 h-11 flex items-center justify-center select-none">@</div>
+                                <input
+                                    className="col-span-4 h-11 px-4 border rounded-lg"
+                                    value={emailDomain}
+                                    onChange={(e) => {
+                                        setEmailDomain(e.target.value);
+                                        setEmailPick("선택안함");
+                                    }}
+                                    placeholder=""
+                                />
+                                <div className="col-span-3">
+                                    <Dropdown
+                                        value={emailPick}
+                                        onChange={setEmailPick}
+                                        options={EMAIL_DOMAINS}
+                                        placeholder="선택안함"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* 연락처 */}
+                        <div className="grid grid-cols-12 gap-4 pt-4">
+                            <label className="col-span-12 md:col-span-2 flex items-center text-sm font-semibold text-gray-700">
+                                <span className="text-red-500 pr-1">*</span> 연락처
+                            </label>
+                            <div className="col-span-12 md:col-span-10 grid grid-cols-12 gap-2">
+                                <input
+                                    className="col-span-3 h-11 px-4 border rounded-lg"
+                                    value={phone1}
+                                    onChange={(e) => setPhone1(e.target.value)}
+                                    inputMode="numeric"
+                                />
+                                <div className="col-span-1 h-11 flex items-center justify-center">-</div>
+                                <input
+                                    className="col-span-3 h-11 px-4 border rounded-lg"
+                                    value={phone2}
+                                    onChange={(e) => setPhone2(e.target.value)}
+                                    inputMode="numeric"
+                                />
+                                <div className="col-span-1 h-11 flex items-center justify-center">-</div>
+                                <input
+                                    className="col-span-4 h-11 px-4 border rounded-lg"
+                                    value={phone3}
+                                    onChange={(e) => setPhone3(e.target.value)}
+                                    inputMode="numeric"
+                                />
+                            </div>
+                        </div>
+
+                        {/* 문의 종류 */}
+                        <div className="grid grid-cols-12 gap-4 pt-4">
+                            <label className="col-span-12 md:col-span-2 flex items-center text-sm font-semibold text-gray-700">
+                                <span className="text-red-500 pr-1">*</span> 문의 종류
+                            </label>
+                            <div className="col-span-12 md:col-span-10 md:max-w-md">
+                                <Dropdown
+                                    value={inquiryType}
+                                    onChange={setInquiryType}
+                                    options={INQUIRY_TYPES}
+                                />
+                            </div>
+                        </div>
+
+                        {/* 내용 */}
+                        <div className="grid grid-cols-12 gap-4 pt-4">
+                            <label className="col-span-12 md:col-span-2 flex items-start text-sm font-semibold text-gray-700 pt-2">
+                                <span className="text-red-500 pr-1">*</span> 내용
+                            </label>
+                            <div className="col-span-12 md:col-span-10">
+                                <textarea
+                                    className="w-full h-40 px-4 py-3 border rounded-lg"
+                                    value={content}
+                                    onChange={(e) => setContent(e.target.value)}
+                                    placeholder="민감한 개인정보는 절대 노출하지마세요"
+                                />
+                            </div>
+                        </div>
+
+                        {/* 첨부파일 */}
+                        <div className="grid grid-cols-12 gap-4 pt-4">
+                            <label className="col-span-12 md:col-span-2 flex items-start text-sm font-semibold text-gray-700 pt-2">
+                                첨부파일
+                            </label>
+                            <div className="col-span-12 md:col-span-10 md:max-w-xl space-y-2">
+                                {[0, 1, 2].map((i) => (
+                                    <div key={i} className="flex gap-2">
+                                        <input
+                                            className="flex-1 h-11 px-4 border rounded-lg"
+                                            value={fileNames[i]}
+                                            readOnly
+                                            placeholder=""
+                                        />
+                                        <input
+                                            id={`help-file-${i}`}
+                                            type="file"
+                                            accept="image/*"
+                                            className="hidden"
+                                            onChange={(e) => onFileChange(i, e)}
+                                        />
+                                        <button
+                                            type="button"
+                                            className="h-11 px-4 rounded-lg border bg-gray-50 hover:bg-gray-100"
+                                            onClick={() => pickFile(i)}
+                                        >
+                                            찾아보기
+                                        </button>
+                                    </div>
+                                ))}
+
+                                <p className="text-xs text-gray-500 pt-2">
+                                    *사진(이미지)만 등록 가능합니다. (최대 10MB 등록 가능)
+                                </p>
+                            </div>
+                        </div>
+
+                        {/* 액션 버튼 */}
+                        <div className="flex items-center justify-center gap-3 pt-8">
+                            <button
+                                type="button"
+                                className="h-12 px-6 rounded-full border bg-gray-50 hover:bg-gray-100"
+                            >
+                                작성취소
+                            </button>
+                            <button
+                                type="button"
+                                disabled={!agree}
+                                className={`h-12 px-8 rounded-full text-white ${agree ? "bg-violet-600 hover:bg-violet-700" : "bg-gray-300 cursor-not-allowed"}`}
+                            >
+                                등록하기
+                            </button>
+                        </div>
+                    </section>
+                </main>
+            </div>
+        </div>
+    );
+};
+export default Help;
