@@ -50,7 +50,7 @@ const Home = () => {
                         <p style={{fontFamily: "SonsieOne"}}>wiz Market</p>
                     </a>
                     <div className="flex items-center gap-2">
-                        <a href="/help"className="px-4 py-2 inline-flex items-center rounded-md bg-[#2A2A2B] text-lg text-gray-200 hover:bg-[#323234] focus:outline-none focus:ring-2 focus:ring-[#7864F9]/60">
+                        <a href="/help"className="px-4 py-2 inline-flex items-center rounded-md bg-[#2A2A2B] text-lg text-gray-200 hover:bg-[#323234]">
                             고객센터
                         </a>
                         <div className="px-4 py-2 inline-flex items-center rounded-md bg-[#7864F9] text-lg font-medium hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#7864F9]/60">
