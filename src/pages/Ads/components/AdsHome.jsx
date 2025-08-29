@@ -22,9 +22,6 @@ const AdsHome = ({ appData, imageList, instaInfo, showSheet, setShowSheet }) => 
     const navigate = useNavigate();
     const [popupImage, setPopupImage] = useState(null);
 
-
-    console.log(appData)
-
     const handleClickImage = (img) => {
         setPopupImage(img); // 클릭한 이미지 객체 저장 → 팝업 열림
     };
@@ -135,7 +132,7 @@ const AdsHome = ({ appData, imageList, instaInfo, showSheet, setShowSheet }) => 
                                             src={popupImage.path}
                                             alt=""
                                             className="max-h-72 w-auto rounded-lg object-contain shadow-sm"
-                                        />
+                                        />/
                                     </div>
 
                                     <p className="pt-4 text-sm text-gray-700 text-center">
