@@ -23,7 +23,10 @@ const AdsRegistStep6 = ({ onNext }) => {
     const [verified, setVerified] = useState(false); // 서버에서 성공 응답을 받으면 true
     const [progress, setProgress] = useState(0);
     const [verificationStatus, setVerificationStatus] = useState(null);
+    const [bsName, setBsName] = useState("");
+    const [bsNum, setBsNum] = useState("");
 
+    const legendCls = "text-xs text-[#7864F9] px-1";
 
     const openPicker = () => inputRef.current?.click();
 
@@ -120,13 +123,50 @@ const AdsRegistStep6 = ({ onNext }) => {
                 <ShopIndicator currentStep={1} totalSteps={3} />
 
                 <div className="pt-8">
+                    <p className="font-pretendard font-bold text-xl leading-none tracking-tight pb-4">
+                        사업자 인증
+                    </p>
+                    <p className="font-pretendard text-sm leading-none tracking-tight text-gray-400">
+                        AI 홍보 콘텐츠 사용에 사업자 인증이 필요합니다.
+                    </p>
+
+                </div>
+
+                <div className="pt-6">
                     <p className="font-pretendard text-xl pb-6">
                         내 매장의 사업자 인증을 위해 사업자 등록증 이미지를 업로드 해주세요.
                     </p>
-                    <p className="font-pretendard text-xl leading-none tracking-tight pb-6">
+                    <p className="font-pretendard text-xl leading-none tracking-tight pb-2">
                         관리자가 확인 후 매장을 등록해드립니다.
                     </p>
+                    <p className="font-pretendard text-xl leading-none tracking-tight pb-6">
+                        확인에는 약 1~2일 정도 소요됩니다.
+                    </p>
                 </div>
+
+
+                {/* 사업자 성명, 등록번호 */}
+                <div className="gap-y-4 flex flex-col py-4">
+                <fieldset className="border border-[#7864F9] px-2 pt-2 pb-4 w-full rounded-md">
+                    <legend className={legendCls}>사업자 성명</legend>
+                    <input
+                        className="w-full text-black outline-none"
+                        value={bsName}
+                        onChange={(e) => setBsName(e.target.value)}
+                    />
+                </fieldset>
+
+                <fieldset className="border border-[#7864F9] px-2 pt-2 pb-4 w-full rounded-md">
+                    <legend className={legendCls}>사업자 등록번호</legend>
+                    <input
+                        className="w-full text-black outline-none"
+                        value={bsNum}
+                        onChange={(e) => setBsNum(e.target.value)}
+                    />
+                </fieldset>
+                </div>
+
+
 
                 {/* 업로드 영역 */}
                 <div
