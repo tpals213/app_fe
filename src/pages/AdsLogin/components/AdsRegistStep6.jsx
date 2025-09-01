@@ -71,13 +71,9 @@ const AdsRegistStep6 = ({
                             type="text"
                             inputMode="numeric"
                             pattern="[0-9]*"
-                            className="w-full text-black outline-none"
-                            placeholder="숫자만 입력 (예: 1234567890)"
+                            maxLength={10}              // 국내 사업자번호 10자리
                             value={bsNum}
-                            onChange={(e) => {
-                                const onlyNums = e.target.value.replace(/[^0-9]/g, "");
-                                setBsNum(onlyNums);
-                            }}
+                            onChange={(e) => setBsNum(e.target.value.replace(/[^0-9]/g, ""))}
                         />
                     </fieldset>
                 </div>
