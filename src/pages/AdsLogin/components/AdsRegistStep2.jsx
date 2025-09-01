@@ -1,9 +1,13 @@
 import React, { useState, useEffect } from "react";
 import { FaCheckCircle, FaRegCircle } from "react-icons/fa";
 import StepIndicator from "./detailComponents/StepIndicator"; // Assuming you have a StepIndicator component
+import BottomSheet from "../../AutoMarketing/components/detailComponents/BottomSheet/BottomSheet";
+import DetailPolicy from "./detailComponents/DetailPolicy"; // Component to show detailed policy
 
 const AdsRegistStep2 = ({ setIsNextEnabled, onNext }) => {
     const [agreeAll, setAgreeAll] = useState(false);
+    const [policyOpen, setPolicyOpen] = useState(false);
+    const [policyType, setPolicyType] = useState("tos"); // 'tos' | 'privacy' | 확장 가능
 
     const handleAgreeAll = (e) => {
         setAgreeAll(e.target.checked);
@@ -67,9 +71,8 @@ const AdsRegistStep2 = ({ setIsNextEnabled, onNext }) => {
                                     <FaRegCircle size={16} color="#D1D5DB" />
                                 )}
                                 <p
-                                    className={`text-xs whitespace-nowrap ${
-                                        agreeAll ? "text-gray-800" : "text-gray-400"
-                                    }`}
+                                    className={`text-xs whitespace-nowrap ${agreeAll ? "text-gray-800" : "text-gray-400"
+                                        }`}
                                 >
                                     {label}
                                 </p>
@@ -77,7 +80,13 @@ const AdsRegistStep2 = ({ setIsNextEnabled, onNext }) => {
 
                             {/* 우측: 자세히 버튼 (앞의 2개 항목만 표시) */}
                             {i < 2 && (
-                                <button className="text-xs text-[#7864F9] font-semibold hover:underline pl-4">
+                                <button
+                                    className="text-xs text-[#7864F9] font-semibold hover:underline pl-4"
+                                    onClick={() => {
+                                        setPolicyType(i === 0 ? "tos" : "privacy");
+                                        setPolicyOpen(true);
+                                    }}
+                                >
                                     자세히
                                 </button>
                             )}
@@ -86,6 +95,7 @@ const AdsRegistStep2 = ({ setIsNextEnabled, onNext }) => {
                 </div>
 
             </div>
+
             <div className="pt-8">
                 <button
                     onClick={onNext}
@@ -97,6 +107,18 @@ const AdsRegistStep2 = ({ setIsNextEnabled, onNext }) => {
                     다음 <span className="text-lg">→</span>
                 </button>
             </div>
+
+            <BottomSheet
+                isOpen={policyOpen}
+                onClose={() => setPolicyOpen(false)}
+                height="h-[80%]"
+            >
+                {/* 약관 내용 */}
+                <div className="mt-2">
+                    <DetailPolicy type={policyType} />
+                </div>
+            </BottomSheet>
+
         </div>
     );
 };
