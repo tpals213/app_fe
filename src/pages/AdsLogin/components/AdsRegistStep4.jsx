@@ -1,12 +1,14 @@
 import React, { useEffect, useMemo, useState } from "react";
 import StepIndicator from "./detailComponents/StepIndicator";
+import axios from "axios";
 
 const COUNTDOWN_SEC = 180; // 3분
 
-const AdsRegistStep4 = ({ onBack, onNext, onResend }) => {
+const AdsRegistStep4 = ({ onBack, onNext, onResend, initInfo, goToStep }) => {
     const [verifyNumber, setVerifyNumber] = useState("");
     const [timeLeft, setTimeLeft] = useState(COUNTDOWN_SEC);
     const [resending, setResending] = useState(false);
+    const { name, birth } = initInfo || {};
 
     // 타이머
     useEffect(() => {
@@ -38,6 +40,42 @@ const AdsRegistStep4 = ({ onBack, onNext, onResend }) => {
         }
     };
 
+    // initInfo 없으면 이전 단계로
+    if (!initInfo) {
+        goToStep?.(3);
+        return null;
+    }
+
+    const handleInfo = async () => {
+
+        const infoData = {
+            user_id: localStorage.getItem("user_id") || 96,
+            name,
+            birth,
+        }
+
+        try {
+            const response = await axios.post(
+                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/update/init/info`,
+                infoData,
+                {
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                }
+            );
+            if (response.data.success) {
+                onNext()
+            } else {
+                alert("인증에 실패했습니다. 다시 입력해 주세요.");
+                goToStep?.(3);                 // 실패 → 3번으로
+            }
+        } catch (error) {
+            console.error("요청 실패:", error);
+            alert("저장 오류")
+        }
+    }
+
     return (
         <div className="flex flex-col min-h-screen px-6 pb-32">
             <div className="min-h-[60vh]">
@@ -67,8 +105,8 @@ const AdsRegistStep4 = ({ onBack, onNext, onResend }) => {
                             onClick={handleResend}
                             disabled={resending}
                             className={`shrink-0 h-full rounded-md border-2 text-sm px-4 py-2 transition ${resending
-                                    ? "bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed"
-                                    : "bg-white text-[#7864F9] border-[#7864F9] hover:bg-[#7864F9] hover:text-white"
+                                ? "bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed"
+                                : "bg-white text-[#7864F9] border-[#7864F9] hover:bg-[#7864F9] hover:text-white"
                                 }`}
                         >
                             {resending ? "재전송 중" : "인증 재전송"}
@@ -96,7 +134,7 @@ const AdsRegistStep4 = ({ onBack, onNext, onResend }) => {
             {/* 하단 버튼 */}
             <div className="pt-8">
                 <button
-                    onClick={onNext}
+                    onClick={handleInfo}
                     disabled={!isValid}
                     className={`w-full py-3 rounded-lg text-base font-semibold flex items-center justify-center gap-2 transition
             ${isValid

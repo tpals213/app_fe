@@ -31,6 +31,7 @@ export default function AdsRegister() {
   const [deviceToken, setDeviceToken] = useState("");
   const [installationId, setInstallationId] = useState("");
   const [, setIsNextEnabled] = useState(false);
+  const [initInfo, setInitInfo] = useState({});
 
   // Step6 훅
   const step6 = useStep6Verification();
@@ -67,14 +68,23 @@ export default function AdsRegister() {
   }, []);
 
   const goToMain = async () => { /* ... */ };
-  const goNext = () => { if (stepIndex < steps.length - 1) setStepIndex((p) => p + 1); };
+  const goNext = (payload) => { 
+    if (payload && typeof payload === "object") {
+      setInitInfo((prev) => ({ ...prev, ...payload }));
+    }
+    if (stepIndex < steps.length - 1) setStepIndex((p) => p + 1); 
+  };
+  
+  // 실패 시 특정 step으로 이동
+  const goToStep = (idx) =>
+    setStepIndex((_) => Math.max(0, Math.min(idx, steps.length - 1)));
 
   const steps = [
     { Component: Step0 },
     { Component: Step1 },
     { Component: Step2, props: { setIsNextEnabled } },
     { Component: Step3 },
-    { Component: Step4 },
+    { Component: Step4, props: {initInfo, goToStep} },
     { Component: Step5 },
     {
       Component: Step6,

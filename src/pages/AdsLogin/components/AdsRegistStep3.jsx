@@ -34,9 +34,10 @@ const AdsRegistStep3 = ({ onBack, onNext }) => {
         if (!isValid) return;
         onNext?.({
             name: name.trim(),
-            rrn: `${rrn1}-${rrn2}`, // 실제로는 암호화/토큰화 권장
-            phone,
-            carrier,
+            birth: rrn1,
+            // rrn: `${rrn1}-${rrn2}`, // 실제로는 암호화/토큰화 권장
+            // phone,
+            // carrier,
         });
     };
 
@@ -133,6 +134,7 @@ const AdsRegistStep3 = ({ onBack, onNext }) => {
             {/* 하단 고정 버튼 */}
             <div className="pt-8">
                 <button
+                    type="button"
                     onClick={submit}
                     disabled={!isValid}
                     className={`w-full py-3 rounded-lg text-base font-semibold flex items-center justify-center gap-2 transition
