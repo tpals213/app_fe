@@ -132,7 +132,7 @@ const AdsHome = ({ appData, imageList, instaInfo, showSheet, setShowSheet }) => 
                                             src={popupImage.path}
                                             alt=""
                                             className="max-h-72 w-auto rounded-lg object-contain shadow-sm"
-                                        />/
+                                        />
                                     </div>
 
                                     <p className="pt-4 text-sm text-gray-700 text-center">
