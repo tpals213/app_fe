@@ -72,7 +72,10 @@ import CmsFaqCreate from "./CMS/CmsFaq/CmsFaqCreate";
 
 import Home from "./Home/Home";
 import TestApp from "./TestApp/TestApp"
-import Help from "./Help/Help"
+import Help from "./Help/Inquiry1to1/Help"
+import HelpFaq from "./Help/HelpFaq/HelpFaq"
+import HelpNotice from "./Help/HelpNotice/HelpNotice";
+import HelpNoticeDetail from "./Help/HelpNotice/HelpNoticeDetail";
 
 
 
@@ -154,6 +157,9 @@ const AdsModalPage = ({ type }) => {
     home: <Home />,
     app: <TestApp />,
     help: <Help />,
+    helpFaq: <HelpFaq />,
+    helpNotice: <HelpNotice />,
+    helpNoticeDetail: <HelpNoticeDetail />,
   };
 
   return ComponentMap[type] ?? null;  // 없으면 null 반환
