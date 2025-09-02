@@ -24,9 +24,14 @@ const SandHome = () => {
     const visibleLinesRef = useRef(0);
     const tryStepRef = useRef(null);
     const autoKickTimeoutRef = useRef(null);
+    const thresholdRef = useRef(160);
 
     useEffect(() => {
         visibleLinesRef.current = visibleLines;
+    }, [visibleLines]);
+
+    useEffect(() => {
+        thresholdRef.current = visibleLines >= 2 ? 80 : visibleLines >= 1 ? 70 : 150;
     }, [visibleLines]);
 
     // 잠금 함수
@@ -44,14 +49,23 @@ const SandHome = () => {
         if (now < introUntilRef.current) return;     // 인트로 지연 중 무시
         if (isLockedRef.current) return;             // 쿨다운 중 무시
 
+        let progressed = false;
         setVisibleLines((v) => {
             const total = titleLines.length;
             if (dir > 0 && v >= total) return v;
             if (dir < 0 && v <= 0) return v;
-            if (lock(900)) return v;                 // 쿨다운 900ms
+
+            // 두 번째 줄부터는 더 짧은 쿨다운
+            const cooldown = dir >0
+            ? (v >= 2 ? 100 : v >= 1 ? 80 : 80)
+            :160;
+            if (lock(cooldown)) return v;
+            
             const next = v + (dir > 0 ? 1 : -1);
+            progressed = next !== v;
             return Math.max(0, Math.min(next, total));
         });
+        return progressed;
     }, [lock, titleLines.length]);
 
     useEffect(() => {
@@ -60,45 +74,50 @@ const SandHome = () => {
 
     // 1) IntersectionObserver: 섹션 진입/이탈 감지 + 짧은 인트로 지연 + 자동 1줄 드롭
     useEffect(() => {
-        const INTRO_LOCK_MS = 300;          // ⬅️ 진입 후 0.3초만 입력 잠금
-        const AUTOKICK_DELAY_MS = 300;      // ⬅️ 0.3초 후 첫 줄 자동 드롭
+        const INTRO_LOCK_MS = 0;          // ⬅️ 진입 후 0.3초만 입력 잠금
+        const AUTOKICK_DELAY_MS = 0;      // ⬅️ 0.3초 후 첫 줄 자동 드롭
         const target = sectionRef.current;
         if (!target) return;
 
-        const io = new IntersectionObserver(
-            (entries) => {
-                entries.forEach((entry) => {
-                    if (entry.target !== target) return;
-                    if (entry.isIntersecting) {
-                        inViewRef.current = true;
-                        introUntilRef.current = Date.now() + INTRO_LOCK_MS;
+        const io = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.target !== target) return;
+                if (entry.isIntersecting) {
+                    inViewRef.current = true;
+                    introUntilRef.current = Date.now() + INTRO_LOCK_MS;
 
-                        // 잔여 스크롤 초기화
-                        accumRef.current = 0;
-                        lastTouchY.current = null;
+                    // 잔여 스크롤 초기화
+                    accumRef.current = 0;
+                    lastTouchY.current = null;
 
-                        // 기존 타이머 클리어 후, 자동 1줄 드롭 예약
-                        if (autoKickTimeoutRef.current) {
-                            clearTimeout(autoKickTimeoutRef.current);
+                    // 기존 타이머 클리어 후, 자동 1줄 드롭 예약
+                    if (autoKickTimeoutRef.current) clearTimeout(autoKickTimeoutRef.current);
+                    autoKickTimeoutRef.current = setTimeout(() => {
+                        if (inViewRef.current && visibleLinesRef.current === 0) {
+                            // tryStepRef.current?.(1);
+                            requestAnimationFrame(() => tryStepRef.current?.(1)); // 즉시 드롭
                         }
-                        autoKickTimeoutRef.current = setTimeout(() => {
-                            if (inViewRef.current && visibleLinesRef.current === 0) {
-                                tryStepRef.current && tryStepRef.current(1);
-                            }
-                        }, AUTOKICK_DELAY_MS);
-                    } else {
-                        inViewRef.current = false;
-                        accumRef.current = 0;
-                        lastTouchY.current = null;
-                        if (autoKickTimeoutRef.current) {
-                            clearTimeout(autoKickTimeoutRef.current);
-                            autoKickTimeoutRef.current = null;
-                        }
+                    }, AUTOKICK_DELAY_MS);
+                } else {
+                    inViewRef.current = false;
+                    accumRef.current = 0;
+                    lastTouchY.current = null;
+                    isLockedRef.current = false;
+                    // 완전히 화면 밖으로 나갔을 때만 리셋(재진입 시 처음부터 재생)
+                    if (entry.intersectionRatio === 0) {
+                        setVisibleLines(0);
+                        visibleLinesRef.current = 0;
                     }
-                });
-            },
-            { threshold: 0.25 }
-        );
+                    if (autoKickTimeoutRef.current) {
+                        clearTimeout(autoKickTimeoutRef.current);
+                        autoKickTimeoutRef.current = null;
+                    }
+                }
+            });
+        }, { 
+            threshold: 0.25,
+            rootMargin: "0px 0px -20% 0px", 
+        });
 
         io.observe(target);
         return () => {
@@ -113,19 +132,20 @@ const SandHome = () => {
 
     // 2) 입력 리스너: inView일 때만 동작
     useEffect(() => {
-        const THRESH = 160;
+        // const THRESH = 160;
         const target = sectionRef.current;
         if (!target) return;
 
         const onWheel = (e) => {
             if (!inViewRef.current) return;
+            const THRESH = thresholdRef.current;
             accumRef.current += e.deltaY;
             if (accumRef.current > THRESH) {
-                accumRef.current = 0;
-                tryStep(1);
+                const ok = tryStep(1);
+                if (ok) accumRef.current = 0;
             } else if (accumRef.current < -THRESH) {
-                accumRef.current = 0;
-                tryStep(-1);
+                const ok = tryStep(-1);
+                if (ok) accumRef.current = 0;                
             }
         };
 
@@ -144,14 +164,15 @@ const SandHome = () => {
         const onTouchMove = (e) => {
             if (!inViewRef.current) return;
             if (lastTouchY.current == null) return;
+            const THRESH = thresholdRef.current;
             const dy = lastTouchY.current - e.touches[0].clientY; // 아래 스크롤 시 양수
             accumRef.current += dy;
             if (accumRef.current > THRESH) {
-                accumRef.current = 0;
-                tryStep(1);
+                const ok = tryStep(1);
+                if (ok) accumRef.current = 0;
             } else if (accumRef.current < -THRESH) {
-                accumRef.current = 0;
-                tryStep(-1);
+                const ok = tryStep(-1);
+                if (ok) accumRef.current = 0;
             }
             lastTouchY.current = e.touches[0].clientY;
         };
@@ -162,7 +183,7 @@ const SandHome = () => {
         };
 
         // 바인딩
-        target.addEventListener("wheel", onWheel, { passive: true });
+        window.addEventListener("wheel", onWheel, { passive: true });
         target.addEventListener("touchstart", onTouchStart, { passive: true });
         target.addEventListener("touchmove", onTouchMove, { passive: true });
         target.addEventListener("touchend", onTouchEnd, { passive: true });
@@ -170,7 +191,7 @@ const SandHome = () => {
 
         // 클린업
         return () => {
-            target.removeEventListener("wheel", onWheel);
+            window.removeEventListener("wheel", onWheel);
             target.removeEventListener("touchstart", onTouchStart);
             target.removeEventListener("touchmove", onTouchMove);
             target.removeEventListener("touchend", onTouchEnd);
@@ -185,13 +206,13 @@ const SandHome = () => {
             opacity: 1,
             y: 0,
             filter: "blur(0px)",
-            transition: { duration: 1.8, ease: [0.22, 1, 0.36, 1] },
+            transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] },
         },
         exit: {
             opacity: 0,
             y: -24,
             filter: "blur(3px)",
-            transition: { duration: 0.9, ease: [0.16, 1, 0.3, 1] },
+            transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1] },
         },
     };
 
@@ -212,9 +233,9 @@ const SandHome = () => {
             variants={container}
             initial="hidden"
             whileInView="show"
-            viewport={{ once: false, amount: 0.25 }}
+            viewport={{ once: false, amount: 0.01 }}
             style={{
-                "--phone-w": "clamp(180px, 28vw, 560px)",
+                "--phone-w": "clamp(220px, 16.02vw, 380px)",
                 "--phone-h": "calc(var(--phone-w) * 2.15)",
             }}
         >
@@ -226,7 +247,7 @@ const SandHome = () => {
                 <div className="grid grid-cols-12 items-center gap-x-8 gap-y-10">
                     {/* 왼쪽 텍스트 */}
                     <div className="z-50 col-span-12 sm:col-span-6 lg:col-span-7 text-left">
-                        <h1 className="break-keep font-extrabold tracking-tight leading-[1.1] text-3xl sm:text-4xl md:text-5xl lg:text-6xl">
+                        <h2 className="break-keep font-extrabold tracking-tight leading-[1.1] text-2xl sm:text-3xl md:text-4xl lg:text-5xl space-y-6">
                             <AnimatePresence initial={false} mode="popLayout">
                                 {titleLines.slice(0, visibleLines).map((line, idx) => (
                                     <motion.span
@@ -235,13 +256,13 @@ const SandHome = () => {
                                         initial="initial"
                                         animate="animate"
                                         exit="exit"
-                                        className="block pt-2"
+                                        className="block"
                                     >
                                         {line}
                                     </motion.span>
                                 ))}
                             </AnimatePresence>
-                        </h1>
+                        </h2>
 
                         {/* 모든 줄이 내려온 후 본문 표시 */}
                         <AnimatePresence initial={false}>

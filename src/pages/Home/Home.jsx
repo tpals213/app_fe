@@ -5,11 +5,11 @@ import wizMarket from "../../assets/image/home/wizMarketLogo.png"
 import playStore from "../../assets/image/home/playstroeLogo.png"
 import appStore from "../../assets/image/home/appStoreLogo.png"
 import adsEx from "../../assets/image/home/iPhoneAds.png"
-import homeBody2 from "../../assets/image/home/homeBody2.png"
 import homeBody3 from "../../assets/image/home/homeBody3.png"
 import homeBody4 from "../../assets/image/home/homeBody4.png"
 import homeOverlay from "../../assets/image/home/homeOverlay.png"
 import SandHome from "./components/SandHome.jsx";
+import PhoneShowcase from "./components/PhoneShowcase.jsx"
 
 const container = {
     hidden: {},
@@ -92,7 +92,7 @@ const Home = () => {
                 </div>
             </motion.section>
             <SandHome/>
-            <img src={homeBody2} alt="홈"/>
+            <PhoneShowcase showHeader={true} headerEyebrow="Function"/>
             <img src={homeBody3} alt="홈"/>
             <section className="relative min-h-[75vh] md:min-h-[85vh] isolate overflow-hidden">
                 <img src={homeBody4} alt="홈" className="absolute inset-0 w-full h-full object-cover block"/>
