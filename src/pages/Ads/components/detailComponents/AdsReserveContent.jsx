@@ -24,7 +24,7 @@ const AdReservationSheetContent = ({ onClose, mode = "create", initialData = nul
     const [timeSelections, setTimeSelections] = useState([]);
     const [repeatTime, setRepeatTime] = useState("")
     const [tempRange, setTempRange] = useState({ from: null, to: null });
-
+    const [init, setInit] = useState(false)
 
     useEffect(() => {
         if (mode === "edit" && initialData) {
@@ -49,19 +49,21 @@ const AdReservationSheetContent = ({ onClose, mode = "create", initialData = nul
             if (initialData.monthly_days) {
                 setSelectedDates(initialData.monthly_days);
             }
+
+            setInit(true)
         }
     }, [mode, initialData]);
 
 
     // repeatCount 또는 repeatCycle 바뀔 때 timeSelections 길이 보정
     useEffect(() => {
-        if (repeatCycle !== "daily") return;
+        if (!init || (repeatCycle !== "daily")) return;
         setTimeSelections(prev => {
             const next = prev.slice(0, repeatCount);   // ✅ 초과분 제거
             while (next.length < repeatCount) next.push(""); // 부족분 빈값 채우기(선택사항)
             return next;
         });
-    }, [repeatCount, repeatCycle]);
+    }, [repeatCount, repeatCycle, init]);
 
     // 파일 상단 컴포넌트 내부
     const openOptionSheetFresh = () => {
