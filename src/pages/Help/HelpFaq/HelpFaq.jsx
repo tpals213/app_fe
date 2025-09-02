@@ -1,5 +1,6 @@
 // pages/Help/HelpFaq.jsx
 import React, { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { FiSearch } from "react-icons/fi";
 import wizMarket from  "../../../assets/image/home/wizMarketLogo.png"
@@ -7,6 +8,7 @@ import wizMarket from  "../../../assets/image/home/wizMarketLogo.png"
 const PAGE_SIZE = 10;
 
 const HelpFaq = () => {
+    const navigate = useNavigate();
     const [faqList, setFaqList] = useState([]);
     const [searchText, setSearchText] = useState("");
     const [selectedCategory, setSelectedCategory] = useState("All");
@@ -73,15 +75,16 @@ const HelpFaq = () => {
     };
 
     return (
-        <div className="min-h-screen bg-white"><header className="top-0 z-50">
+        <div className="min-h-screen bg-white">
+            <header className="max-w-6xl mx-auto top-0 z-50">
                 <div className="h-15 px-5 py-3 flex items-center justify-between">
                     <a href="/" className="flex items-center gap-2 pl-6">
                         <img src={wizMarket} alt="wizMarket" className="h-8 w-auto" />
                         <p style={{fontFamily: "SonsieOne"}}>wiz Market</p>
                     </a>
                     <div className="flex items-center gap-2">
-                        <a href="../"className="px-8 py-2 inline-flex items-center rounded-md bg-black/10 text-lg hover:bg-black/30">
-                            메인
+                        <a href="/help"className="px-8 py-2 inline-flex items-center rounded-md bg-black/10 text-lg hover:bg-black/30">
+                            고객센터
                         </a>
                         <div className="px-4 py-2 inline-flex items-center text-white rounded-md bg-[#7864F9]/60 text-lg font-medium hover:bg-[#7864F9]">
                             로그인/회원가입
@@ -96,14 +99,14 @@ const HelpFaq = () => {
                         <h2 className="text-3xl font-extrabold text-gray-900">고객센터</h2>
                     </div>
                     <div className="rounded-2xl border p-2">
-                        <button className="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-violet-50 text-violet-600 font-semibold">
-                            <span>자주 찾는 질문</span>
+                        <button className="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-violet-50 text-violet-600 font-semibold">자주 찾는 질문
+                            <span className="text-gray-300">›</span>
                         </button>
-                        <button className="w-full flex items-center justify-between px-4 py-3 rounded-xl hover:bg-gray-50">
+                        <button className="w-full flex items-center justify-between px-4 py-3 rounded-xl hover:bg-gray-50" onClick={() => navigate("/help")}>
                             <a href="/help" className="text-gray-700">1:1 문의</a>
                             <span className="text-gray-300">›</span>
                         </button>
-                        <button className="w-full flex items-center justify-between px-4 py-3 rounded-xl hover:bg-gray-50">
+                        <button className="w-full flex items-center justify-between px-4 py-3 rounded-xl hover:bg-gray-50" onClick={() => navigate("/help/notice")}>
                             <a href="/help/notice" className="text-gray-700">공지사항</a>
                             <span className="text-gray-300">›</span>
                         </button>

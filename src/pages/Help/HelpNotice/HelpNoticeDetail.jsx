@@ -52,7 +52,7 @@ const HelpNoticeDetail = () => {
 
     return (
         <div className="min-h-screen bg-white">
-            <header className="top-0 z-50">
+            <header className="max-w-6xl mx-auto top-0 z-50">
                 <div className="h-15 px-5 py-3 flex items-center justify-between">
                     <a href="/" className="flex items-center gap-2 pl-6">
                         <img src={wizMarket} alt="wizMarket" className="h-8 w-auto" />
@@ -60,7 +60,7 @@ const HelpNoticeDetail = () => {
                     </a>
                     <div className="flex items-center gap-2">
                         <a href="../"className="px-8 py-2 inline-flex items-center rounded-md bg-black/10 text-lg hover:bg-black/30">
-                            메인
+                            고객센터
                         </a>
                         <div className="px-4 py-2 inline-flex items-center text-white rounded-md bg-[#7864F9]/60 text-lg font-medium hover:bg-[#7864F9]">
                             로그인/회원가입

@@ -1,5 +1,6 @@
 // pages/Help/Help.jsx
 import React, { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import checkOn from "../../../assets/image/home/checkOn.png"
 import checkOff from "../../../assets/image/home/checkOff.png"
 import wizMarket from  "../../../assets/image/home/wizMarketLogo.png"
@@ -17,6 +18,8 @@ const INQUIRY_TYPES = [
 ];
 
 const Help = () => {
+    const navigate = useNavigate();
+
     /** 공통 드롭다운 */
     const Dropdown = ({ value, onChange, options = [], placeholder = "선택안함", className = "" }) => {
         const [open, setOpen] = useState(false);
@@ -112,6 +115,47 @@ const Help = () => {
         setFileNames((prev) => prev.map((v, i) => (i === idx ? name : v)));
     };
 
+    const deleteFile = (idx, e) => {
+        setFileNames((prev) => prev.map((v, i) => (i === idx ? "" : v)));
+        const el = document.getElementById(`helpFile-${idx}`);
+        if (el) el.value = ""; // 같은 파일 재선택 허용을 위해 초기화
+    };
+
+    
+    // 연락처 입력 제한(숫자만 + 길이 + 자동 포커스)
+    const p1Ref = useRef(null);
+    const p2Ref = useRef(null);
+    const p3Ref = useRef(null);
+    const onlyDigits = (s) => s.replace(/\D/g, "");
+    const focusNext = (ref) => {
+        ref.current?.focus();
+        requestAnimationFrame(() => ref.current?.focus());
+        setTimeout(() => ref.current?.focus(), 0);
+    };
+
+    const onPhone1 = (e) => {
+        setPhone1(onlyDigits(e.target.value).slice(0, 3));
+    };
+    const onPhone2 = (e) => {
+        setPhone2(onlyDigits(e.target.value).slice(0, 4));
+    };
+    const onPhone3 = (e) => {
+        setPhone3(onlyDigits(e.target.value).slice(0, 4));
+    };
+
+    useEffect(() => {
+        if (phone1.length === 3) {
+            focusNext(p2Ref);
+        }
+    }, [phone1]);
+
+    useEffect(() => {
+        if (phone2.length === 4) {
+            focusNext(p3Ref);
+        }
+    }, [phone2]);
+
+
     const resetForm = () => {
         setName("");
         setEmailId("");
@@ -205,15 +249,15 @@ const Help = () => {
             .terms-scroll::-webkit-scrollbar { width: 8px; }
             `}
             </style>
-            <header className="top-0 z-50">
+            <header className="max-w-6xl mx-auto top-0 z-50">
                 <div className="h-15 px-5 py-3 flex items-center justify-between">
                     <a href="/" className="flex items-center gap-2 pl-6">
                         <img src={wizMarket} alt="wizMarket" className="h-8 w-auto" />
                         <p style={{fontFamily: "SonsieOne"}}>wiz Market</p>
                     </a>
                     <div className="flex items-center gap-2">
-                        <a href="../"className="px-8 py-2 inline-flex items-center rounded-md bg-black/10 text-lg hover:bg-black/30">
-                            메인
+                        <a href="/help"className="px-8 py-2 inline-flex items-center rounded-md bg-black/10 text-lg hover:bg-black/30">
+                            고객센터
                         </a>
                         <div className="px-4 py-2 inline-flex items-center text-white rounded-md bg-[#7864F9]/60 text-lg font-medium hover:bg-[#7864F9]">
                             로그인/회원가입
@@ -228,23 +272,23 @@ const Help = () => {
                         <h2 className="text-3xl font-extrabold text-gray-900">고객센터</h2>
                     </div>
                     <div className="rounded-2xl border p-2">
-                        <button className="w-full flex items-center justify-between px-4 py-3 rounded-xl hover:bg-gray-50">
-                            <a href="/help/faq" className="text-gray-700">자주 찾는 질문</a>
+                        <button className="w-full flex items-center justify-between px-4 py-3 rounded-xl hover:bg-gray-50" onClick={() => navigate("/help/faq")}>
+                            <span className="text-gray-700">자주 찾는 질문</span>
                             <span className="text-gray-300">›</span>
                         </button>
                         <button className="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-violet-50 text-violet-600 font-semibold">
                             <span>1:1 문의</span>
                             <span>›</span>
                         </button>
-                        <button className="w-full flex items-center justify-between px-4 py-3 rounded-xl hover:bg-gray-50">
-                            <a href="/help/notice" className="text-gray-700">공지사항</a>
+                        <button className="w-full flex items-center justify-between px-4 py-3 rounded-xl hover:bg-gray-50" onClick={() => navigate("/help/notice")}>
+                            <span className="text-gray-700">공지사항</span>
                             <span className="text-gray-300">›</span>
                         </button>
                     </div>
                 </aside>
 
                 {/* 메인 */}
-                <main className="col-span-12 lg:col-span-9">
+                <main className="col-span-12 lg:col-span-9 pb-6">
                     <h1 className="text-2xl font-extrabold tracking-tight">1:1 문의</h1>
                     <p className="text-gray-500 pt-2 pb-6">
                         궁금한 사항을 문의해주세요. 최대한 빠른 시일 내에 답변드리겠습니다.
@@ -363,22 +407,28 @@ const Help = () => {
                             <div className="col-span-12 md:col-span-10 grid grid-cols-12 gap-2">
                                 <input
                                     className="col-span-3 h-11 px-4 border rounded-lg"
+                                    ref={p1Ref}
+                                    type="tel"
                                     value={phone1}
-                                    onChange={(e) => setPhone1(e.target.value)}
+                                    onInput={onPhone1}
                                     inputMode="numeric"
                                 />
                                 <div className="col-span-1 h-11 flex items-center justify-center">-</div>
                                 <input
                                     className="col-span-3 h-11 px-4 border rounded-lg"
+                                    ref={p2Ref}
+                                    type="tel"
                                     value={phone2}
-                                    onChange={(e) => setPhone2(e.target.value)}
+                                    onInput={onPhone2}
                                     inputMode="numeric"
                                 />
                                 <div className="col-span-1 h-11 flex items-center justify-center">-</div>
                                 <input
                                     className="col-span-4 h-11 px-4 border rounded-lg"
+                                    ref={p3Ref}
+                                    type="tel"
                                     value={phone3}
-                                    onChange={(e) => setPhone3(e.target.value)}
+                                    onInput={onPhone3}
                                     inputMode="numeric"
                                 />
                             </div>
@@ -440,6 +490,14 @@ const Help = () => {
                                             onClick={() => pickFile(i)}
                                         >
                                             찾아보기
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className="h-11 px-4 rounded-lg border bg-white hover:bg-red-50 text-red-600 disabled:opacity-40"
+                                            onClick={() => deleteFile(i)}
+                                            disabled={!fileNames[i]}
+                                        >
+                                            삭제
                                         </button>
                                     </div>
                                 ))}
