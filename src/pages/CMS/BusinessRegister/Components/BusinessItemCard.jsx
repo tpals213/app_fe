@@ -11,6 +11,8 @@ const BusinessItemCard = ({ item, apiBase, fmtBytes, onApprove, onReject }) => {
 
   const isImg = (item.content_type || "").startsWith("image/");
 
+  // console.log(item);
+
   return (
     <div className="border rounded-lg p-3 flex gap-3 items-start">
       <div className="w-24 h-24 border rounded overflow-hidden flex items-center justify-center bg-gray-50">
@@ -27,7 +29,8 @@ const BusinessItemCard = ({ item, apiBase, fmtBytes, onApprove, onReject }) => {
           <StatusBadge status={item.status} />
         </div>
 
-        <div className="text-xs text-gray-500 mt-0.5">user_id: <b>{item.user_id}</b></div>
+        <div className="text-xs text-gray-500 mt-0.5">사업주: <b>{item.business_name}</b></div>
+        <div className="text-xs text-gray-500 mt-0.5">등록번호: <b>{item.business_number}</b></div>
         <div className="text-xs text-gray-500">{item.content_type} • {fmtBytes(item.size_bytes)}</div>
         <div className="text-xs text-gray-400">
           등록: {item.created_at}{item.reviewed_at && <> • 검토: {item.reviewed_at}</>}

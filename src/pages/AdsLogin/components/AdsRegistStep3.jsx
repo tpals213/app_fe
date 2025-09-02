@@ -35,115 +35,120 @@ const AdsRegistStep3 = ({ onBack, onNext }) => {
         onNext?.({
             name: name.trim(),
             birth: rrn1,
-            // rrn: `${rrn1}-${rrn2}`, // 실제로는 암호화/토큰화 권장
-            // phone,
-            // carrier,
         });
+    };
+
+    const handleSubmit = (e) => {
+        e.preventDefault();         // 폼 기본 제출 막기
+        submit();                   // 기존 로직 호출
     };
 
     return (
         <div className="flex flex-col min-h-screen px-6 pb-32">
-            <div className="min-h-[60vh]">
+            <form onSubmit={handleSubmit} autoComplete="off" noValidate>
+                <div className="min-h-[60vh]">
 
-                {/* 단계 표시 */}
-                <StepIndicator currentStep={2} totalSteps={4} />
+                    {/* 단계 표시 */}
+                    <StepIndicator currentStep={2} totalSteps={4} />
 
-                <h1 className="text-xl pt-8 font-bold leading-snug">
-                    본인인증을 위해 아래 인증정보를 입력해 주세요.
-                </h1>
+                    <h1 className="text-xl pt-8 font-bold leading-snug">
+                        본인인증을 위해 아래 인증정보를 입력해 주세요.
+                    </h1>
 
-                {/* 이름 */}
-                <label className="block pt-8 w-full">
-                    <span className="text-[#7864F9] text-sm">이름</span>
-                    <div className="pt-2">
-                        <input
-                            value={name}
-                            onChange={(e) => setName(e.target.value)}
-                            className="w-full rounded-md border-2 border-[#7864F9] px-4 py-3 outline-none"
-                            placeholder=""
-                        />
+                    {/* 이름 */}
+                    <label className="block pt-8 w-full">
+                        <span className="text-[#7864F9] text-sm">이름</span>
+                        <div className="pt-2">
+                            <input
+                                value={name}
+                                onChange={(e) => setName(e.target.value)}
+                                className="w-full rounded-md border-2 border-[#7864F9] px-4 py-3 outline-none"
+                                placeholder=""
+                            />
+                        </div>
+                    </label>
+
+                    {/* 주민등록번호 */}
+                    <div className="block pt-6 w-full">
+                        <span className="text-[#7864F9] text-sm">주민등록번호</span>
+                        <div className="pt-2 flex items-center gap-3">
+                            <input
+                                value={rrn1}
+                                onChange={handleRrn1}
+                                inputMode="numeric"
+                                pattern="[0-9]*"
+                                maxLength={6}
+                                className="w-1/2 rounded-md border-2 border-[#7864F9] px-4 py-3 outline-none"
+                                placeholder=""
+                            />
+                            <span className="text-2xl -mx-1 select-none">-</span>
+                            <input
+                                ref={rrn2Ref}
+                                value={rrn2}
+                                onChange={handleRrn2}
+                                inputMode="numeric"
+                                pattern="[0-9]*"
+                                maxLength={7}
+                                type="password"
+                                 autoComplete="off"   
+                                className="w-1/2 rounded-md border-2 border-[#7864F9] px-4 py-3 outline-none tracking-widest"
+                                placeholder=""
+                            />
+                        </div>
                     </div>
-                </label>
 
-                {/* 주민등록번호 */}
-                <div className="block pt-6 w-full">
-                    <span className="text-[#7864F9] text-sm">주민등록번호</span>
-                    <div className="pt-2 flex items-center gap-3">
-                        <input
-                            value={rrn1}
-                            onChange={handleRrn1}
-                            inputMode="numeric"
-                            pattern="[0-9]*"
-                            maxLength={6}
-                            className="w-1/2 rounded-md border-2 border-[#7864F9] px-4 py-3 outline-none"
-                            placeholder=""
-                        />
-                        <span className="text-2xl -mx-1 select-none">-</span>
-                        <input
-                            ref={rrn2Ref}
-                            value={rrn2}
-                            onChange={handleRrn2}
-                            inputMode="numeric"
-                            pattern="[0-9]*"
-                            maxLength={7}
-                            type="password"
-                            className="w-1/2 rounded-md border-2 border-[#7864F9] px-4 py-3 outline-none tracking-widest"
-                            placeholder=""
-                        />
-                    </div>
+                    {/* 휴대폰번호 */}
+                    <label className="block mt-6">
+                        <span className="text-[#7864F9] text-sm">휴대폰번호</span>
+                        <div className="pt-2">
+                            <input
+                                value={phone}
+                                onChange={handlePhone}
+                                inputMode="numeric"
+                                pattern="[0-9]*"
+                                maxLength={11}
+                                className="w-full rounded-md border-2 border-[#7864F9] px-4 py-3 outline-none placeholder-gray-400"
+                                placeholder="- 없이 숫자만 입력"
+                            />
+                        </div>
+                    </label>
+
+                    {/* 통신사 선택 */}
+                    <label className="block mt-6">
+                        <span className="text-[#7864F9] text-sm">통신사 선택</span>
+                        <div className="pt-2">
+                            <select
+                                value={carrier}
+                                onChange={(e) => setCarrier(e.target.value)}
+                                className="w-full rounded-md border-2 border-[#7864F9] px-4 py-3 outline-none bg-white"
+                            >
+                                <option value="" disabled>
+                                    통신사를 선택하세요
+                                </option>
+                                {CARRIERS.map((c) => (
+                                    <option key={c} value={c}>
+                                        {c}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+                    </label>
                 </div>
 
-                {/* 휴대폰번호 */}
-                <label className="block mt-6">
-                    <span className="text-[#7864F9] text-sm">휴대폰번호</span>
-                    <div className="pt-2">
-                        <input
-                            value={phone}
-                            onChange={handlePhone}
-                            inputMode="numeric"
-                            pattern="[0-9]*"
-                            maxLength={11}
-                            className="w-full rounded-md border-2 border-[#7864F9] px-4 py-3 outline-none placeholder-gray-400"
-                            placeholder="- 없이 숫자만 입력"
-                        />
-                    </div>
-                </label>
-
-                {/* 통신사 선택 */}
-                <label className="block mt-6">
-                    <span className="text-[#7864F9] text-sm">통신사 선택</span>
-                    <div className="pt-2">
-                        <select
-                            value={carrier}
-                            onChange={(e) => setCarrier(e.target.value)}
-                            className="w-full rounded-md border-2 border-[#7864F9] px-4 py-3 outline-none bg-white"
-                        >
-                            <option value="" disabled>
-                                통신사를 선택하세요
-                            </option>
-                            {CARRIERS.map((c) => (
-                                <option key={c} value={c}>
-                                    {c}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-                </label>
-            </div>
-
-            {/* 하단 고정 버튼 */}
-            <div className="pt-8">
-                <button
-                    type="button"
-                    onClick={submit}
-                    disabled={!isValid}
-                    className={`w-full py-3 rounded-lg text-base font-semibold flex items-center justify-center gap-2 transition
+                {/* 하단 고정 버튼 */}
+                <div className="pt-8">
+                    <button
+                        type="submit"
+                        onClick={submit}
+                        disabled={!isValid}
+                        className={`w-full py-3 rounded-lg text-base font-semibold flex items-center justify-center gap-2 transition
                     ${isValid ? "bg-[#7864F9] text-white" : "bg-gray-200 text-white cursor-not-allowed"}
                     `}
-                >
-                    다음 <span className="text-lg">→</span>
-                </button>
-            </div>
+                    >
+                        다음 <span className="text-lg">→</span>
+                    </button>
+                </div>
+            </form>
         </div>
     );
 };

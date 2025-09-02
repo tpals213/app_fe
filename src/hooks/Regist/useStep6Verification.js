@@ -79,18 +79,10 @@ export default function useStep6Verification() {
 
       const form = new FormData();
       form.append("file", file);
-      console.log(file)
-      const rawUserId = localStorage.getItem("user_id");
-      const userId = Number.parseInt(rawUserId ?? "", 10);
-
-      if (!Number.isInteger(userId) || userId <= 0) {
-        setError("유효하지 않은 사용자 ID입니다.");
-        return;
-      }
-
-      form.append("user_id", userId);
+      form.append("user_id", parseInt(localStorage.getItem("user_id"), 10));
       form.append("bs_name", bsName);
-      form.append("bs_num", String(bsNum)); // 보냄: 문자열
+      form.append("bs_number", String(bsNum)); // 보냄: 문자열
+
 
       const { data } = await axios.post(`${API}/cms/submit/business/regist`, form, {
         headers: { "Content-Type": "multipart/form-data" },
