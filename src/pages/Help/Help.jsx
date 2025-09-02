@@ -1,10 +1,8 @@
 // pages/Help/Help.jsx
 import React, { useEffect, useRef, useState } from "react";
-import checkOn from "../../../assets/image/home/checkOn.png"
-import checkOff from "../../../assets/image/home/checkOff.png"
-import wizMarket from  "../../../assets/image/home/wizMarketLogo.png"
-
-const API = process.env.REACT_APP_FASTAPI_ADS_URL; // 예: http://localhost:8000
+import { useNavigate } from "react-router-dom";
+import checkOn from "../../assets/image/home/checkOn.png"
+import checkOff from "../../assets/image/home/checkOff.png"
 
 const EMAIL_DOMAINS = ["선택안함", "naver.com", "gmail.com", "nate.com", "daum.net"];
 const INQUIRY_TYPES = [
@@ -21,6 +19,7 @@ const Help = () => {
     const Dropdown = ({ value, onChange, options = [], placeholder = "선택안함", className = "" }) => {
         const [open, setOpen] = useState(false);
         const ref = useRef(null);
+
 
         useEffect(() => {
             const onDoc = (e) => {
@@ -83,6 +82,17 @@ const Help = () => {
         return () => el.removeEventListener("scroll", onScroll);
     }, []);
 
+    const navigate = useNavigate();
+    const handleClick = (e) => {
+        e.preventDefault();
+        window.alert("로그인이 필요합니다.");
+        if (window.history.length > 1) {
+            navigate(-1);
+        } else {
+            navigate("/"); // 이전 내역 없으면 홈으로
+        }
+    };
+
     // 폼 상태 (UI 전용)
     const [name, setName] = useState("");
     const [emailId, setEmailId] = useState("");
@@ -94,7 +104,6 @@ const Help = () => {
     const [inquiryType, setInquiryType] = useState("제품 일반문의");
     const [content, setContent] = useState("");
     const [fileNames, setFileNames] = useState(["", "", ""]);
-    const [submitting, setSubmitting] = useState(false);
 
     // 이메일 도메인 선택 로직
     useEffect(() => {
@@ -102,7 +111,7 @@ const Help = () => {
     }, [emailPick]);
 
     const pickFile = (idx) => {
-        const input = document.getElementById(`helpFile-${idx}`);
+        const input = document.getElementById(`help-file-${idx}`);
         if (input) input.click();
     };
 
@@ -112,124 +121,17 @@ const Help = () => {
         setFileNames((prev) => prev.map((v, i) => (i === idx ? name : v)));
     };
 
-    const resetForm = () => {
-        setName("");
-        setEmailId("");
-        setEmailDomain("");
-        setEmailPick("선택안함");
-        setPhone1("");
-        setPhone2("");
-        setPhone3("");
-        setInquiryType("제품 일반문의");
-        setContent("");
-        setFileNames(["", "", ""]);
-        setAgree(false);
-        setScrolledEnd(false);
-        for (let i = 0; i < 3; i++) {
-            const el = document.getElementById(`helpFile-${i}`);
-            if (el) el.value = "";
-        }
-    };
-
-    const handleSubmit = async () => {
-        if (!agree || submitting) return;
-
-        const email = `${(emailId || "").trim()}@${(emailDomain || "").trim()}`;
-        if (!name.trim()) {
-            window.alert("이름을 입력해 주세요.");
-            return;
-        }
-        if (!emailId.trim() || !emailDomain.trim() || !email.includes("@")) {
-            window.alert("이메일을 정확히 입력해 주세요.");
-            return;
-        }
-        if (!content.trim()) {
-            window.alert("문의 내용을 입력해 주세요.");
-            return;
-        }
-
-        const fd = new FormData();
-        fd.append("name", name.trim());
-        fd.append("email", email);
-        const phone = [phone1, phone2, phone3].filter(Boolean).join("-");
-        if (phone) fd.append("phone", phone);
-        fd.append("category", inquiryType);
-        fd.append("content", content);
-        fd.append("consent_personal", "true");
-
-        const f1 = document.getElementById("helpFile-0")?.files?.[0];
-        const f2 = document.getElementById("helpFile-1")?.files?.[0];
-        const f3 = document.getElementById("helpFile-2")?.files?.[0];
-        if (f1) fd.append("file1", f1);
-        if (f2) fd.append("file2", f2);
-        if (f3) fd.append("file3", f3);
-
-        try {
-            setSubmitting(true);
-            const res = await fetch(`${API}/help/`, { method: "POST", body: fd });
-            const ct = res.headers.get("content-type") || "";
-            const isJson = ct.includes("application/json");
-            const body = isJson ? await res.json().catch(() => ({})) : await res.text();
-
-            if (!res.ok) {
-                if (res.status === 404 || res.status === 405) {
-                    // 백엔드에 POST 미구현인 경우도 친절히 안내
-                    throw new Error("현재 온라인 접수(등록) 기능이 준비되지 않았습니다.");
-                }
-                const msg = isJson ? (body?.detail || JSON.stringify(body)) : String(body || res.statusText);
-                throw new Error(msg || "등록에 실패했습니다.");
-            }
-
-            window.alert("등록되었습니다. 빠르게 답변드리겠습니다.");
-            resetForm();
-        } catch (e) {
-            console.error(e);
-            window.alert(`등록 실패: ${e.message}`);
-        } finally {
-            setSubmitting(false);
-        }
-    };
-
     return (
-        <div id="helpPage" className="min-h-screen bg-white overflow-y-auto"
-            style={{
-                msOverflowStyle: "none",   // IE, Edge
-                scrollbarWidth: "none"     // Firefox
-            }}>
-            <style>{`
-            html, body, #helpPage {-ms-overflow-style: none; scrollbar-width: none;}
-            html::-webkit-scrollbar,
-            body::-webkit-scrollbar,
-            #helpPage::-webkit-scrollbar { display: none; }
-            .terms-scroll { scrollbar-width: thin; -ms-overflow-style: auto; }
-            .terms-scroll::-webkit-scrollbar { width: 8px; }
-            `}
-            </style>
-            <header className="top-0 z-50">
-                <div className="h-15 px-5 py-3 flex items-center justify-between">
-                    <a href="/" className="flex items-center gap-2 pl-6">
-                        <img src={wizMarket} alt="wizMarket" className="h-8 w-auto" />
-                        <p style={{fontFamily: "SonsieOne"}}>wiz Market</p>
-                    </a>
-                    <div className="flex items-center gap-2">
-                        <a href="../"className="px-8 py-2 inline-flex items-center rounded-md bg-black/10 text-lg hover:bg-black/30">
-                            메인
-                        </a>
-                        <div className="px-4 py-2 inline-flex items-center text-white rounded-md bg-[#7864F9]/60 text-lg font-medium hover:bg-[#7864F9]">
-                            로그인/회원가입
-                        </div>
-                    </div>
-                </div>
-            </header>
-            <div className="max-w-6xl mx-auto px-6 grid grid-cols-12 gap-8">
+        <div className="min-h-screen bg-white">
+            <div className="max-w-6xl mx-auto px-6 py-10 grid grid-cols-12 gap-8">
                 {/* 좌측 사이드 */}
                 <aside className="col-span-12 lg:col-span-3">
                     <div className="pb-3 pl-4">
-                        <h2 className="text-3xl font-extrabold text-gray-900">고객센터</h2>
+                        <h2 className="text-xl font-extrabold text-gray-900">고객센터</h2>
                     </div>
                     <div className="rounded-2xl border p-2">
                         <button className="w-full flex items-center justify-between px-4 py-3 rounded-xl hover:bg-gray-50">
-                            <a href="/help/faq" className="text-gray-700">자주 찾는 질문</a>
+                            <a href="/ads/faq" onClick={handleClick} className="text-gray-700">자주 찾는 질문</a>
                             <span className="text-gray-300">›</span>
                         </button>
                         <button className="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-violet-50 text-violet-600 font-semibold">
@@ -237,7 +139,7 @@ const Help = () => {
                             <span>›</span>
                         </button>
                         <button className="w-full flex items-center justify-between px-4 py-3 rounded-xl hover:bg-gray-50">
-                            <a href="/help/notice" className="text-gray-700">공지사항</a>
+                            <a href="/ads/notice" onClick={handleClick} className="text-gray-700">공지사항</a>
                             <span className="text-gray-300">›</span>
                         </button>
                     </div>
@@ -256,7 +158,7 @@ const Help = () => {
                         <h2 className="text-lg font-bold">개인정보 수집·이용 동의서</h2>
                         <div
                             ref={scrollRef}
-                            className="terms-scroll h-56 overflow-y-auto rounded-xl border p-4 text-sm leading-6 text-black pt-3"
+                            className="h-56 overflow-y-auto rounded-xl border p-4 text-sm leading-6 text-black pt-3"
                         >
                             <p className="font-medium">개인정보 수집·이용 동의서</p>
                             <p className="pt-2">
@@ -273,11 +175,11 @@ const Help = () => {
 
                             <p className="pt-4 font-medium">3. 개인정보의 보유 및 이용기간</p>
                             <p>
-                                이용자의 개인정보는 수집·이용에 대한 동의를 철회하거나 삭제를 요청할 경우 또는 개인정보의 수집•이용 목적이 달성되면 지체 없이 파기됩니다.
-                                다만, 회사는 관계법령의 규정에 의하여 보존할 필요가 있는 경우 해당 법령에서 정한 바에 의하여 개인정보를 보관할 수 있습니다.
+                                이용자의 개인정보는 수집·이용 목적 달성 시 지체 없이 파기됩니다.
+                                다만, 관련 법령에서 정한 바에 따라 보관이 필요한 경우 해당 기간 동안 보관할 수 있습니다.
                             </p>
                             <p className="pt-2">- 보존 항목: 이름, 휴대폰번호, 이메일</p>
-                            <p>- 보존 근거: 소비자의 불만 또는 분쟁처리에 관한 기록(전자상거래 등에서의 소비자보호에 관한 법률)</p>
+                            <p>- 보존 근거: 전자상거래 등에서의 소비자보호에 관한 법률</p>
                             <p>- 보존 기간: 3년</p>
 
                             <p className="pt-4  font-medium">4. 동의를 거부할 권리 및 동의 거부에 따른 불이익</p>
@@ -428,7 +330,7 @@ const Help = () => {
                                             placeholder=""
                                         />
                                         <input
-                                            id={`helpFile-${i}`}
+                                            id={`help-file-${i}`}
                                             type="file"
                                             accept="image/*"
                                             className="hidden"
@@ -455,18 +357,15 @@ const Help = () => {
                             <button
                                 type="button"
                                 className="h-12 px-6 rounded-full border bg-gray-50 hover:bg-gray-100"
-                                onClick={resetForm}
-                                disabled={submitting}
                             >
                                 작성취소
                             </button>
                             <button
                                 type="button"
-                                disabled={!agree || submitting}
-                                onClick={handleSubmit}
-                                className={`h-12 px-8 rounded-full text-white ${agree && !submitting ? "bg-violet-600 hover:bg-violet-700" : "bg-gray-300 cursor-not-allowed"}`}
+                                disabled={!agree}
+                                className={`h-12 px-8 rounded-full text-white ${agree ? "bg-violet-600 hover:bg-violet-700" : "bg-gray-300 cursor-not-allowed"}`}
                             >
-                                {submitting ? "등록 중..." : "등록하기"}
+                                등록하기
                             </button>
                         </div>
                     </section>

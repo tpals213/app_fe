@@ -44,7 +44,7 @@ const Home = () => {
     
         <div className="min-h-screen bg-[#1B1A1B] text-white">
             <header className="top-0 z-50 bg-[#1B1A1B]">
-                <div className="h-15 px-5 py-3 flex items-center justify-between text-white">
+                <div className="h-15 px-5 pt-5 flex items-center justify-between text-white">
                     <a href="/" className="flex items-center gap-2 pl-6">
                         <img src={wizMarket} alt="wizMarket" className="h-8 w-auto" />
                         <p style={{fontFamily: "SonsieOne"}}>wiz Market</p>
