@@ -10,6 +10,7 @@ const Router = () => {
         <Route path="/" element={<AdsModalPage type="home" />} />
         <Route path="/help" element={<AdsModalPage type="help" />} />
         <Route path="/help/faq" element={<AdsModalPage type="helpFaq" />} />
+        <Route path="/help/inquiry" element={<AdsModalPage type="helpInquiry" />} />
         <Route path="/help/notice" element={<AdsModalPage type="helpNotice" />} />
         <Route path="/help/notice/:notice_no" element={<AdsModalPage type="helpNoticeDetail" />} />
 
@@ -21,6 +22,7 @@ const Router = () => {
         <Route path="/cms/notice/:notice_no" element={<AdsModalPage type="CmsNoticeDetail" />} />
         <Route path="/cms/faq" element={<AdsModalPage type="cmsFaq"/>} />
         <Route path="/cms/faq/create" element={<AdsModalPage type="cmsFaqCreate"/>} />
+        <Route path="/cms/inquiry" element={<AdsModalPage type="cmsInquiry"/>} />
 
 
         <Route path="/ads/admin" element={<AdsModalPage type="admin" />} />

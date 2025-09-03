@@ -1,6 +1,6 @@
 // pages/Help/Help.jsx
 import React, { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import HelpAside from "../components/HelpAside";
 import checkOn from "../../../assets/image/home/checkOn.png"
 import checkOff from "../../../assets/image/home/checkOff.png"
 import wizMarket from  "../../../assets/image/home/wizMarketLogo.png"
@@ -18,8 +18,6 @@ const INQUIRY_TYPES = [
 ];
 
 const Help = () => {
-    const navigate = useNavigate();
-
     /** 공통 드롭다운 */
     const Dropdown = ({ value, onChange, options = [], placeholder = "선택안함", className = "" }) => {
         const [open, setOpen] = useState(false);
@@ -265,27 +263,9 @@ const Help = () => {
                     </div>
                 </div>
             </header>
-            <div className="max-w-6xl mx-auto px-6 grid grid-cols-12 gap-8">
+            <div className="max-w-6xl mx-auto px-6 grid grid-cols-12 gap-8 pt-8">
                 {/* 좌측 사이드 */}
-                <aside className="col-span-12 lg:col-span-3">
-                    <div className="pb-3 pl-4">
-                        <h2 className="text-3xl font-extrabold text-gray-900">고객센터</h2>
-                    </div>
-                    <div className="rounded-2xl border p-2">
-                        <button className="w-full flex items-center justify-between px-4 py-3 rounded-xl hover:bg-gray-50" onClick={() => navigate("/help/faq")}>
-                            <span className="text-gray-700">자주 찾는 질문</span>
-                            <span className="text-gray-300">›</span>
-                        </button>
-                        <button className="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-violet-50 text-violet-600 font-semibold">
-                            <span>1:1 문의</span>
-                            <span>›</span>
-                        </button>
-                        <button className="w-full flex items-center justify-between px-4 py-3 rounded-xl hover:bg-gray-50" onClick={() => navigate("/help/notice")}>
-                            <span className="text-gray-700">공지사항</span>
-                            <span className="text-gray-300">›</span>
-                        </button>
-                    </div>
-                </aside>
+                <HelpAside activeKey="help" />
 
                 {/* 메인 */}
                 <main className="col-span-12 lg:col-span-9 pb-6">
@@ -341,10 +321,10 @@ const Help = () => {
                                         ? "cursor-not-allowed text-gray-400 border-gray-200 bg-white"
                                         : agree
                                             ? "text-violet-600 border-violet-300 bg-white"
-                                            : "text-gray-600 border-gray-300 bg-white hover:bg-gray-50"}`}
+                                            : "text-black border-gray-300 bg-white hover:bg-gray-50"}`}
                             >
-                                <img src={!scrolledEnd ? checkOff : (agree ? checkOn : checkOff)} alt="체크 이미지"
-                                    className={`w-3.5 h-3.5 ${!scrolledEnd ? "opacity-30" : agree ? "opacity-100" : "opacity-0"}`} />
+                                <img src={agree ? checkOn : checkOff} alt="체크 이미지"
+                                    className={`transition-opacity ${scrolledEnd ? "opacity-100" : "opacity-0"}`} />
                                 개인정보 수집 및 이용에 동의합니다.
                             </button>
                         </div>

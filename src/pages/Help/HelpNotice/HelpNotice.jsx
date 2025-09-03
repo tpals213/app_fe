@@ -1,6 +1,7 @@
 // pages/Help/HelpNotice.jsx
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import HelpAside from "../components/HelpAside";
 import axios from "axios";
 import { FiSearch } from "react-icons/fi";
 import wizMarket from  "../../../assets/image/home/wizMarketLogo.png"
@@ -17,8 +18,7 @@ const formatDate = (dateString) => {
 const HelpNotice = () => {
     const navigate = useNavigate();
 
-    const [notices, setNotices] = useState([]);
-    const [loading, setLoading] = useState(false);
+    const [notices, setNotices] = useState(null);
     const [err, setErr] = useState("");
 
     const [q, setQ] = useState("");
@@ -27,7 +27,6 @@ const HelpNotice = () => {
 
     useEffect(() => {
         const fetchNotices = async () => {
-            setLoading(true);
             setErr("");
             try {
                 const { data } = await axios.get(
@@ -37,17 +36,17 @@ const HelpNotice = () => {
             } catch (e) {
                 console.error(e);
                 setErr("공지사항을 불러오지 못했습니다.");
-            } finally {
-                setLoading(false);
+                setNotices([]);
             }
         };
         fetchNotices();
     }, []);
 
     const filtered = useMemo(() => {
+        const base = Array.isArray(notices) ? notices : [];
         const keyword = q.trim().toLowerCase();
-        if (!keyword) return notices;
-        return notices.filter((n) =>
+        if (!keyword) return base;
+        return base.filter((n) =>
             (n.notice_title || "").toLowerCase().includes(keyword)
         );
     }, [q, notices]);
@@ -80,33 +79,9 @@ const HelpNotice = () => {
                     </div>
                 </div>
             </header>
-            <div className="max-w-6xl mx-auto px-6 grid grid-cols-12 gap-8">
+            <div className="max-w-6xl mx-auto px-6 grid grid-cols-12 gap-8 pt-8">
                 {/* 좌측 사이드 */}
-                <aside className="col-span-12 lg:col-span-3">
-                    <div className="pb-3 pl-4">
-                        <h2 className="text-3xl font-extrabold text-gray-900">고객센터</h2>
-                    </div>
-                    <div className="rounded-2xl border p-2">
-                        <button
-                            className="w-full flex items-center justify-between px-4 py-3 rounded-xl hover:bg-gray-50"
-                            onClick={() => navigate("/help/faq")}
-                        >
-                            <span className="text-gray-700">자주 찾는 질문</span>
-                            <span className="text-gray-300">›</span>
-                        </button>
-                        <button
-                            className="w-full flex items-center justify-between px-4 py-3 rounded-xl hover:bg-gray-50"
-                            onClick={() => navigate("/help")}
-                        >
-                            <span className="text-gray-700">1:1 문의</span>
-                            <span className="text-gray-300">›</span>
-                        </button>
-                        <button className="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-violet-50 text-violet-600 font-semibold">
-                            <span>공지사항</span>
-                            <span>›</span>
-                        </button>
-                    </div>
-                </aside>
+                <HelpAside activeKey="notice" />
 
                 {/* 메인 */}
                 <main className="col-span-12 lg:col-span-9">
@@ -148,11 +123,7 @@ const HelpNotice = () => {
 
                         {/* 바디 */}
                         <div className="divide-y">
-                            {loading ? (
-                                <div className="px-3 py-10 text-center text-gray-500">
-                                    불러오는 중…
-                                </div>
-                            ) : paged.length === 0 ? (
+                            {Array.isArray(notices) && paged.length === 0 ? (
                                 <div className="px-3 py-10 text-center text-gray-400">
                                     표시할 공지사항이 없습니다.
                                 </div>
@@ -184,21 +155,23 @@ const HelpNotice = () => {
                     </div>
 
                     {/* 페이지네이션 */}
-                    <div className="flex justify-center gap-4 mt-6">
-                        {Array.from({ length: totalPages }, (_, i) => i + 1).map((num) => (
-                            <button
-                                key={num}
-                                onClick={() => setPage(num)}
-                                className={`w-8 h-8 rounded-full ${
-                                    num === page
-                                        ? "bg-violet-500 text-white"
-                                        : "text-gray-700 hover:bg-gray-100"
-                                }`}
-                            >
-                                {num}
-                            </button>
-                        ))}
-                    </div>
+                    {Array.isArray(notices) && totalPages > 1 && (
+                        <div className="flex justify-center gap-4 mt-6">
+                            {Array.from({ length: totalPages }, (_, i) => i + 1).map((num) => (
+                                <button
+                                    key={num}
+                                    onClick={() => setPage(num)}
+                                    className={`w-8 h-8 rounded-full ${
+                                        num === page
+                                            ? "bg-violet-500 text-white"
+                                            : "text-gray-700 hover:bg-gray-100"
+                                    }`}
+                                >
+                                    {num}
+                                </button>
+                            ))}
+                        </div>
+                    )}
                 </main>
             </div>
         </div>

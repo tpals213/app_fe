@@ -77,87 +77,89 @@ const CmsNotice = () => {
                 <div className="flex">
                     <LeftNav activeKey="notice" />
                     <div className="flex-1 min-w-0">
-                        <TopHeader activeKey="notice" />
-                        <main className="p-4 w-full overflow-x-hidden">
-                            <div className="mb-3 flex items-center justify-between">
-                                <h1 className="text-lg font-semibold">공지사항 목록</h1>
-                                <div className="flex gap-2">
-                                    <button
-                                        type="button"
-                                        onClick={fetchNotices}
-                                        className="rounded-lg border px-3 py-1.5 text-sm hover:bg-gray-50"
-                                    >
-                                        새로고침
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={handleCreateClick}
-                                        className="rounded-lg bg-indigo-600 text-white px-3 py-1.5 text-sm hover:bg-indigo-700"
-                                    >
-                                        등록
-                                    </button>
+                        <TopHeader activeKey="links" />
+                        <main className="flex flex-col p-4 overflow-x-hidden w-full">
+                            <section className="p-4 w-full overflow-x-hidden">
+                                <div className="mb-3 flex items-center justify-between">
+                                    <h2 className="text-xl font-semibold mb-4">공지사항 목록</h2>
+                                    <div className="flex gap-2">
+                                        <button
+                                            type="button"
+                                            onClick={fetchNotices}
+                                            className="rounded-lg border px-3 py-1.5 text-sm hover:bg-gray-50"
+                                        >
+                                            새로고침
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={handleCreateClick}
+                                            className="rounded-lg bg-indigo-600 text-white px-3 py-1.5 text-sm hover:bg-indigo-700"
+                                        >
+                                            등록
+                                        </button>
+                                    </div>
                                 </div>
-                            </div>
 
-                            {err && (
-                                <div className="mb-3 rounded-lg bg-red-50 text-red-700 px-3 py-2 text-sm">
-                                    {err}
-                                </div>
-                            )}
-
-                            <div className="rounded-xl border bg-white overflow-hidden">
-                                {loading ? (
-                                    <div className="p-10 text-center text-gray-500">불러오는 중…</div>
-                                ) : notices.length === 0 ? (
-                                    <div className="p-10 text-center text-gray-500">공지사항이 없습니다.</div>
-                                ) : (
-                                    <ul className="divide-y">
-                                        {notices.map((n, idx) => (
-                                            <li
-                                                key={n.notice_no}
-                                                className="group p-3 sm:p-4 hover:bg-gray-50 cursor-pointer"
-                                                onClick={() => handleNoticeClick(n)}
-                                            >
-                                                <div className="flex items-start gap-3 sm:gap-4">
-                                                    <div className="shrink-0 w-10 h-10 rounded-xl bg-gray-100 flex items-center justify-center text-sm text-gray-600">
-                                                        {idx + 1}
-                                                    </div>
-                                                    <div className="min-w-0 flex-1">
-                                                        <p className="text-sm font-semibold text-gray-900 line-clamp-1">
-                                                            <span className="underline-offset-2 group-hover:underline text-blue-600">
-                                                                {n.notice_title}
-                                                            </span>
-                                                        </p>
-                                                        <p className="mt-0.5 text-xs text-gray-500">
-                                                            작성일: {formatDate(n.created_at)}
-                                                        </p>
-                                                    </div>
-                                                    <div className="shrink-0 flex items-center gap-2">
-                                                        <button
-                                                            onClick={(e) => {
-                                                                e.stopPropagation();
-                                                                handleEditClick(n);
-                                                            }}
-                                                            className="rounded-lg border px-3 py-1.5 text-xs sm:text-sm hover:bg-gray-50 text-blue-600"
-                                                        >
-                                                            수정
-                                                        </button>
-                                                        <button
-                                                            onClick={(e) => {
-                                                                e.stopPropagation();
-                                                                handleDeleteClick(n.notice_no);
-                                                            }}
-                                                            className="rounded-lg border px-3 py-1.5 text-xs sm:text-sm hover:bg-red-50 text-red-600"
-                                                        >
-                                                            삭제
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                            </li>
-                                        ))}
-                                    </ul>
+                                {err && (
+                                    <div className="mb-3 rounded-lg bg-red-50 text-red-700 px-3 py-2 text-sm">
+                                        {err}
+                                    </div>
                                 )}
-                            </div>
+
+                                <div className="rounded-xl border bg-white overflow-hidden">
+                                    {loading ? (
+                                        <div className="p-10 text-center text-gray-500">불러오는 중…</div>
+                                    ) : notices.length === 0 ? (
+                                        <div className="p-10 text-center text-gray-500">공지사항이 없습니다.</div>
+                                    ) : (
+                                        <ul className="divide-y">
+                                            {notices.map((n, idx) => (
+                                                <li
+                                                    key={n.notice_no}
+                                                    className="group p-3 sm:p-4 hover:bg-gray-50 cursor-pointer"
+                                                    onClick={() => handleNoticeClick(n)}
+                                                >
+                                                    <div className="flex items-start gap-3 sm:gap-4">
+                                                        <div className="shrink-0 w-10 h-10 rounded-xl bg-gray-100 flex items-center justify-center text-sm text-gray-600">
+                                                            {idx + 1}
+                                                        </div>
+                                                        <div className="min-w-0 flex-1">
+                                                            <p className="text-sm font-semibold text-gray-900 line-clamp-1">
+                                                                <span className="underline-offset-2 group-hover:underline text-blue-600">
+                                                                    {n.notice_title}
+                                                                </span>
+                                                            </p>
+                                                            <p className="mt-0.5 text-xs text-gray-500">
+                                                                작성일: {formatDate(n.created_at)}
+                                                            </p>
+                                                        </div>
+                                                        <div className="shrink-0 flex items-center gap-2">
+                                                            <button
+                                                                onClick={(e) => {
+                                                                    e.stopPropagation();
+                                                                    handleEditClick(n);
+                                                                }}
+                                                                className="rounded-lg border px-3 py-1.5 text-xs sm:text-sm hover:bg-gray-50 text-blue-600"
+                                                            >
+                                                                수정
+                                                            </button>
+                                                            <button
+                                                                onClick={(e) => {
+                                                                    e.stopPropagation();
+                                                                    handleDeleteClick(n.notice_no);
+                                                                }}
+                                                                className="rounded-lg border px-3 py-1.5 text-xs sm:text-sm hover:bg-red-50 text-red-600"
+                                                            >
+                                                                삭제
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    )}
+                                </div>
+                            </section>
                         </main>
                     </div>
                 </div>

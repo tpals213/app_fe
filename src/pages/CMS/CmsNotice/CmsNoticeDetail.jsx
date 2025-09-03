@@ -79,22 +79,24 @@ const CmsNoticeDetail = () => {
                     <div className="flex-1 min-w-0">
                         <TopHeader activeKey="links" />
 
-                        <main className="flex flex-col gap-4 p-4 overflow-x-hidden w-full">
-                            <div className="flex items-center justify-between mb-6">
-                                <button
-                                    onClick={handleBackToList}
-                                    className="rounded-lg border px-4 py-2 text-sm hover:bg-gray-50"
-                                >
-                                    목록
-                                </button>
-                                <span className="text-sm text-gray-400">
-                                    {formatDate(notice.created_at)}
-                                </span>
-                            </div>
+                        <main className="flex flex-col p-4 overflow-x-hidden w-full">
+                            <section className="p-4">
+                                <div className="mb-3 flex items-center justify-between">
+                                    <button
+                                        onClick={handleBackToList}
+                                        className="rounded-lg border px-4 py-2 text-sm hover:bg-gray-50"
+                                    >
+                                        목록
+                                    </button>
+                                    <span className="text-xl font-semibold mb-4 text-gray-400">
+                                        {formatDate(notice.created_at)}
+                                    </span>
+                                </div>
 
-                            <h2 className="text-2xl font-bold pb-4">{notice.notice_title}</h2>
-                            <p className="text-gray-600 pb-4 whitespace-pre-line">{notice.notice_content}</p>
-                            <p className="text-gray-400 text-sm pb-8">{formatDate(notice.created_at)}</p>
+                                <h2 className="text-2xl font-bold pb-4">{notice.notice_title}</h2>
+                                <p className="text-gray-600 pb-4 whitespace-pre-line">{notice.notice_content}</p>
+                                <p className="text-gray-400 text-sm pb-8">{formatDate(notice.created_at)}</p>
+                            </section>
                         </main>
                     </div>
                 </div>
