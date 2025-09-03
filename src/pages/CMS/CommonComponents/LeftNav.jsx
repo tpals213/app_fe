@@ -9,6 +9,7 @@ const sections = {
     { key: "common", label: "공통정보 등록 | 목록", to: "/admin/common" },
     { key: "notice", label: "공지사항", to: "/cms/notice" },
     { key: "faq", label: "FAQ", to: "/cms/faq" },
+    { key: "inquiry", label: "문의사항", to: "/cms/inquiry" },
   ],
   manage: [
     { key: "survey", label: "설문조사 작성 | 목록", to: "/admin/surveys" },

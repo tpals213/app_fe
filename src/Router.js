@@ -21,6 +21,7 @@ const Router = () => {
         <Route path="/cms/notice/:notice_no" element={<AdsModalPage type="CmsNoticeDetail" />} />
         <Route path="/cms/faq" element={<AdsModalPage type="cmsFaq"/>} />
         <Route path="/cms/faq/create" element={<AdsModalPage type="cmsFaqCreate"/>} />
+        <Route path="/cms/inquiry" element={<AdsModalPage type="cmsInquiry"/>} />
 
 
         <Route path="/ads/admin" element={<AdsModalPage type="admin" />} />

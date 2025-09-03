@@ -68,6 +68,7 @@ import CmsNoticeCreate from "./CMS/CmsNotice/CmsNoticeCreate";
 import CmsNoticeDetail from "./CMS/CmsNotice/CmsNoticeDetail";
 import CmsFaq from "./CMS/CmsFaq/CmsFaq";
 import CmsFaqCreate from "./CMS/CmsFaq/CmsFaqCreate";
+import CmsInquiry from "./CMS/CmsInquiry/CmsInquiry";
 
 
 import Home from "./Home/Home";
@@ -153,6 +154,7 @@ const AdsModalPage = ({ type }) => {
     CmsNoticeDetail: <CmsNoticeDetail />,
     cmsFaq: <CmsFaq />,
     cmsFaqCreate: <CmsFaqCreate />,
+    cmsInquiry: <CmsInquiry />,
 
     home: <Home />,
     app: <TestApp />,
