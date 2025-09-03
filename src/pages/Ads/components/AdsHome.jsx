@@ -64,7 +64,7 @@ const AdsHome = ({ appData, imageList, instaInfo, showSheet, setShowSheet }) => 
                             {styleImages.length === 0 ? (
                                 <p className="text-sm text-gray-500">해당 스타일의 이미지가 없습니다.</p>
                             ) : (
-                                // ✅ 컨테이너 자체에 페이드 마스크 적용 (가장자리 투명)
+                                // ✅ 컨테이너에 페이드 마스크 유지
                                 <div
                                     className="relative overflow-hidden rounded-xl"
                                     style={{
@@ -74,7 +74,7 @@ const AdsHome = ({ appData, imageList, instaInfo, showSheet, setShowSheet }) => 
                                             "linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 8%, rgba(0,0,0,1) 92%, rgba(0,0,0,0) 100%)",
                                     }}
                                 >
-                                    {/* ✅ 좌/우 “빛” 오버레이 (blur + 밝기) */}
+                                    {/* 좌/우 “빛” 오버레이 */}
                                     <div className="pointer-events-none absolute inset-y-0 left-0 w-2 z-20
                       bg-gradient-to-r from-white/70 via-white/30 to-transparent
                       backdrop-blur-[2px]" />
@@ -82,44 +82,23 @@ const AdsHome = ({ appData, imageList, instaInfo, showSheet, setShowSheet }) => 
                       bg-gradient-to-l from-white/70 via-white/30 to-transparent
                       backdrop-blur-[2px]" />
 
-                                    {(() => {
-                                        const row1 = styleImages.filter((_, i) => i % 2 === 0);
-                                        const row2 = styleImages.filter((_, i) => i % 2 === 1);
-                                        return (
-                                            <div className="flex flex-col gap-2">
-                                                {/* 1행 */}
-                                                <Marquee direction="left" speed={30} gradient={false} autoFill pauseOnHover>
-                                                    {row1.map((img, i) => (
-                                                        <img
-                                                            key={`r1-${img.path}-${i}`}
-                                                            src={img.path}
-                                                            alt=""
-                                                            className="h-28 w-28 object-cover px-1 cursor-pointer active:opacity-80"
-                                                            loading="lazy"
-                                                            onClick={() => handleClickImage(img)}
-                                                        />
-                                                    ))}
-                                                </Marquee>
-
-                                                {/* 2행 (살짝 다른 속도) */}
-                                                <Marquee direction="left" speed={26} gradient={false} autoFill pauseOnHover>
-                                                    {row2.map((img, i) => (
-                                                        <img
-                                                            key={`r2-${img.path}-${i}`}
-                                                            src={img.path}
-                                                            alt=""
-                                                            className="h-28 w-28 object-cover px-1 cursor-pointer active:opacity-80"
-                                                            loading="lazy"
-                                                            onClick={() => handleClickImage(img)}
-                                                        />
-                                                    ))}
-                                                </Marquee>
-                                            </div>
-                                        );
-                                    })()}
+                                    {/* ✅ 한 줄 마큇 */}
+                                    <Marquee direction="left" speed={30} gradient={false} autoFill pauseOnHover>
+                                        {styleImages.map((img, i) => (
+                                            <img
+                                                key={`m-${img.path}-${i}`}
+                                                src={img.path}
+                                                alt=""
+                                                className="h-28 w-28 object-cover mx-1 cursor-pointer active:opacity-80"
+                                                loading="lazy"
+                                                onClick={() => handleClickImage(img)}
+                                            />
+                                        ))}
+                                    </Marquee>
                                 </div>
                             )}
                         </div>
+
 
                         {popupImage && (
                             <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
@@ -139,7 +118,7 @@ const AdsHome = ({ appData, imageList, instaInfo, showSheet, setShowSheet }) => 
                                         해당 이미지를 토대로 생성하시겠습니까?
                                     </p>
                                     <p className="text-sm text-gray-700 text-center">
-                                         생성 시 토큰이 차감됩니다.
+                                        생성 시 토큰이 차감됩니다.
                                     </p>
 
 
