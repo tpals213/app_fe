@@ -92,7 +92,7 @@ const HelpFaq = () => {
                     </div>
                 </div>
             </header>
-            <div className="max-w-6xl mx-auto px-6 grid grid-cols-12 gap-8">
+            <div className="max-w-6xl mx-auto px-6 grid grid-cols-12 gap-8 pt-8">
                 {/* 좌측 사이드 */}
                 <aside className="col-span-12 lg:col-span-3">
                     <div className="pb-3 pl-4">
