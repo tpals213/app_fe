@@ -3,26 +3,21 @@ import axios from "axios";
 import LeftNav from "../CommonComponents/LeftNav";
 import TopHeader from "../CommonComponents/TopHeader";
 import BusinessFilters from "./Components/BusinessFilters";
-import BusinessItemCard from "./Components/BusinessItemCard";
+import BusinessItemRow from "./Components/BusinessItemRow";
 import RejectModal from "./Components/RejectModal";
 
 const API = process.env.REACT_APP_FASTAPI_ADS_URL;
 
-const fmtBytes = (bytes) => {
-    if (!Number.isFinite(bytes)) return "-";
-    const units = ["B", "KB", "MB", "GB", "TB"];
-    let v = bytes, i = 0;
-    while (v >= 1024 && i < units.length - 1) { v /= 1024; i++; }
-    return `${v.toFixed(2)} ${units[i]}`;
-};
-
 const BusinessList = () => {
-    const [userId, setUserId] = useState("");
-    const [status, setStatus] = useState("");
-    const [dateFrom, setDateFrom] = useState("");
-    const [dateTo, setDateTo] = useState("");
+    // ✅ 새 필터 상태 (사업주/등록번호/제출상태/등록일자/확인일자)
+    const [businessName, setBusinessName] = useState("");
+    const [businessNumber, setBusinessNumber] = useState("");
+    const [status, setStatus] = useState("");              // pending | approved | rejected | ""
+    const [createdDate, setCreatedDate] = useState("");    // YYYY-MM-DD
+    const [reviewedDate, setReviewedDate] = useState("");  // YYYY-MM-DD
+
     const [page, setPage] = useState(1);
-    const [pageSize, setPageSize] = useState(20);
+    const pageSize = 10;                                   // ✅ 고정
 
     const [items, setItems] = useState([]);
     const [total, setTotal] = useState(0);
@@ -35,16 +30,18 @@ const BusinessList = () => {
 
     const maxPage = useMemo(() => Math.max(1, Math.ceil(total / pageSize)), [total, pageSize]);
 
-    // ✅ fetchList를 useCallback으로 메모이즈 & 외부에서도 호출 가능
+    // 목록 조회
     const fetchList = useCallback(async () => {
         try {
             setLoading(true);
             setErr("");
             const params = { page, page_size: pageSize };
-            if (userId.trim()) params.user_id = userId.trim();
+
+            if (businessName.trim()) params.business_name = businessName.trim();
+            if (businessNumber.trim()) params.business_number = businessNumber.trim();
             if (status) params.status = status;
-            if (dateFrom) params.date_from = dateFrom;
-            if (dateTo) params.date_to = dateTo;
+            if (createdDate) params.created_date = createdDate;
+            if (reviewedDate) params.reviewed_date = reviewedDate;
 
             const { data } = await axios.get(`${API}/cms/verification/list`, { params });
             if (data?.ok) {
@@ -58,34 +55,30 @@ const BusinessList = () => {
         } finally {
             setLoading(false);
         }
-    }, [ page, pageSize, userId, status, dateFrom, dateTo]);
+    }, [page, pageSize, businessName, businessNumber, status, createdDate, reviewedDate]);
 
-    // ✅ deps에 fetchList만 넣으면 ESLint 경고 X
-    useEffect(() => {
-        fetchList();
-    }, [fetchList]);
+    useEffect(() => { fetchList(); }, [fetchList]);
 
-    // 검색/초기화는 상태만 바꿈 → useEffect가 자동 재조회
-    const onSearch = (e) => {
-        e.preventDefault();
-        setPage(1);
-        // fetchList 호출 필요 없음 (필터 값이 이미 state에 반영되어 있고 useEffect가 동작)
-    };
+    // 검색/초기화
+    const onSearch = (e) => { e.preventDefault(); setPage(1); };
     const onReset = () => {
-        setUserId("");
+        setBusinessName("");
+        setBusinessNumber("");
         setStatus("");
-        setDateFrom("");
-        setDateTo("");
+        setCreatedDate("");
+        setReviewedDate("");
         setPage(1);
     };
 
+    // 승인 / 반려
     const onApprove = async (id) => {
         try {
             setActionLoading(true);
-            await axios.post(`${API}/cms/verification/${id}/approve`);
+            await axios.post(`${API}/cms/verification/approve/${id}`);
             await fetchList();
         } catch (e) {
             alert(e?.response?.data?.detail || e.message || "승인 처리 중 오류");
+            if (e?.response?.status === 409) fetchList();
         } finally {
             setActionLoading(false);
         }
@@ -99,12 +92,13 @@ const BusinessList = () => {
         if (!rejectTarget) return;
         try {
             setActionLoading(true);
-            await axios.post(`${API}/cms/verification/${rejectTarget.id}/reject`, { notes: rejectNotes });
+            await axios.post(`${API}/cms/verification/reject/${rejectTarget.id}`, { notes: rejectNotes });
             setRejectTarget(null);
             setRejectNotes("");
             await fetchList();
         } catch (e) {
             alert(e?.response?.data?.detail || e.message || "반려 처리 중 오류");
+            if (e?.response?.status === 409) fetchList();
         } finally {
             setActionLoading(false);
         }
@@ -121,12 +115,13 @@ const BusinessList = () => {
                             <section className="p-4">
                                 <h2 className="text-xl font-semibold mb-4">사업자등록증 제출 현황</h2>
 
+                                {/* ✅ 새 필터 props 적용 */}
                                 <BusinessFilters
-                                    userId={userId} setUserId={setUserId}
+                                    businessName={businessName} setBusinessName={setBusinessName}
+                                    businessNumber={businessNumber} setBusinessNumber={setBusinessNumber}
                                     status={status} setStatus={setStatus}
-                                    dateFrom={dateFrom} setDateFrom={setDateFrom}
-                                    dateTo={dateTo} setDateTo={setDateTo}
-                                    pageSize={pageSize} setPageSize={setPageSize} setPage={setPage}
+                                    createdDate={createdDate} setCreatedDate={setCreatedDate}
+                                    reviewedDate={reviewedDate} setReviewedDate={setReviewedDate}
                                     onSearch={onSearch} onReset={onReset}
                                     total={total}
                                 />
@@ -136,29 +131,44 @@ const BusinessList = () => {
                                 {!loading && !err && items.length === 0 && <p className="text-sm text-gray-500">데이터가 없습니다.</p>}
 
                                 {!loading && !err && items.length > 0 && (
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                                        {items.map((it) => (
-                                            <BusinessItemCard
-                                                key={it.id}
-                                                item={it}
-                                                apiBase={API}
-                                                fmtBytes={fmtBytes}
-                                                onApprove={onApprove}
-                                                onReject={() => openReject(it)}
-                                            />
-                                        ))}
+                                    <div className="mt-2 overflow-x-auto">
+                                        <div className="min-w-[920px] rounded-xl border">
+                                            {/* 헤더+행 = 하나의 grid */}
+                                            <div className="grid [grid-template-columns:90px_fit-content(160px)_140px_120px_120px_120px_minmax(200px,1fr)_auto]">
+                                                <BusinessItemRow variant="head" />
+                                                {items.map((it) => {
+                                                    const disabled = actionLoading || it.status !== "pending";
+                                                    return (
+                                                        <BusinessItemRow
+                                                            key={it.id}
+                                                            variant="body"
+                                                            item={it}
+                                                            apiBase={API}
+                                                            onApprove={onApprove}
+                                                            onReject={openReject}
+                                                            disabled={disabled}
+                                                            loading={actionLoading}
+                                                        />
+                                                    );
+                                                })}
+                                            </div>
+                                        </div>
                                     </div>
                                 )}
 
                                 {!loading && !err && maxPage > 1 && (
                                     <div className="mt-4 flex items-center justify-center gap-2">
-                                        <button className="px-3 py-1 border rounded disabled:opacity-40"
-                                            onClick={() => setPage(p => Math.max(1, p - 1))}
-                                            disabled={page <= 1}>이전</button>
+                                        <button
+                                            className="px-3 py-1 border rounded disabled:opacity-40"
+                                            onClick={() => setPage((p) => Math.max(1, p - 1))}
+                                            disabled={page <= 1}
+                                        >이전</button>
                                         <span className="text-sm text-gray-700">{page} / {maxPage}</span>
-                                        <button className="px-3 py-1 border rounded disabled:opacity-40"
-                                            onClick={() => setPage(p => Math.min(maxPage, p + 1))}
-                                            disabled={page >= maxPage}>다음</button>
+                                        <button
+                                            className="px-3 py-1 border rounded disabled:opacity-40"
+                                            onClick={() => setPage((p) => Math.min(maxPage, p + 1))}
+                                            disabled={page >= maxPage}
+                                        >다음</button>
                                     </div>
                                 )}
                             </section>
