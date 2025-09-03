@@ -83,7 +83,17 @@ const CmsInquiry = ({ type  = "admin" }) => {
         const name = raw.name ?? raw.user_name ?? "";
         const email = raw.email ?? "";
         const phone = raw.phone ?? "";
-        const content = raw.content ?? raw.message ?? raw.body ?? "";
+        const contentRaw = String(raw.content ?? raw.message ?? raw.body ?? "");
+        let title = raw.title ?? raw.subject ?? "";
+        let content = contentRaw;                 // 상세용 전체 본문
+        let content_preview = contentRaw;         // 목록 미리보기
+
+        if (!title) {
+            const trimmed = contentRaw.replace(/\r\n/g, "\n").trimStart();
+            const [firstLine, ...rest] = trimmed.split("\n");
+            title = (firstLine || "").slice(0, 30) || "(제목 없음)";
+            content_preview = rest.join("\n").trimStart() || "";
+        }
         const created_at =
             raw.created_at ?? raw.createdAt ?? raw.inserted_at ?? raw.created ?? null;
         const answer = raw.answer ?? raw.reply ?? "";
@@ -92,7 +102,7 @@ const CmsInquiry = ({ type  = "admin" }) => {
             raw.status ?? (answer && String(answer).trim() ? "answered" : "pending");
         // 첨부 처리: 배열 또는 file1_url, file2_url...
         const fromArray = Array.isArray(raw.attachments) ? raw.attachments : [];
-        const fromKeys = ["file1_url", "file2_url", "file3_url", "file1", "file2", "file3"]
+        const fromKeys = ["attachment1", "attachment2", "attachment3"]
             .map((k) => raw[k])
             .filter(Boolean)
             .map((url) => ({
@@ -103,7 +113,7 @@ const CmsInquiry = ({ type  = "admin" }) => {
             url: a.url ?? a,
             filename: a.filename ?? (String(a.url ?? a).split("/").pop() || `file_${i + 1}`),
         }));
-        const title = raw.title ?? raw.subject ?? (content ? String(content).slice(0, 30) : "(제목 없음)");
+        
         return {
             id,
             category,
@@ -112,6 +122,7 @@ const CmsInquiry = ({ type  = "admin" }) => {
             phone,
             title,
             content,
+            content_preview,
             created_at,
             status,
             answer,
@@ -300,13 +311,13 @@ const CmsInquiry = ({ type  = "admin" }) => {
 
                                 {/* 테이블 */}
                                 <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
-                                    <table className="w-full table-fixed">
+                                    <table className="w-full table-auto">
                                         <colgroup>
-                                            <col className="w-[8vw]" />
-                                            <col className="w-[9vw]" />
+                                            <col className="w-24" />
+                                            <col className="w-40" />
                                             <col />
-                                            <col className="w-[10vw]" />
-                                            <col className="w-[10vw]" />
+                                            <col className="w-32" />
+                                            <col className="w-32" />
                                         </colgroup>
 
                                         <thead className="bg-gray-50 text-gray-600 text-sm">
@@ -365,7 +376,7 @@ const CmsInquiry = ({ type  = "admin" }) => {
                                                                 {row.title}
                                                             </div>
                                                             <div className="text-gray-600 line-clamp-2 whitespace-pre-line">
-                                                                {row.content}
+                                                                {row.content_preview || row.content}
                                                             </div>
                                                             <div className="text-xs text-gray-400 pt-1">
                                                                 {row.name} · {row.email} {row.phone ? `· ${row.phone}` : ""}

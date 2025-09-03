@@ -101,81 +101,83 @@ const CmsNoticeCreate = () => {
                 <div className="flex">
                     <LeftNav activeKey="notice" />
                     <div className="flex-1 min-w-0">
-                        <TopHeader activeKey="notice" />
+                        <TopHeader activeKey="links" />
 
-                        <main className="p-4 w-full overflow-x-hidden">
-                            {/* 헤더 */}
-                            <div className="mb-4 flex items-center justify-between">
-                                <h1 className="text-lg font-semibold">
-                                    {isEdit ? "공지사항 수정" : "공지사항 등록"}
-                                </h1>
-                                <div className="flex gap-2">
-                                    <button
-                                        type="button"
-                                        onClick={handleGoToList}
-                                        className="rounded-lg border px-3 py-1.5 text-sm hover:bg-gray-50"
-                                    >
-                                        목록
-                                    </button>
-                                </div>
-                            </div>
-
-                            {/* 에러 */}
-                            {error && (
-                                <div className="mb-3 rounded-lg bg-red-50 text-red-700 px-3 py-2 text-sm">
-                                    {error}
-                                </div>
-                            )}
-
-                            {/* 폼 */}
-                            <form onSubmit={handleSubmit} className="space-y-4 max-w-full">
-                                <div>
-                                    <label htmlFor="title" className="block text-sm font-medium text-gray-700">
-                                        제목
-                                    </label>
-                                    <input
-                                        id="title"
-                                        type="text"
-                                        value={title}
-                                        onChange={(e) => setTitle(e.target.value)}
-                                        className="mt-1 block w-full rounded-lg border px-3 py-2"
-                                        placeholder="공지사항 제목을 입력하세요"
-                                        maxLength={100}
-                                    />
+                        <main className="flex flex-col p-4 overflow-x-hidden w-full">
+                            <section className="p-4">
+                                {/* 헤더 */}
+                                <div className="mb-3 flex items-center justify-between">
+                                    <h2 className="text-xl font-semibold mb-4">
+                                        {isEdit ? "공지사항 수정" : "공지사항 등록"}
+                                    </h2>
+                                    <div className="flex gap-2">
+                                        <button
+                                            type="button"
+                                            onClick={handleGoToList}
+                                            className="rounded-lg border px-3 py-1.5 text-sm hover:bg-gray-50"
+                                        >
+                                            목록
+                                        </button>
+                                    </div>
                                 </div>
 
-                                <div>
-                                    <label htmlFor="content" className="block text-sm font-medium text-gray-700">
-                                        내용
-                                    </label>
-                                    <textarea
-                                        id="content"
-                                        value={content}
-                                        onChange={(e) => setContent(e.target.value)}
-                                        className="mt-1 block w-full rounded-lg border px-3 py-2"
-                                        rows={10}
-                                        placeholder="공지사항 내용을 입력하세요"
-                                        maxLength={2000}
-                                    />
-                                </div>
+                                {/* 에러 */}
+                                {error && (
+                                    <div className="mb-3 rounded-lg bg-red-50 text-red-700 px-3 py-2 text-sm">
+                                        {error}
+                                    </div>
+                                )}
 
-                                <div className="flex gap-2">
-                                    <button
-                                        type="submit"
-                                        disabled={loading}
-                                        className="rounded-lg bg-blue-600 text-white px-4 py-2 text-sm hover:bg-blue-700 disabled:opacity-50"
-                                    >
-                                        {loading ? (isEdit ? "수정 중..." : "등록 중...") : (isEdit ? "수정 완료" : "등록 완료")}
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={handleGoToList}
-                                        className="rounded-lg border px-4 py-2 text-sm hover:bg-gray-50"
-                                    >
-                                        취소
-                                    </button>
-                                </div>
-                            </form>
+                                {/* 폼 */}
+                                <form onSubmit={handleSubmit} className="space-y-4 max-w-full">
+                                    <div>
+                                        <label htmlFor="title" className="block text-sm font-medium text-gray-700">
+                                            제목
+                                        </label>
+                                        <input
+                                            id="title"
+                                            type="text"
+                                            value={title}
+                                            onChange={(e) => setTitle(e.target.value)}
+                                            className="mt-1 block w-full rounded-lg border px-3 py-2"
+                                            placeholder="공지사항 제목을 입력하세요"
+                                            maxLength={100}
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <label htmlFor="content" className="block text-sm font-medium text-gray-700">
+                                            내용
+                                        </label>
+                                        <textarea
+                                            id="content"
+                                            value={content}
+                                            onChange={(e) => setContent(e.target.value)}
+                                            className="mt-1 block w-full rounded-lg border px-3 py-2"
+                                            rows={10}
+                                            placeholder="공지사항 내용을 입력하세요"
+                                            maxLength={2000}
+                                        />
+                                    </div>
+
+                                    <div className="flex gap-2">
+                                        <button
+                                            type="submit"
+                                            disabled={loading}
+                                            className="rounded-lg bg-blue-600 text-white px-4 py-2 text-sm hover:bg-blue-700 disabled:opacity-50"
+                                        >
+                                            {loading ? (isEdit ? "수정 중..." : "등록 중...") : (isEdit ? "수정 완료" : "등록 완료")}
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={handleGoToList}
+                                            className="rounded-lg border px-4 py-2 text-sm hover:bg-gray-50"
+                                        >
+                                            취소
+                                        </button>
+                                    </div>
+                                </form>
+                            </section>
                         </main>
                     </div>
                 </div>
