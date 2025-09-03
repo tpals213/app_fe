@@ -1,6 +1,6 @@
 // pages/Help/HelpFaq.jsx
 import React, { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import HelpAside from "../components/HelpAside";
 import axios from "axios";
 import { FiSearch } from "react-icons/fi";
 import wizMarket from  "../../../assets/image/home/wizMarketLogo.png"
@@ -8,12 +8,11 @@ import wizMarket from  "../../../assets/image/home/wizMarketLogo.png"
 const PAGE_SIZE = 10;
 
 const HelpFaq = () => {
-    const navigate = useNavigate();
     const [faqList, setFaqList] = useState([]);
     const [searchText, setSearchText] = useState("");
     const [selectedCategory, setSelectedCategory] = useState("All");
     const [page, setPage] = useState(1);
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(true);
     const [openId, setOpenId] = useState(null);
 
     // 데이터 로드 (CmsFaq 참고)
@@ -94,24 +93,7 @@ const HelpFaq = () => {
             </header>
             <div className="max-w-6xl mx-auto px-6 grid grid-cols-12 gap-8 pt-8">
                 {/* 좌측 사이드 */}
-                <aside className="col-span-12 lg:col-span-3">
-                    <div className="pb-3 pl-4">
-                        <h2 className="text-3xl font-extrabold text-gray-900">고객센터</h2>
-                    </div>
-                    <div className="rounded-2xl border p-2">
-                        <button className="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-violet-50 text-violet-600 font-semibold">자주 찾는 질문
-                            <span className="text-gray-300">›</span>
-                        </button>
-                        <button className="w-full flex items-center justify-between px-4 py-3 rounded-xl hover:bg-gray-50" onClick={() => navigate("/help")}>
-                            <a href="/help" className="text-gray-700">1:1 문의</a>
-                            <span className="text-gray-300">›</span>
-                        </button>
-                        <button className="w-full flex items-center justify-between px-4 py-3 rounded-xl hover:bg-gray-50" onClick={() => navigate("/help/notice")}>
-                            <a href="/help/notice" className="text-gray-700">공지사항</a>
-                            <span className="text-gray-300">›</span>
-                        </button>
-                    </div>
-                </aside>
+                <HelpAside activeKey="faq" />
 
                 {/* 메인 */}
                 <main className="col-span-12 lg:col-span-9">
@@ -154,9 +136,7 @@ const HelpFaq = () => {
 
                     {/* 리스트 */}
                     <div className="rounded-2xl border divide-y">
-                        {loading ? (
-                            <div className="px-4 py-10 text-center text-gray-500">불러오는 중…</div>
-                        ) : pagedFaqs.length === 0 ? (
+                        {!loading && pagedFaqs.length === 0 ? (
                             <div className="px-4 py-10 text-center text-gray-400">FAQ가 없습니다.</div>
                         ) : (
                             pagedFaqs.map((faq) => (

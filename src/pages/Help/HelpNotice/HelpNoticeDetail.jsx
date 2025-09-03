@@ -1,6 +1,7 @@
 // src/pages/Help/HelpNoticeDetail.jsx
 import React, { useCallback, useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
+import HelpAside from "../components/HelpAside";
 import axios from "axios";
 import { FiChevronLeft } from "react-icons/fi";
 import wizMarket from  "../../../assets/image/home/wizMarketLogo.png"
@@ -70,38 +71,10 @@ const HelpNoticeDetail = () => {
             </header>
             <div className="max-w-6xl mx-auto px-6 grid grid-cols-12 gap-8 pt-8">
                 {/* 좌측 사이드 */}
-                <aside className="col-span-12 lg:col-span-3">
-                    <div className="pb-3 pl-4">
-                        <h2 className="text-3xl font-extrabold text-gray-900">고객센터</h2>
-                    </div>
-                    <div className="rounded-2xl border p-2">
-                        <button
-                            className="w-full flex items-center justify-between px-4 py-3 rounded-xl hover:bg-gray-50"
-                            onClick={() => navigate("/help/faq")}
-                        >
-                            <span className="text-gray-700">자주 찾는 질문</span>
-                            <span className="text-gray-300">›</span>
-                        </button>
-                        <button
-                            className="w-full flex items-center justify-between px-4 py-3 rounded-xl hover:bg-gray-50"
-                            onClick={() => navigate("/help")}
-                        >
-                            <span className="text-gray-700">1:1 문의</span>
-                            <span className="text-gray-300">›</span>
-                        </button>
-                        <button className="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-violet-50 text-violet-600 font-semibold">
-                            <span>공지사항</span>
-                            <span>›</span>
-                        </button>
-                    </div>
-                </aside>
+                <HelpAside activeKey="notice" />
 
                 {/* 메인 */}
                 <main className="col-span-12 lg:col-span-9">
-                    {loading && (
-                        <div className="text-gray-500">불러오는 중…</div>
-                    )}
-
                     {!loading && err && (
                         <div className="space-y-4">
                             <div className="rounded-lg bg-red-50 text-red-700 px-3 py-2 text-sm">{err}</div>

@@ -10,6 +10,7 @@ const Router = () => {
         <Route path="/" element={<AdsModalPage type="home" />} />
         <Route path="/help" element={<AdsModalPage type="help" />} />
         <Route path="/help/faq" element={<AdsModalPage type="helpFaq" />} />
+        <Route path="/help/inquiry" element={<AdsModalPage type="helpInquiry" />} />
         <Route path="/help/notice" element={<AdsModalPage type="helpNotice" />} />
         <Route path="/help/notice/:notice_no" element={<AdsModalPage type="helpNoticeDetail" />} />
 
