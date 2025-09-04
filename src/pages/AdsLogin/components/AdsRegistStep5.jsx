@@ -15,12 +15,24 @@ const AdsRegistStep5 = ({ onNext }) => {
                     <p className="font-pretendard font-bold text-xl leading-none tracking-tight pb-6">
                         회원가입 완료
                     </p>
-                    <p className="font-pretendard text-sm leading-none tracking-tight pb-1 text-gray-400">
-                        홍길동님 반갑습니다.
-                    </p><p className="font-pretendard text-sm leading-none tracking-tight pb-16 text-gray-400">
+                    <p className="font-pretendard text-sm leading-none tracking-tight pb-1.5">
+                        <span className="font-bold">홍길동</span>
+                        님 반갑습니다.
+                    </p>
+                    <p className="font-pretendard text-sm leading-none tracking-tight pb-6">
                         위즈마켓에 오신 것을 환영합니다.
                     </p>
-
+                    <div className="text-red-500 font-pretendard text-sm leading-none tracking-tight">
+                        <p className=" pb-1.5">
+                            입력하신 회원정보는 안전하게 위즈마켓
+                        </p>
+                        <p className=" pb-1.5">
+                            DB에 저장되며 사용자 인증 및 중요공지
+                        </p>
+                        <p className=" pb-16">
+                            발송에 사용됩니다
+                        </p>
+                    </div>
                 </div>
 
             </div>

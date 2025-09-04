@@ -50,13 +50,21 @@ const AdsRegistStep3 = ({ onBack, onNext }) => {
 
                     {/* 단계 표시 */}
                     <StepIndicator currentStep={2} totalSteps={4} />
+                    <div className="pt-8">
+                        <p className="font-pretendard font-bold text-xl leading-none tracking-tight pb-6">
+                            휴대폰 번호 본인 인증
+                        </p>
+                        <p className="font-pretendard text-sm leading-none tracking-tight text-gray-400">
+                            위즈마켓을 이용하기 위해서는 본인인증이 필요합니다.
+                        </p>
 
-                    <h1 className="text-xl pt-8 font-bold leading-snug">
+                    </div>
+                    <p className="text-lg pt-8 leading-snug">
                         본인인증을 위해 아래 인증정보를 입력해 주세요.
-                    </h1>
+                    </p>
 
                     {/* 이름 */}
-                    <label className="block pt-8 w-full">
+                    <label className="block pt-4 w-full">
                         <span className="text-[#7864F9] text-sm">이름</span>
                         <div className="pt-2">
                             <input
@@ -69,7 +77,7 @@ const AdsRegistStep3 = ({ onBack, onNext }) => {
                     </label>
 
                     {/* 주민등록번호 */}
-                    <div className="block pt-6 w-full">
+                    <div className="block pt-4 w-full">
                         <span className="text-[#7864F9] text-sm">주민등록번호</span>
                         <div className="pt-2 flex items-center gap-3">
                             <input
@@ -90,7 +98,7 @@ const AdsRegistStep3 = ({ onBack, onNext }) => {
                                 pattern="[0-9]*"
                                 maxLength={7}
                                 type="password"
-                                 autoComplete="off"   
+                                autoComplete="off"
                                 className="w-1/2 rounded-md border-2 border-[#7864F9] px-4 py-3 outline-none tracking-widest"
                                 placeholder=""
                             />
@@ -98,7 +106,7 @@ const AdsRegistStep3 = ({ onBack, onNext }) => {
                     </div>
 
                     {/* 휴대폰번호 */}
-                    <label className="block mt-6">
+                    <label className="block pt-4">
                         <span className="text-[#7864F9] text-sm">휴대폰번호</span>
                         <div className="pt-2">
                             <input
@@ -114,7 +122,7 @@ const AdsRegistStep3 = ({ onBack, onNext }) => {
                     </label>
 
                     {/* 통신사 선택 */}
-                    <label className="block mt-6">
+                    <label className="block pt-4">
                         <span className="text-[#7864F9] text-sm">통신사 선택</span>
                         <div className="pt-2">
                             <select

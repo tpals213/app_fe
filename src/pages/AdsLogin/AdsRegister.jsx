@@ -8,11 +8,13 @@ import TopBackButton from "./components/detailComponents/TopBackButton";
 import Step0 from "./components/AdsRegistStep0";
 import Step1 from "./components/AdsRegistStep1";
 import Step2 from "./components/AdsRegistStep2";
+import Step3Choice from "./components/AdsRegistStep3Choice";
 import Step3 from "./components/AdsRegistStep3";
 import Step4 from "./components/AdsRegistStep4";
 import Step5 from "./components/AdsRegistStep5";
 import Step6 from "./components/AdsRegistStep6";
 import Step7 from "./components/AdsRegistStep7";
+import Step7Done from "./components/AdsRegistStep7Done";
 import Step8 from "./components/AdsRegistStep8";
 import Step9 from "./components/AdsRegistStep9";
 
@@ -68,13 +70,13 @@ export default function AdsRegister() {
   }, []);
 
   const goToMain = async () => { /* ... */ };
-  const goNext = (payload) => { 
+  const goNext = (payload) => {
     if (payload && typeof payload === "object") {
       setInitInfo((prev) => ({ ...prev, ...payload }));
     }
-    if (stepIndex < steps.length - 1) setStepIndex((p) => p + 1); 
+    if (stepIndex < steps.length - 1) setStepIndex((p) => p + 1);
   };
-  
+
   // 실패 시 특정 step으로 이동
   const goToStep = (idx) =>
     setStepIndex((_) => Math.max(0, Math.min(idx, steps.length - 1)));
@@ -83,8 +85,9 @@ export default function AdsRegister() {
     { Component: Step0 },
     { Component: Step1 },
     { Component: Step2, props: { setIsNextEnabled } },
+    { Component: Step3Choice },
     { Component: Step3 },
-    { Component: Step4, props: {initInfo, goToStep} },
+    { Component: Step4, props: { initInfo, goToStep } },
     { Component: Step5 },
     {
       Component: Step6,
@@ -93,9 +96,12 @@ export default function AdsRegister() {
       }
     },
     { Component: Step7, props: { registerTag, setRegisterTag } },
+    { Component: Step7Done, props: { goToMain } },
     { Component: Step8 },
     { Component: Step9, props: { goToMain } },
   ];
+
+  const indexOf = (Cmp) => steps.findIndex((s) => s.Component === Cmp);
 
   if (booting) return <div className="h-screen flex items-center justify-center">로딩…</div>;
 
@@ -106,12 +112,18 @@ export default function AdsRegister() {
     <div className="flex flex-col h-screen">
       <TopBackButton
         show={stepIndex > 0}
-        onClick={() => setStepIndex((prev) => Math.max(prev - 1, 0))}
+        onClick={() => {
+          if (steps[stepIndex].Component === Step6) {
+            setStepIndex(indexOf(Step3Choice));
+          } else {
+            setStepIndex((prev) => Math.max(prev - 1, 0));
+          }
+        }}
       />
 
       <div className="flex-grow relative overflow-hidden px-6">
         <StepAnimator stepKey={stepIndex}>
-          <CurrentStep {...props} onNext={goNext} />
+          <CurrentStep {...props} onNext={goNext} goToStep={goToStep} targetStep6={indexOf(Step6)} />
         </StepAnimator>
       </div>
     </div>

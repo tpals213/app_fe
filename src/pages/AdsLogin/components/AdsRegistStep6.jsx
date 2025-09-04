@@ -3,7 +3,6 @@ import ShopIndicator from "./detailComponents/ShopIndicator";
 import { FiHelpCircle } from "react-icons/fi";
 
 const MAX_SIZE_MB = 10;
-const legendCls = "text-xs text-[#7864F9] px-1";
 
 const AdsRegistStep6 = ({
     onNext,
@@ -46,38 +45,12 @@ const AdsRegistStep6 = ({
                     <p className="font-pretendard text-lg pb-6">
                         내 매장의 사업자 인증을 위해 사업자 등록증 이미지를 업로드 해주세요.
                     </p>
-                    <p className="font-pretendard text-lg leading-none tracking-tight pb-2">
+                    <p className="font-pretendard text-md leading-none tracking-tight pb-2">
                         관리자가 확인 후 매장을 등록해드립니다.
                     </p>
-                    <p className="font-pretendard text-lg leading-none tracking-tight pb-6">
+                    <p className="font-pretendard text-md leading-none tracking-tight pb-6">
                         확인에는 약 1~2일 정도 소요됩니다.
                     </p>
-                </div>
-
-                {/* 사업자 성명, 등록번호 */}
-                <div className="flex gap-3 py-4">
-                    <fieldset className="flex-1 border border-[#7864F9] px-2 pt-2 pb-4 rounded-md">
-                        <legend className={legendCls}>대표자</legend>
-                        <input
-                            className="w-full text-black outline-none"
-                            value={bsName}
-                            onChange={(e) => setBsName(e.target.value)}
-                            autoComplete="name"
-                        />
-                    </fieldset>
-
-                    <fieldset className="flex-1 border border-[#7864F9] px-2 pt-2 pb-4 rounded-md">
-                        <legend className={legendCls}>사업자 등록번호</legend>
-                        <input
-                            type="text"
-                            inputMode="numeric"
-                            pattern="[0-9]*"
-                            maxLength={10} // 국내 사업자번호 10자리
-                            value={bsNum}
-                            onChange={(e) => setBsNum(e.target.value.replace(/[^0-9]/g, ""))}
-                            autoComplete="off"
-                        />
-                    </fieldset>
                 </div>
 
                 {/* 업로드 영역 */}
