@@ -2,6 +2,8 @@ import React from "react";
 import Icon from "../../../assets/image/icon/wizMarket_icon.png";
 import kakao from "../../../assets/image/login/kakao_icon.png";
 import google from "../../../assets/image/login/google_icon.png";
+import naver from "../../../assets/image/login/naver_icon.png";
+import apple from "../../../assets/image/login/apple_icon.png";
 
 const AdsRegistStep1 = ({ onNext }) => {
 
@@ -23,7 +25,9 @@ const AdsRegistStep1 = ({ onNext }) => {
         }
     };
 
-    
+    const handleNoRoute = () => {
+        console.log(1);
+    }
 
     return (
         <div className="flex flex-col min-h-screen px-6 pb-32">
@@ -53,14 +57,30 @@ const AdsRegistStep1 = ({ onNext }) => {
                     <button
                         type="button"
                         className="relative flex items-center w-full py-3 border border-gray-200 rounded-xl bg-white hover:bg-gray-100 transition"
+                        onClick={handleNoRoute}
+                    >
+                        <img src={naver} alt="kakao Logo" className="absolute left-4" />
+                        <span className="mx-auto text-gray-400">네이버 아이디로 시작하기</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        className="relative flex items-center w-full py-3 border border-gray-200 rounded-xl bg-white hover:bg-gray-100 transition"
                         onClick={handleGoogleLogin}
                     >
                         <img src={google} alt="google Logo" className="absolute left-4" />
                         <span className="mx-auto text-gray-400">구글 아이디로 시작하기</span>
                     </button>
+                    
+                    <button
+                        type="button"
+                        className="relative flex items-center w-full py-3 border border-gray-200 rounded-xl bg-white hover:bg-gray-100 transition"
+                        onClick={handleNoRoute}
+                    >
+                        <img src={apple} alt="google Logo" className="absolute left-4" />
+                        <span className="mx-auto text-gray-400">애플 아이디로 시작하기</span>
+                    </button>
                 </div>
-
-                
             </div>
 
             {/* 다음(로컬 이동) — 필요 시 유지 */}
