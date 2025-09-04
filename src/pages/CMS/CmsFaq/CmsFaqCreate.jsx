@@ -2,7 +2,6 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { useNavigate, useLocation } from "react-router-dom";
 import LeftNav from "../CommonComponents/LeftNav";
-import TopHeader from "../CommonComponents/TopHeader";
 
 const CmsFaqCreate = () => {
     const [title, setTitle] = useState("");
@@ -133,10 +132,9 @@ const CmsFaqCreate = () => {
                     {/* Right content */}
                     <div className="flex-1 min-w-0">
                         {/* Top header */}
-                        <TopHeader activeKey="" />
 
                         <main
-                            className="flex flex-col gap-4 p-8 overflow-x-hidden max-w-[650px]">
+                            className="pt-12 flex flex-col gap-4 p-8 overflow-x-hidden max-w-[650px]">
                             <div className="flex justify-between items-center pb-4">
                                 <h2 className="text-xl font-semibold mb-3">
                                     <button

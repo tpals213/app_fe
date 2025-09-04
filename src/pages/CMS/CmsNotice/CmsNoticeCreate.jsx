@@ -3,7 +3,6 @@ import React, { useEffect, useState, useCallback } from "react";
 import axios from "axios";
 import { useNavigate, useLocation, useParams } from "react-router-dom";
 import LeftNav from "../CommonComponents/LeftNav";
-import TopHeader from "../CommonComponents/TopHeader";
 
 const CmsNoticeCreate = () => {
     const navigate = useNavigate();
@@ -101,9 +100,8 @@ const CmsNoticeCreate = () => {
                 <div className="flex">
                     <LeftNav activeKey="notice" />
                     <div className="flex-1 min-w-0">
-                        <TopHeader activeKey="links" />
 
-                        <main className="flex flex-col p-4 overflow-x-hidden w-full">
+                        <main className="pt-12 flex flex-col p-4 overflow-x-hidden w-full">
                             <section className="p-4">
                                 {/* 헤더 */}
                                 <div className="mb-3 flex items-center justify-between">

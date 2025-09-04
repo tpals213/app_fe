@@ -1,6 +1,6 @@
 import React from "react";
 import LeftNav from "../CommonComponents/LeftNav";
-import TopHeader from "../CommonComponents/TopHeader";
+
 
 const Main = () => {
 
@@ -14,7 +14,7 @@ const Main = () => {
           {/* Right content */}
           <div className="flex-1 min-w-0">
             {/* Top header */}
-            <TopHeader activeKey="links" />
+
 
             {/* Page body */}
             <main className="p-8">

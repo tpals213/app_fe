@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import axios from "axios";
 import LeftNav from "../CommonComponents/LeftNav";
-import TopHeader from "../CommonComponents/TopHeader";
 import BusinessFilters from "./Components/BusinessFilters";
 import BusinessItemRow from "./Components/BusinessItemRow";
 import RejectModal from "./Components/RejectModal";
@@ -110,8 +109,7 @@ const BusinessList = () => {
                 <div className="flex">
                     <LeftNav activeKey="business-list" />
                     <div className="flex-1 min-w-0">
-                        <TopHeader activeKey="links" />
-                        <main className="flex flex-col gap-4 p-4 overflow-x-hidden w-full">
+                        <main className="pt-12 flex flex-col gap-4 p-4 overflow-x-hidden w-full">
                             <section className="p-4">
                                 <h2 className="text-xl font-semibold mb-4">사업자등록증 제출 현황</h2>
 
@@ -131,29 +129,13 @@ const BusinessList = () => {
                                 {!loading && !err && items.length === 0 && <p className="text-sm text-gray-500">데이터가 없습니다.</p>}
 
                                 {!loading && !err && items.length > 0 && (
-                                    <div className="mt-2 overflow-x-auto">
-                                        <div className="min-w-[920px] rounded-xl border">
-                                            {/* 헤더+행 = 하나의 grid */}
-                                            <div className="grid [grid-template-columns:90px_fit-content(160px)_140px_120px_120px_120px_minmax(200px,1fr)_auto]">
-                                                <BusinessItemRow variant="head" />
-                                                {items.map((it) => {
-                                                    const disabled = actionLoading || it.status !== "pending";
-                                                    return (
-                                                        <BusinessItemRow
-                                                            key={it.id}
-                                                            variant="body"
-                                                            item={it}
-                                                            apiBase={API}
-                                                            onApprove={onApprove}
-                                                            onReject={openReject}
-                                                            disabled={disabled}
-                                                            loading={actionLoading}
-                                                        />
-                                                    );
-                                                })}
-                                            </div>
-                                        </div>
-                                    </div>
+                                    <BusinessItemRow
+  items={items}
+  apiBase={API}
+  onApprove={onApprove}
+  onReject={openReject}
+  actionLoading={actionLoading}
+/>
                                 )}
 
                                 {!loading && !err && maxPage > 1 && (

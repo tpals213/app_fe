@@ -1,80 +1,164 @@
+// Components/LeftNav.jsx
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
 
-const sections = {
-  primary: [
-    { key: "business-list", label: "사업자 등록증", to: "/cms/business/list" },
-    { key: "store-list", label: "매장 목록", to: "/admin/stores" },
-    { key: "report-new", label: "신규 리포트 생성", to: "/admin/reports/new" },
-    { key: "common", label: "공통정보 등록 | 목록", to: "/admin/common" },
-    { key: "notice", label: "공지사항", to: "/cms/notice" },
-    { key: "faq", label: "FAQ", to: "/cms/faq" },
-    { key: "inquiry", label: "문의사항", to: "/cms/inquiry" },
-  ],
-  manage: [
-    { key: "survey", label: "설문조사 작성 | 목록", to: "/admin/surveys" },
-    { key: "footer", label: "푸터 설정", to: "/admin/footer" },
-  ],
-};
+const ACCENT = "#7864F9"; // 보라 포인트
 
-const LeftNav = ({ activeKey = "" }) => {
+// 그룹 + 메뉴 예시 (필요하면 라우트 수정해서 쓰면 됨)
+const groups = [
+  {
+    header: "회원 관리",
+    items: [
+      { key: "users", label: "회원정보", to: "/admin/users" },
+      { key: "users-dormant", label: "휴면 회원관리", to: "/admin/users/dormant" },
+      { key: "users-withdrawn", label: "탈퇴 회원관리", to: "/admin/users/withdrawn" },
+    ],
+  },
+  {
+    header: "구독 관리",
+    items: [
+      { key: "sub-products", label: "구독 상품 관리", to: "/admin/subscription/products" },
+      { key: "sub-payments", label: "구독 결제 관리", to: "/admin/subscription/payments" },
+      { key: "sub-refunds", label: "구독 환불 관리", to: "/admin/subscription/refunds" },
+    ],
+  },
+  {
+    header: "콘텐츠 관리",
+    items: [
+      { key: "notice", label: "공지사항", to: "/cms/notice" },
+      { key: "faq", label: "FAQ", to: "/cms/faq" },
+      { key: "inquiry", label: "1:1 문의", to: "/cms/inquiry" },
+      { key: "push", label: "푸시 | 팝업 관리", to: "/cms/push" },
+      { key: "events", label: "이벤트 | 프로모션", to: "/cms/events" },
+    ],
+  },
+];
+
+const LeftNav = ({
+  userName = "홍길동",
+  userEmail = "naver@naver.com",
+  onLogout,
+  onChangePassword,
+  className = "",
+}) => {
   const { pathname } = useLocation();
+  const isActive = (to) => pathname === to || pathname.startsWith(to);
 
-  const Item = ({ item }) => {
-    const isRouteActive = pathname.startsWith(item.to);
-    const isActive = activeKey ? activeKey === item.key : isRouteActive;
-
+  const Item = ({ it }) => {
+    const active = isActive(it.to);
     return (
       <Link
-        to={item.to}
+        to={it.to}
         className={[
-          "block rounded-lg px-3 py-2 text-sm transition",
-          isActive
-            ? "bg-blue-50 text-blue-700 font-semibold"
-            : "text-gray-700 hover:bg-gray-100",
+          "block rounded-lg px-3 py-2 text-[15px] transition min-w-0",
+          active ? "font-semibold" : "text-gray-800 hover:bg-gray-50",
         ].join(" ")}
+        style={active ? { color: ACCENT, backgroundColor: `${ACCENT}1A` } : {}}
       >
-        {item.label}
+        <span className="truncate">{it.label}</span>
       </Link>
     );
   };
 
   return (
-    <aside className="w-64 shrink-0 border-r bg-white min-h-screen flex flex-col">
-      {/* Brand */}
-      <div className="px-5 py-5">
-        <Link to="/" className="text-2xl font-extrabold tracking-tight">
-          Wiz <span className="text-gray-500">market</span>
-        </Link>
-      </div>
-
-      {/* Primary */}
-      <nav className="px-3 space-y-1">
-        {sections.primary.map((it) => (
-          <Item key={it.key} item={it} />
-        ))}
-      </nav>
-
-      {/* Divider */}
-      <div className="my-4 border-t" />
-
-      {/* Manage */}
-      <div className="px-3">
-        <div className="px-1 pb-2 text-xs font-semibold text-gray-400">관리</div>
-        <nav className="space-y-1">
-          {sections.manage.map((it) => (
-            <Item key={it.key} item={it} />
-          ))}
-        </nav>
-      </div>
-
-      {/* Bottom brand */}
-      <div className="mt-auto px-5 py-6 border-t">
-        <div className="flex items-center gap-2">
-          <div className="h-6 w-6 rounded-full bg-gradient-to-tr from-sky-400 to-amber-300" />
-          <div className="font-semibold">JYES</div>
+    <aside
+      className={[
+        "shrink-0 bg-white border-r min-h-screen flex flex-col rounded-tl-lg",
+        className,
+      ].join(" ")}
+    >
+      {/* ===== 상단 브랜드 영역 ===== */}
+      <div className="px-6 pt-6">
+        <div className=" pt-6 pb-4">
+          <Link to="/" className="block leading-none">
+            <span
+              style={{
+                fontFamily: '"Sonsie One", cursive',
+                fontWeight: 400,
+                fontStyle: "normal",
+                fontSize: 24,
+                lineHeight: "100%",
+                letterSpacing: "0px",
+                color: "#000000",
+              }}
+            >
+              Wiz market
+            </span>
+          </Link>
         </div>
-        <div className="text-xs text-gray-400 mt-1">Administrator</div>
+
+        {/* 인사/아바타 */}
+        <div className="mt-4 flex items-center gap-3">
+          <div className="h-10 w-10 rounded-full bg-gray-100 overflow-hidden flex items-center justify-center">
+            {/* 로고 자리 - 임시 */}
+            <span className="text-sm font-bold text-white bg-gradient-to-tr from-sky-400 to-emerald-400 w-8 h-8 rounded-full inline-flex items-center justify-center">
+              W
+            </span>
+          </div>
+          <div className="text-[15px] font-semibold text-gray-900">
+            {userName}님 반갑습니다.
+          </div>
+        </div>
+
+        {/* 액션 버튼 */}
+        <div className="mt-3 flex items-center gap-3">
+          <button
+            onClick={onChangePassword}
+            className="h-8 px-3 rounded-lg text-sm border bg-gray-50 text-gray-700 hover:bg-gray-100"
+          >
+            비밀번호 변경
+          </button>
+          <div className="w-px h-4 bg-gray-200" />
+          <button
+            onClick={onLogout}
+            className="h-8 px-3 rounded-lg text-sm border bg-gray-50 text-gray-700 hover:bg-gray-100"
+          >
+            로그아웃
+          </button>
+        </div>
+      </div>
+
+      <div className="mt-5 border-t" />
+
+      {/* 섹션 타이틀 */}
+      <div className="px-6 py-5 space-y-2">
+        <Link to="/admin/logs" className="text-sm font-semibold">
+          로그 통계
+        </Link>
+        <div className="text-sm font-semibold text-gray-900">컨시어지 시스템</div>
+      </div>
+
+      <div className="border-t" />
+
+      {/* ===== 메뉴 그룹들 ===== */}
+      <div className="px-4 pt-3 pb-6 overflow-y-auto">
+        {groups.map((g) => (
+          <div key={g.header} className="mt-6 first:mt-3">
+            <div className="px-2 text-xs font-semibold text-gray-400 mb-2">{g.header}</div>
+            <nav className="space-y-1">
+              {g.items.map((it) => (
+                <Item key={it.key} it={it} />
+              ))}
+            </nav>
+          </div>
+        ))}
+      </div>
+
+      {/* ===== 하단 브랜드/정보 ===== */}
+      <div className="mt-auto">
+        <div className="px-6">
+          <div className="border-t" />
+        </div>
+        <div className="px-6 py-8">
+          <div className="flex items-center gap-3">
+            {/* JYES 로고 자리 */}
+            <div className="h-10 w-28 bg-gray-100 rounded" />
+          </div>
+          <div className="mt-4">
+            <div className="font-semibold">Administrator</div>
+            <div className="text-sm text-gray-400">{userEmail}</div>
+          </div>
+        </div>
       </div>
     </aside>
   );

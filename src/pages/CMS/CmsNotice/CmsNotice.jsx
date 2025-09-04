@@ -3,7 +3,6 @@ import React, { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import LeftNav from "../CommonComponents/LeftNav";
-import TopHeader from "../CommonComponents/TopHeader";
 
 const formatDate = (dateString) => {
     const d = new Date(dateString);
@@ -77,11 +76,10 @@ const CmsNotice = () => {
                 <div className="flex">
                     <LeftNav activeKey="notice" />
                     <div className="flex-1 min-w-0">
-                        <TopHeader activeKey="links" />
-                        <main className="flex flex-col p-4 overflow-x-hidden w-full">
+                        <main className="pt-12 flex flex-col p-4 overflow-x-hidden w-full">
                             <section className="p-4 w-full overflow-x-hidden">
                                 <div className="mb-3 flex items-center justify-between">
-                                    <h2 className="text-xl font-semibold mb-4">공지사항 목록</h2>
+                                    <h2 className="text-xl font-semibold mb-4">공지사항</h2>
                                     <div className="flex gap-2">
                                         <button
                                             type="button"

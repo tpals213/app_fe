@@ -2,7 +2,6 @@
 import React, { useEffect, useMemo, useState, useCallback } from "react";
 import axios from "axios";
 import LeftNav from "../CommonComponents/LeftNav";
-import TopHeader from "../CommonComponents/TopHeader";
 import { SlMagnifier } from "react-icons/sl";
 
 const PAGE_SIZE = 10;
@@ -262,9 +261,8 @@ const CmsInquiry = ({ type  = "admin" }) => {
 
                     {/* Right content */}
                     <div className="flex-1 min-w-0">
-                        <TopHeader activeKey="" />
 
-                        <main className="flex flex-col gap-4 p-4 overflow-x-hidden w-full">
+                        <main className="pt-12 flex flex-col gap-4 p-4 overflow-x-hidden w-full">
                             <section className="p-4">
                                 <div className="flex justify-between items-center pb-4">
                                     <h2 className="text-xl font-semibold mb-3">1:1 문의</h2>
