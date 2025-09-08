@@ -1,60 +1,18 @@
-import React, { useMemo, useState } from "react";
-import clsx from "clsx";
+import React, { useState } from "react";
 import ShopIndicator from "./detailComponents/ShopIndicator";
 import { useCategories } from "../../../hooks/useCategories";
 import CategorySelect from "../../../assets/components/CategorySelect";
+import ShopCard from "./detailComponents/ShopCard";
 
-const cardBase =
-    "w-full text-left rounded-2xl border px-4 py-4 mt-6 transition";
-const checkDotBase =
-    "w-6 h-6 mt-0.5 rounded-full flex items-center justify-center";
 const legendCls = "text-xs text-[#7864F9] px-1";
-const labelCls = "block text-sm text-[#7864F9] mb-2";
 
-function ShopCard({ selected, onToggle, name, address }) {
-    return (
-        <button
-            type="button"
-            onClick={onToggle}
-            className={clsx(
-                cardBase,
-                selected ? "bg-[#F3EEFF] border-[#B6A7FF]" : "bg-white border-gray-200"
-            )}
-        >
-            <div className="flex items-start gap-3">
-                <div
-                    className={clsx(
-                        checkDotBase,
-                        selected ? "bg-[#7864F9] text-white" : "bg-gray-200 text-gray-400"
-                    )}
-                >
-                    ✓
-                </div>
-                <div>
-                    <p className="font-semibold">{name}</p>
-                    <p className="text-sm text-gray-600">{address}</p>
-                </div>
-            </div>
-        </button>
-    );
-}
-
-const AdsRegistStep7 = ({ onNext, registerTag, setRegisterTag }) => {
+const AdsRegistStore4 = ({ onNext, registerTag, setRegisterTag }) => {
     const sampleShop = {
         name: "일차 3.5 숙성고기",
         address: "서울 영등포구 국회대로53길 30 102호 드림시드아파트 상가",
     };
 
     const [selectedShop, setSelectedShop] = useState(true);
-    const bizNo = "1234567890"; // 보기 전용
-
-    const formattedBizNo = useMemo(() => {
-        const onlyNum = (bizNo || "").replace(/\D/g, "").slice(0, 10);
-        const p1 = onlyNum.slice(0, 3);
-        const p2 = onlyNum.slice(3, 5);
-        const p3 = onlyNum.slice(5, 10);
-        return [p1, p2, p3].filter(Boolean).join("-");
-    }, [bizNo]);
 
     const {
         mainCategory,
@@ -71,15 +29,29 @@ const AdsRegistStep7 = ({ onNext, registerTag, setRegisterTag }) => {
     return (
         <div className="flex flex-col min-h-screen px-6 pb-32">
             <div className="min-h-[60vh]">
-                {/* 단계 표시 */}
-                <ShopIndicator currentStep={2} totalSteps={4} />
+                <ShopIndicator currentStep={3} totalSteps={4} />
 
-                {/* 타이틀 */}
-                <h1 className="text-xl pt-8">귀하의 사업장 인증이 완료 되었습니다.</h1>
-                <div>
-                    <p className="pt-4 text-lg font-bold">등록된 가게를 확인해주세요</p>
-                    <p className="pt-1 text-gray-500">
-                        본인과 관계 없는 사업장을 등록하는 경우 이용이 제한될 수 있습니다.
+                <div className="pt-8">
+                    <p className="font-pretendard font-bold text-xl leading-none tracking-tight pb-4">
+                        사업자 인증
+                    </p>
+                    <p className="font-pretendard text-sm leading-none tracking-tight text-gray-400">
+                        위즈마켓을 이용하기 위해서는 사업자 인증이 필요합니다.
+                    </p>
+                </div>
+
+                <div className="pt-6">
+                    <p className="font-pretendard text-md pb-6">
+                        귀하의 사업장 인증을 확인해주세요.
+                    </p>
+                    <p className="font-pretendard text-sm leading-none tracking-tight pb-2">
+                        관리자가 확인 후 매장을 등록해드립니다.
+                    </p>
+                    <p className="font-pretendard text-sm leading-none tracking-tight pb-2">
+                        확인에는 약 1~2일 정도 소요됩니다.
+                    </p>
+                    <p className="font-pretendard text-sm text-gray-400 pt-2">
+                        본인과 관계 없는 사업장을 등록하는 경우 이용 제한과 법적 제재를 받으실 수 있습니다.
                     </p>
                 </div>
 
@@ -91,16 +63,8 @@ const AdsRegistStep7 = ({ onNext, registerTag, setRegisterTag }) => {
                     address={sampleShop.address}
                 />
 
-                {/* 사업자등록번호 (보기 전용) */}
-                <div className="mt-6">
-                    <label className={labelCls}>사업자등록번호</label>
-                    <div className="rounded-2xl border-2 border-[#7864F9] px-4 py-3">
-                        <p className="tracking-widest text-black">{formattedBizNo}</p>
-                    </div>
-                </div>
-
                 {/* 업종 입력 */}
-                <div className="pb-4 pt-8">
+                <div className="pb-4 pt-6">
                     <p className="text-gray-400">업종입력</p>
                 </div>
                 <div className="w-full flex gap-4 pb-4">
@@ -147,4 +111,4 @@ const AdsRegistStep7 = ({ onNext, registerTag, setRegisterTag }) => {
     );
 };
 
-export default AdsRegistStep7;
+export default AdsRegistStore4;

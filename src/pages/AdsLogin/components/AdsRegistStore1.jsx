@@ -4,7 +4,7 @@ import { FiHelpCircle } from "react-icons/fi";
 
 const MAX_SIZE_MB = 10;
 
-const AdsRegistStep6 = ({
+const AdsRegistStore1 = ({
     onNext,
     // ▼ 부모에서 내려온 상태/함수들
     inputRef,
@@ -30,25 +30,25 @@ const AdsRegistStep6 = ({
     return (
         <div className="flex flex-col min-h-screen px-6 pb-32">
             <div className="min-h-[60vh]">
-                <ShopIndicator currentStep={1} totalSteps={3} />
+                <ShopIndicator currentStep={2} totalSteps={4} />
 
                 <div className="pt-8">
                     <p className="font-pretendard font-bold text-xl leading-none tracking-tight pb-4">
                         사업자 인증
                     </p>
                     <p className="font-pretendard text-sm leading-none tracking-tight text-gray-400">
-                        AI 홍보 콘텐츠 사용에 사업자 인증이 필요합니다.
+                        위즈마켓을 이용하기 위해서는 사업자 인증이 필요합니다. 
                     </p>
                 </div>
 
                 <div className="pt-6">
-                    <p className="font-pretendard text-lg pb-6">
-                        내 매장의 사업자 인증을 위해 사업자 등록증 이미지를 업로드 해주세요.
+                    <p className="font-pretendard text-md pb-6">
+                        내 매장의 사업장 인증을 위해 사업자등록증 이미지(jpg, png)를 업로드 해주세요.
                     </p>
-                    <p className="font-pretendard text-md leading-none tracking-tight pb-2">
+                    <p className="font-pretendard text-sm leading-none tracking-tight pb-2">
                         관리자가 확인 후 매장을 등록해드립니다.
                     </p>
-                    <p className="font-pretendard text-md leading-none tracking-tight pb-6">
+                    <p className="font-pretendard text-sm leading-none tracking-tight pb-6">
                         확인에는 약 1~2일 정도 소요됩니다.
                     </p>
                 </div>
@@ -181,4 +181,4 @@ const AdsRegistStep6 = ({
     );
 };
 
-export default AdsRegistStep6;
+export default AdsRegistStore1;

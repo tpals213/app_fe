@@ -1,7 +1,7 @@
 import React from "react";
 import StepIndicator from "./detailComponents/StepIndicator"; // Assuming you have a StepIndicator component
 
-const AdsRegistStep5 = ({ onNext }) => {
+const AdsRegistSelf3 = ({ onNext }) => {
 
     return (
         <div className="flex flex-col min-h-screen px-6 pb-32">
@@ -48,4 +48,4 @@ const AdsRegistStep5 = ({ onNext }) => {
     );
 };
 
-export default AdsRegistStep5;
+export default AdsRegistSelf3;

@@ -8,21 +8,27 @@ import TopBackButton from "./components/detailComponents/TopBackButton";
 import Step0 from "./components/AdsRegistStep0";
 import Step1 from "./components/AdsRegistStep1";
 import Step2 from "./components/AdsRegistStep2";
-import Step3Choice from "./components/AdsRegistStep3Choice";
 import Step3 from "./components/AdsRegistStep3";
+import Self1 from "./components/AdsRegistSelf1";
+import Self2 from "./components/AdsRegistSelf2";
+import Self3 from "./components/AdsRegistSelf3";
+import Self4 from "./components/AdsRegistSelf4";
+import Self5 from "./components/AdsRegistSelf5";
+import Self6 from "./components/AdsRegistSelf6";
+import Self7 from "./components/AdsRegistSelf7";
+import Store1 from "./components/AdsRegistStore1";
+import Store2 from "./components/AdsRegistStore2";
+import Store3 from "./components/AdsRegistStore3";
+import Store4 from "./components/AdsRegistStore4";
 import Step4 from "./components/AdsRegistStep4";
-import Step5 from "./components/AdsRegistStep5";
-import Step6 from "./components/AdsRegistStep6";
-import Step7 from "./components/AdsRegistStep7";
-import Step7Done from "./components/AdsRegistStep7Done";
 import Step8 from "./components/AdsRegistStep8";
 import Step9 from "./components/AdsRegistStep9";
 
 import useResumeRouter from "../../hooks/Regist/useResumeRouter";
 import useNativeAuthBridge from "../../hooks/Regist/useNativeAuthBridge";
-import useStep6Verification from "../../hooks/Regist/useStep6Verification";
+import useStore1Verification from "../../hooks/Regist/useStep6Verification";
 
-const APPROVED_STEP_INDEX = 7;
+const APPROVED_STEP_INDEX = 15;
 
 export default function AdsRegister() {
   const navigate = useNavigate();
@@ -35,8 +41,8 @@ export default function AdsRegister() {
   const [, setIsNextEnabled] = useState(false);
   const [initInfo, setInitInfo] = useState({});
 
-  // Step6 훅
-  const step6 = useStep6Verification();
+  // Store1 훅
+  const store1 = useStore1Verification();
 
   // /resume 라우팅 훅
   const { resumeAndRoute } = useResumeRouter({ navigate, APPROVED_STEP_INDEX, setStepIndex });
@@ -85,18 +91,24 @@ export default function AdsRegister() {
     { Component: Step0 },
     { Component: Step1 },
     { Component: Step2, props: { setIsNextEnabled } },
-    { Component: Step3Choice },
     { Component: Step3 },
-    { Component: Step4, props: { initInfo, goToStep } },
-    { Component: Step5 },
+    { Component: Self1 },
+    { Component: Self2, props: { initInfo, goToStep } },
+    { Component: Self3 },
+    { Component: Self4, props: { ...store1 } },
+    { Component: Self5 },
+    { Component: Self6 },
+    { Component: Self7 },
     {
-      Component: Step6,
+      Component: Store1,
       props: {
-        ...step6, // inputRef, file, previewUrl, error, uploading, verified, progress, verificationStatus, bsName, setBsName, bsNum, setBsNum, onFileInputChange, onDrop, onDragOver, onClearFile, onUpload, openPicker, canGoNext
+        ...store1, // inputRef, file, previewUrl, error, uploading, verified, progress, verificationStatus, bsName, setBsName, bsNum, setBsNum, onFileInputChange, onDrop, onDragOver, onClearFile, onUpload, openPicker, canGoNext
       }
     },
-    { Component: Step7, props: { registerTag, setRegisterTag } },
-    { Component: Step7Done, props: { goToMain } },
+    { Component: Store2 },
+    { Component: Store3 },
+    { Component: Store4, props: { registerTag, setRegisterTag } },
+    { Component: Step4, props: { goToMain } },
     { Component: Step8 },
     { Component: Step9, props: { goToMain } },
   ];
@@ -104,6 +116,16 @@ export default function AdsRegister() {
   const indexOf = (Cmp) => steps.findIndex((s) => s.Component === Cmp);
 
   if (booting) return <div className="h-screen flex items-center justify-center">로딩…</div>;
+
+  // ✅ 렌더 가드: stepIndex를 안전 범위로 클램핑해서 사용
+  const maxIndex = steps.length - 1;
+  const safeIndex = Math.max(0, Math.min(stepIndex, maxIndex));
+
+  // 혹시라도 비정상 상태면(정말 드물지만) 리셋/로딩 처리
+  if (!steps[safeIndex]) {
+    setStepIndex(0);
+    return <div className="h-screen flex items-center justify-center">로딩…</div>;
+  }
 
   const CurrentStep = steps[stepIndex].Component;
   const { props = {} } = steps[stepIndex];
@@ -113,8 +135,8 @@ export default function AdsRegister() {
       <TopBackButton
         show={stepIndex > 0}
         onClick={() => {
-          if (steps[stepIndex].Component === Step6) {
-            setStepIndex(indexOf(Step3Choice));
+          if (steps[stepIndex].Component === Store1) {
+            setStepIndex(indexOf(Step3));
           } else {
             setStepIndex((prev) => Math.max(prev - 1, 0));
           }
@@ -123,7 +145,7 @@ export default function AdsRegister() {
 
       <div className="flex-grow relative overflow-hidden px-6">
         <StepAnimator stepKey={stepIndex}>
-          <CurrentStep {...props} onNext={goNext} goToStep={goToStep} targetStep6={indexOf(Step6)} />
+          <CurrentStep {...props} onNext={goNext} goToStep={goToStep} targetStore1={indexOf(Store1)} />
         </StepAnimator>
       </div>
     </div>

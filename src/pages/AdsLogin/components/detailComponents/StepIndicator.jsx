@@ -1,8 +1,9 @@
 const StepIndicator = ({ currentStep }) => {
     const steps = [
       { number: 1, label: "약관동의" },
-      { number: 2, label: "본인인증" },
+      { number: 2, label: "본인 인증" },
       { number: 3, label: "가입 완료" },
+      { number: 4, label: "매장 정보 등록"}
     ];
   
     return (
