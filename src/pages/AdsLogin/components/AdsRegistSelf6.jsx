@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import StepIndicator from "./detailComponents/StepIndicator";
 // import ShopCard from "./detailComponents/ShopCard";
 import CategorySelect from "../../../assets/components/CategorySelect";
@@ -9,19 +9,29 @@ const legendCls = "text-xs text-[#7864F9] px-1";
 const AdsRegistSelf6 = ({
     onNext,
     canGoNext,
+    shop
 }) => {
     const [registerTag, setRegisterTag] = useState("")
-
-    const sampleShop = {
-        name: "일차 3.5 숙성고기",
-        address: "서울 영등포구 국회대로53길 30 102호 드림시드아파트 상가",
-    };
-
+    // ✅ 훅의 상태/세터 전부 사용 (훅 내부에서 이 값들로 API 체인 동작)
     const {
         mainCategory, setMainCategory, mainCategories,
         subCategory, setSubCategory, subCategories,
-        detailCategory, setDetailCategory, detailCategories
+        detailCategory, setDetailCategory, detailCategories,
     } = useCategories();
+
+    // ✅ shop에서 초기값 주입 (ID/코드 기준으로 맞춰주세요)
+    useEffect(() => {
+        const toStr = (v) => (v == null ? '0' : String(v));
+
+        // ✅ 반드시 ID(코드)로 세팅, 문자열로 통일
+        setMainCategory(toStr(shop?.BIZ_MAIN_CATEGORY_ID));
+        setSubCategory(toStr(shop?.BIZ_SUB_CATEGORY_ID));
+        // setDetailCategory(shop.BIZ_DETAIL_CATEGORY_REP_NAME || 0);
+    }, [shop, setMainCategory, setSubCategory, setDetailCategory]);
+
+    // 입력한 정보를 DB에 업데이트
+    // 업데이트 성공시 step4로 이동
+
 
     return (
         <div className="flex flex-col min-h-screen px-6 pb-32">
@@ -43,8 +53,8 @@ const AdsRegistSelf6 = ({
                 {/* 가게 선택 카드 */}
 
                 <div className="w-full text-left rounded-2xl border px-4 py-4 mt-6 bg-[#F3EEFF] border-[#B6A7FF]">
-                    <p className="font-semibold">{sampleShop.name}</p>
-                    <p className="text-sm text-gray-600">{sampleShop.address}</p>
+                    <p className="font-semibold">{shop.STORE_NAME}</p>
+                    <p className="text-sm text-gray-600">{shop.ROAD_NAME}</p>
                 </div>
                 <div className="py-4">
                     <fieldset className="border border-[#7864F9] px-2 pt-2 pb-4 rounded-md">
