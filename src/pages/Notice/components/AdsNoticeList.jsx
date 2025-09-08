@@ -57,25 +57,25 @@ const AdsNoticeList = ({ notices, storeBusinessNumber, onDeleteComplete, type })
     };
 
     return (
-        <div className="border rounded-lg overflow-hidden">
+        <div className="overflow-hidden">
             {notices.length === 0 ? (
                 <div className="p-6 text-center text-gray-500">
                     공지사항이 없습니다.
                 </div>
             ) : (
-                <ul className="divide-y">
+                <ul className="">
                     {notices.map((notice, index) => (
                         <li
                             key={notice.notice_no}
                             onClick={() => handleNoticeClick(notice)}
-                            className="group flex items-start justify-between p-4 cursor-pointer hover:bg-gray-50"
+                            className="group flex items-start justify-between py-4 cursor-pointer hover:bg-gray-50"
                         >
                             <div className="flex items-start gap-3">
-                                <div className="w-8 h-8 flex items-center justify-center text-sm text-gray-500 bg-gray-100 rounded">
+                                {/* <div className="w-8 h-8 flex items-center justify-center text-sm text-gray-500 bg-gray-100 rounded">
                                     {notices.length - index}
-                                </div>
+                                </div> */}
                                 <div>
-                                    <p className="text-sm font-medium text-blue-600 group-hover:underline line-clamp-1">
+                                    <p className="text-sm font-medium group-hover:underline line-clamp-1">
                                         {notice.notice_title}
                                     </p>
                                     <p className="text-xs text-gray-500 mt-1">

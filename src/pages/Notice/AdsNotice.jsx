@@ -50,38 +50,38 @@ const AdsNotice = () => {
 
     return (
         <div className="mx-auto px-5 py-6">
-            {/* 뒤로 가기 아이콘 버튼 */}
-            {type === "admin" ? (
-                <button
-                    onClick={handleBack}
-                    className="flex items-center text-gray-600 hover:text-black mb-4"
-                >
-                    <FiArrowLeft className="mr-2 text-xl" />
-                    <span>뒤로 가기</span>
-                </button>
-            ) : (
-                <button
-                    onClick={handleHome}
-                    className="flex items-center text-gray-600 hover:text-black mb-4"
-                >
-                        <X className="w-6 h-6 text-gray-600" />
-                        {/* <span className="pl-4">홈으로</span> */}
-                </button>
-            )}
-
-            <h2 className="text-2xl font-bold pb-6">공지사항</h2>
-
-            {/* 글쓰기 버튼 */}
-            {type === "admin" && (
-                <div className="pb-4">
+            <div className="flex items-center min-w-0 pb-4">
+                {/* 뒤로 가기 아이콘 버튼 */}
+                {type === "admin" ? (
                     <button
-                        onClick={handleCreateNotice}
-                        className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+                        onClick={handleBack}
+                        className="flex items-center text-gray-600 hover:text-black"
                     >
-                        글쓰기
+                        <FiArrowLeft className="mr-2 text-xl" />
+                        {/* <span>뒤로 가기</span> */}
                     </button>
-                </div>
-            )}
+                ) : (
+                    <button
+                        onClick={handleHome}
+                        className="flex items-center text-gray-600 hover:text-black"
+                    >
+                            <X className="w-6 h-6 text-gray-600" />
+                            {/* <span className="pl-4">홈으로</span> */}
+                    </button>
+                )}
+
+
+                <h2 className="text-xl pl-2 font-semibold">알림</h2>
+                {/* 글쓰기 버튼 */}
+                {type === "admin" && (
+                        <button
+                            onClick={handleCreateNotice}
+                            className="ml-auto px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+                        >
+                            글쓰기
+                        </button>
+                )}
+            </div>
 
             {/* AdsNoticeList 컴포넌트 사용 */}
             <AdsNoticeList
