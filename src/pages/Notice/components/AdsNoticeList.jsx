@@ -72,7 +72,7 @@ const AdsNoticeList = ({ notices, storeBusinessNumber, onDeleteComplete, type })
                         >
                             <div className="flex items-start gap-3">
                                 <div className="w-8 h-8 flex items-center justify-center text-sm text-gray-500 bg-gray-100 rounded">
-                                    {index + 1}
+                                    {notices.length - index}
                                 </div>
                                 <div>
                                     <p className="text-sm font-medium text-blue-600 group-hover:underline line-clamp-1">
