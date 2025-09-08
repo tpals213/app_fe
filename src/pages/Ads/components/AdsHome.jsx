@@ -4,12 +4,12 @@ import "swiper/css/pagination"; // pagination 스타일 추가
 import "./../../../styles/swiper.css";
 import "./../../../styles/drag.css";
 import "../../../styles/templateFont.css"
-import InstaIcon from "../../../assets/image/sns/insta.png";
-import Arrow from "../../../assets/image/main/arrow_icon.png";
+// import InstaIcon from "../../../assets/image/sns/insta.png";
+// import Arrow from "../../../assets/image/main/arrow_icon.png";
 import AdsScrollMenu from './detailComponents/AdsScrollMenu';
-import Insta from "../../../assets/image/main/insta.png"
-import Blog from "../../../assets/image/main/blog.png"
-import Band from "../../../assets/image/main/band.png"
+// import Insta from "../../../assets/image/main/insta.png"
+// import Blog from "../../../assets/image/main/blog.png"
+// import Band from "../../../assets/image/main/band.png"
 
 import AdsMainBottomSheet from './BottomSheet/AdsMainBottomSheet';
 // import { FiChevronRight } from "react-icons/fi";

@@ -19,22 +19,22 @@ const channelMap = {
     1: "카카오톡",
     2: "인스타그램",
     3: "인스타그램",
-    // 4: "블로그",
-    // 5: "밴드"
+    4: "블로그",
+    5: "밴드"
 };
 
 const channelIconMap = {
     "카카오톡": Kakao,
     "인스타그램": Feed,
-    // "블로그": Blog,
-    // "밴드": Band
+    "블로그": Blog,
+    "밴드": Band
 };
 
 // 채널별 색상 매핑
 const channelColorMap = {
     "인스타그램": "#FB3AB7",
-    // "블로그": "#00CC62",
-    // "밴드": "#71FE5A",
+    "블로그": "#00CC62",
+    "밴드": "#71FE5A",
     "카카오톡": "#FFFB00"
 };
 
@@ -56,7 +56,7 @@ const MyCalendar = () => {
         kakao: 0,
         instagram: 0,
         blog: 0,
-        // band: 0,
+        band: 0,
     });
 
     const today = dayjs();

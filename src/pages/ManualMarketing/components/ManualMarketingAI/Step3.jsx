@@ -5,7 +5,7 @@ import Kakao from "../../../../assets/image/sns/kakao.png";
 import SMS from "../../../../assets/image/sns/sms.png";
 import Band from "../../../../assets/image/sns/band.png";
 import X_SNS from "../../../../assets/image/sns/x.png";
-import Youtube from "../../../../assets/image/sns/youtube.png";
+// import Youtube from "../../../../assets/image/sns/youtube.png";
 import { X } from "lucide-react";
 
 const channels = [
