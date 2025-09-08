@@ -2,16 +2,9 @@ import React, { useState } from "react";
 import StepIndicator from "./detailComponents/StepIndicator";
 import ShopCard from "./detailComponents/ShopCard";
 
-const AdsRegistSelf5 = ({
-    onNext,
-    canGoNext,
-}) => {
-    const [selectedShop, setSelectedShop] = useState(true);
-
-    const sampleShop = {
-        name: "일차 3.5 숙성고기",
-        address: "서울 영등포구 국회대로53길 30 102호 드림시드아파트 상가",
-    };
+const AdsRegistSelf5 = ({ items = [], goToStep, setStep6Shop, targetSelf6 }) => {
+    const [selectedShop, setSelectedShop] = useState(null);
+    const enabled = selectedShop !== null && items.length > 0;
 
     return (
         <div className="flex flex-col min-h-screen px-6 pb-32">
@@ -30,21 +23,33 @@ const AdsRegistSelf5 = ({
                     </p>
                 </div>
 
-                {/* 가게 선택 카드 */}
-                <ShopCard
-                    selected={selectedShop}
-                    onToggle={() => setSelectedShop((v) => !v)}
-                    name={sampleShop.name}
-                    address={sampleShop.address}
-                />
+                {items.length === 0 ? (
+                    <div className="text-sm text-gray-500">로딩 중...</div>
+                ) : (
+                    items.map((r, idx) => (
+                        <ShopCard
+                            key={`${r.STORE_NAME}-${r.ROAD_NAME}-${idx}`}
+                            selected={selectedShop === idx}
+                            onToggle={() => setSelectedShop(prev => (prev === idx ? null : idx))}
+                            name={r.STORE_NAME}
+                            address={r.ROAD_NAME}
+                        />
+                    ))
+                )}
 
             </div>
 
             {/* 하단 다음 버튼 */}
             <div className="pt-8">
                 <button
-                    onClick={onNext}
-                    className={`w-full py-3 rounded-lg text-base font-semibold flex items-center justify-center gap-2 transition ${canGoNext ? "bg-[#7864F9] text-white" : "bg-gray-200 text-white cursor-not-allowed"
+                    onClick={() => {
+                        if (!enabled) return;
+                        const picked = items[selectedShop];
+                        setStep6Shop(picked);
+                        goToStep(targetSelf6);
+                    }}
+                    className={`w-full py-3 rounded-lg text-base font-semibold flex items-center justify-center gap-2 transition 
+                        ${enabled ? "bg-[#7864F9] text-white" : "bg-gray-200 text-white cursor-not-allowed"
                         }`}
                 >
                     다음

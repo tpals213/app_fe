@@ -40,6 +40,9 @@ export default function AdsRegister() {
   const [installationId, setInstallationId] = useState("");
   const [, setIsNextEnabled] = useState(false);
   const [initInfo, setInitInfo] = useState({});
+  const [step5Items, setStep5Items] = useState([]);     // [{STORE_NAME, ROAD_NAME, ...}, ...]
+  const [step6Shop, setStep6Shop] = useState(null);
+  const [step7Seed, setStep7Seed] = useState(null);   // {storeName, zonecode, roadAddress, detailAddress}
 
   // Store1 훅
   const store1 = useStore1Verification();
@@ -83,7 +86,7 @@ export default function AdsRegister() {
     if (stepIndex < steps.length - 1) setStepIndex((p) => p + 1);
   };
 
-  // 실패 시 특정 step으로 이동
+  // 특정 step으로 이동
   const goToStep = (idx) =>
     setStepIndex((_) => Math.max(0, Math.min(idx, steps.length - 1)));
 
@@ -91,14 +94,31 @@ export default function AdsRegister() {
     { Component: Step0 },
     { Component: Step1 },
     { Component: Step2, props: { setIsNextEnabled } },
-    { Component: Step3 },
+    { Component: Step3, props: {goToStep, targetStore1: null} },
     { Component: Self1 },
     { Component: Self2, props: { initInfo, goToStep } },
     { Component: Self3 },
-    { Component: Self4, props: { ...store1 } },
-    { Component: Self5 },
-    { Component: Self6 },
-    { Component: Self7 },
+    {
+      Component: Self4,
+      props: {
+        goToStep,
+        setStep5Items,
+        setStep7Seed,
+        targetSelf5: null,
+        targetSelf7: null,
+      },
+    },
+    {
+      Component: Self5,
+      props: {
+        items: step5Items,
+        goToStep,
+        setStep6Shop,
+        targetSelf6: null,
+      },
+    },
+    { Component: Self6, props: { shop: step6Shop } },
+    { Component: Self7, props: { seed: step7Seed } },
     {
       Component: Store1,
       props: {
@@ -114,6 +134,12 @@ export default function AdsRegister() {
   ];
 
   const indexOf = (Cmp) => steps.findIndex((s) => s.Component === Cmp);
+
+  // ✅ target 인덱스 주입 (steps 선언 후에 안전하게 주입)
+  steps[indexOf(Step3)].props.targetStore1 = indexOf(Store1);
+  steps[indexOf(Self4)].props.targetSelf5 = indexOf(Self5);
+  steps[indexOf(Self5)].props.targetSelf6 = indexOf(Self6);
+  steps[indexOf(Self4)].props.targetSelf7 = indexOf(Self7);
 
   if (booting) return <div className="h-screen flex items-center justify-center">로딩…</div>;
 
@@ -145,7 +171,7 @@ export default function AdsRegister() {
 
       <div className="flex-grow relative overflow-hidden px-6">
         <StepAnimator stepKey={stepIndex}>
-          <CurrentStep {...props} onNext={goNext} goToStep={goToStep} targetStore1={indexOf(Store1)} />
+          <CurrentStep {...props} onNext={goNext} />
         </StepAnimator>
       </div>
     </div>

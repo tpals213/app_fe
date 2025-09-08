@@ -1,21 +1,27 @@
 import React, { useEffect, useRef, useState } from "react";
-// import axios from "axios";
+import axios from "axios";
 import StepIndicator from "./detailComponents/StepIndicator";
 
 const legendCls = "text-xs text-[#7864F9] px-1";
 
-export default function AdsRegistSelf4({ onNext }) {
+const AdsRegistSelf4 = ({
+    goToStep,
+    setStep5Items,
+    setStep7Seed,
+    targetSelf5,
+    targetSelf7,
+}) => {
     const [storeName, setStoreName] = useState("");
     const [zonecode, setZonecode] = useState("");       // 우편번호
     const [roadAddress, setRoadAddress] = useState(""); // 도로명 주소
     const [detailAddress, setDetailAddress] = useState("");
-    // const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(false);
 
     const [isPostcodeOpen, setIsPostcodeOpen] = useState(false);
     const postcodeRef = useRef(null);
     const detailRef = useRef(null);
 
-    // (3) 모달이 열리면 위젯 임베드
+    // 도로명 위젯
     useEffect(() => {
         if (!isPostcodeOpen || !postcodeRef.current) return;
         if (!(window && window.daum && window.daum.Postcode)) return;
@@ -32,46 +38,61 @@ export default function AdsRegistSelf4({ onNext }) {
         pc.embed(postcodeRef.current);
     }, [isPostcodeOpen]);
 
-    // // 유효성
-    // const isValid =
-    //     storeName.trim().length > 0 &&
-    //     zonecode.trim().length > 0 &&
-    //     roadAddress.trim().length > 0;
+    // 유효성
+    const isValid =
+        storeName.trim().length > 0 &&
+        zonecode.trim().length > 0 &&
+        roadAddress.trim().length > 0;
+
+    // road_name 첫 단어와 DB 불일치: 떼어놓고 감
+    function excludeFirstWord(addr = "") {
+        const s = (addr || "").trim();
+        const i = s.indexOf(" ");
+        return i === -1 ? "" : s.slice(i + 1).trim();
+    }
 
     //  “검색/다음” 클릭
-    // const submit = async () => {
-    //     if (!isValid) {
-    //         alert("가게 이름과 주소를 입력해 주세요.");
-    //         return;
-    //     }
-    //     setLoading(true);
+    const submit = async () => {
+        if (!isValid) {
+            alert("가게 이름과 주소를 입력해 주세요.");
+            return;
+        }
+        setLoading(true);
 
-    //     const road_name = `${roadAddress} ${detailAddress}`.trim();
-    //     const payload = { store_name: storeName.trim(), road_name };
+        const roadAddressPart = excludeFirstWord(roadAddress)
 
-    //     try {
-    //         const res = await axios.post(
-    //             `${process.env.REACT_APP_FASTAPI_BASE_URL}/loc/store/search`,
-    //             payload,
-    //             { headers: { "Content-Type": "application/json" } }
-    //         );
-    //         const result = res.data;
+        const payload = { store_name: storeName.trim(), road_name: roadAddressPart };
 
-    //         // 분기 처리 : DB에 없으면 신규 매장 등록
-    //         if (result === null) {
-    //             // 도로명 -> 행정동 변환 API 
-    //             // payload에 행정동 추가
-    //             onNext(payload);
-    //         } else {
-    //             onNext()
-    //         }
-    //     } catch (err) {
-    //         console.error("Search error:", err);
-    //         alert(`매장 검색 중 오류:\n${err?.response?.data?.detail || err?.message}`);
-    //     } finally {
-    //         setLoading(false);
-    //     }
-    // };
+        try {
+            const res = await axios.post(
+                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/store/match`,
+                payload,
+                { headers: { "Content-Type": "application/json" } }
+            );
+            const result = res.data;
+
+            // 분기 처리 : DB에 없으면 신규 매장 등록
+            if (result !== null && Array.isArray(result) && result.length > 0) {
+                // ✅ 결과 있음 → step5로
+                setStep5Items(result);
+                goToStep(targetSelf5);
+            } else {
+                // ✅ 결과 없음(null 또는 빈 배열) → step7로
+                setStep7Seed({
+                    storeName: storeName.trim(),
+                    zonecode,
+                    roadAddress,
+                    detailAddress,
+                });
+                goToStep(targetSelf7);
+            }
+        } catch (err) {
+            console.error("Search error:", err);
+            alert(`매장 검색 중 오류:\n${err?.response?.data?.detail || err?.message}`);
+        } finally {
+            setLoading(false);
+        }
+    };
 
     return (
         <div className="flex flex-col min-h-screen px-6 pb-32">
@@ -155,13 +176,13 @@ export default function AdsRegistSelf4({ onNext }) {
 
             {/* 하단 버튼 */}
             <div className="pt-8">
-                <button
+                {/* <button
                     onClick={onNext}
                     className="w-full py-3 rounded-lg text-base font-semibold flex items-center justify-center bg-[#7864F9] text-white"
                 >
                     검색
-                </button>
-                {/* <button
+                </button> */}
+                <button
                     onClick={submit}
                     disabled={loading || !isValid}
                     className={`w-full py-3 rounded-lg text-base font-semibold flex items-center justify-center gap-2 transition
@@ -172,7 +193,7 @@ export default function AdsRegistSelf4({ onNext }) {
                     ) : (
                         "검색"
                     )}
-                </button> */}
+                </button>
             </div>
 
             {/* 주소 검색 모달 */}
@@ -198,4 +219,5 @@ export default function AdsRegistSelf4({ onNext }) {
             )}
         </div>
     );
-}
+} 
+export default AdsRegistSelf4;
