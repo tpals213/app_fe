@@ -1,24 +1,24 @@
 import React, { useState, useEffect } from "react";
-// import Blog from "../../../assets/sns/blog.png";
+import Blog from "../../../assets/image/sns/blog.png";
 import Feed from "../../../assets/image/sns/feed.png";
 import Kakao from "../../../assets/image/sns/kakao.png";
 import SMS from "../../../assets/image/sns/sms.png";
-// import Band from "../../../assets/image/sns/band.png";
+import Band from "../../../assets/image/sns/band.png";
 import X_SNS from "../../../assets/image/sns/x.png";
 import Youtube from "../../../assets/image/sns/youtube.png";
 import { X } from "lucide-react";
 
 const channels = [
-  "카카오톡", "인스타그램",
-  // "문자메시지", "블로그", "네이버밴드", "X(트위터)", "유튜브"
+  "카카오톡", "인스타그램","문자메시지", "블로그", "네이버밴드", "X(트위터)"
+  // , "유튜브"
 ];
 
 const channelIcons = {
   "카카오톡": Kakao,
-  // "블로그": Blog,
+  "블로그": Blog,
   "문자메시지": SMS,
   "인스타그램": Feed,
-  // "네이버밴드": Band,
+  "네이버밴드": Band,
   "X(트위터)": X_SNS,
   "유튜브": Youtube,
 };

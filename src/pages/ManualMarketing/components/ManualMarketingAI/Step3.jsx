@@ -9,8 +9,8 @@ import Youtube from "../../../../assets/image/sns/youtube.png";
 import { X } from "lucide-react";
 
 const channels = [
-  "카카오톡","인스타그램",
-  //  "블로그", "문자메시지", "네이버밴드", "X(트위터)", "유튜브"
+  "카카오톡","인스타그램", "블로그", "문자메시지", "네이버밴드", "X(트위터)"
+  // , "유튜브"
 ];
 
 const channelIcons = {
@@ -20,7 +20,7 @@ const channelIcons = {
   "인스타그램": Feed,
   "네이버밴드": Band,
   "X(트위터)": X_SNS,
-  "유튜브": Youtube,
+  // "유튜브": Youtube,
 };
 
 const Step3 = ({ data, updateData, aiChannel, onNext, onBack, onHome }) => {

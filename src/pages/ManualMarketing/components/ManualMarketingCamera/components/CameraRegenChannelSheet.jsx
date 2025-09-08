@@ -2,17 +2,17 @@ import { motion, AnimatePresence } from "framer-motion";
 import Feed from "../../../../../assets/image/sns/feed.png";
 import Story from "../../../../../assets/image/sns/story.png";
 import Kakao from "../../../../../assets/image/sns/kakao.png";
-// import Blog from "../../../../../assets/image/sns/blog.png";
-// import Sms from "../../../../../assets/image/sns/sms.png";
-// import X from "../../../../../assets/image/sns/x.png";
+import Blog from "../../../../../assets/image/sns/blog.png";
+import Sms from "../../../../../assets/image/sns/sms.png";
+import X from "../../../../../assets/image/sns/x.png";
 
 const channels = [
     { name: "인스타그램", img: Feed },
     { name: "인스타 스토리", img: Story },
     { name: "카카오톡", img: Kakao },
-    // { name: "블로그", img: Blog },
-    // { name: "문자메시지", img: Sms },
-    // { name: "X(트위터)", img: X },
+    { name: "블로그", img: Blog },
+    { name: "문자메시지", img: Sms },
+    { name: "X(트위터)", img: X },
 ];
 
 const CameraRegenChannelSheet = ({ open, onOpenChange, value, onSelect, aiChannel }) => {
