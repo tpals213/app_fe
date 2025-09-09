@@ -94,30 +94,37 @@ export default function AdsRegister() {
     { Component: Step0 },
     { Component: Step1 },
     { Component: Step2, props: { setIsNextEnabled } },
-    { Component: Step3, props: {goToStep, targetStore1: null} },
+    { Component: Step3, props: { targetStore1: null } },
     { Component: Self1 },
-    { Component: Self2, props: { initInfo, goToStep } },
+    { Component: Self2, props: { initInfo } },
     { Component: Self3 },
     {
       Component: Self4,
       props: {
-        goToStep,
         setStep5Items,
         setStep7Seed,
         targetSelf5: null,
-        targetSelf7: null,
+        targetSelf7: null
       },
     },
     {
       Component: Self5,
       props: {
         items: step5Items,
-        goToStep,
         setStep6Shop,
         targetSelf6: null,
       },
     },
-    { Component: Self6, props: { shop: step6Shop } },
+    {
+      Component: Self6,
+      props: {
+        registerTag,
+        setRegisterTag,
+        shop: step6Shop,
+        targetSelf4: null,
+        targetStep4: null,
+      }
+    },
     { Component: Self7, props: { seed: step7Seed } },
     {
       Component: Store1,
@@ -140,6 +147,8 @@ export default function AdsRegister() {
   steps[indexOf(Self4)].props.targetSelf5 = indexOf(Self5);
   steps[indexOf(Self5)].props.targetSelf6 = indexOf(Self6);
   steps[indexOf(Self4)].props.targetSelf7 = indexOf(Self7);
+  steps[indexOf(Self6)].props.targetStep4 = indexOf(Step4);
+  steps[indexOf(Self6)].props.targetSelf4 = indexOf(Self4);
 
   if (booting) return <div className="h-screen flex items-center justify-center">로딩…</div>;
 
@@ -171,7 +180,7 @@ export default function AdsRegister() {
 
       <div className="flex-grow relative overflow-hidden px-6">
         <StepAnimator stepKey={stepIndex}>
-          <CurrentStep {...props} onNext={goNext} />
+          <CurrentStep {...props} onNext={goNext} goToStep={goToStep} />
         </StepAnimator>
       </div>
     </div>

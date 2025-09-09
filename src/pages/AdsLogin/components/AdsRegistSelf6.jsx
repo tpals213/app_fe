@@ -1,36 +1,81 @@
-import React, { useEffect, useState } from "react";
+// AdsRegistSelf6.jsx
+import React, { useState } from "react";
+import axios from 'axios';
 import StepIndicator from "./detailComponents/StepIndicator";
-// import ShopCard from "./detailComponents/ShopCard";
 import CategorySelect from "../../../assets/components/CategorySelect";
 import { useCategories } from "../../../hooks/useCategories";
 
 const legendCls = "text-xs text-[#7864F9] px-1";
 
 const AdsRegistSelf6 = ({
-    onNext,
-    canGoNext,
-    shop
+    shop,
+    registerTag,
+    setRegisterTag,
+    goToStep,
+    targetStep4,
+    targetSelf4,
 }) => {
-    const [registerTag, setRegisterTag] = useState("")
-    // ✅ 훅의 상태/세터 전부 사용 (훅 내부에서 이 값들로 API 체인 동작)
+    const [bsName, setBsName] = useState("");
+    const [bsNum, setBsNum] = useState("");
+    const [loading, setLoading] = useState(false);
+
     const {
         mainCategory, setMainCategory, mainCategories,
         subCategory, setSubCategory, subCategories,
         detailCategory, setDetailCategory, detailCategories,
     } = useCategories();
 
-    // ✅ shop에서 초기값 주입 (ID/코드 기준으로 맞춰주세요)
-    useEffect(() => {
-        const toStr = (v) => (v == null ? '0' : String(v));
+    const enabled = !bsName || !bsNum || !mainCategory || !subCategory || !detailCategory || !registerTag
 
-        // ✅ 반드시 ID(코드)로 세팅, 문자열로 통일
-        setMainCategory(toStr(shop?.BIZ_MAIN_CATEGORY_ID));
-        setSubCategory(toStr(shop?.BIZ_SUB_CATEGORY_ID));
-        // setDetailCategory(shop.BIZ_DETAIL_CATEGORY_REP_NAME || 0);
-    }, [shop, setMainCategory, setSubCategory, setDetailCategory]);
+    // 초기값 주입
+    // useEffect(() => {
+    //     const toStr = (v) => (v == null ? "0" : String(v));
+    //     setMainCategory(toStr(shop?.BIZ_MAIN_CATEGORY_ID));
+    //     setSubCategory(toStr(shop?.BIZ_SUB_CATEGORY_ID));
+    //     setDetailCategory(shop?.BIZ_DETAIL_CATEGORY_REP_NAME || "0");
+    // }, [shop, setMainCategory, setSubCategory, setDetailCategory]);
 
-    // 입력한 정보를 DB에 업데이트
-    // 업데이트 성공시 step4로 이동
+    const onSubmit = async () => {
+        if (loading) return;
+        setLoading(true);
+
+        try {
+            if (enabled) {
+                alert("반드시 모든 항목을 입력해주세요.");
+                return;
+            }
+
+            const payload = {
+                user_id: Number(localStorage.getItem("user_id") || 96),
+                business_name: bsName,
+                business_number: bsNum, // 숫자만 10자리
+                register_tag: registerTag,
+                store_business_number: shop?.STORE_BUSINESS_NUMBER,
+            };
+
+
+
+            const res = await axios.post(
+                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/store/register`,
+                payload,
+                { headers: { "Content-Type": "application/json" } }
+            );
+
+            if (res?.data === true) {
+                // 성공 → Step4로
+                if (typeof targetStep4 === "number") goToStep(targetStep4);
+            } else {
+                // 실패 → Self4로
+                if (typeof targetSelf4 === "number") goToStep(targetSelf4);
+            }
+        } catch (err) {
+            console.error("매장 정보 등록 오류:", err);
+            alert(`매장 정보 등록 중 오류:\n${err?.response?.data?.detail || err.message}`);
+            if (typeof targetSelf4 === "number") goToStep(targetSelf4);
+        } finally {
+            setLoading(false);
+        }
+    };
 
 
     return (
@@ -38,6 +83,7 @@ const AdsRegistSelf6 = ({
             <div className="min-h-[60vh]">
                 <StepIndicator currentStep={4} totalSteps={4} />
 
+                {/* 상단 설명 */}
                 <div className="pt-8">
                     <p className="font-pretendard font-bold text-xl leading-none tracking-tight pb-4">
                         매장 정보 등록
@@ -50,24 +96,29 @@ const AdsRegistSelf6 = ({
                     </p>
                 </div>
 
-                {/* 가게 선택 카드 */}
-
+                {/* 선택 매장 카드 */}
                 <div className="w-full text-left rounded-2xl border px-4 py-4 mt-6 bg-[#F3EEFF] border-[#B6A7FF]">
-                    <p className="font-semibold">{shop.STORE_NAME}</p>
-                    <p className="text-sm text-gray-600">{shop.ROAD_NAME}</p>
+                    <p className="font-semibold">{shop?.STORE_NAME}</p>
+                    <p className="text-sm text-gray-600">
+                        {`${shop?.ROAD_NAME || ""} ${shop?.FLOOR_INFO ? shop.FLOOR_INFO + "층" : ""}`}
+                    </p>
                 </div>
+
+                {/* 대표자 이름 */}
                 <div className="py-4">
                     <fieldset className="border border-[#7864F9] px-2 pt-2 pb-4 rounded-md">
                         <legend className={legendCls}>대표자 이름</legend>
                         <input
                             className="w-full text-black outline-none"
-                            // value={bsName}
-                            // onChange={(e) => setBsName(e.target.value)}
+                            value={bsName}
+                            onChange={(e) => setBsName(e.target.value)}
                             autoComplete="name"
                             placeholder="실명으로 작성해주세요."
                         />
                     </fieldset>
                 </div>
+
+                {/* 사업자등록번호(숫자 10자리) */}
                 <div className="pb-6">
                     <fieldset className="flex-1 border border-[#7864F9] px-2 pt-2 pb-4 rounded-md">
                         <legend className={legendCls}>사업자등록번호</legend>
@@ -75,15 +126,16 @@ const AdsRegistSelf6 = ({
                             type="text"
                             inputMode="numeric"
                             pattern="[0-9]*"
-                            maxLength={10} // 국내 사업자번호 10자리
-                            // value={bsNum}
-                            // onChange={(e) => setBsNum(e.target.value.replace(/[^0-9]/g, ""))}
+                            maxLength={10}
+                            value={bsNum}
+                            onChange={(e) => setBsNum(e.target.value.replace(/[^0-9]/g, ""))}
                             autoComplete="off"
-                            placeholder="123-45-67890"
+                            placeholder="1234567890"
                         />
                     </fieldset>
                 </div>
 
+                {/* 업종 선택 */}
                 <div className="pb-4">
                     <p className="text-gray-400">업종입력</p>
                 </div>
@@ -100,10 +152,10 @@ const AdsRegistSelf6 = ({
                         detailCategories={detailCategories}
                     />
                 </div>
+
+                {/* 세부업종/태그 */}
                 <fieldset className="border border-[#7864F9] px-2 pt-2 pb-4 w-full rounded-md">
-                    <legend className="text-xs text-[#7864F9] px-1">
-                        세부업종/주요 판매상품
-                    </legend>
+                    <legend className="text-xs text-[#7864F9] px-1">세부업종/주요 판매상품</legend>
                     <input
                         className="w-full text-black outline-none"
                         placeholder="예) 숙성 고기"
@@ -111,20 +163,17 @@ const AdsRegistSelf6 = ({
                         onChange={(e) => setRegisterTag(e.target.value)}
                     />
                 </fieldset>
-
             </div>
 
-
-
-
-            {/* 하단 다음 버튼 */}
+            {/* 하단 버튼 */}
             <div className="pt-8">
                 <button
-                    onClick={onNext}
-                    className={`w-full py-3 rounded-lg text-base font-semibold flex items-center justify-center gap-2 transition ${canGoNext ? "bg-[#7864F9] text-white" : "bg-gray-200 text-white cursor-not-allowed"
+                    onClick={onSubmit}
+                    disabled={loading}
+                    className={`w-full py-3 rounded-lg text-base font-semibold flex items-center justify-center gap-2 transition ${loading || enabled ? "bg-gray-200 text-white cursor-not-allowed" : "bg-[#7864F9] text-white"
                         }`}
                 >
-                    다음
+                    {loading ? "처리 중…" : "다음"}
                 </button>
             </div>
         </div>

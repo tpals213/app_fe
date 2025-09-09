@@ -130,8 +130,7 @@ const AdsRegistSelf2 = ({ onBack, onNext, onResend, initInfo, goToStep }) => {
                             : "인증번호가 발송되었습니다."}
                     </p>
                     <span
-                        className={`text-sm ${isExpired ? "text-red-500" : "text-gray-500"
-                            }`}
+                        className={`text-sm font-semibold text-red-500`}
                     >
                         유효시간 {mmss}
                     </span>
