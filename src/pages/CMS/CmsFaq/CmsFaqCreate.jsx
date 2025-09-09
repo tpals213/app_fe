@@ -130,7 +130,7 @@ const CmsFaqCreate = () => {
                     <LeftNav activeKey="faq" />
 
                     {/* Right content */}
-                    <div className="flex-1 min-w-0">
+                    <div className="flex-1 min-w-0 bg-neutral-50/70">
                         {/* Top header */}
 
                         <main
@@ -143,35 +143,13 @@ const CmsFaqCreate = () => {
                                     >
                                         FAQ
                                     </button>
-                                    {" >"} {faq ? "FAQ 수정" : "FAQ 작성"}
+                                    {" >"} {faq ? "상세" : "등록"}
                                 </h2>
                             </div>
 
                             {error && <div className="text-green-600 pb-4">{error}</div>}
 
-                            <form onSubmit={handleSubmit} className="space-y-4">
-                                <div>
-                                    <label htmlFor="title" className="block text-sm font-medium text-gray-700">질문</label>
-                                    <input
-                                        type="text"
-                                        id="title"
-                                        value={title}
-                                        onChange={(e) => setTitle(e.target.value)}
-                                        className="block w-full p-2 border rounded-lg"
-                                    />
-                                </div>
-
-                                <div>
-                                    <label htmlFor="content" className="block text-sm font-medium text-gray-700">답변</label>
-                                    <textarea
-                                        id="content"
-                                        value={content}
-                                        onChange={(e) => setContent(e.target.value)}
-                                        rows="15"
-                                        className="block w-full p-2 border rounded-lg"
-                                    />
-                                </div>
-
+                            <form onSubmit={handleSubmit} className="space-y-4">                                
                                 <div>
                                     <label htmlFor="tag" className="block text-sm font-medium text-gray-700">카테고리</label>
                                     <select
@@ -197,34 +175,62 @@ const CmsFaqCreate = () => {
                                         />
                                     )}
                                 </div>
+                                
+                                <div>
+                                    <label htmlFor="title" className="block text-sm font-medium text-gray-700">질문</label>
+                                    <input
+                                        type="text"
+                                        id="title"
+                                        value={title}
+                                        onChange={(e) => setTitle(e.target.value)}
+                                        className="block w-full p-2 border rounded-lg"
+                                    />
+                                </div>
+
+                                <div>
+                                    <label htmlFor="content" className="block text-sm font-medium text-gray-700">답변</label>
+                                    <textarea
+                                        id="content"
+                                        value={content}
+                                        onChange={(e) => setContent(e.target.value)}
+                                        rows="15"
+                                        className="block w-full p-2 border rounded-lg"
+                                    />
+                                </div>
+
 
                                 {/* 버튼 영역 */}
-                                <div className="flex justify-end gap-4 pt-4">
-                                    <button
-                                        type="button"
-                                        onClick={handleGoToList}
-                                        className="px-4 py-2 bg-gray-400 text-white rounded-lg hover:bg-gray-500"
-                                    >
-                                        목록
-                                    </button>
+                                <div className="flex items-center gap-4 pt-4">
+                                    <div className="flex-1" />
+                                    <div className="flex gap-4">                                    
+                                        <button
+                                            type="submit"
+                                            disabled={loading}
+                                            className="px-4 py-2 bg-violet-200 text-violet-600 rounded-lg disabled:opacity-50"
+                                        >
+                                            {loading ? "대기" : (faq ? "저장" : "등록")}
+                                        </button>
 
-                                    {faq && (
                                         <button
                                             type="button"
-                                            className="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600"
-                                            onClick={(e) => { e.preventDefault(); handleDelete(faq.faq_id); }}
+                                            onClick={handleGoToList}
+                                            className="px-4 py-2 bg-gray-200 text-gray-600 rounded-lg"
                                         >
-                                            삭제
+                                            이전
                                         </button>
-                                    )}
-
-                                    <button
-                                        type="submit"
-                                        disabled={loading}
-                                        className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
-                                    >
-                                        {loading ? "대기" : "저장"}
-                                    </button>
+                                    </div>
+                                
+                                    <div className="flex-1 flex justify-end">
+                                        {faq && (
+                                            <button
+                                                type="button"
+                                                className="px-4 py-2 bg-gray-300 text-gray-600 rounded-lg"
+                                                onClick={(e) => { e.preventDefault(); handleDelete(faq.faq_id); }}
+                                            >
+                                                삭제
+                                            </button>
+                                        )}
+                                    </div>
                                 </div>
                             </form>
 

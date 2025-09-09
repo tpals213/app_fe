@@ -276,7 +276,7 @@ const CmsNotice = ( {type = "admin"} ) => {
                                     ) : (
                                         <table className="w-full table-fixed">
                                             <colgroup>
-                                                <col className="w-4" />
+                                                <col className="w-8" />
                                                 <col className="w-16" />
                                                 <col className="w-20" />
                                                 <col />
@@ -287,7 +287,7 @@ const CmsNotice = ( {type = "admin"} ) => {
                                             <thead className="bg-neutral-50 text-sm text-neutral-600">
                                                 <tr>
                                                     <th className="px-3 py-2 text-left">
-                                                        <input type="checkbox" checked={allChecked} onChange={toggleAll} />
+                                                        <input type="checkbox" checked={allChecked} onChange={toggleAll} className="w-5 h-5" />
                                                     </th>
                                                     <th className="px-3 py-2 text-center">번호</th>
                                                     <th className="px-3 py-2 text-left">노출여부</th>
@@ -309,6 +309,7 @@ const CmsNotice = ( {type = "admin"} ) => {
                                                                 checked={selectedIds.has(n.notice_no)}
                                                                 onChange={() => toggleOne(n.notice_no)}
                                                                 onClick={(e) => e.stopPropagation()}
+                                                                className="w-5 h-5"
                                                             />
                                                         </td>
                                                         <td className="px-3 py-2 text-center">{notices.length - idx}</td>
@@ -319,7 +320,7 @@ const CmsNotice = ( {type = "admin"} ) => {
                                                                 {n.notice_title}
                                                             </span>
                                                         </td>
-                                                        <td className="px-3 py-2 text-center">{n.readcount ?? n.view_cnt ?? 0}</td>
+                                                        <td className="px-3 py-2 text-center">{n.views ?? 0}</td>
                                                         <td className="px-3 py-2 text-left">{n.create_user ?? n.writer ?? "admin"}</td>
                                                         <td className="px-3 py-2">{formatDate(n.updated_at ?? n.created_at)}</td>
                                                     </tr>

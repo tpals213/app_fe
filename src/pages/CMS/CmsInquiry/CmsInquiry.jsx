@@ -1,4 +1,3 @@
-// src/pages/CmsInquiry/CmsInquiry.jsx
 import React, { useEffect, useMemo, useState, useCallback } from "react";
 import axios from "axios";
 import LeftNav from "../CommonComponents/LeftNav";
@@ -42,7 +41,6 @@ const CmsInquiry = ({ type  = "admin" }) => {
             const looksHtml = typeof res.data === "string" || ct.includes("text/html");
 
             if (res.status >= 200 && res.status < 300 && !looksHtml && Array.isArray(res.data)) {
-                console.log("[CmsInquiry] fetched count =", res.data.length);
                 setList(res.data.map(normalizeInquiry));
                 return;
             }
@@ -260,7 +258,7 @@ const CmsInquiry = ({ type  = "admin" }) => {
                     <LeftNav activeKey="inquiry" />
 
                     {/* Right content */}
-                    <div className="flex-1 min-w-0">
+                    <div className="flex-1 min-w-0 bg-neutral-50/70">
 
                         <main className="pt-12 flex flex-col gap-4 p-4 overflow-x-hidden w-full">
                             <section className="p-4">
@@ -301,7 +299,7 @@ const CmsInquiry = ({ type  = "admin" }) => {
                                                         : "bg-gray-100 text-gray-700 border-gray-200 hover:bg-gray-200"
                                                 }`}
                                             >
-                                                {s === "All" ? "전체" : s === "pending" ? "대기" : "답변완료"}
+                                                {s === "All" ? "전체" : s === "pending" ? "대기" : "완료"}
                                             </button>
                                         ))}
                                     </div>
@@ -311,20 +309,22 @@ const CmsInquiry = ({ type  = "admin" }) => {
                                 <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
                                     <table className="w-full table-auto">
                                         <colgroup>
+                                            <col className="w-20" />
                                             <col className="w-24" />
                                             <col className="w-40" />
                                             <col />
-                                            <col className="w-32" />
-                                            <col className="w-32" />
+                                            <col className="w-24" />
+                                            <col className="w-40" />
                                         </colgroup>
 
                                         <thead className="bg-gray-50 text-gray-600 text-sm">
                                             <tr>
-                                                <th className="text-center font-medium px-4 py-3">상태</th>
-                                                <th className="text-center font-medium px-4 py-3">카테고리</th>
-                                                <th className="text-center font-medium px-4 py-3">내용</th>
+                                                <th className="text-center font-medium px-4 py-3">번호</th>
+                                                <th className="text-center font-medium px-4 py-3">처리상태</th>
+                                                <th className="text-left font-medium px-4 py-3">문의 종류</th>
+                                                <th className="text-left font-medium px-4 py-3">내용</th>
+                                                <th className="text-left font-medium px-4 py-3">이름</th>
                                                 <th className="text-center font-medium px-4 py-3">접수일</th>
-                                                <th className="text-center font-medium px-4 py-3">답변일</th>
                                             </tr>
                                         </thead>
 
@@ -342,7 +342,7 @@ const CmsInquiry = ({ type  = "admin" }) => {
                                                     </td>
                                                 </tr>
                                             ) : (
-                                                pagedList.map((row) => (
+                                                pagedList.map((row, index) => (
                                                     <tr
                                                         key={row.id}
                                                         className="border-t border-gray-100 hover:bg-gray-50 cursor-pointer"
@@ -354,37 +354,42 @@ const CmsInquiry = ({ type  = "admin" }) => {
                                                         role="button"
                                                     >
                                                         <td className="px-4 py-3 text-center align-top">
-                                                            <span
-                                                                className={`inline-flex items-center rounded-md px-2 py-1 text-xs ${
-                                                                    row.status === "answered"
-                                                                        ? "bg-green-100 text-green-700"
-                                                                        : "bg-amber-100 text-amber-700"
-                                                                }`}
-                                                            >
-                                                                {row.status === "answered" ? "답변완료" : "대기"}
+                                                            <span className="inline-flex items-center text-xs text-gray-700">
+                                                                {pagedList.length - index}
                                                             </span>
                                                         </td>
                                                         <td className="px-4 py-3 text-center align-top">
-                                                            <span className="inline-flex items-center rounded-md bg-gray-100 px-2 py-1 text-xs text-gray-700">
+                                                            <span
+                                                                className={`inline-flex items-center rounded-xl px-3 py-1 text-xs ${
+                                                                    row.status === "answered"
+                                                                        ? "bg-gray-100 text-gray-700"
+                                                                        : "bg-violet-500/10 text-violet-500"
+                                                                }`}
+                                                            >
+                                                                {row.status === "answered" ? "완료" : "대기"}
+                                                            </span>
+                                                        </td>
+                                                        <td className="px-4 py-3 text-left align-top">
+                                                            <span className="inline-flex items-center text-xs text-gray-700">
                                                                 {row.category}
                                                             </span>
                                                         </td>
                                                         <td className="px-4 py-3 align-top">
-                                                            <div className="text-gray-900 font-medium line-clamp-1" title={row.title}>
+                                                            <div className="text-[#008CFF] underline font-medium line-clamp-1" title={row.title}>
                                                                 {row.title}
                                                             </div>
-                                                            <div className="text-gray-600 line-clamp-2 whitespace-pre-line">
+                                                            {/* <div className="text-gray-600 line-clamp-2 whitespace-pre-line">
                                                                 {row.content_preview || row.content}
                                                             </div>
                                                             <div className="text-xs text-gray-400 pt-1">
                                                                 {row.name} · {row.email} {row.phone ? `· ${row.phone}` : ""}
-                                                            </div>
+                                                            </div> */}
+                                                        </td>
+                                                        <td className="px-4 py-3 text-left align-top text-gray-500">
+                                                            {row.name}
                                                         </td>
                                                         <td className="px-4 py-3 text-center align-top text-gray-500">
                                                             {formatDate(row.created_at)}
-                                                        </td>
-                                                        <td className="px-4 py-3 text-center align-top text-gray-500">
-                                                            {row.answered_at ? formatDate(row.answered_at) : "-"}
                                                         </td>
                                                     </tr>
                                                 ))
@@ -431,9 +436,9 @@ const CmsInquiry = ({ type  = "admin" }) => {
 
                     {/* 우측 상세 패널 */}
                     {openDetail && current && (
-                        <div className="w-[38rem] max-w-[90vw] border-l bg-white h-[calc(100vh-2rem)] mt-4 mr-4 rounded-xl shadow-xl fixed right-0 top-0 overflow-hidden flex flex-col">
+                        <div className="w-[40rem] max-w-[90vw] border-l bg-neutral-50 h-[calc(100vh-2rem)] mt-4 mr-4 rounded-xl shadow-xl fixed right-0 top-0 overflow-hidden flex flex-col">
                             <div className="flex items-center justify-between px-4 py-3 border-b">
-                                <h3 className="text-lg font-semibold">문의 상세</h3>
+                                <h3 className="text-2xl font-extrabold">1:1 문의 {">"} 상세</h3>
                                 <button
                                     onClick={() => setOpenDetail(false)}
                                     className="px-3 py-1.5 rounded-md border hover:bg-gray-50"
@@ -443,47 +448,116 @@ const CmsInquiry = ({ type  = "admin" }) => {
                             </div>
 
                             <div className="flex-1 overflow-y-auto p-4 space-y-4">
-                                {/* 메타 */}
-                                <div className="grid grid-cols-2 gap-2 text-sm">
-                                    <div><span className="text-gray-500">상태</span> : {current.status === "answered" ? "답변완료" : "대기"}</div>
-                                    <div><span className="text-gray-500">카테고리</span> : {current.category}</div>
-                                    <div><span className="text-gray-500">이름</span> : {current.name}</div>
-                                    <div><span className="text-gray-500">이메일</span> : {current.email}</div>
-                                    <div><span className="text-gray-500">연락처</span> : {current.phone || "-"}</div>
-                                    <div><span className="text-gray-500">접수일</span> : {formatDate(current.created_at)}</div>
-                                    <div><span className="text-gray-500">답변일</span> : {current.answered_at ? formatDate(current.answered_at) : "-"}</div>
+                                <div className="text-lg text-black font-extrabold">회원 기본 정보</div>
+                                <div className="border rounded-lg overflow-hidden">
+                                    <table className="w-full table-fixed text-sm border-collapse">
+                                        <colgroup>
+                                            <col className="w-28 md:w-32" />
+                                            <col />
+                                            <col className="w-28 md:w-32" />
+                                            <col />
+                                        </colgroup>
+                                        <tbody className="divide-y divide-gray-200">
+                                            <tr>
+                                                <th scope="row" className="bg-gray-50 text-gray-500 font-medium text-left px-4 py-2">
+                                                    이름
+                                                </th>
+                                                <td className="px-4 py-2 border-l bg-white border-gray-200">
+                                                    {current.name || "-"}
+                                                </td>
+                                                <th scope="row" className="bg-gray-50 text-gray-500 font-medium text-left px-4 py-2 border-l border-gray-200">
+                                                    이메일
+                                                </th>
+                                                <td className="px-4 py-2 border-l bg-white border-gray-200 break-all">
+                                                    {current.email || "-"}
+                                                </td>
+                                            </tr>
+                                            <tr className="border-gray-200">
+                                                <th scope="row" className="bg-gray-50 text-gray-500 font-medium text-left px-4 py-2">
+                                                    휴대폰 번호
+                                                </th>
+                                                <td className="px-4 py-2 bg-white border-l border-gray-200">
+                                                    {current.phone || "-"}
+                                                </td>
+                                                <th scope="row" className="bg-gray-50 text-gray-500 font-medium text-left px-4 py-2 border-l border-gray-200">
+                                                    등록일시
+                                                </th>
+                                                <td className="px-4 py-2 bg-white border-l border-gray-200">
+                                                    {formatDate(current.created_at)}
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
                                 </div>
-
                                 {/* 내용 */}
-                                <div className="border rounded-lg p-3">
-                                    <div className="text-sm text-gray-500 mb-1">문의 내용</div>
-                                    <div className="whitespace-pre-line">{current.content || "-"}</div>
-                                </div>
-
-                                {/* 첨부 */}
-                                {current.attachments?.length > 0 && (
-                                    <div className="border rounded-lg p-3">
-                                        <div className="text-sm text-gray-500 mb-2">첨부파일</div>
-                                        <div className="flex flex-col gap-2">
-                                            {current.attachments.map((a, idx) => (
-                                                <a
-                                                    key={idx}
-                                                    href={a.url}
-                                                    target="_blank"
-                                                    rel="noreferrer"
-                                                    className="text-blue-600 hover:underline break-all"
-                                                >
-                                                    {a.filename}
-                                                </a>
-                                            ))}
-                                        </div>
-                                    </div>
-                                )}
+                                <div className="text-lg text-black font-extrabold mb-1">문의 내용</div>
+                                <table className="ring-2 rounded-md ring-gray-200 border-gray-200 border-collapse bg-white">
+                                    <tr className="border-b border-gray-200">
+                                        <th scope="row" className="bg-gray-50 text-gray-500 font-medium text-left px-4 py-3 whitespace-nowrap border-r border-gray-200">
+                                            문의 종류
+                                        </th>
+                                        <td className="px-4 py-2 w-full bg-white text-gray-800 border-r border-gray-200">
+                                            {current.category || "-"}
+                                        </td>
+                                    </tr>
+                                    <tr className="border-b border-gray-200">
+                                        <th scope="row" className="bg-gray-50 text-gray-500 font-medium text-left px-4 py-3 whitespace-nowrap border-r border-gray-200 align-top">
+                                            내용
+                                        </th>
+                                        <td colSpan={3} className="p-4">
+                                            <div className="rounded-lg border border-gray-200 bg-white p-4 min-h-[12rem] whitespace-pre-line break-words">
+                                                {current.content || "-"}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {/* 첨부 */}
+                                    <tr className="border-b border-gray-200">
+                                        <th scope="row" className="bg-gray-50 text-gray-500 font-medium text-left px-4 py-3 whitespace-nowrap border-r border-gray-200 align-top">
+                                            첨부 파일
+                                        </th>
+                                        <td colSpan={3} className="px-4 py-3">
+                                            {current.attachments?.length ? (
+                                                <div className="flex flex-wrap gap-x-4 gap-y-1">
+                                                    {current.attachments.map((a, i) => (
+                                                        <a
+                                                            key={i}
+                                                            href={a.url}
+                                                            target="_blank"
+                                                            rel="noreferrer noopener"
+                                                            className="text-blue-600 hover:underline break-all"
+                                                        >
+                                                            {a.filename}
+                                                        </a>
+                                                    ))}
+                                                </div>
+                                            ) : (
+                                                <span className="text-gray-400">첨부 없음</span>
+                                            )}
+                                        </td>
+                                    </tr>
+                                </table>
 
                                 {/* 관리자 답변 UI (임시 비활성화) */}
-                                {isAdmin ? (
-                                    <div className="border rounded-lg p-3">
-                                        <div className="text-sm text-gray-500 mb-2">답변</div>
+                                {isAdmin ? (                 
+                                    <div className="border-t">
+                                        <div className="text-2xl text-black font-extrabold pt-2">답변</div>
+                                        <div className="grid grid-cols-12 gap-4 pt-3">
+                                            <div className="col-span-12 md:col-span-4">
+                                                <label className="block text-m text-gray-500 pt-1">등록(수정)자</label>
+                                                <div className="w-full h-9 px-3 flex items-center rounded-md border border-gray-200 bg-white text-gray-500">
+                                                    {isAdmin ? "Admin" : (current.name || "-")}
+                                                </div>
+                                            </div>
+                                            
+                                            <div className="col-span-12 md:col-span-4">
+                                                <label className="block text-m text-gray-500 pt-1">등록(수정)일시</label>
+                                                <div className="w-full h-9 px-3 flex items-center rounded-md border border-gray-200 bg-white text-gray-500">
+                                                    {current.answered_at ? formatDate(current.answered_at) : formatDate(new Date())}
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div className="text-lg text-black font-extrabold pt-6">답변 내용</div>                                    
                                         <textarea
                                             className="w-full h-40 px-3 py-2 border rounded-lg"
                                             value={answerText}
@@ -508,7 +582,7 @@ const CmsInquiry = ({ type  = "admin" }) => {
                                         </div>
                                     </div>
                                 ) : (
-                                    <div className="border rounded-lg p-3">
+                                    <div className="border-t">
                                         <div className="text-sm text-gray-500 mb-2">답변</div>
                                         <div className="whitespace-pre-line min-h-[4rem]">
                                             {current.answer?.trim() ? current.answer : "아직 답변이 준비되지 않았습니다."}
@@ -516,6 +590,7 @@ const CmsInquiry = ({ type  = "admin" }) => {
                                     </div>
                                 )}
                             </div>
+                        
                         </div>
                     )}
                 </div>

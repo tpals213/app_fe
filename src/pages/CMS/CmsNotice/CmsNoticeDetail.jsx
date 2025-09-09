@@ -45,6 +45,13 @@ const CmsNoticeDetail = () => {
         }
     }, [notice, fetchById]);
 
+    const handleEdit = () => {
+        if (!notice?.notice_no) return;
+        navigate(`/cms/notice/edit/${notice.notice_no}`, {
+            state: { notice, type: "admin" }
+    });
+};
+
     const handleBackToList = () => {
         navigate("/cms/notice", { state: { type: "admin" } });
     };
@@ -85,6 +92,12 @@ const CmsNoticeDetail = () => {
                                         className="rounded-lg border px-4 py-2 text-sm hover:bg-gray-50"
                                     >
                                         목록
+                                    </button>
+                                    <button
+                                        onClick={handleEdit}                 // ✅ 수정 이동
+                                        className="rounded-lg border px-4 py-2 text-sm text-blue-600 hover:bg-blue-50"
+                                    >
+                                        수정
                                     </button>
                                     <span className="text-xl font-semibold mb-4 text-gray-400">
                                         {formatDate(notice.created_at)}

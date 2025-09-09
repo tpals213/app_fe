@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
+import axios from 'axios';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { FiArrowLeft } from 'react-icons/fi';
 //  import { X } from "lucide-react";
@@ -16,6 +17,19 @@ const AdsNoticeDetail = () => {
     const location = useLocation();
     const { notice, storeBusinessNumber, type } = location.state || {};
     const navigate = useNavigate();
+
+    // 개발모드 StrictMode 중복 실행 방지 (1회 가드)
+    const sentRef = useRef(false);
+
+    useEffect(() => {
+        if (sentRef.current) return;                 // 이미 보냈으면 중단
+        if (!notice?.notice_no) return;              // 공지번호 없으면 중단
+        if (type === "admin") return;                // CMS에서 열면 증가 금지
+
+        sentRef.current = true;                      // 이후 중복 방지
+        axios.post(`${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/notice/view/${notice.notice_no}`)
+            .catch(() => {});                        // 실패 무시(UX 영향 없음)
+    }, [notice?.notice_no, type]);
 
     if (!notice) {
         return <div>공지사항을 찾을 수 없습니다.</div>;

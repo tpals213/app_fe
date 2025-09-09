@@ -95,6 +95,9 @@ const CmsFaq = () => {
     const day = String(dt.getDate()).padStart(2, "0");
     return `${y}-${m}-${day}`;
   };
+  
+  const totalCount = filteredFaqs.length;
+  const post = (v) => (v === true || v === 1 || v === "Y" || v === "y") ? "Y" : "N";
 
   return (
     <div className="min-h-screen bg-neutral-50">
@@ -104,7 +107,7 @@ const CmsFaq = () => {
           <LeftNav activeKey="faq" />
 
           {/* Right content */}
-          <div className="flex-1 min-w-0">
+          <div className="flex-1 min-w-0 bg-neutral-50/70">
 
             <main className="pt-12 flex flex-col gap-4 p-4 overflow-x-hidden w-full">
               <section className="p-4">
@@ -156,18 +159,26 @@ const CmsFaq = () => {
                 <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
                   <table className="w-full table-fixed">
                     <colgroup>
-                      <col className="w-[10vw]" />
-                      <col className="w-[10vw]" />
+                      <col className="w-[50px]" />
+                      <col className="w-[70px]" />
+                      <col className="w-[12vw]" />
                       <col />
-                      <col className="w-[10vw]" />
+                      {/* <col className="w-[10vw]" />                       */}
+                      {/* <col className="w-[6vw]" /> */}
+                      <col className="w-[120px]" />
+                      <col className="w-[120px]" />
                     </colgroup>
 
                     <thead className="bg-gray-50 text-gray-600 text-sm">
                       <tr>
-                        <th className="text-center font-medium px-4 py-3">카테고리</th>
-                        <th className="text-center font-medium px-4 py-3">제목</th>
-                        <th className="text-center font-medium px-4 py-3">내용</th>
-                        <th className="text-center font-medium px-4 py-3">등록일</th>
+                        <th className="text-center font-medium px-2 py-3">번호</th>
+                        <th className="text-center font-medium px-2 py-3">노출여부</th>
+                        <th className="text-left font-medium px-2 py-3">카테고리</th>
+                        <th className="text-left font-medium px-2 py-3">제목</th>
+                        {/* <th className="text-center font-medium px-4 py-3">내용</th> */}
+                        {/* <th className="text-center font-medium px-2 py-3">조회수</th> */}
+                        <th className="text-left font-medium px-2 py-3">등록(수정)자</th>
+                        <th className="text-left font-medium px-2 py-3">등록(수정)일</th>
 
                       </tr>
                     </thead>
@@ -182,7 +193,7 @@ const CmsFaq = () => {
                           <td colSpan={4} className="px-4 py-10 text-center text-gray-500">FAQ가 없습니다.</td>
                         </tr>
                       ) : (
-                        pagedFaqs.map((faq) => (
+                        pagedFaqs.map((faq, idx) => (
                           <tr
                             key={faq.faq_id}
                             className="border-t border-gray-100 hover:bg-gray-50 cursor-pointer"
@@ -191,25 +202,30 @@ const CmsFaq = () => {
                             tabIndex={0}
                             role="button"
                           >
-                            <td className="px-4 py-3 align-top text-center">
-                              <span className="inline-flex items-center rounded-md bg-gray-100 px-2 py-1 text-xs text-gray-700">
+                            <td className="px-2 py-3 text-center align-top text-gray-500">
+                              {totalCount - ((page - 1) * PAGE_SIZE) - idx}
+                            </td>
+                            <td className="px-2 py-2 text-center">{post(faq.is_active === "Y") ? "Y" : "N"}</td>
+                            <td className="px-2 py-3 align-top text-left">
+                              <span className="inline-flex items-center text-gray-700">
                                 {faq.category_name || "미분류"}
                               </span>
                             </td>
 
-                            <td className="px-4 py-3 align-top">
-                              <div className="font-semibold text-gray-900 text-left line-clamp-1" title={faq.question}>
+                            <td className="px-2 py-3 align-top">
+                              <div className="font-semibold text-sky-500 underline text-left line-clamp-1" title={faq.question}>
                                 {faq.question}
                               </div>
                             </td>
 
-                            <td className="px-4 py-3 align-top">
+                            {/* <td className="px-4 py-3 align-top">
                               <p className="text-gray-600 line-clamp-2 whitespace-pre-line">
                                 {faq.answer}
                               </p>
-                            </td>
-
-                            <td className="px-4 py-3 text-center align-top text-gray-500">
+                            </td> */}
+                            {/* <td className="px-2 py-2 text-center">{faq.readcount ?? faq.view_cnt ?? 0}</td> */}
+                            <td className="px-2 py-2 text-left">{faq.create_user ?? faq.writer ?? "admin"}</td>
+                            <td className="px-2 py-3 text-left align-top text-gray-500">
                               {formatDate(faq.created_at)}
                             </td>
                           </tr>
