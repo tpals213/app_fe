@@ -4,7 +4,24 @@ import ShopIndicator from "./detailComponents/ShopIndicator";
 
 const legendCls = "text-xs text-[#7864F9] px-1";
 
-export default function AdsRegistSelf4({ onNext }) {
+export default function AdsRegistSelf4({
+    onNext,
+    ocrResult,
+    inputRef,
+    file,
+    previewUrl,
+    error,
+    uploading,
+    verified,
+    progress,
+    verificationStatus,
+    onFileInputChange,
+    onDrop,
+    onDragOver,
+    onClearFile,
+    onUpload,
+    openPicker,
+}) {
     const [storeName, setStoreName] = useState("");
     const [zonecode, setZonecode] = useState("");       // 우편번호
     const [roadAddress, setRoadAddress] = useState(""); // 도로명 주소
@@ -121,10 +138,9 @@ export default function AdsRegistSelf4({ onNext }) {
                     {/* 도로명 주소 */}
                     <div
                         className="relative"
-                        onClick={() => setIsPostcodeOpen(true)}  // 라벨/칸 어디 눌러도 검색 모달
                     >
                         <input
-                            className="w-full border rounded-md p-2 text-sm bg-white cursor-pointer focus:outline-none focus:border-[#7864F9]"
+                            className="w-full border rounded-md p-2 text-sm bg-white focus:outline-none focus:border-[#7864F9]"
                             placeholder="도로명 주소를 선택해 주세요."
                             value={roadAddress}
                             readOnly
@@ -141,7 +157,6 @@ export default function AdsRegistSelf4({ onNext }) {
                             placeholder="우편번호를 입력해 주세요."
                             value={zonecode}
                             readOnly
-                            onClick={() => setIsPostcodeOpen(true)}
                         />
                         <button
                             type="button"
@@ -208,7 +223,7 @@ export default function AdsRegistSelf4({ onNext }) {
                     {loading ? (
                         <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
                     ) : (
-                        "검색"
+                        "확인"
                     )}
                 </button> */}
             </div>

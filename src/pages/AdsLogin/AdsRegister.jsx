@@ -43,9 +43,10 @@ export default function AdsRegister() {
   const [step5Items, setStep5Items] = useState([]);     // [{STORE_NAME, ROAD_NAME, ...}, ...]
   const [step6Shop, setStep6Shop] = useState(null);
   const [step7Seed, setStep7Seed] = useState(null);   // {storeName, zonecode, roadAddress, detailAddress}
+  const [ocrResult, setOcrResult] = useState(null);
 
   // Store1 훅
-  const store1 = useStore1Verification();
+  const storeInfo = useStore1Verification();
 
   // /resume 라우팅 훅
   const { resumeAndRoute } = useResumeRouter({ navigate, APPROVED_STEP_INDEX, setStepIndex });
@@ -93,7 +94,7 @@ export default function AdsRegister() {
   const steps = [
     { Component: Step0 },
     { Component: Step1 },
-    { Component: Step2, props: { setIsNextEnabled } },
+    { Component: Step2, props: { setIsNextEnabled, targetSelf4: null } },
     { Component: Step3, props: { targetStore1: null } },
     { Component: Self1 },
     { Component: Self2, props: { initInfo } },
@@ -122,17 +123,19 @@ export default function AdsRegister() {
         setRegisterTag,
         shop: step6Shop,
         targetSelf4: null,
-        targetStep4: null,
+        targetStep8: null,
       }
     },
     { Component: Self7, props: { seed: step7Seed } },
     {
       Component: Store1,
       props: {
-        ...store1, // inputRef, file, previewUrl, error, uploading, verified, progress, verificationStatus, bsName, setBsName, bsNum, setBsNum, onFileInputChange, onDrop, onDragOver, onClearFile, onUpload, openPicker, canGoNext
+        ...storeInfo, // inputRef, file, previewUrl, error, uploading, verified, progress, verificationStatus, bsName, setBsName, bsNum, setBsNum, onFileInputChange, onDrop, onDragOver, onClearFile, onUpload, openPicker, canGoNext
+        setOcrResult,
+        targetStore2: null,
       }
     },
-    { Component: Store2 },
+    { Component: Store2, props: { ...storeInfo, ocrResult } },
     { Component: Store3 },
     { Component: Store4, props: { registerTag, setRegisterTag } },
     { Component: Step4, props: { goToMain } },
@@ -143,12 +146,14 @@ export default function AdsRegister() {
   const indexOf = (Cmp) => steps.findIndex((s) => s.Component === Cmp);
 
   // ✅ target 인덱스 주입 (steps 선언 후에 안전하게 주입)
+  steps[indexOf(Step2)].props.targetSelf4 = indexOf(Self4);
   steps[indexOf(Step3)].props.targetStore1 = indexOf(Store1);
   steps[indexOf(Self4)].props.targetSelf5 = indexOf(Self5);
   steps[indexOf(Self5)].props.targetSelf6 = indexOf(Self6);
   steps[indexOf(Self4)].props.targetSelf7 = indexOf(Self7);
-  steps[indexOf(Self6)].props.targetStep4 = indexOf(Step4);
-  steps[indexOf(Self6)].props.targetSelf4 = indexOf(Self4);
+  steps[indexOf(Self6)].props.targetStep8 = indexOf(Step8);
+  // steps[indexOf(Self6)].props.targetSelf4 = indexOf(Self4);
+  steps[indexOf(Store1)].props.targetStore2 = indexOf(Store2);
 
   if (booting) return <div className="h-screen flex items-center justify-center">로딩…</div>;
 

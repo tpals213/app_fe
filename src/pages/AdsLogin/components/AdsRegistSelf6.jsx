@@ -2,8 +2,8 @@
 import React, { useState } from "react";
 import axios from 'axios';
 import StepIndicator from "./detailComponents/StepIndicator";
-import CategorySelect from "../../../assets/components/CategorySelect";
-import { useCategories } from "../../../hooks/useCategories";
+// import CategorySelect from "../../../assets/components/CategorySelect";
+// import { useCategories } from "../../../hooks/useCategories";
 
 const legendCls = "text-xs text-[#7864F9] px-1";
 
@@ -12,20 +12,20 @@ const AdsRegistSelf6 = ({
     registerTag,
     setRegisterTag,
     goToStep,
-    targetStep4,
+    targetStep8,
     targetSelf4,
 }) => {
     const [bsName, setBsName] = useState("");
     const [bsNum, setBsNum] = useState("");
     const [loading, setLoading] = useState(false);
 
-    const {
-        mainCategory, setMainCategory, mainCategories,
-        subCategory, setSubCategory, subCategories,
-        detailCategory, setDetailCategory, detailCategories,
-    } = useCategories();
+    // const {
+    //     mainCategory, setMainCategory, mainCategories,
+    //     subCategory, setSubCategory, subCategories,
+    //     detailCategory, setDetailCategory, detailCategories,
+    // } = useCategories();
 
-    const enabled = !bsName || !bsNum || !mainCategory || !subCategory || !detailCategory || !registerTag
+    const enabled = !bsName || !bsNum || !registerTag
 
     // 초기값 주입
     // useEffect(() => {
@@ -63,7 +63,7 @@ const AdsRegistSelf6 = ({
 
             if (res?.data === true) {
                 // 성공 → Step4로
-                if (typeof targetStep4 === "number") goToStep(targetStep4);
+                if (typeof targetStep8 === "number") goToStep(targetStep8);
             } else {
                 // 실패 → Self4로
                 if (typeof targetSelf4 === "number") goToStep(targetSelf4);
@@ -136,7 +136,7 @@ const AdsRegistSelf6 = ({
                 </div>
 
                 {/* 업종 선택 */}
-                <div className="pb-4">
+                {/* <div className="pb-4">
                     <p className="text-gray-400">업종입력</p>
                 </div>
                 <div className="w-full flex gap-4 pb-4">
@@ -151,7 +151,7 @@ const AdsRegistSelf6 = ({
                         setDetailCategory={setDetailCategory}
                         detailCategories={detailCategories}
                     />
-                </div>
+                </div> */}
 
                 {/* 세부업종/태그 */}
                 <fieldset className="border border-[#7864F9] px-2 pt-2 pb-4 w-full rounded-md">

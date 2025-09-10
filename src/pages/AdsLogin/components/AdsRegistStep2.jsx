@@ -4,7 +4,7 @@ import StepIndicator from "./detailComponents/StepIndicator"; // Assuming you ha
 import BottomSheet from "../../AutoMarketing/components/detailComponents/BottomSheet/BottomSheet";
 import DetailPolicy from "./detailComponents/DetailPolicy"; // Component to show detailed policy
 
-const AdsRegistStep2 = ({ setIsNextEnabled, onNext }) => {
+const AdsRegistStep2 = ({ setIsNextEnabled, onNext, goToStep, targetSelf4 }) => {
     const [agreeAll, setAgreeAll] = useState(false);
     const [policyOpen, setPolicyOpen] = useState(false);
     const [policyType, setPolicyType] = useState("tos"); // 'tos' | 'privacy' | 확장 가능
@@ -98,7 +98,7 @@ const AdsRegistStep2 = ({ setIsNextEnabled, onNext }) => {
 
             <div className="pt-8">
                 <button
-                    onClick={onNext}
+                    onClick={() => goToStep(targetSelf4)}
                     disabled={!agreeAll}
                     className={`w-full py-3 rounded-lg text-base font-semibold flex items-center justify-center gap-2 transition
                     ${agreeAll ? "bg-[#7864F9] text-white" : "bg-gray-200 text-white cursor-not-allowed"}

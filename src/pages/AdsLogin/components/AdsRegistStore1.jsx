@@ -1,6 +1,7 @@
 import React from "react";
 import ShopIndicator from "./detailComponents/ShopIndicator";
 import { FiHelpCircle } from "react-icons/fi";
+import axios from "axios";
 
 const MAX_SIZE_MB = 10;
 
@@ -11,22 +12,53 @@ const AdsRegistStore1 = ({
     file,
     previewUrl,
     error,
-    uploading,
-    verified,
-    progress,
-    verificationStatus,
-    bsName,
-    setBsName,
-    bsNum,
-    setBsNum,
     onFileInputChange,
     onDrop,
     onDragOver,
     onClearFile,
-    onUpload,
     openPicker,
-    canGoNext,
+    setOcrResult,
+    goToStep,
+    targetStore2,
 }) => {
+    const [loading, setLoading] = React.useState(false);
+
+    // 다음 누르면 이미지를 백엔드로 보내서 OCR 실행
+    const ocrSubmit = async () => {
+        if (loading) return;
+        if (!file) {
+            alert("파일을 선택해주세요.");
+            return;
+        }
+        setLoading(true);
+
+        try {
+            const form = new FormData();
+            form.append("file", file)
+
+            const res = await axios.post(
+                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/store/ocr`, form, {
+                headers: { "Content-Type": "multipart/form-data" },
+            });
+
+            const data = res?.data || {};
+            setOcrResult(data);
+
+            // 성공 시 store2로 OCR 출력 결과와 이미지 관련 정보를 다음 페이지로 전송
+            goToStep(targetStore2);
+        } catch (e) {
+            console.error("OCR 오류", e);
+            onClearFile?.();
+            alert("이미지 인식에 실패했습니다.");
+        } finally {
+            setLoading(false)
+        }
+
+
+        // 실패 시 재시도 권장
+    }
+
+
     return (
         <div className="flex flex-col min-h-screen px-6 pb-32">
             <div className="min-h-[60vh]">
@@ -37,7 +69,7 @@ const AdsRegistStore1 = ({
                         사업자 인증
                     </p>
                     <p className="font-pretendard text-sm leading-none tracking-tight text-gray-400">
-                        위즈마켓을 이용하기 위해서는 사업자 인증이 필요합니다. 
+                        위즈마켓을 이용하기 위해서는 사업자 인증이 필요합니다.
                     </p>
                 </div>
 
@@ -120,27 +152,6 @@ const AdsRegistStore1 = ({
 
                     {/* 에러 메시지 */}
                     {error && <div className="mt-3 text-sm text-red-500">{error}</div>}
-
-                    {/* 업로드 진행 & 결과 */}
-                    <div className="pt-4 flex items-center gap-3">
-                        <button
-                            type="button"
-                            onClick={onUpload}
-                            disabled={!file || uploading}
-                            className={`px-3 py-2 rounded-lg text-sm font-semibold transition ${!file || uploading ? "bg-gray-200 text-white cursor-not-allowed" : "bg-[#7864F9] text-white"
-                                }`}
-                        >
-                            {uploading ? "업로드 중..." : "사업자등록증 업로드"}
-                        </button>
-
-                        {uploading && (
-                            <div className="flex-1 h-2 rounded bg-gray-100 overflow-hidden">
-                                <div className="h-2 bg-[#7864F9] transition-all" style={{ width: `${progress}%` }} />
-                            </div>
-                        )}
-
-                        {verified && <span className="text-sm text-green-600">업로드 및 확인 완료</span>}
-                    </div>
                 </div>
 
                 <div className="relative inline-flex items-center gap-2 group pt-4">
@@ -164,18 +175,13 @@ const AdsRegistStore1 = ({
             {/* 하단 다음 버튼 */}
             <div className="pt-8">
                 <button
-                    onClick={onNext}
-                    className={`w-full py-3 rounded-lg text-base font-semibold flex items-center justify-center gap-2 transition ${canGoNext ? "bg-[#7864F9] text-white" : "bg-gray-200 text-white cursor-not-allowed"
+                    onClick={ocrSubmit}
+                    disabled={!file || loading}
+                    className={`w-full py-3 rounded-lg text-base font-semibold flex items-center justify-center gap-2 transition ${file && !loading ? "bg-[#7864F9] text-white" : "bg-gray-200 text-white cursor-not-allowed"
                         }`}
                 >
                     다음
                 </button>
-
-                {verificationStatus === "pending" && (
-                    <div className="mt-3 rounded-md bg-yellow-50 border border-yellow-200 text-yellow-800 px-3 py-2 text-sm text-center">
-                        서류가 접수되었습니다. <b>승인 대기중</b>입니다.
-                    </div>
-                )}
             </div>
         </div>
     );
