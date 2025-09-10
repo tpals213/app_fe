@@ -28,11 +28,11 @@ const AdsRegistSelf5 = ({ items = [], goToStep, setStep6Shop, targetSelf6 }) => 
                 ) : (
                     items.map((r, idx) => (
                         <ShopCard
-                            key={`${r.STORE_NAME}-${r.ROAD_NAME + " " + r.FLOOR_INFO + "층"}-${idx}`}
+                            key={`${r.STORE_NAME}-${[r.ROAD_NAME, r.FLOOR_INFO && `${r.FLOOR_INFO}층`].filter(Boolean).join(' ')}-${idx}`}
                             selected={selectedShop === idx}
                             onToggle={() => setSelectedShop(prev => (prev === idx ? null : idx))}
                             name={r.STORE_NAME}
-                            address={r.ROAD_NAME + " " + r.FLOOR_INFO + "층"}
+                            address={[r.ROAD_NAME, r.FLOOR_INFO && `${r.FLOOR_INFO}층`].filter(Boolean).join(' ')}
                             category={r.BIZ_DETAIL_CATEGORY_REP_NAME}
                         />
                     ))
