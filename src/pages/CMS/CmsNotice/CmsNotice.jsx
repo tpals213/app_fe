@@ -2,16 +2,10 @@ import React, { useEffect, useState, useCallback, useMemo } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
 import LeftNav from "../CommonComponents/LeftNav";
+import SortableTable from "../CommonComponents/SortableTable";
 import { FiPlus } from "react-icons/fi";
 
-const formatDate = (dateString) => {
-    const d = new Date(dateString);
-    if (isNaN(d)) return "";
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, "0");
-    const dd = String(d.getDate()).padStart(2, "0");
-    return `${y}-${m}-${dd}`;
-};
+
 
 const CmsNotice = ( {type = "admin"} ) => {
     const navigate = useNavigate();
@@ -49,12 +43,10 @@ const CmsNotice = ( {type = "admin"} ) => {
     const [startDate, setStartDate] = useState("");
     const [endDate, setEndDate] = useState("");
 
-    // ✅ 선택 삭제용 상태 추가
-    const [selectedIds, setSelectedIds] = useState(new Set());
-
     const [notices, setNotices] = useState([]);
     const [loading, setLoading] = useState(false);
     const [err, setErr] = useState("");
+    const [selectedIds, setSelectedIds] = useState(new Set());
 
     // ✅ fetch 함수 파라미터/쿼리스트링 지원으로 교체
     const fetchNotices = useCallback(async (params = {}) => {
@@ -74,6 +66,18 @@ const CmsNotice = ( {type = "admin"} ) => {
             setLoading(false);
         }
     }, [isAdmin]);
+
+    const tableData = useMemo(() => {
+        return (notices || []).map((n) => ({
+            id: n.notice_no,
+            title: n.notice_title ?? "",
+            writer: n.create_user ?? n.writer ?? "admin",
+            status: n.notice_post === "Y" ? "Y" : "N",
+            created_at: n.updated_at ?? n.created_at,
+            views: n.views ?? 0,
+            _raw: n, // 원본 보존(행 클릭 시 사용)
+        }));
+    }, [notices]);
 
     useEffect(() => {
         fetchNotices();
@@ -145,21 +149,82 @@ const CmsNotice = ( {type = "admin"} ) => {
     };
 
     // ✅ 전체/개별 체크 토글 추가
-    const allChecked = notices.length > 0 && selectedIds.size === notices.length;
+    const allChecked = useMemo(() => tableData.length > 0 && selectedIds.size === tableData.length,
+        [tableData.length, selectedIds]
+    );
 
-    const toggleAll = () => {
-        if (allChecked) setSelectedIds(new Set());
-        else setSelectedIds(new Set(notices.map((n) => n.notice_no)));
-    };
-
-    const toggleOne = (id) => {
+    const toggleAll = useCallback(() => {
         setSelectedIds((prev) => {
+            const shouldUncheck = prev.size === tableData.length;
+            return shouldUncheck ? new Set() : new Set(tableData.map(r => r.id));
+        });
+    }, [tableData]);
+
+    const toggleOne = useCallback((id) => {
+        setSelectedIds(prev => {
             const next = new Set(prev);
-            if (next.has(id)) next.delete(id);
-            else next.add(id);
+            next.has(id) ? next.delete(id) : next.add(id);
             return next;
         });
-    };
+    }, []);
+    // const allChecked = notices.length > 0 && selectedIds.size === notices.length;
+
+    // const toggleAll = () => {
+    //     if (allChecked) setSelectedIds(new Set());
+    //     else setSelectedIds(new Set(notices.map((n) => n.notice_no)));
+    // };
+
+    // const toggleOne = (id) => {
+    //     setSelectedIds((prev) => {
+    //         const next = new Set(prev);
+    //         if (next.has(id)) next.delete(id);
+    //         else next.add(id);
+    //         return next;
+    //     });
+    // };
+
+    const formatDate = useCallback((dateString) => {
+    // const formatDate = (dateString) => {
+        const d = new Date(dateString);
+        if (isNaN(d)) return "";
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const dd = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${dd}`;
+    // };
+    }, []);
+
+    const columns = useMemo(() => ([
+        {
+        key: "_select",
+        header: "",                 // 헤더 텍스트 없이
+        sortable: false,            // 정렬 비활성
+        headerRender: () => (       // 전체 선택 체크박스
+            <input
+                type="checkbox"
+                checked={allChecked}
+                onChange={toggleAll}
+                className="w-4 h-4"
+                aria-label="전체 선택"
+            />
+        ),
+        render: (_v, row) => (
+            <input
+                type="checkbox"
+                checked={selectedIds.has(row.id)}
+                onChange={(e) => { e.stopPropagation(); toggleOne(row.id); }}
+                onClick={(e) => e.stopPropagation()}
+                className="w-4 h-4"
+                aria-label="선택"
+            />
+        ),
+    },
+        { key: "_rownum", header: "번호", type: "number", sortable: true, render: (_v, _r, index) => index + 1, },
+        { key: "title", header: "제목", type: "string", render: (v) => <span className="line-clamp-1">{v}</span> },
+        { key: "writer", header: "작성자", type: "string" },
+        { key: "status", header: "상태", type: "string" },
+        { key: "created_at", header: "등록일", type: "date", render: (v) => formatDate(v) }
+    ]), [allChecked, selectedIds, toggleAll, toggleOne, formatDate]);
 
 
     const handleCreateClick = () => {
@@ -274,59 +339,67 @@ const CmsNotice = ( {type = "admin"} ) => {
                                     ) : notices.length === 0 ? (
                                         <div className="p-10 text-center text-gray-500">공지사항이 없습니다.</div>
                                     ) : (
-                                        <table className="w-full table-fixed">
-                                            <colgroup>
-                                                <col className="w-8" />
-                                                <col className="w-16" />
-                                                <col className="w-20" />
-                                                <col />
-                                                <col className="w-20" />
-                                                <col className="w-20" />
-                                                <col className="w-40" />
-                                            </colgroup>
-                                            <thead className="bg-neutral-50 text-sm text-neutral-600">
-                                                <tr>
-                                                    <th className="px-3 py-2 text-left">
-                                                        <input type="checkbox" checked={allChecked} onChange={toggleAll} className="w-5 h-5" />
-                                                    </th>
-                                                    <th className="px-3 py-2 text-center">번호</th>
-                                                    <th className="px-3 py-2 text-left">노출여부</th>
-                                                    <th className="px-3 py-2 text-left">제목</th>
-                                                    <th className="px-3 py-2 text-center">조회수</th>
-                                                    <th className="px-3 py-2 text-left">작성자</th>
-                                                    <th className="px-3 py-2 text-left">등록(수정)일시</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody className="divide-y">
-                                                {notices.map((n, idx) => (
-                                                    <tr
-                                                        key={n.notice_no}
-                                                        className="hover:bg-neutral-50"
-                                                    >
-                                                        <td className="px-3 py-2" onClick={(e) => e.stopPropagation()}>
-                                                            <input
-                                                                type="checkbox"
-                                                                checked={selectedIds.has(n.notice_no)}
-                                                                onChange={() => toggleOne(n.notice_no)}
-                                                                onClick={(e) => e.stopPropagation()}
-                                                                className="w-5 h-5"
-                                                            />
-                                                        </td>
-                                                        <td className="px-3 py-2 text-center">{notices.length - idx}</td>
-                                                        <td className="px-3 py-2 text-center">{(n.notice_post === "Y") ? "Y" : "N"}</td>
-                                                        <td className="px-3 py-2 cursor-pointer"
-                                                        onClick={() => handleNoticeClick(n)}>
-                                                            <span className="text-blue-600 underline-offset-2 hover:underline truncate inline-block max-w-full">
-                                                                {n.notice_title}
-                                                            </span>
-                                                        </td>
-                                                        <td className="px-3 py-2 text-center">{n.views ?? 0}</td>
-                                                        <td className="px-3 py-2 text-left">{n.create_user ?? n.writer ?? "admin"}</td>
-                                                        <td className="px-3 py-2">{formatDate(n.updated_at ?? n.created_at)}</td>
-                                                    </tr>
-                                                ))}
-                                            </tbody>
-                                        </table>
+                                        <SortableTable
+                                            data={tableData}
+                                            columns={columns}
+                                            defaultSort={{ key: "created_at", dir: "desc" }}
+                                            rowKey="id"
+                                            onRowClick={(row) => handleNoticeClick(row._raw)}
+                                            rowClassName={() => "border-t border-gray-100"}
+                                        />
+                                        // <table className="w-full table-fixed">
+                                        //     <colgroup>
+                                        //         <col className="w-8" />
+                                        //         <col className="w-16" />
+                                        //         <col className="w-20" />
+                                        //         <col />
+                                        //         <col className="w-20" />
+                                        //         <col className="w-20" />
+                                        //         <col className="w-40" />
+                                        //     </colgroup>
+                                        //     <thead className="bg-neutral-50 text-sm text-neutral-600">
+                                        //         <tr>
+                                        //             <th className="px-3 py-2 text-left">
+                                        //                 <input type="checkbox" checked={allChecked} onChange={toggleAll} className="w-5 h-5" />
+                                        //             </th>
+                                        //             <th className="px-3 py-2 text-center">번호</th>
+                                        //             <th className="px-3 py-2 text-left">노출여부</th>
+                                        //             <th className="px-3 py-2 text-left">제목</th>
+                                        //             <th className="px-3 py-2 text-center">조회수</th>
+                                        //             <th className="px-3 py-2 text-left">작성자</th>
+                                        //             <th className="px-3 py-2 text-left">등록(수정)일시</th>
+                                        //         </tr>
+                                        //     </thead>
+                                        //     <tbody className="divide-y">
+                                        //         {notices.map((n, idx) => (
+                                        //             <tr
+                                        //                 key={n.notice_no}
+                                        //                 className="hover:bg-neutral-50"
+                                        //             >
+                                        //                 <td className="px-3 py-2" onClick={(e) => e.stopPropagation()}>
+                                        //                     <input
+                                        //                         type="checkbox"
+                                        //                         checked={selectedIds.has(n.notice_no)}
+                                        //                         onChange={() => toggleOne(n.notice_no)}
+                                        //                         onClick={(e) => e.stopPropagation()}
+                                        //                         className="w-5 h-5"
+                                        //                     />
+                                        //                 </td>
+                                        //                 <td className="px-3 py-2 text-center">{notices.length - idx}</td>
+                                        //                 <td className="px-3 py-2 text-center">{(n.notice_post === "Y") ? "Y" : "N"}</td>
+                                        //                 <td className="px-3 py-2 cursor-pointer"
+                                        //                 onClick={() => handleNoticeClick(n)}>
+                                        //                     <span className="text-blue-600 underline-offset-2 hover:underline truncate inline-block max-w-full">
+                                        //                         {n.notice_title}
+                                        //                     </span>
+                                        //                 </td>
+                                        //                 <td className="px-3 py-2 text-center">{n.views ?? 0}</td>
+                                        //                 <td className="px-3 py-2 text-left">{n.create_user ?? n.writer ?? "admin"}</td>
+                                        //                 <td className="px-3 py-2">{formatDate(n.updated_at ?? n.created_at)}</td>
+                                        //             </tr>
+                                        //         ))}
+                                        //     </tbody>
+                                        // </table>
                                         // <ul className="divide-y">
                                         //     {notices.map((n, idx) => (
                                         //         <li

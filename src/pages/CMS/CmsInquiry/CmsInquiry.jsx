@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState, useCallback } from "react";
 import axios from "axios";
 import LeftNav from "../CommonComponents/LeftNav";
+import SortableTable from "../CommonComponents/SortableTable";
 import { SlMagnifier } from "react-icons/sl";
 
 const PAGE_SIZE = 10;
@@ -148,6 +149,15 @@ const CmsInquiry = ({ type  = "admin" }) => {
         return filteredList.slice(start, start + PAGE_SIZE);
     }, [filteredList, page]);
 
+    // 각 행에 전역(필터 기준) 역순 번호 주입
+    const tableData = useMemo(() => {
+        const base = (page - 1) * PAGE_SIZE;
+        return pagedList.map((row, idx) => ({
+            ...row,
+            rowNo: filteredList.length - (base + idx),
+        }));
+    }, [pagedList, filteredList.length, page]);
+
     useEffect(() => {
         setPage(1);
     }, [searchText, statusFilter]);
@@ -235,7 +245,7 @@ const CmsInquiry = ({ type  = "admin" }) => {
     };
 
     // 날짜 포맷
-    const formatDate = (d) => {
+    const formatDate = useCallback((d) => {
         if (!d) return "-";
         const dt = typeof d === "string" ? new Date(d) : d;
         if (Number.isNaN(dt.getTime())) return "-";
@@ -245,7 +255,27 @@ const CmsInquiry = ({ type  = "admin" }) => {
         const hh = String(dt.getHours()).padStart(2, "0");
         const mm = String(dt.getMinutes()).padStart(2, "0");
         return `${y}-${m}-${day} ${hh}:${mm}`;
-    };
+    }, []);
+
+    const columns = useMemo(() => ([
+        { key: "rowNo", header: "번호", type: "number" },
+        { key: "status", header: "처리상태", type: "string", render: (v) => (
+            <span
+                className={
+                    "inline-flex items-center rounded-xl px-3 py-1 text-xs " +
+                    (v === "answered" ? "bg-gray-100 text-gray-700" : "bg-violet-500/10 text-violet-500")
+                }
+            >
+                {v === "answered" ? "완료" : "대기"}
+            </span>
+        )},
+        { key: "category", header: "문의 종류", type: "string" },
+        { key: "title", header: "내용", type: "string", render: (v) => (
+            <div className="text-[#008CFF] underline font-medium line-clamp-1" title={v}>{v}</div>
+        )},
+        { key: "name", header: "이름", type: "string" },
+        { key: "created_at", header: "접수일", type: "date", render: (v) => formatDate(v) },
+    ]), [formatDate]);
 
     const goPrev = () => setPage((p) => Math.max(1, p - 1));
     const goNext = () => setPage((p) => Math.min(totalPages, p + 1));
@@ -307,7 +337,23 @@ const CmsInquiry = ({ type  = "admin" }) => {
 
                                 {/* 테이블 */}
                                 <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
-                                    <table className="w-full table-auto">
+                                    <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
+                                        {loading ? (
+                                            <div className="px-4 py-10 text-center text-gray-500">불러오는 중…</div>
+                                        ) : tableData.length === 0 ? (
+                                            <div className="px-4 py-10 text-center text-gray-500">문의가 없습니다.</div>
+                                        ) : (
+                                            <SortableTable
+                                                data={tableData}
+                                                columns={columns}
+                                                defaultSort={{ key: "created_at", dir: "desc" }}
+                                                rowKey="id"
+                                                onRowClick={openRow}
+                                                rowClassName={() => "border-t border-gray-100"}
+                                            />
+                                        )}
+                                    </div>
+                                    {/* <table className="w-full table-auto">
                                         <colgroup>
                                             <col className="w-20" />
                                             <col className="w-24" />
@@ -384,7 +430,7 @@ const CmsInquiry = ({ type  = "admin" }) => {
                                                             <div className="text-xs text-gray-400 pt-1">
                                                                 {row.name} · {row.email} {row.phone ? `· ${row.phone}` : ""}
                                                             </div> */}
-                                                        </td>
+                                                        {/* </td>
                                                         <td className="px-4 py-3 text-left align-top text-gray-500">
                                                             {row.name}
                                                         </td>
@@ -395,7 +441,7 @@ const CmsInquiry = ({ type  = "admin" }) => {
                                                 ))
                                             )}
                                         </tbody>
-                                    </table>
+                                    </table> */}
                                 </div>
 
                                 {/* 페이지네이션 */}

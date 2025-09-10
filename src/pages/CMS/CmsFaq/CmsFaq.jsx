@@ -2,6 +2,7 @@ import React, { useEffect, useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import LeftNav from "../CommonComponents/LeftNav";
+import SortableTable from "../CommonComponents/SortableTable";
 import { SlMagnifier } from "react-icons/sl";
 
 const PAGE_SIZE = 10;
@@ -96,8 +97,29 @@ const CmsFaq = () => {
     return `${y}-${m}-${day}`;
   };
   
-  const totalCount = filteredFaqs.length;
-  const post = (v) => (v === true || v === 1 || v === "Y" || v === "y") ? "Y" : "N";
+  // const totalCount = filteredFaqs.length;
+  // const post = (v) => (v === true || v === 1 || v === "Y" || v === "y") ? "Y" : "N";
+  const post = (v) => "Y";
+
+  const columns = useMemo(() => ([
+    { key: "_rownum", header: "번호", type: "number" },
+    { key: "is_active", header: "노출여부", type: "string",
+      sortBy: (row) => (post(row.is_active) === "Y" ? 1 : 0),
+      render: (v, row) => post(row.is_active),
+    },
+    { key: "category_name", header: "카테고리 종류", type: "string" , render: (v) => v || "미분류", },
+    { key: "question", header: "제목", type: "string", render: (v, row) => (
+      <div
+        className="font-semibold text-sky-500 underline text-left line-clamp-1"
+        title={row.question}
+      >
+        {row.question}
+      </div>
+      ),
+    },
+    { key: "create_user", header: "등록(수정)자", type: "string", render: (_v, row) => row.create_user ?? row.writer ?? "admin", },
+    { key: "created_at", header: "등록(수정)일", type: "date", render: (v) => formatDate(v) },
+    ]), []);
 
   return (
     <div className="min-h-screen bg-neutral-50">
@@ -157,7 +179,28 @@ const CmsFaq = () => {
 
                 {/* 테이블 */}
                 <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
-                  <table className="w-full table-fixed">
+                  <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
+                  {loading ? (
+                        <div className="px-4 py-10 text-center text-gray-500">불러오는 중…</div>
+                      ) : pagedFaqs.length === 0 ? (
+                        <div className="px-4 py-10 text-center text-gray-500">FAQ가 없습니다.</div>
+                        
+                      ) : (               
+                      <SortableTable
+                        data={pagedFaqs}
+                        columns={columns}
+                        defaultSort={{ key: "created_at", dir: "desc" }}
+                        rowKey="id"
+                        onRowClick={(row) => handleEdit(row)}            // 행 클릭 시 수정 이동
+                        rowClassName={() => "border-t border-gray-100"}
+                        tableClassName="w-full table-fixed"
+                        headClassName="bg-gray-50 text-gray-600 text-sm"
+                        bodyClassName="text-sm text-gray-700"
+                        columnWidths={["80px","120px","12vw","auto","120px","120px"]} // 번호/노출/카테고리/제목/작성자/등록일
+                    />
+                      )}
+                    </div>
+                  {/* <table className="w-full table-fixed">
                     <colgroup>
                       <col className="w-[50px]" />
                       <col className="w-[70px]" />
@@ -165,7 +208,7 @@ const CmsFaq = () => {
                       <col />
                       {/* <col className="w-[10vw]" />                       */}
                       {/* <col className="w-[6vw]" /> */}
-                      <col className="w-[120px]" />
+                      {/* <col className="w-[120px]" />
                       <col className="w-[120px]" />
                     </colgroup>
 
@@ -174,10 +217,10 @@ const CmsFaq = () => {
                         <th className="text-center font-medium px-2 py-3">번호</th>
                         <th className="text-center font-medium px-2 py-3">노출여부</th>
                         <th className="text-left font-medium px-2 py-3">카테고리</th>
-                        <th className="text-left font-medium px-2 py-3">제목</th>
+                        <th className="text-left font-medium px-2 py-3">제목</th> */}
                         {/* <th className="text-center font-medium px-4 py-3">내용</th> */}
                         {/* <th className="text-center font-medium px-2 py-3">조회수</th> */}
-                        <th className="text-left font-medium px-2 py-3">등록(수정)자</th>
+                        {/* <th className="text-left font-medium px-2 py-3">등록(수정)자</th>
                         <th className="text-left font-medium px-2 py-3">등록(수정)일</th>
 
                       </tr>
@@ -216,7 +259,7 @@ const CmsFaq = () => {
                               <div className="font-semibold text-sky-500 underline text-left line-clamp-1" title={faq.question}>
                                 {faq.question}
                               </div>
-                            </td>
+                            </td> */}
 
                             {/* <td className="px-4 py-3 align-top">
                               <p className="text-gray-600 line-clamp-2 whitespace-pre-line">
@@ -224,16 +267,16 @@ const CmsFaq = () => {
                               </p>
                             </td> */}
                             {/* <td className="px-2 py-2 text-center">{faq.readcount ?? faq.view_cnt ?? 0}</td> */}
-                            <td className="px-2 py-2 text-left">{faq.create_user ?? faq.writer ?? "admin"}</td>
+                            {/* <td className="px-2 py-2 text-left">{faq.create_user ?? faq.writer ?? "admin"}</td>
                             <td className="px-2 py-3 text-left align-top text-gray-500">
-                              {formatDate(faq.created_at)}
-                            </td>
+                              {formatDate(faq.created_at)} */}
+                            {/* </td>
                           </tr>
                         ))
                       )}
                     </tbody>
 
-                  </table>
+                  </table> */}
                 </div>
 
                 {/* 페이지네이션 */}
