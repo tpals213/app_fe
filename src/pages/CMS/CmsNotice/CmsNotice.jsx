@@ -223,6 +223,7 @@ const CmsNotice = ( {type = "admin"} ) => {
         { key: "title", header: "제목", type: "string", render: (v) => <span className="line-clamp-1">{v}</span> },
         { key: "writer", header: "작성자", type: "string" },
         { key: "status", header: "상태", type: "string" },
+        { key: "views", header: "조회수", type: "number" },
         { key: "created_at", header: "등록일", type: "date", render: (v) => formatDate(v) }
     ]), [allChecked, selectedIds, toggleAll, toggleOne, formatDate]);
 
