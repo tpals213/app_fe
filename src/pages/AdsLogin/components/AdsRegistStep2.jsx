@@ -16,7 +16,7 @@ const AdsRegistStep2 = ({ setIsNextEnabled, onNext, goToStep, targetSelf4 }) => 
     const terms = [
         "(필수) 서비스 이용약관 동의",
         "(필수) 개인정보 수집 및 이용 동의",
-        "(필수) 만 14세 이상입니다.",
+        "(필수) 만 18세 이상입니다.",
         "(필수) 마케팅 정보 수신 동의",
     ];
 

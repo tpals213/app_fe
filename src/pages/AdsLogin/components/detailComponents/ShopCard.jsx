@@ -5,7 +5,7 @@ const cardBase =
 const checkDotBase =
     "w-6 h-6 mt-0.5 rounded-full flex items-center justify-center";
 
-function ShopCard({ selected, onToggle, name, address }) {
+function ShopCard({ selected, onToggle, name, address, category }) {
     return (
         <button
             type="button"
@@ -27,7 +27,9 @@ function ShopCard({ selected, onToggle, name, address }) {
                 <div>
                     <p className="font-semibold">{name}</p>
                     <p className="text-sm text-gray-600">{address}</p>
+                    <p className="text-sm text-gray-600">업종 : {category}</p>
                 </div>
+                
             </div>
         </button>
     );

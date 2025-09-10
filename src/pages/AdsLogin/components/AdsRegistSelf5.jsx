@@ -33,6 +33,7 @@ const AdsRegistSelf5 = ({ items = [], goToStep, setStep6Shop, targetSelf6 }) => 
                             onToggle={() => setSelectedShop(prev => (prev === idx ? null : idx))}
                             name={r.STORE_NAME}
                             address={r.ROAD_NAME + " " + r.FLOOR_INFO + "층"}
+                            category={r.BIZ_DETAIL_CATEGORY_REP_NAME}
                         />
                     ))
                 )}

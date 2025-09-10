@@ -9,24 +9,24 @@ import Step0 from "./components/AdsRegistStep0";
 import Step1 from "./components/AdsRegistStep1";
 import Step2 from "./components/AdsRegistStep2";
 import Step3 from "./components/AdsRegistStep3";
-import Self1 from "./components/AdsRegistSelf1";
-import Self2 from "./components/AdsRegistSelf2";
-import Self3 from "./components/AdsRegistSelf3";
+// import Self1 from "./components/AdsRegistSelf1";
+// import Self2 from "./components/AdsRegistSelf2";
+// import Self3 from "./components/AdsRegistSelf3";
 import Self4 from "./components/AdsRegistSelf4";
 import Self5 from "./components/AdsRegistSelf5";
 import Self6 from "./components/AdsRegistSelf6";
 import Self7 from "./components/AdsRegistSelf7";
 import Store1 from "./components/AdsRegistStore1";
-import Store2 from "./components/AdsRegistStore2";
-import Store3 from "./components/AdsRegistStore3";
-import Store4 from "./components/AdsRegistStore4";
-import Step4 from "./components/AdsRegistStep4";
+// import Store2 from "./components/AdsRegistStore2";
+// import Store3 from "./components/AdsRegistStore3";
+// import Store4 from "./components/AdsRegistStore4";
+// import Step4 from "./components/AdsRegistStep4";
 import Step8 from "./components/AdsRegistStep8";
 import Step9 from "./components/AdsRegistStep9";
 
 import useResumeRouter from "../../hooks/Regist/useResumeRouter";
 import useNativeAuthBridge from "../../hooks/Regist/useNativeAuthBridge";
-import useStore1Verification from "../../hooks/Regist/useStep6Verification";
+// import useStore1Verification from "../../hooks/Regist/useStep6Verification";
 
 const APPROVED_STEP_INDEX = 15;
 
@@ -39,14 +39,14 @@ export default function AdsRegister() {
   const [deviceToken, setDeviceToken] = useState("");
   const [installationId, setInstallationId] = useState("");
   const [, setIsNextEnabled] = useState(false);
-  const [initInfo, setInitInfo] = useState({});
+  // const [initInfo, setInitInfo] = useState({});
   const [step5Items, setStep5Items] = useState([]);     // [{STORE_NAME, ROAD_NAME, ...}, ...]
   const [step6Shop, setStep6Shop] = useState(null);
-  const [step7Seed, setStep7Seed] = useState(null);   // {storeName, zonecode, roadAddress, detailAddress}
-  const [ocrResult, setOcrResult] = useState(null);
+  // const [step7Seed, setStep7Seed] = useState(null);   // {storeName, zonecode, roadAddress, detailAddress}
+  // const [ocrResult, setOcrResult] = useState(null);
 
   // Store1 훅
-  const storeInfo = useStore1Verification();
+  // const storeInfo = useStore1Verification();
 
   // /resume 라우팅 훅
   const { resumeAndRoute } = useResumeRouter({ navigate, APPROVED_STEP_INDEX, setStepIndex });
@@ -81,9 +81,9 @@ export default function AdsRegister() {
 
   const goToMain = async () => { /* ... */ };
   const goNext = (payload) => {
-    if (payload && typeof payload === "object") {
-      setInitInfo((prev) => ({ ...prev, ...payload }));
-    }
+    // if (payload && typeof payload === "object") {
+    //   setInitInfo((prev) => ({ ...prev, ...payload }));
+    // }
     if (stepIndex < steps.length - 1) setStepIndex((p) => p + 1);
   };
 
@@ -95,15 +95,15 @@ export default function AdsRegister() {
     { Component: Step0 },
     { Component: Step1 },
     { Component: Step2, props: { setIsNextEnabled, targetSelf4: null } },
-    { Component: Step3, props: { targetStore1: null } },
-    { Component: Self1 },
-    { Component: Self2, props: { initInfo } },
-    { Component: Self3 },
+    // { Component: Step3, props: { targetStore1: null } },
+    // { Component: Self1 },
+    // { Component: Self2, props: { initInfo } },
+    // { Component: Self3 },
     {
       Component: Self4,
       props: {
         setStep5Items,
-        setStep7Seed,
+        // setStep7Seed,
         targetSelf5: null,
         targetSelf7: null
       },
@@ -126,19 +126,19 @@ export default function AdsRegister() {
         targetStep8: null,
       }
     },
-    { Component: Self7, props: { seed: step7Seed } },
-    {
-      Component: Store1,
-      props: {
-        ...storeInfo, // inputRef, file, previewUrl, error, uploading, verified, progress, verificationStatus, bsName, setBsName, bsNum, setBsNum, onFileInputChange, onDrop, onDragOver, onClearFile, onUpload, openPicker, canGoNext
-        setOcrResult,
-        targetStore2: null,
-      }
-    },
-    { Component: Store2, props: { ...storeInfo, ocrResult } },
-    { Component: Store3 },
-    { Component: Store4, props: { registerTag, setRegisterTag } },
-    { Component: Step4, props: { goToMain } },
+    // { Component: Self7, props: { seed: step7Seed } },
+    // {
+    //   Component: Store1,
+    //   props: {
+    //     ...storeInfo, // inputRef, file, previewUrl, error, uploading, verified, progress, verificationStatus, bsName, setBsName, bsNum, setBsNum, onFileInputChange, onDrop, onDragOver, onClearFile, onUpload, openPicker, canGoNext
+    //     setOcrResult,
+    //     targetStore2: null,
+    //   }
+    // },
+    // { Component: Store2, props: { ...storeInfo, ocrResult } },
+    // { Component: Store3 },
+    // { Component: Store4, props: { registerTag, setRegisterTag } },
+    // { Component: Step4, props: { goToMain } },
     { Component: Step8 },
     { Component: Step9, props: { goToMain } },
   ];
@@ -147,13 +147,13 @@ export default function AdsRegister() {
 
   // ✅ target 인덱스 주입 (steps 선언 후에 안전하게 주입)
   steps[indexOf(Step2)].props.targetSelf4 = indexOf(Self4);
-  steps[indexOf(Step3)].props.targetStore1 = indexOf(Store1);
+  // steps[indexOf(Step3)].props.targetStore1 = indexOf(Store1);
   steps[indexOf(Self4)].props.targetSelf5 = indexOf(Self5);
   steps[indexOf(Self5)].props.targetSelf6 = indexOf(Self6);
   steps[indexOf(Self4)].props.targetSelf7 = indexOf(Self7);
   steps[indexOf(Self6)].props.targetStep8 = indexOf(Step8);
   // steps[indexOf(Self6)].props.targetSelf4 = indexOf(Self4);
-  steps[indexOf(Store1)].props.targetStore2 = indexOf(Store2);
+  // steps[indexOf(Store1)].props.targetStore2 = indexOf(Store2);
 
   if (booting) return <div className="h-screen flex items-center justify-center">로딩…</div>;
 

@@ -23,11 +23,14 @@ const AdsRegistStep9 = ({ goToMain }) => {
 
             </div>
             <div className="pt-8">
+
                 <button
                     onClick={goToMain}
-                    className={`w-full py-3 rounded-lg text-base font-semibold flex items-center justify-center gap-2 transition bg-[#7864F9] text-white`}
+                    disabled={true}
+                    className={`w-full py-3 rounded-lg text-base font-semibold flex items-center justify-center gap-2 transition ${true ? "bg-gray-200 text-white cursor-not-allowed" : "bg-[#7864F9] text-white"
+                        }`}
                 >
-                    홈으로 이동하기
+                    {true ? "심사 대기 중" : "홈으로 이동하기"}
                 </button>
             </div>
         </div>

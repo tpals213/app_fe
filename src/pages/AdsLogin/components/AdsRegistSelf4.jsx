@@ -7,9 +7,9 @@ const legendCls = "text-xs text-[#7864F9] px-1";
 const AdsRegistSelf4 = ({
     goToStep,
     setStep5Items,
-    setStep7Seed,
+    // setStep7Seed,
     targetSelf5,
-    targetSelf7,
+    // targetSelf7,
 }) => {
     const [storeName, setStoreName] = useState("");
     const [zonecode, setZonecode] = useState("");       // 우편번호
@@ -78,12 +78,12 @@ const AdsRegistSelf4 = ({
                 goToStep(targetSelf5);
             } else {
                 // ✅ 결과 없음(null 또는 빈 배열) → step7로
-                setStep7Seed({
-                    storeName: storeName.trim(),
-                    zonecode,
-                    roadAddress,
-                    detailAddress,
-                });
+                // setStep7Seed({
+                //     storeName: storeName.trim(),
+                //     zonecode,
+                //     roadAddress,
+                //     detailAddress,
+                // });
                 alert("존재하지 않는 매장입니다.")
                 // goToStep(targetSelf7);
             }
