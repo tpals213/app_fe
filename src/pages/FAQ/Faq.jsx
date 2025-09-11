@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useNavigate, useLocation } from "react-router-dom";  // 페이지 이동을 위해 useNavigate 사용
 import FaqList from "./components/FaqList";
-// import { FiArrowLeft } from 'react-icons/fi';
+import { FiArrowLeft } from 'react-icons/fi';
 
 
 const Faq = () => {
@@ -42,24 +42,28 @@ const Faq = () => {
 
     return (
         <div className="mx-auto p-6">
-            {/* 뒤로 가기 아이콘 버튼 */}
-            {type === "admin" ? (
-                <button
-                    onClick={handleHome}
-                    className="flex items-center text-gray-600 hover:text-black mb-4"
-                >
-                    ✕
-                </button>
-            ) : (
-                <button
-                    onClick={handleHome}
-                    className="flex items-center text-gray-600 hover:text-black mb-4"
-                >
-                        ✕
-                </button>
-            )}
+            <div className="flex text-2xl">
+                {/* 뒤로 가기 아이콘 버튼 */}
+                {type === "admin" ? (
+                    <button
+                        onClick={handleHome}
+                        className="flex items-center text-gray-600 hover:text-black mb-4 h-7"
+                    >
+                        {/* ✕ */}
+                        <FiArrowLeft />
+                    </button>
+                ) : (
+                    <button
+                        onClick={handleHome}
+                        className="flex items-center text-gray-600 hover:text-black mb-4 h-7"
+                    >
+                            {/* ✕ */}
+                            <FiArrowLeft />
+                    </button>
+                )}
 
-            <h2 className="text-2xl font-bold pb-6">FAQ</h2>
+                <h2 className="text-xl font-bold pl-2 pb-6">자주묻는 질문</h2>
+            </div>
 
             {/* 글쓰기 버튼 */}
             {type === "admin" && (

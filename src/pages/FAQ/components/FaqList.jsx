@@ -1,14 +1,17 @@
 import React, { useState } from 'react';
 import { useNavigate } from "react-router-dom";  // 페이지 이동을 위해 useNavigate 사용
 import axios from 'axios';
+import up from "../../../assets/image/faq/chevron-up.png"
+import down from "../../../assets/image/faq/chevron-down.png"
 
 const FaqList = ({ faqList, setFaqList, type, storeBusinessNumber }) => {
     const navigate = useNavigate(); // useNavigate 훅 사용
-    const [selectedCategory, setSelectedCategory] = useState('All');
+    // const [selectedCategory, setSelectedCategory] = useState('All');
+    const [selectedCategory] = useState('All');
     const [openIndex, setOpenIndex] = useState(null);
 
     // 카테고리 목록 추출
-    const categories = ['All', ...new Set(faqList.map(faq => faq.category_name))];
+    // const categories = ['All', ...new Set(faqList.map(faq => faq.category_name))];
 
     // 필터링된 FAQ
     const filteredFaqs = selectedCategory === 'All'
@@ -46,9 +49,9 @@ const FaqList = ({ faqList, setFaqList, type, storeBusinessNumber }) => {
 
 
     return (
-        <div className="max-w-xl mx-auto px-4">
+        <div className="max-w-xl mx-auto">
             {/* 카테고리 필터 버튼 */}
-            <div className="flex flex-wrap justify-center gap-2 pb-6">
+            {/* <div className="flex flex-wrap justify-center gap-2 pb-6">
                 {categories.map((cat) => (
                     <button
                         key={cat}
@@ -59,7 +62,7 @@ const FaqList = ({ faqList, setFaqList, type, storeBusinessNumber }) => {
                         {cat}
                     </button>
                 ))}
-            </div>
+            </div> */}
 
             {/* FAQ 목록 */}
             <div className="divide-y">
@@ -67,18 +70,19 @@ const FaqList = ({ faqList, setFaqList, type, storeBusinessNumber }) => {
                     <div className="text-center text-gray-500 py-6">FAQ가 없습니다.</div>
                 ) : (
                     filteredFaqs.map((faq, index) => (
-                        <div key={faq.faq_id} className="px-4 py-4">
+                        <div key={faq.faq_id} className={`py-4 ${openIndex === index ? "bg-gray-100" : "bg-white"}`}>
                             <div
-                                className="flex justify-between items-center cursor-pointer"
+                                className="flex justify-between items-center cursor-pointer"                                
                                 onClick={() => toggleAnswer(index)}
                             >
-                                <span className="font-medium">{faq.question}</span>
+                                <span className="font-medium">[{faq.category_name}] {faq.question}</span>
                                 <span className="text-xl">
-                                    {openIndex === index ? '−' : '+'}
+                                    {/* {openIndex === index ? '−' : '+'} */}
+                                    <img src={openIndex === index ? up : down} alt="닫기 : 열기" />
                                 </span>
                             </div>
                             {openIndex === index && (
-                                <div className="pt-2 text-gray-700 text-sm border-t">
+                                <div className="pt-2 bg-gray-100 text-gray-700 text-sm border-t">
                                     <p className="whitespace-pre-line">{faq.answer}</p>
                                     {type === "admin" && (
                                         <div className="flex gap-2 justify-end pt-4">
