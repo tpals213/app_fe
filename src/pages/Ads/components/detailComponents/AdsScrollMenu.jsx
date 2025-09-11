@@ -124,7 +124,8 @@ const AdsScrollMenu = ({ data }) => {
             onMouseUp={handleMouseUp}
             onMouseMove={handleMouseMove}
         >
-            <div className="flex justify-start space-x-2 px-1">
+            {/* <div className="flex justify-start space-x-2 px-1"> */}
+            <div className="fixed bottom-[100px] flex justify-start space-x-2 px-1">
                 {menuItems.map((item) => {
                     let dynamicCount = item.count; // 기본값 유지
 

@@ -178,7 +178,7 @@ const MyInfo = () => {
 
         {/* 세부 업종 */}
         <div className="pb-4">
-          <label className="text-sm text-gray-600">세부 업종</label>
+          <label className="text-sm text-gray-600">세부업종/주요 판매상품</label>
           <input
             value={registerTag}
             onChange={(e) => setRegisterTag(e.target.value)}
