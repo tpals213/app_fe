@@ -204,7 +204,7 @@ const AdsReserve = (data) => {
                             <p className="text-gray-500 break-keep">
                                 언제 소셜 채널에 콘텐츠를 업데이트할지 고민하지 마세요.
                             </p>
-                            <p className="text-gray-500 break-keep">
+                            <p className="text-gray-500 break-keep pt-1">
                                 AI가 지금 상황에 최적화된 마케팅 광고를 선정합니다. 광고예약을 설정하시면 광고 업로드를 AI가 자동으로 수행하며 고객님은 그때그때 확인만 해주세요.
                             </p>
                         </div>
@@ -218,7 +218,7 @@ const AdsReserve = (data) => {
                             <div className="space-y-4">
                                 {reserveList.map((item) => (
                                     <div key={item.reserve_id} className="flex border justify-between items-center rounded-lg">
-                                        <div className="p-2 pb-4 rounded-lg flex flex-col gap-3 bg-white shadow-sm">
+                                        <div className="p-2 pb-4 rounded-lg flex flex-col gap-3 bg-white">
                                             {/* 만든 날짜 범위 */}
                                             <div className="text-black px-2 py-1 rounded w-fit">
                                                 <p>{formatDate(item.created_at)} 등록</p>

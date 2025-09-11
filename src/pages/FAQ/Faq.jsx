@@ -62,7 +62,7 @@ const Faq = () => {
                     </button>
                 )}
 
-                <h2 className="text-xl font-bold pl-2 pb-6">자주묻는 질문</h2>
+                <h2 className="text-xl font-bold pl-2 pb-6">자주 묻는 질문</h2>
             </div>
 
             {/* 글쓰기 버튼 */}

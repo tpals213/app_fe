@@ -17,7 +17,7 @@ import AdsNoticeDetail from "./Notice/components/AdsNoticeDetail";
 import AdsFaq from "./FAQ/Faq";
 import AdsFaqCreate from "./FAQ/components/FaqCreate";
 
-
+import AdsPolicy from "./policy/AdsPolicy"
 
 import AutoMarketingPromptLoading from "./AutoMarketing/components/AutoMarketingPromptLoading";
 import AutoMarketing from "./AutoMarketing/AutoMarketing";
@@ -105,6 +105,9 @@ const AdsModalPage = ({ type }) => {
 
     faq: <AdsFaq />,
     faqCreate: <AdsFaqCreate />,
+
+    policy: <AdsPolicy/>,
+
 
     autoPrompt: <AutoMarketingPromptLoading />,
     auto: <AutoMarketing />,

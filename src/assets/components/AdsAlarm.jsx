@@ -57,7 +57,7 @@ const AdsAlarm = (data) => {
     return (
         <div className="relative pt-1">
             {/* 알람 버튼 */}
-            <button onClick={() => setOpen(!open)}>
+            <button onClick={() => navigate("/ads/notice", { state: { storeBusinessNumber: data.data.store_business_number } })}>
                 <PiBell className="text-2xl" alt="알림 아이콘" />
                 {/* <img
                     src={require("../image/icon/alarm.png")}

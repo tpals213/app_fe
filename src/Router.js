@@ -38,7 +38,7 @@ const Router = () => {
         <Route path="/ads/notice/edit/:notice_no" element={<AdsModalPage type="edit" />} />
         <Route path="/ads/faq" element={<AdsModalPage type="faq" />} />
         <Route path="/ads/faq/create" element={<AdsModalPage type="faqCreate" />} />
-
+        <Route path="ads/policy" element={<AdsModalPage type="policy" />} />
 
 
         <Route path="/ads/main" element={<AdsModalPage type="main" />} />

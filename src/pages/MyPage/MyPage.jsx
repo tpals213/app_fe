@@ -95,8 +95,8 @@ const MyPage = ({ data }) => {
         navigate('/ads/faq', { state: { storeBusinessNumber } });  // 목록 페이지로 이동
     };
     // const handleSettings = () => navigate("/settings");
-    // const handleTerms = () => navigate("/terms");
-    // const handlePrivacy = () => navigate("/privacy");
+    const handleTerms = () => navigate("/ads/policy", {state: "terms"});
+    const handlePrivacy = () => navigate("/ads/policy", {state: "privacy"});
 
     const menuItems = [
         // { label: "토큰 사용 기록", onClick: handleTokenUsage },
@@ -107,8 +107,8 @@ const MyPage = ({ data }) => {
         // { label: "wizMarket 홈페이지", onClick: () => window.open("https://wizmarket.com", "_blank") },
         // { label: "환경설정", onClick: handleSettings },
         { label: "공지사항", onClick: handleToNoticeList },
-        // { label: "서비스 이용약관", onClick: handleTerms },
-        // { label: "개인정보처리방침", onClick: handlePrivacy },
+        { label: "서비스 이용약관", onClick: handleTerms },
+        { label: "개인정보처리방침", onClick: handlePrivacy },
     ];
 
 
@@ -251,11 +251,11 @@ const MyPage = ({ data }) => {
                             <p className="text-lg">잔여 토큰이 없습니다.</p>
                         )}
                     </div>
-                    <div className="pt-8">
+                    {/* <div className="pt-8">
                         <button onClick={moveTicket} className="text-sm px-3 py-1 bg-[#E6F4FF] text-[#0095FE] rounded-md">
                             이용권 구매
                         </button>
-                    </div>
+                    </div> */}
                 </div>
             </div>
 
