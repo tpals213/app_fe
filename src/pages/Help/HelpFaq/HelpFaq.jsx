@@ -85,9 +85,9 @@ const HelpFaq = () => {
                         <a href="/help"className="px-8 py-2 inline-flex items-center rounded-md bg-black/10 text-lg hover:bg-black/30">
                             고객센터
                         </a>
-                        <div className="px-4 py-2 inline-flex items-center text-white rounded-md bg-[#7864F9]/60 text-lg font-medium hover:bg-[#7864F9]">
+                        {/* <div className="px-4 py-2 inline-flex items-center text-white rounded-md bg-[#7864F9]/60 text-lg font-medium hover:bg-[#7864F9]">
                             로그인/회원가입
-                        </div>
+                        </div> */}
                     </div>
                 </div>
             </header>

@@ -5,11 +5,13 @@ import wizMarket from "../../assets/image/home/wizMarketLogo.png"
 import playStore from "../../assets/image/home/playstroeLogo.png"
 import appStore from "../../assets/image/home/appStoreLogo.png"
 import adsEx from "../../assets/image/home/iPhoneAds.png"
+import homeBody2 from "../../assets/image/home/homeBody2.png"
 import homeBody3 from "../../assets/image/home/homeBody3.png"
 import homeBody4 from "../../assets/image/home/homeBody4.png"
 import homeOverlay from "../../assets/image/home/homeOverlay.png"
 import SandHome from "./components/SandHome.jsx";
-import PhoneShowcase from "./components/PhoneShowcase.jsx"
+// import PhoneShowcase from "./components/PhoneShowcase.jsx"
+
 
 const container = {
     hidden: {},
@@ -53,9 +55,9 @@ const Home = () => {
                         <a href="/help"className="px-4 py-2 inline-flex items-center rounded-md bg-[#2A2A2B] text-lg text-gray-200 hover:bg-[#323234]">
                             고객센터
                         </a>
-                        <div className="px-4 py-2 inline-flex items-center rounded-md bg-[#7864F9] text-lg font-medium hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#7864F9]/60">
+                        {/* <div className="px-4 py-2 inline-flex items-center rounded-md bg-[#7864F9] text-lg font-medium hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#7864F9]/60">
                             로그인/회원가입
-                        </div>
+                        </div> */}
                     </div>
                 </div>
             </header>
@@ -92,7 +94,8 @@ const Home = () => {
                 </div>
             </motion.section>
             <SandHome/>
-            <PhoneShowcase showHeader={true} headerEyebrow="Function"/>
+            <img src={homeBody2} alt="홈"/>
+            {/* <PhoneShowcase showHeader={true} headerEyebrow="Function"/> */}
             <img src={homeBody3} alt="홈"/>
             <section className="relative min-h-[75vh] md:min-h-[85vh] isolate overflow-hidden">
                 <img src={homeBody4} alt="홈" className="absolute inset-0 w-full h-full object-cover block"/>
