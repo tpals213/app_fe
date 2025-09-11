@@ -4,23 +4,54 @@ import kakao from "../../../assets/image/login/kakao_icon.png";
 import google from "../../../assets/image/login/google_icon.png";
 // import naver from "../../../assets/image/login/naver_icon.png";
 // import apple from "../../../assets/image/login/apple_icon.png";
+import { postToApp } from "../../../bridges/appBridge";
 
 const AdsRegistStep1 = ({ onNext }) => {
 
 
     // 네이티브 SNS 시작 트리거만 담당 (완료 콜백은 부모가 받음)
     const handleKakaoLogin = () => {
-        if (window.Android?.startKakaoLogin) {
-            window.Android.startKakaoLogin();
-        } else {
-            alert("카카오 로그인 기능을 사용할 수 없습니다.");
+        // 1) 보낼 메시지 규격(당신 코드 프리뷰 구조와 동일)
+        const message = { type: "START_SIGNIN", payload: { provider: "kakao" } };
+
+        // 2) (선택) 디버그 로그 이벤트 남기기 — 기존 패턴 재사용
+        window.dispatchEvent(
+            new MessageEvent("message", {
+                data: JSON.stringify({ type: "SEND_DEBUG", payload: message }),
+            })
+        );
+
+        // 3) 실제 앱(안드로이드/아이오에스 브리지)로 전송
+        postToApp(message);
+
+        // 4) WebView 환경이 아닐 때 안내
+        if (
+            !window.ReactNativeWebView?.postMessage &&
+            !window.webkit?.messageHandlers?.appBridge?.postMessage
+        ) {
+            alert("Google 로그인 기능을 사용할 수 없습니다.");
         }
     };
 
     const handleGoogleLogin = () => {
-        if (window.Android?.startGoogleLogin) {
-            window.Android.startGoogleLogin();
-        } else {
+        // 1) 보낼 메시지 규격(당신 코드 프리뷰 구조와 동일)
+        const message = { type: "START_SIGNIN", payload: { provider: "google" } };
+
+        // 2) (선택) 디버그 로그 이벤트 남기기 — 기존 패턴 재사용
+        window.dispatchEvent(
+            new MessageEvent("message", {
+                data: JSON.stringify({ type: "SEND_DEBUG", payload: message }),
+            })
+        );
+
+        // 3) 실제 앱(안드로이드/아이오에스 브리지)로 전송
+        postToApp(message);
+
+        // 4) WebView 환경이 아닐 때 안내
+        if (
+            !window.ReactNativeWebView?.postMessage &&
+            !window.webkit?.messageHandlers?.appBridge?.postMessage
+        ) {
             alert("Google 로그인 기능을 사용할 수 없습니다.");
         }
     };
@@ -71,7 +102,7 @@ const AdsRegistStep1 = ({ onNext }) => {
                         <img src={google} alt="google Logo" className="absolute left-4" />
                         <span className="mx-auto text-gray-400">구글 아이디로 시작하기</span>
                     </button>
-                    
+
                     {/* <button
                         type="button"
                         className="relative flex items-center w-full py-3 border border-gray-200 rounded-xl bg-white hover:bg-gray-100 transition"

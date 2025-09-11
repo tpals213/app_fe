@@ -164,27 +164,25 @@ const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
                         <p className="text-red-500 text-sm">{errorMessage}</p>
                     )}
 
-                    <div className="flex items-center py-6">
+                    {/* <div className="flex items-center py-6">
                         <div className="flex-grow h-px bg-gray-300"></div>
                         <span className="px-4 text-sm text-gray-400">혹은</span>
                         <div className="flex-grow h-px bg-gray-300"></div>
-                    </div>
+                    </div> */}
 
-                    <div className="space-y-4 pb-8">
+                    {/* <div className="space-y-4 pb-8">
                         <button
                             type="button"
                             className="relative flex items-center w-full py-3 border border-gray-200 rounded-xl bg-white hover:bg-gray-100 transition"
                         >
-                            {/* Apple 로고: 왼쪽에 고정 */}
                             <img
                                 src={googleLogo}
                                 alt="Apple Logo"
                                 className="absolute left-4"
                             />
-                            {/* 텍스트: 가운데 정렬 */}
                             <span className="mx-auto text-gray-400">구글 아이디로 로그인</span>
                         </button>
-                        {/* <button
+                        <button
                             type="button"
                             className="relative flex items-center w-full py-3 border border-gray-200 rounded-xl bg-white hover:bg-gray-100 transition"
                         >
@@ -195,7 +193,7 @@ const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
                                 className="absolute left-4"
                             />
                             <span className="mx-auto text-gray-400">애플 아이디로 로그인</span>
-                        </button> */}
+                        </button>
                         <button
                             type="button"
                             className="relative flex items-center w-full py-3 border border-gray-200 rounded-xl bg-white hover:bg-gray-100 transition"
@@ -212,16 +210,14 @@ const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
                             type="button"
                             className="relative flex items-center w-full py-3 border border-gray-200 rounded-xl bg-white hover:bg-gray-100 transition"
                         >
-                            {/* Apple 로고: 왼쪽에 고정 */}
                             <img
                                 src={naverLogo}
                                 alt="Apple Logo"
                                 className="absolute left-4"
                             />
-                            {/* 텍스트: 가운데 정렬 */}
                             <span className="mx-auto text-gray-400">네이버 아이디로 로그인</span>
                         </button>
-                    </div>
+                    </div> */}
 
                     <div className="">
                         <p className="text-center text-gray-800">
