@@ -17,6 +17,19 @@ export function postToApp(message) {
     }
 }
 
+export function sendToApp(type, payload = {}) {
+  const msg = JSON.stringify({ type, payload });
+  if (window.ReactNativeWebView && window.ReactNativeWebView.postMessage) {
+    window.ReactNativeWebView.postMessage(msg);
+  } else {
+    // 브라우저/개발 환경에서도 안전하게 로그
+    console.log('[to App]', msg);
+  }
+  // alert(`[WEB→APP] 앱 브릿지 ${type}\n` + JSON.stringify(payload, null, 2));
+}
+
+const sendReady = () => sendToApp('WEB_READY', { ts: Date.now() });
+
 // NAV_STATE 송신 (context를 포함할 수 있음)
 export function notifyNavState({
     isRoot = false,

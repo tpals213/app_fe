@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import Icon from "../../assets/image/icon/wizMarket_icon.png";
@@ -6,12 +6,23 @@ import Icon from "../../assets/image/icon/wizMarket_icon.png";
 import googleLogo from "../../assets/image/login/google_icon.png";
 import naverLogo from "../../assets/image/login/naver_icon.png";
 import kakao from "../../assets/image/login/kakao_icon.png";
+import { postToApp, sendToApp, addAppMessageListener } from "../../bridges/appBridge";
+import useResumeRouter from "../../hooks/Regist/useResumeRouter";
+import useNativeAuthBridge from "../../hooks/Regist/useNativeAuthBridge";
+const APPROVED_STEP_INDEX = 15;
 
 const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
     const [userId, setUserId] = useState("");
     const [password, setPassword] = useState("");
     const [errorMessage, setErrorMessage] = useState(""); // 오류 메시지 상태 추가
     const navigate = useNavigate();
+    const [stepIndex, setStepIndex] = useState(0);
+    const [registerTag, setRegisterTag] = useState("");
+    const [booting, setBooting] = useState(true);
+
+    const [deviceToken, setDeviceToken] = useState("");
+    const [installationId, setInstallationId] = useState("");
+
 
     // useEffect(() => {
     //     setUserId("jyes");
@@ -22,6 +33,56 @@ const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
     //         document.getElementById("auto-login-btn")?.click();
     //     }, 100); // input에 값이 들어간 후 submit 버튼 클릭
     // }, []);
+
+    // /resume 라우팅 훅
+    const { resumeAndRoute } = useResumeRouter({ navigate, APPROVED_STEP_INDEX, setStepIndex });
+
+    useEffect(() => {
+        // 1) 먼저 리스너 붙임 
+        const off = addAppMessageListener((msg) => {
+            const t = msg?.type;
+            const p = msg?.payload || {};
+            // 👇 안드로이드 WebView에서는 console 보기 어려우니 alert로
+            // 자주 오는 타입만 추려서 경고창 표시 (필요시 추가)
+            if ([
+                "WEB_READY_ACK", "PUSH_TOKEN", "PERMISSION_STATUS",
+                "NAV_STATE_ACK", "PUSH_EVENT", "SHARE_RESULT",
+                "SIGNIN_RESULT", "SIGNOUT_RESULT", "OFFLINE_FALLBACK", "TOAST"
+            ].includes(t)) {
+                // alert(`[APP→WEB] 리스너 ${t}\n` + JSON.stringify(p, null, 2));
+            }
+            // 기존 로직 유지: 토큰/설치ID 상태 반영
+            if (t === "PUSH_TOKEN" || (t === "PERMISSION_STATUS" && p.token || t === "WEB_READY_ACK")) {
+                const tok = p.token || "";
+                // alert(`토큰 수신: ${tok}`);
+                if (tok) { setDeviceToken(tok); }
+                setInstallationId(p.install_id || "");
+            }
+        });
+
+        // 2) 네이티브에 "리스너 준비됨" 알림 → 토큰 재전송 유도 
+
+        sendToApp("WEB_READY", { ts: Date.now() });
+        // alert("[WEB→APP] 웹 레디 WEB_READY sent");
+
+        // 3) 이제 부트스트랩/라우팅 
+        (async () => {
+            try {
+                const jwtFromNative = window.Android?.getToken?.();
+                const jwtFromWeb = localStorage.getItem("access_token");
+                const jwt = jwtFromNative || jwtFromWeb;
+                if (jwt) axios.defaults.headers.common["Authorization"] = `Bearer ${jwt}`;
+                await resumeAndRoute();
+            } catch {
+                setStepIndex(0);
+            } finally {
+                setBooting(false);
+            }
+        })();
+        return () => off?.();
+    }, []);
+
+
 
 
     const handleSubmit = async (e) => {

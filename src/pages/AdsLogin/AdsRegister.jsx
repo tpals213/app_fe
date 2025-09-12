@@ -26,6 +26,7 @@ import Step9 from "./components/AdsRegistStep9";
 
 import useResumeRouter from "../../hooks/Regist/useResumeRouter";
 import useNativeAuthBridge from "../../hooks/Regist/useNativeAuthBridge";
+import { postToApp, sendToApp, addAppMessageListener } from "../../bridges/appBridge";
 // import useStore1Verification from "../../hooks/Regist/useStep6Verification";
 
 const APPROVED_STEP_INDEX = 15;
@@ -51,9 +52,20 @@ export default function AdsRegister() {
   // /resume 라우팅 훅
   const { resumeAndRoute } = useResumeRouter({ navigate, APPROVED_STEP_INDEX, setStepIndex });
 
-  // 부트스트랩
   useEffect(() => {
-    const bootstrap = async () => {
+    // 1) 먼저 리스너 붙임 
+    const off = addAppMessageListener((msg) => {
+      if (msg?.type === 'PUSH_TOKEN' || (msg?.type === 'PERMISSION_STATUS' && msg?.payload?.token)) {
+        const t = msg.payload?.token || "";
+        const p = msg.payload || {};
+        alert(JSON.stringify(p, null, 2));
+        if (t) { setDeviceToken(t); alert(t); } setInstallationId(msg.payload?.install_id || "");
+      }
+    });
+    // 2) 네이티브에 "리스너 준비됨" 알림 → 토큰 재전송 유도 
+    sendToApp("WEB_READY", { ts: Date.now() });
+    // 3) 이제 부트스트랩/라우팅 
+    (async () => {
       try {
         const jwtFromNative = window.Android?.getToken?.();
         const jwtFromWeb = localStorage.getItem("access_token");
@@ -65,19 +77,15 @@ export default function AdsRegister() {
       } finally {
         setBooting(false);
       }
-    };
-    bootstrap();
-  }, [resumeAndRoute]);
+    })();
+    return () => off?.();
+  }, []);
+
+  
 
   // 네이티브 브리지 훅 (콜백은 여기서 바인딩)
   useNativeAuthBridge({ deviceToken, installationId, resumeAndRoute });
-  useEffect(() => {
-    window.receiveFcmToken = (token, installId) => {
-      setDeviceToken(token);
-      setInstallationId(installId);
-    };
-    return () => { delete window.receiveFcmToken; };
-  }, []);
+
 
   const goToMain = async () => { /* ... */ };
   const goNext = (payload) => {
