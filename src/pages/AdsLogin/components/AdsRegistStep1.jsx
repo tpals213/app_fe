@@ -4,7 +4,7 @@ import kakao from "../../../assets/image/login/kakao_icon.png";
 import google from "../../../assets/image/login/google_icon.png";
 // import naver from "../../../assets/image/login/naver_icon.png";
 // import apple from "../../../assets/image/login/apple_icon.png";
-import { postToApp } from "../../../bridges/appBridge";
+import { postToApp  } from "../../../bridges/appBridge";
 
 const AdsRegistStep1 = ({ onNext }) => {
 
@@ -29,7 +29,7 @@ const AdsRegistStep1 = ({ onNext }) => {
             !window.ReactNativeWebView?.postMessage &&
             !window.webkit?.messageHandlers?.appBridge?.postMessage
         ) {
-            alert("Google 로그인 기능을 사용할 수 없습니다.");
+            alert("Kakao 로그인 기능을 사용할 수 없습니다.");
         }
     };
 

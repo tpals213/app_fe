@@ -17,20 +17,56 @@ export function postToApp(message) {
     }
 }
 
-// (선택) 네이티브가 메시지(JSON 문자열/객체)를 역으로 줄 때를 대비한 수신 어댑터
-export function onAppMessage(raw) {
-  let msg = raw;
-  if (typeof raw === "string") {
-    try { msg = JSON.parse(raw); } catch { /* ignore parse error */ }
-  }
-  if (msg?.type === "SIGNIN_RESULT") {
-    const p = msg.payload || {};
-    // 우리 기존 콜백으로 변환
-    if (p.provider === "google" && p.ok && p.id_token && window.googleLoginComplete) {
-      window.googleLoginComplete(p.id_token);
+// NAV_STATE 송신 (context를 포함할 수 있음)
+export function notifyNavState({
+    isRoot = false,
+    canGoBackInWeb = false,
+    hasBlockingUI = false,
+    needsConfirm = false,
+    hint = "",
+    context = null, // { title, scenario, count, at, ... }
+} = {}) {
+    const message = {
+        type: "NAV_STATE",
+        payload: { isRoot, canGoBackInWeb, hasBlockingUI, needsConfirm, hint },
+    };
+    if (context) {
+        // 스펙에 영향 없이 확장 필드로 동봉 (앱은 그대로 패스스루 가능)
+        message.payload.context = context;
     }
-    if (p.provider === "kakao" && p.ok && p.access_token && window.kakaoLoginComplete) {
-      window.kakaoLoginComplete(p.access_token);
-    }
-  }
+    postToApp(message);
 }
+
+// 앱 → 웹 메시지 수신 바인딩
+export function addAppMessageListener(handler) {
+    const onDocMessage = (e) => {
+        try {
+            const raw = e?.data ?? e;
+            const msg = typeof raw === "string" ? JSON.parse(raw) : raw;
+            if (msg && typeof msg === "object") handler?.(msg, e);
+        } catch { }
+    };
+
+    const onWindowMessage = (e) => {
+        try {
+            const raw = e?.data ?? e;
+            const msg = typeof raw === "string" ? JSON.parse(raw) : raw;
+
+            // 🔒 DevTools / 기타 확장 메시지 필터링
+            if (raw?.source === "react-devtools-content-script") return;
+            if (!msg || typeof msg.type !== "string") return;
+
+            handler?.(msg, e);
+        } catch { }
+    };
+
+    document.addEventListener("message", onDocMessage); // Android RN WebView
+    window.addEventListener("message", onWindowMessage); // iOS / 일반 브라우저
+
+    return () => {
+        document.removeEventListener("message", onDocMessage);
+        window.removeEventListener("message", onWindowMessage);
+    };
+}
+
+

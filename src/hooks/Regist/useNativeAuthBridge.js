@@ -1,7 +1,7 @@
 // src/hooks/useNativeAuthBridge.js
 import { useEffect } from "react";
 import axios from "axios";
-import { onAppMessage  } from "../../bridges/appBridge";
+import { addAppMessageListener } from "../../bridges/appBridge";
 const API = process.env.REACT_APP_FASTAPI_ADS_URL;
 
 export default function useNativeAuthBridge({ deviceToken, installationId, resumeAndRoute }) {
@@ -86,13 +86,58 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
       }
     };
 
-    // ✅ 여기서는 receiveFcmToken을 정의/덮어쓰지 않습니다.
-    //    (부모 컴포넌트가 이미 window.receiveFcmToken을 바인딩함)
-    window.onAppMessage = onAppMessage ;
+    const off = addAppMessageListener((msg) => {
+      if (msg?.type !== "SIGNIN_RESULT") return;
+
+      // payload가 없을 수도 있으니 양쪽 모두 대비
+      const p = msg.payload ?? msg;
+
+      // 보기 좋게 출력용
+      const pretty = (obj) => {
+        try { return JSON.stringify(obj, null, 2); }
+        catch { return String(obj); }
+      };
+      const fmtTime = (ts) => ts ? new Date(ts).toLocaleString() : "-";
+
+      if (p.provider === "google" || p.provider === "kakao") {
+        if (p.success) {
+          const lines = [
+            "✅ Google 로그인 성공",
+            "",
+            "[핵심 정보]",
+            `provider : ${p.provider}`,
+            `id_token : ${p.id_token}`,
+            `uid      : ${p.user?.uid ?? "-"}`,
+            `email    : ${p.user?.email ?? "-"}`,
+            `name     : ${p.user?.displayName ?? "-"}`,
+            `photoURL : ${p.user?.photoURL ?? "-"}`,
+            `expires  : ${fmtTime(p.expires_at)}`,
+            "",
+          ];
+          alert(lines.join("\n"));
+        } else {
+          const lines = [
+            "❌ Google 로그인 실패",
+            "",
+            `code    : ${p?.error_code ?? "-"}`,
+            `message : ${p?.error_message ?? "-"}`,
+            "",
+            "[payload 원본]",
+            pretty(p),
+            "",
+            "[전체 메시지]",
+            pretty(msg),
+          ];
+          alert(lines.join("\n"));
+        }
+      }
+    });
+
 
     return () => {
       delete window.kakaoLoginComplete;
       delete window.googleLoginComplete;
+      off && off(); // 리스너 해제
       // receiveFcmToken은 부모에서 해제함
     };
   }, [deviceToken, installationId, resumeAndRoute]);
