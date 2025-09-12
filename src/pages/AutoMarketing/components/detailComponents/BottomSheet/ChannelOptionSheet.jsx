@@ -5,6 +5,7 @@ import kakao from "../../../../../assets/image/sns/kakao.png";
 import blog from "../../../../../assets/image/sns/blog.png";
 import sms from "../../../../../assets/image/sns/sms.png";
 import x from "../../../../../assets/image/sns/x.png";
+import band from "../../../../../assets/image/sns/band.png";
 
 const channelOptions = [
     { key: "3", label: "인스타그램", src: feed },
@@ -12,7 +13,8 @@ const channelOptions = [
     { key: "1", label: "카카오톡", src: kakao },
     { key: "4", label: "블로그", src: blog },
     { key: "5", label: "문자메시지", src: sms },
-    { key: "6", label: "X(트위터)", src: x },
+    { key: "6", label: "네이버밴드", src: band },
+    { key: "7", label: "X(트위터)", src: x },
 ];
 
 const ChannelOptionSheet = ({ selected, recommended, onSelect }) => {

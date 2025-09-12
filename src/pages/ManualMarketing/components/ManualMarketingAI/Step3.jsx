@@ -68,6 +68,9 @@ const Step3 = ({ data, updateData, aiChannel, onNext, onBack, onHome }) => {
           const isKakaoReco = channelNum === 1 && ch === "카카오톡";
           const isInstagramReco = [2, 3].includes(channelNum) && ch === "인스타그램";
           const isBlog = channelNum === 4 && ch === "블로그";
+          // const isSMS = channelNum === 5 && ch === "문자메시지";
+          // const isBand = channelNum === 6 && ch === "네이버밴드";
+          // const isX = channelNum === 7 && ch === "X(트위터)";
 
           return (
             <div key={ch} className="w-[22%] flex flex-col items-center relative">

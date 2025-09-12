@@ -26,7 +26,7 @@ const titleOptions = {
 };
 
 const channelOptions = {
-    "1": "카카오톡", "2": "인스타스토리", "3": "인스타그램", "4": "블로그"
+    "1": "카카오톡", "2": "인스타스토리", "3": "인스타그램", "4": "블로그", "5": "문자메시지", "6": "네이버밴드", "7": "X(트위터)"
 };
 
 const PLATFORM_BY_CHANNEL = {
@@ -34,6 +34,9 @@ const PLATFORM_BY_CHANNEL = {
     "2": "instagram_story",// 인스타 스토리
     "3": "instagram",      // 인스타 피드
     "4": "blog",           // (사용 시) 블로그
+    "5": "sms",         // 문자메시지 (사용 안함)
+    "6": "band",         // 네이버밴드 (사용 안함)
+    "7": "twitter",        // X(트위터)
 };
 
 

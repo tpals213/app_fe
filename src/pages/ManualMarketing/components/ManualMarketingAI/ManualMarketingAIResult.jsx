@@ -24,7 +24,7 @@ const titleOptions = {
 };
 
 const channelOptions = {
-    "1": "카카오톡", "2": "인스타스토리", "3": "인스타그램",
+    "1": "카카오톡", "2": "인스타스토리", "3": "인스타그램", "4": "블로그", "5": "문자메시지", "6": "네이버밴드", "7": "X(트위터)"
 };
 
 const ageOptions = {
@@ -173,6 +173,7 @@ const ManualMarketingAIResult = () => {
 
     // 재생성하기
     const reGenerate = () => {
+        console.log(selectedChannel)
         navigate(`/auto/marketing/regen/loading`, {
             state: {
                 style: selectedStyle,
