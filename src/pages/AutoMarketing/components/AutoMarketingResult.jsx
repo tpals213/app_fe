@@ -13,6 +13,8 @@ import StyleOptionSheet from "./detailComponents/BottomSheet/StyleOptionSheet";
 import { toCanvas } from "html-to-image";
 import { X } from "lucide-react";
 import couponImg from "../../../assets/image/icon/coupon.png";
+import useShare from "../../../utils/useShare";
+
 
 const styleOptions = {
     "1": "3D 감성", "2": "포토실사", "3": "캐릭터/만화",
@@ -24,8 +26,16 @@ const titleOptions = {
 };
 
 const channelOptions = {
-    "1": "카카오톡", "2": "인스타스토리", "3": "인스타그램",
+    "1": "카카오톡", "2": "인스타스토리", "3": "인스타그램", "4": "블로그"
 };
+
+const PLATFORM_BY_CHANNEL = {
+    "1": "kakao",          // 카카오톡
+    "2": "instagram_story",// 인스타 스토리
+    "3": "instagram",      // 인스타 피드
+    "4": "blog",           // (사용 시) 블로그
+};
+
 
 const ageOptions = {
     "1": "10대", "2": "20대", "3": "30대", "4": "40대", "5": "50대", "6": "60대 이상",
@@ -65,7 +75,9 @@ const AutoMarketingResult = () => {
     const [weekday, setWeekday] = useState('');
     const [isLoading, setIsLoading] = useState(false)
     const [checkedBox, setCheckedBox] = useState(false);
-    
+    const { setField, start, result, errors } = useShare();
+    const [lastSharedImage, setLastSharedImage] = useState(null);
+
     function loadReadyImage(src) {
         return new Promise((resolve, reject) => {
             const img = new Image();
@@ -86,25 +98,24 @@ const AutoMarketingResult = () => {
         return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     }
 
+    // 공유 결과 처리
     useEffect(() => {
-        const handleMessage = (event) => {
-            try {
-                const data = JSON.parse(event.data);
-                if (data.type === "SHARE_INSTAGRAM") {
-                    const url = data.payload.url;
-                    window.Android?.shareInstagram(url);  // ✅ 안드로이드 native 함수 호출
-                }
-            } catch (e) {
-                console.error("메시지 처리 오류", e);
-            }
-        };
+        if (!result) return;
+        setIsLoading(false);
+        if (result.success) {
+            navigate(`/auto/marketing/final`, {
+                state: {
+                    image: lastSharedImage,
+                    selections,
+                    instaText,
+                    storeBusinessNumber,
+                },
+            });
+        } else {
+            alert(result.message || "공유에 실패했습니다.");
+        }
+    }, [result]);
 
-        document.addEventListener("message", handleMessage);
-
-        return () => {
-            document.removeEventListener("message", handleMessage);
-        };
-    }, []);
 
 
     useEffect(() => {
@@ -201,16 +212,16 @@ const AutoMarketingResult = () => {
         //         setUploadImages([...uploadImages, [imageSrc][index]]);
         //     }
         // } else {
-            // 단일 선택만 가능
-            if (checkImages.includes(index)) {
-                // 이미 선택된 이미지를 클릭하면 선택 해제
-                setCheckImages([]);
-                // setUploadImages([]);
-            } else {
-                // 새로운 이미지를 선택
-                setCheckImages([index]);
-                // setUploadImages([[imageSrc][index]]);
-            }
+        // 단일 선택만 가능
+        if (checkImages.includes(index)) {
+            // 이미 선택된 이미지를 클릭하면 선택 해제
+            setCheckImages([]);
+            // setUploadImages([]);
+        } else {
+            // 새로운 이미지를 선택
+            setCheckImages([index]);
+            // setUploadImages([[imageSrc][index]]);
+        }
         // }
     };
 
@@ -252,81 +263,6 @@ const AutoMarketingResult = () => {
     }
 
 
-    // 업로드
-    // const onUpload = async () => {
-    //     setIsLoading(true);
-    //     const index = checkImages[0];
-
-    //     let useOptionPath = "";
-    //     let titlePath = "";
-
-    //     if (selections.title === "1" || selections.title === "2") titlePath = "intro";
-    //     else if (selections.title === "3") titlePath = "event";
-
-    //     if (selections.channel === "1" || selections.channel === "2") {
-    //         useOptionPath = "4to7";
-    //     } else if (selections.channel === "3") {
-    //         useOptionPath = "1to1";
-    //     }
-
-    //     const templateElement = document.getElementById(
-    //         `template_${titlePath}_${useOptionPath}_${index}`
-    //     );
-
-    //     if (!templateElement) {
-    //         if (!index) alert("업로드할 템플릿을 선택해 주세요.");
-    //         setIsLoading(false);
-    //         return;
-    //     }
-
-    //     // ✅ 깜빡임 제거 (클래스 교체)
-    //     const cursorElements = templateElement.querySelectorAll(".blinking-cursor");
-    //     cursorElements.forEach((el) => {
-    //         el.classList.remove("blinking-cursor");
-    //         el.classList.add("no-blinking");
-    //     });
-
-    //     // ✅ 테두리 제거 (인라인 스타일로)
-    //     const editableElements = templateElement.querySelectorAll(".editable-text");
-    //     editableElements.forEach((el) => {
-    //         el.setAttribute("data-prev-border", el.style.border || ""); // 백업
-    //         el.style.border = "none"; // 제거
-    //     });
-
-    //     try {
-    //         const canvas = await toCanvas(templateElement, {
-    //             cacheBust: true,
-    //         });
-
-    //         const imageData = canvas.toDataURL("image/png", 1.0);
-
-    //         navigate(`/auto/marketing/final`, {
-    //             state: {
-    //                 image: imageData,
-    //                 selections,
-    //                 instaText,
-    //                 storeBusinessNumber,
-    //             },
-    //         });
-    //     } catch (error) {
-    //         console.error("Error capturing high-quality image:", error);
-    //         alert("이미지 생성 중 오류가 발생했습니다.");
-    //     } finally {
-    //         // ✅ 깜빡임 복원
-    //         cursorElements.forEach((el) => {
-    //             el.classList.remove("no-blinking");
-    //             el.classList.add("blinking-cursor");
-    //         });
-
-    //         // ✅ 테두리 복원
-    //         editableElements.forEach((el) => {
-    //             el.style.border = el.getAttribute("data-prev-border") || "";
-    //             el.removeAttribute("data-prev-border");
-    //         });
-
-    //         setIsLoading(false);
-    //     }
-    // };
 
     // 템플릿 -> 이미지 캡쳐
     const captureImageFromTemplate = async (index, titlePath, useOptionPath) => {
@@ -355,7 +291,7 @@ const AutoMarketingResult = () => {
                 couponEl.className = "w-16 h-16 object-contain";
                 couponEl.style.position = "absolute";
                 couponEl.style.bottom = "28px";   // AdsSwiper onSave와 동일 좌표
-                couponEl.style.right  = "20px";
+                couponEl.style.right = "20px";
                 couponEl.style.zIndex = "99";
                 // 템플릿 루트가 기준이 되도록
                 if (getComputedStyle(templateElement).position === "static") {
@@ -404,55 +340,43 @@ const AutoMarketingResult = () => {
         }
 
         const index = checkImages[0];
-        const imageData = await captureImageFromTemplate(index, titlePath, useOptionPath);
 
-        if (!index) {
+        // 0도 유효하므로 typeof 체크로 수정
+        if (typeof index !== "number") {
             alert("템플릿이 적용된 이미지를 선택해 주세요.");
             setIsLoading(false);
             return;
         }
 
         try {
-            if (selections.channel === "1" || selections.channel === 1) {
-                window.Android?.shareKakaoTalk(imageData);
-            } else if (selections.channel === "2" || selections.channel === 2) {
-                window.Android?.shareInstagramImageOnly(imageData);
-            } else if (selections.channel === "3" || selections.channel === 3) {
-                window.Android?.shareInstagramBase64(imageData, instaText);
-            } else if (selections.channel === "4" || selections.channel === 4) {
-                const imageDataList = [];
-
-                for (const idx of checkImages) {
-                    const imageData = await captureImageFromTemplate(idx, titlePath, useOptionPath);
-                    if (imageData) {
-                        imageDataList.push(imageData);
-                    }
-                }
-
-                if (imageDataList.length === 0) {
-                    alert("하나 이상의 이미지가 필요합니다.");
-                    setIsLoading(false);
-                    return;
-                }
-
-                // ✅ Android로 여러 개의 이미지 + 텍스트 전달
-                window.Android?.shareBlog?.(JSON.stringify(imageDataList), instaText);
-            } else {
-                alert("지원하지 않는 채널입니다.");
+            const imageData = await captureImageFromTemplate(index, titlePath, useOptionPath);
+            if (!imageData) {
+                alert("이미지 캡처에 실패했습니다.");
+                setIsLoading(false);
+                return;
             }
 
-            navigate(`/auto/marketing/final`, {
-                state: {
-                    image: imageData,
-                    selections,
-                    instaText,
-                    storeBusinessNumber,
-                },
-            });
+            setLastSharedImage(imageData);
+
+            // useShare 훅에 값 채우기
+            const platform = PLATFORM_BY_CHANNEL[String(selections.channel)] || "system";
+            setField("image", imageData);           // data URL 그대로 전달
+            setField("caption", instaText || "");
+            setField("platform", platform);
+
+            // 폼 검증 에러가 있으면 막기
+            if (Object.keys(errors || {}).length > 0) {
+                setIsLoading(false);
+                alert("필수 항목을 확인해 주세요.");
+                return;
+            }
+
+            // 공유 시작(Web → App)
+            start(); // App이 처리하면 useShare의 result로 돌아옴(상단 useEffect에서 처리)
+
         } catch (error) {
-            console.error("Error capturing high-quality image:", error);
-            alert("이미지 저장 중 오류가 발생했습니다.");
-        } finally {
+            console.error("Error capturing image:", error);
+            alert("이미지 처리 중 오류가 발생했습니다.");
             setIsLoading(false);
         }
     };
@@ -462,7 +386,7 @@ const AutoMarketingResult = () => {
         selections.title !== defaultTitle ||
         selections.channel !== defaultChannel
 
-   
+
 
 
 
@@ -509,7 +433,7 @@ const AutoMarketingResult = () => {
                     <p className="px-1">민생 회복 소비 쿠폰</p>
                 </label>
             </div>
-            
+
             <div className="flex item-center text-l font-bold pt-3">
                 홍보 컨텐츠 생성 설정
                 <div className="text-xs font-nomal text-gray-500 px-2 relative top-[5px]">
@@ -586,7 +510,7 @@ const AutoMarketingResult = () => {
                     />
                 )}
             </BottomSheet>
-    
+
             <div className="flex gap-2 w-full pt-4">
                 {/* 왼쪽 버튼 통일 */}
                 <button
