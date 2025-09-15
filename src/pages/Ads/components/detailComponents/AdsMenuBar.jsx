@@ -10,7 +10,7 @@ import MypageActive from "../../../../assets/image/menu/mypageActive.png"
 
 const menuList = [
     { key: "home", label: "홈", icon: Home, activeIcon: HomeActive },
-    { key: "reserve", label: "광고예약", icon: Reserve, activeIcon: ReserveActive },
+    { key: "reserve", label: "업로드예약", icon: Reserve, activeIcon: ReserveActive },
     { key: "report", label: "리포트", icon: Report, activeIcon: ReportActive },
     { key: "mypage", label: "마이페이지", icon: Mypage, activeIcon: MypageActive },
 ];

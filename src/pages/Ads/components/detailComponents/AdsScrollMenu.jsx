@@ -117,15 +117,17 @@ const AdsScrollMenu = ({ data }) => {
     };
 
     return (
-        <div className="overflow-x-auto pt-4 no-scrollbar cursor-grab active:cursor-grabbing"
+        // <div className="overflow-x-auto pt-4 no-scrollbar cursor-grab active:cursor-grabbing"
+        <div className="fixed left-4 right-0 bottom-[104px] z-50 overflow-x-auto no-scrollbar cursor-grab active:cursor-grabbing"
             ref={containerRef}
             onMouseDown={handleMouseDown}
             onMouseLeave={handleMouseLeave}
             onMouseUp={handleMouseUp}
             onMouseMove={handleMouseMove}
+            style={{ touchAction: 'pan-x' }}
         >
-            {/* <div className="flex justify-start space-x-2 px-1"> */}
-            <div className="fixed bottom-[100px] flex justify-start space-x-2 px-1">
+            <div className="flex justify-start space-x-2 px-1">
+            {/* <div className="fixed bottom-[100px] flex justify-start space-x-2 px-1"> */}
                 {menuItems.map((item) => {
                     let dynamicCount = item.count; // 기본값 유지
 
