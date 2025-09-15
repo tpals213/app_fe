@@ -6,6 +6,7 @@ import { toCanvas } from "html-to-image";
 import { X } from "lucide-react";
 import CameraRegenBottomSheet from "./components/CameraRegenBottomSheet";
 import couponImg from "../../../../assets/image/icon/coupon.png";
+import { addAppMessageListener, postToApp } from "../../../../bridges/appBridge";
 
 const channelMap = {
     "1": "카카오톡",
@@ -37,6 +38,15 @@ const ageMap = {
     "4": "40대",
     "5": "50대",
     "6": "60대 이상",
+};
+
+const platformFromChannel = (ch) => {
+    switch ((ch || "").trim()) {
+        case "인스타그램": return "INSTAGRAM";
+        case "인스타 스토리": return "INSTAGRAM_STORIES";
+        case "카카오톡": return "KAKAO";
+        default: return "system"; // OS 공유 시트 등 폴백
+    }
 };
 
 const ManualMarketingCameraResult = () => {
@@ -96,6 +106,23 @@ const ManualMarketingCameraResult = () => {
         ];
         const today = new Date().getDay();
         setWeekday(daysOfWeek[today]);
+    }, []);
+
+    const [sharePending, setSharePending] = useState(false);
+    useEffect(() => {
+        const off = addAppMessageListener((msg) => {
+            if (!msg || typeof msg !== "object") return;
+            const { type, payload = {} } = msg;
+            if (type === "SHARE_RESULT") {
+                setSharePending(false);
+                if (payload.success) {
+                    console.log(`ok platform=${payload.platform} post=${payload.post_id || "-"}`);
+                } else {
+                    alert(`공유 실패: ${payload.error_code || ""} ${payload.message || ""}`);
+                }
+            }
+        });
+        return off;
     }, []);
 
     const [instaText, setInstaText] = useState(insta_copyright || "");
@@ -231,7 +258,7 @@ const ManualMarketingCameraResult = () => {
                 `template_${titlePath}_${useOptionPath}_${index}`
             );
 
-            if (!index) {
+            if (index == null) {
                 alert("템플릿이 적용된 이미지를 선택해 주세요.");
                 setIsLoading(false);
                 return;
@@ -290,6 +317,26 @@ const ManualMarketingCameraResult = () => {
                 } else {
                     alert("지원하지 않는 채널입니다.");
                     return;
+                }
+
+                // Web → App 표준 브릿지: START_SHARE 전송
+                const platform = platformFromChannel(channel);
+                setSharePending(true);
+                postToApp({
+                    type: "share.toChannel",
+                    social: platform,
+                    data: {
+                        imageUrl: imageData,
+                        caption: instaText || "",
+                        hashtags: "#wizmarket",
+                        couponEnabled: false,
+                        link: "https://www.wizmarket.ai"
+                    },
+                });
+                // DEV 환경(브라우저) 폴백
+                if (!window.ReactNativeWebView) {
+                    console.log("[DEV] START_SHARE", { platform, caption: instaText, image: imageData.slice(0, 64) + "..." });
+                    alert("DEV: START_SHARE가 콘솔에 출력되었습니다.");
                 }
 
                 const ageStr = core_f.match(/\d+/)?.[0];
@@ -586,7 +633,7 @@ const ManualMarketingCameraResult = () => {
                             : "bg-[#7864F9] text-white"
                             }`}
                         onClick={onUpload}
-                        disabled={isLoading || hasChanged}
+                        disabled={isLoading || hasChanged || sharePending}
                     >
                         {isLoading ? (
                             <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />

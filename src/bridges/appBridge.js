@@ -17,15 +17,20 @@ export function postToApp(message) {
     }
 }
 
+// 디바이스 토큰
 export function sendToApp(type, payload = {}) {
-  const msg = JSON.stringify({ type, payload });
-  if (window.ReactNativeWebView && window.ReactNativeWebView.postMessage) {
-    window.ReactNativeWebView.postMessage(msg);
-  } else {
-    // 브라우저/개발 환경에서도 안전하게 로그
-    console.log('[to App]', msg);
-  }
-  // alert(`[WEB→APP] 앱 브릿지 ${type}\n` + JSON.stringify(payload, null, 2));
+    const msg = JSON.stringify({ type, payload });
+    if (window.ReactNativeWebView && window.ReactNativeWebView.postMessage) {
+        window.ReactNativeWebView.postMessage(msg);
+    } else {
+        // 브라우저/개발 환경에서도 안전하게 로그
+        console.log('[to App]', msg);
+    }
+    // alert(`[WEB→APP] 앱 브릿지 ${type}\n` + JSON.stringify(payload, null, 2));
+}
+
+export function requestPushToken() {
+    sendToApp('GET_PUSH_TOKEN');
 }
 
 const sendReady = () => sendToApp('WEB_READY', { ts: Date.now() });
@@ -52,6 +57,7 @@ export function notifyNavState({
 
 // 앱 → 웹 메시지 수신 바인딩
 export function addAppMessageListener(handler) {
+    // alert(handler)
     const onDocMessage = (e) => {
         try {
             const raw = e?.data ?? e;
