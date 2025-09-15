@@ -90,7 +90,7 @@ const MyPage = ({ data }) => {
     // const handleTokenUsage = () => navigate("/token/usage", { state: { storeBusinessNumber } });
     // const handleCustomerSupport = () => alert("고객센터 연결 예정");
     // const handleEmail = () => window.location.href = "mailto:support@example.com";
-    // const handleKakao = () => window.open("https://pf.kakao.com/_abcd", "_blank");
+    const handleKakao = () => window.open("https://pf.kakao.com/_hAfxmn", "_blank");
     const handleFAQ = () => {
         navigate('/ads/faq', { state: { storeBusinessNumber } });  // 목록 페이지로 이동
     };
@@ -102,7 +102,7 @@ const MyPage = ({ data }) => {
         // { label: "토큰 사용 기록", onClick: handleTokenUsage },
         // { label: "고객 센터", onClick: handleCustomerSupport },
         // { label: "이메일 문의", onClick: handleEmail },
-        // { label: "카카오톡 문의", onClick: handleKakao },
+        { label: "카카오톡 문의", onClick: handleKakao },
         { label: "자주 묻는 질문", onClick: handleFAQ },
         // { label: "wizMarket 홈페이지", onClick: () => window.open("https://wizmarket.com", "_blank") },
         // { label: "환경설정", onClick: handleSettings },
