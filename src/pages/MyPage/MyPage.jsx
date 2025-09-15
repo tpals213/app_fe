@@ -120,9 +120,9 @@ const MyPage = ({ data }) => {
     //     navigate(`/ads/login/${storeBusinessNumber}`);
     // };
 
-    const moveTicket = () => {
-        navigate("/myticket", { state: { storeBusinessNumber } });
-    };
+    // const moveTicket = () => {
+    //     navigate("/myticket", { state: { storeBusinessNumber } });
+    // };
 
     const moveMyInfo = () => {
         navigate(`/myInfo`, { state: info });
