@@ -99,12 +99,12 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
       [pendingSaveId]: true,
     }));
     setShowSavePopup(false);
-    setSaveLoading(true); // ✅ 로딩 시작
+    setSaveLoading(true);
 
     // 저장 로직 실행
     setTimeout(async () => {
       await onSave(pendingSaveId);
-      setSaveLoading(false); // ✅ 저장 끝
+      setSaveLoading(false);
     }, 0);
   };
 
@@ -180,12 +180,18 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
         const imageUrl = imageTemplateList[0];
         const base64 = await imageUrlToBase64(imageUrl);
         const filename = `original_image_${Date.now()}.png`;
-        if (window.Android?.saveCapturedImageBase64) {
+        if (window.ReactNativeWebView?.postMessage) {
           // 네이티브에서 MediaStore에 저장
           // (필요 시 두 번째 파라미터로 파일명 전달하도록 네이티브 시그니처 확장 권장)
           try {
-            window.Android.saveCapturedImageBase64(base64, filename);
+            window.ReactNativeWebView.postMessage(
+              JSON.stringify({
+                type: "DOWNLOAD_IMAGE",
+                payload: { dataUrl: base64, filename },
+              })
+            );
           } catch {
+            alert("이미지 저장 실패")
             // 구 시그니처(파라미터 1개) 호환
             window.Android.saveCapturedImageBase64(base64);
           }
@@ -199,8 +205,7 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
           document.body.removeChild(a);
         }
       } else {
-        // ✅ 템플릿 캡처
-        // console.log(`template_${titlePath}_${useOptionPath}_${index}`)
+        // 템플릿 캡처 → dataURL(JPEG) 생성
         const templateElement = document.getElementById(`template_${titlePath}_${useOptionPath}_${index}`);
         if (!templateElement) {
           console.error("템플릿 요소를 찾을 수 없습니다.");
@@ -243,35 +248,28 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
           cacheBust: true,
         });
 
-        if (iconElement) {
-          templateElement.removeChild(iconElement);
+        // 🔸 PNG 대신 JPEG로 압축 (브릿지 안정성/용량 ↓)
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
+        const filename = `template_image_${index}_${Date.now()}.jpg`;
+        // RN(WebView)로 전송
+        if (window.ReactNativeWebView?.postMessage) {
+          window.ReactNativeWebView.postMessage(
+            JSON.stringify({
+              type: "DOWNLOAD_IMAGE",
+              payload: { dataUrl: dataUrl, filename },
+            })
+          );
+        } else {
+          // 브라우저 폴백: 바로 다운로드
+          const a = document.createElement("a");
+          a.href = dataUrl;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
         }
-
-        // ✅ Blob으로 변환
-        canvas.toBlob((blob) => {
-          const reader = new FileReader();
-          reader.onloadend = () => {
-            const base64Data = reader.result; // ← data:image/png;base64,...
-
-            // ✅ Android WebView 환경일 경우 → 네이티브 저장
-            if (window.Android?.saveCapturedImageBase64) {
-              window.Android.saveCapturedImageBase64(base64Data);
-              return;
-            }
-
-            // ✅ 일반 브라우저 환경 → 기존 방식으로 다운로드
-            const link = document.createElement("a");
-            link.href = URL.createObjectURL(blob);
-            link.download = `template_image_${id}_${Date.now()}.png`;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            URL.revokeObjectURL(link.href);
-          };
-          reader.readAsDataURL(blob);
-        }, "image/png", 1.0);
-
       }
+
     } catch (err) {
       console.error("저장 중 오류 발생:", err);
     } finally {
