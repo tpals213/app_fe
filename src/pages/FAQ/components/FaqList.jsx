@@ -6,12 +6,11 @@ import down from "../../../assets/image/faq/chevron-down.png"
 
 const FaqList = ({ faqList, setFaqList, type, storeBusinessNumber }) => {
     const navigate = useNavigate(); // useNavigate 훅 사용
-    // const [selectedCategory, setSelectedCategory] = useState('All');
-    const [selectedCategory] = useState('All');
+    const [selectedCategory, setSelectedCategory] = useState('All');
     const [openIndex, setOpenIndex] = useState(null);
 
     // 카테고리 목록 추출
-    // const categories = ['All', ...new Set(faqList.map(faq => faq.category_name))];
+    const categories = ['All', ...new Set(faqList.map(faq => faq.category_name))];
 
     // 필터링된 FAQ
     const filteredFaqs = selectedCategory === 'All'
@@ -51,7 +50,7 @@ const FaqList = ({ faqList, setFaqList, type, storeBusinessNumber }) => {
     return (
         <div className="max-w-xl mx-auto">
             {/* 카테고리 필터 버튼 */}
-            {/* <div className="flex flex-wrap justify-center gap-2 pb-6">
+            <div className="flex flex-wrap justify-center gap-2 pb-6">
                 {categories.map((cat) => (
                     <button
                         key={cat}
@@ -62,7 +61,7 @@ const FaqList = ({ faqList, setFaqList, type, storeBusinessNumber }) => {
                         {cat}
                     </button>
                 ))}
-            </div> */}
+            </div>
 
             {/* FAQ 목록 */}
             <div className="divide-y">

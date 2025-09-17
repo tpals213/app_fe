@@ -11,7 +11,7 @@ const MyInfo = () => {
 
   const [nickname, setNickname] = useState(info.nickname || "");
   const [phone, setPhone] = useState(info.phone?.trim() || "");
-  const [gender, setGender] = useState(info.gender || "남");
+  const [gender, ] = useState(info.gender || "남");
   const [registerTag, setRegisterTag] = useState(info.register_tag || "");
   const [message, setMessage] = useState("")
 
@@ -30,11 +30,42 @@ const MyInfo = () => {
     return `${fullYear}-${month}-${day}`;
   };
 
+  // 전화번호 포맷팅 함수
+  const formatPhone = (v) => {
+    const d = v.replace(/\D/g, "").slice(0, 11); // 숫자만, 최대 11자리
+    if (d.length < 4) return d;
+    if (d.length < 8) return `${d.slice(0,3)}-${d.slice(3)}`;
+    return `${d.slice(0,3)}-${d.slice(3,7)}-${d.slice(7)}`;
+  };
 
 
-  const [birth, setBirth] = useState(formatBirth(info.birth_year));
+  const [birth, ] = useState(formatBirth(info.birth_year));
   const [profile, setProfile] = useState(info.profile_image || "");
 
+  const uid = () => Math.random().toString(36).slice(2, 9);
+  const [rows, setRows] = useState([
+    { id: uid(), channel: "인스타그램", account: "" },
+  ]);
+
+  const addRow = () =>
+    setRows((prev) => [...prev, { id: uid(), channel: "", account: "" }]);
+
+  const removeRow = (id) =>
+    setRows((prev) => (prev.length > 1 ? prev.filter((r) => r.id !== id) : prev));
+
+  const updateRow = (id, patch) =>
+    setRows(prev =>
+      prev.map(r => {
+        if (r.id !== id) return r;
+        const next = { ...r, ...patch };
+        // 채널이 바뀌면 종속 필드 초기화 (여기서 한 번만 정의)
+        if ('channel' in patch && patch.channel !== r.channel) {
+          next.account = '';   // 필요 없으면 주석
+          next.url = '';       // url을 항상 buildUrl로 만들 거면 생략 가능
+        }
+        return next;
+      })
+    );
 
   // 업데이트 처리
   const handleSave = async () => {
@@ -132,28 +163,32 @@ const MyInfo = () => {
 
         {/* 닉네임 */}
         <div className="pb-4">
-          <label className="text-sm text-gray-600">닉네임</label>
+          <fieldset className="group w-full rounded border bg-white transition-colors focus-within:border-[#654AEE]">
+          <legend className="text-sm text-gray-600 bg-white leading-none ml-3 px-1 group-focus-within:text-[#654AEE]">대표자 이름</legend>
           <input
             value={nickname}
             onChange={(e) => setNickname(e.target.value)}
-            className="w-full px-3 py-2 border rounded text-sm"
+            className="w-full px-3 py-2 text-sm bg-transparent outline-none border-none"
             placeholder="닉네임 입력"
           />
+          </fieldset>
         </div>
 
         {/* 휴대폰 번호 */}
         <div className="pb-4">
-          <label className="text-sm text-gray-600">휴대폰 번호</label>
+          <fieldset className="group w-full rounded border bg-white transition-colors focus-within:border-[#654AEE]">
+          <legend className="text-sm text-gray-600 bg-white leading-none ml-3 px-1 group-focus-within:text-[#654AEE]">휴대폰 번호</legend>
           <input
             value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            className="w-full px-3 py-2 border rounded text-sm"
+            onChange={(e) => setPhone(formatPhone(e.target.value))}
+            className="w-full px-3 py-2 text-sm bg-transparent outline-none border-none"
             placeholder="010-0000-0000"
           />
+          </fieldset>
         </div>
 
         {/* 성별 */}
-        <div className="pb-4">
+        {/* <div className="pb-4">
           <label className="text-sm text-gray-600">성별</label>
           <select
             value={gender}
@@ -163,10 +198,10 @@ const MyInfo = () => {
             <option value="남">남</option>
             <option value="여">여</option>
           </select>
-        </div>
+        </div> */}
 
         {/* 생년월일 */}
-        <div className="pb-6">
+        {/* <div className="pb-6">
           <label className="text-sm text-gray-600">생년월일</label>
           <input
             type="date"
@@ -174,19 +209,98 @@ const MyInfo = () => {
             onChange={(e) => setBirth(e.target.value)}
             className="w-full px-3 py-2 border rounded text-sm"
           />
-        </div>
+        </div> */}
 
         {/* 세부 업종 */}
         <div className="pb-4">
-          <label className="text-sm text-gray-600">세부업종/주요 판매상품</label>
+          <fieldset className="group rounded border border-gray-200 bg-white transition-colors focus-within:border-[#654AEE]">
+          <legend className="text-sm text-gray-600 bg-white leading-none ml-3 px-1 group-focus-within:text-[#654AEE]">세부업종/주요 판매상품</legend>
           <input
             value={registerTag}
             onChange={(e) => setRegisterTag(e.target.value)}
-            className="w-full px-3 py-2 border rounded text-sm"
+            className="w-full px-3 py-2 text-sm bg-transparent outline-none border-none"
             placeholder="세부업종 입력"
           />
+          </fieldset>
+          <p className="px-4 text-sm text-gray-600">* 20자 이내로 작성해주세요</p>
         </div>
 
+      <div className="space-y-3 pb-4 pt-2">
+        {rows.map(row => (
+          <div key={row.id} className="grid grid-cols-10 gap-3 items-start">
+
+            <div className="col-span-4 min-w-0">
+              {/* 채널 선택 (select) */}
+              <fieldset className="group relative rounded border border-gray-200 bg-white transition-colors focus-within:border-[#654AEE]">
+                <legend className="w-fit inline-block mx-2 -mt-2 px-1 text-sm leading-none bg-white group-focus-within:text-[#654AEE]">
+                  채널 입력
+                </legend>
+                <div className="relative">
+                  <select
+                    value={row.channel}
+                    onChange={(e) => updateRow(row.id, { channel: e.target.value })}
+                    className="w-full h-10 px-3 pr-8 bg-transparent text-sm outline-none appearance-none"
+                  >
+                    <option value="instagram">인스타그램</option>
+                    <option value="kakao">카카오채널</option>
+                    <option value="naver">네이버 블로그</option>
+                    <option value="naver">네이버 밴드</option>
+                    <option value="x">X(트위터)</option>
+                  </select>
+                  <svg className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2"
+                      width="16" height="16" viewBox="0 0 24 24" fill="none">
+                    <path d="M7 10l5 5 5-5" stroke="currentColor" strokeWidth="1.5"
+                          strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>
+                </div>
+              </fieldset>
+            </div>
+
+            <div className="col-span-6 min-w-0">
+              {/* url(계정) 입력 */}
+              <fieldset className="group relative rounded border border-gray-200 bg-white transition-colors focus-within:border-[#654AEE]">
+                <legend className="w-fit inline-block mx-2 -mt-2 px-1 text-sm leading-none bg-white group-focus-within:text-[#654AEE]">
+                  url(계정)입력
+                </legend>
+                <div className="relative">
+                  <input
+                    value={row.account}
+                    onChange={(e) => updateRow(row.id, { account: e.target.value })}
+                    className="w-full h-10 px-3 pr-9 bg-transparent text-sm outline-none placeholder:text-gray-400"
+                    placeholder="예) wizmarket__"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => removeRow(row.id)}
+                    aria-label="삭제"
+                    disabled={rows.length === 1}
+                    className={`absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded
+                      ${rows.length === 1 ? "opacity-40 cursor-not-allowed" : "hover:bg-gray-100"}`}
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                      <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"
+                            stroke="#6B7280" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                    </svg>
+                  </button>
+                </div>
+              </fieldset>
+            </div>
+          </div>
+      ))}
+      </div>
+
+      {/* 채널 추가 버튼 (UI만) */}
+      <div className="text-center pb-4">
+        <button 
+          type="button"
+          onClick={addRow}
+          className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-semibold hover:bg-gray-50"
+        >
+          채널 추가 <span className="text-sm leading-none rounded bg-black text-white">＋</span>
+        </button>
+      </div>
+
+      
         {message && (
           <div>
             <p className="text-blue-400">{message}</p>

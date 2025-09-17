@@ -168,13 +168,14 @@ const MyPage = ({ data }) => {
                 <div className="flex justify-between items-center px-2">
                     <div>
                         <h2 className="text-2xl font-semibold pb-1">{data.store_name}</h2>
-                        <p className="text-sm text-gray-600">{name}님 안녕하세요</p>
-                        <p className="text-sm text-gray-700">
+                        <p className="text-sm text-gray-600">⦁ {name}</p>
+                        {/* <p className="text-sm text-gray-700">
                             {formatPhone(phone)}
-                        </p>
-                        <p className="text-sm text-gray-700">{gender}</p>
-                        <p className="text-sm text-gray-700">{formatBirth(birth)}</p>
-                        <p className="text-sm text-gray-700">{registerTag}</p>
+                        </p> */}
+                        {/* <p className="text-sm text-gray-700">{gender}</p> */}
+                        {/* <p className="text-sm text-gray-700">{formatBirth(birth)}</p> */}
+                        <p className="text-sm text-gray-700">⦁ 등록한 업종 : {registerTag}</p>
+                        <p className="text-sm text-gray-700">⦁ 등록한 채널 : 인스타그램, 블로그, 네이버밴드</p>
                     </div>
                     <div className="pr-4" onClick={moveMyInfo}>
                         <FiEdit2 className="text-xl text-gray-500" />
