@@ -7,6 +7,7 @@ import { X } from "lucide-react";
 import CameraRegenBottomSheet from "./components/CameraRegenBottomSheet";
 import couponImg from "../../../../assets/image/icon/coupon.png";
 import { addAppMessageListener, postToApp } from "../../../../bridges/appBridge";
+import axios from "axios";
 
 const channelMap = {
     "1": "카카오톡",
@@ -306,39 +307,8 @@ const ManualMarketingCameraResult = () => {
 
                 const imageData = canvas.toDataURL("image/png", 1.0);
 
-                if (channel === "카카오톡") {
-                    window.Android?.shareKakaoTalk(imageData);
-                } else if (channel === "인스타 스토리") {
-                    window.Android?.shareInstagramImageOnly(imageData);
-                } else if (channel === "인스타그램") {
-                    window.Android?.shareInstagramBase64(imageData, instaText);
-                    // } else if (channel === "블로그") {
-                    //     // 블로그는 앱 전용 공유를 지원하지 않아서 직접 만들어야 함 (manualai 참고)
-                } else {
-                    alert("지원하지 않는 채널입니다.");
-                    return;
-                }
 
-                // Web → App 표준 브릿지: START_SHARE 전송
-                const platform = platformFromChannel(channel);
-                setSharePending(true);
-                postToApp({
-                    type: "share.toChannel",
-                    social: platform,
-                    data: {
-                        imageUrl: imageData,
-                        caption: instaText || "",
-                        hashtags: "#wizmarket",
-                        couponEnabled: false,
-                        link: "https://www.wizmarket.ai"
-                    },
-                });
-                // DEV 환경(브라우저) 폴백
-                if (!window.ReactNativeWebView) {
-                    console.log("[DEV] START_SHARE", { platform, caption: instaText, image: imageData.slice(0, 64) + "..." });
-                    alert("DEV: START_SHARE가 콘솔에 출력되었습니다.");
-                }
-
+                // 이미지 저장
                 const ageStr = core_f.match(/\d+/)?.[0];
 
                 const styleMap = {
@@ -348,20 +318,107 @@ const ManualMarketingCameraResult = () => {
                     "필터": 10,
                 };
 
-                navigate("/manual/marketing/final", {
-                    state: {
-                        image: imageData,
-                        selections: {
-                            title: defaultTitle + "",
-                            age: ageStr,
-                            channel: defaultChannel + "",
-                            style: styleMap[style],
-                        },
-                        instaText: instaText || "",
-                        storeBusinessNumber: storeBusinessNumber,
-                        type: "manual",
-                    },
-                });
+                const getFormattedDate = () => {
+                    const now = new Date();
+
+                    const year = now.getFullYear();
+                    const month = String(now.getMonth() + 1).padStart(2, '0');
+                    const date = String(now.getDate()).padStart(2, '0');
+                    const hours = String(now.getHours()).padStart(2, '0');
+                    const minutes = String(now.getMinutes()).padStart(2, '0');
+
+                    return {
+                        fullDate: `${year}-${month}-${date} ${hours}:${minutes}`, // 전체 문자열
+                        onlyDate: `${year}-${month}-${date}`, // 날짜만
+                        onlyTime: `${hours}:${minutes}`      // 시간만
+                    };
+                };
+
+                const { fullDate: ManualDateTime, onlyDate, onlyTime: ManualTime } = getFormattedDate();
+                const manualDateRange = [onlyDate, onlyDate]
+
+                const userId = localStorage.getItem("user_id")
+                const data = {
+                    title: defaultTitle + "",
+                    age: ageStr,
+                    style: styleMap[style] + "",
+                    channel: defaultChannel + "",
+                    repeat: "없음",
+                    date_range: manualDateRange,
+                    upload_time: ManualTime,
+                    alert_check: false,
+                    user_id: userId,
+                    image: imageData,
+                    type: "manual",
+                }
+
+                try {
+                    const response = await axios.post(
+                        `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/auto/app/save`,
+                        data,
+                        {
+                            headers: {
+                                "Content-Type": "application/json",
+                            },
+                        }
+                    );
+                    const { success, imageUrl } = response.data || {};
+
+                    if (success) {
+                        if (imageUrl) {
+                            console.log("저장된 경로:", imageUrl);
+                            alert(imageUrl)
+
+                            // 앱에 넘기기
+                            // Web → App 표준 브릿지: START_SHARE 전송
+                            const platform = platformFromChannel(channel);
+                            setSharePending(true);
+                            postToApp({
+                                type: "share.toChannel",
+                                social: platform,
+                                data: {
+                                    imageUrl: imageUrl,
+                                    caption: instaText || "",
+                                    hashtags: "#wizmarket",
+                                    couponEnabled: false,
+                                    link: "http://www.wizmarket.ai"
+                                },
+                            });
+                            // DEV 환경(브라우저) 폴백
+                            if (!window.ReactNativeWebView) {
+                                console.log("[DEV] START_SHARE", { platform, caption: instaText, imageUrl: imageUrl.slice(0, 64) + "..." });
+                                alert("DEV: START_SHARE가 콘솔에 출력되었습니다.");
+                            }
+
+                        } else {
+                            console.warn("success=true인데 image_path가 없음");
+                        }
+
+                        navigate("/manual/marketing/final", {
+                            state: {
+                                image: imageData,
+                                selections: {
+                                    title: defaultTitle + "",
+                                    age: ageStr,
+                                    channel: defaultChannel + "",
+                                    style: styleMap[style],
+                                },
+                                instaText: instaText || "",
+                                storeBusinessNumber: storeBusinessNumber,
+                                type: "manual",
+                                time: ManualDateTime
+                            },
+                        });
+
+
+                    } else {
+                        alert("저장 실패");
+                    }
+                } catch (error) {
+                    console.error("요청 실패:", error);
+                    alert("저장 오류")
+                }
+
             } catch (error) {
                 console.error("Error capturing high-quality image:", error);
                 alert("이미지 생성 중 오류가 발생했습니다.");
@@ -411,109 +468,6 @@ const ManualMarketingCameraResult = () => {
         }
     };
 
-    // const redirectNext = async () => {
-    //     if (!checkImages || checkImages.length === 0) {
-    //         alert("이미지를 선택해주세요.");
-    //         return;
-    //     }
-
-    //     setIsLoading(true);
-
-    //     let useOptionPath = "";
-    //     let titlePath = "";
-    //     const normalizedTitle = String(title);
-    //     const normalizedUseOption = String(channel);
-
-    //     if (["1", "매장 소개", "상품홍보", "2", "매장소개"].includes(normalizedTitle)) {
-    //         titlePath = "intro";
-    //     } else if (["3", "이벤트"].includes(normalizedTitle)) {
-    //         titlePath = "event";
-    //     }
-
-    //     if (["1", "인스타스토리", "스토리", "인스타 스토리", "카카오톡", "2"].includes(normalizedUseOption)) {
-    //         useOptionPath = "4to7";
-    //     } else if (["3", "인스타그램", "인스타", "피드"].includes(normalizedUseOption)) {
-    //         useOptionPath = "1to1";
-    //     }
-
-    //     try {
-    //         const index = checkImages[0];
-
-    //         const templateElement = document.getElementById(`template_${titlePath}_${useOptionPath}_${index}`);
-    //         if (!templateElement) throw new Error("템플릿 요소를 찾을 수 없습니다.");
-
-    //         // 🔧 커서 및 테두리 제거
-    //         const cursorElements = templateElement.querySelectorAll(".blinking-cursor");
-    //         cursorElements.forEach((el) => {
-    //             el.classList.remove("blinking-cursor");
-    //             el.classList.add("no-blinking");
-    //         });
-
-    //         const editableElements = templateElement.querySelectorAll(".editable-text");
-    //         editableElements.forEach((el) => {
-    //             el.setAttribute("data-prev-border", el.style.border || "");
-    //             el.style.border = "none";
-    //         });
-
-    //         const canvas = await toCanvas(templateElement, {
-    //             width: templateElement.offsetWidth * 2,
-    //             height: templateElement.offsetHeight * 2,
-    //             style: {
-    //                 transform: "scale(2)",
-    //                 transformOrigin: "top left",
-    //             },
-    //         });
-
-    //         const imageData = canvas.toDataURL("image/png", 1.0);
-
-    //         const styleMap = {
-    //             "원본 사용": 7,
-    //             "배경만 제거": 8,
-    //             "배경 AI변경": 9,
-    //             "필터": 10,
-    //         };
-
-    //         const ageStr = core_f.match(/\d+/)?.[0];
-
-    //         navigate("/manual/marketing/final", {
-    //             state: {
-    //                 image: imageData,
-    //                 selections: {
-    //                     title: defaultTitle + "",
-    //                     age: ageStr,
-    //                     channel: defaultChannel + "",
-    //                     style: styleMap[style]
-    //                 },
-    //                 instaText: instaText || "",
-    //                 storeBusinessNumber: storeBusinessNumber,
-    //                 type: "manual"
-    //             },
-    //         });
-    //     } catch (error) {
-    //         console.error("이미지 변환 실패:", error);
-    //         alert("이미지 처리 중 오류가 발생했습니다.");
-    //     } finally {
-    //         const index = checkImages[0];
-    //         const templateElement = document.getElementById(`template_${titlePath}_${useOptionPath}_${index}`);
-    //         if (templateElement) {
-    //             // ✅ 커서 복원
-    //             const cursorElements = templateElement.querySelectorAll(".no-blinking");
-    //             cursorElements.forEach((el) => {
-    //                 el.classList.remove("no-blinking");
-    //                 el.classList.add("blinking-cursor");
-    //             });
-
-    //             // ✅ 테두리 복원
-    //             const editableElements = templateElement.querySelectorAll(".editable-text");
-    //             editableElements.forEach((el) => {
-    //                 el.style.border = el.getAttribute("data-prev-border") || "";
-    //                 el.removeAttribute("data-prev-border");
-    //             });
-    //         }
-
-    //         setIsLoading(false);
-    //     }
-    // };
 
     // 초기값과 현재 selections 비교
     const hasChanged =
@@ -638,7 +592,7 @@ const ManualMarketingCameraResult = () => {
                         {isLoading ? (
                             <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
                         ) : (
-                            <span className="text-base">다음</span>
+                            <span className="text-base">채널 업로드</span>
                         )}
                     </button>
                 </div>

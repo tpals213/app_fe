@@ -142,8 +142,8 @@ const ManualMarketingFinal = () => {
                 </div>
             </div> */}
 
-            <button className="w-full bg-[#7864F9] text-white py-4 rounded-xl text-sm font-semibold" onClick={onSave}>
-                저장 후 홈으로 돌아가기
+            <button className="w-full bg-[#7864F9] text-white py-4 rounded-xl text-sm font-semibold" onClick={returnHome}>
+                홈으로 돌아가기
             </button>
         </div>
     );
