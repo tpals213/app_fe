@@ -58,12 +58,24 @@ const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
                 if (tok) { setDeviceToken(tok); }
                 setInstallationId(p.install_id || "");
             }
+            if (t === "PERMISSION_STATUS") {
+                const granted = !!p.granted;
+                if (!granted) {
+                    // canAskAgain이 true면 한 번 요청 시도
+                    const canAskAgain = p.canAskAgain ?? true;
+                    if (canAskAgain) {
+                        sendToApp("REQUEST_PERMISSION", { name: "push" });
+                    }
+                }
+                // granted=true 이고 token이 없다면, 네이티브가 곧 PUSH_TOKEN을 따로 보낼 수 있음(위 분기에서 처리됨)
+            }
         });
 
         // 2) 네이티브에 "리스너 준비됨" 알림 → 토큰 재전송 유도 
 
         sendToApp("WEB_READY", { ts: Date.now() });
         // alert("[WEB→APP] 웹 레디 WEB_READY sent");
+        sendToApp("CHECK_PERMISSION", { name: "push" });
 
         // 3) 이제 부트스트랩/라우팅 
         (async () => {
