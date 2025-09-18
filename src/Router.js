@@ -2,6 +2,7 @@ import React from "react";
 import { BrowserRouter, MemoryRouter, Route, Routes } from "react-router-dom";
 // import Main from "./pages/Main/Main";
 import AdsModalPage from "./pages/AdsModalPage";
+import BackController from "./bridges/BackController";
 
 // WebView 안인지 판단하여 WebView면 URL을 안 바꾸는 MemoryRouter 사용 -> 스플래시 방지
 const isWebView = typeof window !== "undefined" && !!window.ReactNativeWebView;
@@ -15,6 +16,7 @@ const Router = () => {
 
   return (
     <RouterImpl {...(isWebView ? { initialEntries: [initialEntry] } : {})}>
+      <BackController rootPath="/ads/main" />
       <Routes>
         <Route path="/" element={<AdsModalPage type="home" />} />
         <Route path="/help" element={<AdsModalPage type="help" />} />
