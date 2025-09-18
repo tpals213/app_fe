@@ -11,11 +11,11 @@ const MyPage = ({ data }) => {
     const userId = localStorage.getItem("user_id")
 
     const [name, setName] = useState("기본 닉네임")
-    const [phone, setPhone] = useState("")
-    const [birth, setBirth] = useState("")
-    const [gender, setGender] = useState("")
+    // const [phone, setPhone] = useState("")
+    // const [birth, setBirth] = useState("")
+    // const [gender, setGender] = useState("")
     const [registerTag, setRegisterTag] = useState("")
-    const [info, setInfo] = useState([])
+    const [info, setInfo] = useState({})
     const [records, setRecords] = useState([]);
     const [ticketInfo, setTicketInfo] = useState([]);
     const [channelCounts, setChannelCounts] = useState({
@@ -24,6 +24,18 @@ const MyPage = ({ data }) => {
         blog: 0,
         band: 0,
     });
+
+    const CHANNEL_LABELS = {
+        insta_account: "인스타그램",
+        kakao_account: "카카오채널",
+        blog_account: "네이버 블로그",
+        band_account: "네이버 밴드",
+        x_account: "X(트위터)",
+    };
+
+    const registeredChannels = Object.entries(CHANNEL_LABELS)
+        .filter(([field]) => (info?.[field] ?? "").toString().trim() !== "")
+        .map(([, label]) => label);
 
     useEffect(() => {
         const sendGenerateRequest = async () => {
@@ -36,12 +48,12 @@ const MyPage = ({ data }) => {
                             "Content-Type": "application/json",
                         },
                     }
-                )
+                )                
                 if (response.data.info) {
                     setName(response.data.info.nickname);
-                    setPhone(response.data.info.phone);
-                    setBirth(response.data.info.birth_year);
-                    setGender(response.data.info.gender);
+                    // setPhone(response.data.info.phone);
+                    // setBirth(response.data.info.birth_year);
+                    // setGender(response.data.info.gender);
                     setRegisterTag(response.data.info.register_tag);
                     setInfo(response.data.info);
                 }
@@ -131,33 +143,33 @@ const MyPage = ({ data }) => {
 
 
 
-    const formatPhone = (rawPhone) => {
-        if (!rawPhone) return "000-0000-0000";
+    // const formatPhone = (rawPhone) => {
+    //     if (!rawPhone) return "000-0000-0000";
 
-        const digits = rawPhone.replace(/\D/g, "");
+    //     const digits = rawPhone.replace(/\D/g, "");
 
-        if (digits.length === 11) {
-            // 01012345678 -> 010-1234-5678
-            return `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7)}`;
-        } else if (digits.length === 10) {
-            // 0212345678 -> 02-1234-5678 or 0311234567 -> 031-123-4567
-            return `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`;
-        } else {
-            return "000-0000-0000"; // fallback
-        }
-    };
+    //     if (digits.length === 11) {
+    //         // 01012345678 -> 010-1234-5678
+    //         return `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7)}`;
+    //     } else if (digits.length === 10) {
+    //         // 0212345678 -> 02-1234-5678 or 0311234567 -> 031-123-4567
+    //         return `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`;
+    //     } else {
+    //         return "000-0000-0000"; // fallback
+    //     }
+    // };
 
-    const formatBirth = (birth) => {
-        const birthStr = String(birth);  // 숫자여도 문자열로 변환
-        if (!birthStr || birthStr.length !== 6) return "";
+    // const formatBirth = (birth) => {
+    //     const birthStr = String(birth);  // 숫자여도 문자열로 변환
+    //     if (!birthStr || birthStr.length !== 6) return "";
 
-        const yearPrefix = parseInt(birthStr.slice(0, 2), 10) <= 25 ? "20" : "19";
-        const year = yearPrefix + birthStr.slice(0, 2);
-        const month = birthStr.slice(2, 4);
-        const day = birthStr.slice(4, 6);
+    //     const yearPrefix = parseInt(birthStr.slice(0, 2), 10) <= 25 ? "20" : "19";
+    //     const year = yearPrefix + birthStr.slice(0, 2);
+    //     const month = birthStr.slice(2, 4);
+    //     const day = birthStr.slice(4, 6);
 
-        return `${year}년 ${month}월 ${day}일`;
-    };
+    //     return `${year}년 ${month}월 ${day}일`;
+    // };
 
 
     return (
@@ -175,7 +187,8 @@ const MyPage = ({ data }) => {
                         {/* <p className="text-sm text-gray-700">{gender}</p> */}
                         {/* <p className="text-sm text-gray-700">{formatBirth(birth)}</p> */}
                         <p className="text-sm text-gray-700">⦁ 등록한 업종 : {registerTag}</p>
-                        <p className="text-sm text-gray-700">⦁ 등록한 채널 : 인스타그램, 블로그, 네이버밴드</p>
+                        {/* <p className="text-sm text-gray-700">⦁ 등록한 채널 : 인스타그램, 블로그, 네이버밴드</p> */}
+                        <p className="text-sm text-gray-700">⦁ 등록한 채널 : {registeredChannels.length > 0 ? registeredChannels.join(", ") : "없음"}</p>
                     </div>
                     <div className="pr-4" onClick={moveMyInfo}>
                         <FiEdit2 className="text-xl text-gray-500" />

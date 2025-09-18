@@ -1,8 +1,35 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { FiArrowLeft } from "react-icons/fi";
 import axios from "axios";
 
+  const FIELD_BY_CHANNEL = {
+    instagram: 'insta_account',
+    kakao: 'kakao_account',
+    naver_blog: 'blog_account',
+    naver_band: 'band_account',
+    x: 'x_account',
+  };
+  const PLACEHOLDER_BY_CHANNEL = {
+    instagram: '예) wizmarket__',
+    kakao: '예) 채널ID 또는 URL',
+    naver_blog: '예) 블로그 주소 또는 ID',
+    naver_band: '예) 밴드 주소 또는 ID',
+    x: '예) @handle 또는 URL',
+  };
+  const fieldOf = (value) => FIELD_BY_CHANNEL[value] ?? `${value}_account`;
+  const uid = () => Math.random().toString(36).slice(2, 9);
+  const safe = (v) => (v && v !== "null" && v !== "undefined" ? v : "");
+
+  function rowsFromInfo(raw = {}) {
+    const out = [];
+    if (safe(raw.insta_account)) out.push({ id: uid(), channel: "instagram", account: safe(raw.insta_account) });
+    if (safe(raw.kakao_account)) out.push({ id: uid(), channel: "kakao", account: safe(raw.kakao_account) });
+    if (safe(raw.blog_account ?? raw.naver_blog_account)) out.push({ id: uid(), channel: "naver_blog", account: safe(raw.blog_account ?? raw.naver_blog_account) });
+    if (safe(raw.band_account ?? raw.naver_band_account)) out.push({ id: uid(), channel: "naver_band", account: safe(raw.band_account ?? raw.naver_band_account) });
+    if (safe(raw.x_account)) out.push({ id: uid(), channel: "x", account: safe(raw.x_account) });
+    return out.length ? out : [{ id: uid(), channel: "instagram", account: "" }];
+}
 
 const MyInfo = () => {
   const location = useLocation();
@@ -42,13 +69,13 @@ const MyInfo = () => {
   const [birth, ] = useState(formatBirth(info.birth_year));
   const [profile, setProfile] = useState(info.profile_image || "");
 
-  const uid = () => Math.random().toString(36).slice(2, 9);
-  const [rows, setRows] = useState([
-    { id: uid(), channel: "인스타그램", account: "" },
-  ]);
+  const [rows, setRows] = useState(() => rowsFromInfo(info));
+  useEffect(() => {
+    setRows(rowsFromInfo(info));
+  }, [info]);
 
   const addRow = () =>
-    setRows((prev) => [...prev, { id: uid(), channel: "", account: "" }]);
+    setRows((prev) => [...prev, { id: uid(), channel: "instagram", account: "" }]);
 
   const removeRow = (id) =>
     setRows((prev) => (prev.length > 1 ? prev.filter((r) => r.id !== id) : prev));
@@ -59,10 +86,7 @@ const MyInfo = () => {
         if (r.id !== id) return r;
         const next = { ...r, ...patch };
         // 채널이 바뀌면 종속 필드 초기화 (여기서 한 번만 정의)
-        if ('channel' in patch && patch.channel !== r.channel) {
-          next.account = '';   // 필요 없으면 주석
-          next.url = '';       // url을 항상 buildUrl로 만들 거면 생략 가능
-        }
+        if ("channel" in patch && patch.channel !== r.channel) next.account = "";
         return next;
       })
     );
@@ -87,10 +111,19 @@ const MyInfo = () => {
       register_tag: registerTag,
     }
 
+    // 채널 값 있는 것만 payload에 포함 (PATCH 느낌)
+    const payload = { ...infoData };
+    rows.forEach((r) => {
+      const v = (r.account || "").trim();
+      if (!v) return;
+      const field = fieldOf(r.channel);
+      payload[field] = v; // insta_account 등
+    });
+
     try {
       const response = await axios.post(
         `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/update/user/info`,
-        infoData,
+        payload,
         {
           headers: {
             "Content-Type": "application/json",
@@ -243,8 +276,8 @@ const MyInfo = () => {
                   >
                     <option value="instagram">인스타그램</option>
                     <option value="kakao">카카오채널</option>
-                    <option value="naver">네이버 블로그</option>
-                    <option value="naver">네이버 밴드</option>
+                    <option value="naver_blog">네이버 블로그</option>
+                    <option value="naver_band">네이버 밴드</option>
                     <option value="x">X(트위터)</option>
                   </select>
                   <svg className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2"
@@ -267,7 +300,8 @@ const MyInfo = () => {
                     value={row.account}
                     onChange={(e) => updateRow(row.id, { account: e.target.value })}
                     className="w-full h-10 px-3 pr-9 bg-transparent text-sm outline-none placeholder:text-gray-400"
-                    placeholder="예) wizmarket__"
+                    // placeholder="예) wizmarket__"
+                    placeholder={PLACEHOLDER_BY_CHANNEL[row.channel] || '계정 또는 URL'}
                   />
                   <button
                     type="button"

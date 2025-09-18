@@ -21,9 +21,20 @@ const AdsAlarm = (data) => {
                     })
                 ]);
 
-                setNotices(noticeRes.data);
-                setUnreadCount(readRes.data.count);
-                setUnreadNoticeNos(readRes.data.unread_notices.map(n => n.notice_no));  // 여기가 핵심!
+                const list = noticeRes.data || [];
+                setNotices(list);
+                const visibleIds = new Set(
+                    list.filter(n => n.notice_post === 'Y')
+                        .map(n => Number(n.notice_no))
+                );
+                const unreadIds = (readRes.data?.unread_notices ?? [])
+                    .map(n => Number(n.notice_no ?? n))
+                    .filter(id => visibleIds.has(id)); // 교집합만
+                setUnreadNoticeNos(unreadIds);
+                setUnreadCount(unreadIds.length);
+                // setNotices(noticeRes.data);
+                // setUnreadCount(readRes.data.count);
+                // setUnreadNoticeNos(readRes.data.unread_notices.map(n => n.notice_no));  // 여기가 핵심!
             } catch (error) {
                 console.error("데이터 불러오기 실패:", error);
             }
@@ -34,6 +45,20 @@ const AdsAlarm = (data) => {
     // 알림 제목 클릭 시 상세페이지로 이동, notice 데이터를 state로 전달
     const handleNoticeClick = async (notice) => {
         const userId = localStorage.getItem("user_id");
+
+        // 숨김(N)이라면 배지/목록엔 영향 주지 않도록 즉시 무시
+        if (notice.notice_post !== 'Y') {
+            navigate(`/ads/notice/${notice.notice_no}`, {
+                state: { notice, storeBusinessNumber: data.data.store_business_number },
+            });
+            return;
+        }
+        // UI 즉시 반영(배지/리스트 동시 반영)
+        setUnreadNoticeNos(prev => {
+          const next = prev.filter(id => id !== Number(notice.notice_no));
+          setUnreadCount(next.length);
+          return next;
+        });
 
         try {
             // 읽음 기록 저장 요청

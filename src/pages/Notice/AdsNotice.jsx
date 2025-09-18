@@ -41,7 +41,7 @@ const AdsNotice = () => {
 
     // 🔄 뒤로 가기(홈)
     const handleHome = () => {
-        navigate("/ads/main", { state: { storeBusinessNumber } });
+        navigate("/ads/main", { state: { tab: "mypage" } });
     }
 
     const handleBack = () => {
