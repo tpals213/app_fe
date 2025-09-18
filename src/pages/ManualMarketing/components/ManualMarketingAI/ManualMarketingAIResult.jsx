@@ -304,11 +304,6 @@ const ManualMarketingAIResult = () => {
         const index = checkImages[0];
         // const imageData = await captureImageFromTemplate(index, titlePath, useOptionPath);
 
-        if (!index) {
-            alert("템플릿이 적용된 이미지를 선택해 주세요.");
-            setIsLoading(false);
-            return;
-        }
 
         try {
 
