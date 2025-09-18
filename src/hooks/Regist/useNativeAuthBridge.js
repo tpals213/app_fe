@@ -7,7 +7,7 @@ const API = process.env.REACT_APP_FASTAPI_ADS_URL;
 export default function useNativeAuthBridge({ deviceToken, installationId, resumeAndRoute }) {
   useEffect(() => {
     // 네이티브가 성공 시 호출: window.googleLoginComplete(idToken)
-    window.googleLoginComplete = async (googleIdToken) => {
+    window.googleLoginComplete = async (googleIdToken, email) => {
       try {
         if (!googleIdToken) {
           alert("구글 로그인 토큰이 비어 있습니다. 다시 시도해 주세요.");
@@ -19,6 +19,7 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
           `${API}/ads/login/google`,
           {
             google_access_token: googleIdToken,   // 실제로는 'ID Token'일 가능성이 큼(네이티브 계약에 따름)
+            email : email
             // device_token: deviceToken || null,
             // installation_id: installationId || null,
           },
@@ -119,10 +120,12 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
           const googleIdToken = p.user?.uid || null;
           const kakaoAccessToken =
             p.tokens?.access_token || p.access_token || p.token || null;
+          
+          const email = p.user?.email
 
           // 2) 공급자별로 기존 컴플리트 함수 재사용 → 서버 전송 + 토큰저장 + 라우팅
           if (p.provider === "google" && window.googleLoginComplete && googleIdToken) {
-            window.googleLoginComplete(googleIdToken);
+            window.googleLoginComplete(googleIdToken, email);
             return; // (선택) 디버그 alert 생략
           }
           if (p.provider === "kakao" && window.kakaoLoginComplete && kakaoAccessToken) {
