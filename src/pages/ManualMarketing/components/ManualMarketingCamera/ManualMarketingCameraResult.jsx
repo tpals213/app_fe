@@ -110,6 +110,7 @@ const ManualMarketingCameraResult = () => {
     }, []);
 
     const [sharePending, setSharePending] = useState(false);
+
     useEffect(() => {
         const off = addAppMessageListener((msg) => {
             if (!msg || typeof msg !== "object") return;
@@ -352,6 +353,8 @@ const ManualMarketingCameraResult = () => {
                     type: "manual",
                 }
 
+                const requestId = Math.random().toString(36).slice(2);
+
                 try {
                     const response = await axios.post(
                         `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/auto/app/save`,
@@ -364,52 +367,66 @@ const ManualMarketingCameraResult = () => {
                     );
                     const { success, imageUrl } = response.data || {};
 
-                    if (success) {
-                        if (imageUrl) {
-                            console.log("저장된 경로:", imageUrl);
-                            alert(imageUrl)
+                    if (success && imageUrl) {
+                        // console.log("저장된 경로:", imageUrl);
 
-                            // 앱에 넘기기
-                            // Web → App 표준 브릿지: START_SHARE 전송
-                            const platform = platformFromChannel(channel);
-                            setSharePending(true);
-                            postToApp({
-                                type: "share.toChannel",
-                                social: platform,
-                                data: {
-                                    imageUrl: imageUrl,
-                                    caption: instaText || "",
-                                    hashtags: "#wizmarket",
-                                    couponEnabled: false,
-                                    link: "http://www.wizmarket.ai"
-                                },
-                            });
-                            // DEV 환경(브라우저) 폴백
-                            if (!window.ReactNativeWebView) {
-                                console.log("[DEV] START_SHARE", { platform, caption: instaText, imageUrl: imageUrl.slice(0, 64) + "..." });
-                                alert("DEV: START_SHARE가 콘솔에 출력되었습니다.");
-                            }
-
-                        } else {
-                            console.warn("success=true인데 image_path가 없음");
-                        }
-
-                        navigate("/manual/marketing/final", {
-                            state: {
-                                image: imageData,
-                                selections: {
-                                    title: defaultTitle + "",
-                                    age: ageStr,
-                                    channel: defaultChannel + "",
-                                    style: styleMap[style],
-                                },
-                                instaText: instaText || "",
-                                storeBusinessNumber: storeBusinessNumber,
-                                type: "manual",
-                                time: ManualDateTime
+                        // 앱에 넘기기
+                        // Web → App 표준 브릿지: START_SHARE 전송
+                        const platform = platformFromChannel(channel);
+                        setSharePending(true);
+                        postToApp({
+                            type: "share.toChannel",
+                            requestId,
+                            social: platform,
+                            data: {
+                                imageUrl: imageUrl,
+                                caption: instaText || "",
+                                hashtags: "#wizmarket",
+                                couponEnabled: false,
+                                link: "http://www.wizmarket.ai"
                             },
                         });
+                        // DEV 환경(브라우저) 폴백
+                        if (!window.ReactNativeWebView) {
+                            console.log("[DEV] START_SHARE", { platform, caption: instaText, imageUrl: imageUrl.slice(0, 64) + "..." });
+                            alert("DEV: START_SHARE가 콘솔에 출력되었습니다.");
+                        }
 
+                        // 앱의 SHARE_RESULT를 기다렸다가 이동
+                        const off = addAppMessageListener((msg) => {
+                            if (msg?.type !== "SHARE_RESULT") return;
+                            // (선택) 플랫폼 매칭: 동시에 여러 공유가 있을 때 안전
+                            if (msg?.payload?.platform && msg.payload.platform !== platform) return;
+
+                            off?.();
+                            setSharePending(false);
+
+                            const ok = msg?.payload?.success === true;
+                            if (!ok) {
+                                // 실패/취소면 이동하지 않음 (필요 시 안내만)
+                                alert("공유가 실패했습니다.");
+                                return;
+                            }
+
+                            navigate("/manual/marketing/final", {
+                                state: {
+                                    image: imageData,
+                                    selections: {
+                                        title: defaultTitle + "",
+                                        age: ageStr,
+                                        channel: defaultChannel + "",
+                                        style: styleMap[style],
+                                    },
+                                    instaText: instaText || "",
+                                    storeBusinessNumber,
+                                    type: "manual",
+                                    time: ManualDateTime,
+                                },
+                            });
+                        });
+
+                        // 응답 없으면 아무것도 하지 않기 — 타임아웃 콜백만 정리
+                        setTimeout(() => { off?.(); setSharePending(false); }, 150000);
 
                     } else {
                         alert("저장 실패");
