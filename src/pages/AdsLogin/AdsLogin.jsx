@@ -7,7 +7,7 @@ import googleLogo from "../../assets/image/login/google_icon.png";
 import naverLogo from "../../assets/image/login/naver_icon.png";
 import kakao from "../../assets/image/login/kakao_icon.png";
 import { postToApp, sendToApp, addAppMessageListener } from "../../bridges/appBridge";
-import useResumeRouter from "../../hooks/Regist/useResumeRouter";
+// import useResumeRouter from "../../hooks/Regist/useResumeRouter";
 import useNativeAuthBridge from "../../hooks/Regist/useNativeAuthBridge";
 const APPROVED_STEP_INDEX = 15;
 
@@ -35,7 +35,7 @@ const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
     // }, []);
 
     // /resume 라우팅 훅
-    const { resumeAndRoute } = useResumeRouter({ navigate, APPROVED_STEP_INDEX, setStepIndex });
+    // const { resumeAndRoute } = useResumeRouter({ navigate, APPROVED_STEP_INDEX, setStepIndex });
 
     useEffect(() => {
         // 1) 먼저 리스너 붙임 
@@ -84,7 +84,7 @@ const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
                 const jwtFromWeb = localStorage.getItem("access_token");
                 const jwt = jwtFromNative || jwtFromWeb;
                 if (jwt) axios.defaults.headers.common["Authorization"] = `Bearer ${jwt}`;
-                await resumeAndRoute();
+                // await resumeAndRoute();
             } catch {
                 setStepIndex(0);
             } finally {

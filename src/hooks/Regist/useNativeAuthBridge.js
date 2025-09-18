@@ -116,8 +116,7 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
           ];
           alert(lines.join("\n"));
 
-          const googleIdToken =
-            p.id_token || p.tokens?.id_token || p.tokens?.access_token || p.token || null;
+          const googleIdToken = p.uid || null;
           const kakaoAccessToken =
             p.tokens?.access_token || p.access_token || p.token || null;
 
