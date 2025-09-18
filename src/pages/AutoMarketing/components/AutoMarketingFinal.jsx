@@ -225,8 +225,8 @@ const AutoMarketingFinal = () => {
                 <p>매번 홍보콘텐츠를 제작하고 업로드하시는게 번거로우시다면 최적의 AI마케팅 자동화(<span className="font-bold">JIMA</span>)를 이용하여 자동으로 광고를 노출해보세요.</p>
             </div>
 
-            <button className="w-full bg-[#7864F9] text-white py-4 rounded-xl text-sm font-semibold" onClick={onSave}>
-                저장 후 홈으로 돌아가기
+            <button className="w-full bg-[#7864F9] text-white py-4 rounded-xl text-sm font-semibold" onClick={returnHome}>
+                홈으로 돌아가기
             </button>
 
             {/* ✅ BottomSheet 안에 콘텐츠만 렌더링 */}
