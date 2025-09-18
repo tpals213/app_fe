@@ -12,13 +12,23 @@ export default function BackController({ rootPath = "/ads/main" }) {
     const depthRef = useRef(0);
     const lastSentRef = useRef(""); // NAV_STATE 중복 송신 방지용
 
-    const isRoot = (pathname) => pathname === rootPath;
+    // BackController 내부
+    const normalize = (p) => (p || "/").replace(/\/+$/, "");
+    const isRoot = (pathname) => normalize(pathname) === normalize(rootPath); // rootPath="/ads/main"
+
+
+
 
     // 라우트 변화마다: 깊이 갱신 + NAV_STATE 송신
     useEffect(() => {
-        if (navType === "PUSH") depthRef.current += 1;
-        else if (navType === "POP") depthRef.current = Math.max(0, depthRef.current - 1);
-        // REPLACE는 변화 없음
+        const atRoot = isRoot(location.pathname);
+        if (atRoot) {
+            depthRef.current = 0;         // 메인은 기준점(앵커)
+        } else {
+            if (navType === "PUSH") depthRef.current += 1;
+            else if (navType === "POP") depthRef.current = Math.max(0, depthRef.current - 1);
+            // REPLACE는 변화 없음
+        }
 
         const payload = {
             isRoot: isRoot(location.pathname),
@@ -39,15 +49,9 @@ export default function BackController({ rootPath = "/ads/main" }) {
 
     // BACK_REQUEST 수신 → 일반 뒤로가기 처리
     useEffect(() => {
+
         return addAppMessageListener((msg) => {
             if (msg?.type !== "BACK_REQUEST") return;
-
-            // 모달/폼 같은 특별 케이스는 나중에 붙이고,
-            // 지금은 "일반 뒤로": 스택>0 이면 이전 화면, 아니면 루트 처리
-            if (depthRef.current > 0) {
-                navigate(-1);
-                return;
-            }
 
             // 스택이 0인 상태
             if (isRoot(location.pathname)) {
@@ -55,6 +59,13 @@ export default function BackController({ rootPath = "/ads/main" }) {
                 if (ok) {
                     postToApp({ type: "EXIT_APP" });
                 }
+                return;
+            }
+
+            // 모달/폼 같은 특별 케이스는 나중에 붙이고,
+            // 지금은 "일반 뒤로": 스택>0 이면 이전 화면, 아니면 루트 처리
+            if (depthRef.current > 0) {
+                navigate(-1);
                 return;
             }
 
