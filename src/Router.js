@@ -16,7 +16,7 @@ const Router = () => {
   return (
     <RouterImpl {...(isWebView ? { initialEntries: [initialEntry] } : {})}>
       <Routes>
-        {/* <Route path="/" element={<AdsModalPage type="home" />} /> */}
+        <Route path="/" element={<AdsModalPage type="home" />} />
         <Route path="/help" element={<AdsModalPage type="help" />} />
         <Route path="/help/faq" element={<AdsModalPage type="helpFaq" />} />
         <Route path="/help/inquiry" element={<AdsModalPage type="helpInquiry" />} />
