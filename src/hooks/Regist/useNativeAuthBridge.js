@@ -115,6 +115,27 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
             "",
           ];
           alert(lines.join("\n"));
+
+          const googleIdToken =
+            p.id_token || p.tokens?.id_token || p.tokens?.access_token || p.token || null;
+          const kakaoAccessToken =
+            p.tokens?.access_token || p.access_token || p.token || null;
+
+          // 2) 공급자별로 기존 컴플리트 함수 재사용 → 서버 전송 + 토큰저장 + 라우팅
+          if (p.provider === "google" && window.googleLoginComplete && googleIdToken) {
+            window.googleLoginComplete(googleIdToken);
+            return; // (선택) 디버그 alert 생략
+          }
+          if (p.provider === "kakao" && window.kakaoLoginComplete && kakaoAccessToken) {
+            window.kakaoLoginComplete(kakaoAccessToken);
+            return; // (선택) 디버그 alert 생략
+          }
+
+          // 토큰이 비어있으면 에러 안내
+          if (p.provider === "google" && !googleIdToken) alert("구글 토큰이 비어 있습니다.");
+          if (p.provider === "kakao" && !kakaoAccessToken) alert("카카오 토큰이 비어 있습니다.");
+
+          return;
         } else {
           const lines = [
             "❌ Google 로그인 실패",

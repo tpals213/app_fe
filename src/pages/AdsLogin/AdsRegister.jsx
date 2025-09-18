@@ -24,7 +24,7 @@ import Store1 from "./components/AdsRegistStore1";
 import Step8 from "./components/AdsRegistStep8";
 import Step9 from "./components/AdsRegistStep9";
 
-import useResumeRouter from "../../hooks/Regist/useResumeRouter";
+// import useResumeRouter from "../../hooks/Regist/useResumeRouter";
 import useNativeAuthBridge from "../../hooks/Regist/useNativeAuthBridge";
 import { postToApp, sendToApp, addAppMessageListener } from "../../bridges/appBridge";
 // import useStore1Verification from "../../hooks/Regist/useStep6Verification";
@@ -131,7 +131,7 @@ export default function AdsRegister() {
   // const storeInfo = useStore1Verification();
 
   // /resume 라우팅 훅
-  const { resumeAndRoute } = useResumeRouter({ navigate, APPROVED_STEP_INDEX, setStepIndex });
+  // const { resumeAndRoute } = useResumeRouter({ navigate, APPROVED_STEP_INDEX, setStepIndex });
 
   useEffect(() => {
     // 1) 먼저 리스너 붙임 
@@ -139,7 +139,7 @@ export default function AdsRegister() {
       if (msg?.type === 'PUSH_TOKEN' || (msg?.type === 'PERMISSION_STATUS' && msg?.payload?.token)) {
         const t = msg.payload?.token || "";
         const p = msg.payload || {};
-        alert(JSON.stringify(p, null, 2));
+        // alert(JSON.stringify(p, null, 2));
         if (t) { setDeviceToken(t); alert(t); } setInstallationId(msg.payload?.install_id || "");
       }
     });
@@ -152,7 +152,7 @@ export default function AdsRegister() {
         const jwtFromWeb = localStorage.getItem("access_token");
         const jwt = jwtFromNative || jwtFromWeb;
         if (jwt) axios.defaults.headers.common["Authorization"] = `Bearer ${jwt}`;
-        await resumeAndRoute();
+        // await resumeAndRoute();
       } catch {
         setStepIndex(0);
       } finally {
@@ -165,7 +165,7 @@ export default function AdsRegister() {
 
 
   // 네이티브 브리지 훅 (콜백은 여기서 바인딩)
-  useNativeAuthBridge({ deviceToken, installationId, resumeAndRoute });
+  useNativeAuthBridge({ deviceToken, installationId });
 
 
   const goToMain = async () => { /* ... */ };

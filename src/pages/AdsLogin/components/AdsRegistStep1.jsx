@@ -5,25 +5,25 @@ import google from "../../../assets/image/login/google_icon.png";
 // import naver from "../../../assets/image/login/naver_icon.png";
 // import apple from "../../../assets/image/login/apple_icon.png";
 import { postToApp } from "../../../bridges/appBridge";
-import { secureState } from "../../../hooks/secureState"
+// import { secureState } from "../../../hooks/secureState"
 
 const AdsRegistStep1 = ({ onNext }) => {
 
-    const handleSend = (preview) => {
+    // const handleSend = (preview) => {
 
-        // 👉 보낸 메시지를 로그에도 남기기
-        window.dispatchEvent(
-            new MessageEvent("message", {
-                data: JSON.stringify({
-                    type: "SEND_DEBUG",
-                    payload: preview,
-                }),
-            })
-        );
+    //     // 👉 보낸 메시지를 로그에도 남기기
+    //     window.dispatchEvent(
+    //         new MessageEvent("message", {
+    //             data: JSON.stringify({
+    //                 type: "SEND_DEBUG",
+    //                 payload: preview,
+    //             }),
+    //         })
+    //     );
 
-        // 실제 앱으로 전송
-        postToApp(preview);
-    };
+    //     // 실제 앱으로 전송
+    //     postToApp(preview);
+    // };
 
 
     // 네이티브 SNS 시작 트리거만 담당 (완료 콜백은 부모가 받음)
@@ -50,29 +50,29 @@ const AdsRegistStep1 = ({ onNext }) => {
         }
     };
 
-    const handleNaverLogin = () => {
-        const state = secureState();                 // CSRF 방지
-        sessionStorage.setItem("naver_oauth_state", state);
-        const redirectUri = "http://10.0.2.2:3003/ads/register/";
-        sessionStorage.setItem('naver_redirect_uri', redirectUri);
+    // const handleNaverLogin = () => {
+    //     const state = secureState();                 // CSRF 방지
+    //     sessionStorage.setItem("naver_oauth_state", state);
+    //     const redirectUri = "http://10.0.2.2:3003/ads/register/";
+    //     sessionStorage.setItem('naver_redirect_uri', redirectUri);
 
-        const message = {
-            type: "START_SIGNIN",
-            payload: {
-                provider: "naver",
-                redirectUri,
-                state
-            }
-        };
-        handleSend(message);
+    //     const message = {
+    //         type: "START_SIGNIN",
+    //         payload: {
+    //             provider: "naver",
+    //             redirectUri,
+    //             state
+    //         }
+    //     };
+    //     handleSend(message);
 
-        if (
-            !window.ReactNativeWebView?.postMessage &&
-            !window.webkit?.messageHandlers?.appBridge?.postMessage
-        ) {
-            alert("네이버 로그인 기능을 사용할 수 없습니다.");
-        }
-    }
+    //     if (
+    //         !window.ReactNativeWebView?.postMessage &&
+    //         !window.webkit?.messageHandlers?.appBridge?.postMessage
+    //     ) {
+    //         alert("네이버 로그인 기능을 사용할 수 없습니다.");
+    //     }
+    // }
 
     const handleGoogleLogin = () => {
         // 1) 보낼 메시지 규격(당신 코드 프리뷰 구조와 동일)
