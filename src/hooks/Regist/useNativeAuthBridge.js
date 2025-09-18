@@ -19,8 +19,8 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
           `${API}/ads/login/google`,
           {
             google_access_token: googleIdToken,   // 실제로는 'ID Token'일 가능성이 큼(네이티브 계약에 따름)
-            device_token: deviceToken || null,
-            installation_id: installationId || null,
+            // device_token: deviceToken || null,
+            // installation_id: installationId || null,
           },
           { headers: { "Content-Type": "application/json" } }
         );
@@ -116,7 +116,7 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
           ];
           alert(lines.join("\n"));
 
-          const googleIdToken = p.uid || null;
+          const googleIdToken = p.user?.uid || null;
           const kakaoAccessToken =
             p.tokens?.access_token || p.access_token || p.token || null;
 
