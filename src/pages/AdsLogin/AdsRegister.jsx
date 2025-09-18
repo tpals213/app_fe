@@ -46,6 +46,87 @@ export default function AdsRegister() {
   // const [step7Seed, setStep7Seed] = useState(null);   // {storeName, zonecode, roadAddress, detailAddress}
   // const [ocrResult, setOcrResult] = useState(null);
 
+  // // 네이버 콜백 처리 
+  // useEffect(() => {
+  //   const params = new URLSearchParams(window.location.search);
+  //   const code = params.get("code");
+  //   const state = params.get("state");
+  //   const err = params.get("error");
+  //   if (!code && !err) return; // 콜백 아님이면 바로 종료
+
+  //   (async () => {
+  //     setStepIndex(1); // step1로 이동
+  //     if (err) {
+  //       postToApp({
+  //         type: "NAVER_LOGIN_DONE",
+  //         payload: { success: false, error: `naver_error:${err}` },
+  //       });
+  //       window.history.replaceState({}, "", window.location.pathname);
+  //       return;
+  //     }
+
+  //     const savedState = sessionStorage.getItem("naver_oauth_state") || localStorage.getItem("naver_oauth_state");
+  //     const savedRedirect = sessionStorage.getItem("naver_redirect_uri") || localStorage.getItem("naver_redirect_uri");
+
+  //     if (!savedState || savedState !== state) {
+  //       const status = 400, msg = "state_mismatch";
+  //       console.warn("[NAVER_CALLBACK] 교환 실패", { status, msg });
+  //       postToApp({ type: "NAVER_LOGIN_DONE", payload: { success: false, error: `exchange_failed_${status}:${msg}` } });
+  //       window.history.replaceState({}, "", window.location.pathname);
+  //       return;
+  //     }
+
+  //     try {
+  //       // ✅ 백엔드 URL이 실제 무엇인지 찍어보자
+  //       const resp = await axios.post(`${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/naver/exchange`, {
+  //         code, state: savedState, redirect_uri: savedRedirect
+  //       }, {
+  //         headers: { 'Content-Type': 'application/json' },
+  //       });
+
+  //       const { data, status } = resp;          // ✅ axios는 data/staus
+  //       if (!data?.success) {
+  //         const msg = data?.message || "exchange_failed";
+  //         alert(`네이버 로그인 실패 ❌\n\n${status} ${msg}`);
+  //         console.warn("[NAVER_CALLBACK] 교환 실패", { status, msg });
+  //         postToApp({ type: "NAVER_LOGIN_DONE", payload: { success: false, error: `exchange_failed_${status}:${msg}` } });
+  //         window.history.replaceState({}, "", window.location.pathname);
+  //         return;
+  //       }
+
+  //       // ✅ 성공
+  //       const { id, name, email } = data.profile || {};
+  //       alert(
+  //         `네이버 로그인 성공 🎉\n\n` +
+  //         `ID: ${id || "-"}\n` +
+  //         `이름: ${name || "-"}\n` +
+  //         `이메일: ${email || "-"}`
+  //       );
+
+  //       postToApp({
+  //         type: "NAVER_LOGIN_DONE",
+  //         payload: { success: true, profile: data.profile || null },
+  //       });
+
+        
+
+  //     } catch (e) {
+  //       const status = e?.response?.status ?? 0;
+  //       const msg = e?.response?.data?.message || e?.message || "exchange_failed";
+  //       alert(`네이버 로그인 실패 ❌\n\n${status} ${msg}`);
+  //       console.error("[NAVER_CALLBACK] 예외 발생", e);
+  //       postToApp({
+  //         type: "NAVER_LOGIN_DONE",
+  //         payload: { success: false, error: `axios_error_${status}:${msg}` },
+  //       });
+  //     } finally {
+  //       // URL 정리 (code/state 제거)
+  //       window.history.replaceState({}, "", window.location.pathname);
+  //     }
+
+  //   })();
+  // }, []); 
+
   // Store1 훅
   // const storeInfo = useStore1Verification();
 
@@ -81,7 +162,7 @@ export default function AdsRegister() {
     return () => off?.();
   }, []);
 
-  
+
 
   // 네이티브 브리지 훅 (콜백은 여기서 바인딩)
   useNativeAuthBridge({ deviceToken, installationId, resumeAndRoute });
