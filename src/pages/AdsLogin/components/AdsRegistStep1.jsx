@@ -4,15 +4,13 @@ import kakao from "../../../assets/image/login/kakao_icon.png";
 import google from "../../../assets/image/login/google_icon.png";
 // import naver from "../../../assets/image/login/naver_icon.png";
 // import apple from "../../../assets/image/login/apple_icon.png";
-import { postToApp } from "../../../bridges/appBridge";
+import { postToApp  } from "../../../bridges/appBridge";
 
-const AdsRegistStep1 = ({ onNext, signing = false, onStartSignin }) => {
+const AdsRegistStep1 = ({ onNext }) => {
 
 
     // 네이티브 SNS 시작 트리거만 담당 (완료 콜백은 부모가 받음)
     const handleKakaoLogin = () => {
-        if (signing) return;        // 이미 진행 중이면 무시
-        onStartSignin?.();          // 부모에 진행 시작 알림
         // 1) 보낼 메시지 규격(당신 코드 프리뷰 구조와 동일)
         const message = { type: "START_SIGNIN", payload: { provider: "kakao" } };
 

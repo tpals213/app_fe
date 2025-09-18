@@ -1,11 +1,10 @@
 // src/hooks/useNativeAuthBridge.js
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import axios from "axios";
 import { addAppMessageListener } from "../../bridges/appBridge";
 const API = process.env.REACT_APP_FASTAPI_ADS_URL;
 
 export default function useNativeAuthBridge({ deviceToken, installationId, resumeAndRoute }) {
-  const handledRef = useRef(false);
   useEffect(() => {
     // 네이티브가 성공 시 호출: window.googleLoginComplete(idToken)
     window.googleLoginComplete = async (googleIdToken) => {
@@ -89,49 +88,48 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
 
     const off = addAppMessageListener((msg) => {
       if (msg?.type !== "SIGNIN_RESULT") return;
+
+      // payload가 없을 수도 있으니 양쪽 모두 대비
       const p = msg.payload ?? msg;
-      const provider = p?.provider;
 
-      // 같은 결과가 중복으로 들어오면 무시
-      if (handledRef.current) return;
+      // 보기 좋게 출력용
+      const pretty = (obj) => {
+        try { return JSON.stringify(obj, null, 2); }
+        catch { return String(obj); }
+      };
+      const fmtTime = (ts) => ts ? new Date(ts).toLocaleString() : "-";
 
-      if (p?.success) {
-        try {
-          if (provider === "google") {
-            // 다양한 키 이름 대비
-            const idTok =
-              p.id_token ||
-              p.idToken ||
-              p.credential?.id_token ||
-              p.credential?.idToken ||
-              p.token?.idToken;
-            if (!idTok) {
-              alert("구글 토큰을 받지 못했습니다.");
-              return;
-            }
-            handledRef.current = true;
-            window.googleLoginComplete?.(idTok);   // ← 기존 완료 함수 호출
-          } else if (provider === "kakao") {
-            // 카카오는 access_token 계열
-            const kakTok =
-              p.access_token ||
-              p.accessToken ||
-              p.oauth?.access_token ||
-              p.token?.access_token;
-            if (!kakTok) {
-              alert("카카오 토큰을 받지 못했습니다.");
-              return;
-            }
-            handledRef.current = true;
-            window.kakaoLoginComplete?.(kakTok);   // ← 기존 완료 함수 호출
-          }
-        } catch (e) {
-          console.error("SIGNIN_RESULT 처리 중 오류:", e);
-          handledRef.current = false; // 실패 시 재시도 가능
+      if (p.provider === "google" || p.provider === "kakao") {
+        if (p.success) {
+          const lines = [
+            "✅ Google 로그인 성공",
+            "",
+            "[핵심 정보]",
+            `provider : ${p.provider}`,
+            `id_token : ${p.id_token}`,
+            `uid      : ${p.user?.uid ?? "-"}`,
+            `email    : ${p.user?.email ?? "-"}`,
+            `name     : ${p.user?.displayName ?? "-"}`,
+            `photoURL : ${p.user?.photoURL ?? "-"}`,
+            `expires  : ${fmtTime(p.expires_at)}`,
+            "",
+          ];
+          alert(lines.join("\n"));
+        } else {
+          const lines = [
+            "❌ Google 로그인 실패",
+            "",
+            `code    : ${p?.error_code ?? "-"}`,
+            `message : ${p?.error_message ?? "-"}`,
+            "",
+            "[payload 원본]",
+            pretty(p),
+            "",
+            "[전체 메시지]",
+            pretty(msg),
+          ];
+          alert(lines.join("\n"));
         }
-      } else {
-        const msgText = p?.error_message || p?.message || "로그인에 실패했습니다.";
-        alert(msgText);
       }
     });
 
@@ -141,7 +139,6 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
       delete window.googleLoginComplete;
       off && off(); // 리스너 해제
       // receiveFcmToken은 부모에서 해제함
-      handledRef.current = false;
     };
   }, [deviceToken, installationId, resumeAndRoute]);
 }

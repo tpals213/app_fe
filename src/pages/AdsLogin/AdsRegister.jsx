@@ -46,8 +46,6 @@ export default function AdsRegister() {
   // const [step7Seed, setStep7Seed] = useState(null);   // {storeName, zonecode, roadAddress, detailAddress}
   // const [ocrResult, setOcrResult] = useState(null);
 
-  const [signing, setSigning] = useState(false); 
-
   // Store1 훅
   // const storeInfo = useStore1Verification();
 
@@ -60,7 +58,7 @@ export default function AdsRegister() {
       if (msg?.type === 'PUSH_TOKEN' || (msg?.type === 'PERMISSION_STATUS' && msg?.payload?.token)) {
         const t = msg.payload?.token || "";
         const p = msg.payload || {};
-        // alert(JSON.stringify(p, null, 2));
+        alert(JSON.stringify(p, null, 2));
         if (t) { setDeviceToken(t); alert(t); } setInstallationId(msg.payload?.install_id || "");
       }
     });
@@ -103,7 +101,7 @@ export default function AdsRegister() {
 
   const steps = [
     { Component: Step0 },
-    { Component: Step1, props: { signing, onStartSignin: () => setSigning(true) } },
+    { Component: Step1 },
     { Component: Step2, props: { setIsNextEnabled, targetSelf4: null } },
     // { Component: Step3, props: { targetStore1: null } },
     // { Component: Self1 },
