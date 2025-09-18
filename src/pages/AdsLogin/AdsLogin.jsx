@@ -124,7 +124,7 @@ const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
                 } else if (type === "test") {
                     navigate("/ads/main", { state: { storeBusinessNumber } });
                 } else if (type === "user") {
-                    navigate("/ads/main", { state: { storeBusinessNumber } });
+                    navigate("/ads/main", { replace: true, state: { storeBusinessNumber } });
                 } else {
                     setErrorMessage("지원되지 않는 사용자 유형입니다.");
                 }
