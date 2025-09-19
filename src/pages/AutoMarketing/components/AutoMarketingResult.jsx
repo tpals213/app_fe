@@ -274,6 +274,7 @@ const AutoMarketingResult = () => {
             console.log(`template_${titlePath}_${useOptionPath}_${index}`)
             alert("템플릿 요소를 찾을 수 없습니다.");
             setIsLoading(false);
+            return;
         }
 
 
@@ -336,7 +337,6 @@ const AutoMarketingResult = () => {
                 // DEV 환경(브라우저) 폴백
                 if (!window.ReactNativeWebView) {
                     console.log("[DEV] START_SHARE", { platform, caption: instaText, imageUrl: imageUrl.slice(0, 64) + "..." });
-                    alert("DEV: START_SHARE가 콘솔에 출력되었습니다.");
 
                     navigate("/manual/marketing/final", {
                         state: {
