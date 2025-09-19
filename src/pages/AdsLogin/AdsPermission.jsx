@@ -29,7 +29,7 @@ const AdsPermission = ( ) => {
     };
 
     const goMain = () => {
-        navigate("/ads/main", { replace: true, state: { storeBusinessNumber } });
+        navigate(`/ads/login/${storeBusinessNumber}`)
     };
 
     const items = [
