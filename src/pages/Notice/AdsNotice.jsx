@@ -71,7 +71,7 @@ const AdsNotice = () => {
                 )}
 
 
-                <h2 className="text-xl pl-2 font-semibold">알림</h2>
+                <h2 className="text-xl pl-2 font-semibold">공지사항</h2>
                 {/* 글쓰기 버튼 */}
                 {type === "admin" && (
                         <button
