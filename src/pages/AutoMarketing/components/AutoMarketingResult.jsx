@@ -266,11 +266,16 @@ const AutoMarketingResult = () => {
         );
 
         if (!index) {
+            console.log({ index })
             alert("템플릿이 적용된 이미지를 선택해 주세요.");
             setIsLoading(false);
             return;
-        } else if (!templateElement)
-            throw new Error("템플릿 요소를 찾을 수 없습니다.");
+        } else if (!templateElement) {
+            console.log(`template_${titlePath}_${useOptionPath}_${index}`)
+            alert("템플릿 요소를 찾을 수 없습니다.");
+            setIsLoading(false);
+        }
+
 
         const imageData = await captureImageFromTemplate(index, titlePath, useOptionPath);
         if (!imageData) {
@@ -281,10 +286,10 @@ const AutoMarketingResult = () => {
         const manualDateRange = [onlyDate, onlyDate]
         const userId = localStorage.getItem("user_id")
         const data = {
-            title: initTitle,
-            age: core_f,
-            style: initStyle,
-            channel: initChannel,
+            title: initTitle + "",
+            age: core_f + "",
+            style: initStyle + "",
+            channel: initChannel + "",
             repeat: "없음",
             date_range: manualDateRange,
             upload_time: onlyTime,
