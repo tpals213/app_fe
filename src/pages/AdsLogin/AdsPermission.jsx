@@ -6,6 +6,7 @@ import IcContacts from "../../assets/image/permissions/ic_contacts.png";
 import IcStorage from "../../assets/image/permissions/ic_storage.png";
 import IcCamera from "../../assets/image/permissions/ic_camera.png";
 import Icnotifications from "../../assets/image/permissions/ic_notifications.png";
+import { FiArrowLeft } from "react-icons/fi";
 
 
 const AdsPermission = ( ) => {
@@ -27,9 +28,19 @@ const AdsPermission = ( ) => {
         }
     };
 
+    const goMain = () => {
+        navigate("/ads/main", { replace: true, state: { storeBusinessNumber } });
+    };
+
+    const items = [
+        { icon: IcContacts, t: "연락처", d: "1:1문의, 컨시어지 서비스(마케팅 대행), 사용자 확인을 위해 연락처를 수집할 수 있습니다." },
+        { icon: IcStorage,  t: "저장공간", d: "콜백 메시지/단체 문자 이미지 등록, 자동 문자 발송 번호 리스트 읽기/쓰기를 위해 접근이 필요합니다." },
+        { icon: IcCamera,   t: "카메라",  d: "이미지를 이용한 콜백 메시지/ 단체 문자 사용/ 보관함을 위해 카메라 및 이미지를 담고 있는 폴더, 갤러리의 접근 권한이 필요합니다." },
+        { icon: Icnotifications, t: "알림 전송 권한 허용", d: "이벤트, 시스템 알림, 중요소식을 전달하기 위해 필요합니다." },
+    ];
 
     return (
-        <div className="p-8">
+        <div className="p-6">
             <div className="w-full bg-white ">
                 {/* <div className="py-6">
                     <img
@@ -38,32 +49,24 @@ const AdsPermission = ( ) => {
                         className=""
                     />
                 </div> */}
+                <FiArrowLeft className="w-6 h-6 text-gray-600 mb-6" onClick={goMain}/>
                 <div className="pb-12">
                     <h1 className="text-3xl font-bold pb-8">앱 접근 권한 안내</h1>
                     <h1 className="text-gray-400">wizMarket 서비스를 이용하기 위해서는 아래 접근 권한에 대해 허용해 주셔야 합니다.</h1>
                 </div>
 
                 <div className="space-y-4 text-sm">
-                    <div className="flex items-start gap-3">
-                        <img src={IcContacts} alt="연락처" />
-                        <div className="font-semibold">연락처</div>
-                        <div className="text-gray-600">1:1 문의 및 사용자 확인</div>
-                    </div>
-                    <div className="flex items-start gap-3">
-                        <img src={IcStorage} alt="저장공간" />
-                        <div className="font-semibold">저장공간</div>
-                        <div className="text-gray-600">이미지 저장/불러오기</div>
-                    </div>
-                    <div className="flex items-start gap-3">
-                        <img src={IcCamera} alt="카메라" />
-                        <div className="font-semibold">카메라</div>
-                        <div className="text-gray-600">촬영/등록</div>
-                    </div>
-                    <div className="flex items-start gap-3">
-                        <img src={Icnotifications} alt="알림" />
-                        <div className="font-semibold">알림</div>
-                        <div className="text-gray-600">이벤트/시스템 알림 수신</div>
-                    </div>
+                    {items.map((item) => (
+                        <div className="flex items-start gap-3 pb-2" key={item.t}>
+                            <img src={item.icon} alt={item.t} />
+                            <div className="flex flex-col space-y-1 font-semibold">
+                                <div className="leading-3">{item.t}</div>
+                                <ul className="pl-4 text-gray-600">
+                                    <li className="list-disc">{item.d}</li>
+                                </ul>
+                            </div>
+                        </div>
+                    ))}
 
                     <div className="flex items-center justify-center pb-8">
                         <button
