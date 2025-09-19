@@ -51,11 +51,12 @@ const AdsMain = () => {
                     alert("사업자 번호가 없습니다. 다시 로그인 해주세요.");
                     return;
                 }
-                alert(storeBusinessNumber)
+                // alert(storeBusinessNumber)
                 const payload = {
                     store_business_id: store_business_number
                 };
-
+                alert(process.env.REACT_APP_FASTAPI_REPORT_URL);
+                await fetch(`${process.env.REACT_APP_FASTAPI_REPORT_URL}/ping?x=1`);
                 const response = await axios.post(
                     `${process.env.REACT_APP_FASTAPI_REPORT_URL}/report/get/store/uuid`,
                     payload,
