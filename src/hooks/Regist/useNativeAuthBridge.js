@@ -1,10 +1,13 @@
 // src/hooks/useNativeAuthBridge.js
-import { useEffect } from "react";
+import { useEffect , useState} from "react";
 import axios from "axios";
 import { addAppMessageListener } from "../../bridges/appBridge";
 const API = process.env.REACT_APP_FASTAPI_ADS_URL;
 
 export default function useNativeAuthBridge({ deviceToken, installationId, resumeAndRoute }) {
+
+  const [isGoogleOK, setIsGoogleOK] = useState(false);
+
   useEffect(() => {
     // 네이티브가 성공 시 호출: window.googleLoginComplete(idToken)
     window.googleLoginComplete = async (googleIdToken, email) => {
@@ -55,6 +58,7 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
         if (refresh_token) {
           localStorage.setItem("refresh_token", refresh_token);
         }
+        setIsGoogleOK(true);
 
         await resumeAndRoute?.();
       } catch (err) {
@@ -178,4 +182,5 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
       // receiveFcmToken은 부모에서 해제함
     };
   }, [deviceToken, installationId, resumeAndRoute]);
+  return { isGoogleOK };
 }

@@ -6,8 +6,10 @@ import google from "../../../assets/image/login/google_icon.png";
 // import apple from "../../../assets/image/login/apple_icon.png";
 import { postToApp } from "../../../bridges/appBridge";
 // import { secureState } from "../../../hooks/secureState"
+import useNativeAuthBridge from "../../../hooks/Regist/useNativeAuthBridge";
 
 const AdsRegistStep1 = ({ onNext }) => {
+    const { isGoogleOK } = useNativeAuthBridge({ resumeAndRoute: () => { } });
 
     // const handleSend = (preview) => {
 
@@ -159,9 +161,11 @@ const AdsRegistStep1 = ({ onNext }) => {
             <div className="pt-8">
                 <button
                     onClick={onNext}
-                    className="w-full py-3 rounded-lg text-base font-semibold flex items-center justify-center gap-2 transition bg-[#7864F9] text-white"
+                    disabled={!isGoogleOK}
+                    className={`w-full py-3 rounded-lg text-base font-semibold flex items-center justify-center gap-2 transition
+            ${isGoogleOK ? "bg-[#7864F9] text-white hover:bg-[#6750e0]" : "bg-gray-300 text-white cursor-not-allowed"}`}
                 >
-                    다음
+                    {isGoogleOK ? "다음" : "구글 로그인 후 진행"}
                 </button>
             </div>
         </div>

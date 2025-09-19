@@ -14,6 +14,7 @@ const AdsRegistSelf6 = ({
     goToStep,
     targetStep8,
     targetSelf4,
+    setStoreBusinessNumber,
 }) => {
     const [bsName, setBsName] = useState("");
     const [bsNum, setBsNum] = useState("");
@@ -63,6 +64,7 @@ const AdsRegistSelf6 = ({
 
             if (res?.data === true) {
                 // 성공 → Step4로
+                setStoreBusinessNumber(shop?.STORE_BUSINESS_NUMBER)
                 if (typeof targetStep8 === "number") goToStep(targetStep8);
             } else {
                 // 실패 → Self4로

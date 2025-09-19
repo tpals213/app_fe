@@ -43,6 +43,7 @@ export default function AdsRegister() {
   // const [initInfo, setInitInfo] = useState({});
   const [step5Items, setStep5Items] = useState([]);     // [{STORE_NAME, ROAD_NAME, ...}, ...]
   const [step6Shop, setStep6Shop] = useState(null);
+  const [storeBusinessNumber, setStoreBusinessNumber] = useState("")
   // const [step7Seed, setStep7Seed] = useState(null);   // {storeName, zonecode, roadAddress, detailAddress}
   // const [ocrResult, setOcrResult] = useState(null);
 
@@ -168,7 +169,10 @@ export default function AdsRegister() {
   useNativeAuthBridge({ deviceToken, installationId });
 
 
-  const goToMain = async () => { /* ... */ };
+  const goToMain = () => { 
+    navigate("/ads/main", { replace: true, state: { storeBusinessNumber } });
+  };
+
   const goNext = (payload) => {
     // if (payload && typeof payload === "object") {
     //   setInitInfo((prev) => ({ ...prev, ...payload }));
@@ -210,6 +214,7 @@ export default function AdsRegister() {
       props: {
         registerTag,
         setRegisterTag,
+        setStoreBusinessNumber,
         shop: step6Shop,
         targetSelf4: null,
         targetStep8: null,
