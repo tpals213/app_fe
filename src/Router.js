@@ -41,6 +41,7 @@ const Router = () => {
 
         <Route path="/ads/login/:storeBusinessNumber" element={<AdsModalPage type="login" />} />
         <Route path="/ads/login" element={<AdsModalPage type="appLogin" />} />
+        <Route path="/ads/login/permission" element={<AdsModalPage type="permission" />} />
 
         <Route path="/ads/register" element={<AdsModalPage type="register" />} />
         <Route path="/ads/notice" element={<AdsModalPage type="notice" />} />

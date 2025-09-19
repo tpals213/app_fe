@@ -123,7 +123,21 @@ const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
                     navigate("/ads/admin", { state: { type: type } });
                 } else if (type === "test") {
                     navigate("/ads/main", { state: { storeBusinessNumber } });
-                } else if (type === "user") {
+                } else if (type === "user") {                    
+                    try {
+                        const res = await axios.get(
+                            `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/login/permission`,
+                            { params: { user_id } }
+                        );
+                        const isConfirmed = res.data?.permission_confirmed === 1;
+                        if (!isConfirmed) {
+                            navigate("/ads/login/permission", { replace: true });
+                            return;
+                        }
+                    }
+                    catch (e) {
+                        console.error("permission 조회 실패", e);
+                    }     
                     navigate("/ads/main", { replace: true, state: { storeBusinessNumber } });
                 } else {
                     setErrorMessage("지원되지 않는 사용자 유형입니다.");
