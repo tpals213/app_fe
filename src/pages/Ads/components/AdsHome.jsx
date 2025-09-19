@@ -103,7 +103,7 @@ const AdsHome = ({ appData, imageList, instaInfo, showSheet, setShowSheet }) => 
 
                         {popupImage && (
                              <PortalModal>
-                            <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50">
+                            <div className="fixed inset-0 flex items-center justify-center bg-black/50">
                                 <div className="bg-white rounded-xl shadow-lg p-5 w-96 max-w-[92%]">
                                     <h2 className="text-lg font-semibold mb-3 text-center">광고 만들기</h2>
 

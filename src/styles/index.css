@@ -5,6 +5,16 @@
 @import url('https://fonts.googleapis.com/css2?family=Sonsie+One&display=swap');
 
 
+/* 모달 루트는 문서 최상위, 항상 최상단 레이어 */
+#modal-root {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647; /* 32bit max 근처 */
+  pointer-events: none; /* 안의 애들만 클릭되게 */
+}
+#modal-root > * {
+  pointer-events: auto;
+}
 
 
 
