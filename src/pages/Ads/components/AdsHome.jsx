@@ -16,6 +16,7 @@ import AdsMainBottomSheet from './BottomSheet/AdsMainBottomSheet';
 import AdsHeaderImage from "../../../assets/components/AdsHeaderImage"
 import Marquee from "react-fast-marquee";
 import { useNavigate } from "react-router-dom";
+import PortalModal from "./detailComponents/PortalModal"
 
 const AdsHome = ({ appData, imageList, instaInfo, showSheet, setShowSheet }) => {
 
@@ -101,7 +102,8 @@ const AdsHome = ({ appData, imageList, instaInfo, showSheet, setShowSheet }) => 
 
 
                         {popupImage && (
-                            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+                             <PortalModal>
+                            <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50">
                                 <div className="bg-white rounded-xl shadow-lg p-5 w-96 max-w-[92%]">
                                     <h2 className="text-lg font-semibold mb-3 text-center">광고 만들기</h2>
 
@@ -139,6 +141,7 @@ const AdsHome = ({ appData, imageList, instaInfo, showSheet, setShowSheet }) => 
                                     </div>
                                 </div>
                             </div>
+                            </PortalModal>
                         )}
 
 
