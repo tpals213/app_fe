@@ -118,6 +118,7 @@ const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
                 const finalStoreBusinessNumber = store_business_number || storeBusinessNumber;
                 localStorage.setItem("user_id", user_id);
                 localStorage.setItem("store_business_number", finalStoreBusinessNumber)
+                alert(finalStoreBusinessNumber)
                 // ✅ 사용자 유형에 따라 분기 처리
                 if (type === "admin") {
                     navigate("/ads/admin", { state: { type: type } });

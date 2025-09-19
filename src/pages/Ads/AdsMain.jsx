@@ -42,6 +42,7 @@ const AdsMain = () => {
     }
 
     const handleTabChange = async (newTab) => {
+        alert(localStorage.getItem("store_business_number"))
         if (newTab === "report") {
             try {
                 const store_business_number = localStorage.getItem("store_business_number");
