@@ -330,236 +330,59 @@ const AutoMarketingResult = () => {
 
         const index = checkImages[0];
 
-        // const imageData = await captureImageFromTemplate(index, titlePath, useOptionPath);
+        const templateElement = document.getElementById(
+            `template_${titlePath}_${useOptionPath}_${index}`
+        );
+        
+        const imageData = await captureImageFromTemplate(index, titlePath, useOptionPath);
 
+        if (!index) {
+            alert("템플릿이 적용된 이미지를 선택해 주세요.");
+            setIsLoading(false);
+            return;
+        }
 
         try {
+            if (selections.channel === "1" || selections.channel === 1) {
+                window.Android?.shareKakaoTalk(imageData);
+            } else if (selections.channel === "2" || selections.channel === 2) {
+                window.Android?.shareInstagramImageOnly(imageData);
+            } else if (selections.channel === "3" || selections.channel === 3) {
+                window.Android?.shareInstagramBase64(imageData, instaText);
+            } else if (selections.channel === "4" || selections.channel === 4) {
+                const imageDataList = [];
 
-            const templateElement = document.getElementById(
-                `template_${titlePath}_${useOptionPath}_${index}`
-            );
-
-            if (!index) {
-                alert("템플릿이 적용된 이미지를 선택해 주세요.");
-                setIsLoading(false);
-                return;
-            } else if (!templateElement)
-                throw new Error("템플릿 요소를 찾을 수 없습니다.");
-
-            // ✅ 깜빡임 제거 (클래스 교체)
-            const cursorElements =
-                templateElement.querySelectorAll(".blinking-cursor");
-            cursorElements.forEach((el) => {
-                el.classList.remove("blinking-cursor");
-                el.classList.add("no-blinking");
-            });
-
-            // ✅ 테두리 제거 (인라인 스타일로)
-            const editableElements =
-                templateElement.querySelectorAll(".editable-text");
-            editableElements.forEach((el) => {
-                el.setAttribute("data-prev-border", el.style.border || ""); // 백업
-                el.style.border = "none"; // 제거
-            });
-
-            let couponEl = null;
-            try {
-                if (checkedBox) {
-                    await loadReadyImage(couponImg); // 로드 보장
-                    couponEl = document.createElement("img");
-                    couponEl.src = couponImg;
-                    couponEl.alt = "쿠폰";
-                    couponEl.className = "w-16 h-16 object-contain";
-                    couponEl.style.position = "absolute";
-                    couponEl.style.bottom = "28px";   // AdsSwiper onSave와 동일 좌표
-                    couponEl.style.right = "20px";
-                    couponEl.style.zIndex = "99";
-                    // 템플릿 루트가 기준이 되도록
-                    if (getComputedStyle(templateElement).position === "static") {
-                        templateElement.style.position = "relative";
+                for (const idx of checkImages) {
+                    const imageData = await captureImageFromTemplate(idx, titlePath, useOptionPath);
+                    if (imageData) {
+                        imageDataList.push(imageData);
                     }
-                    templateElement.appendChild(couponEl);
-                    await nextFrame();
                 }
-                const canvas = await toCanvas(templateElement, {
-                    cacheBust: true,
-                });
 
-                const imageData = canvas.toDataURL("image/png", 1.0);
+                if (imageDataList.length === 0) {
+                    alert("하나 이상의 이미지가 필요합니다.");
+                    setIsLoading(false);
+                    return;
+                }
 
+                // ✅ Android로 여러 개의 이미지 + 텍스트 전달
+                window.Android?.shareBlog?.(JSON.stringify(imageDataList), instaText);
+            } else {
+                alert("지원하지 않는 채널입니다.");
+            }
 
-                // 이미지 저장
-                const ageStr = core_f.match(/\d+/)?.[0];
-
-                const styleMap = {
-                    "원본 사용": 7,
-                    "배경만 제거": 8,
-                    "배경 AI변경": 9,
-                    "필터": 10,
-                };
-
-                const getFormattedDate = () => {
-                    const now = new Date();
-
-                    const year = now.getFullYear();
-                    const month = String(now.getMonth() + 1).padStart(2, '0');
-                    const date = String(now.getDate()).padStart(2, '0');
-                    const hours = String(now.getHours()).padStart(2, '0');
-                    const minutes = String(now.getMinutes()).padStart(2, '0');
-
-                    return {
-                        fullDate: `${year}-${month}-${date} ${hours}:${minutes}`, // 전체 문자열
-                        onlyDate: `${year}-${month}-${date}`, // 날짜만
-                        onlyTime: `${hours}:${minutes}`      // 시간만
-                    };
-                };
-
-                const { fullDate: ManualDateTime, onlyDate, onlyTime: ManualTime } = getFormattedDate();
-                const manualDateRange = [onlyDate, onlyDate]
-
-                const userId = localStorage.getItem("user_id")
-                const data = {
-                    title: defaultTitle + "",
-                    age: ageStr,
-                    style: styleMap[style] + "",
-                    channel: defaultChannel + "",
-                    repeat: "없음",
-                    date_range: manualDateRange,
-                    upload_time: ManualTime,
-                    alert_check: false,
-                    user_id: userId,
+            navigate(`/auto/marketing/final`, {
+                state: {
                     image: imageData,
-                    type: "manual",
-                }
-
-                const requestId = Math.random().toString(36).slice(2);
-
-                try {
-                    const response = await axios.post(
-                        `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/auto/app/save`,
-                        data,
-                        {
-                            headers: {
-                                "Content-Type": "application/json",
-                            },
-                        }
-                    );
-                    const { success, imageUrl } = response.data || {};
-
-                    if (success && imageUrl) {
-                        // console.log("저장된 경로:", imageUrl);
-
-                        // 앱에 넘기기
-                        // Web → App 표준 브릿지: START_SHARE 전송
-                        const platform = platformFromChannel(channel);
-                        setSharePending(true);
-                        postToApp({
-                            type: "share.toChannel",
-                            requestId,
-                            social: platform,
-                            data: {
-                                imageUrl: imageUrl,
-                                caption: instaText || "",
-                                hashtags: "#wizmarket",
-                                couponEnabled: false,
-                                link: "http://www.wizmarket.ai"
-                            },
-                        });
-                        // DEV 환경(브라우저) 폴백
-                        if (!window.ReactNativeWebView) {
-                            console.log("[DEV] START_SHARE", { platform, caption: instaText, imageUrl: imageUrl.slice(0, 64) + "..." });
-                            alert("DEV: START_SHARE가 콘솔에 출력되었습니다.");
-                        }
-
-                        // 앱의 SHARE_RESULT를 기다렸다가 이동
-                        const off = addAppMessageListener((msg) => {
-                            if (msg?.type !== "SHARE_RESULT") return;
-                            // (선택) 플랫폼 매칭: 동시에 여러 공유가 있을 때 안전
-                            if (msg?.payload?.platform && msg.payload.platform !== platform) return;
-
-                            off?.();
-                            setSharePending(false);
-
-                            const ok = msg?.payload?.success === true;
-                            if (!ok) {
-                                // 실패/취소면 이동하지 않음 (필요 시 안내만)
-                                alert("공유가 실패했습니다.");
-                                return;
-                            }
-
-                            navigate("/auto/marketing/final", {
-                                state: {
-                                    image: imageData,
-                                    selections: {
-                                        title: defaultTitle + "",
-                                        age: ageStr,
-                                        channel: defaultChannel + "",
-                                        style: styleMap[style],
-                                    },
-                                    instaText: instaText || "",
-                                    storeBusinessNumber,
-                                    type: "auto",
-                                    time: ManualDateTime,
-                                },
-                            });
-                        });
-
-                        // 응답 없으면 아무것도 하지 않기 — 타임아웃 콜백만 정리
-                        setTimeout(() => { off?.(); setSharePending(false); }, 150000);
-
-                    } else {
-                        alert("저장 실패");
-                    }
-                } catch (error) {
-                    console.error("요청 실패:", error);
-                    alert("저장 오류")
-                }
-
-            } catch (error) {
-                console.error("Error capturing high-quality image:", error);
-                alert("이미지 생성 중 오류가 발생했습니다.");
-            } finally {
-                if (couponEl && couponEl.parentNode) templateElement.removeChild(couponEl);
-                // ✅ 깜빡임 복원
-                cursorElements.forEach((el) => {
-                    el.classList.remove("no-blinking");
-                    el.classList.add("blinking-cursor");
-                });
-
-                // ✅ 테두리 복원
-                editableElements.forEach((el) => {
-                    el.style.border = el.getAttribute("data-prev-border") || "";
-                    el.removeAttribute("data-prev-border");
-                });
-
-                setIsLoading(false);
-            }
+                    selections,
+                    instaText,
+                    storeBusinessNumber,
+                },
+            });
         } catch (error) {
-            console.error("이미지 변환 실패:", error);
-            alert("채널과 주제를 변경시 이미지 재생성을 먼저 해주세요.");
+            console.error("Error capturing high-quality image:", error);
+            alert("이미지 저장 중 오류가 발생했습니다.");
         } finally {
-            const index = checkImages[0];
-            const templateElement = document.getElementById(
-                `template_${titlePath}_${useOptionPath}_${index}`
-            );
-            if (templateElement) {
-                // ✅ 커서 복원
-                const cursorElements =
-                    templateElement.querySelectorAll(".no-blinking");
-                cursorElements.forEach((el) => {
-                    el.classList.remove("no-blinking");
-                    el.classList.add("blinking-cursor");
-                });
-
-                // ✅ 테두리 복원
-                const editableElements =
-                    templateElement.querySelectorAll(".editable-text");
-                editableElements.forEach((el) => {
-                    el.style.border = el.getAttribute("data-prev-border") || "";
-                    el.removeAttribute("data-prev-border");
-                });
-            }
-
             setIsLoading(false);
         }
     };
