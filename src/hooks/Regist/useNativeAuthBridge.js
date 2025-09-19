@@ -38,7 +38,7 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
           provider,
           type,
         } = user;
-        alert(userId)
+        // alert(userId)
         localStorage.setItem("user_id", userId || "");
         localStorage.setItem("store_business_number", storeBusinessNumber || "");
 
@@ -129,7 +129,7 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
             `expires  : ${fmtTime(p.expires_at)}`,
             "",
           ];
-          alert(lines.join("\n"));
+          // alert(lines.join("\n"));
 
           const googleIdToken = p.user?.uid || null;
           const kakaoAccessToken =

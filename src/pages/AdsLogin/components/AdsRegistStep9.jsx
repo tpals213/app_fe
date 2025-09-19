@@ -26,7 +26,6 @@ const AdsRegistStep9 = ({ goToMain }) => {
 
                 <button
                     onClick={goToMain}
-                    disabled={true}
                     className={`w-full py-3 rounded-lg text-base font-semibold flex items-center justify-center gap-2 transition ${true ? "bg-gray-200 text-white cursor-not-allowed" : "bg-[#7864F9] text-white"
                         }`}
                 >
