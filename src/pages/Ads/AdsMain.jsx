@@ -13,6 +13,7 @@ import useMainAppDataStore from '../../stores/mainAppData';
 
 
 const AdsMain = () => {
+
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     // const [tab, setTab] = useState("home");
     const [loading, setLoading] = useState(false);
@@ -42,7 +43,7 @@ const AdsMain = () => {
     }
 
     const handleTabChange = async (newTab) => {
-        alert(localStorage.getItem("store_business_number"))
+        // alert(localStorage.getItem("store_business_number"))
         if (newTab === "report") {
             try {
                 const store_business_number = localStorage.getItem("store_business_number");
@@ -64,7 +65,9 @@ const AdsMain = () => {
                 );
 
                 const { uuid } = response.data;
-                const REPORT_URL = `${process.env.REACT_APP_REPORT}/wizmarket/report/${uuid}`;
+                alert(uuid)
+                const REPORT_PATH = `/wizmarket/report/${encodeURIComponent(uuid)}`;
+                const REPORT_URL = `${process.env.REACT_APP_REPORT}${REPORT_PATH}?uuid=${encodeURIComponent(uuid)}`;
 
                 // ✅ Android WebView 환경이면 native로 열기 요청
                 if (window.Android?.openExternalLink) {
