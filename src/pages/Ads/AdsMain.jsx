@@ -51,7 +51,7 @@ const AdsMain = () => {
                     alert("사업자 번호가 없습니다. 다시 로그인 해주세요.");
                     return;
                 }
-
+                alert(storeBusinessNumber)
                 const payload = {
                     store_business_id: store_business_number
                 };
