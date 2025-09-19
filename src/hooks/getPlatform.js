@@ -1,0 +1,17 @@
+// src/utils/platformFromChannel.js
+const MAP = {
+  '인스타그램': 'INSTAGRAM',
+  '인스타 스토리': 'INSTAGRAM_STORIES',
+  '카카오톡': 'KAKAO',
+};
+
+const MAP_NUM = {
+  '1': 'KAKAO',
+  '2': 'INSTAGRAM_STORIES',
+  '3': 'INSTAGRAM',
+};
+
+export default function platformFromChannel(ch) {
+  const key = (ch ?? '').toString().trim();   // 숫자/문자 모두 처리
+  return MAP[key] || MAP_NUM[key] || 'system';
+}

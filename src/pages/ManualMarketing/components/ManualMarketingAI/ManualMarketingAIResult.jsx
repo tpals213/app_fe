@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import axios from "axios";
 import { useLocation, useNavigate } from "react-router-dom";
 import AdsSwiper from "../../../Ads/components/detailComponents/AdsSwiper";
 import SelectOptionButton from "../../../AutoMarketing/components/detailComponents/SelectOptionButton";
@@ -12,6 +13,9 @@ import StyleOptionSheet from "../../../AutoMarketing/components/detailComponents
 import { toCanvas } from "html-to-image";
 import { X } from "lucide-react";
 import couponImg from "../../../../assets/image/icon/coupon.png";
+import { addAppMessageListener, postToApp } from "../../../../bridges/appBridge";
+import useFormattedDateOnce from "../../../../hooks/useFormattedDate";
+import platformFromChannel from "../../../../hooks/getPlatform";
 
 
 const styleOptions = {
@@ -65,13 +69,15 @@ const ManualMarketingAIResult = () => {
     const [rePrompt, setRePrompt] = useState(prompt)
     const imageSrc = `data:image/png;base64,${origin_image?.[0]}`;
     const [weekday, setWeekday] = useState('');
+    const { fullDate, onlyDate, onlyTime } = useFormattedDateOnce();
+    const [sharePending, setSharePending] = useState(false);
 
     useEffect(() => {
         const daysOfWeek = ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"];
         const today = new Date().getDay();
         setWeekday(daysOfWeek[today]);
     }, []);
-    
+
     function loadReadyImage(src) {
         return new Promise((resolve, reject) => {
             const img = new Image();
@@ -116,13 +122,11 @@ const ManualMarketingAIResult = () => {
     const [selectedAge, setSelectedAge] = useState(defaultAge);
 
     // 주제
-    const defaultTitle = initTitle || "1"; // 문자열 "1"로 고정해야 titleOptions 키와 일치
-    const [selectedTitle, setSelectedTitle] = useState(defaultTitle);
+    const [selectedTitle, setSelectedTitle] = useState(initTitle || "1");
     const [adText, setAdText] = useState(customText || "")
 
     // 채널
-    const defaultChannel = initChannel || "1";
-    const [selectedChannel, setSelectedChannel] = useState(defaultChannel)
+    const [selectedChannel, setSelectedChannel] = useState(initChannel || "1")
 
     // 스타일
     const defaultStyle = initStyle || "1";
@@ -130,9 +134,9 @@ const ManualMarketingAIResult = () => {
 
     const [selections, setSelections] = useState({
         style: initStyle,
-        title: defaultTitle,
-        channel: defaultChannel,
-        age: defaultAge,
+        title: initTitle,
+        channel: initChannel,
+        age: core_f,
     });
 
     const [editingKey, setEditingKey] = useState(null);
@@ -212,16 +216,16 @@ const ManualMarketingAIResult = () => {
         //         setUploadImages([...uploadImages, [imageSrc][index]]);
         //     }
         // } else {
-            // 단일 선택만 가능
-            if (checkImages.includes(index)) {
-                // 이미 선택된 이미지를 클릭하면 선택 해제
-                setCheckImages([]);
-                // setUploadImages([]);
-            } else {
-                // 새로운 이미지를 선택
-                setCheckImages([index]);
-                // setUploadImages([[imageSrc][index]]);
-            }
+        // 단일 선택만 가능
+        if (checkImages.includes(index)) {
+            // 이미 선택된 이미지를 클릭하면 선택 해제
+            setCheckImages([]);
+            // setUploadImages([]);
+        } else {
+            // 새로운 이미지를 선택
+            setCheckImages([index]);
+            // setUploadImages([[imageSrc][index]]);
+        }
         // }
     };
 
@@ -253,7 +257,7 @@ const ManualMarketingAIResult = () => {
                 couponEl.className = "w-16 h-16 object-contain";
                 couponEl.style.position = "absolute";
                 couponEl.style.bottom = "28px";   // AdsSwiper onSave와 동일 좌표
-                couponEl.style.right  = "20px";
+                couponEl.style.right = "20px";
                 couponEl.style.zIndex = "99";
                 // 템플릿 루트가 기준이 되도록
                 if (getComputedStyle(templateElement).position === "static") {
@@ -281,7 +285,6 @@ const ManualMarketingAIResult = () => {
     };
 
 
-
     // 업로드
     const onUpload = async () => {
         setIsLoading(true);
@@ -302,64 +305,150 @@ const ManualMarketingAIResult = () => {
         }
 
         const index = checkImages[0];
-        const imageData = await captureImageFromTemplate(index, titlePath, useOptionPath);
+        const templateElement = document.getElementById(
+            `template_${titlePath}_${useOptionPath}_${index}`
+        );
 
         if (!index) {
             alert("템플릿이 적용된 이미지를 선택해 주세요.");
             setIsLoading(false);
             return;
+        } else if (!templateElement)
+            throw new Error("템플릿 요소를 찾을 수 없습니다.");
+
+        const imageData = await captureImageFromTemplate(index, titlePath, useOptionPath);
+        if (!imageData) {
+            alert("이미지 생성 중 오류가 발생했습니다.");
+            return;
         }
 
+
+        const manualDateRange = [onlyDate, onlyDate]
+        const userId = localStorage.getItem("user_id")
+        const data = {
+            title: initTitle + "",
+            age: core_f + "0",
+            style: initStyle + "",
+            channel: initChannel + "",
+            repeat: "없음",
+            date_range: manualDateRange,
+            upload_time: onlyTime,
+            alert_check: false,
+            user_id: userId,
+            image: imageData,
+            type: "manual"
+        }
+
+
         try {
-            if (selections.channel === "1" || selections.channel === 1) {
-                window.Android?.shareKakaoTalk(imageData);
-            } else if (selections.channel === "2" || selections.channel === 2) {
-                window.Android?.shareInstagramImageOnly(imageData);
-            } else if (selections.channel === "3" || selections.channel === 3) {
-                window.Android?.shareInstagramBase64(imageData, instaText);
-            } else if (selections.channel === "4" || selections.channel === 4) {
-                const imageDataList = [];
+            const response = await axios.post(
+                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/auto/app/save`,
+                data,
+                {
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                }
+            );
+            const { success, imageUrl } = response.data || {};
 
-                for (const idx of checkImages) {
-                    const imageData = await captureImageFromTemplate(idx, titlePath, useOptionPath);
-                    if (imageData) {
-                        imageDataList.push(imageData);
+
+            if (success && imageUrl) {
+                // console.log("저장된 경로:", imageUrl);
+
+                // 앱에 넘기기
+                // Web → App 표준 브릿지: START_SHARE 전송
+                const requestId = Math.random().toString(36).slice(2);
+
+                const platform = platformFromChannel(initChannel);
+                setSharePending(true);
+                postToApp({
+                    type: "share.toChannel",
+                    requestId,
+                    social: platform,
+                    data: {
+                        imageUrl: imageUrl,
+                        caption: instaText || "",
+                        hashtags: "#wizmarket",
+                        couponEnabled: false,
+                        link: "http://www.wizmarket.ai"
+                    },
+                });
+                // DEV 환경(브라우저) 폴백
+                if (!window.ReactNativeWebView) {
+                    console.log("[DEV] START_SHARE", { platform, caption: instaText, imageUrl: imageUrl.slice(0, 64) + "..." });
+                    alert("DEV: START_SHARE가 콘솔에 출력되었습니다.");
+
+                    navigate("/manual/marketing/final", {
+                        state: {
+                            image: imageData,
+                            selections: {
+                                title: initTitle,
+                                age: core_f + "0",
+                                channel: initChannel,
+                                style: initStyle,
+                            },
+                            instaText: instaText || "",
+                            storeBusinessNumber,
+                            type: "manual",
+                            time: fullDate,
+                        },
+                    });
+                }
+
+                // 앱의 SHARE_RESULT를 기다렸다가 이동
+                const off = addAppMessageListener((msg) => {
+                    if (msg?.type !== "SHARE_RESULT") return;
+                    // (선택) 플랫폼 매칭: 동시에 여러 공유가 있을 때 안전
+                    if (msg?.payload?.platform && msg.payload.platform !== platform) return;
+
+                    off?.();
+                    setSharePending(false);
+
+                    const ok = msg?.payload?.success === true;
+                    if (!ok) {
+                        // 실패/취소면 이동하지 않음 (필요 시 안내만)
+                        alert("공유가 실패했습니다.");
+                        return;
                     }
-                }
 
-                if (imageDataList.length === 0) {
-                    alert("하나 이상의 이미지가 필요합니다.");
-                    setIsLoading(false);
-                    return;
-                }
+                    navigate("/manual/marketing/final", {
+                        state: {
+                            image: imageData,
+                            selections: {
+                                title: initTitle,
+                                age: core_f + "0",
+                                channel: initChannel,
+                                style: initStyle,
+                            },
+                            instaText: instaText || "",
+                            storeBusinessNumber,
+                            type: "manual",
+                            time: fullDate,
+                        },
+                    });
+                });
 
-                // ✅ Android로 여러 개의 이미지 + 텍스트 전달
-                window.Android?.shareBlog?.(JSON.stringify(imageDataList), instaText);
+                // 응답 없으면 아무것도 하지 않기 — 타임아웃 콜백만 정리
+                setTimeout(() => { off?.(); setSharePending(false); }, 150000);
+
             } else {
-                alert("지원하지 않는 채널입니다.");
+                alert("저장 실패");
             }
-
-            navigate(`/manual/marketing/final/`, {
-                state: {
-                    image: imageData,
-                    selections: selections,
-                    instaText: instaText,
-                    storeBusinessNumber: storeBusinessNumber,
-                    type: "manual"
-                },
-            });
         } catch (error) {
-            console.error("Error capturing high-quality image:", error);
-            alert("이미지 저장 중 오류가 발생했습니다.");
+            console.error("백엔드 요청 실패:", error);
+            alert("저장 오류")
         } finally {
             setIsLoading(false);
         }
+
+
     };
 
     // 초기값과 현재 selections 비교
     const hasChanged =
-        selections.title !== defaultTitle ||
-        selections.channel !== defaultChannel
+        selections.title !== initTitle ||
+        selections.channel !== initChannel
 
 
     return (
@@ -375,8 +464,8 @@ const ManualMarketingAIResult = () => {
             <AdsSwiper
                 imageTemplateList={[imageSrc]}
                 content={copyright.replace(/["']/g, "").trim()}
-                title={defaultTitle}
-                useOption={defaultChannel}
+                title={initTitle}
+                useOption={initChannel}
                 checkImages={checkImages}
                 handleImageClick={handleImageClick}
                 storeName={store_name}
@@ -404,7 +493,7 @@ const ManualMarketingAIResult = () => {
                     <p className="px-1">민생 회복 소비 쿠폰</p>
                 </label>
             </div>
-            
+
             <div className="flex item-center text-l font-bold pt-3">
                 홍보 컨텐츠 생성 설정
                 <div className="text-xs font-nomal text-gray-500 px-2 relative top-[5px]">
@@ -493,7 +582,7 @@ const ManualMarketingAIResult = () => {
                 </button>
                 <button
                     onClick={onUpload}
-                    disabled={isLoading || hasChanged}
+                    disabled={isLoading || hasChanged || sharePending}
                     className={`flex-grow py-3 rounded-xl text-base flex justify-center items-center h-12 w-full ${isLoading || hasChanged
                         ? "bg-gray-300 text-gray-500 cursor-not-allowed"
                         : "bg-[#7864F9] text-white"
