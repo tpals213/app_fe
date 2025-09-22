@@ -1,15 +1,38 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import Icon from "../../../assets/image/icon/wizMarket_icon.png";
 // import kakao from "../../../assets/image/login/kakao_icon.png";
 import google from "../../../assets/image/login/google_icon.png";
 // import naver from "../../../assets/image/login/naver_icon.png";
 // import apple from "../../../assets/image/login/apple_icon.png";
-import { postToApp } from "../../../bridges/appBridge";
+import { postToApp, addAppMessageListener } from "../../../bridges/appBridge";
 // import { secureState } from "../../../hooks/secureState"
 import useNativeAuthBridge from "../../../hooks/Regist/useNativeAuthBridge";
 
 const AdsRegistStep1 = ({ onNext }) => {
     const { isGoogleOK } = useNativeAuthBridge({ resumeAndRoute: () => { } });
+
+    // ▼ 로그아웃 송수신 상태 (간단 표시용)
+    const [signoutPending, setSignoutPending] = useState(false);
+    const [signoutOk, setSignoutOk] = useState(null); // null | true | false
+    const [signoutErr, setSignoutErr] = useState("");
+
+    useEffect(() => {
+        // App → Web 응답 수신: SIGNOUT_RESULT 만 처리
+        const unsubscribe = addAppMessageListener((msg) => {
+            if (!msg || typeof msg.type !== "string") return;
+            if (msg.type !== "SIGNOUT_RESULT") return;
+
+            const { ok, error } = msg.payload || {};
+            setSignoutPending(false);
+            setSignoutOk(!!ok);
+            setSignoutErr(ok ? "" : (error || "로그아웃 실패(앱 응답)"));
+        });
+
+        return () => {
+            try { unsubscribe?.(); } catch { }
+        };
+    }, []);
+
 
     // const handleSend = (preview) => {
 
@@ -29,28 +52,28 @@ const AdsRegistStep1 = ({ onNext }) => {
 
 
     // 네이티브 SNS 시작 트리거만 담당 (완료 콜백은 부모가 받음)
-    const handleKakaoLogin = () => {
-        // 1) 보낼 메시지 규격(당신 코드 프리뷰 구조와 동일)
-        const message = { type: "START_SIGNIN", payload: { provider: "kakao" } };
+    // const handleKakaoLogin = () => {
+    //     // 1) 보낼 메시지 규격(당신 코드 프리뷰 구조와 동일)
+    //     const message = { type: "START_SIGNIN", payload: { provider: "kakao" } };
 
-        // 2) (선택) 디버그 로그 이벤트 남기기 — 기존 패턴 재사용
-        window.dispatchEvent(
-            new MessageEvent("message", {
-                data: JSON.stringify({ type: "SEND_DEBUG", payload: message }),
-            })
-        );
+    //     // 2) (선택) 디버그 로그 이벤트 남기기 — 기존 패턴 재사용
+    //     window.dispatchEvent(
+    //         new MessageEvent("message", {
+    //             data: JSON.stringify({ type: "SEND_DEBUG", payload: message }),
+    //         })
+    //     );
 
-        // 3) 실제 앱(안드로이드/아이오에스 브리지)로 전송
-        postToApp(message);
+    //     // 3) 실제 앱(안드로이드/아이오에스 브리지)로 전송
+    //     postToApp(message);
 
-        // 4) WebView 환경이 아닐 때 안내
-        if (
-            !window.ReactNativeWebView?.postMessage &&
-            !window.webkit?.messageHandlers?.appBridge?.postMessage
-        ) {
-            alert("Kakao 로그인 기능을 사용할 수 없습니다.");
-        }
-    };
+    //     // 4) WebView 환경이 아닐 때 안내
+    //     if (
+    //         !window.ReactNativeWebView?.postMessage &&
+    //         !window.webkit?.messageHandlers?.appBridge?.postMessage
+    //     ) {
+    //         alert("Kakao 로그인 기능을 사용할 수 없습니다.");
+    //     }
+    // };
 
     // const handleNaverLogin = () => {
     //     const state = secureState();                 // CSRF 방지
@@ -103,6 +126,31 @@ const AdsRegistStep1 = ({ onNext }) => {
     //     console.log(1);
     // }
 
+    const handleSignoutTest = () => {
+        setSignoutPending(true);
+        setSignoutOk(null);
+        setSignoutErr("");
+
+        const message = { type: "START_SIGNOUT" }; // ✅ 규격 고정
+
+        // 디버그 로그(선택)
+        window.dispatchEvent(
+            new MessageEvent("message", {
+                data: JSON.stringify({ type: "SEND_DEBUG", payload: message }),
+            })
+        );
+
+        postToApp(message);
+
+        // 앱 없는 브라우저 환경일 때는 단순 표시만
+        if (
+            !window.ReactNativeWebView?.postMessage &&
+            !window.webkit?.messageHandlers?.appBridge?.postMessage
+        ) {
+            setSignoutPending(false);
+            setSignoutOk(true); // 폴백: 전송불가지만, 화면 테스트용 표시
+        }
+    };
     return (
         <div className="flex flex-col min-h-screen px-6 pb-32">
             <div className="h-[60vh]">
@@ -144,6 +192,23 @@ const AdsRegistStep1 = ({ onNext }) => {
                     >
                         <img src={google} alt="google Logo" className="absolute left-4" />
                         <span className="mx-auto text-gray-400">구글 아이디로 시작하기</span>
+                    </button>
+                    {/* 로그아웃 테스트 (전송→응답 수신만) */}
+                    <button
+                        type="button"
+                        className="relative flex items-center w-full py-3 border border-gray-200 rounded-xl bg-white hover:bg-gray-100 transition disabled:opacity-60"
+                        onClick={handleSignoutTest}
+                        disabled={signoutPending}
+                    >
+                        <span className="mx-auto text-gray-400">
+                            {signoutPending
+                                ? "로그아웃 진행 중..."
+                                : signoutOk === true
+                                    ? "로그아웃 응답: OK"
+                                    : signoutOk === false
+                                        ? `로그아웃 응답: 실패${signoutErr ? ` (${signoutErr})` : ""}`
+                                        : "로그아웃 테스트"}
+                        </span>
                     </button>
 
                     {/* <button
