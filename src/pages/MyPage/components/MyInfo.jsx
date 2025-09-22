@@ -36,6 +36,7 @@ const MyInfo = () => {
   const navigate = useNavigate();
   const info = location.state;
 
+  const [address, setAddress] = useState(info.address || "");
   const [nickname, setNickname] = useState(info.nickname || "");
   const [phone, setPhone] = useState(info.phone?.trim() || "");
   const [gender, ] = useState(info.gender || "남");
@@ -134,6 +135,7 @@ const MyInfo = () => {
         setMessage("수정 성공")
         // ✅ 로컬스토리지 동기화 (빈 값이면 제거)
         const tag = (registerTag ?? "").trim();
+        navigate("/ads/main", { state: { tab: "mypage" } });
         if (tag) {
           localStorage.setItem("registerTag", tag);
         } else {
@@ -193,6 +195,20 @@ const MyInfo = () => {
           />
         </div>
 
+
+        {/* 주소 */}
+        <div className="pb-4">
+          <fieldset className="group w-full rounded border bg-white transition-colors">
+            <legend className="text-sm text-gray-600 bg-white leading-none ml-3 px-1">주소</legend>
+            <input
+              value={address}
+              readOnly
+              // onChange={(e) => setAddress(e.target.value)}
+              className="w-full px-3 py-2 text-sm bg-transparent outline-none border-none"
+            >
+            </input>
+          </fieldset>
+        </div>
 
         {/* 닉네임 */}
         <div className="pb-4">
