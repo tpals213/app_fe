@@ -16,70 +16,89 @@ const AdsRegistStep1 = ({ onNext }) => {
     const [signoutOk, setSignoutOk] = useState(null); // null | true | false
     const [signoutErr, setSignoutErr] = useState("");
 
-    const normalizeResult = (payload) => {
-    if (!payload) return { ok: false, error: "no payload" };
-    if (typeof payload === "string") {
-      try { return normalizeResult(JSON.parse(payload)); }
-      catch { return { ok: false, error: payload }; }
-    }
-    const ok =
-      typeof payload.ok === "boolean"
-        ? payload.ok
-        : payload.success === true ||
-          payload.status === "ok" ||
-          payload.result === "ok";
-    const error =
-      payload.error ||
-      payload.detail ||
-      payload.message ||
-      payload.reason ||
-      payload.code ||
-      (ok ? "" : "unknown error");
-    return { ok: !!ok, error };
-  };
+    const normalizeResult = (payloadMaybe) => {
+        // ✅ payload가 없거나, success/ok가 "루트"에 오는 경우까지 커버
+        let payload = payloadMaybe;
+        if (!payload) return { ok: false, error: "no payload" };
 
-      useEffect(() => {
-    const unsubscribe = addAppMessageListener((msg, e) => {
-      try {
-        const raw = e?.data ?? msg;
-        const parsed = typeof raw === "string" ? JSON.parse(raw) : raw;
-        if (!parsed || parsed.type !== "SIGNOUT_RESULT") return;
+        // 문자열(JSON)로 오는 경우
+        if (typeof payload === "string") {
+            try { return normalizeResult(JSON.parse(payload)); }
+            catch { return { ok: false, error: payload }; }
+        }
 
-        const payload = parsed.payload ?? null;
-        const { ok, error } = normalizeResult(payload);
+        // 혹시 루트가 { type, success, ... } 형태일 수도 있어 대비
+        if (payload && payload.type && ("success" in payload || "ok" in payload)) {
+            payload = { success: payload.success, ok: payload.ok, ...payload };
+        }
 
-        setSignoutPending(false);
-        setSignoutOk(ok);
-        setSignoutErr(ok ? "" : error || "로그아웃 실패(앱 응답)");
+        // 문자열 "true"/"ok" 케이스까지 흡수
+        const truthy = (v) =>
+            v === true || v === "true" || v === "ok" || v === "OK" || v === 1 || v === "1";
 
-        // 🔎 콘솔 대신, 앱으로 디버그 송신 → RN onMessage 로그가 Logcat에 찍힘
-        postToApp({
-          type: "SEND_DEBUG",
-          payload: {
-            phase: "SIGNOUT_RESULT",
-            receivedAt: Date.now(),
-            raw,               // 원본 그대로
-            parsed,            // 1차 파싱
-            normalized: { ok, error }, // 정규화 결과
-          },
+        const ok =
+            typeof payload.ok === "boolean" ? payload.ok
+                : typeof payload.success === "boolean" ? payload.success
+                    : truthy(payload.ok) || truthy(payload.success) ||
+                    payload.status === "ok" || payload.result === "ok";
+
+        const error =
+            payload.error ||
+            payload.detail ||
+            payload.message ||
+            payload.reason ||
+            payload.code ||
+            (ok ? "" : "unknown error");
+
+        return { ok: !!ok, error };
+    };
+
+    useEffect(() => {
+        const unsubscribe = addAppMessageListener((msg, e) => {
+            try {
+                const raw = e?.data ?? msg;
+                const parsed = typeof raw === "string" ? JSON.parse(raw) : raw;
+
+                // ✅ 타입 매칭: SIGNOUT_RESULT만 처리
+                if (!parsed || parsed.type !== "SIGNOUT_RESULT") return;
+
+                // ✅ 기본은 parsed.payload, 없으면 parsed 자체도 후보로
+                const payloadCandidate = parsed.payload ?? parsed;
+
+                const { ok, error } = normalizeResult(payloadCandidate);
+
+                setSignoutPending(false);
+                setSignoutOk(ok);
+                setSignoutErr(ok ? "" : (error || "로그아웃 실패(앱 응답)"));
+
+                // 🔎 콘솔 대신, 앱으로 디버그 송신 → RN onMessage 로그가 Logcat에 찍힘
+                postToApp({
+                    type: "SEND_DEBUG",
+                    payload: {
+                        phase: "SIGNOUT_RESULT",
+                        receivedAt: Date.now(),
+                        parsed,                     // 1차 파싱
+                        payload: payloadCandidate,  // 실제 판별에 사용한 payload
+                        normalized: { ok, error },  // 정규화 결과
+                    },
+                });
+            } catch (err) {
+                setSignoutPending(false);
+                setSignoutOk(false);
+                setSignoutErr("웹 수신 파싱 오류");
+                postToApp({
+                    type: "SEND_DEBUG",
+                    payload: {
+                        phase: "SIGNOUT_RESULT_PARSE_ERROR",
+                        receivedAt: Date.now(),
+                        error: String(err?.message || err),
+                    },
+                });
+            }
         });
-      } catch (err) {
-        setSignoutPending(false);
-        setSignoutOk(false);
-        setSignoutErr("웹 수신 파싱 오류");
-        postToApp({
-          type: "SEND_DEBUG",
-          payload: {
-            phase: "SIGNOUT_RESULT_PARSE_ERROR",
-            receivedAt: Date.now(),
-            error: String(err?.message || err),
-          },
-        });
-      }
-    });
-    return () => { try { unsubscribe?.(); } catch {} };
-  }, []);
 
+        return () => { try { unsubscribe?.(); } catch { } };
+    }, []);
 
     // const handleSend = (preview) => {
 
@@ -96,7 +115,6 @@ const AdsRegistStep1 = ({ onNext }) => {
     //     // 실제 앱으로 전송
     //     postToApp(preview);
     // };
-
 
     // 네이티브 SNS 시작 트리거만 담당 (완료 콜백은 부모가 받음)
     // const handleKakaoLogin = () => {
@@ -199,6 +217,7 @@ const AdsRegistStep1 = ({ onNext }) => {
             setSignoutOk(true); // 폴백: 전송불가지만, 화면 테스트용 표시
         }
     };
+
     return (
         <div className="flex flex-col min-h-screen px-6 pb-32">
             <div className="h-[60vh]">
@@ -216,22 +235,22 @@ const AdsRegistStep1 = ({ onNext }) => {
                 {/* SNS 로그인 버튼들 */}
                 <div className="space-y-4 pb-8">
                     {/* <button
-                        type="button"
-                        className="relative flex items-center w-full py-3 border border-gray-200 rounded-xl bg-white hover:bg-gray-100 transition"
-                        onClick={handleKakaoLogin}
-                    >
-                        <img src={kakao} alt="kakao Logo" className="absolute left-4" />
-                        <span className="mx-auto text-gray-400">카카오 아이디로 시작하기</span>
-                    </button>
+              type="button"
+              className="relative flex items-center w-full py-3 border border-gray-200 rounded-xl bg-white hover:bg-gray-100 transition"
+              onClick={handleKakaoLogin}
+          >
+              <img src={kakao} alt="kakao Logo" className="absolute left-4" />
+              <span className="mx-auto text-gray-400">카카오 아이디로 시작하기</span>
+          </button>
 
-                    <button
-                        type="button"
-                        className="relative flex items-center w-full py-3 border border-gray-200 rounded-xl bg-white hover:bg-gray-100 transition"
-                        onClick={handleNaverLogin}
-                    >
-                        <img src={naver} alt="kakao Logo" className="absolute left-4" />
-                        <span className="mx-auto text-gray-400">네이버 아이디로 시작하기</span>
-                    </button> */}
+          <button
+              type="button"
+              className="relative flex items-center w-full py-3 border border-gray-200 rounded-xl bg-white hover:bg-gray-100 transition"
+              onClick={handleNaverLogin}
+          >
+              <img src={naver} alt="kakao Logo" className="absolute left-4" />
+              <span className="mx-auto text-gray-400">네이버 아이디로 시작하기</span>
+          </button> */}
 
                     <button
                         type="button"
@@ -260,13 +279,13 @@ const AdsRegistStep1 = ({ onNext }) => {
                     </button>
 
                     {/* <button
-                        type="button"
-                        className="relative flex items-center w-full py-3 border border-gray-200 rounded-xl bg-white hover:bg-gray-100 transition"
-                        onClick={handleNoRoute}
-                    >
-                        <img src={apple} alt="google Logo" className="absolute left-4" />
-                        <span className="mx-auto text-gray-400">애플 아이디로 시작하기</span>
-                    </button> */}
+              type="button"
+              className="relative flex items-center w-full py-3 border border-gray-200 rounded-xl bg-white hover:bg-gray-100 transition"
+              onClick={handleNoRoute}
+          >
+              <img src={apple} alt="google Logo" className="absolute left-4" />
+              <span className="mx-auto text-gray-400">애플 아이디로 시작하기</span>
+          </button> */}
                 </div>
             </div>
 
