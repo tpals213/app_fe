@@ -204,7 +204,7 @@ const AdsRegistStep1 = ({ onNext }) => {
                 data: JSON.stringify({ type: "SEND_DEBUG", payload: message }),
             })
         );
-        alert(JSON.stringify(message))
+        // alert(JSON.stringify(message))
 
         postToApp(message);
 
