@@ -3,7 +3,7 @@ import Home from "./components/AdsHome"
 import Reserve from "./components/AdsReserve"
 import Mypage from "../MyPage/MyPage"
 import AdsMenuBar from "./components/detailComponents/AdsMenuBar";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { format } from 'date-fns';
 import axios from 'axios';
 import AdsHeader from '../../assets/components/AdsHeader';
@@ -24,6 +24,7 @@ const AdsMain = () => {
     const [error, setError] = useState(null);
     const [showSheet, setShowSheet] = useState(false);
 
+    const navigate = useNavigate();
     const location = useLocation();
     // const { storeBusinessNumber } = location.state || {};
     const initialState = location.state || {};
@@ -160,11 +161,10 @@ const AdsMain = () => {
     }, []);
 
     useEffect(() => {
-        if (location.state?.tab) {
-            setTab(location.state.tab);
-            // ❗ 브라우저 히스토리에서 state 제거 (다시 홈으로 왔을 때 오류 방지)
-            window.history.replaceState({}, document.title);
-        }
+        const incoming = location.state?.tab;
+        if (incoming == null || incoming === tab) return;   // 동일 탭이면 무시
+        setTab(incoming);                                   // 한 번만 반영
+        navigate(".", { replace: true, state: null });
     }, [location.state]);
 
 
