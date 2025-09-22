@@ -139,7 +139,7 @@ export default function AdsRegister() {
     const off = addAppMessageListener((msg) => {
       if (msg?.type === 'PUSH_TOKEN' || (msg?.type === 'PERMISSION_STATUS' && msg?.payload?.token)) {
         const t = msg.payload?.token || "";
-        const p = msg.payload || {};
+        // const p = msg.payload || {};
         // alert(JSON.stringify(p, null, 2));
         if (t) { setDeviceToken(t); alert(t); } setInstallationId(msg.payload?.install_id || "");
       }
