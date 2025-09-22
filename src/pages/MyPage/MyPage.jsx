@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { FiEdit2 } from "react-icons/fi";
 import axios from "axios";
 import { FiChevronRight } from "react-icons/fi";
+import { postToApp } from "../../bridges/appBridge";
 
 const MyPage = ({ data }) => {
     const navigate = useNavigate();
@@ -48,7 +49,7 @@ const MyPage = ({ data }) => {
                             "Content-Type": "application/json",
                         },
                     }
-                )                
+                )
                 if (response.data.info) {
                     setName(response.data.info.nickname);
                     // setPhone(response.data.info.phone);
@@ -107,8 +108,8 @@ const MyPage = ({ data }) => {
         navigate('/ads/faq', { state: { storeBusinessNumber } });  // 목록 페이지로 이동
     };
     // const handleSettings = () => navigate("/settings");
-    const handleTerms = () => navigate("/ads/policy", {state: "terms"});
-    const handlePrivacy = () => navigate("/ads/policy", {state: "privacy"});
+    const handleTerms = () => navigate("/ads/policy", { state: "terms" });
+    const handlePrivacy = () => navigate("/ads/policy", { state: "privacy" });
 
     const menuItems = [
         // { label: "토큰 사용 기록", onClick: handleTokenUsage },
@@ -126,11 +127,31 @@ const MyPage = ({ data }) => {
 
 
 
-    // const handleLogout = () => {
-    //     // 로그아웃 로직
-    //     localStorage.removeItem("user_id")
-    //     navigate(`/ads/login/${storeBusinessNumber}`);
-    // };
+    const handleLogout = () => {
+        // 1) (선택) 네이티브 구글 세션도 끊기 — 앱으로 비동기 통보만 하고 기다리진 않음
+        try {
+            postToApp({ type: "START_SIGNOUT" }); // RN에서 Firebase/Google signOut 처리
+        } catch { }
+
+        // 2) 웹 자동로그인 재료 싹 지우기
+        try {
+            // axios Authorization 헤더 제거
+            if (axios?.defaults?.headers?.common?.Authorization) {
+                delete axios.defaults.headers.common.Authorization;
+            }
+        } catch { }
+        localStorage.removeItem("access_token");        // ✅ 자동로그인에 직접 쓰는 값
+        localStorage.removeItem("refresh_token");       // (있다면) 재발급 키
+        localStorage.removeItem("user_id");
+        localStorage.removeItem("store_business_number");
+
+        // (선택) 예전에 네이버 콜백에 쓴 값들이 남아있다면 같이 정리
+        sessionStorage.removeItem("naver_oauth_state");
+        sessionStorage.removeItem("naver_redirect_uri");
+
+        // 3) 라우팅 복귀
+        navigate("/ads/register", { replace: true });
+    };
 
     // const moveTicket = () => {
     //     navigate("/myticket", { state: { storeBusinessNumber } });
@@ -340,7 +361,7 @@ const MyPage = ({ data }) => {
 
             {/* 로그아웃 */}
             <div className="flex-1 bg-gray-100 py-2 px-6"></div>
-            {/* <div className="pt-2">
+            <div className="pt-2">
                 <button
                     onClick={handleLogout}
                     className="w-full flex justify-between items-center text-sm text-black px-2 py-2"
@@ -348,7 +369,7 @@ const MyPage = ({ data }) => {
                     <span>로그아웃</span>
                     <FiChevronRight className="text-lg text-black" />
                 </button>
-            </div> */}
+            </div>
             <div className="flex-1 bg-gray-100 py-2 px-6"></div>
 
         </div>
