@@ -20,7 +20,6 @@ const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
     const [registerTag, setRegisterTag] = useState("");
     const [booting, setBooting] = useState(true);
 
-    const [deviceToken, setDeviceToken] = useState("");
     const [installationId, setInstallationId] = useState("");
 
 
@@ -55,7 +54,8 @@ const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
             if (t === "PUSH_TOKEN" || (t === "PERMISSION_STATUS" && p.token || t === "WEB_READY_ACK")) {
                 const tok = p.token || "";
                 // alert(`토큰 수신: ${tok}`);
-                if (tok) { setDeviceToken(tok); }
+                
+                localStorage.setItem("device_token", tok);
                 setInstallationId(p.install_id || "");
             }
             // if (t === "PERMISSION_STATUS") {
@@ -154,7 +154,7 @@ const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
     };
 
     const handleSignup = () => {
-        navigate(`/ads/register`, { state: { deviceToken } });
+        navigate(`/ads/register`);
     };
 
 

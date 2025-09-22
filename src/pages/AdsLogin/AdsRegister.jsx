@@ -33,8 +33,7 @@ const APPROVED_STEP_INDEX = 15;
 
 export default function AdsRegister() {
   const navigate = useNavigate();
-  const { state } = useLocation();
-  const [deviceToken, setDeviceToken] = useState(state?.deviceToken || ""); // ← 보관
+
   const [stepIndex, setStepIndex] = useState(0);
   const [registerTag, setRegisterTag] = useState("");
   const [booting, setBooting] = useState(true);
@@ -197,7 +196,7 @@ export default function AdsRegister() {
         // const p = msg.payload || {};
         // alert(JSON.stringify(p, null, 2));
         setInstallationId(msg.payload?.install_id || "");
-        if (t) setDeviceToken(t); // ← 네이티브에서 받은 토큰 반영
+        
       }
     });
     // 2) 네이티브에 "리스너 준비됨" 알림 → 토큰 재전송 유도 
@@ -222,7 +221,7 @@ export default function AdsRegister() {
 
 
   // 네이티브 브리지 훅 (콜백은 여기서 바인딩)
-  useNativeAuthBridge({ deviceToken, installationId });
+  useNativeAuthBridge({ installationId });
 
 
   const goToMain = () => {

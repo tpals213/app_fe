@@ -11,8 +11,7 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
   const [isGoogleOK, setIsGoogleOK] = useState(false);
 
   useEffect(() => {
-    const msg = `1${deviceToken}`;
-    alert(msg)
+
     // 네이티브가 성공 시 호출: window.googleLoginComplete(idToken)
     window.googleLoginComplete = async (googleIdToken, email) => {
       try {
@@ -20,21 +19,20 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
           alert("구글 로그인 토큰이 비어 있습니다. 다시 시도해 주세요.");
           return;
         }
-        const msg = `2${deviceToken}`;
-        alert(msg)
+        alert(localStorage.getItem("device_token"))
         // ⚠️ 백엔드가 현재 기대하는 키 이름 유지: google_access_token
         const { data } = await axios.post(
           `${API}/ads/login/google`,
           {
             google_access_token: googleIdToken,   // 실제로는 'ID Token'일 가능성이 큼(네이티브 계약에 따름)
             email: email,
-            device_token: deviceToken || null,
+            device_token: localStorage.getItem("device_token") || null,
             // device_token: deviceToken || null,
             // installation_id: installationId || null,
           },
           { headers: { "Content-Type": "application/json" } }
         );
-
+        
         const {
           access_token,
           refresh_token,
