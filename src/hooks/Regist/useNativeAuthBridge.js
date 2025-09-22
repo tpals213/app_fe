@@ -2,10 +2,12 @@
 import { useEffect , useState} from "react";
 import axios from "axios";
 import { addAppMessageListener } from "../../bridges/appBridge";
+import { useNavigate } from "react-router-dom";
 const API = process.env.REACT_APP_FASTAPI_ADS_URL;
 
 export default function useNativeAuthBridge({ deviceToken, installationId, resumeAndRoute }) {
 
+  const navigate = useNavigate();
   const [isGoogleOK, setIsGoogleOK] = useState(false);
 
   useEffect(() => {
@@ -44,6 +46,10 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
         // alert(userId)
         localStorage.setItem("user_id", userId || "");
         localStorage.setItem("store_business_number", storeBusinessNumber || "");
+
+        if (storeBusinessNumber) {
+          navigate("/ads/main", { state: { storeBusinessNumber } });
+        }
 
         // 네이티브에 저장 시도(앱 환경)
         if (window.Android?.saveToken) {
