@@ -155,6 +155,7 @@ export default function AdsRegister() {
 
         // ✅ 검증 성공 → 세션/헤더 유지
         axios.defaults.headers.common["Authorization"] = `Bearer ${jwt}`;
+        alert("자동 로그인 성공 🎉\n\n환영합니다!");
         localStorage.setItem("user_id", String(data.user_id ?? ""));
         if (data.store_business_number != null) {
           localStorage.setItem("store_business_number", String(data.store_business_number));
