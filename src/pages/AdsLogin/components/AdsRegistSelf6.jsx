@@ -16,6 +16,7 @@ const AdsRegistSelf6 = ({
     targetSelf4,
     setStoreBusinessNumber,
 }) => {
+    console.log(shop)
     const [bsName, setBsName] = useState("");
     const [bsNum, setBsNum] = useState("");
     const [loading, setLoading] = useState(false);
@@ -52,6 +53,7 @@ const AdsRegistSelf6 = ({
                 business_number: bsNum, // 숫자만 10자리
                 register_tag: registerTag,
                 store_business_number: shop?.STORE_BUSINESS_NUMBER,
+                road_name: shop?.ROAD_NAME || "",
             };
 
 

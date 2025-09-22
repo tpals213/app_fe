@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 
 import StepAnimator from "./components/detailComponents/StepAnimator";
 import TopBackButton from "./components/detailComponents/TopBackButton";
@@ -33,11 +33,14 @@ const APPROVED_STEP_INDEX = 15;
 
 export default function AdsRegister() {
   const navigate = useNavigate();
+  const { state } = useLocation();
+  const [deviceToken, setDeviceToken] = useState(state?.deviceToken || ""); // ← 보관
+
   const [stepIndex, setStepIndex] = useState(0);
   const [registerTag, setRegisterTag] = useState("");
   const [booting, setBooting] = useState(true);
 
-  const [deviceToken, setDeviceToken] = useState("");
+
   const [installationId, setInstallationId] = useState("");
   const [, setIsNextEnabled] = useState(false);
   // const [initInfo, setInitInfo] = useState({});
@@ -194,7 +197,8 @@ export default function AdsRegister() {
         const t = msg.payload?.token || "";
         // const p = msg.payload || {};
         // alert(JSON.stringify(p, null, 2));
-        if (t) { setDeviceToken(t); alert(t); } setInstallationId(msg.payload?.install_id || "");
+        setInstallationId(msg.payload?.install_id || "");
+        if (t) setDeviceToken(t); // ← 네이티브에서 받은 토큰 반영
       }
     });
     // 2) 네이티브에 "리스너 준비됨" 알림 → 토큰 재전송 유도 

@@ -32,11 +32,12 @@ import axios from "axios";
 }
 
 const MyInfo = () => {
-  const location = useLocation();
-  const navigate = useNavigate();
-  const info = location.state;
 
-  const [address, setAddress] = useState(info.address || "");
+  const navigate = useNavigate();
+  const { state } = useLocation();
+  const info = state?.info;
+  const roadName = state?.roadName;
+
   const [nickname, setNickname] = useState(info.nickname || "");
   const [phone, setPhone] = useState(info.phone?.trim() || "");
   const [gender, ] = useState(info.gender || "남");
@@ -201,7 +202,7 @@ const MyInfo = () => {
           <fieldset className="group w-full rounded border bg-white transition-colors">
             <legend className="text-sm text-gray-600 bg-white leading-none ml-3 px-1">주소</legend>
             <input
-              value={address}
+              value={roadName}
               readOnly
               // onChange={(e) => setAddress(e.target.value)}
               className="w-full px-3 py-2 text-sm bg-transparent outline-none border-none"

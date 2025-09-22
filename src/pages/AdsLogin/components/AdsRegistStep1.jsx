@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from "react";
+import React from "react";
 import Icon from "../../../assets/image/icon/wizMarket_icon.png";
 // import kakao from "../../../assets/image/login/kakao_icon.png";
 import google from "../../../assets/image/login/google_icon.png";
 // import naver from "../../../assets/image/login/naver_icon.png";
 // import apple from "../../../assets/image/login/apple_icon.png";
-import { postToApp, addAppMessageListener } from "../../../bridges/appBridge";
+import { postToApp } from "../../../bridges/appBridge";
 // import { secureState } from "../../../hooks/secureState"
 import useNativeAuthBridge from "../../../hooks/Regist/useNativeAuthBridge";
 
@@ -164,7 +164,7 @@ const AdsRegistStep1 = ({ onNext }) => {
             <div className="pt-8">
                 <button
                     onClick={onNext}
-                    disabled={!isGoogleOK}
+                    // disabled={!isGoogleOK}
                     className={`w-full py-3 rounded-lg text-base font-semibold flex items-center justify-center gap-2 transition
             ${isGoogleOK ? "bg-[#7864F9] text-white hover:bg-[#6750e0]" : "bg-gray-300 text-white cursor-not-allowed"}`}
                 >

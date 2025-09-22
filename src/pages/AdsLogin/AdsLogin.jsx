@@ -154,64 +154,8 @@ const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
     };
 
     const handleSignup = () => {
-        navigate(`/ads/register`, { state: { storeBusinessNumber } });
+        navigate(`/ads/register`, { state: { deviceToken } });
     };
-
-    const handleKakaoLogin = () => {
-        if (window.Android?.startKakaoLogin) {
-            window.Android.startKakaoLogin(); // ✅ 네이티브 호출
-        } else {
-            alert("카카오 로그인 기능을 사용할 수 없습니다.");
-        }
-    };
-
-    // 이후 콜백으로 받을 함수
-    window.kakaoLoginComplete = async function (token) {
-        alert(`카카오 로그인 토큰: ${token}`);
-        try {
-            const response = await axios.post(
-                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/login/kakao`,
-                {
-                    kakao_access_token: token,
-                },
-                {
-                    headers: {
-                        "Content-Type": "application/json",
-                    }
-                }
-            );
-            const result = response.data;
-            // console.log("🔐 로그인 성공:", result);
-            const {
-                id,
-                nickname,
-                email,
-                name,
-                birthday,
-                birthyear,
-                phone_number,
-            } = result.user || {};
-
-            // ✅ 알림 표시
-            alert(
-                `아이디: ${id}\n` +
-                `닉네임: ${nickname}\n` +
-                `이메일: ${email}\n` +
-                `이름: ${name}\n` +
-                `생일: ${birthday}\n` +
-                `출생년도: ${birthyear}\n` +
-                `전화번호: ${phone_number}`
-            );
-
-            localStorage.setItem("access_token", result.access_token);
-            window.location.href = "/main"; // 혹은 원하는 경로로 이동
-            window.Android.saveToken(result.access_token, result.refresh_token);
-        } catch (error) {
-            console.error("로그인 오류:", error);
-            setErrorMessage("서버 오류가 발생했습니다.");
-        }
-    };
-
 
 
     return (

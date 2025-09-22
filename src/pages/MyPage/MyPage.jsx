@@ -7,7 +7,7 @@ import { postToApp } from "../../bridges/appBridge";
 
 const MyPage = ({ data }) => {
     const navigate = useNavigate();
-
+    const roadName = data?.road_name ?? "";
     const storeBusinessNumber = localStorage.getItem("store_business_number")
     const userId = localStorage.getItem("user_id")
 
@@ -19,6 +19,7 @@ const MyPage = ({ data }) => {
     const [info, setInfo] = useState({})
     const [records, setRecords] = useState([]);
     const [ticketInfo, setTicketInfo] = useState([]);
+    
     const [channelCounts, setChannelCounts] = useState({
         kakao: 0,
         instagram: 0,
@@ -57,6 +58,7 @@ const MyPage = ({ data }) => {
                     // setGender(response.data.info.gender);
                     setRegisterTag(response.data.info.register_tag);
                     setInfo(response.data.info);
+                    
                 }
                 // console.log(response.data)
                 const { ticket_name, token_amount } = response.data.ticket_info;
@@ -158,8 +160,8 @@ const MyPage = ({ data }) => {
     // };
 
     const moveMyInfo = () => {
-        navigate(`/myInfo`, { state: info });
-    }
+        navigate("/myInfo", { state: { info, roadName } });
+    };
 
 
 
