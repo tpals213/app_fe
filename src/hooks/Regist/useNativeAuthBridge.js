@@ -11,7 +11,7 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
   const [isGoogleOK, setIsGoogleOK] = useState(false);
 
   useEffect(() => {
-    alert(deviceToken)
+    // alert(deviceToken)
     // 네이티브가 성공 시 호출: window.googleLoginComplete(idToken)
     window.googleLoginComplete = async (googleIdToken, email) => {
       try {
