@@ -187,16 +187,16 @@ const AutoMarketingResult = () => {
         //         setUploadImages([...uploadImages, [imageSrc][index]]);
         //     }
         // } else {
-        // 단일 선택만 가능
-        if (checkImages.includes(index)) {
-            // 이미 선택된 이미지를 클릭하면 선택 해제
-            setCheckImages([]);
-            // setUploadImages([]);
-        } else {
-            // 새로운 이미지를 선택
-            setCheckImages([index]);
-            // setUploadImages([[imageSrc][index]]);
-        }
+        // // 단일 선택만 가능
+        // if (checkImages.includes(index)) {
+        //     // 이미 선택된 이미지를 클릭하면 선택 해제
+        //     setCheckImages([]);
+        //     // setUploadImages([]);
+        // } else {
+        // 새로운 이미지를 선택
+        setCheckImages([index]);
+        // setUploadImages([[imageSrc][index]]);
+        // }
         // }
     };
 
@@ -218,7 +218,7 @@ const AutoMarketingResult = () => {
     const reGenerate = () => {
         navigate(`/auto/marketing/regen/loading`, {
             state: {
-                style: String(selectedStyle),      // ✅ 숫자면 문자열로 변환
+                style: String(selectedStyle),
                 title: String(selectedTitle),
                 channel: String(selectedChannel),
                 age: String(selectedAge),
@@ -278,37 +278,36 @@ const AutoMarketingResult = () => {
         }
 
 
-        const imageData = await captureImageFromTemplate(index, titlePath, useOptionPath);
-        if (!imageData) {
+        const imageBlob = await captureImageFromTemplate(index, titlePath, useOptionPath, {
+            returnType: "blob",
+            mime: "image/jpeg",   // 투명 필요하면 "image/png"
+            quality: 0.9,
+            maxPixelRatio: 2,
+        });
+        if (!imageBlob) {
             alert("이미지 생성 중 오류가 발생했습니다.");
+            setIsLoading(false)
             return;
         }
 
-        const manualDateRange = [onlyDate, onlyDate]
-        const userId = localStorage.getItem("user_id")
-        const data = {
-            title: initTitle + "",
-            age: core_f + "",
-            style: initStyle + "",
-            channel: initChannel + "",
-            repeat: "없음",
-            date_range: manualDateRange,
-            upload_time: onlyTime,
-            alert_check: false,
-            user_id: userId,
-            image: imageData,
-            type: "auto"
-        }
+        const fd = new FormData();
+        fd.append("image", new File([imageBlob], `template_${Date.now()}.jpg`, { type: "image/jpeg" }));
+        fd.append("title", String(initTitle));
+        fd.append("age", String(core_f) + "0");
+        fd.append("style", String(initStyle));
+        fd.append("channel", String(initChannel));
+        fd.append("repeat", "없음");
+        fd.append("date_range", JSON.stringify([onlyDate, onlyDate]));
+        fd.append("upload_time", onlyTime);
+        fd.append("alert_check", "false");
+        fd.append("user_id", localStorage.getItem("user_id"));
+        fd.append("type", "auto");
 
         try {
             const response = await axios.post(
                 `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/auto/app/save`,
-                data,
-                {
-                    headers: {
-                        "Content-Type": "application/json",
-                    },
-                }
+                fd,
+                { headers: { "Content-Type": "multipart/form-data" } }
             );
             const { success, imageUrl } = response.data || {};
 
@@ -338,9 +337,9 @@ const AutoMarketingResult = () => {
                 if (!window.ReactNativeWebView) {
                     console.log("[DEV] START_SHARE", { platform, caption: instaText, imageUrl: imageUrl.slice(0, 64) + "..." });
 
-                    navigate("/manual/marketing/final", {
+                    navigate("/auto/marketing/final", {
                         state: {
-                            image: imageData,
+                            image: imageUrl,
                             selections: {
                                 title: initTitle,
                                 age: core_f + "0",
@@ -371,9 +370,9 @@ const AutoMarketingResult = () => {
                         return;
                     }
 
-                    navigate("/manual/marketing/final", {
+                    navigate("/auto/marketing/final", {
                         state: {
-                            image: imageData,
+                            image: imageUrl,
                             selections: {
                                 title: initTitle,
                                 age: core_f + "0",
