@@ -35,7 +35,6 @@ export default function AdsRegister() {
   const navigate = useNavigate();
   const { state } = useLocation();
   const [deviceToken, setDeviceToken] = useState(state?.deviceToken || ""); // ← 보관
-  alert(deviceToken)
   const [stepIndex, setStepIndex] = useState(0);
   const [registerTag, setRegisterTag] = useState("");
   const [booting, setBooting] = useState(true);
