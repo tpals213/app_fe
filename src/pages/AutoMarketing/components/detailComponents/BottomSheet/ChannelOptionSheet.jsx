@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import feed from "../../../../../assets/image/sns/feed.png";
 import story from "../../../../../assets/image/sns/story.png";
 import kakao from "../../../../../assets/image/sns/kakao.png";
@@ -6,6 +6,7 @@ import kakao from "../../../../../assets/image/sns/kakao.png";
 // import sms from "../../../../../assets/image/sns/sms.png";
 // import x from "../../../../../assets/image/sns/x.png";
 // import band from "../../../../../assets/image/sns/band.png";
+import { useUIState } from "../../../../../bridges/uiStateContext";
 
 const channelOptions = [
     { key: "3", label: "인스타그램", src: feed },
@@ -17,7 +18,17 @@ const channelOptions = [
     // { key: "7", label: "X(트위터)", src: x },
 ];
 
-const ChannelOptionSheet = ({ selected, recommended, onSelect }) => {
+const ChannelOptionSheet = ({ selected, recommended, onSelect, open, onClose }) => {
+    const { registerBottomSheetCloser } = useUIState();
+    
+    useEffect(() => {
+        if (!open) return;
+        const unregister = registerBottomSheetCloser(() => onClose?.());
+        return () => unregister();
+    }, [open, onClose, registerBottomSheetCloser]);
+
+    if (!open) return null;
+
     return (
         <div className="p-2">
             <h2 className="text-2xl font-bold pb-4">홍보 채널 선택</h2>
