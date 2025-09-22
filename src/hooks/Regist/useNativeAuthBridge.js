@@ -19,7 +19,7 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
           alert("구글 로그인 토큰이 비어 있습니다. 다시 시도해 주세요.");
           return;
         }
-        alert(localStorage.getItem("device_token"))
+
         // ⚠️ 백엔드가 현재 기대하는 키 이름 유지: google_access_token
         const { data } = await axios.post(
           `${API}/ads/login/google`,
