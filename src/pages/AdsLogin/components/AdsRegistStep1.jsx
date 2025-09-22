@@ -16,69 +16,22 @@ const AdsRegistStep1 = ({ onNext }) => {
     const [signoutOk, setSignoutOk] = useState(null); // null | true | false
     const [signoutErr, setSignoutErr] = useState("");
 
-    const normalizeResult = (payload) => {
-    if (!payload) return { ok: false, error: "no payload" };
-    if (typeof payload === "string") {
-      try { return normalizeResult(JSON.parse(payload)); }
-      catch { return { ok: false, error: payload }; }
-    }
-    const ok =
-      typeof payload.ok === "boolean"
-        ? payload.ok
-        : payload.success === true ||
-          payload.status === "ok" ||
-          payload.result === "ok";
-    const error =
-      payload.error ||
-      payload.detail ||
-      payload.message ||
-      payload.reason ||
-      payload.code ||
-      (ok ? "" : "unknown error");
-    return { ok: !!ok, error };
-  };
+    useEffect(() => {
+        // App → Web 응답 수신: SIGNOUT_RESULT 만 처리
+        const unsubscribe = addAppMessageListener((msg) => {
+            if (!msg || typeof msg.type !== "string") return;
+            if (msg.type !== "SIGNOUT_RESULT") return;
 
-      useEffect(() => {
-    const unsubscribe = addAppMessageListener((msg, e) => {
-      try {
-        const raw = e?.data ?? msg;
-        const parsed = typeof raw === "string" ? JSON.parse(raw) : raw;
-        if (!parsed || parsed.type !== "SIGNOUT_RESULT") return;
-
-        const payload = parsed.payload ?? null;
-        const { ok, error } = normalizeResult(payload);
-
-        setSignoutPending(false);
-        setSignoutOk(ok);
-        setSignoutErr(ok ? "" : error || "로그아웃 실패(앱 응답)");
-
-        // 🔎 콘솔 대신, 앱으로 디버그 송신 → RN onMessage 로그가 Logcat에 찍힘
-        postToApp({
-          type: "SEND_DEBUG",
-          payload: {
-            phase: "SIGNOUT_RESULT",
-            receivedAt: Date.now(),
-            raw,               // 원본 그대로
-            parsed,            // 1차 파싱
-            normalized: { ok, error }, // 정규화 결과
-          },
+            const { ok, error } = msg.payload || {};
+            setSignoutPending(false);
+            setSignoutOk(!!ok);
+            setSignoutErr(ok ? "" : (error || "로그아웃 실패(앱 응답)"));
         });
-      } catch (err) {
-        setSignoutPending(false);
-        setSignoutOk(false);
-        setSignoutErr("웹 수신 파싱 오류");
-        postToApp({
-          type: "SEND_DEBUG",
-          payload: {
-            phase: "SIGNOUT_RESULT_PARSE_ERROR",
-            receivedAt: Date.now(),
-            error: String(err?.message || err),
-          },
-        });
-      }
-    });
-    return () => { try { unsubscribe?.(); } catch {} };
-  }, []);
+
+        return () => {
+            try { unsubscribe?.(); } catch { }
+        };
+    }, []);
 
 
     // const handleSend = (preview) => {
