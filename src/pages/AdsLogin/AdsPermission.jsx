@@ -46,7 +46,6 @@ const AdsPermission = () => {
 
     const onConfirm = async () => {
         try {
-            alert(1)
             await axios.post(
                 `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/login/permission/confirm`,
                 {},
