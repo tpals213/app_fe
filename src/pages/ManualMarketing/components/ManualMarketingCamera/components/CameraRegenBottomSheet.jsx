@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import CameraRegenAgeSheet from "./CameraRegenAgeSheet";
 import CameraRegenStyleSheet from "./CameraRegenStyleSheet";
 import CameraRegenTitleSheet from "./CameraRegenTitleSheet";
 import CameraRegenChannelSheet from "./CameraRegenChannelSheet";
 import { useNavigate } from "react-router-dom";
+import { useUIState } from "../../../../../bridges/uiStateContext";
 
 const backdropVariants = {
     visible: { opacity: 1 },
@@ -17,7 +18,7 @@ const sheetVariants = {
 };
 
 const CameraRegenBottomSheet = ({
-    open,
+    open, onClose, children,
     onOpenChange,
     regenChannel,
     setRegenChannel,
@@ -42,6 +43,13 @@ const CameraRegenBottomSheet = ({
     const [regenLoading, setRegenLoading] = useState(false)
 
     const navigate = useNavigate();
+
+    const { setBottomSheetOpen } = useUIState();
+    // ★ 뒤로가기 인지: 열리면 등록, 닫히면 해제
+    useEffect(() => {
+        setBottomSheetOpen(!!open);
+        return () => setBottomSheetOpen(false);
+    }, [open, setBottomSheetOpen]);
 
     const onGenerate = () => {
         if (!!regenStyle) {
