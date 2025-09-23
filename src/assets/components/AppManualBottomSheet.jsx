@@ -1,18 +1,8 @@
 // AppManualBottomSheet.jsx
-import React, { useEffect } from "react";
+import React from "react";
 import adsExample from "../../assets/image/main/AppBottom.png";
-import { useUIState } from "../../bridges/uiStateContext";
 
-const AppManualBottomSheet = ({ open, onClose, children }) => {
-    const { setBottomSheetOpen } = useUIState();
-
-     useEffect(() => {
-        setBottomSheetOpen(!!open);
-        return () => setBottomSheetOpen(false);
-    }, [open, setBottomSheetOpen]);
-
-    if (!open) return null;
-
+const AppManualBottomSheet = () => {
     return (
         <div className="p-1">
             {/* 상단 그립바(옵션) */}

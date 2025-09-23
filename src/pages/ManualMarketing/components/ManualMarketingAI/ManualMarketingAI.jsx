@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Step1 from "./Step1";
 import Step2 from "./Step2";
 import Step3 from "./Step3";
@@ -7,16 +7,8 @@ import Step5 from "./Step5";
 import { useLocation } from "react-router-dom";
 // import axios from "axios";
 import { useNavigate } from "react-router-dom";
-import { useUIState } from "../../../../bridges/uiStateContext";
 
 const ManualMarketingAI = ({ onBack }) => {
-    
-    // 하드웨어 뒤로키를 페이지 단위로 onBack에 연결
-    const { registerPageBackHandler } = useUIState();
-    useEffect(() => {
-        const unregister = registerPageBackHandler(() => onBack?.());
-        return () => unregister();
-    }, [onBack, registerPageBackHandler]);
 
     const navigate = useNavigate();
     const [step, setStep] = useState(1);

@@ -1,5 +1,4 @@
-import React, { useEffect, useRef } from "react";
-import { useUIState } from "../../../../../bridges/uiStateContext";
+import React from "react";
 
 const ageOptions = [
     { key: "1", label: "10대" },
@@ -10,28 +9,7 @@ const ageOptions = [
     { key: "6", label: "60대 이상" },
 ];
 
-const AgeOptionSheet = ({ selected, recommended, onSelect, open, onClose, children }) => {
-    const { registerBottomSheetCloser } = useUIState();
-    const unregisterRef = useRef(null);
-
-    // 열릴 때 onClose를 전역 '닫기 핸들러 스택'에 등록, 닫히면 해제
-    useEffect(() => {
-        if (open) {
-            const unregister = registerBottomSheetCloser(() => onClose?.());
-            unregisterRef.current = unregister;
-            return () => {
-                unregisterRef.current?.();
-                unregisterRef.current = null;
-            };
-        }
-        if (!open && unregisterRef.current) {
-            unregisterRef.current();
-            unregisterRef.current = null;
-        }
-    }, [open, onClose, registerBottomSheetCloser]);
-
-    if (!open) return null;
-
+const AgeOptionSheet = ({ selected, recommended, onSelect }) => {
     return (
         <div className="p-2">
             <h2 className="text-2xl font-bold pb-4">대상 고객 선택</h2>
