@@ -163,6 +163,9 @@ export default function AdsRegister() {
           localStorage.removeItem("store_business_number");
         }
         setLoginStatus(data?.status ?? null);
+        if (data?.status === "active" && data?.store_business_number) {
+          navigate("/ads/main", { replace: true, state: { storeBusinessNumber } });
+        }
 
         // (선택) 자동 로그인 성공 상태를 UI에 표시하고 싶다면 별도 state 세팅 가능
         // setAutoLoginOk(true);
