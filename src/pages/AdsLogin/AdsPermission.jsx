@@ -16,6 +16,59 @@ const AdsPermission = () => {
     const storeBusinessNumber = localStorage.getItem("store_business_number");
 
     useEffect(() => {
+        // 앱과 무관하게, 웹 저장소만 기준으로 자동 로그인 검증
+        const jwt = localStorage.getItem("access_token");
+        if (!jwt) return;
+
+        let cancelled = false;
+
+        (async () => {
+            try {
+                // 서버: /ads/auto/login  (본문에 access_token 전송)
+                const { data } = await axios.post(
+                    `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/auto/login`,
+                    { access_token: jwt },
+                    { headers: { "Content-Type": "application/json" } }
+                );
+
+                if (cancelled) return;
+
+                // ✅ 검증 성공 → 세션/헤더 유지
+                axios.defaults.headers.common["Authorization"] = `Bearer ${jwt}`;
+                localStorage.setItem("user_id", String(data.user_id ?? ""));
+                if (data.store_business_number != null) {
+                    localStorage.setItem("store_business_number", String(data.store_business_number));
+                } else {
+                    localStorage.removeItem("store_business_number");
+                }
+                if (data?.status === "active" && data?.store_business_number) {
+                    navigate("/ads/main", { replace: true, state: { storeBusinessNumber } });
+                }
+
+                // (선택) 자동 로그인 성공 상태를 UI에 표시하고 싶다면 별도 state 세팅 가능
+                // setAutoLoginOk(true);
+
+            } catch (err) {
+                if (cancelled) return;
+
+                // ❌ 검증 실패 → 자동 로그인 차단(토큰/헤더 정리)
+                try { delete axios.defaults.headers.common["Authorization"]; } catch { }
+                localStorage.removeItem("access_token");
+                localStorage.removeItem("refresh_token");
+                localStorage.removeItem("user_id");
+                localStorage.removeItem("store_business_number");
+
+                // (선택) 실패 이유를 보려면 UI에만 표시(알림은 강제 X)
+                // setAutoLoginOk(false);
+                // setAutoLoginError(err?.response?.data?.detail || err?.message);
+            }
+        })();
+
+        return () => { cancelled = true; };
+    }, []);
+
+
+    useEffect(() => {
         const off = addAppMessageListener((msg) => {
 
             if (msg?.type === "PERMISSION_STATUS" || msg?.type === "PUSH_TOKEN") {

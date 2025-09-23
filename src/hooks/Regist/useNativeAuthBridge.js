@@ -28,6 +28,7 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
             google_access_token: googleIdToken,   // 실제로는 'ID Token'일 가능성이 큼(네이티브 계약에 따름)
             email: email,
             device_token: localStorage.getItem("device_token") || null,
+            installation_id: localStorage.getItem("install_id") || null,
             // device_token: deviceToken || null,
             // installation_id: installationId || null,
           },
@@ -89,6 +90,7 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
             kakao_access_token: kakaoAccessToken,
             email: kakaoEmail,
             device_token: localStorage.getItem("device_token") || null,
+            installation_id: localStorage.getItem("install_id") || null,
           },
           { headers: { "Content-Type": "application/json" } }
         );
