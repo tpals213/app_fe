@@ -3,12 +3,13 @@ import { useEffect , useState} from "react";
 import axios from "axios";
 import { addAppMessageListener } from "../../bridges/appBridge";
 import { useNavigate } from "react-router-dom";
+import { set } from "date-fns";
 const API = process.env.REACT_APP_FASTAPI_ADS_URL;
 
 export default function useNativeAuthBridge({ deviceToken, installationId, resumeAndRoute }) {
 
   const navigate = useNavigate();
-  const [isGoogleOK, setIsGoogleOK] = useState(false);
+  const [isOK, setIsOK] = useState(false);
 
   useEffect(() => {
 
@@ -66,7 +67,7 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
         if (refresh_token) {
           localStorage.setItem("refresh_token", refresh_token);
         }
-        setIsGoogleOK(true);
+        setIsOK(true);
 
         await resumeAndRoute?.();
       } catch (err) {
@@ -102,6 +103,7 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
         if (refresh_token) {
           localStorage.setItem("refresh_token", refresh_token);
         }
+        setIsOK(true);
         await resumeAndRoute?.();
       } catch (err) {
         console.error("카카오 로그인 처리 실패:", err);
@@ -190,5 +192,5 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
       // receiveFcmToken은 부모에서 해제함
     };
   }, [deviceToken, installationId, resumeAndRoute]);
-  return { isGoogleOK };
+  return { isOK };
 }

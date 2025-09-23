@@ -9,7 +9,7 @@ import { postToApp } from "../../../bridges/appBridge";
 import useNativeAuthBridge from "../../../hooks/Regist/useNativeAuthBridge";
 
 const AdsRegistStep1 = ({ onNext }) => {
-    const { isGoogleOK } = useNativeAuthBridge({ resumeAndRoute: () => { } });
+    const { isOK } = useNativeAuthBridge({ resumeAndRoute: () => { } });
 
 
     // const handleSend = (preview) => {
@@ -187,11 +187,11 @@ const AdsRegistStep1 = ({ onNext }) => {
             <div className="pt-8">
                 <button
                     onClick={onNext}
-                    // disabled={!isGoogleOK}
+                    disabled={!isOK}
                     className={`w-full py-3 rounded-lg text-base font-semibold flex items-center justify-center gap-2 transition
-            ${isGoogleOK ? "bg-[#7864F9] text-white hover:bg-[#6750e0]" : "bg-gray-300 text-white cursor-not-allowed"}`}
+            ${isOK ? "bg-[#7864F9] text-white hover:bg-[#6750e0]" : "bg-gray-300 text-white cursor-not-allowed"}`}
                 >
-                    {isGoogleOK ? "다음" : "구글 로그인 후 진행"}
+                    {isOK ? "다음" : "로그인 후 진행"}
                 </button>
             </div>
         </div>
