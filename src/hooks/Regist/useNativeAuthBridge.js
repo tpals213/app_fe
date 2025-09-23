@@ -80,14 +80,14 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
     };
 
     // 카카오(그대로 유지)
-    window.kakaoLoginComplete = async (kakaoAccessToken) => {
+    window.kakaoLoginComplete = async (kakaoAccessToken, kakaoEmail) => {
       try {
         const { data } = await axios.post(
           `${API}/ads/login/kakao`,
           {
             kakao_access_token: kakaoAccessToken,
-            device_token: deviceToken || null,
-            installation_id: installationId || null,
+            email: kakaoEmail,
+            device_token: localStorage.getItem("device_token") || null,
           },
           { headers: { "Content-Type": "application/json" } }
         );
@@ -144,10 +144,10 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
           // alert(lines.join("\n"));
 
           const googleIdToken = p.user?.uid || null;
-          const kakaoAccessToken =
-            p.tokens?.access_token || p.access_token || p.token || null;
+          const kakaoAccessToken = p.user?.provider_id || null;
 
           const email = p.user?.email
+          const kakaoEmail = p.user?.email
 
           // 2) 공급자별로 기존 컴플리트 함수 재사용 → 서버 전송 + 토큰저장 + 라우팅
           if (p.provider === "google" && window.googleLoginComplete && googleIdToken) {
@@ -155,7 +155,7 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
             return; // (선택) 디버그 alert 생략
           }
           if (p.provider === "kakao" && window.kakaoLoginComplete && kakaoAccessToken) {
-            window.kakaoLoginComplete(kakaoAccessToken);
+            window.kakaoLoginComplete(kakaoAccessToken, kakaoEmail);
             return; // (선택) 디버그 alert 생략
           }
 
