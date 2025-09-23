@@ -17,14 +17,7 @@ const AdsPermission = () => {
 
     useEffect(() => {
         const off = addAppMessageListener((msg) => {
-            const t = msg?.type;
-            const p = msg?.payload || {};
-            if (t === "PUSH_TOKEN" || (t === "PERMISSION_STATUS" && p.token || t === "WEB_READY_ACK")) {
-                const tok = p.token || "";
-                const insId = p.install_id || "";
-                alert(`토큰 수신: ${tok}`);
-                alert(`설치ID 수신: ${insId}`);
-            }
+
             if (msg?.type === "PERMISSION_STATUS" || msg?.type === "PUSH_TOKEN") {
                 const { install_id, token, push } = msg.payload || {};
 
