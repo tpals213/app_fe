@@ -1,12 +1,21 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import ai from "../../../assets/image/manual/ai.png";
 import camera from "../../../assets/image/manual/camera.png";
 import gallery from "../../../assets/image/manual/gallery.png";
 import { X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import clsx from "clsx";
+import { useUIState } from "../../../bridges/uiStateContext";
 
-const Step4 = ({ katalkData, onNext, onHome }) => {
+const Step4 = ({ katalkData, onNext, onHome, onBack }) => {    
+    // 하드웨어 뒤로키를 페이지 단위로 onBack에 연결
+    const { registerPageBackHandler } = useUIState();
+    useEffect(() => {
+        const unregister = registerPageBackHandler(() => onBack?.());
+        return () => unregister();
+    }, [onBack, registerPageBackHandler]);
+
+    // const [attempted, setAttempted] = useState(false);
     const [hoveredButton, setHoveredButton] = useState(null);
 
     const navigate = useNavigate();

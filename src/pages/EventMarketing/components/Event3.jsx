@@ -1,7 +1,15 @@
 import React, { useState, useEffect } from "react";
 import { X } from "lucide-react";
+import { useUIState } from "../../../bridges/uiStateContext";
 
 const Event3 = ({ data, updateData, aiAge, onNext, onBack, onHome }) => {
+  // 하드웨어 뒤로키를 페이지 단위로 onBack에 연결
+  const { registerPageBackHandler } = useUIState();
+  useEffect(() => {
+      const unregister = registerPageBackHandler(() => onBack?.());
+      return () => unregister();
+  }, [onBack, registerPageBackHandler]);
+
   const options = ["10대", "20대", "30대", "40대", "50대", "60대이상"];
 
   const [attempted, setAttempted] = useState(false);

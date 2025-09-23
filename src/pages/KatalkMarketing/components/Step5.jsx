@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
  import { X } from "lucide-react";
 import useImageListStore  from "../../../stores/imageList"
-
+import { useUIState } from "../../../bridges/uiStateContext";
 
 const styleOptions = [
     { key: "1", label: "3D 이미지" },
@@ -13,6 +13,13 @@ const styleOptions = [
 ];
 
 const Step5 = ({  exData, updateData, aiStyle, onSubmit, onBack, onHome }) => {
+    // 하드웨어 뒤로키를 페이지 단위로 onBack에 연결
+    const { registerPageBackHandler } = useUIState();
+    useEffect(() => {
+        const unregister = registerPageBackHandler(() => onBack?.());
+        return () => unregister();
+    }, [onBack, registerPageBackHandler]);
+    
     const [selectedStyle, setSelectedStyle] = useState(aiStyle || "");
     const [selectedImage, setSelectedImage] = useState(null);
     const [attempted, setAttempted] = useState(false);

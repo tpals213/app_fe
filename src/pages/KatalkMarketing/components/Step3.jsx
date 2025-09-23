@@ -1,10 +1,17 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { X } from "lucide-react";
+import { useUIState } from "../../../bridges/uiStateContext";
 
 const themes = ["매장홍보", "상품소개", "이벤트"];
 
 const Step3 = ({ data, exData, updateData, aiTitle, onBack, onNext, onHome }) => {
+    // 하드웨어 뒤로키를 페이지 단위로 onBack에 연결
+    const { registerPageBackHandler } = useUIState();
+    useEffect(() => {
+        const unregister = registerPageBackHandler(() => onBack?.());
+        return () => unregister();
+    }, [onBack, registerPageBackHandler]);
     const [attempted, setAttempted] = useState(false);
     const isValid =
         data.theme &&
