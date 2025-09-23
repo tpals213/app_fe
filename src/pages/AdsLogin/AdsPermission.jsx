@@ -19,12 +19,9 @@ const AdsPermission = () => {
         const off = addAppMessageListener((msg) => {
             if (msg?.type === "PERMISSION_STATUS" || msg?.type === "PUSH_TOKEN") {
                 const { install_id, token, push } = msg.payload || {};
-                alert(token)
 
-                alert(install_id)
                 if (install_id) localStorage.setItem("install_id", install_id);
                 if (token) localStorage.setItem("push_token", token);
-                alert(token)
 
                 // 권한 페이지라면 여기서 백엔드에 등록:
                 // await axios.post('/ads/device/register', { install_id, push_token: token, platform: 'android' })
