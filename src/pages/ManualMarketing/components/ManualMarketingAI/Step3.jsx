@@ -7,7 +7,6 @@ import Kakao from "../../../../assets/image/sns/kakao.png";
 // import X_SNS from "../../../../assets/image/sns/x.png";
 // import Youtube from "../../../../assets/image/sns/youtube.png";
 import { X } from "lucide-react";
-import { useUIState } from "../../../../bridges/uiStateContext";
 
 const channels = [
   "카카오톡","인스타그램", 
@@ -28,13 +27,6 @@ const channelIcons = {
 const Step3 = ({ data, updateData, aiChannel, onNext, onBack, onHome }) => {
   const [attempted, setAttempted] = useState(false);
   const isValid = data.channel && (data.channel !== "인스타그램" || !!data.subChannel);
-
-  // 하드웨어 뒤로키를 페이지 단위로 onBack에 연결
-    const { registerPageBackHandler } = useUIState();
-    useEffect(() => {
-        const unregister = registerPageBackHandler(() => onBack?.());
-        return () => unregister();
-    }, [onBack, registerPageBackHandler]);
 
   // AI 추천에 따라 자동 선택
   useEffect(() => {

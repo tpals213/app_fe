@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Step1 from "./components/Step1";
 import Step2 from "./components/Step2";
 import Step3 from "./components/Step3";
@@ -7,15 +7,8 @@ import Step5 from "./components/Step5";
 import { useLocation } from "react-router-dom";
 // import axios from "axios";
 import { useNavigate } from "react-router-dom";
-import { useUIState } from "../../bridges/uiStateContext";
 
-const KatalkMarketing = ({ onBack }) => {
-    // 하드웨어 뒤로키를 페이지 단위로 onBack에 연결
-    const { registerPageBackHandler } = useUIState();
-    useEffect(() => {
-        const unregister = registerPageBackHandler(() => onBack?.());
-        return () => unregister();
-    }, [onBack, registerPageBackHandler]);    
+const KatalkMarketing = () => {
 
     const navigate = useNavigate();
     const [step, setStep] = useState(1);
