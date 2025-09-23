@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 import StepAnimator from "./components/detailComponents/StepAnimator";
 import TopBackButton from "./components/detailComponents/TopBackButton";
@@ -26,10 +26,10 @@ import Step9 from "./components/AdsRegistStep9";
 
 // import useResumeRouter from "../../hooks/Regist/useResumeRouter";
 import useNativeAuthBridge from "../../hooks/Regist/useNativeAuthBridge";
-import { postToApp, sendToApp, addAppMessageListener } from "../../bridges/appBridge";
+import { sendToApp, addAppMessageListener } from "../../bridges/appBridge";
 // import useStore1Verification from "../../hooks/Regist/useStep6Verification";
 
-const APPROVED_STEP_INDEX = 15;
+// const APPROVED_STEP_INDEX = 15;
 
 export default function AdsRegister() {
   const navigate = useNavigate();
@@ -37,7 +37,7 @@ export default function AdsRegister() {
   const [stepIndex, setStepIndex] = useState(0);
   const [registerTag, setRegisterTag] = useState("");
   const [booting, setBooting] = useState(true);
-
+  const [loginStatus, setLoginStatus] = useState(null);
 
   const [installationId, setInstallationId] = useState("");
   const [, setIsNextEnabled] = useState(false);
@@ -156,14 +156,13 @@ export default function AdsRegister() {
 
         // ✅ 검증 성공 → 세션/헤더 유지
         axios.defaults.headers.common["Authorization"] = `Bearer ${jwt}`;
-        // alert("자동 로그인 성공 🎉\n\n환영합니다!");
-        navigate("/ads/main", { state: { storeBusinessNumber } });
         localStorage.setItem("user_id", String(data.user_id ?? ""));
         if (data.store_business_number != null) {
           localStorage.setItem("store_business_number", String(data.store_business_number));
         } else {
           localStorage.removeItem("store_business_number");
         }
+        setLoginStatus(data?.status ?? null);
 
         // (선택) 자동 로그인 성공 상태를 UI에 표시하고 싶다면 별도 state 세팅 가능
         // setAutoLoginOk(true);
@@ -192,11 +191,11 @@ export default function AdsRegister() {
     // 1) 먼저 리스너 붙임 
     const off = addAppMessageListener((msg) => {
       if (msg?.type === 'PUSH_TOKEN' || (msg?.type === 'PERMISSION_STATUS' && msg?.payload?.token)) {
-        const t = msg.payload?.token || "";
+        // const t = msg.payload?.token || "";
         // const p = msg.payload || {};
         // alert(JSON.stringify(p, null, 2));
         setInstallationId(msg.payload?.install_id || "");
-        
+
       }
     });
     // 2) 네이티브에 "리스너 준비됨" 알림 → 토큰 재전송 유도 
@@ -303,6 +302,19 @@ export default function AdsRegister() {
   steps[indexOf(Self6)].props.targetStep8 = indexOf(Step8);
   // steps[indexOf(Self6)].props.targetSelf4 = indexOf(Self4);
   // steps[indexOf(Store1)].props.targetStore2 = indexOf(Store2);
+
+
+  useEffect(() => {
+    if (!loginStatus) return;
+    if (loginStatus === "approved") {
+      setStepIndex(indexOf(Step2));
+    } else if (loginStatus === "store_ok") {
+      setStepIndex(indexOf(Step8));
+    } else if (loginStatus === "active") {
+      navigate("/ads/main", { replace: true, state: { storeBusinessNumber } });
+    }
+  }, [loginStatus, navigate, storeBusinessNumber]);
+
 
   if (booting) return <div className="h-screen flex items-center justify-center">로딩…</div>;
 
