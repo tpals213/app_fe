@@ -20,12 +20,29 @@ const AdsPermission = () => {
 
             if (msg?.type === "PERMISSION_STATUS" || msg?.type === "PUSH_TOKEN") {
                 const { install_id, token, push } = msg.payload || {};
+                const ok = push.granted
 
                 if (install_id) localStorage.setItem("install_id", install_id);
                 if (token) localStorage.setItem("push_token", token);
 
                 // 권한 페이지라면 여기서 백엔드에 등록:
                 // await axios.post('/ads/device/register', { install_id, push_token: token, platform: 'android' })
+
+                if (ok) {
+                    axios.post(
+                        `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/login/permission/confirm`,
+                        {},
+                        { params: { user_id: userId }, headers: { "Content-Type": "application/json" } }
+                    ).then(() => {
+                        navigate("/ads/main", { replace: true, state: { storeBusinessNumber } });
+                    }).catch((e) => {
+                        console.error("permission confirm 실패", e);
+                        alert("권한 확인에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+                    });
+                } else {
+                    alert("권한 비동의 시 앱을 사용할 수 없습니다.")
+                    onExit();
+                }
             }
             if (msg?.type === "INSTALLATION_ID") {
                 const { install_id } = msg.payload || {};
@@ -42,18 +59,8 @@ const AdsPermission = () => {
     }, []);
 
 
-    const onConfirm = async () => {
-        try {
-            await axios.post(
-                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/login/permission/confirm`,
-                {},
-                { params: { user_id: userId }, headers: { "Content-Type": "application/json" } }
-            );
-            navigate("/ads/main", { replace: true, state: { storeBusinessNumber } });
-        } catch (e) {
-            console.error("permission 업데이트 실패", e);
-            alert("처리 중 오류가 발생했습니다. 다시 시도해 주세요.");
-        }
+    const onConfirm = () => {
+        sendToApp("REQUEST_PERMISSION", { name: "push" });
     };
 
     const onExit = () => {

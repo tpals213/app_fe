@@ -75,7 +75,7 @@ const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
 
         sendToApp("WEB_READY", { ts: Date.now() });
         // alert("[WEB→APP] 웹 레디 WEB_READY sent");
-        sendToApp("CHECK_PERMISSION", { name: "push" });
+        // sendToApp("CHECK_PERMISSION", { name: "push" });
 
         // 3) 이제 부트스트랩/라우팅 
         (async () => {
