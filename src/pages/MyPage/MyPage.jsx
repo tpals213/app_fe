@@ -155,9 +155,9 @@ const MyPage = ({ data }) => {
         navigate("/ads/register", { replace: true });
     };
 
-    // const moveTicket = () => {
-    //     navigate("/myticket", { state: { storeBusinessNumber } });
-    // };
+    const moveTicket = () => {
+        navigate("/myticket", { state: { storeBusinessNumber } });
+    };
 
     const moveMyInfo = () => {
         navigate("/myInfo", { state: { info, roadName } });
@@ -263,7 +263,7 @@ const MyPage = ({ data }) => {
             <div className="py-4 px-2 border-b border-gray-200">
                 <div className="flex justify-between items-center">
                     <div>
-                        <p className="text-sm text-gray-500 pb-4">이용권 정보</p>
+                        <p className="text-sm text-gray-500 pb-4">플랜 정보</p>
                         {/* {ticketInfo.ticket_name ? (
                             <div>
                                 <p className="text-2xl font-bold text-[#0095FE] ">{ticketInfo.ticket_name}</p>
@@ -288,11 +288,11 @@ const MyPage = ({ data }) => {
                             <p className="text-lg">잔여 토큰이 없습니다.</p>
                         )}
                     </div>
-                    {/* <div className="pt-8">
+                    <div className="pt-8">
                         <button onClick={moveTicket} className="text-sm px-3 py-1 bg-[#E6F4FF] text-[#0095FE] rounded-md">
-                            이용권 구매
+                            플랜 관리
                         </button>
-                    </div> */}
+                    </div>
                 </div>
             </div>
 

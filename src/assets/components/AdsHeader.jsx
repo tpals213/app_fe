@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { PiCalendarDots } from "react-icons/pi";
 // import axios from "axios";
 // import { FiMenu } from "react-icons/fi"; // 상단에 추가
-import calendar from ".././../assets/image/main/calendar.png";
+// import calendar from ".././../assets/image/main/calendar.png";
 
 
 const AdsHeader = ({ data, token, tokenValid, tab }) => {
@@ -46,8 +46,8 @@ const AdsHeader = ({ data, token, tokenValid, tab }) => {
             className="flex items-center z-10"
             onClick={() => { navigate(`/mycalendar`, { state: data }) }}
           >
-            {/* <PiCalendarDots className="text-2xl" /> */}
-            <img src={calendar} alt="달력 아이콘" />
+            <PiCalendarDots className="text-2xl" />
+            {/* <img src={calendar} alt="달력 아이콘" /> */}
           </button>
           <div className="flex items-center z-10">
             <AdsAlarm data={data} />
