@@ -150,7 +150,7 @@ const MyTicket = () => {
     useEffect(() => {
         // 앱 → 웹 메시지 수신 (구매 더미 응답 확인용)
         const off = addAppMessageListener((msg) => {
-            if (msg?.type === "PURCHASE_RESULT") {
+            if (msg?.type === "SUBSCRIPTION_RESULT") {
                 console.log("[WEB] PURCHASE_RESULT:", msg.payload);
                 const { status, productId, orderId } = msg.payload || {};
                 alert(
@@ -192,7 +192,7 @@ const MyTicket = () => {
         const item = allSelectedItems[0];
         const p = mapToProduct(item);
 
-        sendToApp("PURCHASE_START", {
+        sendToApp("START_SUBSCRIPTION", {
             store: "google", // iOS면 "apple"
             kind: p.kind,    // "sub" | "inapp"
             productId: p.productId,
