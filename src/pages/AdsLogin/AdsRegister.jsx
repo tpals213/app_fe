@@ -227,6 +227,7 @@ export default function AdsRegister() {
 
 
   const goToMain = () => {
+    localStorage.setItem("store_business_number", storeBusinessNumber)
     navigate("/ads/main", { replace: true, state: { storeBusinessNumber } });
   };
 

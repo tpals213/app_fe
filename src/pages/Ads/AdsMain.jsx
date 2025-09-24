@@ -85,6 +85,7 @@ const AdsMain = () => {
                 localStorage.setItem("aiTime", aiReco[5]);
                 localStorage.setItem("registerTag", response.data.register_tag)
                 localStorage.setItem("customMenu", response.data.custom_menu)
+                localStorage.setItem("store_business_number", storeBusinessNumber)
 
             } catch (err) {
                 console.error("❌ 초기 데이터 로드 실패:", err);
