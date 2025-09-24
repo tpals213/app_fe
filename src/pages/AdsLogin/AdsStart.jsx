@@ -35,7 +35,7 @@ const AdsStart = () => {
       }
 
       if(t==="PUSH_TOKEN"){
-          alert(p.token)
+          localStorage.setItem("device_token", p.token || "");
         }
     });
 
