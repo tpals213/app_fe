@@ -1,37 +1,73 @@
-import React, { useMemo, useState } from "react"; // 이미 있다면 건너뜀
+import React, { useMemo, useState, useEffect, useRef } from "react"; // useEffect, useRef 추가
 import "swiper/css";
 import "swiper/css/pagination"; // pagination 스타일 추가
 import "./../../../styles/swiper.css";
 import "./../../../styles/drag.css";
 import "../../../styles/templateFont.css"
-// import InstaIcon from "../../../assets/image/sns/insta.png";
-// import Arrow from "../../../assets/image/main/arrow_icon.png";
 import AdsScrollMenu from './detailComponents/AdsScrollMenu';
-// import Insta from "../../../assets/image/main/insta.png"
-// import Blog from "../../../assets/image/main/blog.png"
-// import Band from "../../../assets/image/main/band.png"
-
 import AdsMainBottomSheet from './BottomSheet/AdsMainBottomSheet';
-// import { FiChevronRight } from "react-icons/fi";
 import AdsHeaderImage from "../../../assets/components/AdsHeaderImage"
 import Marquee from "react-fast-marquee";
 import { useNavigate } from "react-router-dom";
 import PortalModal from "./detailComponents/PortalModal"
+import { useUIState } from "../../../bridges/uiStateContext"; // 경로는 프로젝트에 맞춰 조정
 
 const AdsHome = ({ appData, imageList, instaInfo, showSheet, setShowSheet }) => {
 
     const navigate = useNavigate();
+    const { registerModalCloser, registerPageBackHandler } = useUIState();
+
     const [popupImage, setPopupImage] = useState(null);
+
+    // 등록 해제용 ref
+    const unregisterModalCloserRef = useRef(null);
+    const unregisterBackHandlerRef = useRef(null);
 
     const handleClickImage = (img) => {
         setPopupImage(img); // 클릭한 이미지 객체 저장 → 팝업 열림
+
+        // ★ 모달 closer 등록 (스택 최상단에서 닫히도록)
+        if (!unregisterModalCloserRef.current) {
+            unregisterModalCloserRef.current = registerModalCloser(() => {
+                setPopupImage(null);
+            });
+        }
+
+        // ★ 뒤로가기 핸들러 등록: 뒤로가기 누르면 모달 닫기
+        if (!unregisterBackHandlerRef.current) {
+            unregisterBackHandlerRef.current = registerPageBackHandler(() => {
+                setPopupImage(null);
+            });
+        }
     };
 
-    const closePopup = () => setPopupImage(null);
+    const cleanupModalRegs = () => {
+        if (unregisterModalCloserRef.current) {
+            unregisterModalCloserRef.current();
+            unregisterModalCloserRef.current = null;
+        }
+        if (unregisterBackHandlerRef.current) {
+            unregisterBackHandlerRef.current();
+            unregisterBackHandlerRef.current = null;
+        }
+    };
+
+    const closePopup = () => {
+        setPopupImage(null);
+        // ★ 히스토리 조작 없이 등록만 해제 → 스플래시 없음
+        cleanupModalRegs();
+    };
+
+    // 안전망: 모달이 사라지면 등록 해제
+    useEffect(() => {
+        if (!popupImage) {
+            cleanupModalRegs();
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [popupImage]);
 
     const navAutoPage = () => {
         if (!popupImage) return;
-        // appData.image_list를 클릭한 이미지로 교체
         const nextData = {
             ...appData, image_list: {
                 path: popupImage.path,
@@ -65,7 +101,6 @@ const AdsHome = ({ appData, imageList, instaInfo, showSheet, setShowSheet }) => 
                             {styleImages.length === 0 ? (
                                 <p className="text-sm text-gray-500">해당 스타일의 이미지가 없습니다.</p>
                             ) : (
-                                // ✅ 컨테이너에 페이드 마스크 유지
                                 <div
                                     className="relative overflow-hidden rounded-xl"
                                     style={{
@@ -84,7 +119,7 @@ const AdsHome = ({ appData, imageList, instaInfo, showSheet, setShowSheet }) => 
                       backdrop-blur-[2px]" />
 
                                     {/* ✅ 한 줄 마큇 */}
-                                    <Marquee direction="left" speed={30} gradient={false} autoFill pauseOnHover>
+                                    <Marquee key={popupImage ? "modal-open" : "modal-closed"} direction="left" speed={30} gradient={false} autoFill pauseOnHover>
                                         {styleImages.map((img, i) => (
                                             <img
                                                 key={`m-${img.path}-${i}`}
@@ -100,7 +135,6 @@ const AdsHome = ({ appData, imageList, instaInfo, showSheet, setShowSheet }) => 
                             )}
                         </div>
 
-
                         {popupImage && (
                              <PortalModal>
                             <div className="fixed inset-0 flex items-center justify-center bg-black/50">
@@ -113,6 +147,7 @@ const AdsHome = ({ appData, imageList, instaInfo, showSheet, setShowSheet }) => 
                                             src={popupImage.path}
                                             alt=""
                                             className="max-h-72 w-auto rounded-lg object-contain shadow-sm"
+                                            draggable={false}
                                         />
                                     </div>
 
@@ -122,7 +157,6 @@ const AdsHome = ({ appData, imageList, instaInfo, showSheet, setShowSheet }) => 
                                     <p className="text-sm text-gray-700 text-center">
                                         생성 시 토큰이 차감됩니다.
                                     </p>
-
 
                                     {/* 버튼 */}
                                     <div className="mt-5 flex justify-center gap-3">
@@ -143,7 +177,6 @@ const AdsHome = ({ appData, imageList, instaInfo, showSheet, setShowSheet }) => 
                             </div>
                             </PortalModal>
                         )}
-
 
                         <div className="w-full overflow-x-auto">
                             <div className='p-4'>
