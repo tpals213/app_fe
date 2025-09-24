@@ -64,14 +64,6 @@ const AdsStart = () => {
   useEffect(() => {
     if (installId === undefined || navigatedOnce.current) return;
 
-    // install_id 자체가 없다 → 권한 페이지
-    if (!installId) {
-      navigatedOnce.current = true;
-      setLoading(false);
-      navigate("/ads/login/permission", { replace: true });
-      return;
-    }
-
     // install_id 있음 → DB 조회
     (async () => {
       try {
