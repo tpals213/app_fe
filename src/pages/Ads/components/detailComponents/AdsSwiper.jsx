@@ -223,17 +223,16 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
         const canvas = await withCaptureGuards({
           templateId: `template_${titlePath}_${useOptionPath}_${index}`,
           fallbackSrc: imageTemplateList[0],  // 원본 base64
-          captureFn: (el) =>
-            toCanvas(el, {
-              cacheBust: true,
-              useCORS: true,
-              width: el.offsetWidth * 2,
-              height: el.offsetHeight * 2,
-              style: { transform: "scale(2)", transformOrigin: "top left" },
-            }),
-          // useFallbackHtml2Canvas: true,        // 기본값: true (실패 시에만 html2canvas)
-          // preferHtml2CanvasOnIOS: false,       // 기본값: false (항상 선 시도는 html-to-image)
+          captureFn: (el) => toCanvas(el, {
+            cacheBust: true,
+            useCORS: true,
+            width: el.offsetWidth * 2,
+            height: el.offsetHeight * 2,
+            style: { transform: "scale(2)", transformOrigin: "top left" },
+          }),
           debugLabel: "AdsSwiper.onSave",
+          runSerializationProbe: true, // 첫 진단 땐 On
+          runPixelProbe: true,         // 첫 진단 땐 On
         });
 
         // 🔸 PNG 대신 JPEG로 압축 (브릿지 안정성/용량 ↓)
