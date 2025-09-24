@@ -9,6 +9,7 @@ import { FiArrowLeft } from "react-icons/fi";
 import axios from "axios";
 import PaymentHistory from "./MyPaymentHistory";
 import MyTokenHistory from "./MyTokenHistory";
+import { sendToApp, addAppMessageListener } from "../../../bridges/appBridge";
 
 const MyTicket = () => {
     const navigate = useNavigate();
@@ -60,31 +61,24 @@ const MyTicket = () => {
         fetchPaymentList();
     }, []);
 
-    // 단건
-    // const toggleSelect = (setFn, selectedSet, idx) => {
-    //     const newSet = new Set(selectedSet);
-    //     if (newSet.has(idx)) {
-    //         newSet.delete(idx);
-    //     } else {
-    //         newSet.add(idx);
-    //     }
-    //     setFn(newSet);
-    // };
 
     const toggleRegular = (key, which) => {
-        setSelectedRegular(prev => ({ ...prev, [key]: prev[key] === which ? undefined : which }));
+        setSelectedRegular(prev => {
+            const isSame = prev[key] === which;
+            // 같은 버튼을 다시 누르면 전체 해제, 아니면 해당 선택만 유지(단일 선택)
+            return isSame ? {} : { [key]: which };
+        });
+        // (선택 전환 시 수량 초기화가 필요하면 같이 초기화)
+        setQuantities({});
     };
 
     const parsePrice = (price) => parseInt((price + "").replace(/,/g, '')) || 0;
 
-    // const basicPlans = planList.filter(p => p.TICKET_TYPE === "basic");
-    // const monthlyPlans = planList.filter(p => p.TICKET_TYPE !== "basic" && p.BILLING_CYCLE === 1);
-    // const yearlyPlans = planList.filter(p => p.TICKET_TYPE !== "basic" && p.BILLING_CYCLE === 12);
+
     const plans = React.useMemo(
         () => (Array.isArray(planList) ? planList : []),
         [planList]
     );
-    // const basicPlans = plans.filter(p => String(p.TICKET_TYPE || "").toLowerCase() === "basic");
 
     // 월/연을 한 카드로 묶기: (TICKET_TYPE + TOKEN_AMOUNT) 기준
     const regularGroups = React.useMemo(() => {
@@ -109,10 +103,10 @@ const MyTicket = () => {
             if (cycle === 0) g.none = p;
         }
         return Array.from(map.values()).sort(
-        (a, b) =>
-        Number(a.key.toLowerCase().startsWith('basic|')) -
-        Number(b.key.toLowerCase().startsWith('basic|'))
-    );
+            (a, b) =>
+                Number(a.key.toLowerCase().startsWith('basic|')) -
+                Number(b.key.toLowerCase().startsWith('basic|'))
+        );
     }, [plans]);
 
 
@@ -125,72 +119,14 @@ const MyTicket = () => {
     };
 
 
-    // const getQuantity = (idx) => quantities[idx] || 1;
-
-    // const totalSelectedPrice =
-    //     Array.from(selectedIndexT).reduce((sum, idx) => {
-    //         const key = `t_${idx}`;
-    //         return sum + parsePrice(basicPlans[idx].TICKET_PRICE) * getQuantity(key);
-    //     }, 0) +
-    //     Array.from(selectedIndexM).reduce((sum, idx) => {
-    //         const key = `m_${idx}`;
-    //         return sum + parsePrice(monthlyPlans[idx].TICKET_PRICE) * getQuantity(key);
-    //     }, 0) +
-    //     Array.from(selectedIndex).reduce((sum, idx) => {
-    //         const key = `y_${idx}`;
-    //         return sum + parsePrice(yearlyPlans[idx].TICKET_PRICE) * getQuantity(key);
-    //     }, 0);
-
-
-    // const allSelectedItems = [
-    //     ...Array.from(selectedIndexT).map(idx => ({
-    //         key: `t_${idx}`,
-    //         id: basicPlans[idx].TICKET_ID,
-    //         name: basicPlans[idx].TICKET_NAME,
-    //         qty: getQuantity(`t_${idx}`),
-    //         type: "basic"
-    //     })),
-    //     ...Array.from(selectedIndexM).map(idx => ({
-    //         key: `m_${idx}`,
-    //         id: monthlyPlans[idx].TICKET_ID,
-    //         name: monthlyPlans[idx].TICKET_NAME,
-    //         qty: 1,
-    //         type: "regular",
-    //         billingCycle: "월간",
-    //     })),
-    //     ...Array.from(selectedIndex).map(idx => ({
-    //         key: `y_${idx}`,
-    //         id: yearlyPlans[idx].TICKET_ID,
-    //         name: yearlyPlans[idx].TICKET_NAME,
-    //         qty: 1,
-    //         type: "regular",
-    //         billingCycle: "연간"
-    //     })),
-    // ];
-
-    
-    // 선택 아이템 계산(단건 + 정기)
-    // const basicSelected = Array.from(selectedIndexT).map(idx => {
-    //     const p = basicPlans[idx];
-    //     const key = `t_${idx}`;
-    //     return {
-    //         key,
-    //         id: p.TICKET_ID,
-    //         name: p.TICKET_NAME,
-    //         qty: getQuantity(key),
-    //         price: parsePrice(p.TICKET_PRICE),
-    //         type: "basic"
-    //     };
-    // });
-
     const regularSelected = regularGroups.flatMap((g, i) => {
         const sel = selectedRegular[g.key]; // 'm' | 'y'
         if (!sel) return [];
         const plan =
             sel === 'm' ? g.monthly :
-            sel === 'y' ? g.yearly  :
-            sel === 'n' ? g.none    :
-            null;
+                sel === 'y' ? g.yearly :
+                    sel === 'n' ? g.none :
+                        null;
         if (!plan) return [];
         return [{
             key: `${sel}_${i}`,
@@ -203,14 +139,43 @@ const MyTicket = () => {
         }];
     });
 
-    // const allSelectedItems = [...regularSelected];
     const allSelectedItems = React.useMemo(() => [...regularSelected], [regularSelected]);
-    // const totalSelectedPrice = allSelectedItems.reduce((sum, it) => sum + it.price * it.qty, 0);
     const totalSelectedPrice = React.useMemo(() =>
         allSelectedItems.reduce((sum, it) => (
             sum + it.price * (quantities[it.key] ?? 1)
         ), 0),
-    [allSelectedItems, quantities]);
+        [allSelectedItems, quantities]);
+
+
+    useEffect(() => {
+        // 앱 → 웹 메시지 수신 (구매 더미 응답 확인용)
+        const off = addAppMessageListener((msg) => {
+            if (msg?.type === "PURCHASE_RESULT") {
+                console.log("[WEB] PURCHASE_RESULT:", msg.payload);
+                const { status, productId, orderId } = msg.payload || {};
+                alert(
+                    status === "success"
+                        ? `앱에서 결제 응답 수신!\nproductId=${productId}\norderId=${orderId}`
+                        : `앱에서 결제 실패/취소 응답 수신`
+                );
+            }
+        });
+        return () => off?.();
+    }, []);
+
+
+    function mapToProduct(item) {
+        // ✅ 플랜 → 인앱 상품 매핑 표 (실제 값으로 채워주세요)
+        // 예) type/name/tokens/billingCycle 등으로 분기
+        if (item.type === "regular" && item.billingCycle === "월간") {
+            return { kind: "sub", productId: "wiz_sub_standard", basePlanId: "monthly", offerToken: "" };
+        }
+        if (item.type === "regular" && item.billingCycle === "연간") {
+            return { kind: "sub", productId: "wiz_sub_standard", basePlanId: "yearly", offerToken: "" };
+        }
+        // 단건 충전형(토큰 팩 등)
+        return { kind: "inapp", productId: "wiz_tokens_100", isConsumable: true };
+    }
 
 
     // 결제 버튼
@@ -221,7 +186,25 @@ const MyTicket = () => {
         }
 
         setIsPurchasing(true);
-        
+
+
+        // 인앱 결제
+        const item = allSelectedItems[0];
+        const p = mapToProduct(item);
+
+        sendToApp("PURCHASE_START", {
+            store: "google", // iOS면 "apple"
+            kind: p.kind,    // "sub" | "inapp"
+            productId: p.productId,
+            basePlanId: p.basePlanId,     // 구독일 때만
+            offerToken: p.offerToken,     // 구독 오퍼 쓰면
+            isConsumable: !!p.isConsumable, // 단건-소모형이면 true
+            // obfuscatedAccountId: user_id,
+            // 필요시: prorationMode 등 추가
+        });
+
+        console.log("구매 요청:", p);
+
         const now = new Date();
         const user_id = localStorage.getItem("user_id");
 
@@ -235,37 +218,39 @@ const MyTicket = () => {
             billingCycle: item.billingCycle
         }));
 
-        try {
-            const response = await axios.post(
-                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ticket/payment`,
-                selectedItems,
-                {
-                    headers: {
-                        "Content-Type": "application/json",
-                    },
-                }
-            );
 
-            if (response.status === 200 || response.status === 201) {
-                alert("결제가 완료되었습니다!");
-                fetchPaymentList(); // 결제 내역 업데이트
-                await fetchPaymentList();
-            } else {
-                alert("결제는 처리되었지만 응답이 비정상입니다.");
-                console.error("결제 요청 실패:", response);
-            }            
-        } catch (error) {
-            if (error.response) {
-                if (error.response.status === 400) {
-                    alert("이미 토큰을 구매하였습니다.");
-                }
-                else {
-                    alert("이용권을 선택해주세요.");
-                }        
-            } else {
-                alert("서버와 연결할 수 없습니다. 네트워크 상태를 확인해주세요.");
-                console.error("요청 자체 실패:", error);
-            }
+
+        try {
+            //     const response = await axios.post(
+            //         `${process.env.REACT_APP_FASTAPI_ADS_URL}/ticket/payment`,
+            //         selectedItems,
+            //         {
+            //             headers: {
+            //                 "Content-Type": "application/json",
+            //             },
+            //         }
+            //     );
+
+            //     if (response.status === 200 || response.status === 201) {
+            //         alert("결제가 완료되었습니다!");
+            //         fetchPaymentList(); // 결제 내역 업데이트
+            //         await fetchPaymentList();
+            //     } else {
+            //         alert("결제는 처리되었지만 응답이 비정상입니다.");
+            //         console.error("결제 요청 실패:", response);
+            //     }
+            // } catch (error) {
+            //     if (error.response) {
+            //         if (error.response.status === 400) {
+            //             alert("이미 토큰을 구매하였습니다.");
+            //         }
+            //         else {
+            //             alert("이용권을 선택해주세요.");
+            //         }
+            //     } else {
+            //         alert("서버와 연결할 수 없습니다. 네트워크 상태를 확인해주세요.");
+            //         console.error("요청 자체 실패:", error);
+            //     }
         } finally {
             setIsPurchasing(false)
         }
@@ -387,11 +372,11 @@ const MyTicket = () => {
                                             </button>
                                         )}
                                     </div>
-                                    
-                                    <hr/>
+
+                                    <hr />
                                     {(() => {
                                         const type = String(g.monthly?.TICKET_TYPE ?? g.yearly?.TICKET_TYPE ?? "").toLowerCase();
-                                        
+
                                         // 타입별 문구 정의
                                         let features = [];
                                         if (type === "standard") {
@@ -411,13 +396,13 @@ const MyTicket = () => {
                                                 "프리미엄 플랜과 동일 기능 적용",
                                                 "AI 마케팅 전문가가 월 40회 사용자 채널에 마케팅 콘텐츠 등록",
                                             ];
-                                       } else {
+                                        } else {
                                             features = [
                                                 "AI Report 제공",
                                                 "AI 사진 배경제거, 배경변경",
                                             ];
-                                       }
-                                       return (
+                                        }
+                                        return (
                                             <ul className="mt-2 list-none text-sm text-gray-800">
                                                 {features.map((txt, i) => (
                                                     <li
@@ -433,203 +418,9 @@ const MyTicket = () => {
                                 </div>
                             );
                         })}
-                        {/* {basicPlans.map((p, idx) => {
-                            const key = `t_${idx}`;
-                            const selected = selectedIndexT.has(idx);
 
-                            return (
-                                <div
-                                    key={key}
-                                    className={`relative w-[300px] border rounded-2xl ring-1 ring-gray-200 bg-white p-4
-                                            ${selected ? "ring-[#0095FE]" : "ring-gray-200"}`}
-                                >
-                                    <div className="flex flex-col min-h-[110px]">
-                                        <div className="text-base font-bold">{p.TICKET_NAME}</div>
-                                        <div className="text-sm text-gray-600 pb-2">
-                                            AI토큰 {p.TOKEN_COUNT}개 (기간제한 없음)
-                                        </div>
-
-                                        <div className="flex items-center justify-between">                                            
-                                            <button
-                                                type="button"
-                                                onClick={() => toggleSelect(setSelectedIndexT, selectedIndexT, idx)}
-                                                className={`pt-1 w-full flex items-center justify-between ${selected ? "bg-gray-200" : ""}`}
-                                                // className={`pt-1 w-full flex items-center justify-between 
-                                                //     ${selected ? "bg-[#EAF5FF] border-[#0095FE] text-[#0095FE] font-bold" 
-                                                //                     : "bg-white border-gray-300 text-gray-600"}`}
-                                                aria-pressed={selected}
-                                                // className={`px-3 py-1 rounded-lg border
-                                                //         ${selected ? "bg-[#EAF5FF] border-[#0095FE] text-[#0095FE] font-bold" 
-                                                //                     : "bg-white border-gray-300 text-gray-600"}`}
-                                            >
-                                                <div className="text-m font-bold text-[#0095FE]">{fmt(5500)}원</div>
-                                                <div className="text-sm text-gray-500">/ 월</div>
-                                                <span className={`${selected ? "text-[#0095FE] font-bold" : "text-gray-300"} pr-2`}>✓</span>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                            );
-                        })} */}
-                        {/* {basicPlans.map((item, idx) => (
-                            <div key={idx} className="relative h-32 flex-shrink-0 cursor-pointer" onClick={() => toggleSelect(setSelectedIndexT, selectedIndexT, idx)}>
-                                <img src={selectedIndexT.has(idx) ? TicketChoice : Ticket} className="w-full h-full object-cover" alt="token" />
-                                <div className="absolute -top-4 left-0 w-full h-full p-4 flex flex-col justify-start text-black">
-                                    <div className="flex justify-between items-center">
-                                        <div className="text-lg font-semibold">{item.TICKET_NAME}</div>
-                                        {selectedIndexT.has(idx) && <div className="text-[#0095FE] font-bold">✓</div>}
-                                    </div>
-                                    <div className="text-sm pb-3">AI토큰 {item.TOKEN_AMOUNT}개</div>
-                                    <div className="text-lg text-[#0095FE] font-bold pt-4">{item.TICKET_PRICE.toLocaleString()}원 <span className="text-xs">(VAT 포함)</span></div>
-                                </div>
-                            </div>
-                        ))} */}
-                        {/* {basicPlans.map((item, idx) => {
-                            const isDisabled = idx !== 1;
-                            const isSelected = selectedIndexT.has(idx);
-
-                            return (
-                                <div
-                                    key={idx}
-                                    className={`relative h-32 flex-shrink-0 cursor-pointer ${isDisabled ? "opacity-50 pointer-events-none" : ""}`}
-                                    onClick={() => {
-                                        if (!isDisabled) toggleSelect(setSelectedIndexT, selectedIndexT, idx);
-                                    }}
-                                >
-                                    <img
-                                        src={isSelected ? TicketChoice : Ticket}
-                                        className="w-full h-full object-cover"
-                                        alt="token"
-                                    />
-                                    <div className="absolute -top-4 left-0 w-full h-full p-4 flex flex-col justify-start text-black">
-                                        <div className="flex justify-between items-center">
-                                            <div className="text-lg font-semibold">{item.TICKET_NAME}</div>
-                                            {isSelected && <div className="text-[#0095FE] font-bold">✓</div>}
-                                        </div>
-                                        <div className="text-sm pb-3">AI토큰 {item.TOKEN_AMOUNT}개</div>
-                                        <div className="text-lg text-[#0095FE] font-bold pt-4">
-                                            {item.TICKET_PRICE.toLocaleString()}원 <span className="text-xs">(VAT 포함)</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            );
-                        })} */}
 
                     </AdsScroll>
-
-                    {/* <p className="pt-6 text-lg font-semibold">wizAD 정기 이용권</p>
-                    <div className="text-gray-500 text-xs pb-4">
-                        <p>※ 정기결제의 경우, 선택하신 이용 기간 기준으로 자동으로 결제됩니다.</p>
-                        <p>※ 중도 해지 시 할인 받은 금액 만큼 차감 후 환불 처리 됩니다.</p>
-                    </div>
-                    <div className="flex pb-4">
-                        <button onClick={() => setTab2("ticket_m")} className={`flex-1 pb-1 text-center font-semibold ${tab2 === "ticket_m" ? "border-b-4 border-[#0095FE] text-black" : "text-gray-400"}`}>월</button>
-                        <button onClick={() => setTab2("ticket_y")} className={`flex-1 pb-1 text-center font-semibold ${tab2 === "ticket_y" ? "border-b-4 border-[#0095FE] text-black" : "text-gray-400"}`}>년</button>
-                    </div> */}
-
-                    {/* {tab2 === "ticket_m" && (
-                        <AdsScroll>
-                            {monthlyPlans.map((item, idx) => (
-                                <div key={idx} className="relative h-32 flex-shrink-0 cursor-pointer" onClick={() => toggleSelect(setSelectedIndexM, selectedIndexM, idx)}>
-                                    <img src={selectedIndexM.has(idx) ? TicketChoice : Ticket} className="w-full h-full object-cover" alt="ticket" />
-                                    <div className="absolute -top-4 left-0 w-full h-full p-4 flex flex-col justify-start text-black">
-                                        <div className="flex justify-between items-center">
-                                            <div className="text-lg font-semibold">{item.TICKET_NAME}</div>
-                                            {selectedIndexM.has(idx) && <div className="text-[#0095FE] font-bold">✓</div>}
-                                        </div>
-                                        <div className="text-sm pb-6">AI토큰 월 {item.TOKEN_AMOUNT}개</div>
-                                        <div className="text-lg text-[#0095FE] font-bold">{item.TICKET_PRICE.toLocaleString()}원 <span className="text-xs">(VAT 포함)</span></div>
-                                    </div>
-                                </div>
-                            ))}
-                        </AdsScroll>
-                    )}
-
-                    {tab2 === "ticket_y" && (
-                        <AdsScroll>
-                            {yearlyPlans.map((item, idx) => (
-                                <div key={idx} className="relative h-32 flex-shrink-0 cursor-pointer" onClick={() => toggleSelect(setSelectedIndex, selectedIndex, idx)}>
-                                    <img src={selectedIndex.has(idx) ? TicketChoice : Ticket} className="w-full h-full object-cover" alt="ticket" />
-                                    <div className="absolute -top-4 left-0 w-full h-full p-4 flex flex-col justify-start text-black">
-                                        <div className="flex justify-between items-center">
-                                            <div className="text-lg font-semibold">{item.TICKET_NAME}</div>
-                                            {selectedIndex.has(idx) && <div className="text-[#0095FE] font-bold">✓</div>}
-                                        </div>
-                                        <div className="text-sm pb-6">AI토큰 월 {item.TOKEN_AMOUNT}개</div>
-                                        <div className="text-sm text-gray-500 line-through">
-                                            {getOriginalPrice(item.TICKET_PRICE).toLocaleString()}원
-                                        </div>
-                                        <div className="text-lg text-[#0095FE] font-bold">
-                                            {item.TICKET_PRICE.toLocaleString()}원 <span className="text-xs">(VAT 포함)</span>
-                                        </div>
-
-                                    </div>
-                                </div>
-                            ))}
-                        </AdsScroll>
-                    )}
-                    {tab2 === "ticket_m" && (
-                        <AdsScroll>
-                            {monthlyPlans.map((item, idx) => (
-                                <div
-                                    key={idx}
-                                    className="relative h-32 flex-shrink-0 cursor-not-allowed opacity-50 pointer-events-none"
-                                >
-                                    <img
-                                        src={selectedIndexM.has(idx) ? TicketChoice : Ticket}
-                                        className="w-full h-full object-cover"
-                                        alt="ticket"
-                                    />
-                                    <div className="absolute -top-4 left-0 w-full h-full p-4 flex flex-col justify-start text-black">
-                                        <div className="flex justify-between items-center">
-                                            <div className="text-lg font-semibold">{item.TICKET_NAME}</div>
-                                            {selectedIndexM.has(idx) && (
-                                                <div className="text-[#0095FE] font-bold">✓</div>
-                                            )}
-                                        </div>
-                                        <div className="text-sm pb-6">AI토큰 월 {item.TOKEN_AMOUNT}개</div>
-                                        <div className="text-lg text-[#0095FE] font-bold">
-                                            {item.TICKET_PRICE.toLocaleString()}원{" "}
-                                            <span className="text-xs">(VAT 포함)</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            ))}
-                        </AdsScroll>
-                    )}
-
-                    {tab2 === "ticket_y" && (
-                        <AdsScroll>
-                            {yearlyPlans.map((item, idx) => (
-                                <div
-                                    key={idx}
-                                    className="relative h-32 flex-shrink-0 cursor-not-allowed opacity-50 pointer-events-none"
-                                >
-                                    <img
-                                        src={selectedIndex.has(idx) ? TicketChoice : Ticket}
-                                        className="w-full h-full object-cover"
-                                        alt="ticket"
-                                    />
-                                    <div className="absolute -top-4 left-0 w-full h-full p-4 flex flex-col justify-start text-black">
-                                        <div className="flex justify-between items-center">
-                                            <div className="text-lg font-semibold">{item.TICKET_NAME}</div>
-                                            {selectedIndex.has(idx) && (
-                                                <div className="text-[#0095FE] font-bold">✓</div>
-                                            )}
-                                        </div>
-                                        <div className="text-sm pb-6">AI토큰 월 {item.TOKEN_AMOUNT}개</div>
-                                        <div className="text-sm text-gray-500 line-through">
-                                            {getOriginalPrice(item.TICKET_PRICE).toLocaleString()}원
-                                        </div>
-                                        <div className="text-lg text-[#0095FE] font-bold">
-                                            {item.TICKET_PRICE.toLocaleString()}원{" "}
-                                            <span className="text-xs">(VAT 포함)</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            ))}
-                        </AdsScroll>
-                    )} */}
 
 
                     <div className="pt-10 text-xs text-gray-600 pb-4">
@@ -670,7 +461,7 @@ const MyTicket = () => {
                                                     className="px-2 py-0.5 text-sm border rounded text-[#0095FE] border-[#0095FE]"
                                                 >+</button>
                                             </>
-                                        ) : ( 
+                                        ) : (
                                             <>
                                                 <span className="min-w-[16px] text-center pr-0.5">1 개</span>
                                                 <div className="px-3 py-0.5 text-sm" /> {/* 가짜 자리 + 버튼 위치 */}
