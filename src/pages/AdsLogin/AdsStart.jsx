@@ -12,12 +12,15 @@ const AdsStart = () => {
   const [installId, setInstallId] = useState(undefined);
   const [loading, setLoading] = useState(true);
   const navigatedOnce = useRef(false);
+  const gotInstallIdRef = useRef(false);
 
   // 1) 네이티브로부터 install_id/PUSH_TOKEN 수신 (install_id는 반드시 먼저 받기)
   useEffect(() => {
     // ➊ 캐시 우선 세팅
     const cached = localStorage.getItem("install_id") || "";
     if (cached && installId === undefined) setInstallId(cached);
+
+    let to; // 타임아웃 핸들
 
     const off = addAppMessageListener((msg) => {
       const t = msg?.type;
@@ -29,13 +32,15 @@ const AdsStart = () => {
         if (iid) {
           localStorage.setItem("install_id", iid);
           setInstallId(iid);
-        } 
+          gotInstallIdRef.current = true;
+          if (to) clearTimeout(to);
+        }
       }
 
-      if(t==="PUSH_TOKEN"){
-          // alert(p.token)
-          localStorage.setItem("device_token", p.token || "");
-        }
+      if (t === "PUSH_TOKEN") {
+        // alert(p.token)
+        localStorage.setItem("device_token", p.token || "");
+      }
     });
 
     sendToApp("WEB_READY", { ts: Date.now() });
@@ -43,12 +48,12 @@ const AdsStart = () => {
     sendToApp("GET_PUSH_TOKEN", { ts: Date.now() });
 
     // ➌ 1.5s fallback
-    const to = setTimeout(() => {
-      if (installId === undefined) {
+    to = setTimeout(() => {
+      if (!gotInstallIdRef.current) {
         const again = localStorage.getItem("install_id") || "";
-        setInstallId(again || null);
+        setInstallId(again || null);  // 여기서만 null 확정
       }
-    }, 2000);
+    }, 3000); // 여유를 3초 정도로
 
     return () => { off?.(); clearTimeout(to); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
