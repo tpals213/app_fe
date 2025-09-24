@@ -83,6 +83,7 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
 
     // 카카오(그대로 유지)
     window.kakaoLoginComplete = async (kakaoAccessToken, kakaoEmail) => {
+      alert(kakaoEmail)
       try {
         const { data } = await axios.post(
           `${API}/ads/login/kakao`,
