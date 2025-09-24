@@ -4,24 +4,36 @@ const UIStateContext = createContext(null);
 
 // 공용 스택 컨트롤러 (바텀시트/모달 둘 다 이걸로 관리)
 function useStackController() {
-  const closersRef = useRef(new Set());
+  const stackRef = useRef([]);
   const [open, setOpen] = useState(false);
 
   const register = useCallback((fn) => {
-    closersRef.current.add(fn);
-    setOpen(closersRef.current.size > 0);
+    // closersRef.current.add(fn);
+    // setOpen(closersRef.current.size > 0);
+    // 같은 함수여도 '독립 엔트리'로 push
+    stackRef.current.push(fn);
+    setOpen(stackRef.current.length > 0);
     return () => {
-      closersRef.current.delete(fn);
-      setOpen(closersRef.current.size > 0);
+      const arr = stackRef.current;
+      for (let i = arr.length - 1; i >= 0; i--) {
+        if (arr[i] === fn) {
+          arr.splice(i, 1); // 한 개만 제거
+          break;
+        }
+      }
+      setOpen(stackRef.current.length > 0);
     };
   }, []);
 
   const closeTop = useCallback(() => {
-    const arr = Array.from(closersRef.current);
+    const arr = stackRef.current;
     if (arr.length === 0) return false;
-    const top = arr[arr.length - 1];
+
+    // 🚩 먼저 pop으로 스택에서 제거(애니메이션/언마운트 레이스 방지)
+    const top = arr.pop();
+    setOpen(arr.length > 0);
+
     try { top(); } catch (_) {}
-    // 해당 컴포넌트에서 unregister가 실행되며 open 상태 갱신
     return true;
   }, []);
 

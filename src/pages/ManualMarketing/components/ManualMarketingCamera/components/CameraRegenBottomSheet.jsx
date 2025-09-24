@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useState, useLayoutEffect, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import CameraRegenAgeSheet from "./CameraRegenAgeSheet";
 import CameraRegenStyleSheet from "./CameraRegenStyleSheet";
 import CameraRegenTitleSheet from "./CameraRegenTitleSheet";
 import CameraRegenChannelSheet from "./CameraRegenChannelSheet";
 import { useNavigate } from "react-router-dom";
+import { useUIState } from "../../../../../bridges/uiStateContext";
 
 const backdropVariants = {
     visible: { opacity: 1 },
@@ -86,6 +87,26 @@ const CameraRegenBottomSheet = ({
     const [openTitleSheet, setOpenTitleSheet] = useState(false);
     const [openAgeSheet, setOpenAgeSheet] = useState(false);
     const [openStyleSheet, setOpenStyleSheet] = useState(false);
+
+
+    // 바텀시트 닫기
+    const { registerBottomSheetCloser } = useUIState();
+    const unregisterRef = useRef(null);
+
+    const closer = useCallback(() => {
+        if (openStyleSheet) return setOpenStyleSheet(false);
+        if (openAgeSheet) return setOpenAgeSheet(false);
+        if (openTitleSheet) return setOpenTitleSheet(false);
+        if (openChannelSheet) return setOpenChannelSheet(false);
+        onOpenChange(false);
+    }, [openStyleSheet, openAgeSheet, openTitleSheet, openChannelSheet, onOpenChange]);
+
+    useLayoutEffect(() => {
+        if (!open) return;
+        const unregister = registerBottomSheetCloser(closer);
+        unregisterRef.current = unregister;
+        return () => unregisterRef.current?.();
+    }, [open, registerBottomSheetCloser, closer]);
 
     return (
         <AnimatePresence>

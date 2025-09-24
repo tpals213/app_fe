@@ -101,11 +101,13 @@ export default function BackController({ rootPath = "/ads/main" }) {
                 return;
             }
 
-            // 1) 바텀시트 닫기
-            if (bottomSheetOpen) {
-                closeBottomSheet();
-                postToApp({ type: "BACK_HANDLED", by: "bottomSheet" });
-                return;
+            // 1) 바텀시트 닫기 (플래그 무시하고 스택 직접 시도)
+            {
+                const didClose = closeBottomSheet?.(); // 등록된 closer가 있으면 true
+                if (didClose) {
+                    postToApp({ type: "BACK_HANDLED", by: "bottomSheet" });
+                    return;
+                }
             }
 
             // 2) 모달 닫기
