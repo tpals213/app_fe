@@ -15,29 +15,46 @@ const AdsStart = () => {
 
   // 1) 네이티브로부터 install_id/PUSH_TOKEN 수신 (install_id는 반드시 먼저 받기)
   useEffect(() => {
+    // ➊ 캐시 우선 세팅
+    const cached = localStorage.getItem("install_id") || "";
+    if (cached && installId === undefined) setInstallId(cached);
+
     const off = addAppMessageListener((msg) => {
       const t = msg?.type;
       const p = msg?.payload || {};
 
-      // 유지: PUSH 토큰 저장
+      // 유지
       if (t === "PUSH_TOKEN") {
         const tok = p.token || "";
         if (tok) localStorage.setItem("device_token", tok);
-        const iid = p.install_id || "";
-        localStorage.setItem("install_id", iid);
-        setInstallId(iid ? iid : null);
       }
 
+      // ➋ ACK/INSTALL_INFO에서도 install_id 세팅
+      if (t === "WEB_READY_ACK" || t === "INSTALL_INFO" || t === "PUSH_TOKEN") {
+        const iid = p.install_id || localStorage.getItem("install_id") || "";
+        if (iid) {
+          localStorage.setItem("install_id", iid);
+          setInstallId(iid);
+        } else {
+          setInstallId(null);
+        }
+      }
     });
 
-    // 네이티브에 준비 신호
     sendToApp("WEB_READY", { ts: Date.now() });
 
+    // ➌ 1.5s fallback
+    const to = setTimeout(() => {
+      if (installId === undefined) {
+        const again = localStorage.getItem("install_id") || "";
+        setInstallId(again || null);
+      }
+    }, 1500);
 
-
-    return () => off?.();
+    return () => { off?.(); clearTimeout(to); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
 
   // 2) install_id 확정 후 → DB 존재 여부 조회
   useEffect(() => {
