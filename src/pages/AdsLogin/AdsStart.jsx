@@ -15,50 +15,45 @@ const AdsStart = () => {
 
   // 1) 네이티브로부터 install_id/PUSH_TOKEN 수신 (install_id는 반드시 먼저 받기)
   useEffect(() => {
-  // 캐시 먼저
-  const cachedId = localStorage.getItem("install_id") || "";
-  if (cachedId && installId === undefined) setInstallId(cachedId);
+    // ➊ 캐시 우선 세팅
+    const cached = localStorage.getItem("install_id") || "";
+    if (cached && installId === undefined) setInstallId(cached);
 
-  const cachedTok = localStorage.getItem("device_token") || "";
+    const off = addAppMessageListener((msg) => {
+      const t = msg?.type;
+      const p = msg?.payload || {};
 
-  const off = addAppMessageListener((msg) => {
-    const t = msg?.type;
-    const p = msg?.payload || {};
-    // install_id
-    if (t === "WEB_READY_ACK" || t === "INSTALL_INFO") {
-      const iid = p.install_id || localStorage.getItem("install_id") || "";
-      setInstallId(iid ? (localStorage.setItem("install_id", iid), iid) : null);
-    }
-    // PUSH_TOKEN 수신
-    if (t === "PUSH_TOKEN" || t === "WEB_READY_ACK" || t === "PERMISSION_STATUS") {
-      const tok = p.token || p.device_token || p.pushToken || p.fcmToken || "";
-      if (tok) {
-        localStorage.setItem("device_token", tok);
-        console.log("[SAVE] device_token:", tok);
-      } else {
-        console.warn("[WARN] PUSH_TOKEN arrived but empty");
+      // ➋ ACK/INSTALL_INFO에서도 install_id 세팅
+      if (t === "WEB_READY_ACK" || t === "INSTALL_INFO") {
+        const iid = p.install_id || localStorage.getItem("install_id") || "";
+        if (iid) {
+          localStorage.setItem("install_id", iid);
+          setInstallId(iid);
+        } else {
+          setInstallId(null);
+        }
       }
-    }
-  });
 
-  sendToApp("WEB_READY", { ts: Date.now() });
-  sendToApp("GET_INSTALLATION_ID", { ts: Date.now() });
+      if(t==="PUSH_TOKEN"){
+          alert(p.token)
+        }
+    });
 
-  // 캐시에 토큰 없으면 요청(응답 기다림)
-  if (!cachedTok) sendToApp("GET_PUSH_TOKEN", { reason: "web_missing" });
+    sendToApp("WEB_READY", { ts: Date.now() });
+    sendToApp("GET_INSTALLATION_ID", { ts: Date.now() });
+    sendToApp("GET_PUSH_TOKEN", { ts: Date.now() });
 
-  const to = setTimeout(() => {
-    if (installId === undefined) {
-      const again = localStorage.getItem("install_id") || "";
-      setInstallId(again || null);
-    }
-    console.log("[CHECK 1.5s] device_token =", localStorage.getItem("device_token"));
-  }, 1500);
+    // ➌ 1.5s fallback
+    const to = setTimeout(() => {
+      if (installId === undefined) {
+        const again = localStorage.getItem("install_id") || "";
+        setInstallId(again || null);
+      }
+    }, 1500);
 
-  return () => { off?.(); clearTimeout(to); };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-}, []);
-
+    return () => { off?.(); clearTimeout(to); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
 
   // 2) install_id 확정 후 → DB 존재 여부 조회
