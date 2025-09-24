@@ -34,7 +34,7 @@ const AdsStart = () => {
         }
         const tok = p.token || "";
         if (tok) localStorage.setItem("device_token", tok);
-        alert("installId: " + iid + "\ntoken: " + tok);
+
       }
     });
 
