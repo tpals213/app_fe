@@ -7,6 +7,7 @@ import { toCanvas } from "html-to-image";
 import Save from "../../../../assets/image/icon/download.png"
 import Saved from "../../../../assets/image/icon/download_reverse.png"
 import useCaptureSafe from "../../../../hooks/useCaptureSafe"
+import { withCaptureGuards } from "../../../../hooks/captureDebug";
 
 
 // title, useOption 값에 따라 폴더명을 변환하는 매핑 객체
@@ -219,17 +220,21 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
           templateElement.appendChild(iconElement);
         }
 
-        const canvas = await withCaptureSafe(
-          templateElement,
-          imageTemplateList[0],
-          () => toCanvas(templateElement, {
-            cacheBust: true,
-            useCORS: true,
-            width: templateElement.offsetWidth * 2,
-            height: templateElement.offsetHeight * 2,
-            style: { transform: "scale(2)", transformOrigin: "top left" },
-          })
-        )
+        const templateId = `template_${titlePath}_${useOptionPath}_${index}`; // 기존 로직 유지
+        const fallbackSrc = imageTemplateList[0]; // 원본 base64
+
+        const canvas = await withCaptureGuards({
+          templateId,
+          fallbackSrc,
+          captureFn: (el) =>
+            toCanvas(el, {
+              cacheBust: true,
+              useCORS: true,
+              width: el.offsetWidth * 2,
+              height: el.offsetHeight * 2,
+              style: { transform: "scale(2)", transformOrigin: "top left" },
+            }),
+        });
 
         // 🔸 PNG 대신 JPEG로 압축 (브릿지 안정성/용량 ↓)
         const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
