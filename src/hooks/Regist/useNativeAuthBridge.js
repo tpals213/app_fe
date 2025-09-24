@@ -15,8 +15,6 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
 
     // 네이티브가 성공 시 호출: window.googleLoginComplete(idToken)
     window.googleLoginComplete = async (googleIdToken, email) => {
-      alert(localStorage.getItem("install_id"))
-      alert(localStorage.getItem("device_token"))
       try {
         if (!googleIdToken) {
           alert("구글 로그인 토큰이 비어 있습니다. 다시 시도해 주세요.");

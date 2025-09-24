@@ -27,6 +27,7 @@ const AdsStart = () => {
       if (t === "PUSH_TOKEN") {
         const tok = p.token || "";
         if (tok) localStorage.setItem("device_token", tok);
+        alert("PUSH_TOKEN:" + tok);
       }
 
       // ➋ ACK/INSTALL_INFO에서도 install_id 세팅
