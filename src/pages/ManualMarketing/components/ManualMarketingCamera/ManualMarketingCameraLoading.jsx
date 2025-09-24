@@ -4,6 +4,7 @@ import axios from "axios";
 import useTokenInfo from "../../../../hooks/useTokenInfo";
 import FlipNumbers from "react-flip-numbers";
 // import { loadKakaoSdk } from "../../../../hooks/loadKakaoSdk";
+import useStrictBackBlock from "../../../../bridges/useStrictBackBlock";
 
 const ManualMarketingCameraLoading = () => {
   const location = useLocation();
@@ -154,6 +155,8 @@ const ManualMarketingCameraLoading = () => {
     }
     return null;
   };
+
+  useStrictBackBlock(true);
 
   // ✅ 정상적인 return JSX
   return (

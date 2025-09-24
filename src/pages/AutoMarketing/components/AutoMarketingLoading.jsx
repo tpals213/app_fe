@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
 import useTokenInfo from "../../../hooks/useTokenInfo";
 import FlipNumbers from "react-flip-numbers";
+import useStrictBackBlock from "../../../bridges/useStrictBackBlock";
 
 const AutoMarketingLoading = () => {
   const location = useLocation();
@@ -112,6 +113,8 @@ const AutoMarketingLoading = () => {
     }
     return null;
   };
+
+  useStrictBackBlock(true);
 
   return (
     <div className="fixed inset-0 bg-white z-50 flex flex-col justify-center items-center">

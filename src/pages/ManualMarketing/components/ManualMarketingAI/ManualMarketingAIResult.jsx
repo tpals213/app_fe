@@ -16,6 +16,7 @@ import couponImg from "../../../../assets/image/icon/coupon.png";
 import { addAppMessageListener, postToApp } from "../../../../bridges/appBridge";
 import useFormattedDateOnce from "../../../../hooks/useFormattedDate";
 import platformFromChannel from "../../../../hooks/getPlatform";
+import useStrictBackBlock from "../../../../bridges/useStrictBackBlock";
 
 
 const styleOptions = {
@@ -428,6 +429,7 @@ const ManualMarketingAIResult = () => {
         selections.title !== initTitle ||
         selections.channel !== initChannel
 
+    useStrictBackBlock(true);
 
     return (
         <div className="p-4 bg-white text-black min-h-screen">
