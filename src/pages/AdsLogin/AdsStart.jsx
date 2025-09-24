@@ -40,6 +40,8 @@ const AdsStart = () => {
     });
 
     sendToApp("WEB_READY", { ts: Date.now() });
+    sendToApp("GET_INSTALLATION_ID", { ts: Date.now() });
+    sendToApp("GET_PUSH_TOKEN", { ts: Date.now() });
 
     // ➌ 1.5s fallback
     const to = setTimeout(() => {
