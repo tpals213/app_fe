@@ -275,18 +275,20 @@ const ManualMarketingCameraResult = () => {
             const templateId = `template_${titlePath}_${useOptionPath}_${index}`;
             const fallbackSrc = imageSrc; // 원본 base64 (이미 있으니 그대로)
 
-            const canvas = await withCaptureGuards({
-                templateId,
-                fallbackSrc,
-                captureFn: (el) =>
-                    toCanvas(el, {
-                        cacheBust: true,
-                        useCORS: true,
-                    }),
-            });
             // const canvas = await toCanvas(templateElement, {
             //     cacheBust: true,
             // });
+
+            const canvas = await withCaptureGuards({
+                templateId: `template_${titlePath}_${useOptionPath}_${index}`,
+                fallbackSrc: imageSrc,           // 원본 base64
+                captureFn: (el) => toCanvas(el, {
+                    cacheBust: true,
+                    useCORS: true,
+                }),
+                // useFallbackHtml2Canvas: true,   // 기본 true
+                debugLabel: "Manual.onUpload",
+            });
 
             const imageData = canvas.toDataURL("image/png", 1.0);
 

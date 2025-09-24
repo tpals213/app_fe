@@ -1,8 +1,8 @@
 // src/utils/captureDebug.js
 // 목적: iOS에서 템플릿+이미지 캡처 누락 원인을 '웹뷰 내부'에서 바로 확인하기
-// RN과는 통신하지 않음. (알럿 or 주입된 콜백으로만 표시)
+// RN과 통신하지 않음. (알럿 or 주입된 콜백으로만 표시)
 
-let externalDebugHandler = null; // 선택: 토스트/커스텀 UI를 연결하고 싶을 때 setCaptureDebugHandler로 주입
+let externalDebugHandler = null; // 옵션: 토스트/커스텀 UI 연결
 
 export function setCaptureDebugHandler(fn) {
   // fn: (message: string, where?: string) => void
@@ -17,18 +17,18 @@ export const isIOSWebKit = () => {
 export const waitTwoFrames = () =>
   new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
 
-// ---- 메시지 노출: 우선 콜백 → 없으면 alert ----
 export function emitDebug(message, where = "capture") {
   const text = `[${where}] ${String(message)}`;
   if (externalDebugHandler) {
     try { externalDebugHandler(text, where); return; } catch {}
   }
   try {
-    // 너무 긴 문자열은 잘라서 표시(원하면 제거 가능)
     const short = text.length > 1200 ? text.slice(0, 1200) + "..." : text;
     alert(short);
   } catch {}
 }
+
+/* -------------------- 검사/세이프모드 -------------------- */
 
 export function validateTemplateTarget(templateId) {
   const el = document.getElementById(templateId);
@@ -98,15 +98,38 @@ export function enableCaptureSafeMode(rootEl, fallbackSrc) {
   };
 }
 
+/* -------------------- 캡처 실행기 -------------------- */
+
 /**
- * toCanvas(html-to-image) 시도 → 실패/누락 시 html2canvas 폴백(iOS에서 권장)
- * captureFn: (el: HTMLElement) => Promise<HTMLCanvasElement>
+ * html2canvas 단독 캡처 (원할 때 강제로 사용)
+ * @param {HTMLElement} el
+ * @param {object} opts  { scale=2, useCORS=true, backgroundColor=null }
+ * @returns {Promise<HTMLCanvasElement>}
+ */
+export async function captureWithHtml2Canvas(el, opts = {}) {
+  const html2canvas = (await import("html2canvas")).default;
+  const { scale = 2, useCORS = true, backgroundColor = null } = opts;
+  // 렌더 안정화 (iOS에서 중요)
+  await waitTwoFrames();
+  return html2canvas(el, { useCORS, backgroundColor, scale });
+}
+
+/**
+ * 캡처 가드: html-to-image 시도 → 실패/누락 시 html2canvas 폴백
+ * @param {object} params
+ * @param {string} params.templateId        캡처 대상 DOM id
+ * @param {string} params.fallbackSrc       안전 이미지 소스(dataURL 등)
+ * @param {function} params.captureFn       (el) => Promise<HTMLCanvasElement>  // 보통 toCanvas 호출
+ * @param {boolean} params.useFallbackHtml2Canvas  실패 시 html2canvas 폴백 사용 (기본 true)
+ * @param {boolean} params.preferHtml2CanvasOnIOS  iOS에서 처음부터 html2canvas 사용 (기본 false)
+ * @param {string} params.debugLabel        디버그 라벨
  */
 export async function withCaptureGuards({
   templateId,
   fallbackSrc,
   captureFn,
   useFallbackHtml2Canvas = true,
+  preferHtml2CanvasOnIOS = false,
   debugLabel = "withCaptureGuards",
 }) {
   const { ok, el, errors } = validateTemplateTarget(templateId);
@@ -114,22 +137,29 @@ export async function withCaptureGuards({
 
   const needSafe = isIOSWebKit();
   const restore = needSafe ? enableCaptureSafeMode(el, fallbackSrc) : () => {};
+
   try {
+    // iOS는 디코드 타이밍 보정
     if (needSafe) await waitTwoFrames();
+
+    // 1) iOS에서 곧장 html2canvas를 쓰고 싶다면
+    if (preferHtml2CanvasOnIOS && isIOSWebKit()) {
+      emitDebug("iOS에서 html2canvas 우선 경로 사용", debugLabel);
+      return await captureWithHtml2Canvas(el);
+    }
+
+    // 2) 기본 경로(html-to-image 등) 시도
     const canvas = await captureFn(el);
     return canvas;
+
   } catch (e) {
     emitDebug(`html-to-image 실패:\n${e?.message || e}`, debugLabel);
-    // html-to-image 실패 시 iOS 폴백
+
+    // 3) 실패하면 iOS에서 html2canvas 폴백
     if (useFallbackHtml2Canvas && isIOSWebKit()) {
       try {
-        const html2canvas = (await import("html2canvas")).default;
-        const canvas = await html2canvas(el, {
-          useCORS: true,
-          backgroundColor: null,
-          scale: 2,
-        });
-        emitDebug(`html2canvas 폴백 성공`, debugLabel);
+        const canvas = await captureWithHtml2Canvas(el);
+        emitDebug("html2canvas 폴백 성공", debugLabel);
         return canvas;
       } catch (fallbackErr) {
         emitDebug(`html2canvas 폴백도 실패:\n${fallbackErr?.message || fallbackErr}`, debugLabel);

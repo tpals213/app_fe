@@ -143,11 +143,13 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
 
             {/* ✅ 최종 이미지 출력 */}
             {finalImage ? (
-                <img
-                    src={finalImage}
-                    alt="Template 2"
-                    className="w-full h-full object-cover"
-                />
+                <div className="photo-layer">
+                    <img
+                        src={finalImage}
+                        alt="Template 2"
+                        className="w-full h-full object-cover"
+                    />
+                </div>
             ) : (
                 <p>이미지 로딩 중...</p>
             )}
