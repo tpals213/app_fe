@@ -68,6 +68,12 @@ const AdsPermission = () => {
 
     useEffect(() => {
         const off = addAppMessageListener((msg) => {
+            const t = msg?.type;
+            const p = msg?.payload || {};
+            if (t === "PUSH_TOKEN") {
+                // alert(p.token)
+                localStorage.setItem("device_token", p.token || "");
+            }
 
             if (msg?.type === "PERMISSION_STATUS" || msg?.type === "PUSH_TOKEN") {
                 const { push } = msg.payload || {};
