@@ -23,13 +23,6 @@ const AdsStart = () => {
       const t = msg?.type;
       const p = msg?.payload || {};
 
-      // 유지
-      if (t === "PUSH_TOKEN") {
-        const tok = p.token || "";
-        if (tok) localStorage.setItem("device_token", tok);
-        alert("PUSH_TOKEN:" + tok);
-      }
-
       // ➋ ACK/INSTALL_INFO에서도 install_id 세팅
       if (t === "WEB_READY_ACK" || t === "INSTALL_INFO" || t === "PUSH_TOKEN") {
         const iid = p.install_id || localStorage.getItem("install_id") || "";
@@ -39,6 +32,9 @@ const AdsStart = () => {
         } else {
           setInstallId(null);
         }
+        const tok = p.token || "";
+        if (tok) localStorage.setItem("device_token", tok);
+        alert("installId: " + iid + "\ntoken: " + tok);
       }
     });
 
