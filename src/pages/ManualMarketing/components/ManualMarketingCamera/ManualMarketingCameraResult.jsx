@@ -10,6 +10,7 @@ import { addAppMessageListener, postToApp } from "../../../../bridges/appBridge"
 import axios from "axios";
 import useStrictBackBlock from "../../../../bridges/useStrictBackBlock";
 import useCaptureSafe from "../../../../hooks/useCaptureSafe";
+import { withCaptureGuards } from "../../../../hooks/captureDebug";
 
 const channelMap = {
     "1": "카카오톡",
@@ -271,15 +272,18 @@ const ManualMarketingCameraResult = () => {
                 templateElement.appendChild(couponEl);
                 await nextFrame();
             }
+            const templateId = `template_${titlePath}_${useOptionPath}_${index}`;
+            const fallbackSrc = imageSrc; // 원본 base64 (이미 있으니 그대로)
 
-            const canvas = await withCaptureSafe(
-                templateElement,
-                imageSrc, 
-                () => toCanvas(templateElement, {
-                    cacheBust: true,
-                    useCORS: true,
-                })
-            )
+            const canvas = await withCaptureGuards({
+                templateId,
+                fallbackSrc,
+                captureFn: (el) =>
+                    toCanvas(el, {
+                        cacheBust: true,
+                        useCORS: true,
+                    }),
+            });
             // const canvas = await toCanvas(templateElement, {
             //     cacheBust: true,
             // });
@@ -457,7 +461,7 @@ const ManualMarketingCameraResult = () => {
         regenTitle !== title ||
         regenChannel !== channel
 
-    
+
     useStrictBackBlock(true);
 
     return (
