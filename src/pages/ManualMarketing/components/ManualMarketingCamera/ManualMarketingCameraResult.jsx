@@ -8,6 +8,7 @@ import CameraRegenBottomSheet from "./components/CameraRegenBottomSheet";
 import couponImg from "../../../../assets/image/icon/coupon.png";
 import { addAppMessageListener, postToApp } from "../../../../bridges/appBridge";
 import axios from "axios";
+import useStrictBackBlock from "../../../../bridges/useStrictBackBlock";
 
 const channelMap = {
     "1": "카카오톡",
@@ -445,6 +446,8 @@ const ManualMarketingCameraResult = () => {
         regenTitle !== title ||
         regenChannel !== channel
 
+    
+    useStrictBackBlock(true);
 
     return (
         <div className="p-4 bg-white text-black min-h-screen">

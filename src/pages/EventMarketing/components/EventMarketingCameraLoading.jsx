@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
 import useTokenInfo from "../../../hooks/useTokenInfo";
 import FlipNumbers from "react-flip-numbers";
+import useStrictBackBlock from "../../../bridges/useStrictBackBlock";
 // import { loadKakaoSdk } from "../../../hooks/loadKakaoSdk";
 // import { use } from "react";
 
@@ -157,6 +158,8 @@ const EventMarketingCameraLoading = () => {
     }
     return null;
   };
+
+  useStrictBackBlock(true);
 
   // ✅ 정상적인 return JSX
   return (

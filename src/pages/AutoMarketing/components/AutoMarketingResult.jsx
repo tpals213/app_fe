@@ -16,6 +16,7 @@ import { addAppMessageListener, postToApp } from "../../../bridges/appBridge";
 import useFormattedDateOnce from "../../../hooks/useFormattedDate";
 import platformFromChannel from "../../../hooks/getPlatform";
 import useTemplateCapture from "../../../hooks/useTemplateCapture";
+import useStrictBackBlock from "../../../bridges/useStrictBackBlock";
 
 const styleOptions = {
     "1": "3D 감성", "2": "포토실사", "3": "캐릭터/만화",
@@ -408,6 +409,7 @@ const AutoMarketingResult = () => {
         selections.channel !== initChannel
 
 
+    useStrictBackBlock(true);
 
 
 

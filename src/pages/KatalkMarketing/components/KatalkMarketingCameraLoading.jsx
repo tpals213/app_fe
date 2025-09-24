@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
 import useTokenInfo from "../../../hooks/useTokenInfo";
 import FlipNumbers from "react-flip-numbers";
+import useStrictBackBlock from "../../../bridges/useStrictBackBlock";
 
 const KatalkMarketingCameraLoading = () => {
     const location = useLocation();
@@ -148,6 +149,8 @@ const KatalkMarketingCameraLoading = () => {
         }
         return null;
     };
+
+    useStrictBackBlock(true);
 
     // ✅ 정상적인 return JSX
     return (

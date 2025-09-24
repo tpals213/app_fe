@@ -1,5 +1,5 @@
 // src/bridges/BackController.jsx
-import React, { useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useLocation, useNavigationType, useNavigate } from "react-router-dom";
 import { addAppMessageListener, notifyNavState, postToApp } from "../bridges/appBridge";
 import { useUIState } from "./uiStateContext";
@@ -18,8 +18,12 @@ export default function BackController({ rootPath = "/ads/main" }) {
 
     // BackController 내부
     const normalize = (p) => (p || "/").replace(/\/+$/, "");
-    // const isRoot = (pathname) => normalize(pathname) === normalize(rootPath); // rootPath="/ads/main"
+    // 결과창, 로딩창 뒤로가기 막기
+    const ALWAYS_BLOCK_PATHS = ["/ads/loading", "/ads/auto/loading"];
+    const isAlwaysBlock = (pathname) =>
+        ALWAYS_BLOCK_PATHS.some((p) => normalize(pathname).startsWith(normalize(p)));
     // 로그인도 '루트처럼' 취급
+    // const isRoot = (pathname) => normalize(pathname) === normalize(rootPath); // rootPath="/ads/main"
     const extraRootPrefixes = ["/ads/login"]; // 필요시 더 추가
     const isRoot = (pathname) => {
         const p = normalize(pathname);
@@ -92,6 +96,11 @@ export default function BackController({ rootPath = "/ads/main" }) {
         return addAppMessageListener((msg) => {
             if (msg?.type !== "BACK_REQUEST") return;
 
+            if (isAlwaysBlock(location.pathname)) {
+                postToApp({ type: "BACK_HANDLED", by: "always-block" });
+                return;
+            }
+
             // 1) 바텀시트 닫기
             if (bottomSheetOpen) {
                 closeBottomSheet();
@@ -106,7 +115,13 @@ export default function BackController({ rootPath = "/ads/main" }) {
                 return;
             }
 
-            // 3) 폼 변경 확인
+            // 3) 페이지 전용 뒤로 핸들러 (예: Step2에서는 onBack)
+            if (triggerPageBackHandler()) {
+                postToApp({ type: "BACK_HANDLED", by: "page-handler" });
+                return;
+            }
+
+            // 4) 폼 변경 확인
             if (needsConfirm) {
                 const ok = window.confirm("변경사항이 저장되지 않을 수 있습니다. 그래도 이동하시겠습니까?");
                 if (ok) {
@@ -125,12 +140,7 @@ export default function BackController({ rootPath = "/ads/main" }) {
                 }
                 return;
             }
-
-            // 4) 페이지 전용 뒤로 핸들러 (예: Step2에서는 onBack)
-            if (triggerPageBackHandler()) {
-                postToApp({ type: "BACK_HANDLED", by: "page-handler" });
-                return;
-            }
+            
             
             if (!isRoot(location.pathname) && depthRef.current > 0) {
                 navigate(-1);
