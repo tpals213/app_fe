@@ -33,7 +33,7 @@ const AdsStart = () => {
           setInstallId(null);
         }
       }
-      if (t === "WEB_READY_ACK" || t === "PUSH_TOKEN") {
+      if (t === "WEB_READY_ACK" || t === "PUSH_TOKEN" || t === "PERMISSION_STATUS") {
         const tok = p.token || "";
         if (tok) localStorage.setItem("device_token", tok);
       }
@@ -42,7 +42,7 @@ const AdsStart = () => {
     sendToApp("WEB_READY", { ts: Date.now() });
     sendToApp("GET_INSTALLATION_ID", { ts: Date.now() });
     sendToApp("GET_PUSH_TOKEN", { ts: Date.now() });
-
+    alert(localStorage.getItem("device_token"))
     // ➌ 1.5s fallback
     const to = setTimeout(() => {
       if (installId === undefined) {
