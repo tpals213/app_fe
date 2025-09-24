@@ -72,7 +72,7 @@ const AdsPermission = () => {
             if (msg?.type === "PERMISSION_STATUS" || msg?.type === "PUSH_TOKEN") {
                 const { push } = msg.payload || {};
                 const ok = push.granted
-                alert(localStorage.getItem("device_token"))
+                // alert(localStorage.getItem("device_token"))
 
                 if (ok) {
                     axios.post(

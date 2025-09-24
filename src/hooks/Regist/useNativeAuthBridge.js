@@ -1,5 +1,5 @@
 // src/hooks/useNativeAuthBridge.js
-import { useEffect , useState} from "react";
+import { useEffect, useState } from "react";
 import axios from "axios";
 import { addAppMessageListener } from "../../bridges/appBridge";
 import { useNavigate } from "react-router-dom";
@@ -20,10 +20,10 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
           alert("구글 로그인 토큰이 비어 있습니다. 다시 시도해 주세요.");
           return;
         }
-              alert(googleIdToken)
-      alert(localStorage.getItem("install_id"))
-      alert(localStorage.getItem("device_token"))
-      alert(email)
+        // alert(googleIdToken)
+        // alert(localStorage.getItem("install_id"))
+        // alert(localStorage.getItem("device_token"))
+        // alert(email)
         // ⚠️ 백엔드가 현재 기대하는 키 이름 유지: google_access_token
         const { data } = await axios.post(
           `${API}/ads/login/google`,
@@ -37,7 +37,7 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
           },
           { headers: { "Content-Type": "application/json" } }
         );
-        
+
         const {
           access_token,
           refresh_token,
