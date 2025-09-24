@@ -79,7 +79,7 @@ const AdsPermission = () => {
                         {},
                         { params: { install_id: localStorage.getItem("install_id") }, headers: { "Content-Type": "application/json" } }
                     ).then(() => {
-                        navigate("/ads/regist", { replace: true });
+                        navigate("/ads/register", { replace: true });
                     }).catch((e) => {
                         console.error("permission confirm 실패", e);
                         alert("권한 확인에 실패했습니다. 잠시 후 다시 시도해 주세요.");
