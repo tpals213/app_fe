@@ -281,15 +281,12 @@ const ManualMarketingCameraResult = () => {
 
             const canvas = await withCaptureGuards({
                 templateId: `template_${titlePath}_${useOptionPath}_${index}`,
-                fallbackSrc: imageSrc,           // 원본 base64
-                captureFn: (el) => toCanvas(el, {
-                    cacheBust: true,
-                    useCORS: true,
-                }),
-                // useFallbackHtml2Canvas: true,   // 기본 true
+                fallbackSrc: imageSrc, // 원본 base64
+                captureFn: (el) => toCanvas(el, { cacheBust: true, useCORS: true }),
                 debugLabel: "Manual.onUpload",
+                runSerializationProbe: true,
+                runPixelProbe: true,
             });
-
             const imageData = canvas.toDataURL("image/png", 1.0);
 
 
