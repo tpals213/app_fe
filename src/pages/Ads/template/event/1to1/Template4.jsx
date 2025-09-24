@@ -78,7 +78,7 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
             const btHeight = 490;
             ctx.drawImage(btImg, 0, 534, btWidth, btHeight);
 
-            
+
             // ✅ 하단 배경
             const lnWidth = 80;
             const lnHeight = 5;
@@ -108,17 +108,19 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
         >
             {/* ✅ 최종 이미지 출력 */}
             {finalImage ? (
-                <img
-                    src={finalImage}
-                    alt="Template 4"
-                    className="w-full h-full object-cover"
-                />
+                <div className="photo-layer">
+                    <img
+                        src={finalImage}
+                        alt="Template 4"
+                        className="w-full h-full object-cover"
+                    />
+                </div>
             ) : (
                 <p>이미지 로딩 중...</p>
             )}
 
             {/* ✅ 텍스트 오버레이 */}
-            <div 
+            <div
                 className="absolute w-[80%] "
                 style={{ bottom: `${(365 / 1024) * 80}%`, left: `${(365 / 1024) * 13}%` }}
             >
@@ -170,7 +172,7 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
 
 
             {/* ✅ 상하좌우 50px 더 큰 배경 div */}
-            <div 
+            <div
                 className="absolute w-full"
                 style={{ top: `${(365 / 1024) * 12}%`, right: `${(365 / 1024) * 13.5}%` }}
             >

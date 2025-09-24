@@ -6,6 +6,7 @@ import "swiper/css/pagination";
 import { toCanvas } from "html-to-image";
 import Save from "../../../../assets/image/icon/download.png"
 import Saved from "../../../../assets/image/icon/download_reverse.png"
+import useCaptureSafe from "../../../../hooks/useCaptureSafe"
 
 
 // title, useOption 값에 따라 폴더명을 변환하는 매핑 객체
@@ -40,27 +41,7 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
   const folderTitle = titleMap[title] || title;
   const folderUseOption = useOptionMap[useOption] || useOption;
   const couponImgUrl = require("../../../../assets/image/icon/coupon.png");
-
-  // 체크박스
-  // const fileInputRef = useRef(null);
-  // const [selectedIcon, setSelectedIcon] = useState(null);
-
-  // const handleFileButtonClick = () => {
-  //   fileInputRef.current?.click(); // 👉 LuTicketPlus 클릭 시 input 클릭
-  // };
-
-  // const handleIconUpload = (event) => {
-  //   const file = event.target.files[0];
-  //   if (file) {
-  //     // const iconUrl = URL.createObjectURL(file);
-  //     // setSelectedIcon(iconUrl);
-  //     const reader = new FileReader();
-  //     reader.onloadend = () => {
-  //     setSelectedIcon(reader.result); // ✅ base64 형식
-  //   };
-  //   reader.readAsDataURL(file); // ✅ base64로 읽기
-  //   }
-  // };
+  const { withCaptureSafe } = useCaptureSafe();
 
   useEffect(() => {
     const loadTemplates = async () => {
@@ -238,15 +219,17 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
           templateElement.appendChild(iconElement);
         }
 
-        const canvas = await toCanvas(templateElement, {
-          width: templateElement.offsetWidth * 2,
-          height: templateElement.offsetHeight * 2,
-          style: {
-            transform: "scale(2)",
-            transformOrigin: "top left",
-          },
-          cacheBust: true,
-        });
+        const canvas = await withCaptureSafe(
+          templateElement,
+          imageTemplateList[0],
+          () => toCanvas(templateElement, {
+            cacheBust: true,
+            useCORS: true,
+            width: templateElement.offsetWidth * 2,
+            height: templateElement.offsetHeight * 2,
+            style: { transform: "scale(2)", transformOrigin: "top left" },
+          })
+        )
 
         // 🔸 PNG 대신 JPEG로 압축 (브릿지 안정성/용량 ↓)
         const dataUrl = canvas.toDataURL("image/jpeg", 0.9);

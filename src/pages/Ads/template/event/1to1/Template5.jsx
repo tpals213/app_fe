@@ -102,11 +102,13 @@ const Template9 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
         <div id="template_event_1to1_5" className="relative">
             {/* ✅ 이미지 출력 */}
             {finalImage ? (
-                <img
-                    src={finalImage}
-                    alt="Template 9"
-                    className="w-full h-full object-cover"
-                />
+                <div className="photo-layer">
+                    <img
+                        src={finalImage}
+                        alt="Template 5"
+                        className="w-full h-full object-cover"
+                    />
+                </div>
             ) : (
                 <p>이미지 로딩 중...</p>
             )}

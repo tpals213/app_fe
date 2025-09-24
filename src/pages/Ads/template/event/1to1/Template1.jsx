@@ -17,11 +17,11 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
 
         const loadImage = (src) => {
             return new Promise((resolve, reject) => {
-            const img = new Image();
-            img.src = src;
-            img.crossOrigin = "Anonymous";
-            img.onload = () => resolve(img);
-            img.onerror = reject;
+                const img = new Image();
+                img.src = src;
+                img.crossOrigin = "Anonymous";
+                img.onload = () => resolve(img);
+                img.onerror = reject;
             });
         };
 
@@ -47,11 +47,11 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
 
             let resizedWidth, resizedHeight;
             if (originalRatio > targetRatio) {
-            resizedHeight = targetHeight;
-            resizedWidth = Math.round(originalWidth * (targetHeight / originalHeight));
+                resizedHeight = targetHeight;
+                resizedWidth = Math.round(originalWidth * (targetHeight / originalHeight));
             } else {
-            resizedWidth = targetWidth;
-            resizedHeight = Math.round(originalHeight * (targetWidth / originalWidth));
+                resizedWidth = targetWidth;
+                resizedHeight = Math.round(originalHeight * (targetWidth / originalWidth));
             }
 
             const offscreenCanvas = document.createElement("canvas");
@@ -64,9 +64,9 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
             const cropY = Math.max(0, Math.round((resizedHeight - targetHeight) / 2));
 
             ctx.drawImage(
-            offscreenCanvas,
-            cropX, cropY, targetWidth, targetHeight,
-            0, 0, targetWidth, targetHeight
+                offscreenCanvas,
+                cropX, cropY, targetWidth, targetHeight,
+                0, 0, targetWidth, targetHeight
             );
 
             // 선 그리기 => 피그마에 없어서 임시 지우기
@@ -148,11 +148,13 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
         >
             {/* ✅ 최종 이미지 출력 */}
             {finalImage ? (
-                <img
-                    src={finalImage}
-                    alt="Template 4"
-                    className="w-full h-full object-cover"
-                />
+                <div className="photo-layer">
+                    <img
+                        src={finalImage}
+                        alt="Template 1"
+                        className="w-full h-full object-cover"
+                    />
+                </div>
             ) : (
                 <p>이미지 로딩 중...</p>
             )}

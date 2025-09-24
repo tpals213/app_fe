@@ -9,6 +9,7 @@ import couponImg from "../../../../assets/image/icon/coupon.png";
 import { addAppMessageListener, postToApp } from "../../../../bridges/appBridge";
 import axios from "axios";
 import useStrictBackBlock from "../../../../bridges/useStrictBackBlock";
+import useCaptureSafe from "../../../../hooks/useCaptureSafe";
 
 const channelMap = {
     "1": "카카오톡",
@@ -170,6 +171,7 @@ const ManualMarketingCameraResult = () => {
     const aiStyle = styleMap[localStorage.getItem("aiStyle") || "1"];
     const [bgPrompt, setBgPrompt] = useState(prompt);
     const [filter, setFilter] = useState(filter_idx);
+    const { withCaptureSafe } = useCaptureSafe();
 
     // 이미지 선택 되게끔
     const handleImageClick = (index) => {
@@ -269,9 +271,18 @@ const ManualMarketingCameraResult = () => {
                 templateElement.appendChild(couponEl);
                 await nextFrame();
             }
-            const canvas = await toCanvas(templateElement, {
-                cacheBust: true,
-            });
+
+            const canvas = await withCaptureSafe(
+                templateElement,
+                imageSrc, 
+                () => toCanvas(templateElement, {
+                    cacheBust: true,
+                    useCORS: true,
+                })
+            )
+            // const canvas = await toCanvas(templateElement, {
+            //     cacheBust: true,
+            // });
 
             const imageData = canvas.toDataURL("image/png", 1.0);
 

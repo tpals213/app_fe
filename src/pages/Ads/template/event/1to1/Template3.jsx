@@ -104,11 +104,13 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
         >
             {/* ✅ 최종 이미지 출력 */}
             {finalImage ? (
-                <img
-                    src={finalImage}
-                    alt="Template 4"
-                    className="w-full h-full object-cover"
-                />
+                <div className="photo-layer">
+                    <img
+                        src={finalImage}
+                        alt="Template 3"
+                        className="w-full h-full object-cover"
+                    />
+                </div>
             ) : (
                 <p>이미지 로딩 중...</p>
             )}
@@ -139,15 +141,15 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
 
             <div className="absolute top-[55.5%] left-[5.5%] bg-[#09C5FE] px-1.5 py-0.5 flex items-center justify-center">
                 {/* ✅ 파란색 배경 (글씨보다 위아래 4px, 양옆 8px 크게 설정) */}
-                    <p
+                <p
                     className="text-white text-center  font-normal leading-[16px]"
-                        style={{
-                            fontSize: `${32 * (365 / 1024)}px`,
-                            fontFamily: "DoHyeon",
-                            // lineHeight: `${45 * (365 / 1024)}px`,
-                        }}
-                    >
-                        이벤트
+                    style={{
+                        fontSize: `${32 * (365 / 1024)}px`,
+                        fontFamily: "DoHyeon",
+                        // lineHeight: `${45 * (365 / 1024)}px`,
+                    }}
+                >
+                    이벤트
                 </p>
             </div>
 
