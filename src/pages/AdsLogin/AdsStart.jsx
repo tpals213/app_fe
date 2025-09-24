@@ -26,16 +26,7 @@ const AdsStart = () => {
 
     sendToApp("WEB_READY", { ts: Date.now() });
 
-    (async () => {
-      try {
-        const jwtFromNative = window.Android?.getToken?.();
-        const jwtFromWeb = localStorage.getItem("access_token");
-        const jwt = jwtFromNative || jwtFromWeb;
-        if (jwt) axios.defaults.headers.common["Authorization"] = `Bearer ${jwt}`;
-      } catch {
-        alert("somethings wrong")
-      }
-    })();
+
     return () => off?.();
   }, []);
 
