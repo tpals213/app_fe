@@ -1,49 +1,136 @@
-import { useEffect, useState } from "react";
+// src/pages/AdsStart/AdsStart.jsx
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { sendToApp, addAppMessageListener } from "../../bridges/appBridge";
-
+import Main from "../../assets/image/main/main.png";
 
 const AdsStart = () => {
   const navigate = useNavigate();
-  const [installationId, setInstallationId] = useState("");
 
-  // web_ready: 스플래시 중지
+  // installId: undefined=수신대기, null/""=없음, string=있음
+  const [installId, setInstallId] = useState(undefined);
+  const [loading, setLoading] = useState(true);
+  const navigatedOnce = useRef(false);
+
+  // 1) 네이티브로부터 install_id/PUSH_TOKEN 수신 (install_id는 반드시 먼저 받기)
   useEffect(() => {
     const off = addAppMessageListener((msg) => {
       const t = msg?.type;
       const p = msg?.payload || {};
 
-      if (t === "PUSH_TOKEN" || (p.token || t === "WEB_READY_ACK")) {
+      // 유지: PUSH 토큰 저장
+      if (t === "PUSH_TOKEN") {
         const tok = p.token || "";
-        alert(`토큰 수신: ${tok}`);
-
-        localStorage.setItem("device_token", tok);
-        setInstallationId(p.install_id || "");
-
+        if (tok) localStorage.setItem("device_token", tok);
+        const iid = p.install_id || "";
+        localStorage.setItem("install_id", iid);
+        setInstallId(iid ? iid : null);
       }
+
     });
 
+    // 네이티브에 준비 신호
     sendToApp("WEB_READY", { ts: Date.now() });
 
 
+
     return () => off?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // 2) install_id 확정 후 → DB 존재 여부 조회
   useEffect(() => {
-    // useEffect로 
-    // 1. install_id 조회 -> 없으면 권한창
-    // 2. 회원 가입을 했는지 조회 (user_id) -> 없으면 가입창 / 로그인창
-    // 3. 회원 상태 조회 -> active면 main
+    if (installId === undefined || navigatedOnce.current) return;
 
-  })
+    // install_id 자체가 없다 → 권한 페이지
+    if (!installId) {
+      navigatedOnce.current = true;
+      setLoading(false);
+      navigate("/ads/login/permission", { replace: true });
+      return;
+    }
 
+    // install_id 있음 → DB 조회
+    (async () => {
+      try {
+        const { data } = await axios.get(
+          `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/install/check`,
+          { params: { install_id: installId } }
+        );
+        const exists = !!data?.exists;
 
-  return (
-    <>
-      start
-    </>
-  );
+        if (!exists) {
+          // 3-1) DB에 없음 → 권한 페이지
+          if (!navigatedOnce.current) {
+            navigatedOnce.current = true;
+            setLoading(false);
+            navigate("/ads/login/permission", { replace: true });
+          }
+          return;
+        }
+
+        // 3-2) DB에 있음 → 자동 로그인 시도
+        try {
+          const jwt = localStorage.getItem("access_token");
+          if (!jwt) throw new Error("no token");
+
+          const res = await axios.post(
+            `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/auto/login`,
+            { access_token: jwt },
+            { headers: { "Content-Type": "application/json" } }
+          );
+
+          // 로그인 성공 → 메인
+          axios.defaults.headers.common["Authorization"] = `Bearer ${jwt}`;
+          localStorage.setItem("user_id", String(res.data.user_id ?? ""));
+          if (res.data.store_business_number != null) {
+            localStorage.setItem("store_business_number", String(res.data.store_business_number));
+          } else {
+            localStorage.removeItem("store_business_number");
+          }
+
+          if (!navigatedOnce.current) {
+            navigatedOnce.current = true;
+            setLoading(false);
+            const storeBusinessNumber = res.data.store_business_number;
+            navigate("/ads/main", { replace: true, state: { storeBusinessNumber } });
+          }
+        } catch {
+          // 3-2-2) 로그인 실패 → 가입 페이지
+          try { delete axios.defaults.headers.common["Authorization"]; } catch { }
+          localStorage.removeItem("access_token");
+          localStorage.removeItem("refresh_token");
+          localStorage.removeItem("user_id");
+          localStorage.removeItem("store_business_number");
+
+          if (!navigatedOnce.current) {
+            navigatedOnce.current = true;
+            setLoading(false);
+            navigate("/ads/register", { replace: true });
+          }
+        }
+      } catch (e) {
+        // DB 조회 자체 실패시 보수적으로 권한 페이지로 유도
+        if (!navigatedOnce.current) {
+          navigatedOnce.current = true;
+          setLoading(false);
+          navigate("/ads/login/permission", { replace: true });
+        }
+      }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [installId]);
+
+  if (loading) {
+    return (
+      <div className="inset-0 flex flex-col items-center justify-center h-screen bg-white z-50">
+        <img className="w-full h-full" src={Main} alt="" />
+      </div>
+    );
+  }
+
+  return <>start</>;
 };
 
 export default AdsStart;
