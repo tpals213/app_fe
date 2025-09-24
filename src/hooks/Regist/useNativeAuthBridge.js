@@ -20,7 +20,10 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
           alert("구글 로그인 토큰이 비어 있습니다. 다시 시도해 주세요.");
           return;
         }
-
+              alert(googleIdToken)
+      alert(localStorage.getItem("install_id"))
+      alert(localStorage.getItem("device_token"))
+      alert(email)
         // ⚠️ 백엔드가 현재 기대하는 키 이름 유지: google_access_token
         const { data } = await axios.post(
           `${API}/ads/login/google`,
@@ -83,9 +86,7 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
 
     // 카카오(그대로 유지)
     window.kakaoLoginComplete = async (kakaoAccessToken, kakaoEmail) => {
-      alert(kakaoAccessToken)
-      alert(localStorage.getItem("install_id"))
-      alert(localStorage.getItem("device_token"))
+
       try {
         const { data } = await axios.post(
           `${API}/ads/login/kakao`,
