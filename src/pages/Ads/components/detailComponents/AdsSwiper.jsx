@@ -244,6 +244,10 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
           });
         } catch {
           alert("canvas failed")
+          return;
+        } finally {
+          if (iconElement?.parentNode) iconElement.parentNode.removeChild(iconElement);
+          templateElement?.style && (templateElement.style.position = "");
         }
 
         // 🔸 PNG 대신 JPEG로 압축 (브릿지 안정성/용량 ↓)
