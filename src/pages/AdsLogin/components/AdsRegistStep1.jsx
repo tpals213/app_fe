@@ -4,10 +4,10 @@ import kakao from "../../../assets/image/login/kakao_icon.png";
 import google from "../../../assets/image/login/google_icon.png";
 // import naver from "../../../assets/image/login/naver_icon.png";
 // import apple from "../../../assets/image/login/apple_icon.png";
-import { postToApp, sendToApp } from "../../../bridges/appBridge";
+import { postToApp } from "../../../bridges/appBridge";
 import useNativeAuthBridge from "../../../hooks/Regist/useNativeAuthBridge";
 
-const AdsRegistStep1 = ({ onNext }) => {
+const AdsRegistStep1 = ({ onNext, session, isAuthed, loading, error }) => {
     const { isOK } = useNativeAuthBridge({ resumeAndRoute: () => { } });
 
     // ✅ 화면에 결과를 보여줄 로컬 상태
@@ -53,7 +53,7 @@ const AdsRegistStep1 = ({ onNext }) => {
         );
 
         // 실제 앱으로 전송
-        sendToApp(message);
+        postToApp(message);
 
         // WebView 환경이 아닐 때는 화면에 경고를 남김(알림창 X)
         if (
@@ -150,13 +150,12 @@ const AdsRegistStep1 = ({ onNext }) => {
                 {/* 마지막 결과 */}
                 <div>
                     <div className="text-xs text-gray-500 mb-1">Last Result</div>
-                    <pre className="text-xs bg-[#0f172a] text-gray-200 rounded-lg p-3 overflow-x-auto max-h-48">
-                        {lastResult ? JSON.stringify({
-                            type: lastResult.type,
-                            payload: lastResult.payload,
-                            at: new Date(lastResult.at).toLocaleString(),
-                        }, null, 2) : "// 아직 결과가 없습니다"}
-                    </pre>
+                    <section>
+                        <div style={{ fontWeight: 600, marginBottom: 8 }}>현재 세션</div>
+                        <pre style={{ background: "#111827", color: "#e5e7eb", padding: 12, borderRadius: 8, fontSize: 12, overflowX: "auto", margin: 0 }}>
+                            {JSON.stringify(session, null, 2)}
+                        </pre>
+                    </section>
                 </div>
 
                 {/* 최근 전송(SEND_DEBUG) */}

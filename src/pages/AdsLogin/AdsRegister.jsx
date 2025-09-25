@@ -27,12 +27,15 @@ import Step9 from "./components/AdsRegistStep9";
 // import useResumeRouter from "../../hooks/Regist/useResumeRouter";
 import useNativeAuthBridge from "../../hooks/Regist/useNativeAuthBridge";
 import { sendToApp, addAppMessageListener } from "../../bridges/appBridge";
+import useAuth from "../../hooks/Regist/useAuth";
 // import useStore1Verification from "../../hooks/Regist/useStep6Verification";
 
 // const APPROVED_STEP_INDEX = 15;
 
 export default function AdsRegister() {
   const navigate = useNavigate();
+
+  const { session, isAuthed, loading, error } = useAuth(); 
 
   const [stepIndex, setStepIndex] = useState(0);
   const [registerTag, setRegisterTag] = useState("");
@@ -244,7 +247,14 @@ export default function AdsRegister() {
 
   const steps = [
     { Component: Step0 },
-    { Component: Step1 },
+    { Component: Step1,
+      props: {
+        session:{session},
+        isAuthed:{isAuthed},
+        loading:{loading},
+        error:{error}
+      }
+     },
     { Component: Step2, props: { setIsNextEnabled, targetSelf4: null } },
     // { Component: Step3, props: { targetStore1: null } },
     // { Component: Self1 },
