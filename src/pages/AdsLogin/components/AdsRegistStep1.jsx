@@ -138,39 +138,7 @@ const AdsRegistStep1 = ({ onNext, session, isAuthed, loading, error }) => {
                 </button>
             </div>
 
-            {/* ✅ 하단 디버그 패널: 결과/로그를 alert 대신 화면에 표시 */}
-            <div className="fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:w-[420px] bg-white border border-gray-200 rounded-xl shadow-lg p-4 space-y-3">
-                <div className="flex items-center justify-between">
-                    <div className="text-sm font-semibold">브리지 결과창</div>
-                    <div className="text-[11px] px-2 py-[3px] rounded-full bg-gray-100 text-gray-600">
-                        {isOK ? "브리지 연결 OK" : "브리지 연결 대기"}
-                    </div>
-                </div>
-
-                {/* 마지막 결과 */}
-                <div>
-                    <div className="text-xs text-gray-500 mb-1">Last Result</div>
-                    <section>
-                        <div style={{ fontWeight: 600, marginBottom: 8 }}>현재 세션</div>
-                        <pre style={{ background: "#111827", color: "#e5e7eb", padding: 12, borderRadius: 8, fontSize: 12, overflowX: "auto", margin: 0 }}>
-                            {JSON.stringify(session, null, 2)}
-                        </pre>
-                    </section>
-                </div>
-
-                {/* 최근 전송(SEND_DEBUG) */}
-                <div>
-                    <div className="text-xs text-gray-500 mb-1">Recent Sends (max 10)</div>
-                    <pre className="text-xs bg-[#111827] text-gray-200 rounded-lg p-3 overflow-x-auto max-h-40">
-                        {debugSends.length
-                            ? JSON.stringify(debugSends.map(i => ({
-                                at: new Date(i.at).toLocaleTimeString(),
-                                payload: i.payload,
-                            })), null, 2)
-                            : "// 보낸 메시지 로그가 없습니다"}
-                    </pre>
-                </div>
-            </div>
+            
         </div>
     );
 };
