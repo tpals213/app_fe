@@ -4,7 +4,7 @@ import kakao from "../../../assets/image/login/kakao_icon.png";
 import google from "../../../assets/image/login/google_icon.png";
 // import naver from "../../../assets/image/login/naver_icon.png";
 // import apple from "../../../assets/image/login/apple_icon.png";
-import { postToApp } from "../../../bridges/appBridge";
+import { postToApp, sendToApp } from "../../../bridges/appBridge";
 import useNativeAuthBridge from "../../../hooks/Regist/useNativeAuthBridge";
 
 const AdsRegistStep1 = ({ onNext }) => {
@@ -53,7 +53,7 @@ const AdsRegistStep1 = ({ onNext }) => {
         );
 
         // 실제 앱으로 전송
-        postToApp(message);
+        sendToApp(message);
 
         // WebView 환경이 아닐 때는 화면에 경고를 남김(알림창 X)
         if (
