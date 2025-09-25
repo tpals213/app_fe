@@ -31,27 +31,60 @@ export function emitDebug(message, where = "capture") {
 /* -------------------- 기본 점검/세이프모드 -------------------- */
 
 export function validateTemplateTarget(templateId) {
-  const el = document.getElementById(templateId);
   const errors = [];
-  if (!el) {
+
+  // 안전 이스케이프
+  const esc = (s) => (window.CSS?.escape ? CSS.escape(s) : String(s).replace(/(["\\.#:[\]()])/g, "\\$1"));
+
+  // 동일 id 복제본까지 모두 수집
+  const all = Array.from(document.querySelectorAll(`#${esc(templateId)}`));
+  if (all.length === 0) {
     errors.push(`❌ templateElement null. id="${templateId}" 가 DOM에 없음`);
     return { ok: false, el: null, errors };
   }
-  // 1) photo-layer 존재 체크(최종 사진 래퍼)
+
+  // 1) data-capture-root="1" 우선
+  let cand = all.filter((el) => el.getAttribute("data-capture-root") === "1");
+  if (cand.length === 0) cand = all.slice();
+
+  // 2) "보이는" 것 우선
+  let vis = cand.filter((el) => el.offsetParent !== null);
+  if (vis.length === 0) vis = cand.slice();
+
+  // 3) 활성 슬라이드에 속한 것 우선
+  const activeSel = ".swiper-slide-duplicate-active, .swiper-slide-active";
+  let act = vis.filter((el) => el.closest(activeSel));
+  if (act.length === 0) act = vis.slice();
+
+  // 4) 화면 중앙과의 거리로 1개 확정
+  const cx = window.innerWidth / 2;
+  const cy = window.innerHeight / 2;
+  const scored = act
+    .map((el) => {
+      const r = el.getBoundingClientRect();
+      const mx = r.left + r.width / 2;
+      const my = r.top + r.height / 2;
+      const d2 = (mx - cx) ** 2 + (my - cy) ** 2;
+      return { el, d2 };
+    })
+    .sort((a, b) => a.d2 - b.d2);
+
+  const el = scored[0].el;
+
+  // ===== 추가 진단: photo-layer / data:image 여부 =====
   const layers = el.querySelectorAll(".photo-layer");
   if (!layers.length) {
     errors.push("❌ .photo-layer 요소 없음(사진 래퍼에 클래스 누락)");
   }
-  // 2) 래퍼 안의 최종 이미지 src 확인
   const imgs = [...layers].map((l) => l.querySelector("img")).filter(Boolean);
-  const hasDataUrl = imgs.some((img) =>
-    (img?.currentSrc || img?.src || "").startsWith("data:image/")
-  );
+  const hasDataUrl = imgs.some((img) => (img?.currentSrc || img?.src || "").startsWith("data:image/"));
   if (!hasDataUrl) {
     errors.push("❌ photo-layer 내부 <img>가 data:image/... 아님(렌더/타이밍/CORS 문제)");
   }
+
   return { ok: errors.length === 0, el, errors };
 }
+
 
 export function enableCaptureSafeMode(rootEl, fallbackSrc) {
   const injected = [];
@@ -236,7 +269,6 @@ export async function captureIsolatedWithHtml2Canvas(
  *  3) 실패 or 픽셀 누락 의심 → html2canvas(격리 클론) 폴백
  */
 export async function withCaptureGuards({
-  elOverride,
   templateId,
   fallbackSrc,
   captureFn,                        // (el) => Promise<HTMLCanvasElement>
@@ -249,11 +281,8 @@ export async function withCaptureGuards({
   targetHeight,                     // ← 추가: 격리 캡처 크기(예: 1024)
   scale = 2,                        // ← 추가: 격리 캡처 스케일
 }) {
-  let el = elOverride || null;
-  let errors = [];
-  
+  const { el, errors } = validateTemplateTarget(templateId);
   if (!el) {
-    ({ el, errors } = validateTemplateTarget(templateId));
     emitDebug(errors.join("\n"), "validateTemplateTarget");
     throw new Error(errors.join("\n"));
   }

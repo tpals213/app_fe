@@ -132,6 +132,7 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
     }
   }
 
+
   const onSave = async (id) => {
     const index = id;
 
@@ -154,30 +155,6 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
 
     let cursorElements = null;
     let editableElements = null;
-
-
-    function getActiveTemplateRoot({ titlePath, useOptionPath, index }) {
-      // 1) 활성 슬라이드 엘리먼트 얻기
-      const activeSlide =
-        document.querySelector(".swiper-slide-duplicate-active") ||
-        document.querySelector(".swiper-slide-active");
-      if (!activeSlide) return null;
-
-      // 2) 이 슬라이드 내부에서만 루트를 찾는다
-      //    2-1) 고유 id 패턴이 있다면 우선 시도
-      const byId = activeSlide.querySelector(
-        `#template_${titlePath}_${useOptionPath}_${index}`
-      );
-      if (byId) return byId;
-
-      //    2-2) data-마커가 있다면(권장) 그것도 시도
-      const byMarker = activeSlide.querySelector('[data-capture-root="1"]');
-      if (byMarker) return byMarker;
-
-      //    2-3) 마지막 수단: 템플릿 루트로 추정되는 최상위 div
-      //         (필요 시 템플릿에 공통 클래스/마커를 추가해 정확도를 높이세요)
-      return activeSlide.querySelector("[id^='template_']") || null;
-    }
 
     try {
       if (id === 0) {
@@ -211,13 +188,7 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
         }
       } else {
         // 템플릿 캡처 → dataURL(JPEG) 생성
-        // const templateElement = document.getElementById(`template_${titlePath}_${useOptionPath}_${index}`);
-        const templateElement = getActiveTemplateRoot({
-          titlePath,
-          useOptionPath,
-          index,
-        });
-
+        const templateElement = document.getElementById(`template_${titlePath}_${useOptionPath}_${index}`);
         if (!templateElement) {
           console.error("템플릿 요소를 찾을 수 없습니다.");
           return;
@@ -252,12 +223,7 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
         const { width, height } = getCapturePreset(useOptionPath);
         const scale = getCaptureScale();
 
-        const prevId = templateElement.id;
-        const tempId = `capture_${Date.now()}_${Math.random().toString(36).slice(2)}`;
-        templateElement.id = tempId;
-
         let canvas;
-
         try {
           canvas = await withCaptureGuards({
             templateId: `template_${titlePath}_${useOptionPath}_${index}`,
@@ -276,17 +242,13 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
             runSerializationProbe: true, // 첫 진단 땐 On
             runPixelProbe: true,         // 첫 진단 땐 On
           });
-        } catch { 
+        } catch {
           alert("canvas failed")
-        } finally {
-          if (prevId) templateElement.id = prevId;
-          else templateElement.removeAttribute("id");
         }
 
         // 🔸 PNG 대신 JPEG로 압축 (브릿지 안정성/용량 ↓)
         const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
         const filename = `template_image_${index}_${Date.now()}.jpg`;
-
         // RN(WebView)로 전송
         if (window.ReactNativeWebView?.postMessage) {
           window.ReactNativeWebView.postMessage(
