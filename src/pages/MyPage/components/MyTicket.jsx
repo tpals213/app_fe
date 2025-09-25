@@ -151,10 +151,12 @@ const MyTicket = () => {
         // 앱 → 웹 메시지 수신 (구매 더미 응답 확인용)
         const off = addAppMessageListener((msg) => {
             if (msg?.type === "SUBSCRIPTION_RESULT") {
-                console.log("[WEB] PURCHASE_RESULT:", msg.payload);
-                const { status, productId, orderId } = msg.payload || {};
+                const p = msg.payload || {};
+                const success = typeof p.success === "boolean" ? p.success : p.status === "success";
+                const productId = p.productId ?? p.product_id;
+                const orderId = p.orderId ?? p.transaction_id;
                 alert(
-                    status === "success"
+                    success
                         ? `앱에서 결제 응답 수신!\nproductId=${productId}\norderId=${orderId}`
                         : `앱에서 결제 실패/취소 응답 수신`
                 );
