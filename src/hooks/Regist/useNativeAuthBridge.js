@@ -94,10 +94,31 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
           },
           { headers: { "Content-Type": "application/json" } }
         );
-        const { access_token, refresh_token } = data || {};
+        const {
+          access_token,
+          refresh_token,
+          user = {},
+        } = data || {};
+
+        const {
+          user_id: userId,
+          store_business_number: storeBusinessNumber,
+          provider,
+          type,
+        } = user;
+        // alert(userId)
+        localStorage.setItem("user_id", userId || "");
+        localStorage.setItem("store_business_number", storeBusinessNumber || "");
+        if (storeBusinessNumber) {
+          navigate("/ads/main", { state: { storeBusinessNumber } });
+        }
+
+        // 네이티브에 저장 시도(앱 환경)
         if (window.Android?.saveToken) {
           window.Android.saveToken(access_token, refresh_token);
         }
+
+        // 웹 환경 백업 저장
         if (access_token) {
           localStorage.setItem("access_token", access_token);
           axios.defaults.headers.common["Authorization"] = `Bearer ${access_token}`;
