@@ -48,7 +48,7 @@ const AdsRegistSelf6 = ({
             }
 
             const payload = {
-                user_id: Number(localStorage.getItem("user_id") || 96),
+                user_id: Number(localStorage.getItem("user_id")),
                 business_name: bsName,
                 business_number: bsNum, // 숫자만 10자리
                 register_tag: registerTag,

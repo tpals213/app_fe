@@ -49,7 +49,7 @@ const AdsRegistSelf2 = ({ onBack, onNext, onResend, initInfo, goToStep }) => {
     const handleInfo = async () => {
 
         const infoData = {
-            user_id: localStorage.getItem("user_id") || 96,
+            user_id: localStorage.getItem("user_id"),
             name,
             birth,
         }

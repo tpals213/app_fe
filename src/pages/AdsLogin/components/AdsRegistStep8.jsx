@@ -106,7 +106,7 @@ const AdsRegistStep8 = ({ onNext }) => {
             .filter((r) => r.account.length > 0); // 입력된 것만 전송
 
         const payload = {
-            user_id: Number(localStorage.getItem("user_id") || 96),
+            user_id: Number(localStorage.getItem("user_id")),
             status: "active",
             accounts,
         };
@@ -132,7 +132,7 @@ const AdsRegistStep8 = ({ onNext }) => {
     const handleSkip = async () => {
 
         const payload = {
-            user_id: Number(localStorage.getItem("user_id") || 96),
+            user_id: Number(localStorage.getItem("user_id")),
             status: "active",
         };
 
