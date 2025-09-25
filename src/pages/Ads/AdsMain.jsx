@@ -86,7 +86,8 @@ const AdsMain = () => {
                 localStorage.setItem("registerTag", response.data.register_tag)
                 localStorage.setItem("customMenu", response.data.custom_menu)
                 localStorage.setItem("store_business_number", storeBusinessNumber)
-                localStorage.setItem("user_id", response.data.user.user_id)
+                localStorage.setItem("user_id", response.data.user_id)
+
 
             } catch (err) {
                 console.error("❌ 초기 데이터 로드 실패:", err);
