@@ -20,7 +20,10 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
           alert("구글 로그인 토큰이 비어 있습니다. 다시 시도해 주세요.");
           return;
         }
-
+        // alert(googleIdToken)
+        // alert(localStorage.getItem("install_id"))
+        // alert(localStorage.getItem("device_token"))
+        // alert(email)
         // ⚠️ 백엔드가 현재 기대하는 키 이름 유지: google_access_token
         const { data } = await axios.post(
           `${API}/ads/login/google`,
@@ -47,7 +50,7 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
           provider,
           type,
         } = user;
-
+        // alert(userId)
         localStorage.setItem("user_id", userId || "");
         localStorage.setItem("store_business_number", storeBusinessNumber || "");
 
@@ -149,7 +152,19 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
 
           return;
         } else {
-
+          const lines = [
+            "❌ Google 로그인 실패",
+            "",
+            `code    : ${p?.error_code ?? "-"}`,
+            `message : ${p?.error_message ?? "-"}`,
+            "",
+            "[payload 원본]",
+            pretty(p),
+            "",
+            "[전체 메시지]",
+            pretty(msg),
+          ];
+          alert(lines.join("\n"));
         }
       }
     });
