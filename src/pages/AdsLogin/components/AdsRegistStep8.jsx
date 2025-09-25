@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import clsx from "clsx";
 import ShopIndicator from "./detailComponents/ShopIndicator";
+import axios from 'axios';
 
 const CHANNELS = ["인스타그램", "블로그", "페이스북", "X", "네이버밴드"];
 
@@ -69,7 +70,10 @@ function ChannelRow({
 }
 
 const AdsRegistStep8 = ({ onNext }) => {
+    // NOTE: 이 컴포넌트는 파일 상단에 `import axios from "axios";`가 필요합니다.
     const [rows, setRows] = useState([{ id: 1, channel: "인스타그램", account: "" }]);
+    const [saving, setSaving] = useState(false);
+    const [skipping, setSkipping] = useState(false);
 
     const selectedSet = useMemo(() => new Set(rows.map((r) => r.channel)), [rows]);
 
@@ -94,7 +98,60 @@ const AdsRegistStep8 = ({ onNext }) => {
 
     const allChannelsUsed = selectedSet.size >= CHANNELS.length;
 
-    const handleSubmit = () => onNext?.(rows);
+    // ✅ 저장: 입력된 계정(공백 제외) + status: active
+    const handleSave = async () => {
+
+        const accounts = rows
+            .map((r) => ({ channel: r.channel, account: (r.account || "").trim() }))
+            .filter((r) => r.account.length > 0); // 입력된 것만 전송
+
+        const payload = {
+            user_id: Number(localStorage.getItem("user_id") || 96),
+            status: "active",
+            accounts,
+        };
+
+        try {
+            setSaving(true);
+            await axios.post(
+                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/register/sns`,
+                payload,
+                { headers: { "Content-Type": "application/json" } }
+            );
+            onNext?.(rows);
+        } catch (e) {
+            const msg = e?.response?.data?.detail || e?.message || "저장에 실패했습니다.";
+            alert(msg);
+            console.error("[Step8] save error:", e);
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    // ✅ 넘어가기: status: active 만 전송 (계정 X)
+    const handleSkip = async () => {
+
+        const payload = {
+            user_id: Number(localStorage.getItem("user_id") || 96),
+            status: "active",
+        };
+
+        try {
+            setSkipping(true);
+            await axios.post(
+                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/register/sns`,
+                payload,
+                { headers: { "Content-Type": "application/json" } }
+            );
+            onNext?.(rows);
+        } catch (e) {
+            const msg = e?.response?.data?.detail || e?.message || "요청에 실패했습니다.";
+            alert(msg);
+            console.error("[Step8] skip error:", e);
+        } finally {
+            setSkipping(false);
+        }
+    };
 
     return (
         <div className="flex flex-col min-h-screen px-6 pb-32">
@@ -150,10 +207,23 @@ const AdsRegistStep8 = ({ onNext }) => {
                 </div>
             </div>
 
-            {/* 완료 버튼 */}
-            <div className="pt-8">
-                <button onClick={handleSubmit} className={doneBtnCls}>
-                    완료
+            {/* 액션 버튼: 넘어가기 / 저장 */}
+            <div className="pt-8 flex gap-3">
+                <button
+                    type="button"
+                    onClick={handleSkip}
+                    disabled={skipping || saving}
+                    className="w-1/2 py-3 rounded-lg text-base font-semibold border border-violet-400 bg-white"
+                >
+                    {skipping ? "이동 중…" : "넘어가기"}
+                </button>
+                <button
+                    type="button"
+                    onClick={handleSave}
+                    disabled={saving || skipping}
+                    className={doneBtnCls + " w-1/2"}
+                >
+                    {saving ? "저장 중…" : "저장"}
                 </button>
             </div>
         </div>
@@ -161,3 +231,4 @@ const AdsRegistStep8 = ({ onNext }) => {
 };
 
 export default AdsRegistStep8;
+

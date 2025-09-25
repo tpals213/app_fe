@@ -106,8 +106,15 @@ const AdsStart = () => {
           if (!navigatedOnce.current) {
             navigatedOnce.current = true;
             setLoading(false);
-            const storeBusinessNumber = res.data.store_business_number;
-            navigate("/ads/main", { replace: true, state: { storeBusinessNumber } });
+
+            const { status, store_business_number: storeBusinessNumber } = res.data;
+
+            if (status === "active") {
+              // 기존과 동일: 메인으로
+              navigate("/ads/main", { replace: true, state: { storeBusinessNumber } });
+            } else {
+              navigate("/ads/register", { replace: true });
+            }
           }
         } catch {
           // 3-2-2) 로그인 실패 → 가입 페이지
