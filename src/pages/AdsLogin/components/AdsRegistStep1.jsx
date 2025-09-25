@@ -1,132 +1,76 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Icon from "../../../assets/image/icon/wizMarket_icon.png";
 import kakao from "../../../assets/image/login/kakao_icon.png";
 import google from "../../../assets/image/login/google_icon.png";
 // import naver from "../../../assets/image/login/naver_icon.png";
 // import apple from "../../../assets/image/login/apple_icon.png";
 import { postToApp } from "../../../bridges/appBridge";
-// import { secureState } from "../../../hooks/secureState"
 import useNativeAuthBridge from "../../../hooks/Regist/useNativeAuthBridge";
 
 const AdsRegistStep1 = ({ onNext }) => {
     const { isOK } = useNativeAuthBridge({ resumeAndRoute: () => { } });
 
+    // ✅ 화면에 결과를 보여줄 로컬 상태
+    const [lastResult, setLastResult] = useState(null);     // SIGNIN_RESULT / SIGNOUT_RESULT
+    const [debugSends, setDebugSends] = useState([]);       // SEND_DEBUG 로그(최근 10개)
 
-    // const handleSend = (preview) => {
+    // ✅ App → Web 메시지 수신 (SIGNIN_RESULT / SIGNOUT_RESULT / SEND_DEBUG)
+    useEffect(() => {
+        const onMsg = (e) => {
+            let data = e.data;
+            try {
+                if (typeof data === "string") data = JSON.parse(data);
+            } catch {
+                // 문자열이 JSON이 아닐 수도 있음 → 무시
+            }
+            if (!data || typeof data !== "object") return;
 
-    //     // 👉 보낸 메시지를 로그에도 남기기
-    //     window.dispatchEvent(
-    //         new MessageEvent("message", {
-    //             data: JSON.stringify({
-    //                 type: "SEND_DEBUG",
-    //                 payload: preview,
-    //             }),
-    //         })
-    //     );
+            const { type, payload } = data;
 
-    //     // 실제 앱으로 전송
-    //     postToApp(preview);
-    // };
+            if (type === "SIGNIN_RESULT" || type === "SIGNOUT_RESULT") {
+                setLastResult({ type, payload, at: Date.now() });
+            } else if (type === "SEND_DEBUG") {
+                setDebugSends((prev) => {
+                    const next = [{ at: Date.now(), payload }, ...prev];
+                    return next.slice(0, 10);
+                });
+            }
+        };
 
-    // 네이티브 SNS 시작 트리거만 담당 (완료 콜백은 부모가 받음)
-    // const handleKakaoLogin = () => {
-    //     // 1) 보낼 메시지 규격(당신 코드 프리뷰 구조와 동일)
-    //     const message = { type: "START_SIGNIN", payload: { provider: "kakao" } };
+        window.addEventListener("message", onMsg);
+        return () => window.removeEventListener("message", onMsg);
+    }, []);
 
-    //     // 2) (선택) 디버그 로그 이벤트 남기기 — 기존 패턴 재사용
-    //     window.dispatchEvent(
-    //         new MessageEvent("message", {
-    //             data: JSON.stringify({ type: "SEND_DEBUG", payload: message }),
-    //         })
-    //     );
+    // ✅ 공통 전송 함수: provider로 START_SIGNIN 보냄
+    const startSignin = (provider) => {
+        const message = { type: "START_SIGNIN", payload: { provider } };
 
-    //     // 3) 실제 앱(안드로이드/아이오에스 브리지)로 전송
-    //     postToApp(message);
-
-    //     // 4) WebView 환경이 아닐 때 안내
-    //     if (
-    //         !window.ReactNativeWebView?.postMessage &&
-    //         !window.webkit?.messageHandlers?.appBridge?.postMessage
-    //     ) {
-    //         alert("Kakao 로그인 기능을 사용할 수 없습니다.");
-    //     }
-    // };
-
-    // const handleNaverLogin = () => {
-    //     const state = secureState();                 // CSRF 방지
-    //     sessionStorage.setItem("naver_oauth_state", state);
-    //     const redirectUri = "http://10.0.2.2:3003/ads/register/";
-    //     sessionStorage.setItem('naver_redirect_uri', redirectUri);
-
-    //     const message = {
-    //         type: "START_SIGNIN",
-    //         payload: {
-    //             provider: "naver",
-    //             redirectUri,
-    //             state
-    //         }
-    //     };
-    //     handleSend(message);
-
-    //     if (
-    //         !window.ReactNativeWebView?.postMessage &&
-    //         !window.webkit?.messageHandlers?.appBridge?.postMessage
-    //     ) {
-    //         alert("네이버 로그인 기능을 사용할 수 없습니다.");
-    //     }
-    // }
-
-    const handleGoogleLogin = () => {
-        // 1) 보낼 메시지 규격(당신 코드 프리뷰 구조와 동일)
-        const message = { type: "START_SIGNIN", payload: { provider: "google" } };
-
-        // 2) (선택) 디버그 로그 이벤트 남기기 — 기존 패턴 재사용
+        // 디버그 이벤트(화면에 표시용)
         window.dispatchEvent(
             new MessageEvent("message", {
                 data: JSON.stringify({ type: "SEND_DEBUG", payload: message }),
             })
         );
 
-        // 3) 실제 앱(안드로이드/아이오에스 브리지)로 전송
+        // 실제 앱으로 전송
         postToApp(message);
 
-        // 4) WebView 환경이 아닐 때 안내
+        // WebView 환경이 아닐 때는 화면에 경고를 남김(알림창 X)
         if (
             !window.ReactNativeWebView?.postMessage &&
             !window.webkit?.messageHandlers?.appBridge?.postMessage
         ) {
-            alert("Google 로그인 기능을 사용할 수 없습니다.");
+            setLastResult({
+                type: "WARN",
+                payload: { message: `${provider} 로그인 기능을 사용할 수 없는 환경입니다.` },
+                at: Date.now(),
+            });
         }
     };
 
-    const handleKakaoLogin = () => {
-        // 1) 보낼 메시지 규격(당신 코드 프리뷰 구조와 동일)
-        const message = { type: "START_SIGNIN", payload: { provider: "kakao" } };
-
-        // 2) (선택) 디버그 로그 이벤트 남기기 — 기존 패턴 재사용
-        window.dispatchEvent(
-            new MessageEvent("message", {
-                data: JSON.stringify({ type: "SEND_DEBUG", payload: message }),
-            })
-        );
-
-        // 3) 실제 앱(안드로이드/아이오에스 브리지)로 전송
-        postToApp(message);
-
-        // 4) WebView 환경이 아닐 때 안내
-        if (
-            !window.ReactNativeWebView?.postMessage &&
-            !window.webkit?.messageHandlers?.appBridge?.postMessage
-        ) {
-            alert("Google 로그인 기능을 사용할 수 없습니다.");
-        }
-    };
-
-    // const handleNoRoute = () => {
-    //     console.log(1);
-    // }
-
-
+    const handleGoogleLogin = () => startSignin("google");
+    const handleKakaoLogin = () => startSignin("kakao");
+    // const handleNaverLogin = () => startSignin("naver");
 
     return (
         <div className="flex flex-col min-h-screen px-6 pb-32">
@@ -158,7 +102,7 @@ const AdsRegistStep1 = ({ onNext }) => {
                         className="relative flex items-center w-full py-3 border border-gray-200 rounded-xl bg-white hover:bg-gray-100 transition"
                         onClick={handleNaverLogin}
                     >
-                        <img src={naver} alt="kakao Logo" className="absolute left-4" />
+                        <img src={naver} alt="naver Logo" className="absolute left-4" />
                         <span className="mx-auto text-gray-400">네이버 아이디로 시작하기</span>
                     </button> */}
 
@@ -170,7 +114,6 @@ const AdsRegistStep1 = ({ onNext }) => {
                         <img src={google} alt="google Logo" className="absolute left-4" />
                         <span className="mx-auto text-gray-400">구글 아이디로 시작하기</span>
                     </button>
-
 
                     {/* <button
                         type="button"
@@ -193,6 +136,41 @@ const AdsRegistStep1 = ({ onNext }) => {
                 >
                     {isOK ? "다음" : "로그인 후 진행"}
                 </button>
+            </div>
+
+            {/* ✅ 하단 디버그 패널: 결과/로그를 alert 대신 화면에 표시 */}
+            <div className="fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:w-[420px] bg-white border border-gray-200 rounded-xl shadow-lg p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                    <div className="text-sm font-semibold">브리지 결과창</div>
+                    <div className="text-[11px] px-2 py-[3px] rounded-full bg-gray-100 text-gray-600">
+                        {isOK ? "브리지 연결 OK" : "브리지 연결 대기"}
+                    </div>
+                </div>
+
+                {/* 마지막 결과 */}
+                <div>
+                    <div className="text-xs text-gray-500 mb-1">Last Result</div>
+                    <pre className="text-xs bg-[#0f172a] text-gray-200 rounded-lg p-3 overflow-x-auto max-h-48">
+                        {lastResult ? JSON.stringify({
+                            type: lastResult.type,
+                            payload: lastResult.payload,
+                            at: new Date(lastResult.at).toLocaleString(),
+                        }, null, 2) : "// 아직 결과가 없습니다"}
+                    </pre>
+                </div>
+
+                {/* 최근 전송(SEND_DEBUG) */}
+                <div>
+                    <div className="text-xs text-gray-500 mb-1">Recent Sends (max 10)</div>
+                    <pre className="text-xs bg-[#111827] text-gray-200 rounded-lg p-3 overflow-x-auto max-h-40">
+                        {debugSends.length
+                            ? JSON.stringify(debugSends.map(i => ({
+                                at: new Date(i.at).toLocaleTimeString(),
+                                payload: i.payload,
+                            })), null, 2)
+                            : "// 보낸 메시지 로그가 없습니다"}
+                    </pre>
+                </div>
             </div>
         </div>
     );

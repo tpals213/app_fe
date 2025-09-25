@@ -20,10 +20,7 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
           alert("구글 로그인 토큰이 비어 있습니다. 다시 시도해 주세요.");
           return;
         }
-        // alert(googleIdToken)
-        // alert(localStorage.getItem("install_id"))
-        // alert(localStorage.getItem("device_token"))
-        // alert(email)
+
         // ⚠️ 백엔드가 현재 기대하는 키 이름 유지: google_access_token
         const { data } = await axios.post(
           `${API}/ads/login/google`,
@@ -50,7 +47,7 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
           provider,
           type,
         } = user;
-        // alert(userId)
+
         localStorage.setItem("user_id", userId || "");
         localStorage.setItem("store_business_number", storeBusinessNumber || "");
 
@@ -76,11 +73,7 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
         await resumeAndRoute?.();
       } catch (err) {
         console.error("구글 로그인 처리 실패:", err);
-        const msg =
-          err?.response?.data?.detail ||
-          err?.message ||
-          "구글 로그인에 실패했습니다. 다시 시도해 주세요.";
-        alert(msg);
+
       }
     };
 
@@ -113,11 +106,7 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
         await resumeAndRoute?.();
       } catch (err) {
         console.error("카카오 로그인 처리 실패:", err);
-        const msg =
-          err?.response?.data?.detail ||
-          err?.message ||
-          "카카오 로그인에 실패했습니다. 다시 시도해 주세요.";
-        alert(msg);
+
       }
     };
 
@@ -136,20 +125,8 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
 
       if (p.provider === "google" || p.provider === "kakao") {
         if (p.success) {
-          const lines = [
-            "✅ Google 로그인 성공",
-            "",
-            "[핵심 정보]",
-            `provider : ${p.provider}`,
-            `id_token : ${p.id_token}`,
-            `uid      : ${p.user?.uid ?? "-"}`,
-            `email    : ${p.user?.email ?? "-"}`,
-            `name     : ${p.user?.displayName ?? "-"}`,
-            `photoURL : ${p.user?.photoURL ?? "-"}`,
-            `expires  : ${fmtTime(p.expires_at)}`,
-            "",
-          ];
-          // alert(lines.join("\n"));
+          
+
 
           const googleIdToken = p.user?.uid || null;
           const kakaoAccessToken = p.user?.provider_id || null;
@@ -160,32 +137,19 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
           // 2) 공급자별로 기존 컴플리트 함수 재사용 → 서버 전송 + 토큰저장 + 라우팅
           if (p.provider === "google" && window.googleLoginComplete && googleIdToken) {
             window.googleLoginComplete(googleIdToken, email);
-            return; // (선택) 디버그 alert 생략
+            return; 
           }
           if (p.provider === "kakao" && window.kakaoLoginComplete && kakaoAccessToken) {
             window.kakaoLoginComplete(kakaoAccessToken, kakaoEmail);
-            return; // (선택) 디버그 alert 생략
+            return; 
           }
 
           // 토큰이 비어있으면 에러 안내
-          if (p.provider === "google" && !googleIdToken) alert("구글 토큰이 비어 있습니다.");
-          if (p.provider === "kakao" && !kakaoAccessToken) alert("카카오 토큰이 비어 있습니다.");
+
 
           return;
         } else {
-          const lines = [
-            "❌ Google 로그인 실패",
-            "",
-            `code    : ${p?.error_code ?? "-"}`,
-            `message : ${p?.error_message ?? "-"}`,
-            "",
-            "[payload 원본]",
-            pretty(p),
-            "",
-            "[전체 메시지]",
-            pretty(msg),
-          ];
-          alert(lines.join("\n"));
+
         }
       }
     });
