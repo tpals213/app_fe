@@ -10,7 +10,7 @@ import { addAppMessageListener, postToApp } from "../../../../bridges/appBridge"
 import axios from "axios";
 import useStrictBackBlock from "../../../../bridges/useStrictBackBlock";
 import useCaptureSafe from "../../../../hooks/useCaptureSafe";
-import { withCaptureGuards } from "../../../../hooks/captureDebug";
+import { withCaptureGuards, getCapturePreset, getCaptureScale } from "../../../../hooks/captureDebug";
 
 const channelMap = {
     "1": "카카오톡",
@@ -272,18 +272,22 @@ const ManualMarketingCameraResult = () => {
                 templateElement.appendChild(couponEl);
                 await nextFrame();
             }
-            const templateId = `template_${titlePath}_${useOptionPath}_${index}`;
-            const fallbackSrc = imageSrc; // 원본 base64 (이미 있으니 그대로)
 
             // const canvas = await toCanvas(templateElement, {
             //     cacheBust: true,
             // });
+
+            const { width, height } = getCapturePreset(useOptionPath);
+            const scale = getCaptureScale();
 
             const canvas = await withCaptureGuards({
                 templateId: `template_${titlePath}_${useOptionPath}_${index}`,
                 fallbackSrc: imageSrc, // 원본 base64
                 captureFn: (el) => toCanvas(el, { cacheBust: true, useCORS: true }),
                 debugLabel: "Manual.onUpload",
+                targetWidth: width,               // ← 격리 캡처 크기
+                targetHeight: height,
+                scale,                        // 메모리 부족 시 1~1.5로
                 runSerializationProbe: true,
                 runPixelProbe: true,
             });

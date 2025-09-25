@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Pagination } from "swiper/modules";
 import "swiper/css";
@@ -6,8 +6,7 @@ import "swiper/css/pagination";
 import { toCanvas } from "html-to-image";
 import Save from "../../../../assets/image/icon/download.png"
 import Saved from "../../../../assets/image/icon/download_reverse.png"
-import useCaptureSafe from "../../../../hooks/useCaptureSafe"
-import { withCaptureGuards } from "../../../../hooks/captureDebug";
+import { withCaptureGuards, getCapturePreset, getCaptureScale } from "../../../../hooks/captureDebug";
 
 
 // title, useOption 값에 따라 폴더명을 변환하는 매핑 객체
@@ -31,6 +30,7 @@ const useOptionMap = {
 };
 
 const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, checkedBox, handleImageClick, storeName, roadName, weather, tag, weekday }) => {
+  const swiperRef = useRef(null)
   const [templates, setTemplates] = useState([]);
   const [savedMap, setSavedMap] = useState({});
 
@@ -42,7 +42,6 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
   const folderTitle = titleMap[title] || title;
   const folderUseOption = useOptionMap[useOption] || useOption;
   const couponImgUrl = require("../../../../assets/image/icon/coupon.png");
-  const { withCaptureSafe } = useCaptureSafe();
 
   useEffect(() => {
     const loadTemplates = async () => {
@@ -156,6 +155,30 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
     let cursorElements = null;
     let editableElements = null;
 
+
+    function getActiveTemplateRoot({ titlePath, useOptionPath, index }) {
+      // 1) 활성 슬라이드 엘리먼트 얻기
+      const activeSlide =
+        document.querySelector(".swiper-slide-duplicate-active") ||
+        document.querySelector(".swiper-slide-active");
+      if (!activeSlide) return null;
+
+      // 2) 이 슬라이드 내부에서만 루트를 찾는다
+      //    2-1) 고유 id 패턴이 있다면 우선 시도
+      const byId = activeSlide.querySelector(
+        `#template_${titlePath}_${useOptionPath}_${index}`
+      );
+      if (byId) return byId;
+
+      //    2-2) data-마커가 있다면(권장) 그것도 시도
+      const byMarker = activeSlide.querySelector('[data-capture-root="1"]');
+      if (byMarker) return byMarker;
+
+      //    2-3) 마지막 수단: 템플릿 루트로 추정되는 최상위 div
+      //         (필요 시 템플릿에 공통 클래스/마커를 추가해 정확도를 높이세요)
+      return activeSlide.querySelector("[id^='template_']") || null;
+    }
+
     try {
       if (id === 0) {
         // ✅ 원본도 템플릿과 동일하게: Base64로 네이티브에 전달
@@ -188,7 +211,13 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
         }
       } else {
         // 템플릿 캡처 → dataURL(JPEG) 생성
-        const templateElement = document.getElementById(`template_${titlePath}_${useOptionPath}_${index}`);
+        // const templateElement = document.getElementById(`template_${titlePath}_${useOptionPath}_${index}`);
+        const templateElement = getActiveTemplateRoot({
+          titlePath,
+          useOptionPath,
+          index,
+        });
+
         if (!templateElement) {
           console.error("템플릿 요소를 찾을 수 없습니다.");
           return;
@@ -220,24 +249,44 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
           templateElement.appendChild(iconElement);
         }
 
-        const canvas = await withCaptureGuards({
-          templateId: `template_${titlePath}_${useOptionPath}_${index}`,
-          fallbackSrc: imageTemplateList[0],  // 원본 base64
-          captureFn: (el) => toCanvas(el, {
-            cacheBust: true,
-            useCORS: true,
-            width: el.offsetWidth * 2,
-            height: el.offsetHeight * 2,
-            style: { transform: "scale(2)", transformOrigin: "top left" },
-          }),
-          debugLabel: "AdsSwiper.onSave",
-          runSerializationProbe: true, // 첫 진단 땐 On
-          runPixelProbe: true,         // 첫 진단 땐 On
-        });
+        const { width, height } = getCapturePreset(useOptionPath);
+        const scale = getCaptureScale();
+
+        const prevId = templateElement.id;
+        const tempId = `capture_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+        templateElement.id = tempId;
+
+        let canvas;
+
+        try {
+          canvas = await withCaptureGuards({
+            templateId: `template_${titlePath}_${useOptionPath}_${index}`,
+            fallbackSrc: imageTemplateList[0],  // 원본 base64
+            captureFn: (el) => toCanvas(el, {
+              cacheBust: true,
+              useCORS: true,
+              width: el.offsetWidth * 2,
+              height: el.offsetHeight * 2,
+              style: { transform: "scale(2)", transformOrigin: "top left" },
+            }),
+            debugLabel: "AdsSwiper.onSave",
+            targetWidth: width,               // ← 격리 캡처 크기
+            targetHeight: height,
+            scale,                        // 메모리 부족 시 1~1.5로
+            runSerializationProbe: true, // 첫 진단 땐 On
+            runPixelProbe: true,         // 첫 진단 땐 On
+          });
+        } catch { 
+          alert("canvas failed")
+        } finally {
+          if (prevId) templateElement.id = prevId;
+          else templateElement.removeAttribute("id");
+        }
 
         // 🔸 PNG 대신 JPEG로 압축 (브릿지 안정성/용량 ↓)
         const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
         const filename = `template_image_${index}_${Date.now()}.jpg`;
+
         // RN(WebView)로 전송
         if (window.ReactNativeWebView?.postMessage) {
           window.ReactNativeWebView.postMessage(
@@ -307,6 +356,7 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
           const id = index === 0 ? 0 : templates[index - 1]?.id; // 첫 슬라이드는 원본이므로 id 0
           handleImageClick(id); // ✅ 자동 실행
         }} //onSlideChange 추가됨
+        onSwiper={(swiper) => (swiperRef.current = swiper)}
       >
         {/* 원본 이미지 */}
         <SwiperSlide key={0}>
