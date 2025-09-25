@@ -20,12 +20,12 @@ export const waitTwoFrames = () =>
 export function emitDebug(message, where = "capture") {
   const text = `[${where}] ${String(message)}`;
   if (externalDebugHandler) {
-    try { externalDebugHandler(text, where); return; } catch {}
+    try { externalDebugHandler(text, where); return; } catch { }
   }
   try {
     const short = text.length > 1200 ? text.slice(0, 1200) + "..." : text;
     alert(short);
-  } catch {}
+  } catch { }
 }
 
 /* -------------------- 기본 점검/세이프모드 -------------------- */
@@ -146,18 +146,18 @@ export function probePixels(canvas, el, selector = ".photo-layer", label = "prob
   const N = w * h;
 
   for (let i = 0; i < data.length; i += 4) {
-    const r = data[i], g = data[i+1], b = data[i+2], a = data[i+3];
+    const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
     sumA += a;
-    sumLuma += (0.2126*r + 0.7152*g + 0.0722*b);
+    sumLuma += (0.2126 * r + 0.7152 * g + 0.0722 * b);
   }
   const meanA = sumA / N;
 
   // 분산(단색 판정)
   const meanL = sumLuma / N;
   for (let i = 0; i < data.length; i += 4) {
-    const l = 0.2126*data[i] + 0.7152*data[i+1] + 0.0722*data[i+2];
+    const l = 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
     const d = l - meanL;
-    sumVar += d*d;
+    sumVar += d * d;
   }
   const varL = sumVar / N;
 
@@ -179,30 +179,87 @@ export async function captureWithHtml2Canvas(el, opts = {}) {
   return html2canvas(el, { useCORS, backgroundColor, scale });
 }
 
+/* -------------------- html2canvas 보완 -------------------- */
+// 폰트/이미지 준비 + 고립된 클론으로 html2canvas 캡처
+export async function captureIsolatedWithHtml2Canvas(
+  el,
+  { width, height, scale = 2 } = {}
+) {
+  // 1) 폰트 로딩 대기
+  try { if (document.fonts?.ready) await document.fonts.ready; } catch { }
+
+  // 2) 고립 컨테이너 생성
+  const holder = document.createElement("div");
+  holder.style.position = "fixed";
+  holder.style.inset = "0";
+  holder.style.zIndex = "999999";
+  holder.style.pointerEvents = "none";
+  holder.style.background = "transparent";
+  holder.style.overflow = "visible";
+  holder.style.visibility = "hidden"; // 렌더는 하되 사용자에게 보이지 않음
+  document.body.appendChild(holder);
+
+  // 3) 템플릿 클론
+  const clone = el.cloneNode(true);
+  if (width) clone.style.width = `${width}px`;
+  if (height) clone.style.height = `${height}px`;
+  clone.style.transform = "none";
+  clone.style.willChange = "auto";
+  holder.appendChild(clone);
+
+  // 4) 한두 프레임 대기(웹폰트/이미지 디코드 안정화)
+  await new Promise((r) =>
+    requestAnimationFrame(() => requestAnimationFrame(r))
+  );
+
+  // 5) html2canvas
+  const html2canvas = (await import("html2canvas")).default;
+  const rect = clone.getBoundingClientRect();
+  const canvas = await html2canvas(clone, {
+    useCORS: true,
+    backgroundColor: null,
+    scale,
+    width: width || rect.width,
+    height: height || rect.height,
+    removeContainer: true,
+  });
+
+  // 6) 정리
+  holder.remove();
+  return canvas;
+}
+
 /**
  * 가드 + 진단 + 폴백:
  *  1) (선택) 직렬화/픽셀 진단
  *  2) html-to-image 시도 (captureFn)
- *  3) 실패 or 픽셀 누락 의심 → html2canvas 폴백
+ *  3) 실패 or 픽셀 누락 의심 → html2canvas(격리 클론) 폴백
  */
 export async function withCaptureGuards({
+  elOverride,
   templateId,
   fallbackSrc,
-  captureFn,                       // (el) => Promise<HTMLCanvasElement>
-  useFallbackHtml2Canvas = true,   // 실패 시에만 폴백
-  preferHtml2CanvasOnIOS = false,  // iOS에서 처음부터 html2canvas 사용(기본 off)
+  captureFn,                        // (el) => Promise<HTMLCanvasElement>
+  useFallbackHtml2Canvas = true,    // 실패 시에만 폴백
+  preferHtml2CanvasOnIOS = false,   // iOS에서 처음부터 html2canvas 사용
   debugLabel = "withCaptureGuards",
-  runSerializationProbe = true,    // 진단: toSvg 검사
-  runPixelProbe = true,            // 진단: 픽셀 검사
+  runSerializationProbe = true,     // 진단: toSvg 검사
+  runPixelProbe = true,             // 진단: 픽셀 검사
+  targetWidth,                      // ← 추가: 격리 캡처 크기(예: 1024)
+  targetHeight,                     // ← 추가: 격리 캡처 크기(예: 1024)
+  scale = 2,                        // ← 추가: 격리 캡처 스케일
 }) {
-  const { ok, el, errors } = validateTemplateTarget(templateId);
+  let el = elOverride || null;
+  let errors = [];
+  
   if (!el) {
+    ({ el, errors } = validateTemplateTarget(templateId));
     emitDebug(errors.join("\n"), "validateTemplateTarget");
     throw new Error(errors.join("\n"));
   }
 
   const needSafe = isIOSWebKit();
-  const restore = needSafe ? enableCaptureSafeMode(el, fallbackSrc) : () => {};
+  const restore = needSafe ? enableCaptureSafeMode(el, fallbackSrc) : () => { };
 
   try {
     if (needSafe) await waitTwoFrames();
@@ -212,11 +269,16 @@ export async function withCaptureGuards({
       await probeSerialization(el, "data:image", `${debugLabel}:serialize`);
     }
 
-    // B) iOS에서 곧장 html2canvas로 가고 싶으면
+    // B) iOS에서 곧장 html2canvas(격리)로 가고 싶으면
     if (preferHtml2CanvasOnIOS && isIOSWebKit()) {
-      emitDebug("iOS에서 html2canvas 우선 경로 사용", debugLabel);
-      const canvas = await captureWithHtml2Canvas(el);
-      if (runPixelProbe) probePixels(canvas, el, ".photo-layer", `${debugLabel}:pixels(html2canvas)`);
+      emitDebug("iOS에서 html2canvas(격리) 우선 경로 사용", debugLabel);
+      const canvas = await captureIsolatedWithHtml2Canvas(el, {
+        width: targetWidth,
+        height: targetHeight,
+        scale,
+      });
+      if (runPixelProbe)
+        probePixels(canvas, el, ".photo-layer", `${debugLabel}:pixels(html2canvas)`);
       return canvas;
     }
 
@@ -225,10 +287,15 @@ export async function withCaptureGuards({
     if (runPixelProbe) {
       const px = probePixels(canvas, el, ".photo-layer", `${debugLabel}:pixels(html-to-image)`);
       // 픽셀 누락 의심이면 폴백 실행
-      if ((!px.ok) && useFallbackHtml2Canvas && isIOSWebKit()) {
-        emitDebug("픽셀 누락 의심 → html2canvas 폴백", debugLabel);
-        const fb = await captureWithHtml2Canvas(el);
-        if (runPixelProbe) probePixels(fb, el, ".photo-layer", `${debugLabel}:pixels(fallback)`);
+      if (!px.ok && useFallbackHtml2Canvas && isIOSWebKit()) {
+        emitDebug("픽셀 누락 의심 → html2canvas(격리) 폴백", debugLabel);
+        const fb = await captureIsolatedWithHtml2Canvas(el, {
+          width: targetWidth,
+          height: targetHeight,
+          scale,
+        });
+        if (runPixelProbe)
+          probePixels(fb, el, ".photo-layer", `${debugLabel}:pixels(fallback)`);
         return fb;
       }
     }
@@ -239,12 +306,17 @@ export async function withCaptureGuards({
 
     if (useFallbackHtml2Canvas && isIOSWebKit()) {
       try {
-        const fb = await captureWithHtml2Canvas(el);
-        if (runPixelProbe) probePixels(fb, el, ".photo-layer", `${debugLabel}:pixels(fallback-on-error)`);
-        emitDebug("html2canvas 폴백 성공", debugLabel);
+        const fb = await captureIsolatedWithHtml2Canvas(el, {
+          width: targetWidth,
+          height: targetHeight,
+          scale,
+        });
+        if (runPixelProbe)
+          probePixels(fb, el, ".photo-layer", `${debugLabel}:pixels(fallback-on-error)`);
+        emitDebug("html2canvas(격리) 폴백 성공", debugLabel);
         return fb;
       } catch (fallbackErr) {
-        emitDebug(`html2canvas 폴백도 실패: ${fallbackErr?.message || fallbackErr}`, debugLabel);
+        emitDebug(`html2canvas(격리) 폴백도 실패: ${fallbackErr?.message || fallbackErr}`, debugLabel);
         throw fallbackErr;
       }
     }
@@ -252,4 +324,25 @@ export async function withCaptureGuards({
   } finally {
     restore();
   }
+}
+
+
+/* -------------------- 이미지 비율 적용 -------------------- */
+export function getCapturePreset(useOptionPath) {
+  // iOS 메모리 고려해서 적당한 기본값
+  // 필요하면 1080x1920 → 720x1280 등으로 낮춰도 OK
+  if (useOptionPath === "4to7") {
+    return { width: 1024, height: 1792 }; // 9:16(스토리/카톡)
+  }
+  if (useOptionPath === "1to1") {
+    return { width: 1024, height: 1024 }; // 1:1(피드)
+  }
+  // 그 외 템플릿이 생기면 여기에 추가
+  return { width: undefined, height: undefined }; // DOM 실제 크기 사용
+}
+
+// 스케일은 기기 DPR을 상한 2로 클램프
+export function getCaptureScale() {
+  const dpr = (window.devicePixelRatio || 1);
+  return Math.min(2, Math.max(1, dpr));
 }
