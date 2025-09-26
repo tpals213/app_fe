@@ -25,7 +25,6 @@ const AdsStart = () => {
     const off = addAppMessageListener((msg) => {
       const t = msg?.type;
       const p = msg?.payload || {};
-      alert(t)
 
       // ➋ ACK/INSTALL_INFO에서도 install_id 세팅
       if (t === "WEB_READY_ACK" || t === "INSTALLATION_ID") {
@@ -40,7 +39,6 @@ const AdsStart = () => {
 
       if (t === "PUSH_TOKEN") {
         alert(p.token)
-        alert(p.platform)
         localStorage.setItem("device_token", p.token || "");
       }
     });
