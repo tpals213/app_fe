@@ -7,7 +7,6 @@ import { toCanvas } from "html-to-image";
 import Save from "../../../../assets/image/icon/download.png"
 import Saved from "../../../../assets/image/icon/download_reverse.png"
 import { withCaptureGuards, getCapturePreset, getCaptureScale } from "../../../../hooks/captureDebug";
-import useSafeDomCapture from "../../../../hooks/useSafeDomCapture";
 
 
 // title, useOption 값에 따라 폴더명을 변환하는 매핑 객체
@@ -42,7 +41,6 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
   const folderTitle = titleMap[title] || title;
   const folderUseOption = useOptionMap[useOption] || useOption;
   const couponImgUrl = require("../../../../assets/image/icon/coupon.png");
-  const { captureAsJpeg } = useSafeDomCapture();
 
   useEffect(() => {
     const loadTemplates = async () => {
@@ -220,14 +218,30 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
           templateElement.appendChild(iconElement);
         }
 
-        const { width, height } = getCapturePreset(useOptionPath);
+        const { width, height} = getCapturePreset(useOptionPath);
+        const scale = getCaptureScale();
 
-        // JPEG로 압축
-        const dataUrl = await captureAsJpeg(templateElement, {
-          width, height, scale: 1.5, quality: 0.9
+        const canvas = await withCaptureGuards({
+          templateId: `template_${titlePath}_${useOptionPath}_${index}`,
+          fallbackSrc: imageTemplateList[0],  // 원본 base64
+          captureFn: (el) => toCanvas(el, {
+            cacheBust: true,
+            useCORS: true,
+            width: el.offsetWidth * 2,
+            height: el.offsetHeight * 2,
+            style: { transform: "scale(2)", transformOrigin: "top left" },
+          }),
+          debugLabel: "AdsSwiper.onSave",
+          targetHeight: height,
+          targetWidth: width,
+          scale,
+          runSerializationProbe: true, // 첫 진단 땐 On
+          runPixelProbe: true,         // 첫 진단 땐 On
         });
-        const filename = `template_image_${index}_${Date.now()}.jpg`;
 
+        // 🔸 PNG 대신 JPEG로 압축 (브릿지 안정성/용량 ↓)
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
+        const filename = `template_image_${index}_${Date.now()}.jpg`;
         // RN(WebView)로 전송
         if (window.ReactNativeWebView?.postMessage) {
           window.ReactNativeWebView.postMessage(
