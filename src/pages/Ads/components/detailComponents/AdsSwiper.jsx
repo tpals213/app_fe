@@ -239,7 +239,6 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
           runPixelProbe: true,         // 첫 진단 땐 On
         });
 
-        // 🔸 PNG 대신 JPEG로 압축 (브릿지 안정성/용량 ↓)
         const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
         const filename = `template_image_${index}_${Date.now()}.jpg`;
         // RN(WebView)로 전송

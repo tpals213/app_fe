@@ -127,7 +127,7 @@ const AdsMain = () => {
         if (incoming == null || incoming === tab) return;   // 동일 탭이면 무시
         setTab(incoming);                                   // 한 번만 반영
         navigate(".", { replace: true, state: null });
-    }, [location.state]);
+    }, [location.state?.tab, tab, navigate]);
 
 
     const handleTabChange = async (newTab) => {
@@ -161,7 +161,7 @@ const AdsMain = () => {
                     window.Android.openExternalLink(REPORT_URL);
                 } else {
                     // ✅ 일반 브라우저 환경
-                    window.open(REPORT_URL, "_blank");
+                    window.open(REPORT_URL, '_blank', 'noopener,noreferrer');
                 }
 
             } catch (error) {
