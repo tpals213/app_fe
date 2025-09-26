@@ -240,6 +240,14 @@ export async function captureIsolatedWithHtml2Canvas(
   clone.style.willChange = "auto";
   holder.appendChild(clone);
 
+  await Promise.all(
+    [...clone.querySelectorAll('img')].map(img => {
+      img.setAttribute('crossorigin', 'anonymous');
+      if (img.complete && img.naturalWidth) return;
+      return img.decode?.().catch(() => { });
+    })
+  );
+
   // 4) 한두 프레임 대기(웹폰트/이미지 디코드 안정화)
   await new Promise((r) =>
     requestAnimationFrame(() => requestAnimationFrame(r))
@@ -250,8 +258,10 @@ export async function captureIsolatedWithHtml2Canvas(
   const rect = clone.getBoundingClientRect();
   const canvas = await html2canvas(clone, {
     useCORS: true,
-    backgroundColor: null,
-    scale,
+    allowTaint: false,
+    foreignObjectRendering: false,       // ★ iOS 핵심
+    backgroundColor: '#ffffff',          // 투명→검은 JPG 방지
+    scale: Math.min(scale, 1.5),         // WKWebView 안정화
     width: width || rect.width,
     height: height || rect.height,
     removeContainer: true,
@@ -273,7 +283,7 @@ export async function withCaptureGuards({
   fallbackSrc,
   captureFn,                        // (el) => Promise<HTMLCanvasElement>
   useFallbackHtml2Canvas = true,    // 실패 시에만 폴백
-  preferHtml2CanvasOnIOS = false,   // iOS에서 처음부터 html2canvas 사용
+  preferHtml2CanvasOnIOS = true,   // iOS에서 처음부터 html2canvas 사용
   debugLabel = "withCaptureGuards",
   runSerializationProbe = true,     // 진단: toSvg 검사
   runPixelProbe = true,             // 진단: 픽셀 검사
