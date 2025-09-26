@@ -173,19 +173,19 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
 
           return;
         } else {
-          const lines = [
-            "❌ Google 로그인 실패",
-            "",
-            `code    : ${p?.error_code ?? "-"}`,
-            `message : ${p?.error_message ?? "-"}`,
-            "",
-            "[payload 원본]",
-            pretty(p),
-            "",
-            "[전체 메시지]",
-            pretty(msg),
-          ];
-          alert(lines.join("\n"));
+          // const lines = [
+          //   "❌ Google 로그인 실패",
+          //   "",
+          //   `code    : ${p?.error_code ?? "-"}`,
+          //   `message : ${p?.error_message ?? "-"}`,
+          //   "",
+          //   "[payload 원본]",
+          //   pretty(p),
+          //   "",
+          //   "[전체 메시지]",
+          //   pretty(msg),
+          // ];
+          alert("❌ Google 로그인 실패");
         }
       }
     });
