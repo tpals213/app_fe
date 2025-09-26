@@ -174,7 +174,7 @@ const MyPage = ({ data }) => {
 
         try {
             const response = await axios.post(
-                `${process.env.REACT_APP_FASTAPI_ADS_URL}/user/delete`,
+                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/user/delete`,
                 payload,
                 { headers: { "Content-Type": "application/json" } }
             );
