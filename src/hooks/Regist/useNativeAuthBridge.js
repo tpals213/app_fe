@@ -139,6 +139,8 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
 
       // payload가 없을 수도 있으니 양쪽 모두 대비
       const p = msg.payload ?? msg;
+      alert(p.provider)
+
 
       // 보기 좋게 출력용
       const pretty = (obj) => {
@@ -149,9 +151,7 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
 
       if (p.provider === "google" || p.provider === "kakao") {
         if (p.success) {
-          
-
-
+          alert(p.success)
           const googleIdToken = p.user?.uid || null;
           const kakaoAccessToken = p.user?.provider_id || null;
 
@@ -161,11 +161,11 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
           // 2) 공급자별로 기존 컴플리트 함수 재사용 → 서버 전송 + 토큰저장 + 라우팅
           if (p.provider === "google" && window.googleLoginComplete && googleIdToken) {
             window.googleLoginComplete(googleIdToken, email);
-            return; 
+            return;
           }
           if (p.provider === "kakao" && window.kakaoLoginComplete && kakaoAccessToken) {
             window.kakaoLoginComplete(kakaoAccessToken, kakaoEmail);
-            return; 
+            return;
           }
 
           // 토큰이 비어있으면 에러 안내
