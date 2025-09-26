@@ -98,7 +98,6 @@ const AdsPermission = () => {
             }
             if (msg?.type === "INSTALLATION_ID") {
                 const { install_id } = msg.payload || {};
-                alert(install_id);
                 if (install_id) localStorage.setItem("install_id", install_id);
             }
         });
