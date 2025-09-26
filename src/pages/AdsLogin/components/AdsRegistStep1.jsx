@@ -6,6 +6,7 @@ import google from "../../../assets/image/login/google_icon.png";
 import apple from "../../../assets/image/login/apple_icon.png";
 import { postToApp } from "../../../bridges/appBridge";
 import useNativeAuthBridge from "../../../hooks/Regist/useNativeAuthBridge";
+import AuthDebugPanelInline  from "./detailComponents/AuthDebugPanelInline";
 
 const AdsRegistStep1 = ({ onNext, session, isAuthed, loading, error }) => {
     const { isOK } = useNativeAuthBridge({ resumeAndRoute: () => { } });
@@ -126,6 +127,7 @@ const AdsRegistStep1 = ({ onNext, session, isAuthed, loading, error }) => {
                     </button>
                 </div>
             </div>
+            <AuthDebugPanelInline session={session} isAuthed={isAuthed} loading={loading} error={error} />
 
             {/* 다음(로컬 이동) — 필요 시 유지 */}
             <div className="pt-8">
