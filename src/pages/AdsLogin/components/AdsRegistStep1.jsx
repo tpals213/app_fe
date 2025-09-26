@@ -3,7 +3,7 @@ import Icon from "../../../assets/image/icon/wizMarket_icon.png";
 import kakao from "../../../assets/image/login/kakao_icon.png";
 import google from "../../../assets/image/login/google_icon.png";
 // import naver from "../../../assets/image/login/naver_icon.png";
-// import apple from "../../../assets/image/login/apple_icon.png";
+import apple from "../../../assets/image/login/apple_icon.png";
 import { postToApp } from "../../../bridges/appBridge";
 import useNativeAuthBridge from "../../../hooks/Regist/useNativeAuthBridge";
 
@@ -71,6 +71,7 @@ const AdsRegistStep1 = ({ onNext, session, isAuthed, loading, error }) => {
     const handleGoogleLogin = () => startSignin("google");
     const handleKakaoLogin = () => startSignin("kakao");
     // const handleNaverLogin = () => startSignin("naver");
+    const handleAppleLogin = () => startSignin("apple");
 
     return (
         <div className="flex flex-col min-h-screen px-6 pb-32">
@@ -115,14 +116,14 @@ const AdsRegistStep1 = ({ onNext, session, isAuthed, loading, error }) => {
                         <span className="mx-auto text-gray-400">구글 아이디로 시작하기</span>
                     </button>
 
-                    {/* <button
+                    <button
                         type="button"
                         className="relative flex items-center w-full py-3 border border-gray-200 rounded-xl bg-white hover:bg-gray-100 transition"
-                        onClick={handleNoRoute}
+                        onClick={handleAppleLogin}
                     >
                         <img src={apple} alt="google Logo" className="absolute left-4" />
                         <span className="mx-auto text-gray-400">애플 아이디로 시작하기</span>
-                    </button> */}
+                    </button>
                 </div>
             </div>
 
