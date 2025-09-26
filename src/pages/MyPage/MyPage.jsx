@@ -19,7 +19,8 @@ const MyPage = ({ data }) => {
     const [info, setInfo] = useState({})
     const [records, setRecords] = useState([]);
     const [ticketInfo, setTicketInfo] = useState([]);
-    
+    const [isDeleting, setIsDeleting] = useState(false);
+
     const [channelCounts, setChannelCounts] = useState({
         kakao: 0,
         instagram: 0,
@@ -58,7 +59,7 @@ const MyPage = ({ data }) => {
                     // setGender(response.data.info.gender);
                     setRegisterTag(response.data.info.register_tag);
                     setInfo(response.data.info);
-                    
+
                 }
                 // console.log(response.data)
                 const { ticket_name, token_amount } = response.data.ticket_info;
@@ -163,36 +164,71 @@ const MyPage = ({ data }) => {
         navigate("/myInfo", { state: { info, roadName } });
     };
 
+    const handleDeleteUser = async () => {
+        if (isDeleting) return;
+        if (!window.confirm("정말 탈퇴하시겠습니까? 탈퇴 후 복구할 수 없습니다.")) return;
+
+        setIsDeleting(true);
+
+        const payload = { user_id: userId };
+
+        try {
+            const response = await axios.post(
+                `${process.env.REACT_APP_FASTAPI_ADS_URL}/user/delete`,
+                payload,
+                { headers: { "Content-Type": "application/json" } }
+            );
+
+            const ok = response?.data?.success === true;
+
+            if (ok) {
+                // 1) 네이티브 세션 종료(베스트 에포트)
+                try { postToApp({ type: "START_SIGNOUT" }); } catch { }
+
+                // 2) 웹 자동로그인 전부 제거
+                try {
+                    if (axios?.defaults?.headers?.common?.Authorization) {
+                        delete axios.defaults.headers.common.Authorization;
+                    }
+                } catch { }
+                localStorage.removeItem("access_token");
+                localStorage.removeItem("refresh_token");
+                localStorage.removeItem("user_id");
+                localStorage.removeItem("store_business_number");
+                sessionStorage.removeItem("naver_oauth_state");
+                sessionStorage.removeItem("naver_redirect_uri");
+
+                alert("탈퇴가 완료되었습니다. 모든 기기에서 로그아웃됩니다.");
+                // 3) 라우팅
+                navigate("/ads/register", { replace: true });
+            } else {
+                const msg = response?.data?.message || "탈퇴 처리에 실패했습니다. 잠시 후 다시 시도해주세요.";
+                alert(msg);
+            }
+        } catch (error) {
+            // 서버가 200 외 상태코드를 준 경우
+            if (error?.response) {
+                const apiMsg =
+                    error.response?.data?.detail ||
+                    error.response?.data?.message ||
+                    "서버 오류가 발생했습니다.";
+                alert(apiMsg + ` (코드: ${error.response.status})`);
+            }
+            // 요청은 갔지만 응답이 없는 경우(네트워크/타임아웃)
+            else if (error?.request) {
+                alert("네트워크 오류로 탈퇴 요청에 실패했습니다. 인터넷 연결을 확인한 후 다시 시도해주세요.");
+            }
+            // 그 외 런타임 에러
+            else {
+                alert("알 수 없는 오류가 발생했습니다. 잠시 후 다시 시도해주세요.");
+                console.error("탈퇴 처리 중 오류:", error);
+            }
+        } finally {
+            setIsDeleting(false);
+        }
+    };
 
 
-
-    // const formatPhone = (rawPhone) => {
-    //     if (!rawPhone) return "000-0000-0000";
-
-    //     const digits = rawPhone.replace(/\D/g, "");
-
-    //     if (digits.length === 11) {
-    //         // 01012345678 -> 010-1234-5678
-    //         return `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7)}`;
-    //     } else if (digits.length === 10) {
-    //         // 0212345678 -> 02-1234-5678 or 0311234567 -> 031-123-4567
-    //         return `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`;
-    //     } else {
-    //         return "000-0000-0000"; // fallback
-    //     }
-    // };
-
-    // const formatBirth = (birth) => {
-    //     const birthStr = String(birth);  // 숫자여도 문자열로 변환
-    //     if (!birthStr || birthStr.length !== 6) return "";
-
-    //     const yearPrefix = parseInt(birthStr.slice(0, 2), 10) <= 25 ? "20" : "19";
-    //     const year = yearPrefix + birthStr.slice(0, 2);
-    //     const month = birthStr.slice(2, 4);
-    //     const day = birthStr.slice(4, 6);
-
-    //     return `${year}년 ${month}월 ${day}일`;
-    // };
 
 
     return (
@@ -369,6 +405,18 @@ const MyPage = ({ data }) => {
                     className="w-full flex justify-between items-center text-sm text-black px-2 py-2"
                 >
                     <span>로그아웃</span>
+                    <FiChevronRight className="text-lg text-black" />
+                </button>
+            </div>
+
+
+            <div className="flex-1 bg-gray-100 py-2 px-6"></div>
+            <div className="pt-2">
+                <button
+                    onClick={handleDeleteUser}
+                    className="w-full flex justify-between items-center text-sm text-black px-2 py-2"
+                >
+                    <span>회원탈퇴</span>
                     <FiChevronRight className="text-lg text-black" />
                 </button>
             </div>
