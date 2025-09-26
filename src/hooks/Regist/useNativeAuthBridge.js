@@ -21,8 +21,8 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
           return;
         }
         // alert(googleIdToken)
-        // alert(localStorage.getItem("install_id"))
-        // alert(localStorage.getItem("device_token"))
+        alert(localStorage.getItem("install_id"))
+        alert(localStorage.getItem("device_token"))
         // alert(email)
         // ⚠️ 백엔드가 현재 기대하는 키 이름 유지: google_access_token
         const { data } = await axios.post(
@@ -140,6 +140,7 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
       // payload가 없을 수도 있으니 양쪽 모두 대비
       const p = msg.payload ?? msg;
 
+
       // 보기 좋게 출력용
       const pretty = (obj) => {
         try { return JSON.stringify(obj, null, 2); }
@@ -149,9 +150,6 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
 
       if (p.provider === "google" || p.provider === "kakao") {
         if (p.success) {
-          
-
-
           const googleIdToken = p.user?.uid || null;
           const kakaoAccessToken = p.user?.provider_id || null;
 
@@ -161,11 +159,11 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
           // 2) 공급자별로 기존 컴플리트 함수 재사용 → 서버 전송 + 토큰저장 + 라우팅
           if (p.provider === "google" && window.googleLoginComplete && googleIdToken) {
             window.googleLoginComplete(googleIdToken, email);
-            return; 
+            return;
           }
           if (p.provider === "kakao" && window.kakaoLoginComplete && kakaoAccessToken) {
             window.kakaoLoginComplete(kakaoAccessToken, kakaoEmail);
-            return; 
+            return;
           }
 
           // 토큰이 비어있으면 에러 안내
@@ -173,19 +171,19 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
 
           return;
         } else {
-          // const lines = [
-          //   "❌ Google 로그인 실패",
-          //   "",
-          //   `code    : ${p?.error_code ?? "-"}`,
-          //   `message : ${p?.error_message ?? "-"}`,
-          //   "",
-          //   "[payload 원본]",
-          //   pretty(p),
-          //   "",
-          //   "[전체 메시지]",
-          //   pretty(msg),
-          // ];
-          alert("❌ Google 로그인 실패");
+          const lines = [
+            "❌ Google 로그인 실패",
+            "",
+            `code    : ${p?.error_code ?? "-"}`,
+            `message : ${p?.error_message ?? "-"}`,
+            "",
+            "[payload 원본]",
+            pretty(p),
+            "",
+            "[전체 메시지]",
+            pretty(msg),
+          ];
+          alert(lines.join("\n"));
         }
       }
     });
