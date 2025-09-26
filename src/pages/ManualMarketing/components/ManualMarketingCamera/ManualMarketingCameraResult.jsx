@@ -10,7 +10,7 @@ import { addAppMessageListener, postToApp } from "../../../../bridges/appBridge"
 import axios from "axios";
 import useStrictBackBlock from "../../../../bridges/useStrictBackBlock";
 import useCaptureSafe from "../../../../hooks/useCaptureSafe";
-import { withCaptureGuards, getCapturePreset, getCaptureScale } from "../../../../hooks/captureDebug";
+import { withCaptureGuards } from "../../../../hooks/captureDebug";
 
 const channelMap = {
     "1": "카카오톡",
@@ -277,17 +277,11 @@ const ManualMarketingCameraResult = () => {
             //     cacheBust: true,
             // });
 
-            const { width, height } = getCapturePreset(useOptionPath);
-            const scale = getCaptureScale();
-
             const canvas = await withCaptureGuards({
                 templateId: `template_${titlePath}_${useOptionPath}_${index}`,
                 fallbackSrc: imageSrc, // 원본 base64
                 captureFn: (el) => toCanvas(el, { cacheBust: true, useCORS: true }),
                 debugLabel: "Manual.onUpload",
-                targetWidth: width,               // ← 격리 캡처 크기
-                targetHeight: height,
-                scale,                        // 메모리 부족 시 1~1.5로
                 runSerializationProbe: true,
                 runPixelProbe: true,
             });

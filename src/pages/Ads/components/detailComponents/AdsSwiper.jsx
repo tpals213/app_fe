@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Pagination } from "swiper/modules";
 import "swiper/css";
@@ -7,6 +7,7 @@ import { toCanvas } from "html-to-image";
 import Save from "../../../../assets/image/icon/download.png"
 import Saved from "../../../../assets/image/icon/download_reverse.png"
 import { withCaptureGuards, getCapturePreset, getCaptureScale } from "../../../../hooks/captureDebug";
+import useSafeDomCapture from "../../../../hooks/useSafeDomCapture";
 
 
 // title, useOption 값에 따라 폴더명을 변환하는 매핑 객체
@@ -30,7 +31,6 @@ const useOptionMap = {
 };
 
 const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, checkedBox, handleImageClick, storeName, roadName, weather, tag, weekday }) => {
-  const swiperRef = useRef(null)
   const [templates, setTemplates] = useState([]);
   const [savedMap, setSavedMap] = useState({});
 
@@ -42,6 +42,7 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
   const folderTitle = titleMap[title] || title;
   const folderUseOption = useOptionMap[useOption] || useOption;
   const couponImgUrl = require("../../../../assets/image/icon/coupon.png");
+  const { captureAsJpeg } = useSafeDomCapture();
 
   useEffect(() => {
     const loadTemplates = async () => {
@@ -132,7 +133,6 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
     }
   }
 
-
   const onSave = async (id) => {
     const index = id;
 
@@ -221,38 +221,13 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
         }
 
         const { width, height } = getCapturePreset(useOptionPath);
-        const scale = getCaptureScale();
 
-        let canvas;
-        try {
-          canvas = await withCaptureGuards({
-            templateId: `template_${titlePath}_${useOptionPath}_${index}`,
-            fallbackSrc: imageTemplateList[0],  // 원본 base64
-            captureFn: (el) => toCanvas(el, {
-              cacheBust: true,
-              useCORS: true,
-              width: el.offsetWidth * 2,
-              height: el.offsetHeight * 2,
-              style: { transform: "scale(2)", transformOrigin: "top left" },
-            }),
-            debugLabel: "AdsSwiper.onSave",
-            targetWidth: width,               // ← 격리 캡처 크기
-            targetHeight: height,
-            scale,                        // 메모리 부족 시 1~1.5로
-            runSerializationProbe: true, // 첫 진단 땐 On
-            runPixelProbe: true,         // 첫 진단 땐 On
-          });
-        } catch {
-          alert("canvas failed")
-          return;
-        } finally {
-          if (iconElement?.parentNode) iconElement.parentNode.removeChild(iconElement);
-          templateElement?.style && (templateElement.style.position = "");
-        }
-
-        // 🔸 PNG 대신 JPEG로 압축 (브릿지 안정성/용량 ↓)
-        const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
+        // JPEG로 압축
+        const dataUrl = await captureAsJpeg(templateElement, {
+          width, height, scale: 1.5, quality: 0.9
+        });
         const filename = `template_image_${index}_${Date.now()}.jpg`;
+
         // RN(WebView)로 전송
         if (window.ReactNativeWebView?.postMessage) {
           window.ReactNativeWebView.postMessage(
@@ -322,7 +297,6 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
           const id = index === 0 ? 0 : templates[index - 1]?.id; // 첫 슬라이드는 원본이므로 id 0
           handleImageClick(id); // ✅ 자동 실행
         }} //onSlideChange 추가됨
-        onSwiper={(swiper) => (swiperRef.current = swiper)}
       >
         {/* 원본 이미지 */}
         <SwiperSlide key={0}>
@@ -363,7 +337,21 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
         {templates.map(({ id, Component }) => (
           <SwiperSlide key={id}>
             <div className="flex justify-center items-center relative pt-4 pb-4" onClick={() => handleImageClick(id)}>
-              <Component imageUrl={imageTemplateList[0]} text={content} storeName={storeName} roadName={roadName} weather={weather} tag={tag} weekday={weekday} />
+              <div
+                id={`template_${folderTitle}_${folderUseOption}_${id}`}
+                data-capture-root="1"
+                className="relative"
+              >
+                <Component
+                  imageUrl={imageTemplateList[0]}
+                  text={content}
+                  storeName={storeName}
+                  roadName={roadName}
+                  weather={weather}
+                  tag={tag}
+                  weekday={weekday}
+                />
+              </div>
               <div
                 className="absolute top-8 right-3 flex justify-center items-center cursor-pointer z-10"
                 onClick={(e) => {
