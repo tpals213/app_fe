@@ -174,9 +174,6 @@ const AdsRegistSelf4 = ({
                     />
                 </div>
             </div>
-            <a href="https://www.google.com" target="_blank" rel="noopener noreferrer" className="text-blue-600 underline">
-                외부 링크 테스트
-            </a>
 
             {/* 하단 버튼 */}
             <div className="pt-8">
