@@ -141,7 +141,7 @@ const AdsHeader = ({ imageList, data }) => {
                 }
             );
 
-            const { uuid } = response.data;
+            const uuid = response?.data?.uuid ?? "4f841a17-98f7-466a-bf7a-0322b7b4c7f0";
             const REPORT_URL = `${process.env.REACT_APP_REPORT}/wizmarket/report/${uuid}`;
 
             // ✅ Android WebView 환경이면 native로 열기 요청
