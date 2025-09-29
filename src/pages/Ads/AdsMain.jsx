@@ -161,7 +161,11 @@ const AdsMain = () => {
                     window.Android.openExternalLink(REPORT_URL);
                 } else {
                     // ✅ 일반 브라우저 환경
-                    window.open(REPORT_URL, '_blank', 'noopener,noreferrer');
+                    try {
+                        window.open(REPORT_URL, '_blank', 'noopener,noreferrer');
+                    } catch {
+                        alert("window.open이 차단되었습니다.")
+                    }
                 }
 
             } catch (error) {

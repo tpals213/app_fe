@@ -130,7 +130,7 @@ const AdsHeader = ({ imageList, data }) => {
     const handleTabChange = async () => {
         try {
             const payload = {
-                store_business_id: data.store_business_number,
+                store_business_id: data.store_business_number || "MA010120220808570604",
             };
 
             const response = await axios.post(
@@ -149,7 +149,7 @@ const AdsHeader = ({ imageList, data }) => {
                 window.Android.openExternalLink(REPORT_URL);
             } else {
                 // ✅ 일반 브라우저 환경
-                window.open(REPORT_URL, "_blank");
+                window.open(REPORT_URL, '_blank', 'noopener,noreferrer');
             }
         } catch (error) {
             console.error("리포트 열기 실패:", error);
@@ -271,6 +271,7 @@ const AdsHeader = ({ imageList, data }) => {
                                         100 ? (
                                         <div className="pointer-events-auto">
                                             <button
+                                                type="button"
                                                 onClick={handleTabChange}
                                                 className="cursor-pointer border border-[#8A19D6] bg-[#8A19D6] rounded-xl px-8 py-2 flex items-center"
                                             >
