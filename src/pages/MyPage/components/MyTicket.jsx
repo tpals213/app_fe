@@ -165,7 +165,7 @@ const MyTicket = () => {
             const orderId = p.orderId ?? p.transaction_id ?? p.order_id ?? "";
             const purchaseToken = p.purchaseToken ?? p.token ?? p.purchase_token ?? "";
             const basePlanId = p.basePlanId ?? p.plan_id ?? "";
-            const originalJson = p.originalJson ?? p.original_json ?? null;
+            // const originalJson = p.originalJson ?? p.original_json ?? null;
 
             // 보기 좋게 메시지 구성
             const lines = [
@@ -230,18 +230,18 @@ const MyTicket = () => {
 
         console.log("구매 요청:", p);
 
-        const now = new Date();
-        const user_id = localStorage.getItem("user_id");
+        // const now = new Date();
+        // const user_id = localStorage.getItem("user_id");
 
-        const selectedItems = allSelectedItems.map(item => ({
-            user_id,
-            ticket_id: item.id,
-            payment_method: "app", // 예시로 앱 결제
-            payment_date: now.toISOString(),
-            qty: item.qty,
-            type: item.type,
-            billingCycle: item.billingCycle
-        }));
+        // const selectedItems = allSelectedItems.map(item => ({
+        //     user_id,
+        //     ticket_id: item.id,
+        //     payment_method: "app", // 예시로 앱 결제
+        //     payment_date: now.toISOString(),
+        //     qty: item.qty,
+        //     type: item.type,
+        //     billingCycle: item.billingCycle
+        // }));
 
 
 

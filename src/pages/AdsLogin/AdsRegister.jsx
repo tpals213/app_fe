@@ -226,7 +226,8 @@ export default function AdsRegister() {
 
 
   // 네이티브 브리지 훅 (콜백은 여기서 바인딩)
-  useNativeAuthBridge({ installationId });
+  // useNativeAuthBridge({ installationId });
+  const { isOK } = useNativeAuthBridge({ installationId });
 
 
   const goToMain = () => {
@@ -249,6 +250,7 @@ export default function AdsRegister() {
     { Component: Step0 },
     { Component: Step1,
       props: {
+        isOK:{isOK},
         session:{session},
         isAuthed:{isAuthed},
         loading:{loading},
