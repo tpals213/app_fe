@@ -80,7 +80,7 @@ import HelpInquiry from "./Help/Inquiry1to1/Inquiry"
 import HelpFaq from "./Help/HelpFaq/HelpFaq"
 import HelpNotice from "./Help/HelpNotice/HelpNotice";
 import HelpNoticeDetail from "./Help/HelpNotice/HelpNoticeDetail";
-
+import AdsInApp from "./Ads/components/AdsInApp";
 
 
 
@@ -92,6 +92,7 @@ const AdsModalPage = ({ type }) => {
   const ComponentMap = {
     admin: <Admin />,
     fee: <Fee />,
+    inapp: <AdsInApp onClose={handleClose} />,
 
     start: <AdsStart/>,
     login: <AdsLogin isOpen={true} onClose={handleClose} storeBusinessNumber={storeBusinessNumber} />,
