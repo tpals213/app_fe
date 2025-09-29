@@ -6,7 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { set } from "date-fns";
 const API = process.env.REACT_APP_FASTAPI_ADS_URL;
 
-export default function useNativeAuthBridge({ deviceToken, installationId, resumeAndRoute }) {
+export default function useNativeAuthBridge({ deviceToken, installationId }) {
 
   const navigate = useNavigate();
   const [isOK, setIsOK] = useState(false);
@@ -78,7 +78,7 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
         }
         setIsOK(true);
 
-        await resumeAndRoute?.();
+        // await resumeAndRoute?.();
       } catch (err) {
         console.error("구글 로그인 처리 실패:", err);
 
@@ -138,7 +138,7 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
           localStorage.setItem("refresh_token", refresh_token);
         }
         setIsOK(true);
-        await resumeAndRoute?.();
+        // await resumeAndRoute?.();
       } catch (err) {
         console.error("카카오 로그인 처리 실패:", err);
 
@@ -206,6 +206,6 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
       off && off(); // 리스너 해제
       // receiveFcmToken은 부모에서 해제함
     };
-  }, [deviceToken, installationId, resumeAndRoute]);
+  }, [deviceToken, installationId]);
   return { isOK };
 }

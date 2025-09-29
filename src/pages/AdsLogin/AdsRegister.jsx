@@ -250,7 +250,7 @@ export default function AdsRegister() {
     { Component: Step0 },
     { Component: Step1,
       props: {
-        isOK:{isOK},
+        isOK,
         session:{session},
         isAuthed:{isAuthed},
         loading:{loading},
