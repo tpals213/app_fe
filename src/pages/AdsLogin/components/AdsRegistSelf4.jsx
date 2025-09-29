@@ -24,106 +24,23 @@ const AdsRegistSelf4 = ({
 
     const routerLocation = useLocation();
 
-    function parseAddressFromURL(url = window.location.href) {
-        try {
-            const u = new URL(url);
-            // 1) 쿼리 ?road=&zip=
-            const roadQ = u.searchParams.get("road");
-            const zipQ = u.searchParams.get("zip");
-
-            // 2) 해시 #road=&zip=
-            const hash = u.hash?.startsWith("#") ? u.hash.slice(1) : "";
-            const hs = new URLSearchParams(hash);
-            const roadH = hs.get("road");
-            const zipH = hs.get("zip");
-
-            const road = roadQ || roadH || "";
-            const zip = zipQ || zipH || "";
-            return { road, zip };
-        } catch {
-            return { road: "", zip: "" };
-        }
-    }
-
-    const applyAddressFromURL = React.useCallback(() => {
-        const { road, zip } = parseAddressFromURL();
-        if (road) setRoadAddress(road);
-        if (zip) setZonecode(zip);
-        if (road || zip) {
-            const clean = window.location.pathname + (routerLocation.search || "");
-            window.history.replaceState(null, "", clean);
-        }
-    }, [setRoadAddress, setZonecode, routerLocation.search]);
 
     // 페이지 상단에 유틸
     const isIOSWebKit = () => /iPhone|iPad|iPod/i.test(navigator.userAgent);
 
-    // // 깃허브 페이지스 주소 (예: https://yourname.github.io/postcode.html)
-    // const PAGES_URL = "http://wizmarket.ai/ads/postcode";
+    // 깃허브 페이지스 주소 (예: https://yourname.github.io/postcode.html)
+    const PAGES_URL = "https://jyesapps.github.io/kakaomap/";
 
-    // // 검색 결과를 다시 돌아올 곳(현재 페이지 경로)
-    // const RETURN_URL = `http://wizmarket.ai/ads/register`;
-
-    function loadPostcodeScript() {
-        return new Promise((resolve, reject) => {
-            if (window?.daum?.Postcode) return resolve(true);
-            const s = document.createElement('script');
-            s.src = '//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js';
-            s.onload = () => resolve(true);
-            s.onerror = reject;
-            document.body.appendChild(s);
-        });
-    }
-
-    // body 최상단에 전역 레이어 생성/제거
-    function ensureGlobalLayer() {
-        let el = document.getElementById('postcode-layer');
-        if (!el) {
-            el = document.createElement('div');
-            el.id = 'postcode-layer';
-            Object.assign(el.style, {
-                position: 'fixed', inset: '0', zIndex: '2147483647',
-                width: '100vw', height: '100vh', background: '#fff',
-                overflow: 'hidden', WebkitOverflowScrolling: 'touch'
-            });
-            document.body.appendChild(el);
-        }
-        return el;
-    }
-
-    function removeGlobalLayer() {
-        const el = document.getElementById('postcode-layer');
-        if (el) el.remove();
-    }
+    // 검색 결과를 다시 돌아올 곳(현재 페이지 경로)
+    const RETURN_URL = `${window.location.origin}${routerLocation.pathname}`;
 
     // 공용 열기 함수
     const openPostcodeUniversal = async () => {
-        // iOS: 팝업 차단 회피 → body 최상단 레이어에 임베드
+        // iOS: 깃허브 페이지스를 "전체 화면"으로 열어서 처리하고,
         if (isIOSWebKit()) {
-            try {
-                await loadPostcodeScript();
-                const layer = ensureGlobalLayer();
-                // 스크롤 잠금
-                const prevOverflow = document.documentElement.style.overflow;
-                document.documentElement.style.overflow = 'hidden';
-
-                const pc = new window.daum.Postcode({
-                    oncomplete: (data) => {
-                        const fullRoadAddr = data.roadAddress || data.jibunAddress || "";
-                        setZonecode(data.zonecode || "");
-                        setRoadAddress(fullRoadAddr);
-                        // 정리
-                        removeGlobalLayer();
-                        document.documentElement.style.overflow = prevOverflow;
-                        setTimeout(() => detailRef.current?.focus(), 0);
-                    },
-                    width: '100%',
-                    height: '100%',
-                });
-                pc.embed(layer);
-            } catch (e) {
-                alert('주소 검색 도구를 불러오지 못했습니다.');
-            }
+            // 선택되면 그 페이지가 RETURN_URL로 리다이렉트(주소를 query/hash에 싣기)
+            const url = `${PAGES_URL}?return=${encodeURIComponent(RETURN_URL)}`;
+            window.location.href = url;      // 새 탭보다 같은 WebView 내 이동이 안전
             return;
         }
 
@@ -137,38 +54,19 @@ const AdsRegistSelf4 = ({
         setIsPostcodeOpen(true);
     }
 
-    // // GH Pages에서 복귀 시 hash 파싱 (#road=...&zip=...)
-    // useEffect(() => {
-    //     const h = window.location.hash;
-    //     if (h && h.startsWith("#")) {
-    //         const params = new URLSearchParams(h.slice(1));
-    //         const road = params.get("road");
-    //         const zip = params.get("zip");
-    //         if (road) setRoadAddress(road);
-    //         if (zip) setZonecode(zip);
-    //         // 깔끔하게 해시 제거
-    //         window.history.replaceState(null, "", window.location.pathname + window.location.search);
-    //     }
-    // }, []);
-
+    // GH Pages에서 복귀 시 hash 파싱 (#road=...&zip=...)
     useEffect(() => {
-        // 1) 최초 진입/복귀 시 한 번 파싱
-        applyAddressFromURL();
-
-        // 2) 해시 변경으로 돌아오는 경우(일부 iOS WebView에서 발생)
-        const onHash = () => applyAddressFromURL();
-        window.addEventListener("hashchange", onHash);
-
-        // 3) BFCache(뒤로 가기)로 복귀 시도 커버
-        const onPageShow = () => applyAddressFromURL();
-        window.addEventListener("pageshow", onPageShow);
-
-        return () => {
-            window.removeEventListener("hashchange", onHash);
-            window.removeEventListener("pageshow", onPageShow);
-            removeGlobalLayer();
-        };
-    }, [applyAddressFromURL]);
+        const h = window.location.hash;
+        if (h && h.startsWith("#")) {
+            const params = new URLSearchParams(h.slice(1));
+            const road = params.get("road");
+            const zip = params.get("zip");
+            if (road) setRoadAddress(road);
+            if (zip) setZonecode(zip);
+            // 깔끔하게 해시 제거
+            window.history.replaceState(null, "", window.location.pathname + window.location.search);
+        }
+    }, []);
 
     // 도로명 위젯
     useEffect(() => {
