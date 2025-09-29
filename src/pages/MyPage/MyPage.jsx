@@ -4,6 +4,7 @@ import { FiEdit2 } from "react-icons/fi";
 import axios from "axios";
 import { FiChevronRight } from "react-icons/fi";
 import { postToApp } from "../../bridges/appBridge";
+import { el, fi } from "date-fns/locale";
 
 const MyPage = ({ data }) => {
     const navigate = useNavigate();
@@ -130,30 +131,69 @@ const MyPage = ({ data }) => {
 
 
 
-    const handleLogout = () => {
-        // 1) (선택) 네이티브 구글 세션도 끊기 — 앱으로 비동기 통보만 하고 기다리진 않음
-        try {
-            postToApp({ type: "START_SIGNOUT" }); // RN에서 Firebase/Google signOut 처리
-        } catch { }
+    const handleLogout = async () => {
+        if (!window.confirm("정말 로그아웃하시겠습니까? ")) return;
 
-        // 2) 웹 자동로그인 재료 싹 지우기
+
+        const payload = { user_id: userId };
+
         try {
-            // axios Authorization 헤더 제거
-            if (axios?.defaults?.headers?.common?.Authorization) {
-                delete axios.defaults.headers.common.Authorization;
+
+            const response = await axios.post(
+                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/user/logout`,
+                payload,
+                { headers: { "Content-Type": "application/json" } }
+            );
+
+            const ok = response?.data?.success === true;
+
+            
+
+            if (ok) {
+                // RN에서 Firebase/Google signOut 처리}
+                try {postToApp({ type: "START_SIGNOUT" })}  catch {}
+                try {
+                    // axios Authorization 헤더 제거
+                    if (axios?.defaults?.headers?.common?.Authorization) {
+                        delete axios.defaults.headers.common.Authorization;
+                    }
+                } catch { }
+                localStorage.removeItem("access_token");        // ✅ 자동로그인에 직접 쓰는 값
+                localStorage.removeItem("refresh_token");       // (있다면) 재발급 키
+                localStorage.removeItem("user_id");
+                localStorage.removeItem("store_business_number");
+
+                // (선택) 예전에 네이버 콜백에 쓴 값들이 남아있다면 같이 정리
+                sessionStorage.removeItem("naver_oauth_state");
+                sessionStorage.removeItem("naver_redirect_uri");
+
+                // 3) 라우팅 복귀
+                navigate("/ads/register", { replace: true });
             }
-        } catch { }
-        localStorage.removeItem("access_token");        // ✅ 자동로그인에 직접 쓰는 값
-        localStorage.removeItem("refresh_token");       // (있다면) 재발급 키
-        localStorage.removeItem("user_id");
-        localStorage.removeItem("store_business_number");
-
-        // (선택) 예전에 네이버 콜백에 쓴 값들이 남아있다면 같이 정리
-        sessionStorage.removeItem("naver_oauth_state");
-        sessionStorage.removeItem("naver_redirect_uri");
-
-        // 3) 라우팅 복귀
-        navigate("/ads/register", { replace: true });
+            else {
+                const msg = response?.data?.message || "로그아웃 처리에 실패했습니다. 잠시 후 다시 시도해주세요.";
+                alert(msg);
+            }
+        }
+        catch (error) {
+            // 서버가 200 외 상태코드를 준 경우
+            if (error?.response) {
+                const apiMsg =
+                    error.response?.data?.detail ||
+                    error.response?.data?.message ||
+                    "서버 오류가 발생했습니다.";
+                alert(apiMsg + ` (코드: ${error.response.status})`);
+            }
+            // 요청은 갔지만 응답이 없는 경우(네트워크/타임아웃)
+            else if (error?.request) {
+                alert("네트워크 오류로 탈퇴 요청에 실패했습니다. 인터넷 연결을 확인한 후 다시 시도해주세요.");
+            }
+            // 그 외 런타임 에러
+            else {
+                alert("알 수 없는 오류가 발생했습니다. 잠시 후 다시 시도해주세요.");
+                console.error("탈퇴 처리 중 오류:", error);
+            }
+        }
     };
 
     const moveTicket = () => {
@@ -164,6 +204,9 @@ const MyPage = ({ data }) => {
         navigate("/myInfo", { state: { info, roadName } });
     };
 
+
+
+    // 회원탈퇴
     const handleDeleteUser = async () => {
         if (isDeleting) return;
         if (!window.confirm("정말 탈퇴하시겠습니까? 탈퇴 후 복구할 수 없습니다.")) return;
