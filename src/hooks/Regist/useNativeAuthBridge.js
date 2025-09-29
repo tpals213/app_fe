@@ -38,6 +38,11 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
           { headers: { "Content-Type": "application/json" } }
         );
 
+        if (data.msg) {
+          alert(data.msg);
+          return;
+        }
+
         const {
           access_token,
           refresh_token,
@@ -94,6 +99,12 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
           },
           { headers: { "Content-Type": "application/json" } }
         );
+
+        if (data.msg) {
+          alert(data.msg);
+          return;
+        }
+
         const {
           access_token,
           refresh_token,
