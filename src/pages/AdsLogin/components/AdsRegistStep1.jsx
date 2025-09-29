@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState } from "react";
 import Icon from "../../../assets/image/icon/wizMarket_icon.png";
 import kakao from "../../../assets/image/login/kakao_icon.png";
 import google from "../../../assets/image/login/google_icon.png";
@@ -6,7 +6,7 @@ import google from "../../../assets/image/login/google_icon.png";
 import apple from "../../../assets/image/login/apple_icon.png";
 import { postToApp } from "../../../bridges/appBridge";
 // import useNativeAuthBridge from "../../../hooks/Regist/useNativeAuthBridge";
-import AuthDebugPanelInline from "./detailComponents/AuthDebugPanelInline";
+import AuthDebugPanelInline  from "./detailComponents/AuthDebugPanelInline";
 
 
 const AdsRegistStep1 = ({ isOK, onNext, session, isAuthed, loading, error }) => {
@@ -15,14 +15,6 @@ const AdsRegistStep1 = ({ isOK, onNext, session, isAuthed, loading, error }) => 
     // ✅ 화면에 결과를 보여줄 로컬 상태
     const [lastResult, setLastResult] = useState(null);     // SIGNIN_RESULT / SIGNOUT_RESULT
     const [debugSends, setDebugSends] = useState([]);       // SEND_DEBUG 로그(최근 10개)
-    const advancedRef = useRef(false); 
-
-    useEffect(() => {
-        if (!isOK) return;
-        if (advancedRef.current) return;   // 두 번 이상 실행 방지
-        advancedRef.current = true;
-        onNext?.();                        // 다음 단계로 이동
-    }, [isOK, onNext]);
 
     // ✅ App → Web 메시지 수신 (SIGNIN_RESULT / SIGNOUT_RESULT / SEND_DEBUG)
     useEffect(() => {
@@ -139,7 +131,7 @@ const AdsRegistStep1 = ({ isOK, onNext, session, isAuthed, loading, error }) => 
             <AuthDebugPanelInline session={session} isAuthed={isAuthed} loading={loading} error={error} />
 
             {/* 다음(로컬 이동) — 필요 시 유지 */}
-            {/* <div className="pt-8">
+            <div className="pt-8">
                 <button
                     onClick={onNext}
                     disabled={!isOK}
@@ -148,9 +140,9 @@ const AdsRegistStep1 = ({ isOK, onNext, session, isAuthed, loading, error }) => 
                 >
                     {isOK ? "다음" : "로그인 후 진행"}
                 </button>
-            </div> */}
+            </div>
 
-
+            
         </div>
     );
 };
