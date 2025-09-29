@@ -53,7 +53,7 @@ const AdsRegistSelf4 = ({
             const clean = window.location.pathname + (routerLocation.search || "");
             window.history.replaceState(null, "", clean);
         }
-    }, [setRoadAddress, setZonecode]);
+    }, [setRoadAddress, setZonecode, routerLocation.search]);
 
     // 페이지 상단에 유틸
     const isIOSWebKit = () => /iPhone|iPad|iPod/i.test(navigator.userAgent);
