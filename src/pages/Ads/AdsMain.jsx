@@ -157,16 +157,17 @@ const AdsMain = () => {
                 const REPORT_URL = `${process.env.REACT_APP_REPORT}${REPORT_PATH}?uuid=${encodeURIComponent(uuid)}`;
 
                 // ✅ Android WebView 환경이면 native로 열기 요청
-                if (window.Android?.openExternalLink) {
-                    window.Android.openExternalLink(REPORT_URL);
-                } else {
-                    // ✅ 일반 브라우저 환경
-                    try {
-                        window.open(REPORT_URL, '_blank', 'noopener,noreferrer');
-                    } catch {
-                        alert("window.open이 차단되었습니다.")
-                    }
-                }
+                // if (window.Android?.openExternalLink) {
+                //     window.Android.openExternalLink(REPORT_URL);
+                // } else {
+                //     // ✅ 일반 브라우저 환경
+                //     try {
+                //         window.open(REPORT_URL, '_blank', 'noopener,noreferrer');
+                //     } catch {
+                //         alert("window.open이 차단되었습니다.")
+                //     }
+                // }
+                navigate(`/inapp?url=${encodeURIComponent(REPORT_URL)}`);
 
             } catch (error) {
                 console.error("리포트 열기 실패:", error);
