@@ -68,9 +68,20 @@ const AdsRegistSelf4 = ({
     const openPostcodeUniversal = async () => {
         // iOS: 깃허브 페이지스를 "전체 화면"으로 열어서 처리하고,
         if (isIOSWebKit()) {
-            // 선택되면 그 페이지가 RETURN_URL로 리다이렉트(주소를 query/hash에 싣기)
-            const url = `${PAGES_URL}?return=${encodeURIComponent(RETURN_URL)}`;
-            window.location.href = url;      // 새 탭보다 같은 WebView 내 이동이 안전
+            if (!(window?.daum?.Postcode)) {
+                alert("주소 검색 스크립트가 로드되지 않았습니다."); // index.html에 스크립트 포함 확인
+                return;
+            }
+            const pc = new window.daum.Postcode({
+                oncomplete: (data) => {
+                    const fullRoadAddr = data.roadAddress || data.jibunAddress || "";
+                    setZonecode(data.zonecode || "");
+                    setRoadAddress(fullRoadAddr);
+                    setTimeout(() => detailRef.current?.focus(), 0);
+                },
+            });
+            // 버튼 탭 핸들러 안에서 호출되므로 팝업 차단 X
+            pc.open();
             return;
         }
 
