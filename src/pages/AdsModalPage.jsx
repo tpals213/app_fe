@@ -9,6 +9,7 @@ import AdsStart from "./AdsLogin/AdsStart";
 import AdsLogin from "./AdsLogin/AdsLogin";
 import AdsRegister from "./AdsLogin/AdsRegister";
 import AdsPermission from "./AdsLogin/AdsPermission";
+import PostcodePage from "./AdsLogin/components/detailComponents/PostcodePage";
 
 import AdsMain from "./Ads/AdsMain";
 import AdsReserve from "./Ads/components/AdsReserve"
@@ -98,6 +99,7 @@ const AdsModalPage = ({ type }) => {
     permission: <AdsPermission />,
 
     register: <AdsRegister />,
+    postcode: <PostcodePage />,
 
     main: <AdsMain />,
     reserve: <AdsReserve />,

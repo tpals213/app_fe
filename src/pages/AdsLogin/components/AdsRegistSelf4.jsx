@@ -59,7 +59,7 @@ const AdsRegistSelf4 = ({
     const isIOSWebKit = () => /iPhone|iPad|iPod/i.test(navigator.userAgent);
 
     // 깃허브 페이지스 주소 (예: https://yourname.github.io/postcode.html)
-    const PAGES_URL = "https://jyesapps.github.io/kakaomap/";
+    const PAGES_URL = "http://wizmarket.ai/ads/postcode";
 
     // 검색 결과를 다시 돌아올 곳(현재 페이지 경로)
     const RETURN_URL = `http://wizmarket.ai/ads/register`;
