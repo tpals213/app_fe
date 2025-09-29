@@ -24,6 +24,36 @@ const AdsRegistSelf4 = ({
 
     const routerLocation = useLocation();
 
+    function parseAddressFromURL(url = window.location.href) {
+        try {
+            const u = new URL(url);
+            // 1) 쿼리 ?road=&zip=
+            const roadQ = u.searchParams.get("road");
+            const zipQ = u.searchParams.get("zip");
+
+            // 2) 해시 #road=&zip=
+            const hash = u.hash?.startsWith("#") ? u.hash.slice(1) : "";
+            const hs = new URLSearchParams(hash);
+            const roadH = hs.get("road");
+            const zipH = hs.get("zip");
+
+            const road = roadQ || roadH || "";
+            const zip = zipQ || zipH || "";
+            return { road, zip };
+        } catch {
+            return { road: "", zip: "" };
+        }
+    }
+
+    const applyAddressFromURL = React.useCallback(() => {
+        const { road, zip } = parseAddressFromURL();
+        if (road) setRoadAddress(road);
+        if (zip) setZonecode(zip);
+        if (road || zip) {
+            const clean = window.location.pathname + (routerLocation.search || "");
+            window.history.replaceState(null, "", clean);
+        }
+    }, [setRoadAddress, setZonecode]);
 
     // 페이지 상단에 유틸
     const isIOSWebKit = () => /iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -32,12 +62,12 @@ const AdsRegistSelf4 = ({
     const PAGES_URL = "https://jyesapps.github.io/kakaomap/";
 
     // 검색 결과를 다시 돌아올 곳(현재 페이지 경로)
-    const RETURN_URL = `${window.location.origin}${routerLocation.pathname}`;
+    const RETURN_URL = `${window.location.origin}${routerLocation.pathname}${routerLocation.search}`;
 
     // 공용 열기 함수
     const openPostcodeUniversal = async () => {
+        // iOS: 깃허브 페이지스를 "전체 화면"으로 열어서 처리하고,
         if (isIOSWebKit()) {
-            // iOS: 깃허브 페이지스를 "전체 화면"으로 열어서 처리하고,
             // 선택되면 그 페이지가 RETURN_URL로 리다이렉트(주소를 query/hash에 싣기)
             const url = `${PAGES_URL}?return=${encodeURIComponent(RETURN_URL)}`;
             window.location.href = url;      // 새 탭보다 같은 WebView 내 이동이 안전
@@ -54,19 +84,37 @@ const AdsRegistSelf4 = ({
         setIsPostcodeOpen(true);
     }
 
-    // GH Pages에서 복귀 시 hash 파싱 (#road=...&zip=...)
+    // // GH Pages에서 복귀 시 hash 파싱 (#road=...&zip=...)
+    // useEffect(() => {
+    //     const h = window.location.hash;
+    //     if (h && h.startsWith("#")) {
+    //         const params = new URLSearchParams(h.slice(1));
+    //         const road = params.get("road");
+    //         const zip = params.get("zip");
+    //         if (road) setRoadAddress(road);
+    //         if (zip) setZonecode(zip);
+    //         // 깔끔하게 해시 제거
+    //         window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    //     }
+    // }, []);
+
     useEffect(() => {
-        const h = window.location.hash;
-        if (h && h.startsWith("#")) {
-            const params = new URLSearchParams(h.slice(1));
-            const road = params.get("road");
-            const zip = params.get("zip");
-            if (road) setRoadAddress(road);
-            if (zip) setZonecode(zip);
-            // 깔끔하게 해시 제거
-            window.history.replaceState(null, "", window.location.pathname + window.location.search);
-        }
-    }, []);
+        // 1) 최초 진입/복귀 시 한 번 파싱
+        applyAddressFromURL();
+
+        // 2) 해시 변경으로 돌아오는 경우(일부 iOS WebView에서 발생)
+        const onHash = () => applyAddressFromURL();
+        window.addEventListener("hashchange", onHash);
+
+        // 3) BFCache(뒤로 가기)로 복귀 시도 커버
+        const onPageShow = () => applyAddressFromURL();
+        window.addEventListener("pageshow", onPageShow);
+
+        return () => {
+            window.removeEventListener("hashchange", onHash);
+            window.removeEventListener("pageshow", onPageShow);
+        };
+    }, [applyAddressFromURL]);
 
     // 도로명 위젯
     useEffect(() => {
