@@ -6,7 +6,6 @@ import "swiper/css/pagination";
 import { toCanvas } from "html-to-image";
 import Save from "../../../../assets/image/icon/download.png"
 import Saved from "../../../../assets/image/icon/download_reverse.png"
-import { withCaptureGuards, getCapturePreset, getCaptureScale } from "../../../../hooks/captureDebug";
 
 
 // title, useOption 값에 따라 폴더명을 변환하는 매핑 객체
@@ -41,6 +40,27 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
   const folderTitle = titleMap[title] || title;
   const folderUseOption = useOptionMap[useOption] || useOption;
   const couponImgUrl = require("../../../../assets/image/icon/coupon.png");
+
+  // 체크박스
+  // const fileInputRef = useRef(null);
+  // const [selectedIcon, setSelectedIcon] = useState(null);
+
+  // const handleFileButtonClick = () => {
+  //   fileInputRef.current?.click(); // 👉 LuTicketPlus 클릭 시 input 클릭
+  // };
+
+  // const handleIconUpload = (event) => {
+  //   const file = event.target.files[0];
+  //   if (file) {
+  //     // const iconUrl = URL.createObjectURL(file);
+  //     // setSelectedIcon(iconUrl);
+  //     const reader = new FileReader();
+  //     reader.onloadend = () => {
+  //     setSelectedIcon(reader.result); // ✅ base64 형식
+  //   };
+  //   reader.readAsDataURL(file); // ✅ base64로 읽기
+  //   }
+  // };
 
   useEffect(() => {
     const loadTemplates = async () => {
@@ -218,27 +238,17 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
           templateElement.appendChild(iconElement);
         }
 
-        const { width, height} = getCapturePreset(useOptionPath);
-        const scale = getCaptureScale();
-
-        const canvas = await withCaptureGuards({
-          templateId: `template_${titlePath}_${useOptionPath}_${index}`,
-          fallbackSrc: imageTemplateList[0],  // 원본 base64
-          captureFn: (el) => toCanvas(el, {
-            cacheBust: true,
-            useCORS: true,
-            width: el.offsetWidth * 2,
-            height: el.offsetHeight * 2,
-            style: { transform: "scale(2)", transformOrigin: "top left" },
-          }),
-          debugLabel: "AdsSwiper.onSave",
-          targetHeight: height,
-          targetWidth: width,
-          scale,
-          runSerializationProbe: true, // 첫 진단 땐 On
-          runPixelProbe: true,         // 첫 진단 땐 On
+        const canvas = await toCanvas(templateElement, {
+          width: templateElement.offsetWidth * 2,
+          height: templateElement.offsetHeight * 2,
+          style: {
+            transform: "scale(2)",
+            transformOrigin: "top left",
+          },
+          cacheBust: true,
         });
 
+        // 🔸 PNG 대신 JPEG로 압축 (브릿지 안정성/용량 ↓)
         const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
         const filename = `template_image_${index}_${Date.now()}.jpg`;
         // RN(WebView)로 전송
@@ -350,21 +360,7 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
         {templates.map(({ id, Component }) => (
           <SwiperSlide key={id}>
             <div className="flex justify-center items-center relative pt-4 pb-4" onClick={() => handleImageClick(id)}>
-              <div
-                id={`template_${folderTitle}_${folderUseOption}_${id}`}
-                data-capture-root="1"
-                className="relative"
-              >
-                <Component
-                  imageUrl={imageTemplateList[0]}
-                  text={content}
-                  storeName={storeName}
-                  roadName={roadName}
-                  weather={weather}
-                  tag={tag}
-                  weekday={weekday}
-                />
-              </div>
+              <Component imageUrl={imageTemplateList[0]} text={content} storeName={storeName} roadName={roadName} weather={weather} tag={tag} weekday={weekday} />
               <div
                 className="absolute top-8 right-3 flex justify-center items-center cursor-pointer z-10"
                 onClick={(e) => {
