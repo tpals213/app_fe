@@ -58,30 +58,72 @@ const AdsRegistSelf4 = ({
     // 페이지 상단에 유틸
     const isIOSWebKit = () => /iPhone|iPad|iPod/i.test(navigator.userAgent);
 
-    // 깃허브 페이지스 주소 (예: https://yourname.github.io/postcode.html)
-    const PAGES_URL = "http://wizmarket.ai/ads/postcode";
+    // // 깃허브 페이지스 주소 (예: https://yourname.github.io/postcode.html)
+    // const PAGES_URL = "http://wizmarket.ai/ads/postcode";
 
-    // 검색 결과를 다시 돌아올 곳(현재 페이지 경로)
-    const RETURN_URL = `http://wizmarket.ai/ads/register`;
+    // // 검색 결과를 다시 돌아올 곳(현재 페이지 경로)
+    // const RETURN_URL = `http://wizmarket.ai/ads/register`;
+
+    function loadPostcodeScript() {
+        return new Promise((resolve, reject) => {
+            if (window?.daum?.Postcode) return resolve(true);
+            const s = document.createElement('script');
+            s.src = '//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js';
+            s.onload = () => resolve(true);
+            s.onerror = reject;
+            document.body.appendChild(s);
+        });
+    }
+
+    // body 최상단에 전역 레이어 생성/제거
+    function ensureGlobalLayer() {
+        let el = document.getElementById('postcode-layer');
+        if (!el) {
+            el = document.createElement('div');
+            el.id = 'postcode-layer';
+            Object.assign(el.style, {
+                position: 'fixed', inset: '0', zIndex: '2147483647',
+                width: '100vw', height: '100vh', background: '#fff',
+                overflow: 'hidden', WebkitOverflowScrolling: 'touch'
+            });
+            document.body.appendChild(el);
+        }
+        return el;
+    }
+
+    function removeGlobalLayer() {
+        const el = document.getElementById('postcode-layer');
+        if (el) el.remove();
+    }
 
     // 공용 열기 함수
     const openPostcodeUniversal = async () => {
-        // iOS: 깃허브 페이지스를 "전체 화면"으로 열어서 처리하고,
+        // iOS: 팝업 차단 회피 → body 최상단 레이어에 임베드
         if (isIOSWebKit()) {
-            if (!(window?.daum?.Postcode)) {
-                alert("주소 검색 스크립트가 로드되지 않았습니다."); // index.html에 스크립트 포함 확인
-                return;
+            try {
+                await loadPostcodeScript();
+                const layer = ensureGlobalLayer();
+                // 스크롤 잠금
+                const prevOverflow = document.documentElement.style.overflow;
+                document.documentElement.style.overflow = 'hidden';
+
+                const pc = new window.daum.Postcode({
+                    oncomplete: (data) => {
+                        const fullRoadAddr = data.roadAddress || data.jibunAddress || "";
+                        setZonecode(data.zonecode || "");
+                        setRoadAddress(fullRoadAddr);
+                        // 정리
+                        removeGlobalLayer();
+                        document.documentElement.style.overflow = prevOverflow;
+                        setTimeout(() => detailRef.current?.focus(), 0);
+                    },
+                    width: '100%',
+                    height: '100%',
+                });
+                pc.embed(layer);
+            } catch (e) {
+                alert('주소 검색 도구를 불러오지 못했습니다.');
             }
-            const pc = new window.daum.Postcode({
-                oncomplete: (data) => {
-                    const fullRoadAddr = data.roadAddress || data.jibunAddress || "";
-                    setZonecode(data.zonecode || "");
-                    setRoadAddress(fullRoadAddr);
-                    setTimeout(() => detailRef.current?.focus(), 0);
-                },
-            });
-            // 버튼 탭 핸들러 안에서 호출되므로 팝업 차단 X
-            pc.open();
             return;
         }
 
@@ -124,6 +166,7 @@ const AdsRegistSelf4 = ({
         return () => {
             window.removeEventListener("hashchange", onHash);
             window.removeEventListener("pageshow", onPageShow);
+            removeGlobalLayer();
         };
     }, [applyAddressFromURL]);
 
