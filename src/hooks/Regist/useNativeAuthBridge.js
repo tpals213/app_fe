@@ -21,7 +21,7 @@ export default function useNativeAuthBridge({ deviceToken, installationId, resum
           return;
         }
         // alert(googleIdToken)
-        alert(localStorage.getItem("device_token"))
+        // alert(localStorage.getItem("device_token"))
         // alert(localStorage.getItem("install_id"))
         // alert(email)
         // ⚠️ 백엔드가 현재 기대하는 키 이름 유지: google_access_token
