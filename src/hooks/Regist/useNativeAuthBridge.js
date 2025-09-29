@@ -196,7 +196,6 @@ export default function useNativeAuthBridge({ deviceToken, installationId }) {
           localStorage.setItem("refresh_token", refresh_token);
         }
         setIsOK(true);
-        await resumeAndRoute?.();
       } catch (err) {
         console.error("애플 로그인 처리 실패:", err);
 
