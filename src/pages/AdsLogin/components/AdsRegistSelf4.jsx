@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import StepIndicator from "./detailComponents/StepIndicator";
+import { useLocation } from "react-router-dom";
 
 const legendCls = "text-xs text-[#7864F9] px-1";
 
@@ -20,6 +21,52 @@ const AdsRegistSelf4 = ({
     const [isPostcodeOpen, setIsPostcodeOpen] = useState(false);
     const postcodeRef = useRef(null);
     const detailRef = useRef(null);
+
+    const routerLocation = useLocation();
+
+
+    // 페이지 상단에 유틸
+    const isIOSWebKit = () => /iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+    // 깃허브 페이지스 주소 (예: https://yourname.github.io/postcode.html)
+    const PAGES_URL = "https://jyesapps.github.io/kakaomap/";
+
+    // 검색 결과를 다시 돌아올 곳(현재 페이지 경로)
+    const RETURN_URL = `${window.location.origin}${routerLocation.pathname}`;
+
+    // 공용 열기 함수
+    const openPostcodeUniversal = async () => {
+        if (isIOSWebKit()) {
+            // iOS: 깃허브 페이지스를 "전체 화면"으로 열어서 처리하고,
+            // 선택되면 그 페이지가 RETURN_URL로 리다이렉트(주소를 query/hash에 싣기)
+            const url = `${PAGES_URL}?return=${encodeURIComponent(RETURN_URL)}`;
+            window.location.href = url;      // 새 탭보다 같은 WebView 내 이동이 안전
+            return;
+        }
+
+        // Android/웹: 기존 모달 + embed 로직
+        await openPostcodeEmbed(); // 아래 2)에서 정의
+    };
+
+
+    // 안드/웹 임베드용 (최소 버전)
+    function openPostcodeEmbed() {
+        setIsPostcodeOpen(true);
+    }
+
+    // GH Pages에서 복귀 시 hash 파싱 (#road=...&zip=...)
+    useEffect(() => {
+        const h = window.location.hash;
+        if (h && h.startsWith("#")) {
+            const params = new URLSearchParams(h.slice(1));
+            const road = params.get("road");
+            const zip = params.get("zip");
+            if (road) setRoadAddress(road);
+            if (zip) setZonecode(zip);
+            // 깔끔하게 해시 제거
+            window.history.replaceState(null, "", window.location.pathname + window.location.search);
+        }
+    }, []);
 
     // 도로명 위젯
     useEffect(() => {
@@ -132,7 +179,7 @@ const AdsRegistSelf4 = ({
                     {/* 도로명 주소 */}
                     <div
                         className="relative"
-                        onClick={() => setIsPostcodeOpen(true)}  // 라벨/칸 어디 눌러도 검색 모달
+                        onClick={openPostcodeUniversal}  // 라벨/칸 어디 눌러도 검색 모달
                     >
                         <input
                             className="w-full border rounded-md p-2 text-sm bg-white cursor-pointer focus:outline-none focus:border-[#7864F9]"
@@ -152,11 +199,13 @@ const AdsRegistSelf4 = ({
                             placeholder="우편번호를 입력해 주세요."
                             value={zonecode}
                             readOnly
-                            onClick={() => setIsPostcodeOpen(true)}
+                            // onClick={() => setIsPostcodeOpen(true)}
+                            onClick={openPostcodeUniversal}
                         />
                         <button
                             type="button"
-                            onClick={() => setIsPostcodeOpen(true)}
+                            // onClick={() => setIsPostcodeOpen(true)}
+                            onClick={openPostcodeUniversal}
                             className="w-28 rounded-md bg-blue-500 text-white text-sm font-semibold"
                         >
                             주소 검색
@@ -204,8 +253,9 @@ const AdsRegistSelf4 = ({
                     onClick={() => setIsPostcodeOpen(false)}  // ← 오버레이 클릭 시 닫기
                 >
                     <div
-                        className="bg-white w-[90vw] max-w-md h-[70vh] rounded-lg shadow-lg relative overflow-hidden"
-                        onClick={(e) => e.stopPropagation()}     // ← 내부 클릭은 닫기 막기
+                        className="bg-white w-[90vw] max-w-md h-[70vh] rounded-lg shadow-lg relative overflow-auto"
+                        style={{ WebkitOverflowScrolling: 'touch' }}
+                        onClick={(e) => e.stopPropagation()}
                         role="dialog" aria-modal="true"
                     >
                         <button
@@ -220,5 +270,5 @@ const AdsRegistSelf4 = ({
             )}
         </div>
     );
-} 
+}
 export default AdsRegistSelf4;
