@@ -148,22 +148,45 @@ const MyTicket = () => {
 
 
     useEffect(() => {
-        // 앱 → 웹 메시지 수신 (구매 더미 응답 확인용)
+        // 앱 → 웹 메시지 수신 (구매/구독 공통)
         const off = addAppMessageListener((msg) => {
-            if (msg?.type === "SUBSCRIPTION_RESULT") {
-                const p = msg.payload || {};
-                const success = typeof p.success === "boolean" ? p.success : p.status === "success";
-                const productId = p.productId ?? p.product_id;
-                const orderId = p.orderId ?? p.transaction_id;
-                alert(
-                    success
-                        ? `앱에서 결제 응답 수신!\nproductId=${productId}\norderId=${orderId}`
-                        : `앱에서 결제 실패/취소 응답 수신`
-                );
-            }
+            // 지원하는 타입: PURCHASE_RESULT(앱 더미), SUBSCRIPTION_RESULT(기존)
+            if (msg?.type !== "PURCHASE_RESULT" && msg?.type !== "SUBSCRIPTION_RESULT") return;
+
+            const p = msg.payload ?? {};
+
+            // 상태/성공여부 정규화
+            const status = p.status ?? (p.success === true ? "success" : p.success === false ? "failure" : undefined);
+            const success = typeof p.success === "boolean" ? p.success : status === "success";
+
+            // 필드 정규화(플랫폼/이벤트별 이름이 달라도 최대한 매핑)
+            const kind = p.kind ?? p.type ?? (p.basePlanId ? "sub" : "inapp");
+            const productId = p.productId ?? p.product_id ?? p.sku ?? "";
+            const orderId = p.orderId ?? p.transaction_id ?? p.order_id ?? "";
+            const purchaseToken = p.purchaseToken ?? p.token ?? p.purchase_token ?? "";
+            const basePlanId = p.basePlanId ?? p.plan_id ?? "";
+            const originalJson = p.originalJson ?? p.original_json ?? null;
+
+            // 보기 좋게 메시지 구성
+            const lines = [
+                `결과: ${success ? "성공 ✅" : "실패/취소 ❌"}`,
+                kind && `종류: ${kind}`,                         // sub | inapp
+                productId && `상품ID: ${productId}`,
+                basePlanId && `베이스플랜: ${basePlanId}`,
+                orderId && `주문/거래 ID: ${orderId}`,
+                purchaseToken && `구매 토큰: ${purchaseToken}`,
+                status && `상태코드: ${status}`,
+            ].filter(Boolean);
+
+            alert(lines.join("\n"));
+
+            // 필요 시: 성공이면 결제내역 갱신
+            // if (success) fetchPaymentList();
         });
+
         return () => off?.();
     }, []);
+
 
 
     function mapToProduct(item) {
