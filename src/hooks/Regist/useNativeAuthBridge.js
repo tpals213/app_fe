@@ -145,6 +145,66 @@ export default function useNativeAuthBridge({ deviceToken, installationId }) {
       }
     };
 
+
+    // Apple
+    window.appleLoginComplete = async (appleAccessToken, appleEmail) => {
+
+      try {
+        const { data } = await axios.post(
+          `${API}/ads/login/apple`,
+          {
+            apple_access_token: appleAccessToken,
+            email: appleEmail,
+            device_token: localStorage.getItem("device_token") || null,
+            installation_id: localStorage.getItem("install_id") || null,
+          },
+          { headers: { "Content-Type": "application/json" } }
+        );
+
+        if (data.msg) {
+          alert(data.msg);
+          return;
+        }
+
+        const {
+          access_token,
+          refresh_token,
+          user = {},
+        } = data || {};
+
+        const {
+          user_id: userId,
+          store_business_number: storeBusinessNumber,
+        } = user;
+        localStorage.setItem("user_id", userId || "");
+        localStorage.setItem("store_business_number", storeBusinessNumber || "");
+        if (storeBusinessNumber) {
+          navigate("/ads/main", { state: { storeBusinessNumber } });
+        }
+
+        // 네이티브에 저장 시도(앱 환경)
+        if (window.Android?.saveToken) {
+          window.Android.saveToken(access_token, refresh_token);
+        }
+
+        // 웹 환경 백업 저장
+        if (access_token) {
+          localStorage.setItem("access_token", access_token);
+          axios.defaults.headers.common["Authorization"] = `Bearer ${access_token}`;
+        }
+        if (refresh_token) {
+          localStorage.setItem("refresh_token", refresh_token);
+        }
+        setIsOK(true);
+        await resumeAndRoute?.();
+      } catch (err) {
+        console.error("애플 로그인 처리 실패:", err);
+
+      }
+    };
+
+
+
     const off = addAppMessageListener((msg) => {
       if (msg?.type !== "SIGNIN_RESULT") return;
 
