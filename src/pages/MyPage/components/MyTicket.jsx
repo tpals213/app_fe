@@ -120,14 +120,16 @@ const MyTicket = () => {
 
 
     const regularSelected = regularGroups.flatMap((g, i) => {
-        const sel = selectedRegular[g.key]; // 'm' | 'y'
+        const sel = selectedRegular[g.key]; // 'm' | 'y' | 'n'
         if (!sel) return [];
         const plan =
             sel === 'm' ? g.monthly :
                 sel === 'y' ? g.yearly :
-                    sel === 'n' ? g.none :
-                        null;
+                    sel === 'n' ? g.none : null;
         if (!plan) return [];
+
+        const planType = String(g.monthly?.TICKET_TYPE ?? g.yearly?.TICKET_TYPE ?? g.none?.TICKET_TYPE ?? "").toLowerCase();
+
         return [{
             key: `${sel}_${i}`,
             id: plan.TICKET_ID,
@@ -136,8 +138,10 @@ const MyTicket = () => {
             price: parsePrice(plan.TICKET_PRICE),
             type: "regular",
             billingCycle: sel === 'm' ? '월간' : sel === 'y' ? '연간' : '없음',
+            planType, // <-- 추가
         }];
     });
+
 
     const allSelectedItems = React.useMemo(() => [...regularSelected], [regularSelected]);
     const totalSelectedPrice = React.useMemo(() =>
@@ -190,17 +194,27 @@ const MyTicket = () => {
 
 
     function mapToProduct(item) {
-        // ✅ 플랜 → 인앱 상품 매핑 표 (실제 값으로 채워주세요)
-        // 예) type/name/tokens/billingCycle 등으로 분기
-        if (item.type === "regular" && item.billingCycle === "월간") {
-            return { kind: "sub", productId: "wiz_sub_standard", basePlanId: "monthly", offerToken: "" };
+        // 정기권만 wm_* 매핑: (요청사양)
+        if (item.type === "regular") {
+            const t = item.planType;         // basic | standard | premium | concierge (소문자)
+            const c = item.billingCycle;     // "월간" | "연간" | "없음"
+
+            const table = {
+                basic: { "월간": "wm_basic_m" },
+                standard: { "월간": "wm_standard_m", "연간": "wm_standard_y" },
+                premium: { "월간": "wm_premium_m", "연간": "wm_premium_y" },
+                concierge: { "월간": "wm_concierge_m" },
+            };
+
+            const productId = table[t]?.[c];
+            if (!productId) throw new Error(`매핑 누락: type=${t}, cycle=${c}`);
+            return { kind: "sub", productId }; // basePlanId 불필요하면 생략
         }
-        if (item.type === "regular" && item.billingCycle === "연간") {
-            return { kind: "sub", productId: "wiz_sub_standard", basePlanId: "yearly", offerToken: "" };
-        }
-        // 단건 충전형(토큰 팩 등)
+
+        // 단건팩 등(있다면 별도 SKU)
         return { kind: "inapp", productId: "wiz_tokens_100", isConsumable: true };
     }
+
 
 
     // 결제 버튼
@@ -218,14 +232,11 @@ const MyTicket = () => {
         const p = mapToProduct(item);
 
         sendToApp("START_SUBSCRIPTION", {
-            store: "google", // iOS면 "apple"
-            kind: p.kind,    // "sub" | "inapp"
-            productId: p.productId,
-            basePlanId: p.basePlanId,     // 구독일 때만
-            offerToken: p.offerToken,     // 구독 오퍼 쓰면
-            isConsumable: !!p.isConsumable, // 단건-소모형이면 true
-            // obfuscatedAccountId: user_id,
-            // 필요시: prorationMode 등 추가
+            store: "google",     // iOS면 "apple"
+            kind: p.kind,        // "sub" | "inapp"
+            productId: p.productId, // <-- wm_* 값
+            // basePlanId/offerToken 불필요하면 제거 가능
+            isConsumable: !!p.isConsumable,
         });
 
         console.log("구매 요청:", p);
