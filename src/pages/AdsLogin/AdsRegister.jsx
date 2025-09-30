@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useMemo, useRef } from "react";
 import axios from "axios";
-import { useNavigate, useLocation, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 import StepAnimator from "./components/detailComponents/StepAnimator";
 import TopBackButton from "./components/detailComponents/TopBackButton";
@@ -40,7 +40,7 @@ export default function AdsRegister() {
   const [stepIndex, setStepIndex] = useState(0);
   const [registerTag, setRegisterTag] = useState("");
   const [booting, setBooting] = useState(true);
-  const [loginStatus, setLoginStatus] = useState(null);
+  // const [loginStatus, setLoginStatus] = useState(null);
 
   const [installationId, setInstallationId] = useState("");
   const [, setIsNextEnabled] = useState(false);
@@ -227,24 +227,24 @@ export default function AdsRegister() {
   }, [stepIndex, searchParams, setSearchParams]);
 
   // 로그인 상태 기반 자동 라우팅 (URL에 step이 없을 때만)
-  useEffect(() => {
-    if (!loginStatus) return;
-    if (!didInitFromUrlRef.current) return; // URL 우선
+  // useEffect(() => {
+  //   if (!loginStatus) return;
+  //   if (!didInitFromUrlRef.current) return; // URL 우선
 
-    const hasUrlStep = !!searchParams.get("step");
-    if (hasUrlStep) return;
+  //   const hasUrlStep = !!searchParams.get("step");
+  //   if (hasUrlStep) return;
 
-    if (loginStatus === "logout") {
-      setStepIndex(1);
-    } else if (loginStatus === "approved") {
-      setStepIndex(indexOf(Step2));
-    } else if (loginStatus === "store_ok") {
-      setStepIndex(indexOf(Step8));
-    } else if (loginStatus === "active") {
-      navigate("/ads/main", { replace: true, state: { storeBusinessNumber } });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loginStatus, navigate, storeBusinessNumber]);
+  //   if (loginStatus === "logout") {
+  //     setStepIndex(1);
+  //   } else if (loginStatus === "approved") {
+  //     setStepIndex(indexOf(Step2));
+  //   } else if (loginStatus === "store_ok") {
+  //     setStepIndex(indexOf(Step8));
+  //   } else if (loginStatus === "active") {
+  //     navigate("/ads/main", { replace: true, state: { storeBusinessNumber } });
+  //   }
+  //   // eslint-disable-next-line react-hooks/exhaustive-deps
+  // }, [loginStatus, navigate, storeBusinessNumber]);
 
 
   if (booting) return <div className="h-screen flex items-center justify-center">로딩…</div>;
