@@ -130,7 +130,7 @@ const AdsHeader = ({ imageList, data }) => {
     const handleTabChange = async () => {
         try {
             const payload = {
-                store_business_id: data.store_business_number || "MA010120220808570604",
+                store_business_id: data.store_business_number,
             };
 
             const response = await axios.post(
@@ -141,9 +141,9 @@ const AdsHeader = ({ imageList, data }) => {
                 }
             );
 
-            const uuid = response?.data?.uuid ?? "4f841a17-98f7-466a-bf7a-0322b7b4c7f0";
-            const REPORT_URL = `${process.env.REACT_APP_REPORT}/wizmarket/report/${uuid}`;
-
+            const { uuid } = response.data
+            const REPORT_PATH = `/wizmarket/report/${encodeURIComponent(uuid)}`;
+            const REPORT_URL = `${process.env.REACT_APP_REPORT}${REPORT_PATH}?uuid=${encodeURIComponent(uuid)}`;
             // // ✅ Android WebView 환경이면 native로 열기 요청
             // if (window.Android?.openExternalLink) {
             //     window.Android.openExternalLink(REPORT_URL);
