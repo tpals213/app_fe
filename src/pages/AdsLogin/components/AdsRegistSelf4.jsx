@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import StepIndicator from "./detailComponents/StepIndicator";
+// import { useLocation } from "react-router-dom";
 
 const legendCls = "text-xs text-[#7864F9] px-1";
 
@@ -22,24 +23,6 @@ const AdsRegistSelf4 = ({
     const detailRef = useRef(null);
 
     // const routerLocation = useLocation();
-    const DRAFT_KEY = "ads:self4:draft";
-
-    useEffect(() => {
-        const draft = { storeName, detailAddress };
-        sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
-    }, [storeName, detailAddress]);
-
-    useEffect(() => {
-        try {
-            const raw = sessionStorage.getItem(DRAFT_KEY);
-            if (!raw) return;
-            const d = JSON.parse(raw);
-            if (d.storeName) setStoreName(d.storeName);
-            if (d.detailAddress) setDetailAddress(d.detailAddress);
-            if (d.roadAddress) setRoadAddress(d.roadAddress);
-            if (d.zonecode) setZonecode(d.zonecode);
-        } catch { }
-    }, []);
 
 
     // 페이지 상단에 유틸
@@ -56,8 +39,11 @@ const AdsRegistSelf4 = ({
         // iOS: 깃허브 페이지스를 "전체 화면"으로 열어서 처리하고,
         if (isIOSWebKit()) {
             // 선택되면 그 페이지가 RETURN_URL로 리다이렉트(주소를 query/hash에 싣기)
-            const url = `${PAGES_URL}?return=${encodeURIComponent(RETURN_URL)}`;
-            window.location.href = url;      // 새 탭보다 같은 WebView 내 이동이 안전
+            // const url = `${PAGES_URL}?return=${encodeURIComponent(RETURN_URL)}`;
+            // window.location.href = url;      // 새 탭보다 같은 WebView 내 이동이 안전
+
+            const url = `${PAGES_URL}?inapp=1`;
+            window.location.assign(`/inapp?url=${encodeURIComponent(url)}`);
             return;
         }
 
@@ -151,8 +137,6 @@ const AdsRegistSelf4 = ({
                 alert("존재하지 않는 매장입니다.")
                 // goToStep(targetSelf7);
             }
-
-            sessionStorage.removeItem(DRAFT_KEY);
         } catch (err) {
             console.error("Search error:", err);
             alert(`매장 검색 중 오류:\n${err?.response?.data?.detail || err?.message}`);
