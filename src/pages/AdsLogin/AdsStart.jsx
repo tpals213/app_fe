@@ -112,6 +112,12 @@ const AdsStart = () => {
             if (status === "active") {
               // 기존과 동일: 메인으로
               navigate("/ads/main", { replace: true, state: { storeBusinessNumber } });
+            } else if (status === "logout") {
+              navigate("/ads/register?step=1", { replace: true });
+            } else if (status === "approved") {
+              navigate("/ads/register?step=2", { replace: true });
+            } else if (status === "store_ok") {
+              navigate("/ads/register?step=6", { replace: true });
             } else {
               navigate("/ads/register", { replace: true });
             }
