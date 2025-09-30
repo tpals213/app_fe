@@ -25,9 +25,9 @@ const AdsRegistSelf4 = ({
     const DRAFT_KEY = "ads:self4:draft";
 
     useEffect(() => {
-        const draft = { storeName, detailAddress, roadAddress, zonecode };
+        const draft = { storeName, detailAddress };
         sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
-    }, [storeName, detailAddress, roadAddress, zonecode]);
+    }, [storeName, detailAddress]);
 
     useEffect(() => {
         try {

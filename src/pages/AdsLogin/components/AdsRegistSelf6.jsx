@@ -40,6 +40,7 @@ const AdsRegistSelf6 = ({
     const onSubmit = async () => {
         if (loading) return;
         setLoading(true);
+        alert(localStorage.getItem("user_id"))
 
         try {
             if (enabled) {
