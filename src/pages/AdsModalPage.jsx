@@ -74,7 +74,6 @@ import CmsInquiry from "./CMS/CmsInquiry/CmsInquiry";
 
 
 import Home from "./Home/Home";
-import TestApp from "./TestApp/TestApp"
 import Help from "./Help/Inquiry1to1/Help"
 import HelpInquiry from "./Help/Inquiry1to1/Inquiry"
 import HelpFaq from "./Help/HelpFaq/HelpFaq"
@@ -166,7 +165,6 @@ const AdsModalPage = ({ type }) => {
     cmsInquiry: <CmsInquiry />,
 
     home: <Home />,
-    app: <TestApp />,
     help: <Help />,
     helpInquiry: <HelpInquiry />,
     helpFaq: <HelpFaq />,

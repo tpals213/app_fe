@@ -1,6 +1,7 @@
 // src/pages/AdsInApp.jsx
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { X } from "lucide-react";
 
 /**
  * 간단 URL 정규화:
@@ -70,26 +71,6 @@ export default function AdsInApp() {
     }
   };
 
-  const handleOpenExternal = () => {
-    // 시스템 브라우저(또는 외부)로 열기
-    window.open(targetUrl, "_blank", "noopener,noreferrer");
-  };
-
-  const handleBackInFrame = () => {
-    try {
-      iframeRef.current?.contentWindow?.history?.back();
-    } catch {
-      // 교차출처 제한으로 실패할 수 있음
-    }
-  };
-
-  const handleForwardInFrame = () => {
-    try {
-      iframeRef.current?.contentWindow?.history?.forward();
-    } catch {
-      // 교차출처 제한으로 실패할 수 있음
-    }
-  };
 
   const onLoad = () => {
     setLoading(false);
@@ -118,27 +99,14 @@ export default function AdsInApp() {
           {/* 닫기 */}
           <button
             onClick={handleClose}
-            className="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-800 text-sm"
+            className="px-2.5 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-800 text-sm"
           >
-            닫기
+            <X className="w-4 h-4 text-gray-600" />
           </button>
 
           {/* 뒤/앞/새로고침 */}
           <div className="flex items-center gap-1 ml-1">
-            <button
-              onClick={handleBackInFrame}
-              className="px-2.5 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm"
-              title="뒤로"
-            >
-              ←
-            </button>
-            <button
-              onClick={handleForwardInFrame}
-              className="px-2.5 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm"
-              title="앞으로"
-            >
-              →
-            </button>
+            
             <button
               onClick={handleReload}
               className="px-2.5 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm"
@@ -157,12 +125,7 @@ export default function AdsInApp() {
           </div>
 
           {/* 외부 열기 */}
-          <button
-            onClick={handleOpenExternal}
-            className="px-3 py-1.5 rounded-lg bg-[#7864F9] hover:opacity-90 text-white text-sm"
-          >
-            외부열기
-          </button>
+
         </div>
 
         {/* 로딩 진행바 */}

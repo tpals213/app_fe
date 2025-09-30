@@ -3,7 +3,7 @@ import axios from "axios";
 import { useNavigate, useLocation } from "react-router-dom";  // 페이지 이동을 위해 useNavigate 사용
 import AdsNoticeList from "./components/AdsNoticeList";
 import { FiArrowLeft } from 'react-icons/fi';
- import { X } from "lucide-react";
+import { X } from "lucide-react";
 
 
 const AdsNotice = () => {
