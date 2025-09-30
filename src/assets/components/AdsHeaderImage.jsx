@@ -144,13 +144,14 @@ const AdsHeader = ({ imageList, data }) => {
             const uuid = response?.data?.uuid ?? "4f841a17-98f7-466a-bf7a-0322b7b4c7f0";
             const REPORT_URL = `${process.env.REACT_APP_REPORT}/wizmarket/report/${uuid}`;
 
-            // ✅ Android WebView 환경이면 native로 열기 요청
-            if (window.Android?.openExternalLink) {
-                window.Android.openExternalLink(REPORT_URL);
-            } else {
-                // ✅ 일반 브라우저 환경
-                window.open(REPORT_URL, '_blank', 'noopener,noreferrer');
-            }
+            // // ✅ Android WebView 환경이면 native로 열기 요청
+            // if (window.Android?.openExternalLink) {
+            //     window.Android.openExternalLink(REPORT_URL);
+            // } else {
+            //     // ✅ 일반 브라우저 환경
+            //     window.open(REPORT_URL, '_blank', 'noopener,noreferrer');
+            // }
+            navigate(`/inapp?url=${encodeURIComponent(REPORT_URL)}`);
         } catch (error) {
             console.error("리포트 열기 실패:", error);
             alert("리포트 조회 중 오류가 발생했습니다.");
