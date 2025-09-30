@@ -152,39 +152,25 @@ const MyTicket = () => {
 
 
     useEffect(() => {
-        // 앱 → 웹 메시지 수신 (구매/구독 공통)
         const off = addAppMessageListener((msg) => {
-            // 지원하는 타입: PURCHASE_RESULT(앱 더미), SUBSCRIPTION_RESULT(기존)
-            if (msg?.type !== "PURCHASE_RESULT" && msg?.type !== "SUBSCRIPTION_RESULT") return;
+            if (msg?.type !== "SUBSCRIPTION_RESULT") return;
 
             const p = msg.payload ?? {};
+            const success = !!p.success;
+            const platform = p.platform ?? "android";
+            const productId = p.product_id ?? "";
+            const txId = p.transaction_id ?? "";
 
-            // 상태/성공여부 정규화
-            const status = p.status ?? (p.success === true ? "success" : p.success === false ? "failure" : undefined);
-            const success = typeof p.success === "boolean" ? p.success : status === "success";
+            alert(
+                [
+                    `구독 ${success ? "성공 ✅" : "실패/취소 ❌"}`,
+                    `플랫폼: ${platform}`,
+                    productId && `상품ID: ${productId}`,
+                    txId && `거래ID: ${txId}`,
+                ].filter(Boolean).join("\n")
+            );
 
-            // 필드 정규화(플랫폼/이벤트별 이름이 달라도 최대한 매핑)
-            const kind = p.kind ?? p.type ?? (p.basePlanId ? "sub" : "inapp");
-            const productId = p.productId ?? p.product_id ?? p.sku ?? "";
-            const orderId = p.orderId ?? p.transaction_id ?? p.order_id ?? "";
-            const purchaseToken = p.purchaseToken ?? p.token ?? p.purchase_token ?? "";
-            const basePlanId = p.basePlanId ?? p.plan_id ?? "";
-            // const originalJson = p.originalJson ?? p.original_json ?? null;
-
-            // 보기 좋게 메시지 구성
-            const lines = [
-                `결과: ${success ? "성공 ✅" : "실패/취소 ❌"}`,
-                kind && `종류: ${kind}`,                         // sub | inapp
-                productId && `상품ID: ${productId}`,
-                basePlanId && `베이스플랜: ${basePlanId}`,
-                orderId && `주문/거래 ID: ${orderId}`,
-                purchaseToken && `구매 토큰: ${purchaseToken}`,
-                status && `상태코드: ${status}`,
-            ].filter(Boolean);
-
-            alert(lines.join("\n"));
-
-            // 필요 시: 성공이면 결제내역 갱신
+            // 성공 시 결제내역 새로고침 원하면 주석 해제
             // if (success) fetchPaymentList();
         });
 
@@ -193,27 +179,30 @@ const MyTicket = () => {
 
 
 
-    function mapToProduct(item) {
-        // 정기권만 wm_* 매핑: (요청사양)
-        if (item.type === "regular") {
-            const t = item.planType;         // basic | standard | premium | concierge (소문자)
-            const c = item.billingCycle;     // "월간" | "연간" | "없음"
 
-            const table = {
-                basic: { "월간": "wm_basic_m" },
-                standard: { "월간": "wm_standard_m", "연간": "wm_standard_y" },
-                premium: { "월간": "wm_premium_m", "연간": "wm_premium_y" },
-                concierge: { "월간": "wm_concierge_m" },
-            };
 
-            const productId = table[t]?.[c];
-            if (!productId) throw new Error(`매핑 누락: type=${t}, cycle=${c}`);
-            return { kind: "sub", productId }; // basePlanId 불필요하면 생략
+    function mapPlanToProductId(item) {
+        // item.planType: basic | standard | premium | concierge
+        // item.billingCycle: "월간" | "연간" | "없음"
+        if (item.type !== "regular") {
+            throw new Error("정기권 이외 상품은 현재 안드로이드 결제 플로우에 미연결");
         }
 
-        // 단건팩 등(있다면 별도 SKU)
-        return { kind: "inapp", productId: "wiz_tokens_100", isConsumable: true };
+        const t = String(item.planType || "").toLowerCase();
+        const c = item.billingCycle;
+
+        const table = {
+            basic: { "월간": "wm_basic_m" },
+            standard: { "월간": "wm_standard_m", "연간": "wm_standard_y" },
+            premium: { "월간": "wm_premium_m", "연간": "wm_premium_y" },
+            concierge: { "월간": "wm_concierge_m" },
+        };
+
+        const productId = table[t]?.[c];
+        if (!productId) throw new Error(`매핑 누락: type=${t}, cycle=${c}`);
+        return productId;
     }
+
 
 
 
@@ -229,17 +218,14 @@ const MyTicket = () => {
 
         // 인앱 결제
         const item = allSelectedItems[0];
-        const p = mapToProduct(item);
+        const productId = mapPlanToProductId(item);
 
         sendToApp("START_SUBSCRIPTION", {
-            store: "google",     // iOS면 "apple"
-            kind: p.kind,        // "sub" | "inapp"
-            productId: p.productId, // <-- wm_* 값
-            // basePlanId/offerToken 불필요하면 제거 가능
-            isConsumable: !!p.isConsumable,
+            product_id: productId,
         });
+        console.log("구독 시작 요청:", productId);
 
-        console.log("구매 요청:", p);
+        // console.log("구매 요청:", p);
 
         // const now = new Date();
         // const user_id = localStorage.getItem("user_id");
