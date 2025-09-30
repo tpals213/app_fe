@@ -1,9 +1,14 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useMemo, useRef } from "react";
 import axios from "axios";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation, useSearchParams } from "react-router-dom";
 
 import StepAnimator from "./components/detailComponents/StepAnimator";
 import TopBackButton from "./components/detailComponents/TopBackButton";
+// import useResumeRouter from "../../hooks/Regist/useResumeRouter";
+import useNativeAuthBridge from "../../hooks/Regist/useNativeAuthBridge";
+import { sendToApp, addAppMessageListener } from "../../bridges/appBridge";
+import useAuth from "../../hooks/Regist/useAuth";
+// import useStore1Verification from "../../hooks/Regist/useStep6Verification";
 
 import Step0 from "./components/AdsRegistStep0";
 import Step1 from "./components/AdsRegistStep1";
@@ -24,18 +29,13 @@ import Store1 from "./components/AdsRegistStore1";
 import Step8 from "./components/AdsRegistStep8";
 import Step9 from "./components/AdsRegistStep9";
 
-// import useResumeRouter from "../../hooks/Regist/useResumeRouter";
-import useNativeAuthBridge from "../../hooks/Regist/useNativeAuthBridge";
-import { sendToApp, addAppMessageListener } from "../../bridges/appBridge";
-import useAuth from "../../hooks/Regist/useAuth";
-// import useStore1Verification from "../../hooks/Regist/useStep6Verification";
-
 // const APPROVED_STEP_INDEX = 15;
 
 export default function AdsRegister() {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  const { session, isAuthed, loading, error } = useAuth(); 
+  const { session, isAuthed, loading, error } = useAuth();
 
   const [stepIndex, setStepIndex] = useState(0);
   const [registerTag, setRegisterTag] = useState("");
@@ -51,148 +51,11 @@ export default function AdsRegister() {
   // const [step7Seed, setStep7Seed] = useState(null);   // {storeName, zonecode, roadAddress, detailAddress}
   // const [ocrResult, setOcrResult] = useState(null);
 
-  // // 네이버 콜백 처리 
-  // useEffect(() => {
-  //   const params = new URLSearchParams(window.location.search);
-  //   const code = params.get("code");
-  //   const state = params.get("state");
-  //   const err = params.get("error");
-  //   if (!code && !err) return; // 콜백 아님이면 바로 종료
+  // 네이티브 브리지 훅 (콜백은 여기서 바인딩)
+  // useNativeAuthBridge({ installationId });
+  const { isOK } = useNativeAuthBridge({ installationId });
 
-  //   (async () => {
-  //     setStepIndex(1); // step1로 이동
-  //     if (err) {
-  //       postToApp({
-  //         type: "NAVER_LOGIN_DONE",
-  //         payload: { success: false, error: `naver_error:${err}` },
-  //       });
-  //       window.history.replaceState({}, "", window.location.pathname);
-  //       return;
-  //     }
-
-  //     const savedState = sessionStorage.getItem("naver_oauth_state") || localStorage.getItem("naver_oauth_state");
-  //     const savedRedirect = sessionStorage.getItem("naver_redirect_uri") || localStorage.getItem("naver_redirect_uri");
-
-  //     if (!savedState || savedState !== state) {
-  //       const status = 400, msg = "state_mismatch";
-  //       console.warn("[NAVER_CALLBACK] 교환 실패", { status, msg });
-  //       postToApp({ type: "NAVER_LOGIN_DONE", payload: { success: false, error: `exchange_failed_${status}:${msg}` } });
-  //       window.history.replaceState({}, "", window.location.pathname);
-  //       return;
-  //     }
-
-  //     try {
-  //       // ✅ 백엔드 URL이 실제 무엇인지 찍어보자
-  //       const resp = await axios.post(`${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/naver/exchange`, {
-  //         code, state: savedState, redirect_uri: savedRedirect
-  //       }, {
-  //         headers: { 'Content-Type': 'application/json' },
-  //       });
-
-  //       const { data, status } = resp;          // ✅ axios는 data/staus
-  //       if (!data?.success) {
-  //         const msg = data?.message || "exchange_failed";
-  //         alert(`네이버 로그인 실패 ❌\n\n${status} ${msg}`);
-  //         console.warn("[NAVER_CALLBACK] 교환 실패", { status, msg });
-  //         postToApp({ type: "NAVER_LOGIN_DONE", payload: { success: false, error: `exchange_failed_${status}:${msg}` } });
-  //         window.history.replaceState({}, "", window.location.pathname);
-  //         return;
-  //       }
-
-  //       // ✅ 성공
-  //       const { id, name, email } = data.profile || {};
-  //       alert(
-  //         `네이버 로그인 성공 🎉\n\n` +
-  //         `ID: ${id || "-"}\n` +
-  //         `이름: ${name || "-"}\n` +
-  //         `이메일: ${email || "-"}`
-  //       );
-
-  //       postToApp({
-  //         type: "NAVER_LOGIN_DONE",
-  //         payload: { success: true, profile: data.profile || null },
-  //       });
-
-
-
-  //     } catch (e) {
-  //       const status = e?.response?.status ?? 0;
-  //       const msg = e?.response?.data?.message || e?.message || "exchange_failed";
-  //       alert(`네이버 로그인 실패 ❌\n\n${status} ${msg}`);
-  //       console.error("[NAVER_CALLBACK] 예외 발생", e);
-  //       postToApp({
-  //         type: "NAVER_LOGIN_DONE",
-  //         payload: { success: false, error: `axios_error_${status}:${msg}` },
-  //       });
-  //     } finally {
-  //       // URL 정리 (code/state 제거)
-  //       window.history.replaceState({}, "", window.location.pathname);
-  //     }
-
-  //   })();
-  // }, []); 
-
-  // Store1 훅
-  // const storeInfo = useStore1Verification();
-
-  // /resume 라우팅 훅
-  // const { resumeAndRoute } = useResumeRouter({ navigate, APPROVED_STEP_INDEX, setStepIndex });
-
-  // 🔽 AdsRegister 컴포넌트 내부 어딘가(기존 useEffect들과 별개로) 추가
-  // useEffect(() => {
-  //   // 앱과 무관하게, 웹 저장소만 기준으로 자동 로그인 검증
-  //   const jwt = localStorage.getItem("access_token");
-  //   if (!jwt) return;
-
-  //   let cancelled = false;
-
-  //   (async () => {
-  //     try {
-  //       // 서버: /ads/auto/login  (본문에 access_token 전송)
-  //       const { data } = await axios.post(
-  //         `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/auto/login`,
-  //         { access_token: jwt },
-  //         { headers: { "Content-Type": "application/json" } }
-  //       );
-
-  //       if (cancelled) return;
-
-  //       // ✅ 검증 성공 → 세션/헤더 유지
-  //       axios.defaults.headers.common["Authorization"] = `Bearer ${jwt}`;
-  //       localStorage.setItem("user_id", String(data.user_id ?? ""));
-  //       if (data.store_business_number != null) {
-  //         localStorage.setItem("store_business_number", String(data.store_business_number));
-  //       } else {
-  //         localStorage.removeItem("store_business_number");
-  //       }
-  //       setLoginStatus(data?.status ?? null);
-  //       if (data?.status === "active" && data?.store_business_number) {
-  //         navigate("/ads/main", { replace: true, state: { storeBusinessNumber } });
-  //       }
-
-  //       // (선택) 자동 로그인 성공 상태를 UI에 표시하고 싶다면 별도 state 세팅 가능
-  //       // setAutoLoginOk(true);
-
-  //     } catch (err) {
-  //       if (cancelled) return;
-
-  //       // ❌ 검증 실패 → 자동 로그인 차단(토큰/헤더 정리)
-  //       try { delete axios.defaults.headers.common["Authorization"]; } catch { }
-  //       localStorage.removeItem("access_token");
-  //       localStorage.removeItem("refresh_token");
-  //       localStorage.removeItem("user_id");
-  //       localStorage.removeItem("store_business_number");
-
-  //       // (선택) 실패 이유를 보려면 UI에만 표시(알림은 강제 X)
-  //       // setAutoLoginOk(false);
-  //       // setAutoLoginError(err?.response?.data?.detail || err?.message);
-  //     }
-  //   })();
-
-  //   return () => { cancelled = true; };
-  // }, []);
-
-
+  // 네이티브/토큰 초기 부트스트랩
   useEffect(() => {
     // 1) 먼저 리스너 붙임 
     const off = addAppMessageListener((msg) => {
@@ -223,13 +86,6 @@ export default function AdsRegister() {
     return () => off?.();
   }, []);
 
-
-
-  // 네이티브 브리지 훅 (콜백은 여기서 바인딩)
-  // useNativeAuthBridge({ installationId });
-  const { isOK } = useNativeAuthBridge({ installationId });
-
-
   const goToMain = () => {
     localStorage.setItem("store_business_number", storeBusinessNumber)
     navigate("/ads/main", { replace: true, state: { storeBusinessNumber } });
@@ -246,17 +102,19 @@ export default function AdsRegister() {
   const goToStep = (idx) =>
     setStepIndex((_) => Math.max(0, Math.min(idx, steps.length - 1)));
 
+  // steps 정의
   const steps = [
     { Component: Step0 },
-    { Component: Step1,
+    {
+      Component: Step1,
       props: {
         isOK,
-        session:{session},
-        isAuthed:{isAuthed},
-        loading:{loading},
-        error:{error}
+        session: { session },
+        isAuthed: { isAuthed },
+        loading: { loading },
+        error: { error }
       }
-     },
+    },
     { Component: Step2, props: { setIsNextEnabled, targetSelf4: null } },
     // { Component: Step3, props: { targetStore1: null } },
     // { Component: Self1 },
@@ -307,6 +165,7 @@ export default function AdsRegister() {
     { Component: Step9, props: { goToMain } },
   ];
 
+  //헬퍼
   const indexOf = (Cmp) => steps.findIndex((s) => s.Component === Cmp);
 
   // ✅ target 인덱스 주입 (steps 선언 후에 안전하게 주입)
@@ -319,25 +178,80 @@ export default function AdsRegister() {
   // steps[indexOf(Self6)].props.targetSelf4 = indexOf(Self4);
   // steps[indexOf(Store1)].props.targetStore2 = indexOf(Store2);
 
+  // 별칭 → 인덱스 매핑
+  const aliasToIndex = useMemo(
+    () => ({
+      step0: 0,
+      step1: 1,
+      self4: indexOf(Self4),
+      self5: indexOf(Self5),
+      self6: indexOf(Self6),
+      step8: indexOf(Step8),
+      step9: indexOf(Step9),
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [step5Items, step6Shop, registerTag] // 실질적으로 steps는 재생성되지 않지만, 안전을 위해 최소 deps
+  );
 
+  // 외부 링크: /ads/register?step=... 파라미터를 "초기 1회"만 반영
+  const didInitFromUrlRef = useRef(false);
+  useEffect(() => {
+    if (didInitFromUrlRef.current) return;
+    const raw = searchParams.get("step"); // "1" | "self4" | null
+    if (!raw) {
+      didInitFromUrlRef.current = true;
+      return;
+    }
+
+    const toIndex = (v) => {
+      if (/^\d+$/.test(v)) return Number(v);
+      const key = String(v).toLowerCase();
+      const idx = aliasToIndex[key];
+      return Number.isInteger(idx) ? idx : null;
+    };
+
+    const idx = toIndex(raw);
+    if (Number.isInteger(idx)) {
+      const safe = Math.max(0, Math.min(idx, steps.length - 1));
+      setStepIndex(safe);
+    }
+    didInitFromUrlRef.current = true;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // 내부에서 stepIndex가 바뀌면 URL의 ?step=동기화 (다른 쿼리 보존)
+  useEffect(() => {
+    const next = new URLSearchParams(searchParams);
+    next.set("step", String(stepIndex));
+    setSearchParams(next, { replace: true });
+  }, [stepIndex, searchParams, setSearchParams]);
+
+  // 로그인 상태 기반 자동 라우팅 (URL에 step이 없을 때만)
   useEffect(() => {
     if (!loginStatus) return;
-    if (loginStatus === "approved") {
+    if (!didInitFromUrlRef.current) return; // URL 우선
+
+    const hasUrlStep = !!searchParams.get("step");
+    if (hasUrlStep) return;
+
+    if (loginStatus === "logout") {
+      setStepIndex(1);
+    } else if (loginStatus === "approved") {
       setStepIndex(indexOf(Step2));
     } else if (loginStatus === "store_ok") {
       setStepIndex(indexOf(Step8));
     } else if (loginStatus === "active") {
       navigate("/ads/main", { replace: true, state: { storeBusinessNumber } });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loginStatus, navigate, storeBusinessNumber]);
 
 
   if (booting) return <div className="h-screen flex items-center justify-center">로딩…</div>;
 
-  // ✅ 렌더 가드: stepIndex를 안전 범위로 클램핑해서 사용
+  // 렌더 가드: stepIndex를 안전 범위로 클램핑해서 사용
   const maxIndex = steps.length - 1;
   const safeIndex = Math.max(0, Math.min(stepIndex, maxIndex));
-
   // 혹시라도 비정상 상태면(정말 드물지만) 리셋/로딩 처리
   if (!steps[safeIndex]) {
     setStepIndex(0);
