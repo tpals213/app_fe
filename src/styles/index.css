@@ -17,13 +17,6 @@
 }
 
 
-/* 캡처 순간 무거운 효과 제거 (성능/안정성) */
-.capture-slim, .capture-slim * {
-  filter: none !important;
-  backdrop-filter: none !important;
-  box-shadow: none !important;
-  text-shadow: none !important;
-}
 
 
 #wrap {

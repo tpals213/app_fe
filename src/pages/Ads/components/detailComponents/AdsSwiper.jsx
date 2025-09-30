@@ -6,7 +6,7 @@ import "swiper/css/pagination";
 import { toCanvas } from "html-to-image";
 import Save from "../../../../assets/image/icon/download.png"
 import Saved from "../../../../assets/image/icon/download_reverse.png"
-import { captureTemplateComposite, isIOS } from "../../../../utils/captureTemplateComposite";
+
 
 // title, useOption 값에 따라 폴더명을 변환하는 매핑 객체
 const titleMap = {
@@ -176,11 +176,13 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
 
     try {
       if (id === 0) {
-        // ✅ 원본도 템플릿과 동일하게: Base64로 네이티브에 전달(기존 유지)
+        // ✅ 원본도 템플릿과 동일하게: Base64로 네이티브에 전달
         const imageUrl = imageTemplateList[0];
         const base64 = await imageUrlToBase64(imageUrl);
         const filename = `original_image_${Date.now()}.png`;
         if (window.ReactNativeWebView?.postMessage) {
+          // 네이티브에서 MediaStore에 저장
+          // (필요 시 두 번째 파라미터로 파일명 전달하도록 네이티브 시그니처 확장 권장)
           try {
             window.ReactNativeWebView.postMessage(
               JSON.stringify({
@@ -189,10 +191,12 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
               })
             );
           } catch {
-            alert("이미지 저장 실패");
-            window.Android?.saveCapturedImageBase64?.(base64);
+            alert("이미지 저장 실패")
+            // 구 시그니처(파라미터 1개) 호환
+            window.Android.saveCapturedImageBase64(base64);
           }
         } else {
+          // 브라우저 환경 폴백: 다운로드
           const a = document.createElement("a");
           a.href = base64;
           a.download = filename;
@@ -200,116 +204,82 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
           a.click();
           document.body.removeChild(a);
         }
-        return;
-      }
-
-      // ✅ 템플릿 요소
-      const selector = `#template_${titlePath}_${useOptionPath}_${index}`;
-      const templateElement = document.querySelector(selector);
-      if (!templateElement) {
-        console.error("템플릿 요소를 찾을 수 없습니다.");
-        return;
-      }
-
-      // ✅ 공통: 커서/보더 처리 (기존 로직 유지)
-      cursorElements = templateElement.querySelectorAll(".blinking-cursor");
-      cursorElements.forEach((el) => {
-        el.classList.remove("blinking-cursor");
-        el.classList.add("no-blinking");
-      });
-
-      editableElements = templateElement.querySelectorAll(".editable-text");
-      editableElements.forEach((el) => {
-        el.setAttribute("data-prev-border", el.style.border || "");
-        el.style.border = "none";
-      });
-
-      // ✅ 공통: 아이콘 삽입(체크 시)
-      let iconElement = null;
-      if (checkedBox) {
-        iconElement = document.createElement("img");
-        iconElement.crossOrigin = "anonymous";
-        iconElement.src = couponImgUrl;
-        iconElement.className = "w-16 h-16 object-contain";
-        iconElement.style.position = "absolute";
-        iconElement.style.bottom = "28px";
-        iconElement.style.right = "20px";
-        iconElement.style.zIndex = "99";
-        templateElement.style.position = "relative";
-        templateElement.appendChild(iconElement);
-      }
-
-      // =========================
-      // ✅ iOS 전용: 합성 캡처로 전송
-      // =========================
-      if (isIOS()) {
-        try {
-          const dataUrl = await captureTemplateComposite(selector, toCanvas);
-          const filename = `template_image_${index}_${Date.now()}.jpg`;
-
-          if (window.ReactNativeWebView?.postMessage) {
-            window.ReactNativeWebView.postMessage(
-              JSON.stringify({
-                type: "DOWNLOAD_IMAGE",
-                payload: { dataUrl, filename },
-              })
-            );
-          } else {
-            const a = document.createElement("a");
-            a.href = dataUrl;
-            a.download = filename;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-          }
-        } finally {
-          // 삽입한 아이콘 제거
-          if (iconElement && iconElement.parentNode) iconElement.parentNode.removeChild(iconElement);
-        }
-        return; // iOS 처리 끝 → 종료
-      }
-
-      // =========================
-      // ✅ iOS 이외: 기존 코드 그대로
-      // =========================
-      const canvas = await toCanvas(templateElement, {
-        width: templateElement.offsetWidth * 2,
-        height: templateElement.offsetHeight * 2,
-        style: {
-          transform: "scale(2)",
-          transformOrigin: "top left",
-        },
-        cacheBust: true,
-      });
-
-      const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
-      const filename = `template_image_${index}_${Date.now()}.jpg`;
-
-      if (window.ReactNativeWebView?.postMessage) {
-        window.ReactNativeWebView.postMessage(
-          JSON.stringify({
-            type: "DOWNLOAD_IMAGE",
-            payload: { dataUrl, filename },
-          })
-        );
       } else {
-        const a = document.createElement("a");
-        a.href = dataUrl;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
+        // 템플릿 캡처 → dataURL(JPEG) 생성
+        const templateElement = document.getElementById(`template_${titlePath}_${useOptionPath}_${index}`);
+        if (!templateElement) {
+          console.error("템플릿 요소를 찾을 수 없습니다.");
+          return;
+        }
+
+        cursorElements = templateElement.querySelectorAll(".blinking-cursor");
+        cursorElements.forEach((el) => {
+          el.classList.remove("blinking-cursor");
+          el.classList.add("no-blinking");
+        });
+
+        editableElements = templateElement.querySelectorAll(".editable-text");
+        editableElements.forEach((el) => {
+          el.setAttribute("data-prev-border", el.style.border || "");
+          el.style.border = "none";
+        });
+
+        let iconElement = null;
+        if (checkedBox) {
+          iconElement = document.createElement("img");
+          iconElement.src = couponImgUrl;
+          iconElement.className = "w-16 h-16 object-contain";
+          iconElement.style.position = "absolute";
+          iconElement.style.bottom = "28px";
+          iconElement.style.right = "20px";
+          iconElement.style.zIndex = "99";
+
+          templateElement.style.position = "relative"; // 템플릿 요소에 position relative 추가
+          templateElement.appendChild(iconElement);
+        }
+
+        const canvas = await toCanvas(templateElement, {
+          width: templateElement.offsetWidth * 2,
+          height: templateElement.offsetHeight * 2,
+          style: {
+            transform: "scale(2)",
+            transformOrigin: "top left",
+          },
+          cacheBust: true,
+        });
+
+        // 🔸 PNG 대신 JPEG로 압축 (브릿지 안정성/용량 ↓)
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
+        const filename = `template_image_${index}_${Date.now()}.jpg`;
+        // RN(WebView)로 전송
+        if (window.ReactNativeWebView?.postMessage) {
+          window.ReactNativeWebView.postMessage(
+            JSON.stringify({
+              type: "DOWNLOAD_IMAGE",
+              payload: { dataUrl: dataUrl, filename },
+            })
+          );
+        } else {
+          // 브라우저 폴백: 바로 다운로드
+          const a = document.createElement("a");
+          a.href = dataUrl;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        }
       }
+
     } catch (err) {
       console.error("저장 중 오류 발생:", err);
     } finally {
-      // ✅ 공통 복구 (기존 유지)
       if (cursorElements) {
         cursorElements.forEach((el) => {
           el.classList.remove("no-blinking");
           el.classList.add("blinking-cursor");
         });
       }
+
       if (editableElements) {
         editableElements.forEach((el) => {
           el.style.border = el.getAttribute("data-prev-border") || "";
