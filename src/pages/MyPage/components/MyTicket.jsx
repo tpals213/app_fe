@@ -192,7 +192,7 @@ const MyTicket = () => {
         const c = item.billingCycle;
 
         const table = {
-            basic: { "월간": "wm_basic_m" },
+            basic: { "없음": "wm_basic_n" },
             standard: { "월간": "wm_standard_m", "연간": "wm_standard_y" },
             premium: { "월간": "wm_premium_m", "연간": "wm_premium_y" },
             concierge: { "월간": "wm_concierge_m" },
@@ -223,6 +223,7 @@ const MyTicket = () => {
         sendToApp("START_SUBSCRIPTION", {
             product_id: productId,
         });
+        // 단건 결제일 시 횟수만큼 반복
 
         const now = new Date();
         const user_id = localStorage.getItem("user_id");
@@ -240,36 +241,36 @@ const MyTicket = () => {
         console.log("결제 요청 데이터:", selectedItems);
 
         try {
-                const response = await axios.post(
-                    `${process.env.REACT_APP_FASTAPI_ADS_URL}/ticket/payment`,
-                    selectedItems,
-                    {
-                        headers: {
-                            "Content-Type": "application/json",
-                        },
-                    }
-                );
+            const response = await axios.post(
+                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ticket/payment`,
+                selectedItems,
+                {
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                }
+            );
 
-                if (response.status === 200 || response.status === 201) {
-                    alert("결제가 완료되었습니다!");
-                    fetchPaymentList(); // 결제 내역 업데이트
-                    await fetchPaymentList();
-                } else {
-                    alert("결제는 처리되었지만 응답이 비정상입니다.");
-                    console.error("결제 요청 실패:", response);
+            if (response.status === 200 || response.status === 201) {
+                alert("결제가 완료되었습니다!");
+                fetchPaymentList(); // 결제 내역 업데이트
+                await fetchPaymentList();
+            } else {
+                alert("결제는 처리되었지만 응답이 비정상입니다.");
+                console.error("결제 요청 실패:", response);
+            }
+        } catch (error) {
+            if (error.response) {
+                if (error.response.status === 400) {
+                    alert("이미 토큰을 구매하였습니다.");
                 }
-            } catch (error) {
-                if (error.response) {
-                    if (error.response.status === 400) {
-                        alert("이미 토큰을 구매하였습니다.");
-                    }
-                    else {
-                        alert("이용권을 선택해주세요.");
-                    }
-                } else {
-                    alert("서버와 연결할 수 없습니다. 네트워크 상태를 확인해주세요.");
-                    console.error("요청 자체 실패:", error);
+                else {
+                    alert("이용권을 선택해주세요.");
                 }
+            } else {
+                alert("서버와 연결할 수 없습니다. 네트워크 상태를 확인해주세요.");
+                console.error("요청 자체 실패:", error);
+            }
         } finally {
             setIsPurchasing(false)
         }
@@ -344,51 +345,63 @@ const MyTicket = () => {
                                                             shadow-[0_4px_4px_rgba(0,0,0,0.25)]">
                                     <div className="flex flex-col min-h-[125px]">
                                         <div className="text-base font-bold">{g.name}</div>
-                                        <div className="text-sm text-gray-600 pb-3">
-                                            AI토큰 월 {g.tokens}개
-                                            {/* AI토큰 {noExpiry ? "" : "월 "}{g.tokens}개{noExpiry && " (기간제한 없음)"} */}
-                                        </div>
-
                                         {g.monthly && (
-                                            <button
-                                                type="button"
-                                                onClick={() => toggleRegular(g.key, "m")}
-                                                className={`pt-1 w-full flex items-center justify-between ${sel === "m" ? "bg-gray-200" : ""}`}
-                                                aria-pressed={sel === "m"}
-                                            >
-                                                <div className="text-m font-bold text-[#0095FE]">{fmt(mPrice)}원</div>
-                                                <div className="text-sm text-gray-500">/ 월(자동연장)</div>
-                                                <span className={`${sel === "m" ? "text-[#0095FE] font-bold" : "text-gray-300"} pr-2`}>✓</span>
-                                            </button>
+                                            <>
+                                                <div className="text-sm text-gray-600 pb-3">
+                                                    AI토큰 월 {g.tokens}개
+                                                    {/* AI토큰 {noExpiry ? "" : "월 "}{g.tokens}개{noExpiry && " (기간제한 없음)"} */}
+                                                </div>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => toggleRegular(g.key, "m")}
+                                                    className={`pt-1 w-full flex items-center justify-between ${sel === "m" ? "bg-gray-200" : ""}`}
+                                                    aria-pressed={sel === "m"}
+                                                >
+                                                    <div className="text-m font-bold text-[#0095FE]">{fmt(mPrice)}원</div>
+                                                    <div className="text-sm text-gray-500">/ 월(자동연장)</div>
+                                                    <span className={`${sel === "m" ? "text-[#0095FE] font-bold" : "text-gray-300"} pr-2`}>✓</span>
+                                                </button>
+                                            </>
                                         )}
 
                                         {g.yearly && (
-                                            <button
-                                                type="button"
-                                                onClick={() => toggleRegular(g.key, "y")}
-                                                className={`pt-1 w-full flex items-center justify-between ${sel === "y" ? "bg-gray-200" : ""}`}
-                                                aria-pressed={sel === "y"}
-                                            >
-                                                <div className="flex items-baseline gap-3">
-                                                    {yBase != null && <div className="text-sm line-through text-gray-400">{fmt(yBase)}원</div>}
-                                                    <div className="text-m font-bold text-[#0095FE]">{fmt(yPrice)}원</div>
-                                                    <div className="text-sm text-gray-500">/ 1년</div>
+                                            <>
+                                                <div className="text-sm text-gray-600 pb-3">
+                                                    AI토큰 월 {g.tokens}개
+                                                    {/* AI토큰 {noExpiry ? "" : "월 "}{g.tokens}개{noExpiry && " (기간제한 없음)"} */}
                                                 </div>
-                                                <span className={`${sel === "y" ? "text-[#0095FE] font-bold" : "text-gray-300"} pr-2`}>✓</span>
-                                            </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => toggleRegular(g.key, "y")}
+                                                    className={`pt-1 w-full flex items-center justify-between ${sel === "y" ? "bg-gray-200" : ""}`}
+                                                    aria-pressed={sel === "y"}
+                                                >
+                                                    <div className="flex items-baseline gap-3">
+                                                        {yBase != null && <div className="text-sm line-through text-gray-400">{fmt(yBase)}원</div>}
+                                                        <div className="text-m font-bold text-[#0095FE]">{fmt(yPrice)}원</div>
+                                                        <div className="text-sm text-gray-500">/ 1년</div>
+                                                    </div>
+                                                    <span className={`${sel === "y" ? "text-[#0095FE] font-bold" : "text-gray-300"} pr-2`}>✓</span>
+                                                </button>
+                                            </>
                                         )}
 
                                         {g.none && (
-                                            <button
-                                                type="button"
-                                                onClick={() => toggleRegular(g.key, "n")}
-                                                className={`pt-1 w-full flex items-center justify-between ${sel === "n" ? "bg-gray-200" : ""}`}
-                                                aria-pressed={sel === "n"}
-                                            >
-                                                <div className="text-m font-bold text-[#0095FE]">{fmt(nBase)}원</div>
-                                                <div className="text-sm text-gray-500">/ 월</div>
-                                                <span className={`${sel === "n" ? "text-[#0095FE] font-bold" : "text-gray-300"} pr-2`}>✓</span>
-                                            </button>
+                                            <>
+                                                <div className="text-sm text-gray-600 pb-3">
+                                                    AI토큰 {g.tokens}개 (기간 제한 없음)
+                                                    {/* AI토큰 {noExpiry ? "" : "월 "}{g.tokens}개{noExpiry && " (기간제한 없음)"} */}
+                                                </div>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => toggleRegular(g.key, "n")}
+                                                    className={`pt-1 w-full flex items-center justify-between ${sel === "n" ? "bg-gray-200" : ""}`}
+                                                    aria-pressed={sel === "n"}
+                                                >
+                                                    <div className="text-m font-bold text-[#0095FE]">{fmt(nBase)}원</div>
+                                                    <span className={`${sel === "n" ? "text-[#0095FE] font-bold" : "text-gray-300"} pr-2`}>✓</span>
+                                                </button>
+                                            </>
                                         )}
                                     </div>
 
