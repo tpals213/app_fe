@@ -64,6 +64,12 @@ export default function AdsInApp() {
   }, [loading]);
 
   const handleClose = () => {
+    // 인앱 주소 검색 : 등록 화면으로 복귀
+    if (isPostcodeFrame) {
+      navigate("/ads/register?step=3", { replace: true });
+      return;
+    }
+
     // 뒤로갈 수 있으면 pop, 아니면 안전한 기본 경로로 이동
     if (window.history.length > 1) navigate(-1);
     else navigate("/ads/main", { replace: true });
@@ -108,9 +114,12 @@ export default function AdsInApp() {
     const onMsg = (ev) => {
       if (ev.origin !== PAGES_ORIGIN) return; // 보안
       const { type, road, zip } = ev.data || {};
-      if (type !== "POSTCODE_SELECTED") return;
-      // 등록 화면으로 해시에 값 싣고 복귀 (SPA 네비게이션)
-      navigate(`/ads/register?step=3#road=${encodeURIComponent(road || "")}&zip=${encodeURIComponent(zip || "")}`, { replace: true });
+      if (type === "POSTCODE_SELECTED") {
+        navigate(`/ads/register?step=3#road=${encodeURIComponent(road || "")}&zip=${encodeURIComponent(zip || "")}`, { replace: true });
+      } else if (type === "POSTCODE_CLOSED") {
+        // 사용자가 닫기 누른 경우
+        navigate(`/ads/register?step=3`, { replace: true });
+      }
     };
     window.addEventListener("message", onMsg);
     return () => window.removeEventListener("message", onMsg);

@@ -43,12 +43,12 @@ const AdsRegistSelf4 = ({
             // window.location.href = url;      // 새 탭보다 같은 WebView 내 이동이 안전
 
             const url = `${PAGES_URL}?inapp=1`;
-            window.location.assign(`/inapp?url=${encodeURIComponent(url)}`);
+            navigate(`/inapp?url=${encodeURIComponent(url)}`);
             return;
         }
 
         // Android/웹: 기존 모달 + embed 로직
-        await openPostcodeEmbed(); // 아래 2)에서 정의
+        await openPostcodeEmbed();
     };
 
 
