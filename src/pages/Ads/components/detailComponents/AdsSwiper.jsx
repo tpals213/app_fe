@@ -239,11 +239,11 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
         }
 
         const canvas = await toCanvas(templateElement, {
-          width: templateElement.offsetWidth * 2,
-          height: templateElement.offsetHeight * 2,
+          width: templateElement.offsetWidth ,
+          height: templateElement.offsetHeight ,
           style: {
-            transform: "scale(2)",
-            transformOrigin: "top left",
+            // transform: "scale(2)",
+            // transformOrigin: "top left",
           },
           cacheBust: true,
         });
