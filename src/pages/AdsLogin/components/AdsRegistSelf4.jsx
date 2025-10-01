@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import StepIndicator from "./detailComponents/StepIndicator";
+import { useNavigate, useLocation } from "react-router-dom";
 
 const legendCls = "text-xs text-[#7864F9] px-1";
 
@@ -20,26 +21,10 @@ const AdsRegistSelf4 = ({
     const [isPostcodeOpen, setIsPostcodeOpen] = useState(false);
     const postcodeRef = useRef(null);
     const detailRef = useRef(null);
+    const navigate = useNavigate();
+    const location = useLocation();
 
-    // const routerLocation = useLocation();
-    const DRAFT_KEY = "ads:self4:draft";
-
-    useEffect(() => {
-        const draft = { storeName, detailAddress, roadAddress, zonecode };
-        sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
-    }, [storeName, detailAddress, roadAddress, zonecode]);
-
-    useEffect(() => {
-        try {
-            const raw = sessionStorage.getItem(DRAFT_KEY);
-            if (!raw) return;
-            const d = JSON.parse(raw);
-            if (d.storeName) setStoreName(d.storeName);
-            if (d.detailAddress) setDetailAddress(d.detailAddress);
-            if (d.roadAddress) setRoadAddress(d.roadAddress);
-            if (d.zonecode) setZonecode(d.zonecode);
-        } catch { }
-    }, []);
+    const user_id = localStorage.getItem("user_id")
 
 
     // 페이지 상단에 유틸
@@ -56,13 +41,18 @@ const AdsRegistSelf4 = ({
         // iOS: 깃허브 페이지스를 "전체 화면"으로 열어서 처리하고,
         if (isIOSWebKit()) {
             // 선택되면 그 페이지가 RETURN_URL로 리다이렉트(주소를 query/hash에 싣기)
-            const url = `${PAGES_URL}?return=${encodeURIComponent(RETURN_URL)}`;
-            window.location.href = url;      // 새 탭보다 같은 WebView 내 이동이 안전
+            // const url = `${PAGES_URL}?return=${encodeURIComponent(RETURN_URL)}`;
+            // window.location.href = url;      // 새 탭보다 같은 WebView 내 이동이 안전
+
+            const url = `${PAGES_URL}?inapp=1`;
+            navigate(`/inapp/address?url=${encodeURIComponent(url)}`, {
+                state: { background: location, modal: true },
+            });
             return;
         }
 
         // Android/웹: 기존 모달 + embed 로직
-        await openPostcodeEmbed(); // 아래 2)에서 정의
+        await openPostcodeEmbed();
     };
 
 
@@ -71,21 +61,26 @@ const AdsRegistSelf4 = ({
         setIsPostcodeOpen(true);
     }
 
-    // GH Pages에서 복귀 시 hash 파싱 (#road=...&zip=...)
+    // ✅ 주소 선택/닫힘 수신 (CustomEvent)
     useEffect(() => {
-        const h = window.location.hash;
-        if (h && h.startsWith("#")) {
-            const params = new URLSearchParams(h.slice(1));
-            const road = params.get("road");
-            const zip = params.get("zip");
+        const onSelected = (e) => {
+            const { road, zip } = e.detail || {};
             if (road) setRoadAddress(road);
             if (zip) setZonecode(zip);
-            // 깔끔하게 해시 제거
-            window.history.replaceState(null, "", window.location.pathname + window.location.search);
-        }
+            setTimeout(() => detailRef.current?.focus(), 0);
+        };
+        const onClosed = () => {
+            // 닫기만 한 경우 별도 처리 필요하면 여기에
+        };
+        window.addEventListener("POSTCODE_SELECTED", onSelected);
+        window.addEventListener("POSTCODE_CLOSED", onClosed);
+        return () => {
+            window.removeEventListener("POSTCODE_SELECTED", onSelected);
+            window.removeEventListener("POSTCODE_CLOSED", onClosed);
+        };
     }, []);
 
-    // 도로명 위젯
+    // android/web 도로명 위젯
     useEffect(() => {
         if (!isPostcodeOpen || !postcodeRef.current) return;
         if (!(window && window.daum && window.daum.Postcode)) return;
@@ -151,8 +146,6 @@ const AdsRegistSelf4 = ({
                 alert("존재하지 않는 매장입니다.")
                 // goToStep(targetSelf7);
             }
-
-            sessionStorage.removeItem(DRAFT_KEY);
         } catch (err) {
             console.error("Search error:", err);
             alert(`매장 검색 중 오류:\n${err?.response?.data?.detail || err?.message}`);
@@ -243,6 +236,7 @@ const AdsRegistSelf4 = ({
                 </div>
             </div>
 
+            사용자 ID: {user_id}
             {/* 하단 버튼 */}
             <div className="pt-8">
                 {/* <button

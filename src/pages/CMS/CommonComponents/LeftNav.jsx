@@ -1,6 +1,7 @@
 // Components/LeftNav.jsx
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
+import logo from "../../../assets/image/cms/jyes_logo.svg"
 
 const ACCENT = "#7864F9"; // 보라 포인트
 
@@ -152,7 +153,7 @@ const LeftNav = ({
         <div className="px-6 py-8">
           <div className="flex items-center gap-3">
             {/* JYES 로고 자리 */}
-            <div className="h-10 w-28 bg-gray-100 rounded" />
+            <img src={logo} alt="로고" className="h-10 w-28 rounded" />
           </div>
           <div className="mt-4">
             <div className="font-semibold">Administrator</div>

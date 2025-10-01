@@ -71,6 +71,8 @@ import CmsNoticeDetail from "./CMS/CmsNotice/CmsNoticeDetail";
 import CmsFaq from "./CMS/CmsFaq/CmsFaq";
 import CmsFaqCreate from "./CMS/CmsFaq/CmsFaqCreate";
 import CmsInquiry from "./CMS/CmsInquiry/CmsInquiry";
+import CmsUsers from "./CMS/CmsUsers/CmsUsers";
+import CmsUsersDetail from "./CMS/CmsUsers/CmsUsersDetail";
 
 
 import Home from "./Home/Home";
@@ -79,8 +81,9 @@ import HelpInquiry from "./Help/Inquiry1to1/Inquiry"
 import HelpFaq from "./Help/HelpFaq/HelpFaq"
 import HelpNotice from "./Help/HelpNotice/HelpNotice";
 import HelpNoticeDetail from "./Help/HelpNotice/HelpNoticeDetail";
-import AdsInApp from "./Ads/components/AdsInApp";
 
+import AdsInApp from "./Ads/components/AdsInApp";
+import AddressInApp from "./Ads/components/AddressInApp"
 
 
 const AdsModalPage = ({ type }) => {
@@ -91,7 +94,9 @@ const AdsModalPage = ({ type }) => {
   const ComponentMap = {
     admin: <Admin />,
     fee: <Fee />,
+
     inapp: <AdsInApp onClose={handleClose} />,
+    inappAddress: <AddressInApp onClose={handleClose} />,
 
     start: <AdsStart/>,
     login: <AdsLogin isOpen={true} onClose={handleClose} storeBusinessNumber={storeBusinessNumber} />,
@@ -163,6 +168,8 @@ const AdsModalPage = ({ type }) => {
     cmsFaq: <CmsFaq />,
     cmsFaqCreate: <CmsFaqCreate />,
     cmsInquiry: <CmsInquiry />,
+    cmsUsers : <CmsUsers />,
+    cmsUsersDetail : <CmsUsersDetail />,
 
     home: <Home />,
     help: <Help />,
