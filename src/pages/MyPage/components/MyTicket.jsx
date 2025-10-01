@@ -224,56 +224,53 @@ const MyTicket = () => {
         sendToApp("START_SUBSCRIPTION", {
             product_id: productId,
         });
-        console.log("구독 시작 요청:", productId);
 
-        // console.log("구매 요청:", p);
+        const now = new Date();
+        const user_id = localStorage.getItem("user_id");
 
-        // const now = new Date();
-        // const user_id = localStorage.getItem("user_id");
+        const selectedItems = allSelectedItems.map(item => ({
+            user_id,
+            ticket_id: item.id,
+            payment_method: "app", // 예시로 앱 결제
+            payment_date: now.toISOString(),
+            qty: item.qty,
+            type: item.type,
+            billing_cycle: item.billingCycle
+        }));
 
-        // const selectedItems = allSelectedItems.map(item => ({
-        //     user_id,
-        //     ticket_id: item.id,
-        //     payment_method: "app", // 예시로 앱 결제
-        //     payment_date: now.toISOString(),
-        //     qty: item.qty,
-        //     type: item.type,
-        //     billingCycle: item.billingCycle
-        // }));
-
-
+        console.log("결제 요청 데이터:", selectedItems);
 
         try {
-            //     const response = await axios.post(
-            //         `${process.env.REACT_APP_FASTAPI_ADS_URL}/ticket/payment`,
-            //         selectedItems,
-            //         {
-            //             headers: {
-            //                 "Content-Type": "application/json",
-            //             },
-            //         }
-            //     );
+                const response = await axios.post(
+                    `${process.env.REACT_APP_FASTAPI_ADS_URL}/ticket/payment`,
+                    selectedItems,
+                    {
+                        headers: {
+                            "Content-Type": "application/json",
+                        },
+                    }
+                );
 
-            //     if (response.status === 200 || response.status === 201) {
-            //         alert("결제가 완료되었습니다!");
-            //         fetchPaymentList(); // 결제 내역 업데이트
-            //         await fetchPaymentList();
-            //     } else {
-            //         alert("결제는 처리되었지만 응답이 비정상입니다.");
-            //         console.error("결제 요청 실패:", response);
-            //     }
-            // } catch (error) {
-            //     if (error.response) {
-            //         if (error.response.status === 400) {
-            //             alert("이미 토큰을 구매하였습니다.");
-            //         }
-            //         else {
-            //             alert("이용권을 선택해주세요.");
-            //         }
-            //     } else {
-            //         alert("서버와 연결할 수 없습니다. 네트워크 상태를 확인해주세요.");
-            //         console.error("요청 자체 실패:", error);
-            //     }
+                if (response.status === 200 || response.status === 201) {
+                    alert("결제가 완료되었습니다!");
+                    fetchPaymentList(); // 결제 내역 업데이트
+                    await fetchPaymentList();
+                } else {
+                    alert("결제는 처리되었지만 응답이 비정상입니다.");
+                    console.error("결제 요청 실패:", response);
+                }
+            } catch (error) {
+                if (error.response) {
+                    if (error.response.status === 400) {
+                        alert("이미 토큰을 구매하였습니다.");
+                    }
+                    else {
+                        alert("이용권을 선택해주세요.");
+                    }
+                } else {
+                    alert("서버와 연결할 수 없습니다. 네트워크 상태를 확인해주세요.");
+                    console.error("요청 자체 실패:", error);
+                }
         } finally {
             setIsPurchasing(false)
         }
