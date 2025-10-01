@@ -252,8 +252,12 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
           // ✅ 기존 방식 유지: html-to-image → toCanvas
           // (필요하면 transform scale(2) 같은 옵션은 제거하고 pixelRatio 사용)
           const canvas = await toCanvas(templateElement, {
-            width: templateElement.offsetWidth,
-            height: templateElement.offsetHeight,
+            width: templateElement.offsetWidth * 2, 
+            height: templateElement.offsetHeight * 2, 
+            style: { 
+              transform: "scale(2)", 
+              transformOrigin: "top left", 
+            }, 
             cacheBust: true,
             // style: { /* transform 제거 권장 */ },
           });
