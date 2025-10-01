@@ -24,8 +24,6 @@ const AdsRegistSelf4 = ({
     const navigate = useNavigate();
     const location = useLocation();
 
-    const user_id = localStorage.getItem("user_id")
-
 
     // 페이지 상단에 유틸
     const isIOSWebKit = () => /iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -236,7 +234,6 @@ const AdsRegistSelf4 = ({
                 </div>
             </div>
 
-            사용자 ID: {user_id}
             {/* 하단 버튼 */}
             <div className="pt-8">
                 {/* <button
