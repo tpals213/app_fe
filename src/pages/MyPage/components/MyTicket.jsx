@@ -219,6 +219,7 @@ const MyTicket = () => {
         // 인앱 결제
         const item = allSelectedItems[0];
         const productId = mapPlanToProductId(item);
+        alert(productId)
 
         sendToApp("START_SUBSCRIPTION", {
             product_id: productId,
