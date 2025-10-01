@@ -365,25 +365,19 @@ const MyTicket = () => {
                                         )}
 
                                         {g.yearly && (
-                                            <>
-                                                <div className="text-sm text-gray-600 pb-3">
-                                                    AI토큰 월 {g.tokens}개
-                                                    {/* AI토큰 {noExpiry ? "" : "월 "}{g.tokens}개{noExpiry && " (기간제한 없음)"} */}
+                                            <button
+                                                type="button"
+                                                onClick={() => toggleRegular(g.key, "y")}
+                                                className={`pt-1 w-full flex items-center justify-between ${sel === "y" ? "bg-gray-200" : ""}`}
+                                                aria-pressed={sel === "y"}
+                                            >
+                                                <div className="flex items-baseline gap-3">
+                                                    {yBase != null && <div className="text-sm line-through text-gray-400">{fmt(yBase)}원</div>}
+                                                    <div className="text-m font-bold text-[#0095FE]">{fmt(yPrice)}원</div>
+                                                    <div className="text-sm text-gray-500">/ 1년</div>
                                                 </div>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => toggleRegular(g.key, "y")}
-                                                    className={`pt-1 w-full flex items-center justify-between ${sel === "y" ? "bg-gray-200" : ""}`}
-                                                    aria-pressed={sel === "y"}
-                                                >
-                                                    <div className="flex items-baseline gap-3">
-                                                        {yBase != null && <div className="text-sm line-through text-gray-400">{fmt(yBase)}원</div>}
-                                                        <div className="text-m font-bold text-[#0095FE]">{fmt(yPrice)}원</div>
-                                                        <div className="text-sm text-gray-500">/ 1년</div>
-                                                    </div>
-                                                    <span className={`${sel === "y" ? "text-[#0095FE] font-bold" : "text-gray-300"} pr-2`}>✓</span>
-                                                </button>
-                                            </>
+                                                <span className={`${sel === "y" ? "text-[#0095FE] font-bold" : "text-gray-300"} pr-2`}>✓</span>
+                                            </button>
                                         )}
 
                                         {g.none && (
@@ -509,6 +503,7 @@ const MyTicket = () => {
                         </p>
                     </div>
 
+                    {/* {allSelectedItems[0] ? (mapPlanToProductId(allSelectedItems[0])) : ("")} */}
 
 
                     <div className="sticky bottom-0 left-0 right-0 bg-white p-4">
