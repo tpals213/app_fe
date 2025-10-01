@@ -32,7 +32,7 @@ const AdsRegistSelf4 = ({
     const PAGES_URL = "https://jyesapps.github.io/kakaomap/";
 
     // 검색 결과를 다시 돌아올 곳(현재 페이지 경로)
-    const RETURN_URL = `http://wizmarket.ai/ads/register?step=3`;
+    // const RETURN_URL = `http://wizmarket.ai/ads/register?step=3`;
 
     // 공용 열기 함수
     const openPostcodeUniversal = async () => {
