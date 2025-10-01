@@ -130,9 +130,6 @@ const AdsPermission = () => {
         { icon: Icnotifications, t: "알림 전송 권한 허용", d: "이벤트, 시스템 알림, 중요소식을 전달하기 위해 필요합니다." },
     ];
 
-    const test = () => {
-        navigate("/inapp?url=" + encodeURIComponent("https://www.naver.com"))
-    }
 
     return (
         <div className="p-6">
@@ -149,10 +146,6 @@ const AdsPermission = () => {
                     <h1 className="text-3xl font-bold pb-8">앱 접근 권한 안내</h1>
                     <h1 className="text-gray-400">wizMarket 서비스를 이용하기 위해서는 아래 접근 권한에 대해 허용해 주셔야 합니다.</h1>
                 </div>
-
-                <button onClick={test}>
-                    인앱 열기 테스트
-                </button>
 
                 <div className="space-y-4 text-sm">
                     {items.map((item) => (
