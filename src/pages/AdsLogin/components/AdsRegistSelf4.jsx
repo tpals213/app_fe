@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import StepIndicator from "./detailComponents/StepIndicator";
+import { useNavigate } from "react-router-dom";
 // import { useLocation } from "react-router-dom";
 
 const legendCls = "text-xs text-[#7864F9] px-1";
@@ -21,7 +22,7 @@ const AdsRegistSelf4 = ({
     const [isPostcodeOpen, setIsPostcodeOpen] = useState(false);
     const postcodeRef = useRef(null);
     const detailRef = useRef(null);
-
+    const navigate = useNavigate();
     // const routerLocation = useLocation();
 
 
