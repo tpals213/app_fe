@@ -31,9 +31,10 @@ export default function AddressInApp() {
 
   // 주소 페이지 postMessage 수신 → 부모로 CustomEvent 발행 → 인앱 닫기
   useEffect(() => {
-    const ALLOWED = "https://jyesapps.github.io";
+    let ALLOWED = "";
+    try { ALLOWED = new URL(targetUrl).origin; } catch { }
     const onMsg = (ev) => {
-      if (ev.origin !== ALLOWED) return;
+      if (ALLOWED && ev.origin !== ALLOWED) return;   // origin 체크
       const { type, road, zip } = ev.data || {};
       if (type === "POSTCODE_SELECTED") {
         window.dispatchEvent(new CustomEvent("POSTCODE_SELECTED", { detail: { road, zip } }));
@@ -46,7 +47,7 @@ export default function AddressInApp() {
     };
     window.addEventListener("message", onMsg);
     return () => window.removeEventListener("message", onMsg);
-  }, [navigate]);
+  }, [targetUrl, navigate]);
 
   return (
     <div className="fixed inset-0 z-[9999] bg-white flex flex-col">
