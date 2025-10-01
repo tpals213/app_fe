@@ -36,15 +36,6 @@ export default function AdsInApp() {
     [searchParams]
   );
 
-  // "주소 검색 프레임"인지 판별 (그 외에는 영향 없음)
-  const isPostcodeFrame = useMemo(() => {
-    try {
-      const u = new URL(targetUrl);
-      // GH Pages 오리진 + inapp=1 표식
-      return u.origin === "https://jyesapps.github.io" && u.searchParams.get("inapp") === "1";
-    } catch { return false; }
-  }, [targetUrl]);
-
   const [pageTitle, setPageTitle] = useState("");
   const [loading, setLoading] = useState(true);
   const [progress, setProgress] = useState(15); // 가짜 진행률 시작치
@@ -64,12 +55,6 @@ export default function AdsInApp() {
   }, [loading]);
 
   const handleClose = () => {
-    // 인앱 주소 검색 : 등록 화면으로 복귀
-    if (isPostcodeFrame) {
-      navigate("/ads/register?step=3", { replace: true });
-      return;
-    }
-
     // 뒤로갈 수 있으면 pop, 아니면 안전한 기본 경로로 이동
     if (window.history.length > 1) navigate(-1);
     else navigate("/ads/main", { replace: true });
@@ -106,26 +91,6 @@ export default function AdsInApp() {
     }
   };
 
-  // 조건부 postMessage 리스너 (주소 페이지일 때만 처리)
-  useEffect(() => {
-    if (!isPostcodeFrame) return; // 다른 용도엔 영향 없음
-
-    const PAGES_ORIGIN = new URL("https://jyesapps.github.io").origin;
-    const onMsg = (ev) => {
-      if (ev.origin !== PAGES_ORIGIN) return; // 보안
-      const { type, road, zip } = ev.data || {};
-      if (type === "POSTCODE_SELECTED") {
-        navigate(`/ads/register?step=3#road=${encodeURIComponent(road || "")}&zip=${encodeURIComponent(zip || "")}`, { replace: true });
-      } else if (type === "POSTCODE_CLOSED") {
-        // 사용자가 닫기 누른 경우
-        navigate(`/ads/register?step=3`, { replace: true });
-      }
-    };
-    window.addEventListener("message", onMsg);
-    return () => window.removeEventListener("message", onMsg);
-  }, [isPostcodeFrame, navigate]);
-
-
   return (
     <div className="flex flex-col w-full h-[100dvh] bg-white">
       {/* 상단 헤더 */}
@@ -141,7 +106,7 @@ export default function AdsInApp() {
 
           {/* 뒤/앞/새로고침 */}
           <div className="flex items-center gap-1 ml-1">
-
+            
             <button
               onClick={handleReload}
               className="px-2.5 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm"

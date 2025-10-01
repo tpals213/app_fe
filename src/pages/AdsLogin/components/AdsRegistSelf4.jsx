@@ -1,8 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import StepIndicator from "./detailComponents/StepIndicator";
-import { useNavigate } from "react-router-dom";
-// import { useLocation } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 
 const legendCls = "text-xs text-[#7864F9] px-1";
 
@@ -23,7 +22,9 @@ const AdsRegistSelf4 = ({
     const postcodeRef = useRef(null);
     const detailRef = useRef(null);
     const navigate = useNavigate();
-    // const routerLocation = useLocation();
+    const location = useLocation();
+
+    const user_id = localStorage.getItem("user_id")
 
 
     // 페이지 상단에 유틸
@@ -44,7 +45,9 @@ const AdsRegistSelf4 = ({
             // window.location.href = url;      // 새 탭보다 같은 WebView 내 이동이 안전
 
             const url = `${PAGES_URL}?inapp=1`;
-            navigate(`/inapp?url=${encodeURIComponent(url)}`);
+            navigate(`/inapp/address?url=${encodeURIComponent(url)}`, {
+                state: { background: location, modal: true },
+            });
             return;
         }
 
@@ -58,21 +61,26 @@ const AdsRegistSelf4 = ({
         setIsPostcodeOpen(true);
     }
 
-    // GH Pages에서 복귀 시 hash 파싱 (#road=...&zip=...)
+    // ✅ 주소 선택/닫힘 수신 (CustomEvent)
     useEffect(() => {
-        const h = window.location.hash;
-        if (h && h.startsWith("#")) {
-            const params = new URLSearchParams(h.slice(1));
-            const road = params.get("road");
-            const zip = params.get("zip");
+        const onSelected = (e) => {
+            const { road, zip } = e.detail || {};
             if (road) setRoadAddress(road);
             if (zip) setZonecode(zip);
-            // 깔끔하게 해시 제거
-            window.history.replaceState(null, "", window.location.pathname + window.location.search);
-        }
+            setTimeout(() => detailRef.current?.focus(), 0);
+        };
+        const onClosed = () => {
+            // 닫기만 한 경우 별도 처리 필요하면 여기에
+        };
+        window.addEventListener("POSTCODE_SELECTED", onSelected);
+        window.addEventListener("POSTCODE_CLOSED", onClosed);
+        return () => {
+            window.removeEventListener("POSTCODE_SELECTED", onSelected);
+            window.removeEventListener("POSTCODE_CLOSED", onClosed);
+        };
     }, []);
 
-    // 도로명 위젯
+    // android/web 도로명 위젯
     useEffect(() => {
         if (!isPostcodeOpen || !postcodeRef.current) return;
         if (!(window && window.daum && window.daum.Postcode)) return;
@@ -228,6 +236,7 @@ const AdsRegistSelf4 = ({
                 </div>
             </div>
 
+            사용자 ID: {user_id}
             {/* 하단 버튼 */}
             <div className="pt-8">
                 {/* <button
