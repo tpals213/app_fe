@@ -238,29 +238,37 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
           templateElement.appendChild(iconElement);
         }
 
-        const canvas = await toCanvas(templateElement, {
-          width: templateElement.offsetWidth ,
-          height: templateElement.offsetHeight ,
-          style: {
-            // transform: "scale(2)",
-            // transformOrigin: "top left",
-          },
-          cacheBust: true,
-        });
+        let dataUrl = null;
+        let filename = `template_image_${index}_${Date.now()}.jpg`;
 
-        // 🔸 PNG 대신 JPEG로 압축 (브릿지 안정성/용량 ↓)
-        const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
-        const filename = `template_image_${index}_${Date.now()}.jpg`;
-        // RN(WebView)로 전송
+        // 🔸 1) 특정 키만 캔버스 합성(exporter) 사용
+        const key = `template_${titlePath}_${useOptionPath}_${index}`; // 예: template_event_4to7_5
+        const exporter = window.__templateExports?.[key];
+
+        if (key === "template_event_4to7_5" && typeof exporter === "function") {
+          // ✅ 새 방식: 배경+그라데이션+텍스트 모두 캔버스에서 직접 합성
+          dataUrl = await exporter(); // JPEG dataURL 반환
+        } else {
+          // ✅ 기존 방식 유지: html-to-image → toCanvas
+          // (필요하면 transform scale(2) 같은 옵션은 제거하고 pixelRatio 사용)
+          const canvas = await toCanvas(templateElement, {
+            width: templateElement.offsetWidth,
+            height: templateElement.offsetHeight,
+            cacheBust: true,
+            // style: { /* transform 제거 권장 */ },
+          });
+          dataUrl = canvas.toDataURL("image/jpeg", 0.9);
+        }
+
+        // 🔸 2) RN(WebView)로 전송 또는 브라우저 저장 (기존 그대로)
         if (window.ReactNativeWebView?.postMessage) {
           window.ReactNativeWebView.postMessage(
             JSON.stringify({
               type: "DOWNLOAD_IMAGE",
-              payload: { dataUrl: dataUrl, filename },
+              payload: { dataUrl, filename },
             })
           );
         } else {
-          // 브라우저 폴백: 바로 다운로드
           const a = document.createElement("a");
           a.href = dataUrl;
           a.download = filename;
