@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import { addAppMessageListener } from "../../bridges/appBridge";
 import { useNavigate } from "react-router-dom";
-import { set } from "date-fns";
+// import { set } from "date-fns";
 const API = process.env.REACT_APP_FASTAPI_ADS_URL;
 
 export default function useNativeAuthBridge({ deviceToken, installationId }) {
@@ -52,8 +52,8 @@ export default function useNativeAuthBridge({ deviceToken, installationId }) {
         const {
           user_id: userId,
           store_business_number: storeBusinessNumber,
-          provider,
-          type,
+          // provider,
+          // type,
         } = user;
         // alert(userId)
         localStorage.setItem("user_id", userId || "");
@@ -114,8 +114,8 @@ export default function useNativeAuthBridge({ deviceToken, installationId }) {
         const {
           user_id: userId,
           store_business_number: storeBusinessNumber,
-          provider,
-          type,
+          // provider,
+          // type,
         } = user;
         // alert(userId)
         localStorage.setItem("user_id", userId || "");
@@ -216,15 +216,17 @@ export default function useNativeAuthBridge({ deviceToken, installationId }) {
         try { return JSON.stringify(obj, null, 2); }
         catch { return String(obj); }
       };
-      const fmtTime = (ts) => ts ? new Date(ts).toLocaleString() : "-";
+      // const fmtTime = (ts) => ts ? new Date(ts).toLocaleString() : "-";
 
-      if (p.provider === "google" || p.provider === "kakao") {
+      if (p.provider === "google" || p.provider === "kakao" || p.provider === "apple") {
         if (p.success) {
           const googleIdToken = p.user?.uid || null;
           const kakaoAccessToken = p.user?.provider_id || null;
+          const appleAccessToken = p.provider_id || null;
 
           const email = p.user?.email
           const kakaoEmail = p.user?.email
+          const appleEmail = p.email || "";
 
           // 2) 공급자별로 기존 컴플리트 함수 재사용 → 서버 전송 + 토큰저장 + 라우팅
           if (p.provider === "google" && window.googleLoginComplete && googleIdToken) {
@@ -235,6 +237,11 @@ export default function useNativeAuthBridge({ deviceToken, installationId }) {
             window.kakaoLoginComplete(kakaoAccessToken, kakaoEmail);
             return;
           }
+          if (p.provider === "apple" && window.appleLoginComplete && appleAccessToken) {
+            window.appleLoginComplete(appleAccessToken, appleEmail);
+            return;
+          }
+
 
           // 토큰이 비어있으면 에러 안내
 
@@ -242,7 +249,7 @@ export default function useNativeAuthBridge({ deviceToken, installationId }) {
           return;
         } else {
           const lines = [
-            "❌ Google 로그인 실패",
+            "❌ 로그인 실패",
             "",
             `code    : ${p?.error_code ?? "-"}`,
             `message : ${p?.error_message ?? "-"}`,
@@ -262,6 +269,7 @@ export default function useNativeAuthBridge({ deviceToken, installationId }) {
     return () => {
       delete window.kakaoLoginComplete;
       delete window.googleLoginComplete;
+      delete window.appleLoginComplete;
       off && off(); // 리스너 해제
       // receiveFcmToken은 부모에서 해제함
     };
