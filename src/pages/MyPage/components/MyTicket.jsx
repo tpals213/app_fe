@@ -29,7 +29,7 @@ const MyTicket = () => {
     const [sortOrder, setSortOrder] = useState("desc");
     const [paymentList, setPaymentList] = useState([]);
     const [isPurchasing, setIsPurchasing] = useState(false);
-    const [appMsg, setAppMsg] = useState(null);
+    // const [appMsg, setAppMsg] = useState(null);
 
     const fetchPlans = async () => {
         try {
@@ -155,7 +155,7 @@ const MyTicket = () => {
     useEffect(() => {
         const off = addAppMessageListener(async (msg) => {
             if (msg?.type !== "SUBSCRIPTION_RESULT") return;
-            setAppMsg(msg || {});
+            // setAppMsg(msg || {});
 
             const p = msg.payload ?? {};
             const success = !!p.success;
@@ -454,7 +454,7 @@ const MyTicket = () => {
                         </button>
                         {showBizInfo && (
                             <div className="pt-2 space-y-0.5 text-xs">
-                                {appMsg ? JSON.stringify(appMsg, null, 2) : ""}
+                                {/* {appMsg ? JSON.stringify(appMsg, null, 2) : ""} */}
 
                                 <p> · 대표이사 : 정용관 | 사업자등록번호 : 113-86-30615</p>
                                 <p> · 주소 : 서울시 영등포구 영등포동8가 92 knk 디지털타워 606호</p>
