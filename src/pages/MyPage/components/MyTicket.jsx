@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { FiChevronDown, FiChevronUp } from "react-icons/fi";
 // import Ticket from "../../../assets/image/mypage/ticket.png";
 // import TicketChoice from "../../../assets/image/mypage/ticket_choice.png";
@@ -30,6 +30,13 @@ const MyTicket = () => {
     const [paymentList, setPaymentList] = useState([]);
     const [isPurchasing, setIsPurchasing] = useState(false);
     const [appMsg, setAppMsg] = useState(null);
+    const purchaseTimerRef = useRef(null);
+    const resultReceivedRef = useRef(false);
+    const isPurchasingRef = useRef(false);
+
+    useEffect(() => {
+        isPurchasingRef.current = isPurchasing;
+    }, [isPurchasing]);
 
     const fetchPlans = async () => {
         try {
@@ -155,6 +162,14 @@ const MyTicket = () => {
     useEffect(() => {
         const off = addAppMessageListener(async (msg) => {
             if (msg?.type !== "SUBSCRIPTION_RESULT") return;
+
+            // 결과 도착 표시 + 타이머 클리어
+            resultReceivedRef.current = true;
+            if (purchaseTimerRef.current) {
+                clearTimeout(purchaseTimerRef.current);
+                purchaseTimerRef.current = null;
+            }
+
             setAppMsg(msg || {});
 
             const p = msg.payload ?? {};
@@ -225,7 +240,13 @@ const MyTicket = () => {
             }
         });
 
-        return () => off?.();
+        return () => {
+            off?.();
+            if (purchaseTimerRef.current) {
+                clearTimeout(purchaseTimerRef.current);
+                purchaseTimerRef.current = null;
+            }
+        };
     }, [allSelectedItems, fetchPaymentList, setIsPurchasing]);
 
 
@@ -263,16 +284,41 @@ const MyTicket = () => {
             return;
         }
 
+        // 중복 클릭 방지
+        if (isPurchasingRef.current) return;
+
         setIsPurchasing(true);
 
+        // 결과 수신 플래그 초기화 + 기존 타이머 제거
+        resultReceivedRef.current = false;
+        if (purchaseTimerRef.current) {
+            clearTimeout(purchaseTimerRef.current);
+            purchaseTimerRef.current = null;
+        }
+
+        // 15초 타임아웃
+        purchaseTimerRef.current = setTimeout(() => {
+            // 결과가 아직 안 왔으면 타임아웃 처리
+            if (!resultReceivedRef.current) {
+                setIsPurchasing(false);
+                alert("결제가 정상적으로 완료되지 않았습니다. (타임아웃)\n15초 내 응답이 없어 결제가 취소되었거나 실패했습니다.");
+            }
+        }, 15000);
 
         // 인앱 결제
-        const item = allSelectedItems[0];
-        const productId = mapPlanToProductId(item);
-
-        sendToApp("START_SUBSCRIPTION", {
-            product_id: productId,
-        });
+        try {
+            const item = allSelectedItems[0];
+            const productId = mapPlanToProductId(item);
+            sendToApp("START_SUBSCRIPTION", { product_id: productId });
+        } catch (e) {
+            // 매핑 실패 등 즉시 실패 처리
+            if (purchaseTimerRef.current) {
+                clearTimeout(purchaseTimerRef.current);
+                purchaseTimerRef.current = null;
+            }
+            setIsPurchasing(false);
+            alert(e?.message || "결제 신호를 보내지 못했습니다.");
+        }
     }
 
     // const getOriginalPrice = (discounted) => Math.round(parsePrice(discounted) / 0.8);
