@@ -4,7 +4,7 @@ import ShopIndicator from "./detailComponents/ShopIndicator";
 const AdsRegistStep9 = ({ goToMain }) => {
     return (
         <div className="flex flex-col h-dvh">
-            <div className="flex-grow min-h-0  px-6 pb-24">
+            <div className="flex-grow min-h-0 overflow-y-auto overscroll-contain px-6 pb-24">
                 <ShopIndicator currentStep={4} totalSteps={4} />
 
                 <div className="py-16">

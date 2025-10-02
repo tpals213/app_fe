@@ -48,7 +48,7 @@ const AdsRegistStep2 = ({ setIsNextEnabled, onNext, goToStep, targetSelf4 }) => 
 
     return (
         <div className="flex flex-col h-dvh">
-            <div className="flex-grow min-h-0  px-6 pb-24">
+            <div className="flex-grow min-h-0 overflow-y-auto overscroll-contain px-6 pb-24">
                 {/* 단계 표시 */}
                 <StepIndicator currentStep={1} totalSteps={4} />
 
