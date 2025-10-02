@@ -205,7 +205,7 @@ const AdsMain = () => {
 
 
     return (
-        <div onClick={closeMenu}>
+        <div onClick={closeMenu} className='min-h-0 overflow-y-auto overscroll-contain h-dvh'>
             <div className="flex justify-between items-center relative z-100">
                 <AdsHeader
                     data={appData}
@@ -217,7 +217,7 @@ const AdsMain = () => {
             <div>
 
             </div>
-            <div className='pb-16'>
+            <div className='pb-24'>
                 {renderPage()}
             </div>
             <div className="fixed bottom-0 left-0 w-full px-6 flex gap-4 bg-white py-2">

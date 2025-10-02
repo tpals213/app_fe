@@ -118,7 +118,7 @@ const AdsScrollMenu = ({ data }) => {
 
     return (
         // <div className="overflow-x-auto pt-4 no-scrollbar cursor-grab active:cursor-grabbing"
-        <div className="fixed left-4 right-4 bottom-[104px]  overflow-x-auto no-scrollbar cursor-grab active:cursor-grabbing"
+        <div className="  overflow-x-auto no-scrollbar cursor-grab active:cursor-grabbing"
             ref={containerRef}
             onMouseDown={handleMouseDown}
             onMouseLeave={handleMouseLeave}
