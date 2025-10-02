@@ -3,8 +3,8 @@ import ShopIndicator from "./detailComponents/ShopIndicator";
 
 const AdsRegistStep9 = ({ goToMain }) => {
     return (
-        <div className="flex flex-col min-h-screen px-6 pb-32">
-            <div className="min-h-[60vh]">
+        <div className="flex flex-col h-dvh">
+            <div className="flex-grow min-h-0  px-6 pb-24">
                 <ShopIndicator currentStep={4} totalSteps={4} />
 
                 <div className="py-16">
@@ -17,7 +17,7 @@ const AdsRegistStep9 = ({ goToMain }) => {
                 </div>
             </div>
 
-            <div className="pt-8">
+            <div className="sticky bottom-0 left-0 right-0 bg-white/90 backdrop-blur px-6 py-4 border-t">
                 <button
                     onClick={goToMain}
                     className="w-full py-3 rounded-lg text-base font-semibold flex items-center justify-center gap-2 transition bg-[#7864F9] text-white hover:bg-[#6750e0]"

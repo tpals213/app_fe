@@ -262,7 +262,7 @@ export default function AdsRegister() {
   const { props = {} } = steps[stepIndex];
 
   return (
-    <div className="flex flex-col h-screen">
+    <div className="flex flex-col h-dvh">
       <TopBackButton
         show={stepIndex > 0}
         onClick={() => {
@@ -274,7 +274,7 @@ export default function AdsRegister() {
         }}
       />
 
-      <div className="flex-grow relative overflow-hidden px-6">
+      <div className="flex-grow min-h-0 relative overflow-y-auto overscroll-contain px-6">
         <StepAnimator stepKey={stepIndex}>
           <CurrentStep {...props} onNext={goNext} goToStep={goToStep} />
         </StepAnimator>

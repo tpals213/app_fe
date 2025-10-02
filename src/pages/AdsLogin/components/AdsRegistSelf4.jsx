@@ -153,8 +153,8 @@ const AdsRegistSelf4 = ({
     };
 
     return (
-        <div className="flex flex-col min-h-screen px-6 pb-32">
-            <div className="min-h-[60vh]">
+        <div className="flex flex-col h-dvh">
+            <div className="flex-grow min-h-0  px-6 pb-24">
                 <StepIndicator currentStep={4} totalSteps={4} />
 
                 {/* 타이틀/설명 */}
@@ -235,7 +235,7 @@ const AdsRegistSelf4 = ({
             </div>
 
             {/* 하단 버튼 */}
-            <div className="pt-8">
+            <div className="sticky bottom-0 left-0 right-0 bg-white/90 backdrop-blur border-t px-6 py-4">
                 {/* <button
                     onClick={onNext}
                     className="w-full py-3 rounded-lg text-base font-semibold flex items-center justify-center bg-[#7864F9] text-white"

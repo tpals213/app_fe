@@ -7,8 +7,8 @@ const AdsRegistSelf5 = ({ items = [], goToStep, setStep6Shop, targetSelf6 }) => 
     const enabled = selectedShop !== null && items.length > 0;
 
     return (
-        <div className="flex flex-col min-h-screen px-6 pb-32">
-            <div className="min-h-[60vh]">
+        <div className="flex flex-col h-dvh">
+            <div className="flex-grow min-h-0  px-6 pb-24">
                 <StepIndicator currentStep={4} totalSteps={4} />
 
                 <div className="pt-8">
@@ -41,7 +41,7 @@ const AdsRegistSelf5 = ({ items = [], goToStep, setStep6Shop, targetSelf6 }) => 
             </div>
 
             {/* 하단 다음 버튼 */}
-            <div className="pt-8">
+            <div className="sticky bottom-0 left-0 right-0 bg-white/90 backdrop-blur px-6 py-4 border-t">
                 <button
                     onClick={() => {
                         if (!enabled) return;

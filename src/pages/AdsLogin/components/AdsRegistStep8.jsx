@@ -154,8 +154,8 @@ const AdsRegistStep8 = ({ onNext }) => {
     };
 
     return (
-        <div className="flex flex-col min-h-screen px-6 pb-32">
-            <div className="min-h-[60vh]">
+        <div className="flex flex-col h-dvh">
+            <div className="flex-grow min-h-0  px-6 pb-24">
                 <ShopIndicator currentStep={3} totalSteps={4} />
                 <h1 className="text-xl pt-8">활동중인 채널 및 계정을 입력해주세요.</h1>
 
@@ -208,7 +208,7 @@ const AdsRegistStep8 = ({ onNext }) => {
             </div>
 
             {/* 액션 버튼: 넘어가기 / 저장 */}
-            <div className="pt-8 flex gap-3">
+            <div className="sticky bottom-0 left-0 right-0 bg-white/90 backdrop-blur px-6 py-4 border-t flex gap-4">
                 <button
                     type="button"
                     onClick={handleSkip}

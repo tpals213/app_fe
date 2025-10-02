@@ -6,7 +6,7 @@ import google from "../../../assets/image/login/google_icon.png";
 import apple from "../../../assets/image/login/apple_icon.png";
 import { postToApp } from "../../../bridges/appBridge";
 // import useNativeAuthBridge from "../../../hooks/Regist/useNativeAuthBridge";
-import AuthDebugPanelInline  from "./detailComponents/AuthDebugPanelInline";
+import AuthDebugPanelInline from "./detailComponents/AuthDebugPanelInline";
 
 
 const AdsRegistStep1 = ({ isOK, onNext, session, isAuthed, loading, error }) => {
@@ -76,8 +76,8 @@ const AdsRegistStep1 = ({ isOK, onNext, session, isAuthed, loading, error }) => 
     const handleAppleLogin = () => startSignin("apple");
 
     return (
-        <div className="flex flex-col min-h-screen px-6 pb-32">
-            <div className="h-[60vh]">
+        <div className="flex flex-col h-dvh">
+            <div className="flex-grow min-h-0  px-6 pb-24">
                 <div className="py-6">
                     <img src={Icon} alt="아이콘" />
                 </div>
@@ -90,14 +90,18 @@ const AdsRegistStep1 = ({ isOK, onNext, session, isAuthed, loading, error }) => 
                 </div>
 
                 {/* SNS 로그인 버튼들 */}
-                <div className="space-y-4 pb-8">
+                <div className="space-y-3 pt-6 pb-8">
                     <button
                         type="button"
-                        className="relative flex items-center w-full py-3 border border-gray-200 rounded-xl bg-white hover:bg-gray-100 transition"
                         onClick={handleKakaoLogin}
+                        className="w-full border border-gray-200 rounded-xl bg-white hover:bg-gray-100 transition py-3"
                     >
-                        <img src={kakao} alt="kakao Logo" className="absolute left-4" />
-                        <span className="mx-auto text-gray-400">카카오 아이디로 시작하기</span>
+                        <div className="flex items-center gap-3 px-4">
+                            <img src={kakao} alt="Kakao" className=" shrink-0" />
+                            <span className="text-[clamp(16px,4.8vw,18px)] leading-6 text-gray-400 break-keep flex-1 min-w-0">
+                                카카오 아이디로 시작하기
+                            </span>
+                        </div>
                     </button>
 
                     {/* <button
@@ -111,38 +115,46 @@ const AdsRegistStep1 = ({ isOK, onNext, session, isAuthed, loading, error }) => 
 
                     <button
                         type="button"
-                        className="relative flex items-center w-full py-3 border border-gray-200 rounded-xl bg-white hover:bg-gray-100 transition"
                         onClick={handleGoogleLogin}
+                        className="w-full border border-gray-200 rounded-xl bg-white hover:bg-gray-100 transition py-3"
                     >
-                        <img src={google} alt="google Logo" className="absolute left-4" />
-                        <span className="mx-auto text-gray-400">구글 아이디로 시작하기</span>
+                        <div className="flex items-center gap-3 px-4">
+                            <img src={google} alt="Kakao" className=" shrink-0" />
+                            <span className="text-[clamp(16px,4.8vw,18px)] leading-6 text-gray-400 break-keep flex-1 min-w-0">
+                                구글 아이디로 시작하기
+                            </span>
+                        </div>
                     </button>
 
                     <button
                         type="button"
-                        className="relative flex items-center w-full py-3 border border-gray-200 rounded-xl bg-white hover:bg-gray-100 transition"
                         onClick={handleAppleLogin}
+                        className="w-full border border-gray-200 rounded-xl bg-white hover:bg-gray-100 transition py-3"
                     >
-                        <img src={apple} alt="google Logo" className="absolute left-4" />
-                        <span className="mx-auto text-gray-400">애플 아이디로 시작하기</span>
+                        <div className="flex items-center gap-3 px-4">
+                            <img src={apple} alt="Kakao" className=" shrink-0" />
+                            <span className="text-[clamp(16px,4.8vw,18px)] leading-6 text-gray-400 break-keep flex-1 min-w-0">
+                                애플 아이디로 시작하기
+                            </span>
+                        </div>
                     </button>
                 </div>
             </div>
             <AuthDebugPanelInline session={session} isAuthed={isAuthed} loading={loading} error={error} />
 
             {/* 다음(로컬 이동) — 필요 시 유지 */}
-            <div className="pt-8">
+            <div className="sticky bottom-0 left-0 right-0 bg-white/90 backdrop-blur px-6 py-4 border-t">
                 <button
                     onClick={onNext}
                     disabled={!isOK}
-                    className={`w-full py-3 rounded-lg text-base font-semibold flex items-center justify-center gap-2 transition
-            ${isOK ? "bg-[#7864F9] text-white hover:bg-[#6750e0]" : "bg-gray-300 text-white cursor-not-allowed"}`}
+                    className={`w-full py-3 rounded-lg text-[clamp(14px,4.2vw,16px)] font-semibold
+         ${isOK ? "bg-[#7864F9] text-white hover:bg-[#6750e0]" : "bg-gray-300 text-white cursor-not-allowed"}`}
                 >
                     {isOK ? "다음" : "로그인 후 진행"}
                 </button>
             </div>
 
-            
+
         </div>
     );
 };

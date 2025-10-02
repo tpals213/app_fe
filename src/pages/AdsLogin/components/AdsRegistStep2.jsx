@@ -47,8 +47,8 @@ const AdsRegistStep2 = ({ setIsNextEnabled, onNext, goToStep, targetSelf4 }) => 
     const canProceed = terms.filter((t) => t.required).every((t) => checks[t.id]);
 
     return (
-        <div className="flex flex-col min-h-screen px-6 pb-32">
-            <div className="min-h-[60vh]">
+        <div className="flex flex-col h-dvh">
+            <div className="flex-grow min-h-0  px-6 pb-24">
                 {/* 단계 표시 */}
                 <StepIndicator currentStep={1} totalSteps={4} />
 
@@ -81,11 +81,11 @@ const AdsRegistStep2 = ({ setIsNextEnabled, onNext, goToStep, targetSelf4 }) => 
                     {terms.map((t) => {
                         const checked = checks[t.id];
                         return (
-                            <div key={t.id} className="flex items-center justify-between w-full">
+                            <div key={t.id} className="flex items-center justify-between w-full gap-3">
                                 {/* 좌측: 아이콘 + 텍스트(행 전체 클릭 시 토글) */}
                                 <button
                                     type="button"
-                                    className="flex items-center space-x-4"
+                                    className="flex items-start space-x-3 flex-1 min-w-0 text-left"
                                     onClick={() => toggleOne(t.id)}
                                 >
                                     {checked ? (
@@ -93,7 +93,7 @@ const AdsRegistStep2 = ({ setIsNextEnabled, onNext, goToStep, targetSelf4 }) => 
                                     ) : (
                                         <FaRegCircle size={16} color="#D1D5DB" />
                                     )}
-                                    <p className={`text-xs whitespace-nowrap ${checked ? "text-gray-800" : "text-gray-400"}`}>
+                                    <p className={`text-sm leading-5 break-keep ${checked ? "text-gray-800" : "text-gray-400"}`}>
                                         {t.label}
                                     </p>
                                 </button>
@@ -116,7 +116,7 @@ const AdsRegistStep2 = ({ setIsNextEnabled, onNext, goToStep, targetSelf4 }) => 
                 </div>
             </div>
 
-            <div className="pt-8">
+            <div className="sticky bottom-0 left-0 right-0 bg-white/90 backdrop-blur border-t px-6 py-4">
                 <button
                     onClick={() => goToStep(targetSelf4)}
                     disabled={!canProceed}
@@ -128,8 +128,8 @@ const AdsRegistStep2 = ({ setIsNextEnabled, onNext, goToStep, targetSelf4 }) => 
                 </button>
             </div>
 
-            <BottomSheet isOpen={policyOpen} onClose={() => setPolicyOpen(false)} height="h-[80%]">
-                <div className="mt-2">
+            <BottomSheet isOpen={policyOpen} onClose={() => setPolicyOpen(false)} height="h-[90%]">
+                <div className="mt-2 h-full  px-4 pb-6">
                     <DetailPolicy type={policyType} />
                 </div>
             </BottomSheet>
