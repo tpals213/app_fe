@@ -32,6 +32,10 @@ const SortableTable = ({
     headClassName = "",
     bodyClassName = "",
     columnWidths,
+    headerRowClassName = "",
+    headerCellClassName = "",
+    bodyCellClassName = "",
+    striped = false,
 }) => {
     const [sort, setSort] = useState(() => {
         if (defaultSort && defaultSort.key && defaultSort.dir) {
@@ -131,37 +135,31 @@ const SortableTable = ({
                     </colgroup>
                 )}
                 <thead className={headClassName}>
-                    <tr>
+                    <tr className={headerRowClassName}>
                         {columns.map((col) => {
                             const isSortable = col.sortable !== false;
                             const hasHeaderRender = typeof col.headerRender === "function";
                             const clickable = isSortable && !hasHeaderRender;
                             const isActive = clickable && sort.key === col.key;
                             const ico = icon(col.key, isSortable);
+                            // 정렬 클래스: align 또는 headerClassName로 제어
+                            const headerAlign = col.align === "center" ? "text-center"
+                                                : col.align === "right" ? "text-right"
+                                                : "text-left";
+                            const thClass = ["px-3 py-2 border-b select-none",
+                                            clickable ? "cursor-pointer" : "cursor-default",
+                                            headerCellClassName,
+                                            col.headerClassName || headerAlign
+                                            ].join(" ");
+
                             return (
                                 <th
                                     key={col.key}
                                     onClick={clickable ? () => handleHeaderClick(col.key, isSortable) : undefined}
-                                    onKeyDown={
-                                        clickable
-                                            ? (e) => {
-                                                  if (e.key === "Enter" || e.key === " ") {
-                                                      e.preventDefault();
-                                                      handleHeaderClick(col.key, isSortable);
-                                                  }
-                                              }
-                                            : undefined
-                                    }
+                                    onKeyDown={clickable ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); handleHeaderClick(col.key, isSortable); } } : undefined}
                                     tabIndex={clickable ? 0 : -1}
-                                    aria-sort={
-                                        isActive
-                                            ? (sort.dir === "asc" ? "ascending" : "descending")
-                                            : "none"
-                                    }
-                                    className={
-                                        "px-3 py-2 border-b text-left select-none " +
-                                        (clickable ? "cursor-pointer" : "cursor-default")
-                                    }
+                                    aria-sort={isActive ? (sort.dir === "asc" ? "ascending" : "descending") : "none"}
+                                    className={thClass}
                                     title={clickable ? "정렬 토글 (오름/내림)" : undefined}
                                 >
                                     {hasHeaderRender ? (
@@ -169,13 +167,7 @@ const SortableTable = ({
                                     ) : (
                                         <span style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
                                             {col.header}
-                                            <span
-                                                style={{
-                                                    opacity: isActive ? 0.9 : 0.35, // 비활성(중립) 희미하게
-                                                }}
-                                            >
-                                                {ico}
-                                            </span>
+                                            <span style={{ opacity: isActive ? 0.9 : 0.35 }}>{ico}</span>
                                         </span>
                                     )}
                                 </th>
@@ -186,10 +178,11 @@ const SortableTable = ({
                 <tbody className={bodyClassName}>
                     {sorted.map((row, i) => {
                         const k = rowKey ? (row[rowKey] ?? i) : i;
-                        const cls =
-                            (rowClassName ? rowClassName(row) + " " : "") +
-                            (onRowClick ? "hover:bg-gray-50 cursor-pointer " : "") +
-                            "odd:bg-gray-50";
+                        const cls = [
+                            rowClassName ? rowClassName(row) : "",
+                            onRowClick ? "hover:bg-gray-50 cursor-pointer" : "",
+                            striped ? "odd:bg-gray-50" : "",
+                        ].join(" ");
                         return (
                             <tr
                                 key={k}
@@ -207,8 +200,12 @@ const SortableTable = ({
                             >
                                 {columns.map((col) => {
                                     const raw = row[col.key];
+                                    const cellAlign = col.align === "center" ? "text-center"
+                                                    : col.align === "right" ? "text-right"
+                                                    : "text-left";
+                                    const tdClass = ["px-3 py-2 border-b", bodyCellClassName, col.cellClassName || cellAlign].join(" ");
                                     return (
-                                        <td key={col.key} className="px-3 py-2 border-b">
+                                        <td key={col.key} className={tdClass}>
                                             {col.key === "_rownum"
                                                 ? (sort.dir === "desc" ? (sorted.length - i) : (i + 1))
                                                 : (col.render ? col.render(raw, row, i) : String(raw ?? ""))}

@@ -4,7 +4,7 @@ import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import axios from "axios";
 import LeftNav from "../CommonComponents/LeftNav";
 import TokenAllModal from "./CmsTokenAllModal"
-
+import PaymentsModal from "./CmsPaymentsModal"
 
 const PROVIDER_LABELS = { kakao: "카카오톡", google: "구글", naver: "네이버", apple: "애플", local: "로컬" };
 const PLATFORM_LABELS  = { android: "안드로이드", ios: "iOS" };
@@ -17,6 +17,8 @@ const CmsUsersDetail = () => {
   const userId = Number(routeUserId || sp.get("user_id"));
 
   const [detail, setDetail] = useState(null);
+  const [payments, setPayments] = useState([]);
+  const [openPay, setOpenPay] = useState(false);
   const [memo, setMemo] = useState("");
   const [, setLoading] = useState(false);
   const [err, setErr] = useState("");
@@ -46,15 +48,14 @@ const CmsUsersDetail = () => {
       const base = (process.env.REACT_APP_FASTAPI_ADS_URL || "").replace(/\/+$/, "");
       const { data } = await axios.get(`${base}/cms/get/user/detail`, { params: { user_id: userId } });
       const d = data?.detail ?? {};
-      const b = data?.business ?? {};
-      const t = data?.ticket_info ?? {};
-      const h = data?.token_history ?? {};
-
-      setDetail({ ...d, ...b, ...t, ...h });
+      const pays = Array.isArray(data?.payments) ? data.payments : [];
+      setDetail(d);
+      setPayments(pays);
     } catch (e) {
       console.error(e);
       setErr("상세 정보를 불러오지 못했습니다.");
       setDetail(null);
+      setPayments([]);
     } finally {
       setLoading(false);
     }
@@ -76,7 +77,7 @@ const CmsUsersDetail = () => {
   const userCode = useMemo(() => {
     const id = detail?.user_id;
     if (detail?.user_code) return detail.user_code;
-    return id != null ? `U-${String(id).padStart(5, "0")}` : "-";
+    return id != null ? `U-${String(id).padStart(7, "0")}` : "-";
   }, [detail]);
 
   const basicRows = useMemo(() => ([
@@ -118,7 +119,26 @@ const CmsUsersDetail = () => {
       setSaving(false);
     }
   };
-  
+
+  //결제 모달
+  const openPayModal = useCallback(() => {
+  const next = new URLSearchParams(sp);
+    next.set("modal", "payments");
+    setSp(next, { replace: false });
+    setOpenPay(true);
+  }, [sp, setSp]);
+
+  const closePayModal = useCallback(() => {
+    const next = new URLSearchParams(sp);
+    next.delete("modal");
+    setSp(next, { replace: false });
+    setOpenPay(false);
+  }, [sp, setSp]);
+
+  useEffect(() => {
+    if (sp.get("modal") === "payments") setOpenPay(true);
+  }, [sp]);
+    
 
   // 토큰 사용
   const [allRows, setAllRows] = useState([]);   // 서버에서 받은 전체
@@ -144,7 +164,8 @@ const CmsUsersDetail = () => {
     if (sp.get("modal") === "token-usage") setOpenAll(true);
   }, [sp]);
 
-  const onlyDate = (s) => (s ? String(s).slice(0, 10) : "-"); 
+  const onlyDate = (s) => (s ? String(s).slice(0, 10) : "-");
+  const recentPayments = payments.slice(0, 5);
 
   // 서버 응답 -> 테이블 행으로 변환
   const normalize = (arr = []) =>
@@ -275,9 +296,8 @@ const CmsUsersDetail = () => {
                         <td className="px-3 py-2" colSpan={3}>
                           <input
                             type="text"
-                            value={detail?.register_tag}
+                            value={registerTag ?? detail?.register_tag}
                             onChange={(e) => setRegisterTag(e.target.value)}
-                            
                             className="w-full h-9 rounded-md border border-neutral-300 bg-neutral-50 px-3 text-sm"
                             placeholder="세부 업종"
                           />
@@ -293,9 +313,9 @@ const CmsUsersDetail = () => {
                   <h3 className="text-base font-semibold">결제 내역</h3>                             
                     <button
                       type="button"
-                      // onClick={() => navigate(`/admin/payments/${detail?.user_id}`)}
+                      onClick={openPayModal}
                       className="text-sm text-neutral-700 hover:text-violet-600 inline-flex items-center gap-1"
-                      title="구독 결제 관리로 이동"
+                      title="결제 내역 전체 보기"
                     >
                       결제 관리 <span aria-hidden>↗</span>
                     </button>
@@ -322,17 +342,43 @@ const CmsUsersDetail = () => {
                       </tr>
                     </thead>
                     <tbody>
-                      <tr className="border-b">
+                      {/* <tr className="border-b">
                         <td className="px-3 py-2 text-center">구독중</td>
                         <td className="px-3 py-2">{detail?.ticket_name ?? "-"}</td>
                         <td className="px-3 py-2 text-center">Google play</td>
                         <td className="px-3 py-2 text-right">{fmtKRW(detail?.ticket_price ?? null)}</td>
                         <td className="px-3 py-2 text-center">{onlyDate(detail?.payment_date)}</td>
                         <td className="px-3 py-2 text-center">{onlyDate(detail?.next_renewal) ?? "기간 없음"}</td>
-                      </tr>
+                      </tr> */}
+                      {recentPayments.length ? (
+                        recentPayments.map((p) => (
+                          <tr key={p.payment_id} className="border-b">
+                            <td className="px-3 py-2 text-center">구독중</td>
+                            <td className="px-3 py-2">{p.ticket_name || "-"}</td>
+                            <td className="px-3 py-2 text-center">{p.store || "Google play"}</td>
+                            <td className="px-3 py-2 text-right">{fmtKRW(p.ticket_price)}</td>
+                            <td className="px-3 py-2 text-center">{onlyDate(p.payment_date)}</td>
+                            <td className="px-3 py-2 text-center">{onlyDate(p.next_renewal) || "기간 없음"}</td>
+                          </tr>
+                        ))
+                      ) : (
+                        <tr>
+                          <td colSpan={6} className="px-3 py-8 text-center text-neutral-500">
+                            결제 내역이 없습니다.
+                          </td>
+                        </tr>
+                      )}
                     </tbody>
                   </table>
                 </div>
+                <PaymentsModal
+                  open={openPay}
+                  onClose={closePayModal}
+                  rows={payments}
+                  pageSize={10}
+                  fmtKRW={fmtKRW}
+                  onlyDate={onlyDate}
+                />
               </section>
 
               <section className="py-4">

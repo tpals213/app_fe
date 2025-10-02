@@ -3,7 +3,9 @@ import { useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
 import LeftNav from "../CommonComponents/LeftNav";
 import SortableTable from "../CommonComponents/SortableTable";
+import PeriodPicker, { toKstIsoRange } from "../CommonComponents/PeriodPicker";
 import { FiPlus } from "react-icons/fi";
+import { Calendar } from "lucide-react";
 
 
 
@@ -40,13 +42,34 @@ const CmsNotice = ( {type = "admin"} ) => {
     // ✅ 검색/필터 상태 추가
     const [field, setField] = useState("all");      // all | title | content | writer
     const [keyword, setKeyword] = useState("");
-    const [startDate, setStartDate] = useState("");
-    const [endDate, setEndDate] = useState("");
+    const [post, setPost] = useState("all");
+    const [showJoinPicker, setShowJoinPicker] = useState(false);
+    const [joinMode, setJoinMode] = useState("single"); // 'single' | 'range'
+    const [joinSingle, setJoinSingle] = useState(null); // Date | null
+    const [joinRange, setJoinRange] = useState({ from: null, to: null }); // {from,to}
 
     const [notices, setNotices] = useState([]);
     const [loading, setLoading] = useState(false);
     const [err, setErr] = useState("");
     const [selectedIds, setSelectedIds] = useState(new Set());
+
+    const [applied, setApplied] = useState({
+        field: "all",
+        keyword: "",
+        post: "all",
+        joinStart: "",
+        joinEnd: "",
+    });
+    
+    const getCurrentJoinParams = useCallback(() => {
+        if (joinMode === "single" && joinSingle) {
+            return toKstIsoRange(joinSingle, joinSingle);
+        }
+        if (joinMode === "range" && joinRange.from) {
+            return toKstIsoRange(joinRange.from, joinRange.to || joinRange.from);
+        }
+        return {};
+    }, [joinMode, joinSingle, joinRange]);
 
     // ✅ fetch 함수 파라미터/쿼리스트링 지원으로 교체
     const fetchNotices = useCallback(async (params = {}) => {
@@ -67,17 +90,56 @@ const CmsNotice = ( {type = "admin"} ) => {
         }
     }, [isAdmin]);
 
+    const filteredNotices = useMemo(() => {
+        const { field: f, keyword: kw, post: p, joinStart: js, joinEnd: je } = applied;
+        const q = (kw ?? "").trim().toLowerCase();
+
+        const hasRange = Boolean(js && je);
+        const startMs = hasRange ? new Date(js).getTime() : null;
+        const endMs   = hasRange ? new Date(je).getTime() : null;
+
+        return (notices || []).filter((n) => {
+            // 노출여부
+            if (p !== "all") {
+            const status = n.notice_post === "Y" ? "Y" : "N";
+            if (status !== p) return false;
+            }
+
+            // 기간(등록/수정일) 필터
+            if (hasRange) {
+            const t = new Date(n.updated_at ?? n.created_at ?? 0).getTime();
+            if (!Number.isFinite(t) || t < startMs || t > endMs) return false;
+            }
+
+            // 키워드
+            if (!q) return true;
+
+            const title = String(n.notice_title ?? "").toLowerCase();
+            const writer = String(n.create_user ?? n.writer ?? "admin").toLowerCase();
+            const content = String(n.notice_content ?? "").toLowerCase(); // 백엔드 필드명에 맞춰 필요시 수정
+
+            if (f === "title")  return title.includes(q);
+            if (f === "writer") return writer.includes(q);
+            if (f === "content") return content.includes(q);
+
+            // all
+            return title.includes(q) || writer.includes(q) || content.includes(q);
+        });
+    }, [notices, applied]);
+
+
     const tableData = useMemo(() => {
-        return (notices || []).map((n) => ({
+        return (filteredNotices || []).map((n) => ({
             id: n.notice_no,
             title: n.notice_title ?? "",
-            writer: n.create_user ?? n.writer ?? "admin",
+            // writer: n.create_user ?? n.writer ?? "admin",
             status: n.notice_post === "Y" ? "Y" : "N",
             created_at: n.updated_at ?? n.created_at,
             views: n.views ?? 0,
+            selectable: n.notice_post !== "Y",
             _raw: n, // 원본 보존(행 클릭 시 사용)
         }));
-    }, [notices]);
+    }, [filteredNotices]);
 
     useEffect(() => {
         fetchNotices();
@@ -114,20 +176,41 @@ const CmsNotice = ( {type = "admin"} ) => {
     
     // ✅ 검색/리셋 핸들러 추가
     const handleSearch = () => {
-        fetchNotices({
+        const cur = getCurrentJoinParams();
+        setApplied({
             field,
             keyword,
-            start: startDate || "",
-            end: endDate || "",
+            post,
+            joinStart: cur.join_start || "",
+            joinEnd: cur.join_end || "",
         });
+
+        // const js = cur.join_start || "";
+        // const je = cur.join_end || "";
+        // fetchNotices({
+        //     field,
+        //     keyword,
+        //     ...(post !== "all" && { notice_post: post }),
+        //     ...(js && je ? {
+        //         join_start: js,
+        //         join_end: je,
+        //         joinStart: js,
+        //         joinEnd: je,
+        //     } : {}),
+        // });
     };
 
     const handleReset = () => {
         setField("all");
         setKeyword("");
-        setStartDate("");
-        setEndDate("");
+        setPost("all");
+        setShowJoinPicker(false);
+        setJoinMode("single");
+        setJoinSingle(null);
+        setJoinRange({ from: null, to: null });   
+        setApplied({ field: "all", keyword: "", post: "all", joinStart: "", joinEnd: "" });
         fetchNotices();
+        setSelectedIds(new Set());
     };
     
     // ✅ 일괄 삭제 핸들러 추가
@@ -148,25 +231,33 @@ const CmsNotice = ( {type = "admin"} ) => {
         fetchNotices();
     };
 
-    // ✅ 전체/개별 체크 토글 추가
-    const allChecked = useMemo(() => tableData.length > 0 && selectedIds.size === tableData.length,
-        [tableData.length, selectedIds]
+    const selectableTotal = useMemo(
+        () => tableData.filter(r => r.selectable).length,
+        [tableData]
     );
+
+    // ✅ 전체/개별 체크 토글 추가
+    const allChecked = useMemo(() => (
+        selectableTotal > 0 && selectedIds.size === selectableTotal
+    ), [selectableTotal, selectedIds]);
 
     const toggleAll = useCallback(() => {
         setSelectedIds((prev) => {
-            const shouldUncheck = prev.size === tableData.length;
-            return shouldUncheck ? new Set() : new Set(tableData.map(r => r.id));
+            const shouldUncheck = prev.size === selectableTotal;
+            if (shouldUncheck) return new Set();
+            return new Set(tableData.filter(r => r.selectable).map(r => r.id));
         });
-    }, [tableData]);
+    }, [tableData, selectableTotal]);
 
     const toggleOne = useCallback((id) => {
+        const row = tableData.find(r => r.id === id);
+        if (!row || !row.selectable) return;   // 선택 불가면 무시
         setSelectedIds(prev => {
             const next = new Set(prev);
             next.has(id) ? next.delete(id) : next.add(id);
             return next;
         });
-    }, []);
+    }, [tableData]);
     // const allChecked = notices.length > 0 && selectedIds.size === notices.length;
 
     // const toggleAll = () => {
@@ -183,15 +274,27 @@ const CmsNotice = ( {type = "admin"} ) => {
     //     });
     // };
 
-    const formatDate = useCallback((dateString) => {
-    // const formatDate = (dateString) => {
-        const d = new Date(dateString);
-        if (isNaN(d)) return "";
+    // const formatDate = useCallback((dateString) => {
+    //     const d = new Date(dateString);
+    //     if (Number.isNaN(d.getTime())) return "";
+    //     const y = d.getFullYear();
+    //     const m = String(d.getMonth() + 1).padStart(2, "0");
+    //     const dd = String(d.getDate()).padStart(2, "0");
+    //     return `${y}-${m}-${dd}`;
+    // }, []);    
+    
+    const withDateTooltip = useCallback((v) => {
+        if (!v) return "-";
+        const d = new Date(v);
+        if (Number.isNaN(d.getTime())) return "-";
         const y = d.getFullYear();
         const m = String(d.getMonth() + 1).padStart(2, "0");
         const dd = String(d.getDate()).padStart(2, "0");
-        return `${y}-${m}-${dd}`;
-    // };
+        const hh = String(d.getHours()).padStart(2, "0");
+        const mm = String(d.getMinutes()).padStart(2, "0");
+        const ss = String(d.getSeconds()).padStart(2, "0");
+        const tip = `${y}.${m}.${dd} ${hh}:${mm}:${ss}`;
+        return <time dateTime={d.toISOString()} title={tip}>{`${y}-${m}-${dd}`}</time>;
     }, []);
 
     const columns = useMemo(() => ([
@@ -204,6 +307,7 @@ const CmsNotice = ( {type = "admin"} ) => {
                 type="checkbox"
                 checked={allChecked}
                 onChange={toggleAll}
+                disabled={selectableTotal === 0}
                 className="w-4 h-4"
                 aria-label="전체 선택"
             />
@@ -212,6 +316,8 @@ const CmsNotice = ( {type = "admin"} ) => {
             <input
                 type="checkbox"
                 checked={selectedIds.has(row.id)}
+                disabled={!row.selectable}               // ✅ Y면 비활성
+                title={!row.selectable ? "노출 중(Y) 항목은 삭제할 수 없습니다." : ""}
                 onChange={(e) => { e.stopPropagation(); toggleOne(row.id); }}
                 onClick={(e) => e.stopPropagation()}
                 className="w-4 h-4"
@@ -219,13 +325,13 @@ const CmsNotice = ( {type = "admin"} ) => {
             />
         ),
     },
-        { key: "_rownum", header: "번호", type: "number", sortable: true, render: (_v, _r, index) => index + 1, },
+        // { key: "_rownum", header: "번호", type: "number", sortable: true, render: (_v, _r, index) => index + 1, },
+        { key: "status", header: "노출여부", type: "string", align: "center", render: (v) => (v) },
         { key: "title", header: "제목", type: "string", render: (v) => <span className="line-clamp-1">{v}</span> },
-        { key: "writer", header: "작성자", type: "string" },
-        { key: "status", header: "상태", type: "string" },
-        { key: "views", header: "조회수", type: "number" },
-        { key: "created_at", header: "등록일", type: "date", render: (v) => formatDate(v) }
-    ]), [allChecked, selectedIds, toggleAll, toggleOne, formatDate]);
+        { key: "views", header: "조회수", type: "number", align: "center"},
+        { key: "writer", header: "등록(수정)자", type: "string", align: "center", render: () => "admin" },
+        { key: "created_at", header: "등록(수정)일시", type: "date", align: "center", render: withDateTooltip }
+    ]), [allChecked, selectableTotal, selectedIds, toggleAll, toggleOne, withDateTooltip]);
 
 
     const handleCreateClick = () => {
@@ -251,72 +357,124 @@ const CmsNotice = ( {type = "admin"} ) => {
                                 )}
 
                                 {/* 검색/필터 바 */}
-                                <div className="rounded-lg bg-neutral-50/70 py-3">
-                                    <div className="flex flex-wrap items-center gap-2">
-                                        <div className="flex items-center gap-2">
-                                            <span className="text-m text-neutral-500">검색</span>
+                                <div className="rounded-lg bg-white p-3">
+                                    <div className="flex flex-wrap items-end gap-6">
+                                        <div className="flex flex-col gap-1">
+                                            <span className="text-sm text-neutral-500">검색</span>
+                                            <div className="flex items-center gap-2">
+                                                <select
+                                                    value={field}
+                                                    onChange={(e) => setField(e.target.value)}
+                                                    className="h-9 rounded-md border border-neutral-300 bg-white px-2 text-sm"
+                                                >
+                                                    <option value="all">전체</option>
+                                                    <option value="title">제목</option>
+                                                    {/* <option value="content">내용</option> */}
+                                                    <option value="writer">등록(수정)자</option>
+                                                </select>
+                                                <input
+                                                    value={keyword}
+                                                    onChange={(e) => setKeyword(e.target.value)}
+                                                    type="text"
+                                                    placeholder="검색어를 입력하세요"
+                                                    className="h-9 w-52 rounded-md border border-neutral-300 bg-white px-3 text-sm placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-violet-200"
+                                                />
+                                            </div>
+                                        </div>
+                                        <div className="flex flex-col gap-1">
+                                            <span className="text-sm text-neutral-500">노출 여부</span>
                                             <select
-                                                value={field}
-                                                onChange={(e) => setField(e.target.value)}
-                                                className="h-9 rounded-md border border-neutral-300 bg-white px-2 text-sm"
+                                                value={post}
+                                                onChange={(e) => setPost(e.target.value)}
+                                                className="h-9 w-24 rounded-md border border-neutral-300 bg-white px-2 text-sm"
                                             >
                                                 <option value="all">전체</option>
-                                                <option value="title">제목</option>
-                                                <option value="content">내용</option>
-                                                <option value="writer">작성자</option>
+                                                <option value="Y">Yes</option>
+                                                <option value="N">No</option>
                                             </select>
-                                            <input
-                                                value={keyword}
-                                                onChange={(e) => setKeyword(e.target.value)}
-                                                type="text"
-                                                placeholder="검색어를 입력하세요"
-                                                className="h-9 w-52 rounded-md border border-neutral-300 bg-white px-3 text-sm placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-violet-200"
-                                            />
                                         </div>
-
-                                        <div className="hidden h-6 w-px bg-neutral-200 md:block" />
-
-                                        <div className="flex items-center gap-2">
-                                            <span className="text-sm text-neutral-500">기간</span>
-                                            <input
-                                                type="date"
-                                                value={startDate}
-                                                onChange={(e) => setStartDate(e.target.value)}
-                                                className="h-9 rounded-md border border-neutral-300 bg-white px-2 text-sm"
-                                            />
-                                            <span className="text-neutral-400">~</span>
-                                            <input
-                                                type="date"
-                                                value={endDate}
-                                                onChange={(e) => setEndDate(e.target.value)}
-                                                className="h-9 rounded-md border border-neutral-300 bg-white px-2 text-sm"
-                                            />
-                                        </div>
-
-                                        <div className="ml-auto flex items-center gap-2">
+                                        {/* <div className="hidden h-6 w-px bg-neutral-200 md:block" /> */}
+                                        <div className="flex flex-col gap-1">
+                                            <span className="text-sm text-neutral-500">등록(수정)일</span>
                                             <button
                                                 type="button"
-                                                onClick={handleSearch}
-                                                className="h-9 px-3 rounded-md bg-[#7864F9] text-white hover:bg-indigo-700 shadow-sm"
+                                                onClick={() => setShowJoinPicker(true)}
+                                                className="h-9 w-[230px] inline-flex items-center justify-between gap-2
+                                                        rounded-md border border-neutral-300 bg-white px-2 text-sm whitespace-nowrap"
                                             >
-                                                검색
+                                                <span className="truncate">
+                                                    {(() => {
+                                                        const cur = getCurrentJoinParams();
+                                                        if (cur.join_start && cur.join_end) {
+                                                            const s = new Date(cur.join_start);
+                                                            const e = new Date(cur.join_end);
+                                                            const fmt = (d) =>
+                                                            `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+                                                            return `${fmt(s)} ~ ${fmt(e)}`;
+                                                        }
+                                                        return "-";
+                                                    })()}
+                                                </span>
+                                                <Calendar />
                                             </button>
-                                            <button
-                                                type="button"
-                                                onClick={handleReset}
-                                                className="h-9 px-3 rounded-md border border-neutral-300 text-neutral-700 hover:bg-neutral-50"
-                                            >
-                                                초기화
-                                            </button>
+
+                                            {showJoinPicker && (
+                                                <>
+                                                    <div
+                                                        className="fixed inset-0 bg-black/30 z-[40]"
+                                                        onClick={() => setShowJoinPicker(false)}
+                                                    />
+                                                    <div className="absolute z-[50] mt-2 rounded-lg border bg-white shadow-lg p-3">
+                                                        <div className="flex items-center gap-2 mb-2">
+                                                            <select
+                                                                value={joinMode}
+                                                                onChange={(e) => setJoinMode(e.target.value)}
+                                                                className="h-8 rounded-md border border-neutral-300 bg-white px-2 text-sm"
+                                                            >
+                                                            <option value="single">하루</option>
+                                                            <option value="range">기간</option>
+                                                            </select>
+                                                        </div>
+                                                    
+                                                        <PeriodPicker
+                                                            key={`pp-${joinMode}-${joinSingle ? +joinSingle : 0}-${joinRange.from ? +joinRange.from : 0}-${joinRange.to ? +joinRange.to : 0}`}
+                                                            mode={joinMode}
+                                                            value={joinMode === "single" ? joinSingle : joinRange}
+                                                            onChange={(val) => {
+                                                                if (joinMode === "single") {setJoinSingle(val || null);}
+                                                                else {setJoinRange(val ?? { from: null, to: null });}
+                                                                }}
+                                                            onConfirm={() => setShowJoinPicker(false)}
+                                                        />
+                                                    </div>
+                                                </>
+                                            )}
                                         </div>
+                                    </div>
+
+                                    <div className="mt-3 flex items-center justify-center gap-3">
+                                        <button
+                                            type="button"
+                                            onClick={handleReset}
+                                            className="h-9 px-3 rounded-md border border-neutral-300 text-neutral-700 hover:bg-neutral-50"
+                                        >
+                                            초기화
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => handleSearch()}
+                                            className="h-9 px-3 rounded-md bg-[#7864F9] text-white hover:bg-indigo-700 shadow-sm"
+                                        >
+                                            검색
+                                        </button>
                                     </div>
                                 </div>
 
                                 <div className="flex items-center gap-2 py-3">
                                     <div className="text-sm text-neutral-600">
-                                        총 <span className="text-violet-500">{notices.length} 건</span>
+                                        총 <span className="text-violet-500">{filteredNotices.length} 건</span>
                                     </div>
-                                    <div className="ml-auto flex gap-2 py-3">
+                                    <div className="ml-auto flex gap-2">
                                         <button
                                             type="button"
                                             onClick={handleCreateClick}
@@ -324,6 +482,7 @@ const CmsNotice = ( {type = "admin"} ) => {
                                         >
                                             <FiPlus className="mr-1"/>등록
                                         </button>
+                                        <span aria-hidden="true" className="mx-2 h-7 w-[2px] mt-[5px] bg-[#D9D9D9]"/>
                                         <button
                                             type="button"
                                             onClick={handleBulkDelete}
@@ -334,7 +493,7 @@ const CmsNotice = ( {type = "admin"} ) => {
                                     </div>
                                 </div>
 
-                                <div className="rounded-xl border bg-white overflow-hidden">
+                                <div className="border rounded-lg bg-white overflow-hidden p-4 text-sm">
                                     {loading ? (
                                         <div className="p-10 text-center text-gray-500">불러오는 중…</div>
                                     ) : notices.length === 0 ? (
@@ -346,106 +505,11 @@ const CmsNotice = ( {type = "admin"} ) => {
                                             defaultSort={{ key: "created_at", dir: "desc" }}
                                             rowKey="id"
                                             onRowClick={(row) => handleNoticeClick(row._raw)}
-                                            rowClassName={() => "border-t border-gray-100"}
+                                            tableClassName="min-w-full border-separate border-spacing-0"
+                                            headerCellClassName="bg-neutral-50 text-black/50 first:rounded-tl-xl last:rounded-tr-xl text-sm"
+                                            bodyClassName="text-sm text-black/50"
+                                            columnWidths={["4ch","12ch","auto","10ch","16ch","16ch"]}
                                         />
-                                        // <table className="w-full table-fixed">
-                                        //     <colgroup>
-                                        //         <col className="w-8" />
-                                        //         <col className="w-16" />
-                                        //         <col className="w-20" />
-                                        //         <col />
-                                        //         <col className="w-20" />
-                                        //         <col className="w-20" />
-                                        //         <col className="w-40" />
-                                        //     </colgroup>
-                                        //     <thead className="bg-neutral-50 text-sm text-neutral-600">
-                                        //         <tr>
-                                        //             <th className="px-3 py-2 text-left">
-                                        //                 <input type="checkbox" checked={allChecked} onChange={toggleAll} className="w-5 h-5" />
-                                        //             </th>
-                                        //             <th className="px-3 py-2 text-center">번호</th>
-                                        //             <th className="px-3 py-2 text-left">노출여부</th>
-                                        //             <th className="px-3 py-2 text-left">제목</th>
-                                        //             <th className="px-3 py-2 text-center">조회수</th>
-                                        //             <th className="px-3 py-2 text-left">작성자</th>
-                                        //             <th className="px-3 py-2 text-left">등록(수정)일시</th>
-                                        //         </tr>
-                                        //     </thead>
-                                        //     <tbody className="divide-y">
-                                        //         {notices.map((n, idx) => (
-                                        //             <tr
-                                        //                 key={n.notice_no}
-                                        //                 className="hover:bg-neutral-50"
-                                        //             >
-                                        //                 <td className="px-3 py-2" onClick={(e) => e.stopPropagation()}>
-                                        //                     <input
-                                        //                         type="checkbox"
-                                        //                         checked={selectedIds.has(n.notice_no)}
-                                        //                         onChange={() => toggleOne(n.notice_no)}
-                                        //                         onClick={(e) => e.stopPropagation()}
-                                        //                         className="w-5 h-5"
-                                        //                     />
-                                        //                 </td>
-                                        //                 <td className="px-3 py-2 text-center">{notices.length - idx}</td>
-                                        //                 <td className="px-3 py-2 text-center">{(n.notice_post === "Y") ? "Y" : "N"}</td>
-                                        //                 <td className="px-3 py-2 cursor-pointer"
-                                        //                 onClick={() => handleNoticeClick(n)}>
-                                        //                     <span className="text-blue-600 underline-offset-2 hover:underline truncate inline-block max-w-full">
-                                        //                         {n.notice_title}
-                                        //                     </span>
-                                        //                 </td>
-                                        //                 <td className="px-3 py-2 text-center">{n.views ?? 0}</td>
-                                        //                 <td className="px-3 py-2 text-left">{n.create_user ?? n.writer ?? "admin"}</td>
-                                        //                 <td className="px-3 py-2">{formatDate(n.updated_at ?? n.created_at)}</td>
-                                        //             </tr>
-                                        //         ))}
-                                        //     </tbody>
-                                        // </table>
-                                        // <ul className="divide-y">
-                                        //     {notices.map((n, idx) => (
-                                        //         <li
-                                        //             key={n.notice_no}
-                                        //             className="group p-3 sm:p-4 hover:bg-gray-50 cursor-pointer"
-                                        //             onClick={() => handleNoticeClick(n)}
-                                        //         >
-                                        //             <div className="flex items-start gap-3 sm:gap-4">
-                                        //                 <div className="shrink-0 w-10 h-10 rounded-xl bg-gray-100 flex items-center justify-center text-sm text-gray-600">
-                                        //                     {idx + 1}
-                                        //                 </div>
-                                        //                 <div className="min-w-0 flex-1">
-                                        //                     <p className="text-sm font-semibold text-gray-900 line-clamp-1">
-                                        //                         <span className="underline-offset-2 group-hover:underline text-blue-600">
-                                        //                             {n.notice_title}
-                                        //                         </span>
-                                        //                     </p>
-                                        //                     <p className="mt-0.5 text-xs text-gray-500">
-                                        //                         작성일: {formatDate(n.created_at)}
-                                        //                     </p>
-                                        //                 </div>
-                                        //                 <div className="shrink-0 flex items-center gap-2">
-                                        //                     <button
-                                        //                         onClick={(e) => {
-                                        //                             e.stopPropagation();
-                                        //                             handleEditClick(n);
-                                        //                         }}
-                                        //                         className="rounded-lg border px-3 py-1.5 text-xs sm:text-sm hover:bg-gray-50 text-blue-600"
-                                        //                     >
-                                        //                         수정
-                                        //                     </button>
-                                        //                     <button
-                                        //                         onClick={(e) => {
-                                        //                             e.stopPropagation();
-                                        //                             handleDeleteClick(n.notice_no);
-                                        //                         }}
-                                        //                         className="rounded-lg border px-3 py-1.5 text-xs sm:text-sm hover:bg-red-50 text-red-600"
-                                        //                     >
-                                        //                         삭제
-                                        //                     </button>
-                                        //                 </div>
-                                        //             </div>
-                                        //         </li>
-                                        //     ))}
-                                        // </ul>
                                     )}
                                 </div>
                             </section>

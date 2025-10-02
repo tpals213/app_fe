@@ -2,7 +2,9 @@ import React, { useEffect, useMemo, useState, useCallback } from "react";
 import axios from "axios";
 import LeftNav from "../CommonComponents/LeftNav";
 import SortableTable from "../CommonComponents/SortableTable";
-import { SlMagnifier } from "react-icons/sl";
+import PeriodPicker, { toKstIsoRange } from "../CommonComponents/PeriodPicker";
+// import { FiPlus } from "react-icons/fi";
+import { Calendar } from "lucide-react";
 
 const PAGE_SIZE = 10;
 const API = process.env.REACT_APP_FASTAPI_ADS_URL;
@@ -14,8 +16,11 @@ const CmsInquiry = ({ type  = "admin" }) => {
     const [errorMsg, setErrorMsg] = useState("");
 
     // 검색/필터/페이지
-    const [searchText, setSearchText] = useState("");
+    const [field, setField] = useState("all");      // all | title | content | writer
+    const [keyword, setKeyword] = useState("");
     const [statusFilter, setStatusFilter] = useState("All"); // All | pending | answered
+    const [categoryFilter, setCategoryFilter] = useState("all");
+    // const [searchText, setSearchText] = useState("");
     const [page, setPage] = useState(1);
 
     // 상세 패널(우측) 상태
@@ -23,6 +28,31 @@ const CmsInquiry = ({ type  = "admin" }) => {
     const [current, setCurrent] = useState(null); // 정규화된 단일 문의
     const [answerText, setAnswerText] = useState("");
     const [submitting, setSubmitting] = useState(false);
+
+    // 날짜
+    const [showJoinPicker, setShowJoinPicker] = useState(false);
+    const [joinMode, setJoinMode] = useState("single"); // 'single' | 'range'
+    const [joinSingle, setJoinSingle] = useState(null); // Date | null
+    const [joinRange, setJoinRange] = useState({ from: null, to: null }); // {from,to}    
+
+    const [applied, setApplied] = useState({
+        field: "all",
+        keyword: "",
+        statusFilter: "all",
+        categoryFilter: "all",
+        joinStart: "",
+        joinEnd: "",
+    });
+
+    const getCurrentJoinParams = useCallback(() => {
+        if (joinMode === "single" && joinSingle) {
+            return toKstIsoRange(joinSingle, joinSingle);
+        }
+        if (joinMode === "range" && joinRange.from) {
+            return toKstIsoRange(joinRange.from, joinRange.to || joinRange.from);
+        }
+        return {};
+    }, [joinMode, joinSingle, joinRange]);
 
     // 데이터 불러오기
     const fetchInquiries = useCallback(async () => {
@@ -130,17 +160,48 @@ const CmsInquiry = ({ type  = "admin" }) => {
         };
     };
 
+    // 카테고리 옵션(목록 기반)
+    const categoryOptions = useMemo(() => {
+        const set = new Set(list.map((x) => x.category || "미분류"));
+        return ["all", ...Array.from(set)];
+    }, [list]);
+
     // 필터 + 검색
     const filteredList = useMemo(() => {
-        const q = searchText.trim().toLowerCase();
+        const { field: f, keyword: kw, statusFilter: st, categoryFilter: cf, joinStart, joinEnd } = applied;
+        // const q = searchText.trim().toLowerCase();
+        const q = (kw || "").trim().toLowerCase();
+        const hasRange = !!(joinStart && joinEnd);
+        const startMs = hasRange ? new Date(joinStart).getTime() : NaN;
+        const endMs = hasRange ? new Date(joinEnd).getTime() : NaN;
+
         return list.filter((x) => {
-            const okStatus = statusFilter === "All" ? true : x.status === statusFilter;
-            if (!okStatus) return false;
+            // const okStatus = statusFilter === "All" ? true : x.status === statusFilter;
+            // if (!okStatus) return false;
+            // 상태
+            if (st !== "all" && x.status !== st) return false;
+            // 카테고리
+            if (cf !== "all" && (x.category || "미분류") !== cf) return false;
+            // 날짜(등록일 기준)
+            if (hasRange) {
+                const t = new Date(x.created_at ?? 0).getTime();
+                if (!Number.isFinite(t) || t < startMs || t > endMs) return false;
+            }
             if (!q) return true;
-            const hay = `${x.category} ${x.name} ${x.email} ${x.phone} ${x.title} ${x.content}`.toLowerCase();
-            return hay.includes(q);
+            // const hay = `${x.category} ${x.name} ${x.email} ${x.phone} ${x.title} ${x.content}`.toLowerCase();
+            // return hay.includes(q);
+            const hayAll = `${x.category} ${x.name} ${x.email} ${x.phone} ${x.title} ${x.content} ${x.answered_by}`.toLowerCase();
+            const hayName = `${x.name} ${x.email} ${x.phone}`.toLowerCase();
+            const hayContent = `${x.title} ${x.content}`.toLowerCase();
+            const hayWriter = `${x.answered_by}`.toLowerCase();
+
+            if (f === "all") return hayAll.includes(q);
+            if (f === "name") return hayName.includes(q);
+            if (f === "content") return hayContent.includes(q);
+            if (f === "writer") return hayWriter.includes(q);
+            return true;
         });
-    }, [list, searchText, statusFilter]);
+    }, [list, applied]);
 
     // 페이지네이션
     const totalPages = Math.max(1, Math.ceil(filteredList.length / PAGE_SIZE));
@@ -160,7 +221,7 @@ const CmsInquiry = ({ type  = "admin" }) => {
 
     useEffect(() => {
         setPage(1);
-    }, [searchText, statusFilter]);
+    }, [fetchInquiries]);
 
     // 행 클릭 → 상세 열기
     const openRow = async (row) => {
@@ -257,8 +318,22 @@ const CmsInquiry = ({ type  = "admin" }) => {
         return `${y}-${m}-${day} ${hh}:${mm}`;
     }, []);
 
+    const withDateTooltip = useCallback((v) => {
+            if (!v) return "-";
+            const d = new Date(v);
+            if (Number.isNaN(d.getTime())) return "-";
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, "0");
+            const dd = String(d.getDate()).padStart(2, "0");
+            const hh = String(d.getHours()).padStart(2, "0");
+            const mm = String(d.getMinutes()).padStart(2, "0");
+            const ss = String(d.getSeconds()).padStart(2, "0");
+            const tip = `${y}.${m}.${dd} ${hh}:${mm}:${ss}`;
+            return <time dateTime={d.toISOString()} title={tip}>{`${y}-${m}-${dd}`}</time>;
+        }, []);
+
     const columns = useMemo(() => ([
-        { key: "rowNo", header: "번호", type: "number" },
+        // { key: "rowNo", header: "번호", type: "number" },
         { key: "status", header: "처리상태", type: "string", render: (v) => (
             <span
                 className={
@@ -270,15 +345,51 @@ const CmsInquiry = ({ type  = "admin" }) => {
             </span>
         )},
         { key: "category", header: "문의 종류", type: "string" },
-        { key: "title", header: "내용", type: "string", render: (v) => (
-            <div className="text-[#008CFF] underline font-medium line-clamp-1" title={v}>{v}</div>
-        )},
         { key: "name", header: "이름", type: "string" },
-        { key: "created_at", header: "접수일", type: "date", render: (v) => formatDate(v) },
-    ]), [formatDate]);
+        { key: "email", header: "이메일", type: "string" },
+        { key: "phone", header: "휴대폰 번호", type: "string" },
+        // { key: "title", header: "내용", type: "string", render: (v) => (
+        //     <div className="line-clamp-1" title={v}>{v}</div>)
+        // },
+        { key: "created_at", header: "등록일시", type: "date", render: withDateTooltip },
+        { key: "admin", header: "답변자", type: "string", render: () => "admin"},
+        { key: "answered_at", header: "답변 등록 일시", type: "date", render: withDateTooltip },
+    ]), [withDateTooltip]);
 
     const goPrev = () => setPage((p) => Math.max(1, p - 1));
     const goNext = () => setPage((p) => Math.min(totalPages, p + 1));
+
+    const handleSearch = () => {
+        const cur = getCurrentJoinParams();
+        setApplied({
+            field,
+            keyword,
+            statusFilter,
+            categoryFilter,
+            joinStart: cur.join_start || "",
+            joinEnd: cur.join_end || "",
+        });
+    };
+
+    const handleReset = () => {
+        setField("all");
+        setKeyword("");
+        setStatusFilter("all");
+        setCategoryFilter("all");
+        setShowJoinPicker(false);
+        setJoinMode("single");
+        setJoinSingle(null);
+        setJoinRange({ from: null, to: null });
+        setApplied({
+            field: "all",
+            keyword: "",
+            statusFilter: "all",
+            categoryFilter: "all",
+            joinStart: "",
+            joinEnd: "",
+        });
+        fetchInquiries();
+    };
 
     return (
         <div className="min-h-screen bg-neutral-50">
@@ -304,7 +415,133 @@ const CmsInquiry = ({ type  = "admin" }) => {
                                 )}
 
                                 {/* 검색 + 필터 */}
-                                <div className="flex items-center justify-between mb-4 gap-3">
+                                <div className="rounded-lg bg-white p-3">
+                                    <div className="flex flex-wrap items-end gap-6">
+                                        <div className="flex flex-col gap-1">
+                                            <span className="text-sm text-neutral-500">검색</span>
+                                            <div className="flex items-center gap-2">
+                                                <select
+                                                    value={field}
+                                                    onChange={(e) => setField(e.target.value)}
+                                                    className="h-9 rounded-md border border-neutral-300 bg-white px-2 text-sm"
+                                                >
+                                                    <option value="all">전체</option>
+                                                    <option value="name">이름</option>
+                                                    <option value="content">내용</option>
+                                                    <option value="writer">답변등록자</option>
+                                                </select>
+                                                <input
+                                                    value={keyword}
+                                                    onChange={(e) => setKeyword(e.target.value)}
+                                                    type="text"
+                                                    placeholder="검색어를 입력하세요"
+                                                    className="h-9 w-52 rounded-md border border-neutral-300 bg-white px-3 text-sm placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-violet-200"
+                                                />
+                                            </div>
+                                        </div>
+                                        <div className="flex flex-col gap-1">
+                                            <span className="text-sm text-neutral-500">처리 상태</span>
+                                            <select
+                                                value={statusFilter}
+                                                onChange={(e) => setStatusFilter(e.target.value)}
+                                                className="h-9 w-24 rounded-md border border-neutral-300 bg-white px-2 text-sm"
+                                            >
+                                                <option value="all">전체</option>
+                                                <option value="pending">대기</option>
+                                                <option value="answered">완료</option>
+                                            </select>
+                                        </div>
+                                        <div className="flex flex-col gap-1">
+                                            <span className="text-sm text-neutral-500">문의 종류</span>
+                                            <select
+                                                value={categoryFilter}
+                                                onChange={(e) => setCategoryFilter(e.target.value)}
+                                                className="h-9 w-24 rounded-md border border-neutral-300 bg-white px-2 text-sm"
+                                            >
+                                                {categoryOptions.map((opt) => (
+                                                    <option key={opt} value={opt}>
+                                                        {opt === "all" ? "전체" : opt}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        </div>
+                                        {/* <div className="hidden h-6 w-px bg-neutral-200 md:block" /> */}
+                                        <div className="flex flex-col gap-1">
+                                            <span className="text-sm text-neutral-500">등록(수정)일</span>
+                                            <button
+                                                type="button"
+                                                onClick={() => setShowJoinPicker(true)}
+                                                className="h-9 w-[230px] inline-flex items-center justify-between gap-2
+                                                        rounded-md border border-neutral-300 bg-white px-2 text-sm whitespace-nowrap"
+                                            >
+                                                <span className="truncate">
+                                                    {(() => {
+                                                        const cur = getCurrentJoinParams();
+                                                        if (cur.join_start && cur.join_end) {
+                                                            const s = new Date(cur.join_start);
+                                                            const e = new Date(cur.join_end);
+                                                            const fmt = (d) =>
+                                                            `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+                                                            return `${fmt(s)} ~ ${fmt(e)}`;
+                                                        }
+                                                        return "-";
+                                                    })()}
+                                                </span>
+                                                <Calendar />
+                                            </button>
+
+                                            {showJoinPicker && (
+                                                <>
+                                                    <div
+                                                        className="fixed inset-0 bg-black/30 z-[40]"
+                                                        onClick={() => setShowJoinPicker(false)}
+                                                    />
+                                                    <div className="absolute z-[50] mt-2 rounded-lg border bg-white shadow-lg p-3">
+                                                        <div className="flex items-center gap-2 mb-2">
+                                                            <select
+                                                                value={joinMode}
+                                                                onChange={(e) => setJoinMode(e.target.value)}
+                                                                className="h-8 rounded-md border border-neutral-300 bg-white px-2 text-sm"
+                                                            >
+                                                            <option value="single">하루</option>
+                                                            <option value="range">기간</option>
+                                                            </select>
+                                                        </div>
+                                                    
+                                                        <PeriodPicker
+                                                            key={`pp-${joinMode}-${joinSingle ? +joinSingle : 0}-${joinRange.from ? +joinRange.from : 0}-${joinRange.to ? +joinRange.to : 0}`}
+                                                            mode={joinMode}
+                                                            value={joinMode === "single" ? joinSingle : joinRange}
+                                                            onChange={(val) => {
+                                                                if (joinMode === "single") {setJoinSingle(val || null);}
+                                                                else {setJoinRange(val ?? { from: null, to: null });}
+                                                                }}
+                                                            onConfirm={() => setShowJoinPicker(false)}
+                                                        />
+                                                    </div>
+                                                </>
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    <div className="mt-3 flex items-center justify-center gap-3">
+                                        <button
+                                            type="button"
+                                            onClick={handleReset}
+                                            className="h-9 px-3 rounded-md border border-neutral-300 text-neutral-700 hover:bg-neutral-50"
+                                        >
+                                            초기화
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => handleSearch()}
+                                            className="h-9 px-3 rounded-md bg-[#7864F9] text-white hover:bg-indigo-700 shadow-sm"
+                                        >
+                                            검색
+                                        </button>
+                                    </div>
+                                </div>
+                                {/* <div className="flex items-center justify-between mb-4 gap-3">
                                     <div className="relative">
                                         <input
                                             type="text"
@@ -333,115 +570,32 @@ const CmsInquiry = ({ type  = "admin" }) => {
                                             </button>
                                         ))}
                                     </div>
+                                </div> */}
+
+                                <div className="text-sm text-neutral-600 py-3">
+                                    총 <span className="text-violet-500">{filteredList.length} 건</span>
                                 </div>
 
                                 {/* 테이블 */}
-                                <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
-                                    <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
-                                        {loading ? (
-                                            <div className="px-4 py-10 text-center text-gray-500">불러오는 중…</div>
-                                        ) : tableData.length === 0 ? (
-                                            <div className="px-4 py-10 text-center text-gray-500">문의가 없습니다.</div>
-                                        ) : (
-                                            <SortableTable
-                                                data={tableData}
-                                                columns={columns}
-                                                defaultSort={{ key: "created_at", dir: "desc" }}
-                                                rowKey="id"
-                                                onRowClick={openRow}
-                                                rowClassName={() => "border-t border-gray-100"}
-                                            />
-                                        )}
-                                    </div>
-                                    {/* <table className="w-full table-auto">
-                                        <colgroup>
-                                            <col className="w-20" />
-                                            <col className="w-24" />
-                                            <col className="w-40" />
-                                            <col />
-                                            <col className="w-24" />
-                                            <col className="w-40" />
-                                        </colgroup>
-
-                                        <thead className="bg-gray-50 text-gray-600 text-sm">
-                                            <tr>
-                                                <th className="text-center font-medium px-4 py-3">번호</th>
-                                                <th className="text-center font-medium px-4 py-3">처리상태</th>
-                                                <th className="text-left font-medium px-4 py-3">문의 종류</th>
-                                                <th className="text-left font-medium px-4 py-3">내용</th>
-                                                <th className="text-left font-medium px-4 py-3">이름</th>
-                                                <th className="text-center font-medium px-4 py-3">접수일</th>
-                                            </tr>
-                                        </thead>
-
-                                        <tbody className="text-sm text-gray-700">
-                                            {loading ? (
-                                                <tr>
-                                                    <td colSpan={5} className="px-4 py-10 text-center text-gray-500">
-                                                        불러오는 중…
-                                                    </td>
-                                                </tr>
-                                            ) : pagedList.length === 0 ? (
-                                                <tr>
-                                                    <td colSpan={5} className="px-4 py-10 text-center text-gray-500">
-                                                        문의가 없습니다.
-                                                    </td>
-                                                </tr>
-                                            ) : (
-                                                pagedList.map((row, index) => (
-                                                    <tr
-                                                        key={row.id}
-                                                        className="border-t border-gray-100 hover:bg-gray-50 cursor-pointer"
-                                                        onClick={() => openRow(row)}
-                                                        onKeyDown={(e) =>
-                                                            (e.key === "Enter" || e.key === " ") && openRow(row)
-                                                        }
-                                                        tabIndex={0}
-                                                        role="button"
-                                                    >
-                                                        <td className="px-4 py-3 text-center align-top">
-                                                            <span className="inline-flex items-center text-xs text-gray-700">
-                                                                {pagedList.length - index}
-                                                            </span>
-                                                        </td>
-                                                        <td className="px-4 py-3 text-center align-top">
-                                                            <span
-                                                                className={`inline-flex items-center rounded-xl px-3 py-1 text-xs ${
-                                                                    row.status === "answered"
-                                                                        ? "bg-gray-100 text-gray-700"
-                                                                        : "bg-violet-500/10 text-violet-500"
-                                                                }`}
-                                                            >
-                                                                {row.status === "answered" ? "완료" : "대기"}
-                                                            </span>
-                                                        </td>
-                                                        <td className="px-4 py-3 text-left align-top">
-                                                            <span className="inline-flex items-center text-xs text-gray-700">
-                                                                {row.category}
-                                                            </span>
-                                                        </td>
-                                                        <td className="px-4 py-3 align-top">
-                                                            <div className="text-[#008CFF] underline font-medium line-clamp-1" title={row.title}>
-                                                                {row.title}
-                                                            </div>
-                                                            {/* <div className="text-gray-600 line-clamp-2 whitespace-pre-line">
-                                                                {row.content_preview || row.content}
-                                                            </div>
-                                                            <div className="text-xs text-gray-400 pt-1">
-                                                                {row.name} · {row.email} {row.phone ? `· ${row.phone}` : ""}
-                                                            </div> */}
-                                                        {/* </td>
-                                                        <td className="px-4 py-3 text-left align-top text-gray-500">
-                                                            {row.name}
-                                                        </td>
-                                                        <td className="px-4 py-3 text-center align-top text-gray-500">
-                                                            {formatDate(row.created_at)}
-                                                        </td>
-                                                    </tr>
-                                                ))
-                                            )}
-                                        </tbody>
-                                    </table> */}
+                                <div className="overflow-hidden rounded-xl border border-gray-200 bg-white p-4 text-sm">
+                                    {loading ? (
+                                        <div className="px-4 py-10 text-center text-gray-500">불러오는 중…</div>
+                                    ) : tableData.length === 0 ? (
+                                        <div className="px-4 py-10 text-center text-gray-500">문의가 없습니다.</div>
+                                    ) : (
+                                        <SortableTable
+                                            data={tableData}
+                                            columns={columns}
+                                            defaultSort={{ key: "created_at", dir: "desc" }}
+                                            rowKey="id"
+                                            onRowClick={openRow}
+                                            // rowClassName={() => "border-t border-gray-100"}
+                                            tableClassName="min-w-full border-separate border-spacing-0"
+                                            headerCellClassName="bg-neutral-50 text-black/50 first:rounded-tl-xl last:rounded-tr-xl text-sm"
+                                            bodyClassName="text-sm text-black/50"
+                                            columnWidths={["11ch","12ch","8ch","20ch","16ch","12ch","10ch","15ch"]}
+                                        />
+                                    )}
                                 </div>
 
                                 {/* 페이지네이션 */}

@@ -3,6 +3,7 @@ import axios from "axios";
 import { useNavigate, useLocation, useParams } from "react-router-dom";
 import LeftNav from "../CommonComponents/LeftNav";
 import { FiX } from "react-icons/fi";
+import ConfirmModal from "../CommonComponents/ConfirmModal";
 
 const CmsNoticeCreate = () => {
     const navigate = useNavigate();
@@ -29,6 +30,11 @@ const CmsNoticeCreate = () => {
     const fileInputRef = useRef(null);
 
     const isEdit = !!noticeId;
+
+    const [openAlert, setOpenAlert] = useState(false);
+    const [alertMsg] = useState("");
+    const [openLeave, setOpenLeave] = useState(false);
+    const [openDelete, setOpenDelete] = useState(false);
 
     const fetchNotice = useCallback(async () => {
         if (!isEdit) return;
@@ -302,6 +308,49 @@ const CmsNoticeCreate = () => {
                                         </button>
                                     </div>
                                 </form>
+
+                                {/* 알림 */}
+                                <ConfirmModal
+                                    open={openAlert}
+                                    title=""
+                                    message={alertMsg || "처리가 완료되었습니다."}
+                                    onClose={() => {
+                                        setOpenAlert(false);
+                                        if (alertMsg && (alertMsg.includes("등록") || alertMsg.includes("수정") || alertMsg.includes("삭제"))) {
+                                        handleGoToList();
+                                        }
+                                    }}
+                                    buttons={[
+                                        { label: "확인", intent: "primary", autoFocus: true, onClick: () => {
+                                            setOpenAlert(false);
+                                            if (alertMsg && (alertMsg.includes("등록") || alertMsg.includes("수정") || alertMsg.includes("삭제"))) {
+                                            handleGoToList();
+                                            }
+                                        }}
+                                    ]}
+                                />
+    
+                                {/* 이탈 확인 */}
+                                <ConfirmModal
+                                    open={openLeave}
+                                    title="이전"
+                                    message="변경사항을 저장하지 않고 이전페이지로 이동하시겠습니까?"
+                                    onClose={() => setOpenLeave(false)}
+                                    buttons={[
+                                        { label: "저장하지 않고 이동", onClick: () => { setOpenLeave(false); handleGoToList(); } },
+                                        { label: "현 페이지에 머무르기", intent: "primary", autoFocus: true, onClick: () => setOpenLeave(false) },
+                                    ]}
+                                />
+                                <ConfirmModal
+                                    open={openDelete}
+                                    title="삭제"
+                                    message="해당 게시물을 삭제하시겠습니까?"
+                                    onClose={() => setOpenDelete(false)}
+                                    buttons={[
+                                        // { label: "삭제", intent: "primary", onClick: confirmDelete },
+                                        { label: "취소", onClick: () => setOpenDelete(false) },
+                                    ]}
+                                />
                             </section>
                         </main>
                     </div>

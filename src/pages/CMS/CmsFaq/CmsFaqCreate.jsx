@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { useNavigate, useLocation } from "react-router-dom";
 import LeftNav from "../CommonComponents/LeftNav";
+import ConfirmModal from "../CommonComponents/ConfirmModal";
 
 const CmsFaqCreate = () => {
     const [title, setTitle] = useState("");
@@ -16,6 +17,11 @@ const CmsFaqCreate = () => {
 
     const location = useLocation();
     const faq = location.state?.faq || null;
+
+    const [openAlert, setOpenAlert] = useState(false);
+    const [alertMsg, setAlertMsg] = useState("");
+    const [openLeave, setOpenLeave] = useState(false);
+    const [openDelete, setOpenDelete] = useState(false);
 
     useEffect(() => {
         // 태그 목록 불러오기
@@ -72,7 +78,9 @@ const CmsFaqCreate = () => {
                 });
 
                 if (response.status === 201) {
-                    setError("FAQ 수정 성공.");
+                    // setError("FAQ 수정 성공.");
+                    setAlertMsg("수정 되었습니다.");
+                    setOpenAlert(true);
                 }
             }
             else {
@@ -83,7 +91,9 @@ const CmsFaqCreate = () => {
                 });
 
                 if (response.status === 201) {
-                    setError("FAQ 생성 성공.");
+                    // setError("FAQ 생성 성공.");
+                    setAlertMsg("등록 되었습니다.");
+                    setOpenAlert(true);
                 }
             }
 
@@ -97,9 +107,15 @@ const CmsFaqCreate = () => {
 
     const handleGoToList = () => navigate("/cms/faq");
 
+    const confirmDelete = async () => {
+        if (!faq) return;
+        setOpenDelete(false);
+        await handleDelete(faq.faq_id);
+    };
+
     // 삭제
     const handleDelete = async (faq_id) => {
-        if (!window.confirm("정말 삭제하시겠습니까?")) return;
+        // if (!window.confirm("정말 삭제하시겠습니까?")) return;
 
         try {
             const url = `${process.env.REACT_APP_FASTAPI_ADS_URL}/faq/delete`;
@@ -110,15 +126,19 @@ const CmsFaqCreate = () => {
             );
 
             if (res.status === 201) {
-                alert("삭제되었습니다.")
-                handleGoToList();
-
+                // alert("삭제되었습니다.")
+                // handleGoToList();
+                setAlertMsg("삭제 되었습니다.");
             } else {
                 alert("FAQ 삭제 실패");
             }
+            setOpenAlert(true);
         } catch (e) {
             console.error("FAQ 삭제 실패:", e);
-            alert("삭제 중 오류가 발생했습니다.");
+            // alert("삭제 중 오류가 발생했습니다.");
+            setOpenDelete(false);
+            setError("삭제 중 오류가 발생했습니다.");
+            setOpenAlert(true);
         }
     };
 
@@ -213,7 +233,8 @@ const CmsFaqCreate = () => {
 
                                         <button
                                             type="button"
-                                            onClick={handleGoToList}
+                                            // onClick={handleGoToList}
+                                            onClick={() => setOpenLeave(true)}
                                             className="px-4 py-2 bg-gray-200 text-gray-600 rounded-lg"
                                         >
                                             이전
@@ -225,7 +246,8 @@ const CmsFaqCreate = () => {
                                             <button
                                                 type="button"
                                                 className="px-4 py-2 bg-gray-300 text-gray-600 rounded-lg"
-                                                onClick={(e) => { e.preventDefault(); handleDelete(faq.faq_id); }}
+                                                // onClick={(e) => { e.preventDefault(); handleDelete(faq.faq_id); }}
+                                                onClick={(e) => { e.preventDefault(); setOpenDelete(true); }}
                                             >
                                                 삭제
                                             </button>
@@ -233,7 +255,48 @@ const CmsFaqCreate = () => {
                                     </div>
                                 </div>
                             </form>
+                            {/* 알림 */}
+                            <ConfirmModal
+                                open={openAlert}
+                                title=""
+                                message={alertMsg || "처리가 완료되었습니다."}
+                                onClose={() => {
+                                    setOpenAlert(false);
+                                    if (alertMsg && (alertMsg.includes("등록") || alertMsg.includes("수정") || alertMsg.includes("삭제"))) {
+                                    handleGoToList();
+                                    }
+                                }}
+                                buttons={[
+                                    { label: "확인", intent: "primary", autoFocus: true, onClick: () => {
+                                        setOpenAlert(false);
+                                        if (alertMsg && (alertMsg.includes("등록") || alertMsg.includes("수정") || alertMsg.includes("삭제"))) {
+                                        handleGoToList();
+                                        }
+                                    }}
+                                ]}
+                            />
 
+                            {/* 이탈 확인 */}
+                            <ConfirmModal
+                                open={openLeave}
+                                title="이전"
+                                message="변경사항을 저장하지 않고 이전페이지로 이동하시겠습니까?"
+                                onClose={() => setOpenLeave(false)}
+                                buttons={[
+                                    { label: "저장하지 않고 이동", onClick: () => { setOpenLeave(false); handleGoToList(); } },
+                                    { label: "현 페이지에 머무르기", intent: "primary", autoFocus: true, onClick: () => setOpenLeave(false) },
+                                ]}
+                            />
+                            <ConfirmModal
+                                open={openDelete}
+                                title="삭제"
+                                message="해당 게시물을 삭제하시겠습니까?"
+                                onClose={() => setOpenDelete(false)}
+                                buttons={[
+                                    { label: "삭제", intent: "primary", onClick: confirmDelete },
+                                    { label: "취소", onClick: () => setOpenDelete(false) },
+                                ]}
+                            />
                         </main>
                     </div>
                 </div>
