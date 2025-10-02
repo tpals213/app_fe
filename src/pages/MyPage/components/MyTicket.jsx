@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { FiChevronDown, FiChevronUp } from "react-icons/fi";
 // import Ticket from "../../../assets/image/mypage/ticket.png";
 // import TicketChoice from "../../../assets/image/mypage/ticket_choice.png";
@@ -41,7 +41,7 @@ const MyTicket = () => {
     };
 
     // 결제 내역 호출
-    const fetchPaymentList = async () => {
+    const fetchPaymentList = useCallback(async () => {
         try {
             const user_id = localStorage.getItem("user_id");
             const res = await axios.get(
@@ -54,13 +54,13 @@ const MyTicket = () => {
         } catch (err) {
             console.error("결제 내역 조회 실패", err);
         }
-    }
+    }, []);
 
     useEffect(() => {
         fetchPlans();
         // setTab2("ticket_y");
         fetchPaymentList();
-    }, []);
+    }, [fetchPaymentList]);
 
 
     const toggleRegular = (key, which) => {
@@ -153,7 +153,7 @@ const MyTicket = () => {
 
 
     useEffect(() => {
-        const off = addAppMessageListener((msg) => {
+        const off = addAppMessageListener(async (msg) => {
             if (msg?.type !== "SUBSCRIPTION_RESULT") return;
             setAppMsg(msg || {});
 
@@ -174,11 +174,56 @@ const MyTicket = () => {
 
             // 성공 시 결제내역 새로고침 원하면 주석 해제
             // if (success) fetchPaymentList();
+
+            // 성공 시 결제 내역 추가 및 토큰 지급
+
+            if (!success) return;
+
+            const now = new Date();
+            const user_id = localStorage.getItem("user_id");
+
+            const selectedItems = allSelectedItems.map(item => ({
+                user_id,
+                ticket_id: item.id,
+                payment_method: "app",
+                payment_date: now.toISOString(),
+                qty: item.qty,
+                type: item.type,
+                billing_cycle: item.billingCycle,
+            }));
+
+            try {
+                const response = await axios.post(
+                    `${process.env.REACT_APP_FASTAPI_ADS_URL}/ticket/payment`,
+                    selectedItems,
+                    { headers: { "Content-Type": "application/json" } }
+                );
+
+                if (response.status === 200 || response.status === 201) {
+                    alert("결제가 완료되었습니다!");
+                    await fetchPaymentList(); // ✅ 한 번만, await로
+                } else {
+                    alert("결제는 처리되었지만 응답이 비정상입니다.");
+                    console.error("결제 요청 실패:", response);
+                }
+            } catch (error) {
+                if (error.response) {
+                    if (error.response.status === 400) {
+                        alert("이미 토큰을 구매하였습니다.");
+                    } else {
+                        alert("이용권을 선택해주세요.");
+                    }
+                } else {
+                    alert("서버와 연결할 수 없습니다. 네트워크 상태를 확인해주세요.");
+                    console.error("요청 자체 실패:", error);
+                }
+            } finally {
+                setIsPurchasing(false);
+            }
         });
 
         return () => off?.();
-    }, []);
-
+    }, [allSelectedItems, fetchPaymentList, setIsPurchasing]);
 
 
 
@@ -209,7 +254,7 @@ const MyTicket = () => {
 
 
     // 결제 버튼
-    const onPurchase = async () => {
+    const onPurchase = () => {
         if (allSelectedItems.length === 0) {
             alert("구매할 항목을 선택해주세요.");
             return;
@@ -225,57 +270,6 @@ const MyTicket = () => {
         sendToApp("START_SUBSCRIPTION", {
             product_id: productId,
         });
-        // 단건 결제일 시 횟수만큼 반복
-
-        const now = new Date();
-        const user_id = localStorage.getItem("user_id");
-
-        const selectedItems = allSelectedItems.map(item => ({
-            user_id,
-            ticket_id: item.id,
-            payment_method: "app", // 예시로 앱 결제
-            payment_date: now.toISOString(),
-            qty: item.qty,
-            type: item.type,
-            billing_cycle: item.billingCycle
-        }));
-
-        console.log("결제 요청 데이터:", selectedItems);
-
-        try {
-            const response = await axios.post(
-                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ticket/payment`,
-                selectedItems,
-                {
-                    headers: {
-                        "Content-Type": "application/json",
-                    },
-                }
-            );
-
-            if (response.status === 200 || response.status === 201) {
-                alert("결제가 완료되었습니다!");
-                fetchPaymentList(); // 결제 내역 업데이트
-                await fetchPaymentList();
-            } else {
-                alert("결제는 처리되었지만 응답이 비정상입니다.");
-                console.error("결제 요청 실패:", response);
-            }
-        } catch (error) {
-            if (error.response) {
-                if (error.response.status === 400) {
-                    alert("이미 토큰을 구매하였습니다.");
-                }
-                else {
-                    alert("이용권을 선택해주세요.");
-                }
-            } else {
-                alert("서버와 연결할 수 없습니다. 네트워크 상태를 확인해주세요.");
-                console.error("요청 자체 실패:", error);
-            }
-        } finally {
-            setIsPurchasing(false)
-        }
     }
 
     // const getOriginalPrice = (discounted) => Math.round(parsePrice(discounted) / 0.8);
@@ -457,7 +451,7 @@ const MyTicket = () => {
                         </button>
                         {showBizInfo && (
                             <div className="pt-2 space-y-0.5 text-xs">
-                                {appMsg ? JSON.stringify(appMsg, null, 2) : "수신 전"}
+                                {appMsg ? JSON.stringify(appMsg, null, 2) : ""}
 
                                 <p> · 대표이사 : 정용관 | 사업자등록번호 : 113-86-30615</p>
                                 <p> · 주소 : 서울시 영등포구 영등포동8가 92 knk 디지털타워 606호</p>
