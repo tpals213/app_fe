@@ -77,7 +77,7 @@ const AdsRegistStep1 = ({ isOK, onNext, session, isAuthed, loading, error }) => 
 
     return (
         <div className="flex flex-col h-dvh">
-            <div className="flex-grow min-h-0  px-6 pb-24">
+            <div className="flex-grow min-h-0 overflow-y-auto overscroll-contain px-6 pb-24">
                 <div className="py-6">
                     <img src={Icon} alt="아이콘" />
                 </div>
