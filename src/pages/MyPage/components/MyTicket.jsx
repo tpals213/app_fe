@@ -177,7 +177,10 @@ const MyTicket = () => {
 
             // 성공 시 결제 내역 추가 및 토큰 지급
 
-            if (!success) return;
+            if (!success) {
+                setIsPurchasing(false);
+                return;
+            }
 
             const now = new Date();
             const user_id = localStorage.getItem("user_id");
