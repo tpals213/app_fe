@@ -10,6 +10,8 @@ import axios from "axios";
 import PaymentHistory from "./MyPaymentHistory";
 import MyTokenHistory from "./MyTokenHistory";
 import { sendToApp, addAppMessageListener } from "../../../bridges/appBridge";
+import AuthDebugPanelInline from "../../AdsLogin/components/detailComponents/AuthDebugPanelInline";
+import useAuth from "../../../hooks/Regist/useAuth";
 
 const MyTicket = () => {
     const navigate = useNavigate();
@@ -29,6 +31,7 @@ const MyTicket = () => {
     const [sortOrder, setSortOrder] = useState("desc");
     const [paymentList, setPaymentList] = useState([]);
     const [isPurchasing, setIsPurchasing] = useState(false);
+    const { session, isAuthed, loading, error } = useAuth();
 
     const fetchPlans = async () => {
         try {
@@ -110,13 +113,13 @@ const MyTicket = () => {
     }, [plans]);
 
 
-    const changeQuantity = (key, delta) => {
-        setQuantities(prev => {
-            const current = prev[key] || 1;
-            const next = Math.max(1, current + delta);
-            return { ...prev, [key]: next };
-        });
-    };
+    // const changeQuantity = (key, delta) => {
+    //     setQuantities(prev => {
+    //         const current = prev[key] || 1;
+    //         const next = Math.max(1, current + delta);
+    //         return { ...prev, [key]: next };
+    //     });
+    // };
 
 
     const regularSelected = regularGroups.flatMap((g, i) => {
@@ -474,26 +477,6 @@ const MyTicket = () => {
                                             <span className="text-xs text-gray-500 ml-1">({item.billingCycle})</span>
                                         )}
                                     </span>
-                                    <div className="flex items-center gap-2 pr-4">
-                                        {item.billingCycle === "없음" ? (
-                                            <>
-                                                <button
-                                                    onClick={() => changeQuantity(item.key, -1)}
-                                                    className="px-2 py-0.5 text-sm border rounded text-[#0095FE] border-[#0095FE]"
-                                                >–</button>
-                                                <span className="min-w-[16px] text-center">{quantities[item.key] || 1} 개</span>
-                                                <button
-                                                    onClick={() => changeQuantity(item.key, +1)}
-                                                    className="px-2 py-0.5 text-sm border rounded text-[#0095FE] border-[#0095FE]"
-                                                >+</button>
-                                            </>
-                                        ) : (
-                                            <>
-                                                <span className="min-w-[16px] text-center pr-0.5">1 개</span>
-                                                <div className="px-3 py-0.5 text-sm" /> {/* 가짜 자리 + 버튼 위치 */}
-                                            </>
-                                        )}
-                                    </div>
                                 </li>
                             ))}
                         </ul>
@@ -536,6 +519,7 @@ const MyTicket = () => {
                     toggleSortOrder={toggleSortOrder}
                 />
             )}
+            <AuthDebugPanelInline session={session} isAuthed={isAuthed} loading={loading} error={error} />
         </div>
     );
 };
