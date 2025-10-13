@@ -250,15 +250,15 @@ export default function useNativeAuthBridge({ deviceToken, installationId }) {
         } else {
           const lines = [
             "❌ 로그인 실패",
-            "",
-            `code    : ${p?.error_code ?? "-"}`,
-            `message : ${p?.error_message ?? "-"}`,
-            "",
-            "[payload 원본]",
-            pretty(p),
-            "",
-            "[전체 메시지]",
-            pretty(msg),
+            // "",
+            // `code    : ${p?.error_code ?? "-"}`,
+            // `message : ${p?.error_message ?? "-"}`,
+            // "",
+            // "[payload 원본]",
+            // pretty(p),
+            // "",
+            // "[전체 메시지]",
+            // pretty(msg),
           ];
           alert(lines.join("\n"));
         }
