@@ -48,7 +48,7 @@ export default function AdsRegister() {
   const [step5Items, setStep5Items] = useState([]);     // [{STORE_NAME, ROAD_NAME, ...}, ...]
   const [step6Shop, setStep6Shop] = useState(null);
   const [storeBusinessNumber, setStoreBusinessNumber] = useState("")
-  // const [step7Seed, setStep7Seed] = useState(null);   // {storeName, zonecode, roadAddress, detailAddress}
+  const [self7Seed, setSelf7Seed] = useState(null);   // {storeName, zonecode, roadAddress, detailAddress}
   // const [ocrResult, setOcrResult] = useState(null);
 
   // 네이티브 브리지 훅 (콜백은 여기서 바인딩)
@@ -124,7 +124,7 @@ export default function AdsRegister() {
       Component: Self4,
       props: {
         setStep5Items,
-        // setStep7Seed,
+        setSelf7Seed,
         targetSelf5: null,
         targetSelf7: null
       },
@@ -148,7 +148,7 @@ export default function AdsRegister() {
         targetStep8: null,
       }
     },
-    // { Component: Self7, props: { seed: step7Seed } },
+    { Component: Self7, props: { seed: self7Seed } },
     // {
     //   Component: Store1,
     //   props: {
