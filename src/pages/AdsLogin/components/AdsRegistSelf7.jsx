@@ -5,7 +5,7 @@ import { useCategories } from "../../../hooks/useCategories";
 
 const legendCls = "text-xs text-[#7864F9] px-1";
 
-const AdsRegistSelf7 = ({ onNext, canGoNext }) => {
+const AdsRegistSelf7 = ({ onNext, canGoNext, seed = [] }) => {
 
     const [storeName, setStoreName] = useState("");
     const [registerTag, setRegisterTag] = useState("")
