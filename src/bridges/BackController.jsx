@@ -29,8 +29,26 @@ export default function BackController({ rootPath = "/ads/main" }) {
 
     const normalize = (p) => (p || "/").replace(/\/+$/, "");
     const ALWAYS_BLOCK_PATHS = ["/ads/loading", "/ads/auto/loading"];
-    const isAlwaysBlock = (pathname) =>
-        ALWAYS_BLOCK_PATHS.some((p) => normalize(pathname).startsWith(normalize(p)));
+    const searchRef = useRef(location.search);
+    useEffect(() => { searchRef.current = location.search; }, [location.search]);
+
+    // const isAlwaysBlock = (pathname) =>
+    //     ALWAYS_BLOCK_PATHS.some((p) => normalize(pathname).startsWith(normalize(p)));
+    // 경로 + 쿼리 둘 다 확인 (/ads/register?step=0)
+    const isAlwaysBlock = (pathname, search) => {
+    const normalize = (p) => (p || "/").replace(/\/+$/, "");
+    const p = normalize(pathname);
+
+    // A) 기존 항상-차단 경로
+    if (ALWAYS_BLOCK_PATHS.some(base => p.startsWith(normalize(base)))) return true;
+
+    // B) 오직 /ads/register?step=0 만 차단
+    if (p === "/ads/register") {
+        const params = new URLSearchParams(search || "");
+        return params.get("step") === "0";
+    }
+    return false;
+    };
 
     const extraRootPrefixes = ["/ads/login"];
     const isRoot = (pathname) => {
@@ -88,9 +106,10 @@ export default function BackController({ rootPath = "/ads/main" }) {
             if (msg?.type !== "BACK_REQUEST") return;
 
             const pathname = pathnameRef.current;
+            const search = searchRef.current;
             const { bottomSheetOpen, modalOpen, needsConfirm } = uiRef.current;
 
-            if (isAlwaysBlock(pathname)) {
+            if (isAlwaysBlock(pathname, search)) {
                 postToApp({ type: "BACK_HANDLED", by: "always-block" });
                 return;
             }
