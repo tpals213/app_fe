@@ -5,13 +5,13 @@ import { useCategories } from "../../../hooks/useCategories";
 
 const legendCls = "text-xs text-[#7864F9] px-1";
 
-const AdsRegistSelf7 = ({ onNext, canGoNext, seed = [] }) => {
+const AdsRegistSelf7 = ({ onNext, canGoNext, seed}) => {
 
-    const [storeName, setStoreName] = useState("");
+    const [storeName, setStoreName] = useState(seed.storeName);
     const [registerTag, setRegisterTag] = useState("")
-    const [zonecode, setZonecode] = useState("");
-    const [roadName, setRoadName] = useState("");
-    const [detailAddress, setDetailAddress] = useState("");
+    const [zonecode, setZonecode] = useState(seed.zonecode);
+    const [roadName, setRoadName] = useState(seed.roadAddress);
+    const [detailAddress, setDetailAddress] = useState(seed.detailAddress);
     const [isPostcodeOpen, setIsPostcodeOpen] = useState(false);
     const detailRef = useRef(null);
     const postcodeRef = useRef(null);
