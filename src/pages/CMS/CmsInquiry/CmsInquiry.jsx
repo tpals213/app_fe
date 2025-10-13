@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState, useCallback } from "react";
+import { useNavigate } from "react-router-dom"
 import axios from "axios";
 import LeftNav from "../CommonComponents/LeftNav";
 import SortableTable from "../CommonComponents/SortableTable";
@@ -10,7 +11,9 @@ const PAGE_SIZE = 10;
 const API = process.env.REACT_APP_FASTAPI_ADS_URL;
 
 const CmsInquiry = ({ type  = "admin" }) => {
-    const isAdmin = type === "admin";
+    const navigate = useNavigate();
+
+    // const isAdmin = type === "admin";
     const [list, setList] = useState([]);
     const [loading, setLoading] = useState(false);
     const [errorMsg, setErrorMsg] = useState("");
@@ -24,10 +27,10 @@ const CmsInquiry = ({ type  = "admin" }) => {
     const [page, setPage] = useState(1);
 
     // 상세 패널(우측) 상태
-    const [openDetail, setOpenDetail] = useState(false);
-    const [current, setCurrent] = useState(null); // 정규화된 단일 문의
-    const [answerText, setAnswerText] = useState("");
-    const [submitting, setSubmitting] = useState(false);
+    // const [openDetail, setOpenDetail] = useState(false);
+    // const [current, setCurrent] = useState(null); // 정규화된 단일 문의
+    // const [answerText] = useState("");
+    // const [submitAnswer, setSubmitting] = useState(false);
 
     // 날짜
     const [showJoinPicker, setShowJoinPicker] = useState(false);
@@ -224,99 +227,103 @@ const CmsInquiry = ({ type  = "admin" }) => {
     }, [fetchInquiries]);
 
     // 행 클릭 → 상세 열기
-    const openRow = async (row) => {
-        setOpenDetail(true);
-        setCurrent(row);
-        setAnswerText(row.answer || "");
-        try {
-            const res = await axios.get(`${API}/help/${row.id}`, {
-                headers: { Accept: "application/json" },
-                timeout: 15000,
-                validateStatus: () => true
-            });
-            const ct = res.headers?.["content-type"] || "";
-            const looksHtml = typeof res.data === "string" || ct.includes("text/html");
-            if (res.status >= 200 && res.status < 300 && !looksHtml) {
-                const detailed = normalizeInquiry(res.data);
-                setCurrent(detailed);
-                setAnswerText(detailed.answer || "");
-            } else {
-                console.error("[CmsInquiry] detail unexpected response", res.status, res.data);
-            }
-        } catch (err) {
-            console.error("[CmsInquiry] openRow detail fetch error:", err);
-        }
-    };
+    // const openRow = async (row) => {
+    //     setOpenDetail(true);
+    //     setCurrent(row);
+    //     setAnswerText(row.answer || "");
+    //     try {
+    //         const res = await axios.get(`${API}/help/${row.id}`, {
+    //             headers: { Accept: "application/json" },
+    //             timeout: 15000,
+    //             validateStatus: () => true
+    //         });
+    //         const ct = res.headers?.["content-type"] || "";
+    //         const looksHtml = typeof res.data === "string" || ct.includes("text/html");
+    //         if (res.status >= 200 && res.status < 300 && !looksHtml) {
+    //             const detailed = normalizeInquiry(res.data);
+    //             setCurrent(detailed);
+    //             setAnswerText(detailed.answer || "");
+    //         } else {
+    //             console.error("[CmsInquiry] detail unexpected response", res.status, res.data);
+    //         }
+    //     } catch (err) {
+    //         console.error("[CmsInquiry] openRow detail fetch error:", err);
+    //     }
+    // };
+    const openRow = (row) => {
+        if (!row?.id) return;
+        navigate(`/cms/inquiry/${row.id}`);
+    }
 
     // (임시) 답변 등록/수정은 관리자 기능이므로 비활성화
     // 필요한 경우 주석 해제하고 API 절대주소 사용:
-    const submitAnswer = async () => {
-        if (!isAdmin || !current) return; // 관리자 외 작성/수정 금지
-        try {
-            setSubmitting(true);
-            const url = `${API}/help/${current.id}/status`;
-            const res = await axios.patch(
-                url,
-                { status: "answered", answer: answerText },
-                { headers: { "Content-Type": "application/json", Accept: "application/json" }, timeout: 15000 }
-            );
-            if (res.status < 200 || res.status >= 300) {
-                alert("답변 저장 실패(서버 응답 오류).");
-                return;
-            }
-            // 저장 직후 상세 재조회
-            let updated = null;
-            try {
-                const res2 = await axios.get(`${API}/help/${current.id}`, {
-                    headers: { Accept: "application/json" },
-                    timeout: 15000,
-                    validateStatus: () => true
-                });
-                const ct2 = res2.headers?.["content-type"] || "";
-                const looksHtml2 = typeof res2.data === "string" || ct2.includes("text/html");
-                if (res2.status >= 200 && res2.status < 300 && !looksHtml2) {
-                    updated = normalizeInquiry(res2.data);
-                }
-            } catch (e) {
-                console.error("[CmsInquiry] refetch after patch error:", e);
-            }
-            if (!updated) {
-                updated = normalizeInquiry({
-                    ...(current._raw || {}),
-                    answer: answerText,
-                    status: "answered",
-                    answered_at: new Date().toISOString()
-                });
-            }
-            // const updated = normalizeInquiry({
-            //     ...(current._raw || {}),
-            //     answer: answerText,
-            //     status: "answered",
-            //     answered_at: new Date().toISOString(),
-            // });
-            setCurrent(updated);
-            setList((prev) => prev.map((x) => (x.id === updated.id ? updated : x)));
-            alert("답변이 저장되었습니다.");
-        } catch (err) {
-            // console.error("[CmsInquiry] submitAnswer error:", err);
-            alert("답변 저장에 실패했습니다. (콘솔을 확인하세요)");
-        } finally {
-            setSubmitting(false);
-        }
-    };
+    // const submitAnswer = async () => {
+    //     if (!isAdmin || !current) return; // 관리자 외 작성/수정 금지
+    //     try {
+    //         setSubmitting(true);
+    //         const url = `${API}/help/${current.id}/status`;
+    //         const res = await axios.patch(
+    //             url,
+    //             { status: "answered", answer: answerText },
+    //             { headers: { "Content-Type": "application/json", Accept: "application/json" }, timeout: 15000 }
+    //         );
+    //         if (res.status < 200 || res.status >= 300) {
+    //             alert("답변 저장 실패(서버 응답 오류).");
+    //             return;
+    //         }
+    //         // 저장 직후 상세 재조회
+    //         let updated = null;
+    //         try {
+    //             const res2 = await axios.get(`${API}/help/${current.id}`, {
+    //                 headers: { Accept: "application/json" },
+    //                 timeout: 15000,
+    //                 validateStatus: () => true
+    //             });
+    //             const ct2 = res2.headers?.["content-type"] || "";
+    //             const looksHtml2 = typeof res2.data === "string" || ct2.includes("text/html");
+    //             if (res2.status >= 200 && res2.status < 300 && !looksHtml2) {
+    //                 updated = normalizeInquiry(res2.data);
+    //             }
+    //         } catch (e) {
+    //             console.error("[CmsInquiry] refetch after patch error:", e);
+    //         }
+    //         if (!updated) {
+    //             updated = normalizeInquiry({
+    //                 ...(current._raw || {}),
+    //                 answer: answerText,
+    //                 status: "answered",
+    //                 answered_at: new Date().toISOString()
+    //             });
+    //         }
+    //         // const updated = normalizeInquiry({
+    //         //     ...(current._raw || {}),
+    //         //     answer: answerText,
+    //         //     status: "answered",
+    //         //     answered_at: new Date().toISOString(),
+    //         // });
+    //         setCurrent(updated);
+    //         setList((prev) => prev.map((x) => (x.id === updated.id ? updated : x)));
+    //         alert("답변이 저장되었습니다.");
+    //     } catch (err) {
+    //         // console.error("[CmsInquiry] submitAnswer error:", err);
+    //         alert("답변 저장에 실패했습니다. (콘솔을 확인하세요)");
+    //     } finally {
+    //         setSubmitting(false);
+    //     }
+    // };
 
     // 날짜 포맷
-    const formatDate = useCallback((d) => {
-        if (!d) return "-";
-        const dt = typeof d === "string" ? new Date(d) : d;
-        if (Number.isNaN(dt.getTime())) return "-";
-        const y = dt.getFullYear();
-        const m = String(dt.getMonth() + 1).padStart(2, "0");
-        const day = String(dt.getDate()).padStart(2, "0");
-        const hh = String(dt.getHours()).padStart(2, "0");
-        const mm = String(dt.getMinutes()).padStart(2, "0");
-        return `${y}-${m}-${day} ${hh}:${mm}`;
-    }, []);
+    // const formatDate = useCallback((d) => {
+    //     if (!d) return "-";
+    //     const dt = typeof d === "string" ? new Date(d) : d;
+    //     if (Number.isNaN(dt.getTime())) return "-";
+    //     const y = dt.getFullYear();
+    //     const m = String(dt.getMonth() + 1).padStart(2, "0");
+    //     const day = String(dt.getDate()).padStart(2, "0");
+    //     const hh = String(dt.getHours()).padStart(2, "0");
+    //     const mm = String(dt.getMinutes()).padStart(2, "0");
+    //     return `${y}-${m}-${day} ${hh}:${mm}`;
+    // }, []);
 
     const withDateTooltip = useCallback((v) => {
             if (!v) return "-";
@@ -344,16 +351,16 @@ const CmsInquiry = ({ type  = "admin" }) => {
                 {v === "answered" ? "완료" : "대기"}
             </span>
         )},
-        { key: "category", header: "문의 종류", type: "string" },
+        { key: "category", header: "문의 종류", type: "string", align: "center" },
         { key: "name", header: "이름", type: "string" },
         { key: "email", header: "이메일", type: "string" },
-        { key: "phone", header: "휴대폰 번호", type: "string" },
+        { key: "phone", header: "휴대폰 번호", type: "string", align: "center" },
         // { key: "title", header: "내용", type: "string", render: (v) => (
         //     <div className="line-clamp-1" title={v}>{v}</div>)
         // },
-        { key: "created_at", header: "등록일시", type: "date", render: withDateTooltip },
-        { key: "admin", header: "답변자", type: "string", render: () => "admin"},
-        { key: "answered_at", header: "답변 등록 일시", type: "date", render: withDateTooltip },
+        { key: "created_at", header: "등록일시", type: "date", render: withDateTooltip, align: "center" },
+        { key: "admin", header: "답변 등록자", type: "string", render: () => "admin", align: "center"},
+        { key: "answered_at", header: "답변 등록 일시", type: "date", render: withDateTooltip, align: "center" },
     ]), [withDateTooltip]);
 
     const goPrev = () => setPage((p) => Math.max(1, p - 1));
@@ -593,7 +600,7 @@ const CmsInquiry = ({ type  = "admin" }) => {
                                             tableClassName="min-w-full border-separate border-spacing-0"
                                             headerCellClassName="bg-neutral-50 text-black/50 first:rounded-tl-xl last:rounded-tr-xl text-sm"
                                             bodyClassName="text-sm text-black/50"
-                                            columnWidths={["11ch","12ch","8ch","20ch","16ch","12ch","10ch","15ch"]}
+                                            columnWidths={["110px","120px","80px","200px","150px","120px","130px","150px"]}
                                         />
                                     )}
                                 </div>
@@ -635,7 +642,7 @@ const CmsInquiry = ({ type  = "admin" }) => {
                     </div>
 
                     {/* 우측 상세 패널 */}
-                    {openDetail && current && (
+                    {/* {openDetail && current && (
                         <div className="w-[40rem] max-w-[90vw] border-l bg-neutral-50 h-[calc(100vh-2rem)] mt-4 mr-4 rounded-xl shadow-xl fixed right-0 top-0 overflow-hidden flex flex-col">
                             <div className="flex items-center justify-between px-4 py-3 border-b">
                                 <h3 className="text-2xl font-extrabold">1:1 문의 {">"} 상세</h3>
@@ -689,7 +696,7 @@ const CmsInquiry = ({ type  = "admin" }) => {
                                         </tbody>
                                     </table>
                                 </div>
-                                {/* 내용 */}
+                                {/* 내용 
                                 <div className="text-lg text-black font-extrabold mb-1">문의 내용</div>
                                 <table className="ring-2 rounded-md ring-gray-200 border-gray-200 border-collapse bg-white">
                                     <tr className="border-b border-gray-200">
@@ -710,7 +717,7 @@ const CmsInquiry = ({ type  = "admin" }) => {
                                             </div>
                                         </td>
                                     </tr>
-                                    {/* 첨부 */}
+                                    {/* 첨부
                                     <tr className="border-b border-gray-200">
                                         <th scope="row" className="bg-gray-50 text-gray-500 font-medium text-left px-4 py-3 whitespace-nowrap border-r border-gray-200 align-top">
                                             첨부 파일
@@ -737,7 +744,7 @@ const CmsInquiry = ({ type  = "admin" }) => {
                                     </tr>
                                 </table>
 
-                                {/* 관리자 답변 UI (임시 비활성화) */}
+                                {/* 관리자 답변 UI (임시 비활성화) 
                                 {isAdmin ? (                 
                                     <div className="border-t">
                                         <div className="text-2xl text-black font-extrabold pt-2">답변</div>
@@ -792,7 +799,7 @@ const CmsInquiry = ({ type  = "admin" }) => {
                             </div>
                         
                         </div>
-                    )}
+                    )} */}
                 </div>
             </div>
         </div>
