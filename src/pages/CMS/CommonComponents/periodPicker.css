@@ -1,23 +1,20 @@
 /* ========== 팝오버 카드 기본 ========== */
 .pp-card{
-  width: clamp(260px, 92vw, 320px); /* ✅ 작은 화면에서 자동 축소 */
-  max-height: min(70vh, 520px);     /* ✅ 세로 넘치면 스크롤 */
+  width: clamp(260px, 92vw, 320px);
+  max-height: min(70vh, 520px);
   overflow: auto;
   background:#fff;
   border-radius:14px;
   box-shadow:0 10px 28px rgba(0,0,0,.12);
-  padding:12px;                     /* 살짝 컴팩트 */
+  padding:12px;
   box-sizing: border-box;
-  overscroll-behavior: contain;     /* 모바일 스크롤 튐 방지 */
+  overscroll-behavior: contain;
 }
 
-/* 팝오버 래퍼(선택): 우측 정렬 기본값 */
-.pp-pop {
-  right: 0;               /* 부모가 position:relative면 우측에 붙음 */
-  left: auto;
-}
+/* 팝오버 래퍼(우측 정렬) */
+.pp-pop { right: 0; left: auto; }
 @media (max-width: 380px){
-  .pp-pop { inset-inline: 8px auto; } /* 초소형 화면 여백 */
+  .pp-pop { inset-inline: 8px auto; }
 }
 
 /* 상단 (기간설정 + 입력칸) */
@@ -25,41 +22,78 @@
 .pp-title  { font-size:13px; font-weight:700; color:#1f2937; }
 .pp-inputs { display:flex; align-items:center; gap:6px; }
 .pp-input{
-  height:34px; flex: 0 0 136px;
-  width: 136px;
+  height:34px; flex:0 0 136px; width:136px;
   border:1px solid #e5e7eb; border-radius:8px;
   padding:0 10px; font-size:12.5px; color:#111827; background:#fff;
 }
 .pp-input::placeholder{ color:#9ca3af; }
 .pp-tilde{ color:#9ca3af; }
 
-/* ========== react-day-picker 컴팩트화 ========== */
-.pp-rdp .rdp { font-size:12.5px; } /* 전체 폰트 살짝 축소 */
-.pp-rdp .rdp-caption{ display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; }
-.pp-rdp .rdp-caption_dropdowns{ display:flex; gap:6px; }
-.pp-rdp select{
-  height:30px; border:1px solid #e5e7eb; border-radius:8px; padding:0 8px; font-size:12.5px; background:#fff;
-}
-.pp-rdp .rdp-nav{ display:flex; gap:6px; }
-.pp-rdp .rdp-nav_button{
-  border:1px solid #e5e7eb; border-radius:8px; width:30px; height:30px; background:#fff;
+/* ========== react-day-picker (captionLayout="dropdown") ========== */
+.pp-rdp .rdp-caption{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 4px;
 }
 
-/* 달력 표 간격 줄이기 */
+/* 왼쪽: 연/월 드롭다운 */
+.pp-rdp .rdp-caption_dropdowns{ display:flex; align-items:center; gap:8px; }
+.pp-rdp .rdp-dropdown_year{ order:1; }
+.pp-rdp .rdp-dropdown_month{ order:2; }
+
+/* 드롭다운: 네이티브 모양 유지(글자 크기 커짐 방지) */
+.pp-rdp .rdp-caption_dropdowns select.rdp-dropdown{
+  -webkit-appearance:auto !important; appearance:auto !important; -moz-appearance:auto !important;
+  border:0 !important;
+  background:transparent !important;
+  background-image:none !important;
+  padding-right:0 !important;
+  font: inherit !important;       /* ← 부모 폰트 크기/라인하이트를 그대로 */
+  line-height:inherit !important;
+  color:inherit !important;
+  font-weight:600;                /* 원치 않으면 이 줄 삭제 */
+}
+
+/* 네비 화살표: 회색 고정 */
+.pp-rdp .rdp-caption .rdp-nav{ display:flex; gap:8px; }
+.pp-rdp .rdp-caption .rdp-nav .rdp-nav_button{
+  width:24px; height:24px;
+  border:0; border-radius:9999px;
+  background:transparent !important;
+  color:#9ca3af !important;
+  display:grid; place-items:center; cursor:pointer;
+}
+.pp-rdp .rdp-caption .rdp-nav .rdp-nav_button:hover,
+.pp-rdp .rdp-caption .rdp-nav .rdp-nav_button:focus{
+  background:transparent !important;
+  color:#6b7280 !important;
+}
+.pp-rdp .rdp-caption .rdp-nav .rdp-nav_button:disabled{
+  color:#e5e7eb !important; cursor:default;
+}
+.pp-rdp .rdp-caption .rdp-nav .rdp-nav_icon{
+  width:16px; height:16px;
+  color:inherit !important;
+  fill: currentColor !important;
+  stroke: currentColor !important;
+}
+
+/* 달력 표 컴팩트 */
 .pp-rdp .rdp-table{ width:100%; border-collapse:separate; border-spacing:3px; }
 .pp-rdp .rdp-head_cell{ color:#9ca3af; font-weight:600; font-size:11.5px; }
-
-/* 날짜 셀 크기 살짝 축소 */
-.pp-rdp .rdp-day{ border-radius:8px; height:34px; width:34px; }
+.pp-rdp .rdp-day{ width:34px; height:34px; border-radius:8px; }
 .pp-rdp .rdp-day:hover{ background:#f3f4f6; }
 
-/* 선택 상태 */
+/* 선택/범위 */
 .pp-rdp .rdp-day_selected,
 .pp-rdp .rdp-day_selected:focus-visible,
 .pp-rdp .rdp-day_selected:hover{ background:#7864f9; color:#fff; }
 .pp-rdp .rdp-day_range_middle{ background:rgba(120,100,249,.12); }
 .pp-rdp .rdp-day_range_start,
 .pp-rdp .rdp-day_range_end{ background:#7864f9; color:#fff; }
+
+/* 바깥/비활성 날짜 */
+.pp-rdp .rdp-day_outside{ color:#c7c9ce; }
+.pp-rdp .rdp-day_disabled{ color:#c7c9ce; opacity:.7; }
 
 /* 액션 버튼 영역 */
 .pp-actions{ display:flex; gap:8px; margin-top:10px; }
@@ -70,9 +104,9 @@
 .pp-confirm{ width:100%; background:#7864f9; color:#fff; }
 .pp-confirm:disabled{ opacity:.5; cursor:not-allowed; }
 
-/* 팝오버 화살표(선택) */
+/* 팝오버 화살표 */
 .pp-pop::before{
-  content:""; position:absolute; top:-6px; right:24px; /* 필요 시 위치 조절 */
+  content:""; position:absolute; top:-6px; right:24px;
   width:12px; height:12px; background:#fff;
   border-left:1px solid #e5e7eb; border-top:1px solid #e5e7eb;
   transform:rotate(45deg);

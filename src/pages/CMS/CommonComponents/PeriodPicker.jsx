@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import { DayPicker } from "react-day-picker";
 import "react-day-picker/dist/style.css";
 import "./periodPicker.css";
+import { ko } from "date-fns/locale";
 
 const EMPTY_RANGE = Object.freeze({ from: null, to: null });
 
@@ -16,27 +17,24 @@ export const toKstIsoRange = (from, to) => {
   };
   const s = fmt(from, false);
   const e = fmt(to || from, true);
-  return { join_start: s, join_end: e, join_start_date: s, join_end_date: e,};
+  return { join_start: s, join_end: e, join_start_date: s, join_end_date: e };
 };
 
 export default function PeriodPicker({
-  mode = "single",                     // 'single' | 'range'
+  mode = "single",
   fromYear = 2018,
   toYear = new Date().getFullYear() + 1,
   defaultMonth,
-  /** ✅ 부모 제어용 (선택사항) */
-  value,                               // single: Date | null, range: {from:Date|null,to:Date|null}
-  onChange,                            // (val) => void  (DayPicker의 onSelect와 동일 의미)
-  onConfirm,                           // (params, {from,to}) => void
-  onCancel,                            // () => void
+  value,
+  onChange,
+  onConfirm,
+  onCancel,
 }) {
-  /** 내부 상태(비제어 모드 전용) */
   const [single, setSingle] = useState(null);
   const [range, setRange] = useState({ from: null, to: null });
 
   const isControlled = value !== undefined;
 
-  // ✅ 표시용 현재 값(부모가 주면 그걸, 아니면 내부 상태 사용)
   const curSingle = mode === "single"
     ? (isControlled ? value ?? null : single)
     : null;
@@ -54,7 +52,6 @@ export default function PeriodPicker({
     return `${fmt(from)} ~ ${to ? fmt(to) : ""}`;
   }, [mode, curSingle, curRange]);
 
-  // ✅ 선택 변경: 부모 onChange가 있으면 그걸 호출, 없으면 내부 상태 갱신
   const handleSelect = (val) => {
     if (onChange) {
       onChange(val ?? (mode === "single" ? null : { from: null, to: null }));
@@ -68,9 +65,16 @@ export default function PeriodPicker({
     const r = mode === "single"
       ? { from: curSingle, to: curSingle }
       : { from: curRange.from, to: curRange.to || curRange.from };
-
     const params = toKstIsoRange(r.from, r.to);
     onConfirm?.(params, r);
+  };
+
+  const fromMonth = new Date(fromYear, 0, 1);
+  const toMonth = new Date(toYear, 11, 31);
+
+  const KO_DAYS = ["S", "M", "T", "W", "T", "F", "S"];
+  const formatters = {
+    formatWeekdayName: (date) => KO_DAYS[date.getDay()],
   };
 
   return (
@@ -97,34 +101,39 @@ export default function PeriodPicker({
       )}
 
       <DayPicker
+        locale={ko}
+        formatters={formatters}
         mode={mode}
         selected={mode === "single" ? curSingle : curRange}
         onSelect={handleSelect}
         defaultMonth={defaultMonth}
-        captionLayout="dropdown-buttons"
+        captionLayout="dropdown"
         fromYear={fromYear}
         toYear={toYear}
+        fromMonth={fromMonth}
+        toMonth={toMonth}
         pagedNavigation
         weekStartsOn={0}
         showOutsideDays
         className="pp-rdp"
+        /* ✅ CSS가 져도 인라인이 이깁니다 */
+        styles={{
+          nav:          { display: 'flex', gap: '8px' },
+          nav_button:   { color: '#9ca3af', background: 'transparent', width: 24, height: 24, borderRadius: 9999, border: 0 },
+          nav_icon:     { color: '#9ca3af' },
+          caption:      { padding: '0 4px' },
+          caption_dropdowns: { display: 'flex', alignItems: 'center', gap: '8px' },
+          dropdown:     { appearance: 'auto', WebkitAppearance: 'auto', MozAppearance: 'auto', font: 'inherit', lineHeight: 'inherit', background: 'transparent', border: 0, paddingRight: 0 },
+        }}
       />
 
       <div className="pp-actions">
-        {/* {onCancel && (
-          <button className="pp-cancel" type="button" onClick={onCancel}>
-            취소
-          </button>
-        )} */}
+        {/* {onCancel && <button className="pp-cancel" type="button" onClick={onCancel}>취소</button>} */}
         <button
           className="pp-confirm"
           type="button"
           onClick={handleConfirm}
-          disabled={
-            mode === "single"
-              ? !curSingle
-              : !(curRange && curRange.from)
-          }
+          disabled={mode === "single" ? !curSingle : !(curRange && curRange.from)}
         >
           확인
         </button>
