@@ -17,6 +17,13 @@
 }
 
 
+/* 전역 CSS에 추가 */
+html, body {
+  touch-action: manipulation;  /* 더블탭 줌 억제 도움 */
+}
+button, a, input, textarea {
+  touch-action: manipulation;
+}
 
 
 #wrap {
