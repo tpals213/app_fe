@@ -256,7 +256,7 @@ const ManualMarketingCameraResult = () => {
             const exporter = window.__templateExports?.[key];
             let imageData;
 
-            if (key === "template_event_4to7_5" && typeof exporter === "function") {
+            if ((key === "template_event_4to7_5" || key === "template_event_1to1_3") && typeof exporter === "function") {
                 // ✅ 새 방식: 배경+그라데이션+텍스트를 캔버스에서 직접 합성 (JPEG/PNG는 exporter 내부 결정)
                 imageData = await exporter(); // dataURL 반환
             } else {
