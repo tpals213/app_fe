@@ -39,21 +39,18 @@ export default function BackController({ rootPath = "/ads/main" }) {
     const normalize = (p) => (p || "/").replace(/\/+$/, "");
     const p = normalize(pathname);
 
-    // A) 기존 항상-차단 경로
     if (ALWAYS_BLOCK_PATHS.some(base => p.startsWith(normalize(base)))) return true;
-
-    // B) 오직 /ads/register?step=0 만 차단
-    if (p === "/ads/register") {
-        const params = new URLSearchParams(search || "");
-        return params.get("step") === "0";
-    }
     return false;
     };
 
     const extraRootPrefixes = ["/ads/login"];
-    const isRoot = (pathname) => {
+    const isRoot = (pathname, search) => {
         const p = normalize(pathname);
         if (p === normalize(rootPath)) return true;
+        if (p === "/ads/register") {
+            const params = new URLSearchParams(search || "");
+            if (params.get("step") === "0") return true;
+        }
         return extraRootPrefixes.some((prefix) => {
             const n = normalize(prefix);
             return p === n || p.startsWith(n + "/");
@@ -74,7 +71,7 @@ export default function BackController({ rootPath = "/ads/main" }) {
 
     // 앱 시작 직후 1회 NAV_STATE 송신 (그대로 OK)
     useEffect(() => {
-        const atRoot = isRoot(pathnameRef.current);
+        const atRoot = isRoot(pathnameRef.current, searchRef.current);
         const payload = buildNavState(atRoot);
         notifyNavState(payload);
         lastSentRef.current = JSON.stringify(payload);
@@ -83,7 +80,7 @@ export default function BackController({ rootPath = "/ads/main" }) {
 
     // 라우트 변화마다 깊이 갱신 + NAV_STATE 송신 (그대로 OK)
     useEffect(() => {
-        const atRoot = isRoot(location.pathname);
+        const atRoot = isRoot(location.pathname, location.search);
         if (atRoot) {
             depthRef.current = 0;
         } else {
@@ -140,7 +137,7 @@ export default function BackController({ rootPath = "/ads/main" }) {
                     postToApp({ type: "BACK_HANDLED", by: "confirm-ok" });
                     setNeedsConfirm?.(false);
                     if (depthRef.current > 0) navigate(-1);
-                    else if (!isRoot(pathname)) {
+                    else if (!isRoot(pathname, search)) {
                         navigate(rootPath, { replace: true });
                         depthRef.current = 0;
                     } else {
@@ -153,14 +150,14 @@ export default function BackController({ rootPath = "/ads/main" }) {
             }
 
             // 5) 일반 뒤로
-            if (!isRoot(pathname) && depthRef.current > 0) {
+            if (!isRoot(pathname, search) && depthRef.current > 0) {
                 navigate(-1);
                 postToApp({ type: "BACK_HANDLED", by: "history" });
                 return;
             }
 
             // 6) 루트 처리
-            if (isRoot(pathname)) {
+            if (isRoot(pathname, search)) {
                 const ok = window.confirm("앱을 종료하시겠습니까?");
                 if (ok) postToApp({ type: "EXIT_APP" });
                 else postToApp({ type: "BACK_HANDLED", by: "stay-on-root" });
