@@ -182,52 +182,35 @@ const ManualMarketingCameraResult = () => {
 
     const onUpload = async () => {
         setIsLoading(true);
-        // const index = checkImages[0];
 
         let useOptionPath = "";
         let titlePath = "";
         const normalizedTitle = String(title);
         const normalizedUseOption = String(channel);
 
-        if (
-            ["1", "매장홍보", "2", "상품소개"].includes(
-                normalizedTitle
-            )
-        ) {
+        if (["1", "매장홍보", "2", "상품소개"].includes(normalizedTitle)) {
             titlePath = "intro";
         } else if (["3", "이벤트"].includes(normalizedTitle)) {
             titlePath = "event";
         }
 
-        if (
-            [
-                "1",
-                "인스타스토리",
-                "스토리",
-                "인스타 스토리",
-                "카카오톡",
-                "2",
-            ].includes(normalizedUseOption)
-        ) {
+        if (["1", "인스타스토리", "스토리", "인스타 스토리", "카카오톡", "2"].includes(normalizedUseOption)) {
             useOptionPath = "4to7";
-        } else if (
-            ["3", "인스타그램", "인스타", "피드", "블로그", "4"].includes(normalizedUseOption)
-        ) {
+        } else if (["3", "인스타그램", "인스타", "피드", "블로그", "4"].includes(normalizedUseOption)) {
             useOptionPath = "1to1";
         }
 
         const index = checkImages[0];
-        const templateElement = document.getElementById(
-            `template_${titlePath}_${useOptionPath}_${index}`
-        );
+        const key = `template_${titlePath}_${useOptionPath}_${index}`; // 예: template_event_4to7_5
+        const templateElement = document.getElementById(key);
 
-        if (!index) {
-            console.log({ index })
+        if (index === undefined || index === null) {
+            console.log({ index });
             alert("템플릿이 적용된 이미지를 선택해 주세요.");
             setIsLoading(false);
             return;
         } else if (!templateElement) {
-            console.log(`template_${titlePath}_${useOptionPath}_${index}`)
+            console.log(key);
             alert("템플릿 요소를 찾을 수 없습니다.");
             setIsLoading(false);
             return;
@@ -251,7 +234,7 @@ const ManualMarketingCameraResult = () => {
                 el.style.border = "none";
             });
 
-
+            // 쿠폰 아이콘 (onSave와 동일 좌표)
             if (checkedBox) {
                 await loadReadyImage(couponImg); // 로드 보장
                 couponEl = document.createElement("img");
@@ -259,53 +242,59 @@ const ManualMarketingCameraResult = () => {
                 couponEl.alt = "쿠폰";
                 couponEl.className = "w-16 h-16 object-contain";
                 couponEl.style.position = "absolute";
-                couponEl.style.bottom = "28px";   // AdsSwiper onSave와 동일 좌표
+                couponEl.style.bottom = "28px";
                 couponEl.style.right = "20px";
                 couponEl.style.zIndex = "99";
-                // 템플릿 루트가 기준이 되도록
                 if (getComputedStyle(templateElement).position === "static") {
                     templateElement.style.position = "relative";
                 }
                 templateElement.appendChild(couponEl);
                 await nextFrame();
             }
-            const canvas = await toCanvas(templateElement, {
-                cacheBust: true,
-            });
 
-            const imageData = canvas.toDataURL("image/png", 1.0);
+            // ==== 핵심 변경: 특정 키에서만 캔버스 직접 합성 ====
+            const exporter = window.__templateExports?.[key];
+            let imageData;
 
+            if (key === "template_event_4to7_5" && typeof exporter === "function") {
+                // ✅ 새 방식: 배경+그라데이션+텍스트를 캔버스에서 직접 합성 (JPEG/PNG는 exporter 내부 결정)
+                imageData = await exporter(); // dataURL 반환
+            } else {
+                // ✅ 기존 방식 유지: html-to-image → toCanvas
+                //   해상도 향상: 내부 2배 렌더(원하면 배율 조절)
+                const w = templateElement.offsetWidth;
+                const h = templateElement.offsetHeight;
+                const canvas = await toCanvas(templateElement, {
+                    width: w * 2,
+                    height: h * 2,
+                    style: { transform: "scale(2)", transformOrigin: "top left" },
+                    cacheBust: true,
+                });
+                imageData = canvas.toDataURL("image/png", 1.0);
+            }
+            // ===============================================
 
-            // 이미지 저장
+            // 이후 저장/공유 로직은 기존 그대로
             const ageStr = core_f.match(/\d+/)?.[0];
-
-            const styleMap = {
-                "원본 사용": 7,
-                "배경만 제거": 8,
-                "배경 AI변경": 9,
-                "필터": 10,
-            };
+            const styleMap = { "원본 사용": 7, "배경만 제거": 8, "배경 AI변경": 9, "필터": 10 };
 
             const getFormattedDate = () => {
                 const now = new Date();
-
                 const year = now.getFullYear();
                 const month = String(now.getMonth() + 1).padStart(2, '0');
                 const date = String(now.getDate()).padStart(2, '0');
                 const hours = String(now.getHours()).padStart(2, '0');
                 const minutes = String(now.getMinutes()).padStart(2, '0');
-
                 return {
-                    fullDate: `${year}-${month}-${date} ${hours}:${minutes}`, // 전체 문자열
-                    onlyDate: `${year}-${month}-${date}`, // 날짜만
-                    onlyTime: `${hours}:${minutes}`      // 시간만
+                    fullDate: `${year}-${month}-${date} ${hours}:${minutes}`,
+                    onlyDate: `${year}-${month}-${date}`,
+                    onlyTime: `${hours}:${minutes}`
                 };
             };
-
             const { fullDate: ManualDateTime, onlyDate, onlyTime: ManualTime } = getFormattedDate();
-            const manualDateRange = [onlyDate, onlyDate]
+            const manualDateRange = [onlyDate, onlyDate];
 
-            const userId = localStorage.getItem("user_id")
+            const userId = localStorage.getItem("user_id");
             const data = {
                 title: defaultTitle + "",
                 age: ageStr,
@@ -318,7 +307,7 @@ const ManualMarketingCameraResult = () => {
                 user_id: userId,
                 image: imageData,
                 type: "manual",
-            }
+            };
 
             const requestId = Math.random().toString(36).slice(2);
 
@@ -326,19 +315,11 @@ const ManualMarketingCameraResult = () => {
                 const response = await axios.post(
                     `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/auto/app/save`,
                     data,
-                    {
-                        headers: {
-                            "Content-Type": "application/json",
-                        },
-                    }
+                    { headers: { "Content-Type": "application/json" } }
                 );
                 const { success, imageUrl } = response.data || {};
 
                 if (success && imageUrl) {
-                    // console.log("저장된 경로:", imageUrl);
-
-                    // 앱에 넘기기
-                    // Web → App 표준 브릿지: START_SHARE 전송
                     const platform = platformFromChannel(channel);
                     setSharePending(true);
                     postToApp({
@@ -346,17 +327,16 @@ const ManualMarketingCameraResult = () => {
                         requestId,
                         social: platform,
                         data: {
-                            imageUrl: imageUrl,
+                            imageUrl,
                             caption: instaText || "",
                             hashtags: "#wizmarket",
                             couponEnabled: false,
                             link: "http://www.wizmarket.ai"
                         },
                     });
-                    // DEV 환경(브라우저) 폴백
+
                     if (!window.ReactNativeWebView) {
                         console.log("[DEV] START_SHARE", { platform, caption: instaText, imageUrl: imageUrl.slice(0, 64) + "..." });
-
                         navigate("/manual/marketing/final", {
                             state: {
                                 image: imageData,
@@ -374,10 +354,8 @@ const ManualMarketingCameraResult = () => {
                         });
                     }
 
-                    // 앱의 SHARE_RESULT를 기다렸다가 이동
                     const off = addAppMessageListener((msg) => {
                         if (msg?.type !== "SHARE_RESULT") return;
-                        // (선택) 플랫폼 매칭: 동시에 여러 공유가 있을 때 안전
                         if (msg?.payload?.platform && msg.payload.platform !== platform) return;
 
                         off?.();
@@ -385,7 +363,6 @@ const ManualMarketingCameraResult = () => {
 
                         const ok = msg?.payload?.success === true;
                         if (!ok) {
-                            // 실패/취소면 이동하지 않음 (필요 시 안내만)
                             alert("공유가 실패했습니다.");
                             return;
                         }
@@ -407,29 +384,25 @@ const ManualMarketingCameraResult = () => {
                         });
                     });
 
-                    // 응답 없으면 아무것도 하지 않기 — 타임아웃 콜백만 정리
                     setTimeout(() => { off?.(); setSharePending(false); }, 150000);
-
                 } else {
                     alert("저장 실패");
                 }
             } catch (error) {
                 console.error("요청 실패:", error);
-                alert("저장 오류")
+                alert("저장 오류");
             }
-
         } catch (error) {
             console.error("Error capturing high-quality image:", error);
             alert("이미지 생성 중 오류가 발생했습니다.");
         } finally {
             if (couponEl && couponEl.parentNode) templateElement.removeChild(couponEl);
-            // ✅ 깜빡임 복원
+
             cursorElements.forEach((el) => {
                 el.classList.remove("no-blinking");
                 el.classList.add("blinking-cursor");
             });
 
-            // ✅ 테두리 복원
             editableElements.forEach((el) => {
                 el.style.border = el.getAttribute("data-prev-border") || "";
                 el.removeAttribute("data-prev-border");
@@ -437,8 +410,8 @@ const ManualMarketingCameraResult = () => {
 
             setIsLoading(false);
         }
-
     };
+
 
 
     // 초기값과 현재 selections 비교

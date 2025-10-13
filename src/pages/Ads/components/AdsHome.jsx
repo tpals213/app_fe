@@ -178,7 +178,7 @@ const AdsHome = ({ appData, imageList, instaInfo, showSheet, setShowSheet }) => 
                             </PortalModal>
                         )}
 
-                        <div className="w-full overflow-x-auto">
+                        <div className="w-full overflow-x-auto fixed bottom-0 left-0">
                             <div className='p-4'>
                                 <AdsScrollMenu data={appData} />
                             </div>
