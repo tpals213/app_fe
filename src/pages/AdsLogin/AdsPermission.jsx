@@ -2,7 +2,6 @@ import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 // import Icon from "../../assets/image/icon/wizMarket_icon.png";
-import IcContacts from "../../assets/image/permissions/ic_contacts.png";
 import IcStorage from "../../assets/image/permissions/ic_storage.png";
 import IcCamera from "../../assets/image/permissions/ic_camera.png";
 import Icnotifications from "../../assets/image/permissions/ic_notifications.png";
@@ -124,9 +123,9 @@ const AdsPermission = () => {
 
 
     const items = [
-        { icon: IcContacts, t: "연락처", d: "1:1문의, 컨시어지 서비스(마케팅 대행), 사용자 확인을 위해 연락처를 수집할 수 있습니다." },
-        { icon: IcStorage, t: "저장공간", d: "콜백 메시지/단체 문자 이미지 등록, 자동 문자 발송 번호 리스트 읽기/쓰기를 위해 접근이 필요합니다." },
-        { icon: IcCamera, t: "카메라", d: "이미지를 이용한 콜백 메시지/ 단체 문자 사용/ 보관함을 위해 카메라 및 이미지를 담고 있는 폴더, 갤러리의 접근 권한이 필요합니다." },
+
+        { icon: IcStorage, t: "저장공간", d: "사용자의 이미지, 영상 등의 파일 읽기/쓰기를 위해 접근이 필요합니다." },
+        { icon: IcCamera, t: "카메라", d: "앱이 설치된 사용자의 디바이스에 카메라 사용을 위한 접근 권한이 필요합니다." },
         { icon: Icnotifications, t: "알림 전송 권한 허용", d: "이벤트, 시스템 알림, 중요소식을 전달하기 위해 필요합니다." },
     ];
 
