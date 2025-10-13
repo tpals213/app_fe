@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import Icon from "../../../assets/image/icon/wizMarket_icon.png";
 import kakao from "../../../assets/image/login/kakao_icon.png";
 import google from "../../../assets/image/login/google_icon.png";
@@ -13,8 +13,8 @@ const AdsRegistStep1 = ({ isOK, onNext, session, isAuthed, loading, error }) => 
 
 
     // ✅ 화면에 결과를 보여줄 로컬 상태
-    const [lastResult, setLastResult] = useState(null);     // SIGNIN_RESULT / SIGNOUT_RESULT
-    const [debugSends, setDebugSends] = useState([]);       // SEND_DEBUG 로그(최근 10개)
+    // const [lastResult, setLastResult] = useState(null);     // SIGNIN_RESULT / SIGNOUT_RESULT
+    // const [debugSends, setDebugSends] = useState([]);       // SEND_DEBUG 로그(최근 10개)
 
     // ✅ App → Web 메시지 수신 (SIGNIN_RESULT / SIGNOUT_RESULT / SEND_DEBUG)
     useEffect(() => {
@@ -27,16 +27,16 @@ const AdsRegistStep1 = ({ isOK, onNext, session, isAuthed, loading, error }) => 
             }
             if (!data || typeof data !== "object") return;
 
-            const { type, payload } = data;
+            // const { type, payload } = data;
 
-            if (type === "SIGNIN_RESULT" || type === "SIGNOUT_RESULT") {
-                setLastResult({ type, payload, at: Date.now() });
-            } else if (type === "SEND_DEBUG") {
-                setDebugSends((prev) => {
-                    const next = [{ at: Date.now(), payload }, ...prev];
-                    return next.slice(0, 10);
-                });
-            }
+            // if (type === "SIGNIN_RESULT" || type === "SIGNOUT_RESULT") {
+            //     setLastResult({ type, payload, at: Date.now() });
+            // } else if (type === "SEND_DEBUG") {
+            //     setDebugSends((prev) => {
+            //         const next = [{ at: Date.now(), payload }, ...prev];
+            //         return next.slice(0, 10);
+            //     });
+            // }
         };
 
         window.addEventListener("message", onMsg);
@@ -57,17 +57,17 @@ const AdsRegistStep1 = ({ isOK, onNext, session, isAuthed, loading, error }) => 
         // 실제 앱으로 전송
         postToApp(message);
 
-        // WebView 환경이 아닐 때는 화면에 경고를 남김(알림창 X)
-        if (
-            !window.ReactNativeWebView?.postMessage &&
-            !window.webkit?.messageHandlers?.appBridge?.postMessage
-        ) {
-            setLastResult({
-                type: "WARN",
-                payload: { message: `${provider} 로그인 기능을 사용할 수 없는 환경입니다.` },
-                at: Date.now(),
-            });
-        }
+        // // WebView 환경이 아닐 때는 화면에 경고를 남김(알림창 X)
+        // if (
+        //     !window.ReactNativeWebView?.postMessage &&
+        //     !window.webkit?.messageHandlers?.appBridge?.postMessage
+        // ) {
+        //     setLastResult({
+        //         type: "WARN",
+        //         payload: { message: `${provider} 로그인 기능을 사용할 수 없는 환경입니다.` },
+        //         at: Date.now(),
+        //     });
+        // }
     };
 
     const handleGoogleLogin = () => startSignin("google");
