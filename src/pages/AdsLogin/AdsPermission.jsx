@@ -111,7 +111,7 @@ const AdsPermission = () => {
 
 
     const onConfirm = () => {
-        // sendToApp("REQUEST_PERMISSION", { name: "push" });
+        sendToApp("REQUEST_PERMISSION", { name: "push" });
     };
 
     const onExit = () => {
