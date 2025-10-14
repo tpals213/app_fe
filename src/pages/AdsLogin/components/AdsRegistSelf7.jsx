@@ -26,7 +26,7 @@ const AdsRegistSelf7 = ({ onNext, canGoNext, seed, goToStep, targetStep8 }) => {
         detailCategory, setDetailCategory, detailCategories
     } = useCategories();
 
-    const submit = async () => {
+    const onSubmit = async () => {
         if (loading) return;
         setLoading(true);
 
@@ -54,7 +54,6 @@ const AdsRegistSelf7 = ({ onNext, canGoNext, seed, goToStep, targetStep8 }) => {
                 payload,
                 { headers: { "Content-Type": "application/json" } }
             );
-            console.log(res)
 
             if (res?.data.success === true) {
                 // 성공 → Step4로
@@ -205,10 +204,12 @@ const AdsRegistSelf7 = ({ onNext, canGoNext, seed, goToStep, targetStep8 }) => {
             {/* 하단 다음 버튼 */}
             <div className="pt-4">
                 <button
-                    onClick={submit}
-                    className={"w-full py-3 rounded-lg text-base font-semibold flex items-center justify-center gap-2 transition bg-[#7864F9] text-white"}
+                    onClick={onSubmit}
+                    disabled={loading}
+                    className={`w-full py-3 rounded-lg text-base font-semibold flex items-center justify-center gap-2 transition ${loading || enabled ? "bg-gray-200 text-white cursor-not-allowed" : "bg-[#7864F9] text-white"
+                        }`}
                 >
-                    다음
+                    {loading ? "처리 중…" : "다음"}
                 </button>
             </div>
         </div>
