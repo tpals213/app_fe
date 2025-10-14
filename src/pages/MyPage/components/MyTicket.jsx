@@ -496,8 +496,18 @@ const MyTicket = () => {
 
                     {/* {allSelectedItems[0] ? (mapPlanToProductId(allSelectedItems[0])) : ("")} */}
 
-
-                    <div className="sticky bottom-0 left-0 right-0 bg-white p-4">
+                    <div className="sticky bottom-0 left-0 right-0 bg-white px-4 py-1">
+                        <div className="pb-2">
+                            <button
+                                onClick={onCancelSubscribe}
+                                disabled={isCancelling}
+                                className={`bg-[#0095FE] text-white w-full py-3 rounded-lg text-center font-bold
+                            ${isCancelling ? "opacity-20 cursor-not-allowed" : ""}`}
+                            >
+                                {/* 구매하기 */}
+                                {isCancelling ? "처리 중" : "해지하기"}
+                            </button>
+                        </div>
                         <button
                             onClick={onPurchase}
                             disabled={isPurchasing || allSelectedItems.length === 0}
@@ -506,17 +516,6 @@ const MyTicket = () => {
                         >
                             {/* 구매하기 */}
                             {isPurchasing ? "처리 중" : "구매하기"}
-                        </button>
-                    </div>
-                    <div className="sticky bottom-0 left-0 right-0 bg-white px-4 py-1">
-                        <button
-                            onClick={onCancelSubscribe}
-                            disabled={isCancelling}
-                            className={`bg-[#0095FE] text-white w-full py-3 rounded-lg text-center font-bold
-                            ${isCancelling ? "opacity-20 cursor-not-allowed" : ""}`}
-                        >
-                            {/* 구매하기 */}
-                            {isCancelling ? "처리 중" : "해지하기"}
                         </button>
                     </div>
                 </div>
