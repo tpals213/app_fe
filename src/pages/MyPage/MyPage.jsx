@@ -41,6 +41,15 @@ const MyPage = ({ data }) => {
         .filter(([field]) => (info?.[field] ?? "").toString().trim() !== "")
         .map(([, label]) => label);
 
+    const cycleLabel = (() => {
+        const c = Number(ticketInfo?.billing_cycle);
+        if (c === 0) return "단건";
+        if (c === 1) return "월간";
+        if (c === 12) return "연간";
+        return "";
+    })();
+
+
     useEffect(() => {
         const sendGenerateRequest = async () => {
             try {
@@ -63,8 +72,8 @@ const MyPage = ({ data }) => {
 
                 }
                 // console.log(response.data)
-                const { ticket_name, token_amount } = response.data.ticket_info;
-                setTicketInfo({ ticket_name, token_amount });
+                const { ticket_name, token_amount, billing_cycle } = response.data.ticket_info;
+                setTicketInfo({ ticket_name, token_amount, billing_cycle });
 
                 const rawRecords = response.data.record || [];
                 const normalized = Array.isArray(rawRecords) ? rawRecords : [rawRecords];
@@ -147,11 +156,10 @@ const MyPage = ({ data }) => {
 
             const ok = response?.data?.success === true;
 
-            
 
             if (ok) {
                 // RN에서 Firebase/Google signOut 처리}
-                try {postToApp({ type: "START_SIGNOUT" })}  catch {}
+                try { postToApp({ type: "START_SIGNOUT" }) } catch { }
                 try {
                     // axios Authorization 헤더 제거
                     if (axios?.defaults?.headers?.common?.Authorization) {
@@ -343,19 +351,33 @@ const MyPage = ({ data }) => {
                 <div className="flex justify-between items-center">
                     <div>
                         <p className="text-sm text-gray-500 pb-4">플랜 정보</p>
-                        {/* {ticketInfo.ticket_name ? (
-                            <div>
-                                <p className="text-2xl font-bold text-[#0095FE] ">{ticketInfo.ticket_name}</p>
-                                <p className="text-lg">
-                                    사용 중입니다.</p>
-                            </div>
+                        {ticketInfo.ticket_name ? (
+                            ticketInfo?.billing_cycle === 0 ? (
+                                <div>
+                                    <div className="flex items-baseline gap-1">
+                                        <p className="text-2xl font-bold text-[#0095FE]">{ticketInfo.ticket_name}</p>
+                                        <span className="text-lg">을</span>
+                                    </div>
+                                    <p className="text-lg">사용 중입니다.</p>
+                                </div>
+                            ) : (
+                                <div>
+                                    <div className="flex items-baseline gap-1">
+                                        <p className="text-2xl font-bold text-[#0095FE]">
+                                            {ticketInfo.ticket_name}{cycleLabel ? `(${cycleLabel})` : ""}
+                                        </p>
+                                        <span className="text-lg">을</span>
+                                    </div>
+                                    <p className="text-lg">구독 중입니다.</p>
+                                </div>
+                            )
                         ) : (
                             <p className="text-lg">
                                 구독 중인<br />
-                                <span className="text-[#0095FE] text-xl font-semibold">이용권</span> 이 없습니다.
+                                <span className="text-[#0095FE] text-xl font-semibold">플랜</span> 이 없습니다.
                             </p>
-                        )} */}
-                        {ticketInfo.token_amount === undefined ? (
+                        )}
+                        {/* {ticketInfo.token_amount === undefined ? (
                             // 아직 API 응답 오기 전
                             <p className="text-lg text-gray-400">로딩 중...</p>
                         ) : ticketInfo.token_amount > 0 ? (
@@ -365,7 +387,7 @@ const MyPage = ({ data }) => {
                             </p>
                         ) : (
                             <p className="text-lg">잔여 토큰이 없습니다.</p>
-                        )}
+                        )} */}
                     </div>
                     <div className="pt-8">
                         <button onClick={moveTicket} className="text-sm px-3 py-1 bg-[#E6F4FF] text-[#0095FE] rounded-md">
