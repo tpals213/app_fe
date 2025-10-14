@@ -40,8 +40,8 @@ const AdsRegistSelf7 = ({ onNext, canGoNext, seed, goToStep, targetStep8 }) => {
                 user_id: Number(localStorage.getItem("user_id")),
                 store_name: storeName,
                 road_name: roadName,
-                bs_name: bsName,
-                bs_num: bsNum, // 숫자만 10자리
+                business_name: bsName,
+                business_number: bsNum, // 숫자만 10자리
                 register_tag: registerTag,
                 large_category_code: mainCategory !== "0" ? mainCategory: null,
                 medium_category_code: subCategory !== "0" ? subCategory : null,
@@ -49,15 +49,14 @@ const AdsRegistSelf7 = ({ onNext, canGoNext, seed, goToStep, targetStep8 }) => {
                 status: "store_ok",
             };
 
-            console.log("매장 정보 등록 요청:", payload);
-
             const res = await axios.post(
                 `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/new/store/register`,
                 payload,
                 { headers: { "Content-Type": "application/json" } }
             );
+            console.log(res)
 
-            if (res?.data === true) {
+            if (res?.data.success === true) {
                 // 성공 → Step4로
                 alert("성공")
                 // if (typeof targetStep8 === "number") goToStep(targetStep8);
