@@ -278,7 +278,7 @@ const MyTicket = () => {
     }
 
     // 구독 해지 버튼
-    const onCancleSubscribe = () => {
+    const onCancelSubscribe = () => {
         setIsCancelling(true);
         sendToApp("MANAGE_SUBSCRIPTION")
     }
@@ -510,7 +510,7 @@ const MyTicket = () => {
                     </div>
                     <div className="sticky bottom-0 left-0 right-0 bg-white px-4 py-1">
                         <button
-                            onClick={onCancleSubscribe}
+                            onClick={onCancelSubscribe}
                             disabled={isCancelling}
                             className={`bg-[#0095FE] text-white w-full py-3 rounded-lg text-center font-bold
                             ${isCancelling ? "opacity-20 cursor-not-allowed" : ""}`}
