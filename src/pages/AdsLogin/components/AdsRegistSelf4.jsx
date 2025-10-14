@@ -141,7 +141,6 @@ const AdsRegistSelf4 = ({
                     roadAddress,
                     detailAddress,
                 });
-                alert("존재하지 않는 매장입니다.")
                 goToStep(targetSelf7);
             }
         } catch (err) {

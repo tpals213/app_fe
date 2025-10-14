@@ -1,37 +1,24 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState } from "react";
 import StepIndicator from "./detailComponents/StepIndicator";
 import CategorySelect from "../../../assets/components/CategorySelect";
 import { useCategories } from "../../../hooks/useCategories";
+import axios from 'axios';
+import { bs, ro } from "date-fns/locale";
 
 const legendCls = "text-xs text-[#7864F9] px-1";
 
-const AdsRegistSelf7 = ({ onNext, canGoNext, seed}) => {
+const AdsRegistSelf7 = ({ onNext, canGoNext, seed, goToStep, targetStep8 }) => {
 
-    const [storeName, setStoreName] = useState(seed.storeName);
+    const [storeName] = useState(seed.storeName);
     const [registerTag, setRegisterTag] = useState("")
-    const [zonecode, setZonecode] = useState(seed.zonecode);
-    const [roadName, setRoadName] = useState(seed.roadAddress);
-    const [detailAddress, setDetailAddress] = useState(seed.detailAddress);
-    const [isPostcodeOpen, setIsPostcodeOpen] = useState(false);
-    const detailRef = useRef(null);
-    const postcodeRef = useRef(null);
+    const [zonecode] = useState(seed.zonecode);
+    const [roadName] = useState(seed.roadAddress);
+    const [detailAddress] = useState(seed.detailAddress);
+    const [loading, setLoading] = useState(false);
+    const [bsName, setBsName] = useState("");
+    const [bsNum, setBsNum] = useState("");
 
-    // 모달이 열리면 도로명 위젯 임베드
-    useEffect(() => {
-        if (!isPostcodeOpen || !postcodeRef.current) return;
-        if (!(window && window.daum && window.daum.Postcode)) return;
-
-        const pc = new window.daum.Postcode({
-            oncomplete: (data) => {
-                const fullRoadAddr = data.roadName || data.jibunAddress || "";
-                setZonecode(data.zonecode || "");
-                setRoadName(fullRoadAddr);
-                setIsPostcodeOpen(false);
-                setTimeout(() => detailRef.current && detailRef.current.focus(), 0);
-            },
-        });
-        pc.embed(postcodeRef.current);
-    }, [isPostcodeOpen]);
+    const enabled = !bsName || !bsNum
 
     const {
         mainCategory, setMainCategory, mainCategories,
@@ -39,11 +26,52 @@ const AdsRegistSelf7 = ({ onNext, canGoNext, seed}) => {
         detailCategory, setDetailCategory, detailCategories
     } = useCategories();
 
-    const submit = () => {
-        onNext?.({
-            store_name: storeName,
-            road_name: roadName,
-        });
+    const submit = async () => {
+        if (loading) return;
+        setLoading(true);
+
+        try {
+            if (enabled) {
+                alert("반드시 모든 항목을 입력해주세요.");
+                return;
+            }
+
+            const payload = {
+                user_id: Number(localStorage.getItem("user_id")),
+                store_name: storeName,
+                road_name: roadName,
+                bs_name: bsName,
+                bs_num: bsNum, // 숫자만 10자리
+                register_tag: registerTag,
+                large_category_code: mainCategory !== "0" ? mainCategory: null,
+                medium_category_code: subCategory !== "0" ? subCategory : null,
+                small_category_code: detailCategory !== "0" ? detailCategory : null,
+                status: "store_ok",
+            };
+
+            console.log("매장 정보 등록 요청:", payload);
+
+            const res = await axios.post(
+                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/new/store/register`,
+                payload,
+                { headers: { "Content-Type": "application/json" } }
+            );
+
+            if (res?.data === true) {
+                // 성공 → Step4로
+                alert("성공")
+                // if (typeof targetStep8 === "number") goToStep(targetStep8);
+            } else {
+                // 실패 → Self4로
+                alert("실패")
+            }
+        } catch (err) {
+            console.error("매장 정보 등록 오류:", err);
+            alert(`매장 정보 등록 중 오류:\n${err?.response?.data?.detail || err.message}`);
+
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (
@@ -67,14 +95,14 @@ const AdsRegistSelf7 = ({ onNext, canGoNext, seed}) => {
                 </div>
                 {/* 가게 이름 */}
                 <div className="py-4">
-                    <fieldset className="border border-[#7864F9] px-2 pt-2 pb-4 rounded-md">
-                        <legend className={legendCls}>가게 이름</legend>
+                    <fieldset className="border px-2 py-1 bg-gray-50 rounded-md">
+                        <legend className="text-xs text-gray-400 px-1">가게 이름</legend>
                         <input
-                            className="w-full text-black outline-none"
+                            className="w-full outline-none text-gray-600 cursor-not-allowed"
                             placeholder="예) 서울커피 대치점"
                             value={storeName}
-                            onChange={(e) => setStoreName(e.target.value)}
-                            autoComplete="name"
+                            readOnly
+                            tabIndex={-1}
                         />
                     </fieldset>
                 </div>
@@ -82,16 +110,13 @@ const AdsRegistSelf7 = ({ onNext, canGoNext, seed}) => {
                 {/* 주소 섹션 */}
                 <div className="space-y-3">
                     {/* 도로명 주소 */}
-                    <div
-                        className="relative"
-                        onClick={() => setIsPostcodeOpen(true)}  // 라벨/칸 어디 눌러도 검색 모달
-                    >
+                    <div className="relative">
                         <input
-                            className="w-full border rounded-md p-2 text-sm bg-white cursor-pointer focus:outline-none focus:border-[#7864F9]"
+                            className="w-full border rounded-md p-2 text-sm bg-gray-50 text-gray-600 cursor-not-allowed"
                             placeholder="도로명 주소를 선택해 주세요."
                             value={roadName}
-                            onChange={(e) => setRoadName(e.target.value)}
                             readOnly
+                            tabIndex={-1}
                         />
                         <span className="absolute -top-2 left-3 text-xs text-gray-400 bg-white px-1">
                             주소
@@ -101,30 +126,21 @@ const AdsRegistSelf7 = ({ onNext, canGoNext, seed}) => {
                     {/* 우편번호 + 버튼 한 줄 */}
                     <div className="flex gap-2">
                         <input
-                            className="flex-1 border p-2 rounded-md text-sm bg-white"
+                            className="flex-1 border p-2 rounded-md text-sm bg-gray-50 text-gray-600 cursor-not-allowed"
                             placeholder="우편번호를 입력해 주세요."
                             value={zonecode}
-                            onChange={(e) => setZonecode(e.target.value)}
                             readOnly
-                            onClick={() => setIsPostcodeOpen(true)}
+                            tabIndex={-1}
                         />
-                        <button
-                            type="button"
-                            onClick={() => setIsPostcodeOpen(true)}
-                            className="w-28 rounded-md bg-blue-500 text-white text-sm font-semibold"
-                        >
-                            주소 검색
-                        </button>
                     </div>
 
                     {/* 세부 주소 */}
                     <input
-                        ref={detailRef}
-                        className="border p-2 w-full rounded-md text-sm bg-white"
+                        className="border p-2 w-full rounded-md text-sm bg-gray-50 text-gray-600 cursor-not-allowed"
                         placeholder="세부 주소를 입력해 주세요."
                         value={detailAddress}
-                        onChange={(e) => setDetailAddress(e.target.value)}
-                        autoComplete="street-address"
+                        readOnly
+                        tabIndex={-1}
                     />
                 </div>
 
@@ -133,8 +149,8 @@ const AdsRegistSelf7 = ({ onNext, canGoNext, seed}) => {
                         <legend className={legendCls}>대표자 이름</legend>
                         <input
                             className="w-full text-black outline-none"
-                            // value={bsName}
-                            // onChange={(e) => setBsName(e.target.value)}
+                            value={bsName}
+                            onChange={(e) => setBsName(e.target.value)}
                             autoComplete="name"
                             placeholder="실명으로 작성해주세요."
                         />
@@ -148,8 +164,8 @@ const AdsRegistSelf7 = ({ onNext, canGoNext, seed}) => {
                             inputMode="numeric"
                             pattern="[0-9]*"
                             maxLength={10} // 국내 사업자번호 10자리
-                            // value={bsNum}
-                            // onChange={(e) => setBsNum(e.target.value.replace(/[^0-9]/g, ""))}
+                            value={bsNum}
+                            onChange={(e) => setBsNum(e.target.value.replace(/[^0-9]/g, ""))}
                             autoComplete="off"
                             placeholder="123-45-67890"
                         />
@@ -191,8 +207,7 @@ const AdsRegistSelf7 = ({ onNext, canGoNext, seed}) => {
             <div className="pt-4">
                 <button
                     onClick={submit}
-                    className={`w-full py-3 rounded-lg text-base font-semibold flex items-center justify-center gap-2 transition ${canGoNext ? "bg-[#7864F9] text-white" : "bg-gray-200 text-white cursor-not-allowed"
-                        }`}
+                    className={"w-full py-3 rounded-lg text-base font-semibold flex items-center justify-center gap-2 transition bg-[#7864F9] text-white"}
                 >
                     다음
                 </button>
