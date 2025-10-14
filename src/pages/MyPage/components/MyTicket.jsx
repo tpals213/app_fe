@@ -194,6 +194,7 @@ const MyTicket = () => {
                 qty: item.qty,
                 type: item.type,
                 billing_cycle: item.billingCycle,
+                plan_type: item.planType
             }));
 
             try {
@@ -512,7 +513,7 @@ const MyTicket = () => {
                             onClick={onCancleSubscribe}
                             disabled={isCancelling}
                             className={`bg-[#0095FE] text-white w-full py-3 rounded-lg text-center font-bold
-                            ${isCancelling  ? "opacity-20 cursor-not-allowed" : ""}`}
+                            ${isCancelling ? "opacity-20 cursor-not-allowed" : ""}`}
                         >
                             {/* 구매하기 */}
                             {isCancelling ? "처리 중" : "해지하기"}
