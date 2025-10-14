@@ -30,6 +30,7 @@ const MyTicket = () => {
     const [paymentList, setPaymentList] = useState([]);
     const [isPurchasing, setIsPurchasing] = useState(false);
     const [appMsg, setAppMsg] = useState(null);
+    const [isCancelling, setIsCancelling] = useState(false);
 
     const fetchPlans = async () => {
         try {
@@ -275,6 +276,14 @@ const MyTicket = () => {
         });
     }
 
+    // 구독 해지 버튼
+    const onCancleSubscribe = () => {
+        setIsCancelling(true);
+        sendToApp("MANAGE_SUBSCRIPTION")
+    }
+
+
+
     // const getOriginalPrice = (discounted) => Math.round(parsePrice(discounted) / 0.8);
 
     // 결제 내역 정렬
@@ -496,6 +505,17 @@ const MyTicket = () => {
                         >
                             {/* 구매하기 */}
                             {isPurchasing ? "처리 중" : "구매하기"}
+                        </button>
+                    </div>
+                    <div className="sticky bottom-0 left-0 right-0 bg-white px-4 py-1">
+                        <button
+                            onClick={onCancleSubscribe}
+                            disabled={isCancelling}
+                            className={`bg-[#0095FE] text-white w-full py-3 rounded-lg text-center font-bold
+                            ${isCancelling  ? "opacity-20 cursor-not-allowed" : ""}`}
+                        >
+                            {/* 구매하기 */}
+                            {isCancelling ? "처리 중" : "해지하기"}
                         </button>
                     </div>
                 </div>
