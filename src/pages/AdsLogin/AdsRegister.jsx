@@ -151,6 +151,7 @@ export default function AdsRegister() {
     {
       Component: Self7,
       props: {
+        setStoreBusinessNumber,
         seed: self7Seed,
         targetStep8: null,
       }

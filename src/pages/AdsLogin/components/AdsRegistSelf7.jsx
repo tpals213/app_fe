@@ -8,7 +8,7 @@ import axios from 'axios';
 
 const legendCls = "text-xs text-[#7864F9] px-1";
 
-const AdsRegistSelf7 = ({ onNext, canGoNext, seed, goToStep, targetStep8 }) => {
+const AdsRegistSelf7 = ({ setStoreBusinessNumber, seed, goToStep, targetStep8 }) => {
     // const navigate = useNavigate();
     const [storeName] = useState(seed.storeName);
     const [registerTag, setRegisterTag] = useState("")
@@ -59,6 +59,7 @@ const AdsRegistSelf7 = ({ onNext, canGoNext, seed, goToStep, targetStep8 }) => {
             if (res?.data.success === true) {
                 // 성공 → Step4로
                 alert("성공")
+                setStoreBusinessNumber(res.data.store_business_number)
                 // sns 입력 창으로 이동
                 goToStep(targetStep8);
                 // navigate("/ads/register?step=7", { replace: true });
