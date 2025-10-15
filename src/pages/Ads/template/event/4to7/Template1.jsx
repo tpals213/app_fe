@@ -1,13 +1,14 @@
 // src/pages/Ads/template/event/4to7/Template1.jsx
-import React, { useEffect, useRef, useCallback, useState } from "react";
+import React, { useEffect, useRef, useCallback } from "react";
 import "../../../../../styles/templateFont.css";
 import "../../../../../styles/templateText.css";
 import useTextExtraction from "../../../../../hooks/useTextExtraction";
 
 const WANT_W = 1024;
 const WANT_H = 1792;
+const KEY = "template_event_4to7_1";
 
-/* -------------------- utils (same as Template5) -------------------- */
+/* -------------------- utils (Template5와 동일 스타일) -------------------- */
 function loadImage(src) {
   return new Promise((resolve, reject) => {
     if (!src) return reject(new Error("empty src"));
@@ -119,13 +120,14 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
   const rootRef = useRef(null);
   const canvasRef = useRef(null);
 
-  const [finalImage, setFinalImage] = useState(null); // ✅ Result/공유용
-
   // 텍스트 refs
   const topRef = useRef(null);
   const bodyRef = useRef(null);
   const storeRef = useRef(null);
   const roadRef = useRef(null);
+
+  // 최신 export 함수를 보관해 '한 번 등록' + 최신 실행 보장
+  const latestFnRef = useRef(null);
 
   const { editTopText, editBotText, handleTop, handleBot } = useTextExtraction(text);
 
@@ -181,40 +183,44 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     drawTextFromDOM(ctx, roadRef.current, containerRect);
 
     return canvas.toDataURL("image/jpeg", 0.92);
-  }, [imageUrl]); // ✅ 텍스트는 DOM에서 읽으므로 의존성 불필요
+  }, [imageUrl]); // 텍스트는 DOM에서 읽으니 의존성 불필요
 
-  // export 함수 등록 (onSave/공유에서 호출)
+  // 최신 함수 ref 갱신
   useEffect(() => {
-    const key = "template_event_4to7_1";
-    window.__templateExports ??= {};
-    window.__templateExports[key] = exportAsImage;
-    return () => { delete window.__templateExports[key]; };
+    latestFnRef.current = exportAsImage;
   }, [exportAsImage]);
 
-  // 편집할 때마다 미리보기도 갱신 + 외부에서 쉽게 꺼내 쓸 수 있게 저장
+  // 전역 등록은 1회만. 호출 시 최신 ref 실행 (키 고정)
+  useEffect(() => {
+    window.__templateExports ??= {};
+    window.__templateExports[KEY] = async () => {
+      if (!latestFnRef.current) throw new Error("export fn not ready");
+      return await latestFnRef.current();
+    };
+    return () => { delete window.__templateExports[KEY]; };
+  }, []);
+
+  // 편집 변화 시마다 최신 합성본을 전역에 저장(팝업/공유/Result에서 즉시 사용)
   useEffect(() => {
     let alive = true;
     (async () => {
       try {
-        // 폰트 로딩 대기
         if (document.fonts?.ready) { try { await document.fonts.ready; } catch {} }
-        const dataUrl = await exportAsImage(); // DOM 최신 상태를 반영
+        const dataUrl = await exportAsImage();
         if (!alive) return;
-        setFinalImage(dataUrl);
-        const key = "template_event_4to7_1";
         window.__templateLastDataURL ??= {};
-        window.__templateLastDataURL[key] = dataUrl; // ✅ result 화면/공유에서 바로 사용 가능
+        window.__templateLastDataURL[KEY] = dataUrl;
       } catch (e) {
-        console.error("[Template1] preview render failed:", e);
+        console.error("[Template1] preview compose failed:", e);
       }
     })();
     // 텍스트/가게명/주소 변경 시 재합성
   }, [exportAsImage, editTopText, editBotText, storeName, roadName]);
 
-  /* -------------------- 화면 렌더 -------------------- */
+  /* -------------------- 화면 렌더 (Template5 스타일) -------------------- */
   return (
     <div
-      id="template_event_4to7_1"
+      id={KEY}
       ref={rootRef}
       className="relative"
       style={{
