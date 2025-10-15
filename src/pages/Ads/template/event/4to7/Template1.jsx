@@ -1,5 +1,5 @@
 // src/components/.../Template1.jsx
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useCallback } from "react";
 import "../../../../../styles/templateFont.css";
 import "../../../../../styles/templateText.css";
 import useTextExtraction from "../../../../../hooks/useTextExtraction";
@@ -128,7 +128,7 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
   const { editTopText, editBotText, handleTop, handleBot } = useTextExtraction(text);
 
   // Template5와 동일: RN에서 호출할 내보내기 함수
-  const exportAsImage = async () => {
+  const exportAsImage = useCallback(async () => {
     if (!imageUrl) throw new Error("imageUrl is empty");
     if (document.fonts?.ready) { try { await document.fonts.ready; } catch {} }
 
@@ -181,7 +181,7 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
 
     // 결과 반환 (jpeg 권장)
     return canvas.toDataURL("image/jpeg", 0.92);
-  };
+  }, [imageUrl]);
 
   // onSave에서 호출할 수 있도록 등록 (Template5와 동일 패턴)
   useEffect(() => {
@@ -189,7 +189,7 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     if (!window.__templateExports) window.__templateExports = {};
     window.__templateExports[key] = exportAsImage;
     return () => { delete window.__templateExports[key]; };
-  }, [imageUrl, editTopText, editBotText, storeName, roadName]);
+  }, [exportAsImage]);
 
   /* -------------------- 화면 렌더 -------------------- */
   return (
