@@ -192,11 +192,10 @@ const MyTicket = () => {
 
     useEffect(() => {
         const off = addAppMessageListener(async (msg) => {
-            setAppMsg(msg || {});
-
             if (!["SUBSCRIPTION_RESULT", "PURCHASE_RESULT"].includes(msg?.type)) {
                 return;
             }
+            setAppMsg(msg || {});
 
             const p = msg.payload ?? {};
             const success = !!p.success;
