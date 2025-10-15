@@ -4,13 +4,13 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { FiArrowLeft } from 'react-icons/fi';
 //  import { X } from "lucide-react";
 
- const formatDate = (dateString) => {
-  const d = new Date(dateString);
-  if (isNaN(d)) return "";
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const dd = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${dd}`;
+const formatDate = (dateString) => {
+    const d = new Date(dateString);
+    if (isNaN(d)) return "";
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const dd = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${dd}`;
 };
 
 const AdsNoticeDetail = () => {
@@ -28,7 +28,7 @@ const AdsNoticeDetail = () => {
 
         sentRef.current = true;                      // 이후 중복 방지
         axios.post(`${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/notice/view/${notice.notice_no}`)
-            .catch(() => {});                        // 실패 무시(UX 영향 없음)
+            .catch(() => { });                        // 실패 무시(UX 영향 없음)
     }, [notice?.notice_no, type]);
 
     if (!notice) {
@@ -65,10 +65,16 @@ const AdsNoticeDetail = () => {
             ><X className="w-6 h-6 text-gray-600" /> */}
             {/* <span className='pl-4'>홈으로</span> */}
             {/* </button> */}
-            <div className="flex items-left gap-2">
-                <FiArrowLeft onClick={handleBackToList} className="h-7 text-2xl font-bold" />
-                <h2 className="text-xl font-bold pb-4">{notice.notice_title}</h2>
+            <div className="flex items-center gap-2">
+                <FiArrowLeft
+                    onClick={handleBackToList}
+                    className="flex-none shrink-0 text-[24px] leading-none"
+                />
+                <h2 className="flex-1 text-xl font-bold break-keep leading-snug line-clamp-2">
+                    {notice.notice_title}
+                </h2>
             </div>
+
             <p className="text-gray-400 text-sm pb-8">{formatDate(notice.created_at)}</p>
             {/* 첨부 이미지 (있을 때만) */}
             {filePath && (
@@ -81,7 +87,7 @@ const AdsNoticeDetail = () => {
                 </div>
             )}
             <p className="text-black pb-4 whitespace-pre-line">{notice.notice_content}</p>
-            
+
 
             {/* 목록으로 돌아가기 */}
             {/* <div>
