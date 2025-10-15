@@ -104,9 +104,10 @@ function drawTextFromDOM(ctx, el, containerRect) {
   }
   ctx.restore();
 }
-// cover 재현
-function drawCoverToViewFrame(ctx, img, viewW, viewH) {
+// cover 재현 (WANT 좌표계)
+function drawCoverToWant(ctx, img) {
   if (!img) return;
+  const viewW = WANT_W, viewH = WANT_H;
   const naturalW = img.width, naturalH = img.height;
   const scale = Math.max(viewW / naturalW, viewH / naturalH);
   const sw = Math.round(viewW / scale);
@@ -135,7 +136,7 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
   const starSrc   = "/assets/template_back/event/4to7/ver2/star.png";
   const groupSrc  = "/assets/template_back/event/4to7/ver2/star2.png";
 
-  // 미리보기 합성(배경색 + 이미지 + 오버레이들)
+  // 미리보기: 네가 준 좌표 그대로(1024×1792 기준)
   useEffect(() => {
     let canceled = false;
     (async () => {
@@ -152,16 +153,16 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
       canvas.width = WANT_W;
       canvas.height = WANT_H;
 
-      // 1) 배경색 먼저(배경 제거 모드에서도 지정 색 유지)
+      // 1) 배경색(배경 제거시 색 유지)
       const rootEl = rootRef.current;
       const bg = rootEl ? getComputedStyle(rootEl).backgroundColor : "#000";
       ctx.fillStyle = bg || "#000";
       ctx.fillRect(0, 0, WANT_W, WANT_H);
 
-      // 2) 배경 이미지 cover
-      drawCoverToViewFrame(ctx, bgImg, WANT_W, WANT_H);
+      // 2) 배경 이미지 cover (WANT 좌표계)
+      drawCoverToWant(ctx, bgImg);
 
-      // 3) 오버레이 이미지들(시즌+스타)
+      // 3) 오버레이 (정확 좌표)
       if (seasonImg) ctx.drawImage(seasonImg, 0, 0, 1024, 422);
 
       if (starImg) {
@@ -172,15 +173,13 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
       }
       if (groupImg) ctx.drawImage(groupImg, 449.44, 56.16, 222.8, 216.93);
 
-      // 4) 미리보기 데이터
       const data = canvas.toDataURL("image/png");
       setFinalImage(data);
     })();
     return () => { canceled = true; };
-    // imageUrl만 의존 (텍스트는 DOM에 그려짐)
   }, [imageUrl]);
 
-  // 실제 공유/저장용 전체 합성: 배경색 + 이미지 + 오버레이 + 그라데이션 + 텍스트
+  // 내보내기(저장/공유): WANT 좌표계로 합성 → 텍스트만 DOM 좌표로 스케일
   const exportAsImage = useCallback(async (opts) => {
     const as = (opts && typeof opts === "object" && "as" in opts) ? opts.as : "dataUrl";
     if (document.fonts?.ready) { try { await document.fonts.ready; } catch {} }
@@ -188,30 +187,32 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     const containerRect = rootRef.current.getBoundingClientRect();
     const viewW = containerRect.width;
     const viewH = containerRect.height;
+    const scaleX = WANT_W / viewW;
+    const scaleY = WANT_H / viewH;
 
     const dpr = Math.max(1, Math.floor(window.devicePixelRatio || 1));
     const canvas = document.createElement("canvas");
     const ctx = canvas.getContext("2d");
 
+    // ✅ 캔버스는 WANT 해상도, 변환은 DPR만 (좌표는 전부 WANT 기준)
     canvas.width = Math.round(WANT_W * dpr);
     canvas.height = Math.round(WANT_H * dpr);
-    const scale = WANT_W / viewW;
-    ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     // 1) 배경색
     const rootEl = rootRef.current;
     const bg = rootEl ? getComputedStyle(rootEl).backgroundColor : "#000";
     ctx.fillStyle = bg || "#000";
-    ctx.fillRect(0, 0, viewW, viewH);
+    ctx.fillRect(0, 0, WANT_W, WANT_H);
 
-    // 2) 이미지 + 오버레이
+    // 2) 이미지 + 오버레이 (WANT 고정 좌표)
     const [bgImg, seasonImg, starImg, groupImg] = await Promise.all([
       loadImage(imageUrl),
       loadImage(seasonSrc),
       loadImage(starSrc),
       loadImage(groupSrc),
     ]);
-    drawCoverToViewFrame(ctx, bgImg, viewW, viewH);
+    drawCoverToWant(ctx, bgImg);
     if (seasonImg) ctx.drawImage(seasonImg, 0, 0, 1024, 422);
     if (starImg) {
       ctx.drawImage(starImg, 611, 300, 201, 201);
@@ -221,29 +222,32 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     }
     if (groupImg) ctx.drawImage(groupImg, 449.44, 56.16, 222.8, 216.93);
 
-    // 3) 상단/하단 그라데이션
+    // 3) 상/하 그라데이션 (WANT 좌표)
     {
-      const h1 = viewH * 0.4324;
+      const h1 = WANT_H * 0.4324;
       const g = ctx.createLinearGradient(0, 0, 0, h1);
       g.addColorStop(0, "rgba(3, 17, 39, 0.66)");
       g.addColorStop(0.515, "rgba(6, 25, 63, 0.66)");
       g.addColorStop(1, "rgba(8, 32, 85, 0.00)");
-      ctx.fillStyle = g; ctx.fillRect(0, 0, viewW, h1);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, WANT_W, h1);
     }
     {
-      const topY = viewH * 0.7751; // 77.51%
-      const h2 = viewH * 0.2248;   // 22.48%
+      const topY = WANT_H * 0.7751; // 77.51%
+      const h2 = WANT_H * 0.2248;   // 22.48%
       const g = ctx.createLinearGradient(0, topY + h2, 0, topY);
       g.addColorStop(0, "rgba(0, 0, 0, 0.66)");
       g.addColorStop(1, "rgba(8, 32, 85, 0.00)");
-      ctx.fillStyle = g; ctx.fillRect(0, topY, viewW, h2);
+      ctx.fillStyle = g; ctx.fillRect(0, topY, WANT_W, h2);
     }
 
-    // 4) 텍스트 합성(DOM 기준)
+    // 4) 텍스트 합성만 DOM 좌표계로 스케일 전환
+    ctx.save();
+    ctx.scale(scaleX, scaleY); // DOM(view) → WANT 좌표로 매핑
     drawTextFromDOM(ctx, topRef.current, containerRect);
     drawTextFromDOM(ctx, bodyRef.current, containerRect);
     drawTextFromDOM(ctx, storeRef.current, containerRect);
     drawTextFromDOM(ctx, roadRef.current, containerRect);
+    ctx.restore();
 
     // 5) 결과 반환 (기본: dataURL 문자열)
     let dataUrl;
@@ -264,10 +268,10 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     const blob = new Blob([ab], { type: mimeString });
     const filename = `${KEY}.jpg`;
     return { dataUrl, blob, filename };
-  }, [imageUrl]); // DOM에서 스타일/텍스트 읽으므로 imageUrl만 의존
+  }, [imageUrl]);
 
-  // 최신 함수를 참조하는 전역 래퍼(타이밍/이벤트 인자 문제 방지)
-  const latestFnRef = useRef(exportAsImage);
+  // 최신 export 함수를 전역 등록 (하위호환/타이밍 안전)
+  const latestFnRef = useRef(null);
   latestFnRef.current = exportAsImage;
   useEffect(() => {
     if (!window.__templateExports) window.__templateExports = {};
@@ -282,12 +286,12 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
       className="relative"
       style={{
         width: "100%",
-        aspectRatio: `${WANT_W} / ${WANT_H}`, // 화면에서도 4:7 유지
-        background: "#6A57FF",                // ← 배경 제거 시 이 색이 합성에 사용됨
+        aspectRatio: `${WANT_W} / WANT_H`,
+        background: "#243b6b", // 필요 색으로 변경 가능. 저장/공유에도 반영됨.
         overflow: "hidden",
       }}
     >
-      {/* 미리보기: 배경색 + 이미지 + 오버레이 */}
+      {/* 미리보기: 이미지+오버레이 (WANT 좌표 기준) */}
       {finalImage ? (
         <div className="absolute inset-0">
           <img
