@@ -5,6 +5,11 @@ import axios from "axios";
 import LeftNav from "../CommonComponents/LeftNav";
 import SortableTable from "../CommonComponents/SortableTable";
 import PeriodPicker, { toKstIsoRange } from "../CommonComponents/PeriodPicker";
+import RowActions from "../CommonComponents/RowActions";
+import DeleteModal from "./DeleteModal";
+import StopModal from "./StopModal";
+import UnstopModal from "./UnstopModal";
+import { stateLabel } from "./UserStateModal";
 import { Calendar } from "lucide-react";
 
 const CHANNEL_LABELS = {
@@ -53,6 +58,41 @@ const CmsUsers = () => {
   const PAGE_SIZE = 10;
   const BLOCK_SIZE = 10;
   const [page, setPage] = useState(1);
+
+  // 회원 상세 조회 API 재사용
+  const getUserDetail = useCallback(async (userId) => {
+    if (!userId) return null;
+    const { data } = await axios.get(`${process.env.REACT_APP_FASTAPI_ADS_URL}/cms/get/user/detail`, { params: { user_id: userId } });
+    return data?.detail ?? data ?? null;
+  }, []);
+
+  // 상태
+  const [stopOpen, setStopOpen] = useState(false);
+  const [stopTarget, setStopTarget] = useState(null);  
+  const [unstopOpen, setUnstopOpen] = useState(false);
+  const [unstopTarget, setUnstopTarget] = useState(null);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+
+  const onStop = useCallback((row) => { setStopTarget(row); setStopOpen(true); }, []);
+  const onUnstop = useCallback((row) => { setUnstopTarget(row); setUnstopOpen(true); }, []);
+  const onDelete = useCallback((row) => { setDeleteTarget(row); setDeleteOpen(true); }, []);
+
+  // 구독 상태 라벨 공통 함수
+  const getSubLabel = (type) => {
+    if (!type) return "해지";
+    const v = String(type).toLowerCase();
+    if (v === "standard" || v === "premium") return "구독중";
+    if (v === "basic") return "단건결제";
+    return "-";
+  };
+
+  // 정지 여부 판별
+  const isRowStopped = (r) => {
+    const s = String(r?.status || r?.user_state || "").toLowerCase();
+    return s === "stop" || r?.user_state_label === "정지회원";
+  };
+
 
   const getCurrentJoinParams = useCallback(() => {
     if (joinMode === "single" && joinSingle) {
@@ -185,19 +225,37 @@ const CmsUsers = () => {
     return `${local[0]}${"*".repeat(local.length - 1)}@${domain}`;
   };
 
-  
   // 컬럼 정의
   const columns = useMemo(() => ([
     // { key: "_rownum", header: "번호", type: "number", sortable: true, render: (_v, _r, index) => index + 1 },
     { key: "user_id", header: "회원번호", type: "number", sortable: true, sortBy: (row) => row.user_id, render: (_v, row) => getUserCode(row) },
     { key: "login_provider", header: "채널", type: "string", sortable: true, render: (v) => <span>{CHANNEL_LABELS[v] ?? "-"}</span> },
     { key: "email", header: "소셜 계정", type: "string", sortable: true, render: (v) => <span className="line-clamp-1">{maskEmail(v)}</span> },
-    { key: "nickname", header: "표시 이름(닉네임)", type: "string", sortable: true, render: (v) => <span className="line-clamp-1">{v}</span> },
-    { key: "user_state", header: "회원상태", type: "string", sortable: false, render: () => "일반 회원" },
+    { key: "nickname", header: "이름", type: "string", sortable: true, render: (v) => <span className="line-clamp-1">{v}</span> },
+    { key: "status", header: "회원상태", type: "string", sortable: false, 
+        render: (_v, row) => {
+          const s = row?.status ?? row?.user_state ?? row?.user_state_label;
+          const label = stateLabel(s); // UserStateModal에서 named export한 함수
+          return <span>{label}</span>;
+        },
+    },
     { key: "ticket_name", header: "상품명", type: "string", sortable: true, render: (v) => <span className="line-clamp-1">{v}</span> },
     { key: "created_at", header: "가입일", type: "date", sortable: true, render: withDateTooltip },
     { key: "last_seen", header: "최근 로그인", type: "date", sortable: true, render: withDateTooltip},
-  ]), [getUserCode, withDateTooltip]);
+    { key: "actions", header: "", sortable: false,
+      cellClassName: "p-0 pr-0 text-center overflow-visible",
+      render: (_v, row) => (
+      <RowActions
+        items={[
+          isRowStopped(row)
+            ? { key: "unstop", label: "회원 정지 해제", onClick: () => onUnstop(row) }
+            : { key: "stop", label: "회원 정지", onClick: () => onStop(row) },
+          { key: "delete", label: "회원 삭제", danger: true, onClick: () => onDelete(row) },
+        ]}
+      />),
+    },
+  ]), [getUserCode, withDateTooltip, onStop, onUnstop, onDelete]);
+  
 
   const total = filteredUsers.length;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -418,10 +476,39 @@ const CmsUsers = () => {
                       onRowClick={(row) => navigate(`/admin/users/${row.user_id}`)}
                       headerCellClassName="bg-neutral-50 text-black/50 first:rounded-tl-xl last:rounded-tr-xl text-sm"
                       bodyClassName="text-sm text-black/50"
-                      columnWidths={["13ch","10ch","22ch","23ch","12ch","16ch","18ch","18ch"]}
+                      headerPaddingClass="px-2 py-2"
+                      cellPaddingClass="px-2 py-2"
+                      columnWidths={["90px","75px","180px","80px","90px","170px","105px","105px","28px"]}
                     />
                   )}
                 </div>
+
+                <StopModal
+                  open={stopOpen}
+                  onClose={() => { setStopOpen(false); setStopTarget(null); }}
+                  target={stopTarget}
+                  getUserDetail={getUserDetail}
+                  getSubLabel={getSubLabel}
+                  onDone={fetchUsers}
+                />
+
+                <UnstopModal
+                  open={unstopOpen}
+                  onClose={() => { setUnstopOpen(false); setUnstopTarget(null); }}
+                  target={unstopTarget}
+                  getUserDetail={getUserDetail}
+                  getSubLabel={getSubLabel}
+                  onDone={fetchUsers}
+                />
+
+                <DeleteModal
+                  open={deleteOpen}
+                  onClose={() => { setDeleteOpen(false); setDeleteTarget(null); }}
+                  target={deleteTarget}
+                  getUserDetail={getUserDetail}
+                  getSubLabel={getSubLabel}
+                  onDone={fetchUsers}
+                />
 
                 {showPager && (
                   <div className="flex px-3 py-3 border-t">

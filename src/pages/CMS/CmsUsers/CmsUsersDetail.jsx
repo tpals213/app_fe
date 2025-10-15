@@ -5,6 +5,9 @@ import axios from "axios";
 import LeftNav from "../CommonComponents/LeftNav";
 import TokenAllModal from "./CmsTokenAllModal"
 import PaymentsModal from "./CmsPaymentsModal"
+import StopModal from "./StopModal";
+import DeleteModal from "./DeleteModal";
+import UserStateModal, { subscriptionLabel } from "./UserStateModal";
 
 const PROVIDER_LABELS = { kakao: "카카오톡", google: "구글", naver: "네이버", apple: "애플", local: "로컬" };
 const PLATFORM_LABELS  = { android: "안드로이드", ios: "iOS" };
@@ -17,9 +20,10 @@ const CmsUsersDetail = () => {
   const userId = Number(routeUserId || sp.get("user_id"));
 
   const [detail, setDetail] = useState(null);
+  const [business, setBusiness] = useState(null);
   const [payments, setPayments] = useState([]);
   const [openPay, setOpenPay] = useState(false);
-  const [memo, setMemo] = useState("");
+  const [stopReason, setStopReason] = useState("");
   const [, setLoading] = useState(false);
   const [err, setErr] = useState("");
 
@@ -27,6 +31,10 @@ const CmsUsersDetail = () => {
   const [marketingAgree, setMarketingAgree] = useState(false);
   const [agreeAt, setAgreeAt] = useState({ marketingAt: null });
   const [saving, setSaving] = useState(false);
+
+  // 모달 상태
+  const [stopOpen, setStopOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
 
   const formatDate = useCallback((dateString) => {
     if (!dateString) return "-";
@@ -47,10 +55,15 @@ const CmsUsersDetail = () => {
       setErr("");
       const base = (process.env.REACT_APP_FASTAPI_ADS_URL || "").replace(/\/+$/, "");
       const { data } = await axios.get(`${base}/cms/get/user/detail`, { params: { user_id: userId } });
-      const d = data?.detail ?? {};
-      const pays = Array.isArray(data?.payments) ? data.payments : [];
-      setDetail(d);
-      setPayments(pays);
+      // const d = data?.detail ?? {};
+      // const pays = Array.isArray(data?.payments) ? data.payments : [];
+      // setDetail(d);
+      // setPayments(pays);
+      const { detail, business, payments } = data ?? {};
+      setDetail(detail ?? {});
+      setBusiness(business ?? {});
+      setPayments(Array.isArray(payments) ? payments : []);
+      setStopReason(detail?.stop_reason ?? "");
     } catch (e) {
       console.error(e);
       setErr("상세 정보를 불러오지 못했습니다.");
@@ -83,7 +96,7 @@ const CmsUsersDetail = () => {
   const basicRows = useMemo(() => ([
     ["회원 번호", userCode],
     ["채널", channelLabel, "소셜 계정", detail?.email || "-"],
-    ["표시 이름(닉네임)", detail?.nickname || "-", "회원상태", "일반 회원"],
+    ["표시 이름(닉네임)", detail?.nickname || "-", "회원상태", detail?.status === "stop" ? "정지 회원" : detail?.status === "deleted" ? "탈퇴 회원" : "일반 회원"],
     ["휴대폰 번호", detail?.phone || "-", "휴대폰 기종", PLATFORM_LABELS[String(detail?.platform || "").toLowerCase()] ?? (detail?.platform || "-")],
     ["가입 일시", formatDate(detail?.created_at), "최종 로그인 일시", formatDate(detail?.last_seen)],
   ]), [userCode, channelLabel, detail, formatDate]);
@@ -205,6 +218,7 @@ const CmsUsersDetail = () => {
 
   const recent5 = allRows.slice(0, 5);
 
+
   return (
     <div className="min-h-screen bg-neutral-50">
       <div className="mx-auto max-w-[1280px] bg-white rounded-2xl shadow overflow-hidden">
@@ -250,10 +264,10 @@ const CmsUsersDetail = () => {
                       <td colSpan={3} className="px-3 py-2">
                         <input
                           type="text"
-                          value={memo}
-                          onChange={(e) => setMemo(e.target.value)}  // onChangeMemo 대체
+                          value={stopReason}
+                          onChange={(e) => setStopReason(e.target.value)}  // onChangeMemo 대체
                           className="w-full rounded-md border border-gray-300 px-3 py-2 outline-none focus:ring-2 focus:ring-gray-300"
-                          placeholder="회원에 대한 메모"
+                          placeholder="회원에 대한 메모 (정지 사유)"
                         />
                       </td>
                     </tr>
@@ -282,9 +296,9 @@ const CmsUsersDetail = () => {
 
                       <tr className="border-b">
                         <th className="bg-gray-50 px-3 py-2 text-left text-gray-600">대표자</th>
-                        <td className="px-3 py-2">{detail?.business_name || "-"}</td>
+                        <td className="px-3 py-2">{business?.business_name || "-"}</td>
                         <th className="bg-gray-50 px-3 py-2 text-left text-gray-600">사업자등록번호</th>
-                        <td className="px-3 py-2">{detail?.business_number || "-"}</td>
+                        <td className="px-3 py-2">{business?.business_number || "-"}</td>
                       </tr>
                       
                       <tr className="border-b">
@@ -353,7 +367,7 @@ const CmsUsersDetail = () => {
                       {recentPayments.length ? (
                         recentPayments.map((p) => (
                           <tr key={p.payment_id} className="border-b">
-                            <td className="px-3 py-2 text-center">구독중</td>
+                            <td className="px-3 py-2 text-center">{subscriptionLabel(detail.subscription_type)}</td>
                             <td className="px-3 py-2">{p.ticket_name || "-"}</td>
                             <td className="px-3 py-2 text-center">{p.store || "Google play"}</td>
                             <td className="px-3 py-2 text-right">{fmtKRW(p.ticket_price)}</td>
@@ -483,6 +497,23 @@ const CmsUsersDetail = () => {
                   </table>
                 </div>
               </section>
+
+              <div className="flex justify-end gap-2 px-4 mt-4">
+                <button
+                  type="button"
+                  onClick={() => setStopOpen(true)}
+                  className="h-9 px-4 rounded-md border text-sm bg-neutral-700 text-white hover:bg-neutral-600"
+                >
+                  회원 정지
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDeleteOpen(true)}
+                  className="h-9 px-4 rounded-md border text-sm bg-red-600 text-white hover:bg-red-500"
+                >
+                  삭제
+                </button>
+              </div>
               
               <div className="flex gap-2 mx-auto py-6">                
                 <button

@@ -28,13 +28,13 @@ const SortableTable = ({
     rowKey,
     onRowClick,
     rowClassName,
-    tableClassName = "min-w-full border-collapse",
+    tableClassName = "table-fixed border-collapse",
     headClassName = "",
     bodyClassName = "",
     columnWidths,
     headerRowClassName = "",
     headerCellClassName = "",
-    bodyCellClassName = "",
+    bodyCellClassName = "whitespace-nowrap",  // 본문 전체 1줄 고정
     striped = false,
 }) => {
     const [sort, setSort] = useState(() => {
@@ -43,6 +43,18 @@ const SortableTable = ({
         }
         return { key: null, dir: "asc" };
     });
+
+    const totalPx = useMemo(() => {
+    if (!Array.isArray(columnWidths) || columnWidths.length === 0) return null;
+    // 모든 값이 'Npx' 인 경우에만 합산
+    const nums = columnWidths.map((w) => {
+        const n = parseInt(String(w), 10);
+        return Number.isFinite(n) ? n : NaN;
+    });
+    return nums.every((n) => Number.isFinite(n))
+        ? nums.reduce((a, b) => a + b, 0)
+        : null;
+    }, [columnWidths]);
 
     // 오름/내림 2-단계 토글
     const handleHeaderClick = (key, isSortable = true) => {
@@ -126,7 +138,7 @@ const SortableTable = ({
 
     return (
         <div className="w-full overflow-x-auto">
-            <table className={tableClassName}>
+            <table className={tableClassName} style={ totalPx ? { width: totalPx } : undefined }>
                 {Array.isArray(columnWidths) && columnWidths.length > 0 && (
                     <colgroup>
                         {columnWidths.map((w, i) => (
@@ -146,7 +158,7 @@ const SortableTable = ({
                             const headerAlign = col.align === "center" ? "text-center"
                                                 : col.align === "right" ? "text-right"
                                                 : "text-left";
-                            const thClass = ["px-3 py-2 border-b select-none",
+                            const thClass = ["px-2 py-2 border-b select-none whitespace-nowrap",
                                             clickable ? "cursor-pointer" : "cursor-default",
                                             headerCellClassName,
                                             col.headerClassName || headerAlign
@@ -165,9 +177,21 @@ const SortableTable = ({
                                     {hasHeaderRender ? (
                                         col.headerRender()
                                     ) : (
-                                        <span style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
-                                            {col.header}
-                                            <span style={{ opacity: isActive ? 0.9 : 0.35 }}>{ico}</span>
+                                        // <span style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
+                                        //     {col.header}
+                                        //     <span style={{ opacity: isActive ? 0.9 : 0.35 }}>{ico}</span>
+                                        <span className="inline-flex items-center gap-2 max-w-full">
+                                            <span className="truncate">{col.header}</span>
+                                            <span
+                                                className={
+                                                // 아이콘 자리는 항상 존재 (정렬 불가/중립이면 투명 처리)
+                                                "inline-block w-4 text-center " +
+                                                (isSortable ? (isActive ? "opacity-90" : "opacity-40") : "opacity-0")
+                                                }
+                                                aria-hidden="true"
+                                            >
+                                                {ico}
+                                            </span>
                                         </span>
                                     )}
                                 </th>
@@ -203,7 +227,7 @@ const SortableTable = ({
                                     const cellAlign = col.align === "center" ? "text-center"
                                                     : col.align === "right" ? "text-right"
                                                     : "text-left";
-                                    const tdClass = ["px-3 py-2 border-b", bodyCellClassName, col.cellClassName || cellAlign].join(" ");
+                                    const tdClass = ["px-2 py-2 border-b", bodyCellClassName, col.cellClassName || cellAlign].join(" ");
                                     return (
                                         <td key={col.key} className={tdClass}>
                                             {col.key === "_rownum"

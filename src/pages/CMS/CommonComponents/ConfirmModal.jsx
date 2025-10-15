@@ -40,7 +40,7 @@ export default function ConfirmModal({
     ? "relative w-[280px] rounded-xl bg-white shadow-[0_8px_30px_rgba(0,0,0,0.12)]"
     : "relative w-[420px] rounded-2xl bg-white shadow-[0_20px_80px_-24px_rgba(0,0,0,0.35)]";
 
-  const titleClass = isToast ? "text-sm font-medium text-black/80" : "text-base font-semibold text-black/80";
+  const titleClass = isToast ? "text-m font-semibold text-black/80" : "text-base font-semibold text-black/80";
   const bodyWrap = isToast ? "p-3" : "p-5";
   const msgWrap = isToast ? "mb-2" : "mb-5";
   const msgClass = isToast ? "text-[13px] text-neutral-700" : "text-sm text-neutral-700";
