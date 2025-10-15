@@ -245,7 +245,8 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
         const key = `template_${titlePath}_${useOptionPath}_${index}`; // 예: template_event_4to7_5
         const exporter = window.__templateExports?.[key];
 
-        if ((key === "template_event_4to7_5" || key === "template_event_1to1_3" || key === "template_event_4to7_1") && typeof exporter === "function") {
+        // if ((key === "template_event_4to7_5" || key === "template_event_1to1_3") && typeof exporter === "function") {
+        if (typeof exporter === "function") {
           // ✅ 새 방식: 배경+그라데이션+텍스트 모두 캔버스에서 직접 합성
           dataUrl = await exporter(); // JPEG dataURL 반환
         } else {
