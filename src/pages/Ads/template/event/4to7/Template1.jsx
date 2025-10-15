@@ -5,7 +5,7 @@ import "../../../../../styles/templateText.css";
 import useTextExtraction from "../../../../../hooks/useTextExtraction";
 
 const WANT_W = 1024;
-const WANT_H = 1792;           // 4:7 (Story)
+const WANT_H = 1792; // 4:7 (Story)
 const KEY = "template_event_4to7_1";
 
 // --- utils (Template5와 동일) -------------------------------------------------
@@ -126,10 +126,10 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
 
   const { editTopText, editBotText, handleTop, handleBot } = useTextExtraction(text);
 
-  // Template5 정석: useCallback으로 exportAsImage 고정, deps 최소화
-  // opts: { as?: "dataUrl" | "bundle" }
-  const exportAsImage = useCallback(async (opts = {}) => {
-    const as = opts.as || "dataUrl";
+  // exportAsImage: 기본 반환은 dataURL(문자열) — 호출부 하위호환
+  // opts.as === "bundle" 일 때만 { dataUrl, blob, filename } 반환
+  const exportAsImage = useCallback(async (opts) => {
+    const as = (opts && typeof opts === "object" && "as" in opts) ? opts.as : "dataUrl";
     if (!imageUrl) throw new Error("imageUrl is empty");
     if (document.fonts?.ready) { try { await document.fonts.ready; } catch {} }
 
@@ -177,9 +177,15 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     drawTextFromDOM(ctx, storeRef.current, containerRect);
     drawTextFromDOM(ctx, roadRef.current, containerRect);
 
-    // ✅ dataUrl + Blob + filename 모두 반환 → 공유 레이어 폴백 방지
-    const dataUrl = canvas.toDataURL("image/jpeg", 0.92);
-    // 기본은 과거와 동일: 문자열 dataURL 반환 (공유 레이어 하위호환)
+    // toDataURL 예외(CORS/taint) 방어
+    let dataUrl;
+    try {
+      dataUrl = canvas.toDataURL("image/jpeg", 0.92);
+    } catch (err) {
+      console.error("[Template1] toDataURL failed (CORS/taint?):", err);
+      return null; // 호출부 폴백을 위해 null 반환
+    }
+
     if (as === "dataUrl") return dataUrl;
 
     // 필요 시 번들 반환
@@ -191,24 +197,17 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     const blob = new Blob([ab], { type: mimeString });
     const filename = `${KEY}.jpg`;
     return { dataUrl, blob, filename };
-    
   }, [imageUrl]);
 
-  // 전역 등록 (Template5와 동일) — 스와이프 파일의 키 조건과 일치
-  useEffect(() => {
-    if (!window.__templateExports) window.__templateExports = {};
-    window.__templateExports[KEY] = exportAsImage;
-    return () => { delete window.__templateExports[KEY]; };
-  }, [exportAsImage]);
+  // ✅ 최신 exportAsImage를 참조하는 래퍼를 전역에 "즉시" 고정 등록 (타이밍/의존성 안전)
+  const latestFnRef = useRef(exportAsImage);
+  latestFnRef.current = exportAsImage;
 
-  // 🔒 마운트 직후 1프레임 안에 등록 보장 (타이밍 이슈 커버)
   useEffect(() => {
     if (!window.__templateExports) window.__templateExports = {};
-    if (!window.__templateExports[KEY]) {
-      window.__templateExports[KEY] = exportAsImage;
-    }
-    // cleanup은 위 effect가 담당
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // 항상 최신 함수를 호출하는 래퍼
+    window.__templateExports[KEY] = (...args) => latestFnRef.current?.(...args);
+    return () => { delete window.__templateExports[KEY]; };
   }, []);
 
   // 화면 렌더 (Template5 레이아웃 패턴 사용)
@@ -259,7 +258,7 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
       <div
         className="absolute w-[80.5%]"
         style={{
-          top: `${(160 / WANT_H) * 100}%`,          // ✅ 90% → 100%로 수정
+          top: `${(160 / WANT_H) * 100}%`, // 90% → 100% 수정
           left: `${(70 / WANT_W) * 100}%`,
         }}
       >
