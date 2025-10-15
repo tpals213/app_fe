@@ -127,7 +127,9 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
   const { editTopText, editBotText, handleTop, handleBot } = useTextExtraction(text);
 
   // Template5 정석: useCallback으로 exportAsImage 고정, deps 최소화
-  const exportAsImage = useCallback(async () => {
+  // opts: { as?: "dataUrl" | "bundle" }
+  const exportAsImage = useCallback(async (opts = {}) => {
+    const as = opts.as || "dataUrl";
     if (!imageUrl) throw new Error("imageUrl is empty");
     if (document.fonts?.ready) { try { await document.fonts.ready; } catch {} }
 
@@ -177,6 +179,10 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
 
     // ✅ dataUrl + Blob + filename 모두 반환 → 공유 레이어 폴백 방지
     const dataUrl = canvas.toDataURL("image/jpeg", 0.92);
+    // 기본은 과거와 동일: 문자열 dataURL 반환 (공유 레이어 하위호환)
+    if (as === "dataUrl") return dataUrl;
+
+    // 필요 시 번들 반환
     const byteString = atob(dataUrl.split(",")[1]);
     const mimeString = dataUrl.split(",")[0].split(":")[1].split(";")[0] || "image/jpeg";
     const ab = new ArrayBuffer(byteString.length);
@@ -184,8 +190,8 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     for (let i = 0; i < byteString.length; i++) ia[i] = byteString.charCodeAt(i);
     const blob = new Blob([ab], { type: mimeString });
     const filename = `${KEY}.jpg`;
-
     return { dataUrl, blob, filename };
+    
   }, [imageUrl]);
 
   // 전역 등록 (Template5와 동일) — 스와이프 파일의 키 조건과 일치
