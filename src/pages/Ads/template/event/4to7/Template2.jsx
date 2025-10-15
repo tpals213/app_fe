@@ -1,4 +1,4 @@
-// src/components/.../Template2.jsx
+// src/pages/Ads/template/event/4to7/Template2.jsx
 import React, { useEffect, useRef, useCallback } from "react";
 import "../../../../../styles/templateFont.css";
 import "../../../../../styles/templateText.css";
@@ -8,7 +8,7 @@ const WANT_W = 1024;
 const WANT_H = 1792;
 const KEY = "template_event_4to7_2";
 
-// --- utils (Template1/5와 동일 패턴) -----------------------------
+// --- utils -------------------------------------------------
 function loadImage(src) {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -42,7 +42,6 @@ function drawLineWithLetterSpacing(ctx, line, x, y, align, letterSpacing) {
     startX += ctx.measureText(ch).width + ls;
   }
 }
-// DOM → Canvas 텍스트 복제
 function drawTextFromDOM(ctx, el, containerRect) {
   const text = el?.textContent ?? "";
   if (!text) return;
@@ -103,7 +102,6 @@ function drawTextFromDOM(ctx, el, containerRect) {
   }
   ctx.restore();
 }
-// object-fit: cover
 function drawCoverToViewFrame(ctx, img, viewW, viewH) {
   const naturalW = img.width, naturalH = img.height;
   const scale = Math.max(viewW / naturalW, viewH / naturalH);
@@ -113,7 +111,7 @@ function drawCoverToViewFrame(ctx, img, viewW, viewH) {
   const sy = Math.max(0, Math.floor((naturalH - sh) / 2));
   ctx.drawImage(img, sx, sy, sw, sh, 0, 0, viewW, viewH);
 }
-// --------------------------------------------------------------------
+// -----------------------------------------------------------
 
 const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
   const rootRef = useRef(null);
@@ -126,14 +124,13 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
 
   const { editTopText, editBotText, handleTop, handleBot } = useTextExtraction(text);
 
-  // 합성 함수 (exporter)
   const exportAsImage = useCallback(async () => {
     if (!imageUrl) throw new Error("imageUrl is empty");
     if (document.fonts?.ready) { try { await document.fonts.ready; } catch {} }
 
-    const containerRect = rootRef.current.getBoundingClientRect();
-    const viewW = containerRect.width;
-    const viewH = containerRect.height;
+    const rect = rootRef.current.getBoundingClientRect();
+    const viewW = rect.width;
+    const viewH = rect.height;
 
     const dpr = Math.max(1, Math.floor(window.devicePixelRatio || 1));
     const canvas = canvasRef.current || document.createElement("canvas");
@@ -145,11 +142,11 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     const scale = WANT_W / viewW;
     ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
 
-    // 1) 배경 (object-fit: cover)
+    // 1) 배경
     const img = await loadImage(imageUrl);
     drawCoverToViewFrame(ctx, img, viewW, viewH);
 
-    // 2) 상단/하단 그라데이션 (Template2 값)
+    // 2) 상/하단 그라데이션(Template2 값)
     {
       const hTop = viewH * 0.4324;
       const g = ctx.createLinearGradient(0, 0, 0, hTop);
@@ -167,41 +164,33 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
       ctx.fillStyle = g; ctx.fillRect(0, y2, viewW, h2);
     }
 
-    // 3) 장식 이미지 합성 (season / star / group)
-    //   - 소스 경로는 네 기존 코드 그대로 사용
+    // 3) 장식 이미지 합성 (동일 출처 기준)
     const seasonImg = await loadImage("/assets/template_back/event/4to7/ver2/subtract.png");
     const starImg   = await loadImage("/assets/template_back/event/4to7/ver2/star.png");
     const groupImg  = await loadImage("/assets/template_back/event/4to7/ver2/star2.png");
 
-    // season
     ctx.drawImage(seasonImg, 0, 0, 1024, 422);
-
-    // star들
     ctx.drawImage(starImg, 611, 300, 201, 201);
     ctx.drawImage(starImg,  37, 570, 176, 176);
     ctx.drawImage(starImg,  76, 154, 124, 124);
     ctx.drawImage(starImg, 831, 128, 127, 127);
-
-    // group
     ctx.drawImage(groupImg, 449.44, 56.16, 222.8, 216.93);
 
     // 4) 텍스트
-    drawTextFromDOM(ctx, topRef.current, containerRect);
-    drawTextFromDOM(ctx, bodyRef.current, containerRect);
-    drawTextFromDOM(ctx, storeRef.current, containerRect);
-    drawTextFromDOM(ctx, roadRef.current, containerRect);
+    drawTextFromDOM(ctx, topRef.current, rect);
+    drawTextFromDOM(ctx, bodyRef.current, rect);
+    drawTextFromDOM(ctx, storeRef.current, rect);
+    drawTextFromDOM(ctx, roadRef.current, rect);
 
     return canvas.toDataURL("image/jpeg", 0.92);
   }, [imageUrl]);
 
-  // 전역 exporter 등록
   useEffect(() => {
     window.__templateExports ??= {};
     window.__templateExports[KEY] = exportAsImage;
     return () => { delete window.__templateExports[KEY]; };
   }, [exportAsImage]);
 
-  // 화면 렌더(편집 미리보기)
   return (
     <div
       id={KEY}
@@ -214,7 +203,7 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
         overflow: "hidden",
       }}
     >
-      {/* 배경(편집 화면) */}
+      {/* 편집 미리보기 배경 */}
       <img
         src={imageUrl}
         alt="bg"
@@ -223,29 +212,26 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
         draggable={false}
       />
 
-      {/* 상단 그라데이션(화면용) */}
+      {/* 상단/하단 그라데이션(미리보기) */}
       <div
         className="absolute top-0 left-0 w-full"
         style={{
           height: "43.24%",
-          background:
-            "linear-gradient(180deg, rgba(3, 17, 39, 0.66) 0%, rgba(6, 25, 63, 0.66) 51.5%, rgba(8, 32, 85, 0.00) 100%)",
+          background: "linear-gradient(180deg, rgba(3, 17, 39, 0.66) 0%, rgba(6, 25, 63, 0.66) 51.5%, rgba(8, 32, 85, 0.00) 100%)",
           pointerEvents: "none",
         }}
       />
-      {/* 하단 그라데이션(화면용) */}
       <div
         className="absolute left-0 w-full"
         style={{
           top: "77.51%",
           height: "22.48%",
-          background:
-            "linear-gradient(0deg, rgba(0, 0, 0, 0.66) 0%, rgba(8, 32, 85, 0.00) 100%)",
+          background: "linear-gradient(0deg, rgba(0, 0, 0, 0.66) 0%, rgba(8, 32, 85, 0.00) 100%)",
           pointerEvents: "none",
         }}
       />
 
-      {/* 장식 이미지(편집 화면에도 표시해서 WYSIWYG 맞춤) */}
+      {/* (선택) 편집 화면에서도 장식 표시해 WYSIWYG 맞추기 */}
       <img
         src="/assets/template_back/event/4to7/ver2/subtract.png"
         alt="season"
@@ -256,7 +242,7 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
       />
       <img
         src="/assets/template_back/event/4to7/ver2/star.png"
-        alt="star1"
+        alt="s1"
         className="absolute select-none pointer-events-none"
         style={{ left: `${611 / WANT_W * 100}%`, top: `${300 / WANT_H * 100}%`, width: `${201 / WANT_W * 100}%`, height: `${201 / WANT_H * 100}%` }}
         draggable={false}
@@ -264,7 +250,7 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
       />
       <img
         src="/assets/template_back/event/4to7/ver2/star.png"
-        alt="star2"
+        alt="s2"
         className="absolute select-none pointer-events-none"
         style={{ left: `${37 / WANT_W * 100}%`, top: `${570 / WANT_H * 100}%`, width: `${176 / WANT_W * 100}%`, height: `${176 / WANT_H * 100}%` }}
         draggable={false}
@@ -272,7 +258,7 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
       />
       <img
         src="/assets/template_back/event/4to7/ver2/star.png"
-        alt="star3"
+        alt="s3"
         className="absolute select-none pointer-events-none"
         style={{ left: `${76 / WANT_W * 100}%`, top: `${154 / WANT_H * 100}%`, width: `${124 / WANT_W * 100}%`, height: `${124 / WANT_H * 100}%` }}
         draggable={false}
@@ -280,7 +266,7 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
       />
       <img
         src="/assets/template_back/event/4to7/ver2/star.png"
-        alt="star4"
+        alt="s4"
         className="absolute select-none pointer-events-none"
         style={{ left: `${831 / WANT_W * 100}%`, top: `${128 / WANT_H * 100}%`, width: `${127 / WANT_W * 100}%`, height: `${127 / WANT_H * 100}%` }}
         draggable={false}
@@ -295,7 +281,7 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
         crossOrigin="anonymous"
       />
 
-      {/* 텍스트 블록(Template2 스타일) */}
+      {/* 텍스트 */}
       <div
         className="absolute w-[80.14%] text-white text-center"
         style={{ top: `${(365 / WANT_H) * 48}%`, left: "50%", transform: "translateX(-50%)" }}
@@ -308,16 +294,13 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
           className={`editable-text blinking-cursor text-center break-keep relative ${isCaptured ? "no-blinking" : ""}`}
           style={{
             color: "#FFF",
-            fontFeatureSettings: "'case' on",
             fontFamily: "SeoulNamsanB",
             fontSize: `${80 * (365 / 1024)}px`,
-            fontStyle: "normal",
             fontWeight: 400,
             lineHeight: `${100 * (365 / 1024)}px`,
             whiteSpace: "pre-line",
             paddingBottom: "3vw",
           }}
-          data-html2canvas-ignore={isCaptured ? "true" : "false"}
         >
           {editTopText}
         </p>
@@ -329,29 +312,23 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
           className={`editable-text blinking-cursor text-center break-keep relative ${isCaptured ? "no-blinking" : ""}`}
           style={{
             color: "#FFF",
-            fontFeatureSettings: "'case' on",
             fontFamily: "Pretendard",
             fontSize: `${60 * (365 / 1024)}px`,
-            fontStyle: "normal",
             fontWeight: 550,
             lineHeight: `${64 * (365 / 1024)}px`,
             whiteSpace: "pre-line",
           }}
-          data-html2canvas-ignore={isCaptured ? "true" : "false"}
         >
           {editBotText}
         </p>
       </div>
 
       <div
-        className="absolute w-full text-white text-center break-keep left-1/2 transform -translate-x-1/2"
+        className="absolute w-full text-white text-center left-1/2 transform -translate-x-1/2"
         style={{
           bottom: `${(638 / WANT_H) * 14}%`,
-          color: "#FFF",
-          fontFeatureSettings: "'case' on",
           fontFamily: "Pretendard",
           fontSize: `${48 * (365 / 1024)}px`,
-          fontStyle: "normal",
           fontWeight: 300,
           lineHeight: `${55 * (365 / 1024)}px`,
         }}
@@ -360,7 +337,6 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
         <p ref={roadRef}>{roadName}</p>
       </div>
 
-      {/* 합성용 숨김 캔버스 */}
       <canvas ref={canvasRef} style={{ display: "none" }} />
     </div>
   );

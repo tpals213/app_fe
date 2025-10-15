@@ -1,4 +1,4 @@
-// src/components/.../Template1.jsx
+// src/pages/Ads/template/event/4to7/Template1.jsx
 import React, { useEffect, useRef, useCallback } from "react";
 import "../../../../../styles/templateFont.css";
 import "../../../../../styles/templateText.css";
@@ -8,7 +8,7 @@ const WANT_W = 1024;
 const WANT_H = 1792;
 const KEY = "template_event_4to7_1";
 
-// --- utils (Template5와 동일) -------------------------------------------------
+// --- utils -------------------------------------------------
 function loadImage(src) {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -42,7 +42,6 @@ function drawLineWithLetterSpacing(ctx, line, x, y, align, letterSpacing) {
     startX += ctx.measureText(ch).width + ls;
   }
 }
-// DOM → Canvas 텍스트 복제
 function drawTextFromDOM(ctx, el, containerRect) {
   const text = el?.textContent ?? "";
   if (!text) return;
@@ -103,7 +102,6 @@ function drawTextFromDOM(ctx, el, containerRect) {
   }
   ctx.restore();
 }
-// object-fit: cover 재현
 function drawCoverToViewFrame(ctx, img, viewW, viewH) {
   const naturalW = img.width, naturalH = img.height;
   const scale = Math.max(viewW / naturalW, viewH / naturalH);
@@ -113,7 +111,7 @@ function drawCoverToViewFrame(ctx, img, viewW, viewH) {
   const sy = Math.max(0, Math.floor((naturalH - sh) / 2));
   ctx.drawImage(img, sx, sy, sw, sh, 0, 0, viewW, viewH);
 }
-// --------------------------------------------------------------------
+// -----------------------------------------------------------
 
 const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
   const rootRef = useRef(null);
@@ -126,32 +124,29 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
 
   const { editTopText, editBotText, handleTop, handleBot } = useTextExtraction(text);
 
-  // Template5 정석: useCallback으로 exportAsImage 고정, deps 최소화
-  const exportAsImage = useCallback(async (opts = {}) => {
+  const exportAsImage = useCallback(async () => {
     if (!imageUrl) throw new Error("imageUrl is empty");
     if (document.fonts?.ready) { try { await document.fonts.ready; } catch {} }
 
-    const containerRect = rootRef.current.getBoundingClientRect();
-    const viewW = containerRect.width;
-    const viewH = containerRect.height;
+    const rect = rootRef.current.getBoundingClientRect();
+    const viewW = rect.width;
+    const viewH = rect.height;
 
     const dpr = Math.max(1, Math.floor(window.devicePixelRatio || 1));
     const canvas = canvasRef.current || document.createElement("canvas");
     const ctx = canvas.getContext("2d");
 
-    // 출력 해상도
     canvas.width = Math.round(WANT_W * dpr);
     canvas.height = Math.round(WANT_H * dpr);
 
-    // 화면 → 저장 스케일 (aspect-ratio 동일 전제)
     const scale = WANT_W / viewW;
     ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
 
-    // 1) 배경 (object-fit: cover)
+    // 1) 배경
     const img = await loadImage(imageUrl);
     drawCoverToViewFrame(ctx, img, viewW, viewH);
 
-    // 2) 상단 그라데이션 (템플릿1 값)
+    // 2) 상단/하단 그라데이션 (Template1 값)
     {
       const h1 = viewH * 0.4324;
       const g = ctx.createLinearGradient(0, 0, 0, h1);
@@ -159,7 +154,6 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
       g.addColorStop(1, "rgba(8, 32, 85, 0.00)");
       ctx.fillStyle = g; ctx.fillRect(0, 0, viewW, h1);
     }
-    // 3) 하단 그라데이션 (템플릿1 값)
     {
       const bottomTop = (1450 / WANT_H) * viewH;
       const h2 = viewH * 0.1908;
@@ -169,23 +163,21 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
       ctx.fillStyle = g; ctx.fillRect(0, bottomTop, viewW, h2);
     }
 
-    // 4) 텍스트 합성 (DOM 좌표/스타일 반영)
-    drawTextFromDOM(ctx, topRef.current, containerRect);
-    drawTextFromDOM(ctx, bodyRef.current, containerRect);
-    drawTextFromDOM(ctx, storeRef.current, containerRect);
-    drawTextFromDOM(ctx, roadRef.current, containerRect);
+    // 3) 텍스트
+    drawTextFromDOM(ctx, topRef.current, rect);
+    drawTextFromDOM(ctx, bodyRef.current, rect);
+    drawTextFromDOM(ctx, storeRef.current, rect);
+    drawTextFromDOM(ctx, roadRef.current, rect);
 
     return canvas.toDataURL("image/jpeg", 0.92);
   }, [imageUrl]);
 
-  // 전역 등록 (Template5와 동일) — 스와이프 파일의 키 조건과 일치
   useEffect(() => {
-    if (!window.__templateExports) window.__templateExports = {};
+    window.__templateExports ??= {};
     window.__templateExports[KEY] = exportAsImage;
     return () => { delete window.__templateExports[KEY]; };
-  }, [exportAsImage]); // ✅ 경고 해결
+  }, [exportAsImage]);
 
-  // 화면 렌더 (Template5 레이아웃 패턴 사용)
   return (
     <div
       id={KEY}
@@ -198,7 +190,7 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
         overflow: "hidden",
       }}
     >
-      {/* 배경 이미지(편집 화면) */}
+      {/* 편집 미리보기용 배경 */}
       <img
         src={imageUrl}
         alt="bg"
@@ -207,29 +199,26 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
         draggable={false}
       />
 
-      {/* 상단 그라데이션(화면) */}
+      {/* 상단/하단 그라데이션(미리보기) */}
       <div
         className="absolute top-0 left-0 w-full"
         style={{
           height: "43.24%",
-          background:
-            "linear-gradient(180deg, rgba(2, 2, 2, 0.40) 0%, rgba(8, 32, 85, 0.00) 100%)",
+          background: "linear-gradient(180deg, rgba(2, 2, 2, 0.40) 0%, rgba(8, 32, 85, 0.00) 100%)",
           pointerEvents: "none",
         }}
       />
-      {/* 하단 그라데이션(화면) */}
       <div
         className="absolute left-0 w-full"
         style={{
           top: `${(1450 / WANT_H) * 100}%`,
           height: "19.08%",
-          background:
-            "linear-gradient(180deg, rgba(41, 41, 41, 0.00) 0%, rgba(0, 0, 0, 0.40) 100%)",
+          background: "linear-gradient(180deg, rgba(41, 41, 41, 0.00) 0%, rgba(0, 0, 0, 0.40) 100%)",
           pointerEvents: "none",
         }}
       />
 
-      {/* 텍스트 블록들 (템플릿1 스타일) */}
+      {/* 텍스트 */}
       <div
         className="absolute w-[80.5%]"
         style={{ top: `${(160 / WANT_H) * 90}%`, left: `${(70 / WANT_W) * 100}%` }}
@@ -242,16 +231,13 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
           className={`editable-text blinking-cursor text-left break-keep relative ${isCaptured ? "no-blinking" : ""}`}
           style={{
             color: "#FFF",
-            fontFeatureSettings: "'case' on",
             fontFamily: "Pretendard",
             fontSize: `${90 * (431 / 1024)}px`,
             lineHeight: `${95 * (431 / 1024)}px`,
-            fontStyle: "normal",
             fontWeight: 800,
             whiteSpace: "pre-line",
             paddingBottom: "4.5vw",
           }}
-          data-html2canvas-ignore={isCaptured ? "true" : "false"}
         >
           {editTopText}
         </p>
@@ -263,15 +249,12 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
           className={`editable-text blinking-cursor text-left break-keep relative ${isCaptured ? "no-blinking" : ""}`}
           style={{
             color: "#FFF",
-            fontFeatureSettings: "'case' on",
             fontFamily: "Pretendard",
             fontSize: `${64 * (431 / 1024)}px`,
-            fontStyle: "normal",
             fontWeight: 550,
             lineHeight: `${70 * (431 / 1024)}px`,
             whiteSpace: "pre-line",
           }}
-          data-html2canvas-ignore={isCaptured ? "true" : "false"}
         >
           {editBotText}
         </p>
@@ -283,10 +266,7 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
           bottom: `${(100 / WANT_H) * 100}%`,
           fontSize: `${39 * (431 / 1024)}px`,
           lineHeight: `${43 * (431 / 1024)}px`,
-          color: "rgba(255, 255, 255, 1)",
-          fontFeatureSettings: "'case' on",
           fontFamily: "Pretendard",
-          fontStyle: "normal",
           fontWeight: 500,
         }}
       >
@@ -294,7 +274,6 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
         <p ref={roadRef}>{roadName}</p>
       </div>
 
-      {/* 합성용 숨김 캔버스 */}
       <canvas ref={canvasRef} style={{ display: "none" }} />
     </div>
   );
