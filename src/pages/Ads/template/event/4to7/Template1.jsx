@@ -1,5 +1,5 @@
-// src/components/.../Template1.jsx
-import React, { useEffect, useRef, useCallback } from "react";
+// src/pages/Ads/template/event/4to7/Template1.jsx
+import React, { useEffect, useRef, useCallback, useState } from "react";
 import "../../../../../styles/templateFont.css";
 import "../../../../../styles/templateText.css";
 import useTextExtraction from "../../../../../hooks/useTextExtraction";
@@ -7,7 +7,7 @@ import useTextExtraction from "../../../../../hooks/useTextExtraction";
 const WANT_W = 1024;
 const WANT_H = 1792;
 
-/* -------------------- utils (Template5 스타일) -------------------- */
+/* -------------------- utils (same as Template5) -------------------- */
 function loadImage(src) {
   return new Promise((resolve, reject) => {
     if (!src) return reject(new Error("empty src"));
@@ -42,7 +42,7 @@ function drawLineWithLetterSpacing(ctx, line, x, y, align, letterSpacing) {
     startX += ctx.measureText(ch).width + ls;
   }
 }
-// DOM → Canvas 텍스트 복제 (Template5 동일)
+// DOM → Canvas 텍스트 복제
 function drawTextFromDOM(ctx, el, containerRect) {
   const text = el?.textContent ?? "";
   if (!text) return;
@@ -113,13 +113,15 @@ function drawCoverToViewFrame(ctx, img, viewW, viewH) {
   const sy = Math.max(0, Math.floor((naturalH - sh) / 2));
   ctx.drawImage(img, sx, sy, sw, sh, 0, 0, viewW, viewH);
 }
-/* ---------------------------------------------------------------- */
+/* ------------------------------------------------------------------ */
 
 const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
   const rootRef = useRef(null);
   const canvasRef = useRef(null);
 
-  // 텍스트 요소 refs (제목/본문/하단 두 줄)
+  const [finalImage, setFinalImage] = useState(null); // ✅ Result/공유용
+
+  // 텍스트 refs
   const topRef = useRef(null);
   const bodyRef = useRef(null);
   const storeRef = useRef(null);
@@ -127,7 +129,7 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
 
   const { editTopText, editBotText, handleTop, handleBot } = useTextExtraction(text);
 
-  // Template5와 동일: RN에서 호출할 내보내기 함수
+  // 저장/공유용 export 함수 (Template5 패턴)
   const exportAsImage = useCallback(async () => {
     if (!imageUrl) throw new Error("imageUrl is empty");
     if (document.fonts?.ready) { try { await document.fonts.ready; } catch {} }
@@ -140,28 +142,27 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     const canvas = canvasRef.current || document.createElement("canvas");
     const ctx = canvas.getContext("2d");
 
-    // 출력 해상도 (원본 고정)
+    // 출력 해상도 고정
     canvas.width = Math.round(WANT_W * dpr);
     canvas.height = Math.round(WANT_H * dpr);
 
-    // 화면 → 저장 스케일 (aspectRatio로 이미 동일 비율을 유지한다고 가정)
+    // 화면→저장 스케일 (aspectRatio 유지 전제)
     const scale = WANT_W / viewW;
     ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
 
-    // 1) 배경 이미지 (object-fit: cover)
+    // 1) 배경 이미지
     const img = await loadImage(imageUrl);
     drawCoverToViewFrame(ctx, img, viewW, viewH);
 
-    // 2) 상단 그라데이션 (Template1 시안값)
+    // 2) 상단 그라데이션 (43.24%)
     {
-      const h1 = viewH * 0.4324; // 43.24%
+      const h1 = viewH * 0.4324;
       const g = ctx.createLinearGradient(0, 0, 0, h1);
       g.addColorStop(0, "rgba(2, 2, 2, 0.40)");
       g.addColorStop(1, "rgba(8, 32, 85, 0.00)");
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, viewW, h1);
     }
-
     // 3) 하단 그라데이션 (top: 1450/1792, height: 19.08%)
     {
       const bottomTop = (1450 / WANT_H) * viewH;
@@ -173,23 +174,42 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
       ctx.fillRect(0, bottomTop, viewW, h2);
     }
 
-    // 4) 텍스트 (DOM 좌표/스타일 그대로 복제)
+    // 4) 텍스트 (DOM 좌표/스타일 그대로)
     drawTextFromDOM(ctx, topRef.current, containerRect);
     drawTextFromDOM(ctx, bodyRef.current, containerRect);
     drawTextFromDOM(ctx, storeRef.current, containerRect);
     drawTextFromDOM(ctx, roadRef.current, containerRect);
 
-    // 결과 반환 (jpeg 권장)
     return canvas.toDataURL("image/jpeg", 0.92);
-  }, [imageUrl]);
+  }, [imageUrl]); // ✅ 텍스트는 DOM에서 읽으므로 의존성 불필요
 
-  // onSave에서 호출할 수 있도록 등록 (Template5와 동일 패턴)
+  // export 함수 등록 (onSave/공유에서 호출)
   useEffect(() => {
-    const key = "template_event_4to7_1"; // 템플릿1 고유 키
-    if (!window.__templateExports) window.__templateExports = {};
+    const key = "template_event_4to7_1";
+    window.__templateExports ??= {};
     window.__templateExports[key] = exportAsImage;
     return () => { delete window.__templateExports[key]; };
   }, [exportAsImage]);
+
+  // 편집할 때마다 미리보기도 갱신 + 외부에서 쉽게 꺼내 쓸 수 있게 저장
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      try {
+        // 폰트 로딩 대기
+        if (document.fonts?.ready) { try { await document.fonts.ready; } catch {} }
+        const dataUrl = await exportAsImage(); // DOM 최신 상태를 반영
+        if (!alive) return;
+        setFinalImage(dataUrl);
+        const key = "template_event_4to7_1";
+        window.__templateLastDataURL ??= {};
+        window.__templateLastDataURL[key] = dataUrl; // ✅ result 화면/공유에서 바로 사용 가능
+      } catch (e) {
+        console.error("[Template1] preview render failed:", e);
+      }
+    })();
+    // 텍스트/가게명/주소 변경 시 재합성
+  }, [exportAsImage, editTopText, editBotText, storeName, roadName]);
 
   /* -------------------- 화면 렌더 -------------------- */
   return (
@@ -200,11 +220,11 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
       style={{
         width: "100%",
         aspectRatio: `${WANT_W} / ${WANT_H}`,
-        background: "#6A57FF", // 로딩/여백 배경
+        background: "#6A57FF",
         overflow: "hidden",
       }}
     >
-      {/* 편집용 배경 이미지 (화면에서만 보임) */}
+      {/* 편집용 배경 이미지(화면) */}
       <img
         src={imageUrl}
         alt="bg"
@@ -213,7 +233,7 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
         draggable={false}
       />
 
-      {/* 상단 그라데이션(화면용) */}
+      {/* 상단 그라데이션(화면) */}
       <div
         className="absolute top-0 left-0 w-full"
         style={{
@@ -223,8 +243,7 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
           pointerEvents: "none",
         }}
       />
-
-      {/* 하단 그라데이션(화면용) */}
+      {/* 하단 그라데이션(화면) */}
       <div
         className="absolute left-0 w-full"
         style={{
@@ -236,14 +255,10 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
         }}
       />
 
-      {/* 텍스트 블록 (Template1 원래 위치/스타일 유지) */}
+      {/* 제목/본문 */}
       <div
         className="absolute w-[80.5%]"
-        style={{
-          // 원 코드의 특이 보정(*90%)을 그대로 유지
-          top: `${(160 / WANT_H) * 90}%`,
-          left: `${(70 / WANT_W) * 100}%`,
-        }}
+        style={{ top: `${(160 / WANT_H) * 90}%`, left: `${(70 / WANT_W) * 100}%` }}
       >
         <p
           ref={topRef}
@@ -266,7 +281,6 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
         >
           {editTopText}
         </p>
-
         <p
           ref={bodyRef}
           contentEditable
@@ -289,7 +303,7 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
         </p>
       </div>
 
-      {/* 하단 매장/도로명 (가운데 정렬) */}
+      {/* 하단 매장/도로명 */}
       <div
         className="absolute w-full text-white text-center break-keep left-1/2 transform -translate-x-1/2"
         style={{
