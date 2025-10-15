@@ -8,7 +8,7 @@ const WANT_W = 1024;
 const WANT_H = 1792;
 const KEY = "template_event_4to7_2";
 
-// --- utils -------------------------------------------------
+/* ---------- utils (Template5 동일 + 오프스크린 강제 레이아웃) ---------- */
 function loadImage(src) {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -44,7 +44,7 @@ function drawLineWithLetterSpacing(ctx, line, x, y, align, letterSpacing) {
 }
 function drawTextFromDOM(ctx, el, containerRect) {
   const text = el?.textContent ?? "";
-  if (!text) return;
+  if (!text || !el) return;
   const cs = getComputedStyle(el);
   const fontStyle = cs.fontStyle || "normal";
   const fontWeight = cs.fontWeight || "400";
@@ -111,7 +111,40 @@ function drawCoverToViewFrame(ctx, img, viewW, viewH) {
   const sy = Math.max(0, Math.floor((naturalH - sh) / 2));
   ctx.drawImage(img, sx, sy, sw, sh, 0, 0, viewW, viewH);
 }
-// -----------------------------------------------------------
+async function withForcedLayout(rootEl, wantW, wantH, fn) {
+  if (!rootEl) return fn({ width: wantW, height: wantH, left: 0, top: 0 });
+  const prev = {
+    position: rootEl.style.position,
+    left: rootEl.style.left,
+    top: rootEl.style.top,
+    width: rootEl.style.width,
+    height: rootEl.style.height,
+    visibility: rootEl.style.visibility,
+    transform: rootEl.style.transform,
+  };
+  try {
+    rootEl.style.position = "fixed";
+    rootEl.style.left = "-100000px";
+    rootEl.style.top = "0";
+    rootEl.style.width = `${wantW}px`;
+    rootEl.style.height = `${wantH}px`;
+    rootEl.style.visibility = "hidden";
+    rootEl.style.transform = "none";
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+    const rect = rootEl.getBoundingClientRect();
+    const safeRect = {
+      width: rect.width || wantW,
+      height: rect.height || wantH,
+      left: rect.left || 0,
+      top: rect.top || 0,
+    };
+    return await fn(safeRect);
+  } finally {
+    Object.assign(rootEl.style, prev);
+  }
+}
+/* ---------------------------------------------------------------------- */
 
 const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
   const rootRef = useRef(null);
@@ -128,67 +161,63 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     if (!imageUrl) throw new Error("imageUrl is empty");
     if (document.fonts?.ready) { try { await document.fonts.ready; } catch {} }
 
-    const rect = rootRef.current.getBoundingClientRect();
-    const viewW = rect.width;
-    const viewH = rect.height;
-
     const dpr = Math.max(1, Math.floor(window.devicePixelRatio || 1));
     const canvas = canvasRef.current || document.createElement("canvas");
     const ctx = canvas.getContext("2d");
-
     canvas.width = Math.round(WANT_W * dpr);
     canvas.height = Math.round(WANT_H * dpr);
 
-    const scale = WANT_W / viewW;
-    ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+    return await withForcedLayout(rootRef.current, WANT_W, WANT_H, async (rect) => {
+      const viewW = rect.width, viewH = rect.height;
+      ctx.setTransform(dpr * (WANT_W / viewW), 0, 0, dpr * (WANT_W / viewW), 0, 0);
 
-    // 1) 배경
-    const img = await loadImage(imageUrl);
-    drawCoverToViewFrame(ctx, img, viewW, viewH);
+      // 1) 배경
+      const img = await loadImage(imageUrl);
+      drawCoverToViewFrame(ctx, img, viewW, viewH);
 
-    // 2) 상/하단 그라데이션(Template2 값)
-    {
-      const hTop = viewH * 0.4324;
-      const g = ctx.createLinearGradient(0, 0, 0, hTop);
-      g.addColorStop(0, "rgba(3, 17, 39, 0.66)");
-      g.addColorStop(0.515, "rgba(6, 25, 63, 0.66)");
-      g.addColorStop(1, "rgba(8, 32, 85, 0.00)");
-      ctx.fillStyle = g; ctx.fillRect(0, 0, viewW, hTop);
-    }
-    {
-      const y2 = viewH * 0.7751;
-      const h2 = viewH * 0.2248;
-      const g = ctx.createLinearGradient(0, y2 + h2, 0, y2);
-      g.addColorStop(0, "rgba(0, 0, 0, 0.66)");
-      g.addColorStop(1, "rgba(8, 32, 85, 0.00)");
-      ctx.fillStyle = g; ctx.fillRect(0, y2, viewW, h2);
-    }
+      // 2) 상/하단 그라데이션
+      {
+        const hTop = viewH * 0.4324;
+        const g = ctx.createLinearGradient(0, 0, 0, hTop);
+        g.addColorStop(0, "rgba(3, 17, 39, 0.66)");
+        g.addColorStop(0.515, "rgba(6, 25, 63, 0.66)");
+        g.addColorStop(1, "rgba(8, 32, 85, 0.00)");
+        ctx.fillStyle = g; ctx.fillRect(0, 0, viewW, hTop);
+      }
+      {
+        const y2 = viewH * 0.7751;
+        const h2 = viewH * 0.2248;
+        const g = ctx.createLinearGradient(0, y2 + h2, 0, y2);
+        g.addColorStop(0, "rgba(0, 0, 0, 0.66)");
+        g.addColorStop(1, "rgba(8, 32, 85, 0.00)");
+        ctx.fillStyle = g; ctx.fillRect(0, y2, viewW, h2);
+      }
 
-    // 3) 장식 이미지 합성 (동일 출처 기준)
-    const seasonImg = await loadImage("/assets/template_back/event/4to7/ver2/subtract.png");
-    const starImg   = await loadImage("/assets/template_back/event/4to7/ver2/star.png");
-    const groupImg  = await loadImage("/assets/template_back/event/4to7/ver2/star2.png");
+      // 3) 장식 리소스 합성(동일 출처 가정)
+      const seasonImg = await loadImage("/assets/template_back/event/4to7/ver2/subtract.png");
+      const starImg   = await loadImage("/assets/template_back/event/4to7/ver2/star.png");
+      const groupImg  = await loadImage("/assets/template_back/event/4to7/ver2/star2.png");
+      ctx.drawImage(seasonImg, 0, 0, 1024, 422);
+      ctx.drawImage(starImg, 611, 300, 201, 201);
+      ctx.drawImage(starImg,  37, 570, 176, 176);
+      ctx.drawImage(starImg,  76, 154, 124, 124);
+      ctx.drawImage(starImg, 831, 128, 127, 127);
+      ctx.drawImage(groupImg, 449.44, 56.16, 222.8, 216.93);
 
-    ctx.drawImage(seasonImg, 0, 0, 1024, 422);
-    ctx.drawImage(starImg, 611, 300, 201, 201);
-    ctx.drawImage(starImg,  37, 570, 176, 176);
-    ctx.drawImage(starImg,  76, 154, 124, 124);
-    ctx.drawImage(starImg, 831, 128, 127, 127);
-    ctx.drawImage(groupImg, 449.44, 56.16, 222.8, 216.93);
+      // 4) 텍스트
+      drawTextFromDOM(ctx, topRef.current, rect);
+      drawTextFromDOM(ctx, bodyRef.current, rect);
+      drawTextFromDOM(ctx, storeRef.current, rect);
+      drawTextFromDOM(ctx, roadRef.current, rect);
 
-    // 4) 텍스트
-    drawTextFromDOM(ctx, topRef.current, rect);
-    drawTextFromDOM(ctx, bodyRef.current, rect);
-    drawTextFromDOM(ctx, storeRef.current, rect);
-    drawTextFromDOM(ctx, roadRef.current, rect);
-
-    return canvas.toDataURL("image/jpeg", 0.92);
+      return canvas.toDataURL("image/jpeg", 0.92);
+    });
   }, [imageUrl]);
 
   useEffect(() => {
     window.__templateExports ??= {};
     window.__templateExports[KEY] = exportAsImage;
-    return () => { delete window.__templateExports[KEY]; };
+    // ❗ cleanup에서 삭제하지 않음
   }, [exportAsImage]);
 
   return (
@@ -203,7 +232,7 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
         overflow: "hidden",
       }}
     >
-      {/* 편집 미리보기 배경 */}
+      {/* 미리보기 배경 */}
       <img
         src={imageUrl}
         alt="bg"
@@ -212,12 +241,13 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
         draggable={false}
       />
 
-      {/* 상단/하단 그라데이션(미리보기) */}
+      {/* 상/하단 그라데이션(미리보기) */}
       <div
         className="absolute top-0 left-0 w-full"
         style={{
           height: "43.24%",
-          background: "linear-gradient(180deg, rgba(3, 17, 39, 0.66) 0%, rgba(6, 25, 63, 0.66) 51.5%, rgba(8, 32, 85, 0.00) 100%)",
+          background:
+            "linear-gradient(180deg, rgba(3, 17, 39, 0.66) 0%, rgba(6, 25, 63, 0.66) 51.5%, rgba(8, 32, 85, 0.00) 100%)",
           pointerEvents: "none",
         }}
       />
@@ -226,12 +256,13 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
         style={{
           top: "77.51%",
           height: "22.48%",
-          background: "linear-gradient(0deg, rgba(0, 0, 0, 0.66) 0%, rgba(8, 32, 85, 0.00) 100%)",
+          background:
+            "linear-gradient(0deg, rgba(0, 0, 0, 0.66) 0%, rgba(8, 32, 85, 0.00) 100%)",
           pointerEvents: "none",
         }}
       />
 
-      {/* (선택) 편집 화면에서도 장식 표시해 WYSIWYG 맞추기 */}
+      {/* (선택) 편집 화면 WYSIWYG용 장식들 */}
       <img
         src="/assets/template_back/event/4to7/ver2/subtract.png"
         alt="season"

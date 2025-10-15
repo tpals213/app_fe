@@ -8,7 +8,7 @@ const WANT_W = 1024;
 const WANT_H = 1792;
 const KEY = "template_event_4to7_1";
 
-// --- utils -------------------------------------------------
+/* ---------- utils (Template5 동일 + 오프스크린 강제 레이아웃) ---------- */
 function loadImage(src) {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -44,7 +44,7 @@ function drawLineWithLetterSpacing(ctx, line, x, y, align, letterSpacing) {
 }
 function drawTextFromDOM(ctx, el, containerRect) {
   const text = el?.textContent ?? "";
-  if (!text) return;
+  if (!text || !el) return;
   const cs = getComputedStyle(el);
   const fontStyle = cs.fontStyle || "normal";
   const fontWeight = cs.fontWeight || "400";
@@ -111,7 +111,43 @@ function drawCoverToViewFrame(ctx, img, viewW, viewH) {
   const sy = Math.max(0, Math.floor((naturalH - sh) / 2));
   ctx.drawImage(img, sx, sy, sw, sh, 0, 0, viewW, viewH);
 }
-// -----------------------------------------------------------
+/** 비가시 슬라이드에서도 강제로 레이아웃되도록 하는 헬퍼 */
+async function withForcedLayout(rootEl, wantW, wantH, fn) {
+  if (!rootEl) return fn({ width: wantW, height: wantH, left: 0, top: 0 });
+  const prev = {
+    position: rootEl.style.position,
+    left: rootEl.style.left,
+    top: rootEl.style.top,
+    width: rootEl.style.width,
+    height: rootEl.style.height,
+    visibility: rootEl.style.visibility,
+    transform: rootEl.style.transform,
+  };
+  try {
+    rootEl.style.position = "fixed";
+    rootEl.style.left = "-100000px";
+    rootEl.style.top = "0";
+    rootEl.style.width = `${wantW}px`;
+    rootEl.style.height = `${wantH}px`;
+    rootEl.style.visibility = "hidden";
+    rootEl.style.transform = "none";
+
+    // 다음 프레임까지 한 번 대기(레이아웃 보장)
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+    const rect = rootEl.getBoundingClientRect();
+    const safeRect = {
+      width: rect.width || wantW,
+      height: rect.height || wantH,
+      left: rect.left || 0,
+      top: rect.top || 0,
+    };
+    return await fn(safeRect);
+  } finally {
+    Object.assign(rootEl.style, prev);
+  }
+}
+/* ---------------------------------------------------------------------- */
 
 const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
   const rootRef = useRef(null);
@@ -128,54 +164,51 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     if (!imageUrl) throw new Error("imageUrl is empty");
     if (document.fonts?.ready) { try { await document.fonts.ready; } catch {} }
 
-    const rect = rootRef.current.getBoundingClientRect();
-    const viewW = rect.width;
-    const viewH = rect.height;
-
     const dpr = Math.max(1, Math.floor(window.devicePixelRatio || 1));
     const canvas = canvasRef.current || document.createElement("canvas");
     const ctx = canvas.getContext("2d");
-
     canvas.width = Math.round(WANT_W * dpr);
     canvas.height = Math.round(WANT_H * dpr);
 
-    const scale = WANT_W / viewW;
-    ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+    return await withForcedLayout(rootRef.current, WANT_W, WANT_H, async (rect) => {
+      const viewW = rect.width, viewH = rect.height;
+      ctx.setTransform(dpr * (WANT_W / viewW), 0, 0, dpr * (WANT_W / viewW), 0, 0);
 
-    // 1) 배경
-    const img = await loadImage(imageUrl);
-    drawCoverToViewFrame(ctx, img, viewW, viewH);
+      // 1) 배경
+      const img = await loadImage(imageUrl);
+      drawCoverToViewFrame(ctx, img, viewW, viewH);
 
-    // 2) 상단/하단 그라데이션 (Template1 값)
-    {
-      const h1 = viewH * 0.4324;
-      const g = ctx.createLinearGradient(0, 0, 0, h1);
-      g.addColorStop(0, "rgba(2, 2, 2, 0.40)");
-      g.addColorStop(1, "rgba(8, 32, 85, 0.00)");
-      ctx.fillStyle = g; ctx.fillRect(0, 0, viewW, h1);
-    }
-    {
-      const bottomTop = (1450 / WANT_H) * viewH;
-      const h2 = viewH * 0.1908;
-      const g = ctx.createLinearGradient(0, bottomTop, 0, bottomTop + h2);
-      g.addColorStop(0, "rgba(41, 41, 41, 0.00)");
-      g.addColorStop(1, "rgba(0, 0, 0, 0.40)");
-      ctx.fillStyle = g; ctx.fillRect(0, bottomTop, viewW, h2);
-    }
+      // 2) 상/하단 그라데이션
+      {
+        const h1 = viewH * 0.4324;
+        const g = ctx.createLinearGradient(0, 0, 0, h1);
+        g.addColorStop(0, "rgba(2, 2, 2, 0.40)");
+        g.addColorStop(1, "rgba(8, 32, 85, 0.00)");
+        ctx.fillStyle = g; ctx.fillRect(0, 0, viewW, h1);
+      }
+      {
+        const bottomTop = (1450 / WANT_H) * viewH;
+        const h2 = viewH * 0.1908;
+        const g = ctx.createLinearGradient(0, bottomTop, 0, bottomTop + h2);
+        g.addColorStop(0, "rgba(41, 41, 41, 0.00)");
+        g.addColorStop(1, "rgba(0, 0, 0, 0.40)");
+        ctx.fillStyle = g; ctx.fillRect(0, bottomTop, viewW, h2);
+      }
 
-    // 3) 텍스트
-    drawTextFromDOM(ctx, topRef.current, rect);
-    drawTextFromDOM(ctx, bodyRef.current, rect);
-    drawTextFromDOM(ctx, storeRef.current, rect);
-    drawTextFromDOM(ctx, roadRef.current, rect);
+      // 3) 텍스트
+      drawTextFromDOM(ctx, topRef.current, rect);
+      drawTextFromDOM(ctx, bodyRef.current, rect);
+      drawTextFromDOM(ctx, storeRef.current, rect);
+      drawTextFromDOM(ctx, roadRef.current, rect);
 
-    return canvas.toDataURL("image/jpeg", 0.92);
+      return canvas.toDataURL("image/jpeg", 0.92);
+    });
   }, [imageUrl]);
 
   useEffect(() => {
     window.__templateExports ??= {};
     window.__templateExports[KEY] = exportAsImage;
-    return () => { delete window.__templateExports[KEY]; };
+    // ❗ cleanup에서 삭제하지 마세요 (스와이프 언마운트 시 공유 타이밍 깨짐)
   }, [exportAsImage]);
 
   return (
@@ -190,7 +223,6 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
         overflow: "hidden",
       }}
     >
-      {/* 편집 미리보기용 배경 */}
       <img
         src={imageUrl}
         alt="bg"
