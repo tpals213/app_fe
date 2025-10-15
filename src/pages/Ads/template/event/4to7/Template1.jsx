@@ -1,4 +1,4 @@
-// src/pages/Ads/template/event/4to7/Template1.jsx
+// src/components/.../Template1.jsx
 import React, { useEffect, useRef, useCallback } from "react";
 import "../../../../../styles/templateFont.css";
 import "../../../../../styles/templateText.css";
@@ -8,10 +8,9 @@ const WANT_W = 1024;
 const WANT_H = 1792;
 const KEY = "template_event_4to7_1";
 
-/* -------------------- utils (Template5와 동일 스타일) -------------------- */
+// --- utils (Template5와 동일) -------------------------------------------------
 function loadImage(src) {
   return new Promise((resolve, reject) => {
-    if (!src) return reject(new Error("empty src"));
     const img = new Image();
     img.crossOrigin = "anonymous";
     img.onload = () => resolve(img);
@@ -104,7 +103,7 @@ function drawTextFromDOM(ctx, el, containerRect) {
   }
   ctx.restore();
 }
-// object-fit: cover 재현 (viewW × viewH 프레임에 딱 채우기)
+// object-fit: cover 재현
 function drawCoverToViewFrame(ctx, img, viewW, viewH) {
   const naturalW = img.width, naturalH = img.height;
   const scale = Math.max(viewW / naturalW, viewH / naturalH);
@@ -114,25 +113,21 @@ function drawCoverToViewFrame(ctx, img, viewW, viewH) {
   const sy = Math.max(0, Math.floor((naturalH - sh) / 2));
   ctx.drawImage(img, sx, sy, sw, sh, 0, 0, viewW, viewH);
 }
-/* ------------------------------------------------------------------ */
+// --------------------------------------------------------------------
 
 const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
   const rootRef = useRef(null);
   const canvasRef = useRef(null);
 
-  // 텍스트 refs
   const topRef = useRef(null);
   const bodyRef = useRef(null);
   const storeRef = useRef(null);
   const roadRef = useRef(null);
 
-  // 최신 export 함수를 보관해 '한 번 등록' + 최신 실행 보장
-  const latestFnRef = useRef(null);
-
   const { editTopText, editBotText, handleTop, handleBot } = useTextExtraction(text);
 
-  // 저장/공유용 export 함수
-  const exportAsImage = useCallback(async () => {
+  // Template5 정석: useCallback으로 exportAsImage 고정, deps 최소화
+  const exportAsImage = useCallback(async (opts = {}) => {
     if (!imageUrl) throw new Error("imageUrl is empty");
     if (document.fonts?.ready) { try { await document.fonts.ready; } catch {} }
 
@@ -144,80 +139,53 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     const canvas = canvasRef.current || document.createElement("canvas");
     const ctx = canvas.getContext("2d");
 
-    // 출력 해상도 고정
+    // 출력 해상도
     canvas.width = Math.round(WANT_W * dpr);
     canvas.height = Math.round(WANT_H * dpr);
 
-    // 화면→저장 스케일 (aspectRatio 유지 전제)
+    // 화면 → 저장 스케일 (aspect-ratio 동일 전제)
     const scale = WANT_W / viewW;
     ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
 
-    // 1) 배경 이미지
+    // 1) 배경 (object-fit: cover)
     const img = await loadImage(imageUrl);
     drawCoverToViewFrame(ctx, img, viewW, viewH);
 
-    // 2) 상단 그라데이션 (43.24%)
+    // 2) 상단 그라데이션 (템플릿1 값)
     {
       const h1 = viewH * 0.4324;
       const g = ctx.createLinearGradient(0, 0, 0, h1);
       g.addColorStop(0, "rgba(2, 2, 2, 0.40)");
       g.addColorStop(1, "rgba(8, 32, 85, 0.00)");
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, viewW, h1);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, viewW, h1);
     }
-    // 3) 하단 그라데이션 (top: 1450/1792, height: 19.08%)
+    // 3) 하단 그라데이션 (템플릿1 값)
     {
       const bottomTop = (1450 / WANT_H) * viewH;
       const h2 = viewH * 0.1908;
       const g = ctx.createLinearGradient(0, bottomTop, 0, bottomTop + h2);
       g.addColorStop(0, "rgba(41, 41, 41, 0.00)");
       g.addColorStop(1, "rgba(0, 0, 0, 0.40)");
-      ctx.fillStyle = g;
-      ctx.fillRect(0, bottomTop, viewW, h2);
+      ctx.fillStyle = g; ctx.fillRect(0, bottomTop, viewW, h2);
     }
 
-    // 4) 텍스트 (DOM 좌표/스타일 그대로)
+    // 4) 텍스트 합성 (DOM 좌표/스타일 반영)
     drawTextFromDOM(ctx, topRef.current, containerRect);
     drawTextFromDOM(ctx, bodyRef.current, containerRect);
     drawTextFromDOM(ctx, storeRef.current, containerRect);
     drawTextFromDOM(ctx, roadRef.current, containerRect);
 
     return canvas.toDataURL("image/jpeg", 0.92);
-  }, [imageUrl]); // 텍스트는 DOM에서 읽으므로 의존성 불필요
+  }, [imageUrl]);
 
-  // 최신 함수 ref 갱신
+  // 전역 등록 (Template5와 동일) — 스와이프 파일의 키 조건과 일치
   useEffect(() => {
-    latestFnRef.current = exportAsImage;
-  }, [exportAsImage]);
-
-  // 전역 등록은 1회만. 호출 시 최신 ref 실행 (키 고정)
-  useEffect(() => {
-    window.__templateExports ??= {};
-    window.__templateExports[KEY] = async () => {
-      if (!latestFnRef.current) throw new Error("export fn not ready");
-      return await latestFnRef.current();
-    };
+    if (!window.__templateExports) window.__templateExports = {};
+    window.__templateExports[KEY] = exportAsImage;
     return () => { delete window.__templateExports[KEY]; };
-  }, []);
+  }, [exportAsImage]); // ✅ 경고 해결
 
-  // 편집 변화 시마다 최신 합성본을 전역에 저장(팝업/공유/Result에서 즉시 사용)
-  useEffect(() => {
-    let alive = true;
-    (async () => {
-      try {
-        if (document.fonts?.ready) { try { await document.fonts.ready; } catch {} }
-        const dataUrl = await exportAsImage();
-        if (!alive) return;
-        window.__templateLastDataURL ??= {};
-        window.__templateLastDataURL[KEY] = dataUrl;
-      } catch (e) {
-        console.error("[Template1] preview compose failed:", e);
-      }
-    })();
-    // 텍스트/가게명/주소 변경 시 재합성
-  }, [exportAsImage, editTopText, editBotText, storeName, roadName]);
-
-  /* -------------------- 화면 렌더 (Template5 스타일) -------------------- */
+  // 화면 렌더 (Template5 레이아웃 패턴 사용)
   return (
     <div
       id={KEY}
@@ -230,7 +198,7 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
         overflow: "hidden",
       }}
     >
-      {/* 편집용 배경 이미지(화면) */}
+      {/* 배경 이미지(편집 화면) */}
       <img
         src={imageUrl}
         alt="bg"
@@ -261,7 +229,7 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
         }}
       />
 
-      {/* 제목/본문 */}
+      {/* 텍스트 블록들 (템플릿1 스타일) */}
       <div
         className="absolute w-[80.5%]"
         style={{ top: `${(160 / WANT_H) * 90}%`, left: `${(70 / WANT_W) * 100}%` }}
@@ -309,7 +277,6 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
         </p>
       </div>
 
-      {/* 하단 매장/도로명 */}
       <div
         className="absolute w-full text-white text-center break-keep left-1/2 transform -translate-x-1/2"
         style={{
