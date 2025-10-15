@@ -1,260 +1,171 @@
-// src/components/.../Template1.jsx
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import "../../../../../styles/templateFont.css";
 import "../../../../../styles/templateText.css";
 import useTextExtraction from "../../../../../hooks/useTextExtraction";
 
-// ---- 출력 해상도(정사각형) -----------------------------------
-const WANT_W = 1024;
-const WANT_H = 1024;
-
-// ---- utils ---------------------------------------------------
-function loadImage(src) {
-    return new Promise((resolve, reject) => {
-        if (!src) return reject(new Error("empty src"));
-        const img = new Image();
-        img.crossOrigin = "anonymous";
-        img.onload = () => resolve(img);
-        img.onerror = reject;
-        img.src = src;
-    });
-}
-const px = (v) => {
-    const n = parseFloat(v);
-    return Number.isFinite(n) ? n : 0;
-};
-function measureWithLetterSpacing(ctx, text, letterSpacing) {
-    if (!text) return 0;
-    const base = ctx.measureText(text).width;
-    const ls = Number.isFinite(letterSpacing) ? letterSpacing : 0;
-    return base + Math.max(0, text.length - 1) * ls;
-}
-function drawLineWithLetterSpacing(ctx, line, x, y, align, letterSpacing) {
-    const ls = Number.isFinite(letterSpacing) ? letterSpacing : 0;
-    let startX = x;
-    if (align === "center" || align === "right") {
-        const w = measureWithLetterSpacing(ctx, line, ls);
-        if (align === "center") startX = x - w / 2;
-        else if (align === "right") startX = x - w;
-    }
-    for (let i = 0; i < line.length; i++) {
-        const ch = line[i];
-        ctx.fillText(ch, startX, y);
-        startX += ctx.measureText(ch).width + ls;
-    }
-}
-// DOM 텍스트를 캔버스에 동일 렌더
-function drawTextFromDOM(ctx, el, containerRect) {
-    const text = el?.textContent ?? "";
-    if (!text) return;
-
-    const cs = getComputedStyle(el);
-    const fontStyle = cs.fontStyle || "normal";
-    const fontWeight = cs.fontWeight || "400";
-    const fontSize = cs.fontSize || "16px";
-    const fontFamily = cs.fontFamily || "sans-serif";
-    const textAlign = (cs.textAlign || "left").toLowerCase();
-    const color = cs.color || "rgba(255,255,255,1)";
-    const opacity = cs.opacity != null ? Number(cs.opacity) : 1;
-    const letterSpacing = cs.letterSpacing === "normal" ? 0 : px(cs.letterSpacing);
-    let lineHeight = cs.lineHeight === "normal" ? 0 : px(cs.lineHeight);
-
-    ctx.save();
-    ctx.globalAlpha = opacity;
-    ctx.fillStyle = color;
-    ctx.font = `${fontStyle} ${fontWeight} ${fontSize} ${fontFamily}`;
-    ctx.textBaseline = "alphabetic";
-
-    const r = el.getBoundingClientRect();
-    const cx = containerRect.left, cy = containerRect.top;
-    const boxLeft = r.left - cx;
-    const boxTop = r.top - cy;
-    const boxWidth = r.width;
-
-    const xLeft = boxLeft;
-    const xCenter = boxLeft + boxWidth / 2;
-    const xRight = boxLeft + boxWidth;
-
-    const m = ctx.measureText("Mg");
-    const ascent = m.actualBoundingBoxAscent || px(fontSize) * 0.8;
-    const computedLineHeight = lineHeight || Math.max(px(fontSize) * 1.2, ascent * 1.2);
-    let y = boxTop + ascent;
-
-    const rawLines = String(text).split(/\n/);
-    const lines = [];
-    for (const raw of rawLines) {
-        const words = raw.split(" ");
-        let cur = "";
-        for (let i = 0; i < words.length; i++) {
-            const test = cur ? cur + " " + words[i] : words[i];
-            const w = measureWithLetterSpacing(ctx, test, letterSpacing);
-            if (w <= boxWidth) cur = test;
-            else { if (cur) lines.push(cur); cur = words[i]; }
-        }
-        lines.push(cur);
-    }
-
-    let baseX;
-    if (textAlign === "left") baseX = xLeft;
-    else if (textAlign === "right") baseX = xRight;
-    else baseX = xCenter;
-
-    for (const line of lines) {
-        drawLineWithLetterSpacing(ctx, line, baseX, y, textAlign, letterSpacing);
-        y += computedLineHeight;
-    }
-    ctx.restore();
-}
-// object-fit: cover
-function drawCoverToViewFrame(ctx, img, viewW, viewH) {
-    const naturalW = img.width, naturalH = img.height;
-    const scale = Math.max(viewW / naturalW, viewH / naturalH);
-    const sw = Math.round(viewW / scale);
-    const sh = Math.round(viewH / scale);
-    const sx = Math.max(0, Math.floor((naturalW - sw) / 2));
-    const sy = Math.max(0, Math.floor((naturalH - sh) / 2));
-    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, viewW, viewH);
-}
-
-// ---- Component ----------------------------------------------
 const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
-    const rootRef = useRef(null);
     const canvasRef = useRef(null);
+    const [finalImage, setFinalImage] = useState(null);
+    // console.log(weather)
+    // ✅ 크롭 영역 (원본 크기 유지)
 
-    // 텍스트 refs
-    const topRef = useRef(null);
-    const botRef = useRef(null);
-    const storeRef = useRef(null);
-    const roadRef = useRef(null);
+    // const topText = roadName.split(" ")[1] + " | " + tag + " | " + weather + " | " + weekday;
 
-    // 🔥 아이콘(미리보기용 DOM, 캔버스 합성에선 이미지로 그림)
-    const hotRef = useRef(null);
 
-    const { editTopText, editBotText, handleTop, handleBot } = useTextExtraction(text);
-
-    // 내보내기: 화면 좌표계를 기준으로 캔버스에서 직접 합성
-    const exportAsImage = async () => {
-        if (!imageUrl) throw new Error("imageUrl is empty");
-        if (document.fonts?.ready) { try { await document.fonts.ready; } catch { } }
-
-        const containerRect = rootRef.current.getBoundingClientRect();
-        const viewW = containerRect.width;
-        const viewH = containerRect.height;
-
-        const dpr = Math.max(1, Math.floor(window.devicePixelRatio || 1));
-        const canvas = canvasRef.current || document.createElement("canvas");
-        const ctx = canvas.getContext("2d");
-
-        // 출력 해상도 + 스케일 매핑
-        canvas.width = Math.round(WANT_W * dpr);
-        canvas.height = Math.round(WANT_H * dpr);
-        const scale = WANT_W / viewW; // aspectRatio 1:1 가정
-        ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
-
-        // 1) 배경 이미지 (cover)
-        const baseImg = await loadImage(imageUrl);
-        drawCoverToViewFrame(ctx, baseImg, viewW, viewH);
-
-        // 2) 상/하단 오버레이 PNG 합성
-        const topImg = await loadImage("/assets/template_back/event/1to1/ver1/back_top.png");
-        const btImg = await loadImage("/assets/template_back/event/1to1/ver1/back_bottom.png");
-        const topH = (423 / WANT_H) * viewH;
-        const btY = (804 / WANT_H) * viewH;
-        const btH = (220 / WANT_H) * viewH;
-        ctx.drawImage(topImg, 0, 0, viewW, topH);
-        ctx.drawImage(btImg, 0, btY, viewW, btH);
-
-        // 3) 🔥 아이콘 합성 (좌표/크기 비율 동일)
-        const hotImg = await loadImage("/assets/template_back/event/1to1/ver1/hot_icon.png");
-        const hotX = (699 / WANT_W) * viewW;
-        const hotY = (636 / WANT_H) * viewH;
-        const hotW = (234 / WANT_W) * viewW;
-        const hotH = (234 / WANT_H) * viewH;
-        ctx.drawImage(hotImg, hotX, hotY, hotW, hotH);
-
-        // 4) 텍스트(상단/본문/가게/도로명) → DOM 스타일/좌표 그대로
-        drawTextFromDOM(ctx, topRef.current, containerRect);
-        drawTextFromDOM(ctx, botRef.current, containerRect);
-        drawTextFromDOM(ctx, storeRef.current, containerRect);
-        drawTextFromDOM(ctx, roadRef.current, containerRect);
-
-        return canvas.toDataURL("image/png");
-    };
-
-    // 외부(onSave 등)에서 부를 수 있게 export 등록
     useEffect(() => {
-        const key = "template_event_1to1_1";
-        if (!window.__templateExports) window.__templateExports = {};
-        window.__templateExports[key] = exportAsImage;
-        return () => { delete window.__templateExports[key]; };
-    }, [imageUrl, editTopText, editBotText, storeName, roadName]);
+        if (!imageUrl) return;
 
-    // 화면 편집용 렌더(정사각형 비율 고정)
+        const loadImage = (src) => {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.src = src;
+                img.crossOrigin = "Anonymous";
+                img.onload = () => resolve(img);
+                img.onerror = reject;
+            });
+        };
+
+        Promise.all([
+            loadImage(imageUrl),
+            loadImage("/assets/template_back/event/1to1/ver1/hot_icon.png"),
+            loadImage("/assets/template_back/event/1to1/ver1/back_top.png"),
+            loadImage("/assets/template_back/event/1to1/ver1/back_bottom.png")
+        ]).then(([img, hotImg, topImg, btImg]) => {
+            const canvas = canvasRef.current;
+            const ctx = canvas.getContext("2d");
+
+            const targetWidth = 1024;
+            const targetHeight = 1024;
+            canvas.width = targetWidth;
+            canvas.height = targetHeight;
+
+            // 리사이징 및 크롭
+            const originalWidth = img.width;
+            const originalHeight = img.height;
+            const originalRatio = originalWidth / originalHeight;
+            const targetRatio = targetWidth / targetHeight;
+
+            let resizedWidth, resizedHeight;
+            if (originalRatio > targetRatio) {
+                resizedHeight = targetHeight;
+                resizedWidth = Math.round(originalWidth * (targetHeight / originalHeight));
+            } else {
+                resizedWidth = targetWidth;
+                resizedHeight = Math.round(originalHeight * (targetWidth / originalWidth));
+            }
+
+            const offscreenCanvas = document.createElement("canvas");
+            offscreenCanvas.width = resizedWidth;
+            offscreenCanvas.height = resizedHeight;
+            const offCtx = offscreenCanvas.getContext("2d");
+            offCtx.drawImage(img, 0, 0, resizedWidth, resizedHeight);
+
+            const cropX = Math.max(0, Math.round((resizedWidth - targetWidth) / 2));
+            const cropY = Math.max(0, Math.round((resizedHeight - targetHeight) / 2));
+
+            ctx.drawImage(
+                offscreenCanvas,
+                cropX, cropY, targetWidth, targetHeight,
+                0, 0, targetWidth, targetHeight
+            );
+
+            // 선 그리기 => 피그마에 없어서 임시 지우기
+            // ctx.beginPath();
+            // ctx.moveTo(targetWidth * (153 / 1024), targetHeight * (100 / 1024));
+            // ctx.lineTo(targetWidth * (874 / 1024), targetHeight * (100 / 1024));
+            // ctx.lineWidth = 4;
+            // ctx.strokeStyle = "#FFF";
+            // ctx.stroke();
+
+            // ctx.beginPath();
+            // ctx.moveTo(targetWidth * (153 / 1024), targetHeight * (188 / 1024));
+            // ctx.lineTo(targetWidth * (874 / 1024), targetHeight * (188 / 1024));
+            // ctx.lineWidth = 4;
+            // ctx.strokeStyle = "#FFF";
+            // ctx.stroke();
+
+            // 오버레이 요소 그리기 (비율 기반 위치 및 크기)
+            const hotX = targetWidth * (699 / 1024);
+            const hotY = targetHeight * (636 / 1024);
+            const hotW = targetWidth * (234 / 1024);
+            const hotH = targetHeight * (234 / 1024);
+
+            const topH = targetHeight * (423 / 1024);
+            const btY = targetHeight * (804 / 1024);
+            const btH = targetHeight * (220 / 1024);
+
+            ctx.drawImage(hotImg, hotX, hotY, hotW, hotH);
+            ctx.drawImage(topImg, 0, 0, targetWidth, topH);
+            ctx.drawImage(btImg, 0, btY, targetWidth, btH);
+
+            const finalImageUrl = canvas.toDataURL("image/png");
+            setFinalImage(finalImageUrl);
+        });
+    }, [imageUrl, text]);
+
+
+    // const extractTexts = (text) => {
+    //     let topText = "";
+    //     let bottomText = "";
+
+    //     // ✅ "제목 :", "내용 :"을 기준으로 나누기
+    //     const titleMatch = text.match(/제목\s*:\s*([^내용]*)/);
+    //     const contentMatch = text.match(/내용\s*:\s*(.*)/);
+
+    //     if (titleMatch) topText = titleMatch[1].trim(); // ✅ 제목 값만 가져옴
+    //     if (contentMatch) bottomText = contentMatch[1].trim(); // ✅ 내용 값만 가져옴
+
+    //     return { topText, bottomText };
+    // };
+
+    // const { topText, bottomText } = extractTexts(text);
+
+    // const [editTopText, setEditTopText] = useState(topText)
+    // const [editBotText, setEditBotText] = useState(bottomText)
+
+    // const handleTop = (e) => {
+    //     setEditTopText(e.target.innerText);
+    // };
+
+    // const handleBot = (e) => {
+    //     setEditBotText(e.target.innerText);
+    // };
+
+    const {
+        editTopText,
+        editBotText,
+        handleTop,
+        handleBot
+    } = useTextExtraction(text);
+
     return (
         <div
             id="template_event_1to1_1"
-            ref={rootRef}
             className="relative"
             style={{
-                width: "100%",
-                aspectRatio: `${WANT_W} / ${WANT_H}`,
-                background: "#2C1E5E",
-                overflow: "hidden",
+                background: "#2C1E5E"
             }}
         >
-            {/* 배경 이미지(편집용) */}
-            <img
-                src={imageUrl}
-                alt="bg"
-                crossOrigin="anonymous"
-                className="absolute inset-0 w-full h-full object-cover select-none pointer-events-none"
-                draggable={false}
-            />
+            {/* ✅ 최종 이미지 출력 */}
+            {finalImage ? (
+                <div className="photo-layer">
+                    <img
+                        src={finalImage}
+                        alt="Template 1"
+                        className="w-full h-full object-cover"
+                    />
+                </div>
+            ) : (
+                <p>이미지 로딩 중...</p>
+            )}
 
-            {/* 상단/하단 오버레이 PNG(편집용) */}
-            <img
-                src="/assets/template_back/event/1to1/ver1/back_top.png"
-                alt="top overlay"
-                crossOrigin="anonymous"
-                className="absolute left-0 w-full"
-                style={{ top: 0, height: `${(423 / WANT_H) * 100}%`, objectFit: "cover", pointerEvents: "none" }}
-                draggable={false}
-            />
-            <img
-                src="/assets/template_back/event/1to1/ver1/back_bottom.png"
-                alt="bottom overlay"
-                crossOrigin="anonymous"
-                className="absolute left-0 w-full"
-                style={{ top: `${(804 / WANT_H) * 100}%`, height: `${(220 / WANT_H) * 100}%`, objectFit: "cover", pointerEvents: "none" }}
-                draggable={false}
-            />
-
-            {/* 🔥 아이콘(편집용) */}
-            <img
-                ref={hotRef}
-                src="/assets/template_back/event/1to1/ver1/hot_icon.png"
-                alt="hot"
-                crossOrigin="anonymous"
-                className="absolute"
-                style={{
-                    left: `${(699 / WANT_W) * 100}%`,
-                    top: `${(636 / WANT_H) * 100}%`,
-                    width: `${(234 / WANT_W) * 100}%`,
-                    height: `${(234 / WANT_H) * 100}%`,
-                    objectFit: "contain",
-                    pointerEvents: "none"
-                }}
-                draggable={false}
-            />
-
-            {/* 상단 제목 + 본문 */}
-            <div className="absolute w-[77.73%] top-[13.3%] left-1/2 -translate-x-1/2 transform">
+            {/* ✅ 텍스트 오버레이 */}
+            <div className="absolute w-[77.73%] top-[13.3%] left-1/2 transform -translate-x-1/2">
                 <p
-                    ref={topRef}
                     contentEditable
                     suppressContentEditableWarning
                     onBlur={handleTop}
-                    className={`editable-text pb-1 blinking-cursor text-center break-keep relative ${isCaptured ? "no-blinking" : ""}`}
+                    className={`editable-text blinking-cursor text-center break-keep relative ${isCaptured ? "no-blinking" : ""}`}
                     style={{
                         color: "#FFF",
                         fontFeatureSettings: "'case' on",
@@ -264,13 +175,16 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         fontWeight: 600,
                         lineHeight: `${60 * (365 / 1080)}px`,
                         whiteSpace: "pre-line",
-                        textAlign: "center",
                     }}
+                    data-html2canvas-ignore={isCaptured ? "true" : "false"}
                 >
                     {editTopText}
                 </p>
+                {/* </div>
+
+
+            <div className="absolute w-[77.73%] top-[21%] left-1/2 transform -translate-x-1/2"> */}
                 <p
-                    ref={botRef}
                     contentEditable
                     suppressContentEditableWarning
                     onBlur={handleBot}
@@ -284,18 +198,19 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         fontWeight: 400,
                         lineHeight: `${85 * (365 / 1080)}px`,
                         whiteSpace: "pre-line",
-                        textAlign: "center",
                     }}
+                    data-html2canvas-ignore={isCaptured ? "true" : "false"}
                 >
                     {editBotText}
                 </p>
             </div>
 
-            {/* 하단 가게명/도로명 */}
-            <div className="absolute w-full" style={{ top: `${(870 / 1024) * 94}%`, left: "50%", transform: "translateX(-50%)" }}>
-                <p
-                    ref={storeRef}
-                    className="text-white text-center break-keep"
+
+
+            {/* ✅ 상하좌우 50px 더 큰 배경 div */}
+            <div className="absolute w-full"
+                style={{ top: `${(870 / 1024) * 94}%`, left: "50%", transform: "translateX(-50%)" }}>
+                <p className="text-white text-center break-keep"
                     style={{
                         color: "#FFF",
                         fontFeatureSettings: "'case' on",
@@ -305,15 +220,11 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         fontWeight: 600,
                         lineHeight: `${50 * (365 / 1024)}px`,
                         whiteSpace: "pre-line",
-                        paddingBottom: "0.5vw",
-                        textAlign: "center",
-                    }}
-                >
+                        paddingBottom: "0.5vw"
+                    }}>
                     {storeName}
                 </p>
-                <p
-                    ref={roadRef}
-                    className="text-white text-center break-keep"
+                <p className="text-white text-center break-keep"
                     style={{
                         color: "rgba(255, 255, 255, 0.80)",
                         fontFeatureSettings: "'case' on",
@@ -323,17 +234,18 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         fontWeight: 300,
                         lineHeight: `${50 * (365 / 1024)}px`,
                         whiteSpace: "pre-line",
-                        textAlign: "center",
-                    }}
-                >
+                    }}>
                     {roadName}
                 </p>
             </div>
 
-            {/* 합성용 숨김 캔버스 */}
+
+
+            {/* ✅ Canvas (숨김 처리) */}
             <canvas ref={canvasRef} style={{ display: "none" }} />
         </div>
     );
 };
 
+// ✅ default export 추가
 export default Template1;
