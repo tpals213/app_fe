@@ -173,9 +173,11 @@ const MyTicket = () => {
 
     useEffect(() => {
         const off = addAppMessageListener(async (msg) => {
-            if (!["SUBSCRIPTION_RESULT", "PURCHASE_RESULT"].includes(msg?.type)) return;
-
             setAppMsg(msg || {});
+
+            if (!["SUBSCRIPTION_RESULT", "PURCHASE_RESULT"].includes(msg?.type)) {
+                return;
+            }
 
             const p = msg.payload ?? {};
             const success = !!p.success;
@@ -294,6 +296,7 @@ const MyTicket = () => {
         sendToApp("START_SUBSCRIPTION", {
             product_id: productId,
         });
+        sendToApp("GET_IAPINFO")
     }
 
     // 구독 해지 버튼
