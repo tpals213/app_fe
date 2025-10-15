@@ -12,10 +12,7 @@ const MyPage = ({ data }) => {
     const storeBusinessNumber = localStorage.getItem("store_business_number")
     const userId = localStorage.getItem("user_id")
 
-    const [name, setName] = useState("기본 닉네임")
-    // const [phone, setPhone] = useState("")
-    // const [birth, setBirth] = useState("")
-    // const [gender, setGender] = useState("")
+    const [name, setName] = useState("")
     const [registerTag, setRegisterTag] = useState("")
     const [info, setInfo] = useState({})
     const [records, setRecords] = useState([]);
@@ -48,6 +45,9 @@ const MyPage = ({ data }) => {
         if (c === 12) return "연간";
         return "";
     })();
+
+    const hasName = !!(name && String(name).trim());
+    const tagText = (registerTag && String(registerTag).trim()) || "";
 
 
     useEffect(() => {
@@ -290,14 +290,11 @@ const MyPage = ({ data }) => {
                 <div className="flex justify-between items-center px-2">
                     <div>
                         <h2 className="text-2xl font-semibold pb-1">{data.store_name}</h2>
-                        <p className="text-sm text-gray-600">⦁ {name}</p>
-                        {/* <p className="text-sm text-gray-700">
-                            {formatPhone(phone)}
-                        </p> */}
-                        {/* <p className="text-sm text-gray-700">{gender}</p> */}
-                        {/* <p className="text-sm text-gray-700">{formatBirth(birth)}</p> */}
-                        <p className="text-sm text-gray-700">⦁ 등록한 업종 : {registerTag}</p>
-                        {/* <p className="text-sm text-gray-700">⦁ 등록한 채널 : 인스타그램, 블로그, 네이버밴드</p> */}
+                        {hasName && <p className="text-sm text-gray-600">⦁ {name}</p>}
+
+                        <p className="text-sm text-gray-700">
+                            ⦁ 등록한 업종 : {tagText || "없음"}
+                        </p>
                         <p className="text-sm text-gray-700">⦁ 등록한 채널 : {registeredChannels.length > 0 ? registeredChannels.join(", ") : "없음"}</p>
                     </div>
                     <div className="pr-4" onClick={moveMyInfo}>
