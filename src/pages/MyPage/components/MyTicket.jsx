@@ -32,6 +32,24 @@ const MyTicket = () => {
     const [appMsg, setAppMsg] = useState(null);
     const [isCancelling, setIsCancelling] = useState(false);
 
+    useEffect(() => {
+        const sendReady = () => {
+            window.ReactNativeWebView?.postMessage(JSON.stringify({ type: 'WEB_IAP_READY' }));
+        };
+        sendReady();
+
+        // iOS에서 history 변경/visibility 전환 시도 대비
+        window.addEventListener('pageshow', sendReady);
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') sendReady();
+        });
+
+        return () => {
+            window.removeEventListener('pageshow', sendReady);
+        };
+    }, []);
+
+
     const fetchPlans = async () => {
         try {
             const res = await axios.get(`${process.env.REACT_APP_FASTAPI_ADS_URL}/plan/list`);
