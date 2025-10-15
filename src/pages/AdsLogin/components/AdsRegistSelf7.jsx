@@ -1,14 +1,15 @@
 import React, { useState } from "react";
+// import { useNavigate } from "react-router-dom";
 import StepIndicator from "./detailComponents/StepIndicator";
 import CategorySelect from "../../../assets/components/CategorySelect";
 import { useCategories } from "../../../hooks/useCategories";
 import axios from 'axios';
-import { bs, ro } from "date-fns/locale";
+// import { bs, ro } from "date-fns/locale";
 
 const legendCls = "text-xs text-[#7864F9] px-1";
 
 const AdsRegistSelf7 = ({ onNext, canGoNext, seed, goToStep, targetStep8 }) => {
-
+    // const navigate = useNavigate();
     const [storeName] = useState(seed.storeName);
     const [registerTag, setRegisterTag] = useState("")
     const [zonecode] = useState(seed.zonecode);
@@ -43,7 +44,7 @@ const AdsRegistSelf7 = ({ onNext, canGoNext, seed, goToStep, targetStep8 }) => {
                 business_name: bsName,
                 business_number: bsNum, // 숫자만 10자리
                 register_tag: registerTag,
-                large_category_code: mainCategory !== "0" ? mainCategory: null,
+                large_category_code: mainCategory !== "0" ? mainCategory : null,
                 medium_category_code: subCategory !== "0" ? subCategory : null,
                 small_category_code: detailCategory !== "0" ? detailCategory : null,
                 status: "store_ok",
@@ -58,9 +59,12 @@ const AdsRegistSelf7 = ({ onNext, canGoNext, seed, goToStep, targetStep8 }) => {
             if (res?.data.success === true) {
                 // 성공 → Step4로
                 alert("성공")
+                // sns 입력 창으로 이동
+                goToStep(targetStep8);
+                // navigate("/ads/register?step=7", { replace: true });
                 // if (typeof targetStep8 === "number") goToStep(targetStep8);
             } else {
-                // 실패 → Self4로
+                // 실패 : 현재 페이지에
                 alert("실패")
             }
         } catch (err) {

@@ -148,7 +148,13 @@ export default function AdsRegister() {
         targetStep8: null,
       }
     },
-    { Component: Self7, props: { seed: self7Seed } },
+    {
+      Component: Self7,
+      props: {
+        seed: self7Seed,
+        targetStep8: null,
+      }
+    },
     // {
     //   Component: Store1,
     //   props: {
@@ -165,16 +171,18 @@ export default function AdsRegister() {
     { Component: Step9, props: { goToMain } },
   ];
 
-  //헬퍼
+  // 각 하위페이지의 index 조회
   const indexOf = (Cmp) => steps.findIndex((s) => s.Component === Cmp);
 
-  // ✅ target 인덱스 주입 (steps 선언 후에 안전하게 주입)
+  // goToStep(target)의 target에 인덱스 주입
+  // 각 step에서 다른 step들의 idx를 계산할 필요 없이 여기서 idx를 계산하여 이동을 시작할 페이지로 전달 (steps 선언 후에 안전하게 주입) 
   steps[indexOf(Step2)].props.targetSelf4 = indexOf(Self4);
   // steps[indexOf(Step3)].props.targetStore1 = indexOf(Store1);
   steps[indexOf(Self4)].props.targetSelf5 = indexOf(Self5);
   steps[indexOf(Self5)].props.targetSelf6 = indexOf(Self6);
   steps[indexOf(Self4)].props.targetSelf7 = indexOf(Self7);
   steps[indexOf(Self6)].props.targetStep8 = indexOf(Step8);
+  steps[indexOf(Self7)].props.targetStep8 = indexOf(Step8); // self7의 prop인 targetStep8에 Step8의 idx 주입 => goToStep(indexOf(Step8))하는 것과 동일
   // steps[indexOf(Self6)].props.targetSelf4 = indexOf(Self4);
   // steps[indexOf(Store1)].props.targetStore2 = indexOf(Store2);
 
@@ -186,6 +194,7 @@ export default function AdsRegister() {
       self4: indexOf(Self4),
       self5: indexOf(Self5),
       self6: indexOf(Self6),
+      self7: indexOf(Self7),
       step8: indexOf(Step8),
       step9: indexOf(Step9),
     }),
@@ -268,6 +277,8 @@ export default function AdsRegister() {
         onClick={() => {
           if (steps[stepIndex].Component === Store1) {
             setStepIndex(indexOf(Step3));
+          } else if (steps[stepIndex].Component === Self7) {
+            setStepIndex(indexOf(Self4))
           } else {
             setStepIndex((prev) => Math.max(prev - 1, 0));
           }

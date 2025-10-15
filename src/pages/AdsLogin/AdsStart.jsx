@@ -117,7 +117,7 @@ const AdsStart = () => {
             } else if (status === "approved") {
               navigate("/ads/register?step=2", { replace: true });
             } else if (status === "store_ok") {
-              navigate("/ads/register?step=6", { replace: true });
+              navigate("/ads/register?step=7", { replace: true });
             } else {
               navigate("/ads/register", { replace: true });
             }
