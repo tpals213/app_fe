@@ -8,7 +8,7 @@ const WANT_W = 1024;
 const WANT_H = 1792;
 const KEY = "template_event_4to7_1";
 
-/* -------------------- utils (Template5 스타일 + 안전 폴백) -------------------- */
+/* -------------------- utils (Template5와 동일 스타일) -------------------- */
 function loadImage(src) {
   return new Promise((resolve, reject) => {
     if (!src) return reject(new Error("empty src"));
@@ -19,42 +19,16 @@ function loadImage(src) {
     img.src = src;
   });
 }
-
-// iOS WKWebView CORS/ATS 우회: fetch→blob→dataURL→Image
-async function loadImageSafe(src) {
-  try {
-    return await loadImage(src);
-  } catch (e) {
-    const res = await fetch(src, { credentials: "omit", cache: "no-store" });
-    if (!res.ok) throw e;
-    const blob = await res.blob();
-    const dataUrl = await new Promise((ok, no) => {
-      const fr = new FileReader();
-      fr.onload = () => ok(fr.result);
-      fr.onerror = no;
-      fr.readAsDataURL(blob);
-    });
-    return await new Promise((ok, no) => {
-      const img = new Image();
-      img.onload = () => ok(img);
-      img.onerror = no;
-      img.src = dataUrl;
-    });
-  }
-}
-
 const px = (v) => {
   const n = parseFloat(v);
   return Number.isFinite(n) ? n : 0;
 };
-
 function measureWithLetterSpacing(ctx, text, letterSpacing) {
   if (!text) return 0;
   const base = ctx.measureText(text).width;
   const ls = Number.isFinite(letterSpacing) ? letterSpacing : 0;
   return base + Math.max(0, text.length - 1) * ls;
 }
-
 function drawLineWithLetterSpacing(ctx, line, x, y, align, letterSpacing) {
   const ls = Number.isFinite(letterSpacing) ? letterSpacing : 0;
   let startX = x;
@@ -69,12 +43,10 @@ function drawLineWithLetterSpacing(ctx, line, x, y, align, letterSpacing) {
     startX += ctx.measureText(ch).width + ls;
   }
 }
-
 // DOM → Canvas 텍스트 복제
 function drawTextFromDOM(ctx, el, containerRect) {
   const text = el?.textContent ?? "";
   if (!text) return;
-
   const cs = getComputedStyle(el);
   const fontStyle = cs.fontStyle || "normal";
   const fontWeight = cs.fontWeight || "400";
@@ -132,8 +104,7 @@ function drawTextFromDOM(ctx, el, containerRect) {
   }
   ctx.restore();
 }
-
-// object-fit: cover 재현 (viewW×viewH 프레임에 딱 채우기)
+// object-fit: cover 재현 (viewW × viewH 프레임에 딱 채우기)
 function drawCoverToViewFrame(ctx, img, viewW, viewH) {
   const naturalW = img.width, naturalH = img.height;
   const scale = Math.max(viewW / naturalW, viewH / naturalH);
@@ -160,20 +131,14 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
 
   const { editTopText, editBotText, handleTop, handleBot } = useTextExtraction(text);
 
-  // 저장/공유용 export 함수 (숨김/언마운트/0×0 방어 + 이미지 로드 안전)
+  // 저장/공유용 export 함수
   const exportAsImage = useCallback(async () => {
     if (!imageUrl) throw new Error("imageUrl is empty");
     if (document.fonts?.ready) { try { await document.fonts.ready; } catch {} }
 
-    const r = rootRef.current?.getBoundingClientRect?.();
-    // 숨김/언마운트 등으로 0×0이면 캐시 폴백
-    if (!r || r.width <= 0 || r.height <= 0) {
-      const last = window.__templateLastDataURL?.[KEY];
-      if (last) return last;
-      // 캐시도 없다면 최소 사이즈로 강제 합성 시도
-    }
-    const viewW = (r?.width || WANT_W);
-    const viewH = (r?.height || WANT_H);
+    const containerRect = rootRef.current.getBoundingClientRect();
+    const viewW = containerRect.width;
+    const viewH = containerRect.height;
 
     const dpr = Math.max(1, Math.floor(window.devicePixelRatio || 1));
     const canvas = canvasRef.current || document.createElement("canvas");
@@ -187,8 +152,8 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     const scale = WANT_W / viewW;
     ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
 
-    // 1) 배경 이미지 (안전 로더)
-    const img = await loadImageSafe(imageUrl);
+    // 1) 배경 이미지
+    const img = await loadImage(imageUrl);
     drawCoverToViewFrame(ctx, img, viewW, viewH);
 
     // 2) 상단 그라데이션 (43.24%)
@@ -212,34 +177,27 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     }
 
     // 4) 텍스트 (DOM 좌표/스타일 그대로)
-    const containerRect = r || { left: 0, top: 0, width: viewW, height: viewH };
     drawTextFromDOM(ctx, topRef.current, containerRect);
     drawTextFromDOM(ctx, bodyRef.current, containerRect);
     drawTextFromDOM(ctx, storeRef.current, containerRect);
     drawTextFromDOM(ctx, roadRef.current, containerRect);
 
     return canvas.toDataURL("image/jpeg", 0.92);
-  }, [imageUrl]);
+  }, [imageUrl]); // 텍스트는 DOM에서 읽으므로 의존성 불필요
 
   // 최신 함수 ref 갱신
   useEffect(() => {
     latestFnRef.current = exportAsImage;
   }, [exportAsImage]);
 
-  // 전역 등록 (1회). 호출 시 최신 ref 실행 + 실패 시 캐시 폴백 → 공유/저장 항상 가능
+  // 전역 등록은 1회만. 호출 시 최신 ref 실행 (키 고정)
   useEffect(() => {
     window.__templateExports ??= {};
     window.__templateExports[KEY] = async () => {
-      try {
-        if (latestFnRef.current) return await latestFnRef.current();
-      } catch (e) {
-        console.warn("[Template1] live export failed, fallback to last:", e);
-      }
-      const last = window.__templateLastDataURL?.[KEY];
-      if (last) return last;
-      throw new Error("No export function and no last dataURL");
+      if (!latestFnRef.current) throw new Error("export fn not ready");
+      return await latestFnRef.current();
     };
-    // 언마운트해도 등록은 유지 (다른 화면에서 공유 눌러도 동작)
+    return () => { delete window.__templateExports[KEY]; };
   }, []);
 
   // 편집 변화 시마다 최신 합성본을 전역에 저장(팝업/공유/Result에서 즉시 사용)
@@ -259,7 +217,7 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     // 텍스트/가게명/주소 변경 시 재합성
   }, [exportAsImage, editTopText, editBotText, storeName, roadName]);
 
-  /* -------------------- 화면 렌더 (Template5 형식) -------------------- */
+  /* -------------------- 화면 렌더 (Template5 스타일) -------------------- */
   return (
     <div
       id={KEY}
