@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import Icon from "../../../assets/image/icon/wizMarket_icon.png";
 import kakao from "../../../assets/image/login/kakao_icon.png";
 import google from "../../../assets/image/login/google_icon.png";
@@ -15,6 +15,8 @@ const AdsRegistStep1 = ({ isOK, onNext, session, isAuthed, loading, error }) => 
     // ✅ 화면에 결과를 보여줄 로컬 상태
     // const [lastResult, setLastResult] = useState(null);     // SIGNIN_RESULT / SIGNOUT_RESULT
     // const [debugSends, setDebugSends] = useState([]);       // SEND_DEBUG 로그(최근 10개)
+
+    const jumpedRef = useRef(false);
 
     // ✅ App → Web 메시지 수신 (SIGNIN_RESULT / SIGNOUT_RESULT / SEND_DEBUG)
     useEffect(() => {
@@ -42,6 +44,18 @@ const AdsRegistStep1 = ({ isOK, onNext, session, isAuthed, loading, error }) => 
         window.addEventListener("message", onMsg);
         return () => window.removeEventListener("message", onMsg);
     }, []);
+
+
+
+    // ✅ SNS 로그인 성공 시 자동으로 다음 단계로 이동
+    useEffect(() => {
+        // isAuthed(이미 로그인됨) 또는 이번 스텝에서 로그인 성공(isOK)
+        if (!jumpedRef.current && (isAuthed || isOK)) {
+            jumpedRef.current = true;
+            onNext?.();
+        }
+    }, [isAuthed, isOK, onNext]);
+
 
     // ✅ 공통 전송 함수: provider로 START_SIGNIN 보냄
     const startSignin = (provider) => {

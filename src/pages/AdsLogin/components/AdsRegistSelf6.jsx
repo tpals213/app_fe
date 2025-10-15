@@ -38,26 +38,48 @@ const AdsRegistSelf6 = ({
     // }, [shop, setMainCategory, setSubCategory, setDetailCategory]);
 
     const onSubmit = async () => {
+        // ✅ 입력 검증은 loading 세팅 전에
+        if (!bsName || !bsNum || !registerTag) {
+            window.alert("반드시 모든 항목을 입력해주세요.");
+            return;
+        }
         if (loading) return;
         setLoading(true);
 
-        try {
-            if (enabled) {
-                alert("반드시 모든 항목을 입력해주세요.");
-                return;
-            }
+        const DUP_MSG =
+            "이미 등록된 매장입니다.\n매장명과 주소가 맞는지 확인해주세요.\n매장은 한 개의 아이디만 등록 가능합니다.\n재검색 해주세요";
 
+        const isDuplicateError = (err, data) => {
+            // 서버가 409 반환
+            if (err?.response?.status === 409) return true;
+
+            // 메시지 기반 탐지(1062 Duplicate)
+            const msg =
+                err?.response?.data?.detail ||
+                err?.response?.data?.message ||
+                err?.message ||
+                data?.detail ||
+                data?.message ||
+                "";
+            if (/1062|duplicate|중복/i.test(String(msg))) return true;
+
+            // { available:false, reason:'duplicate' } 형태
+            if (data?.available === false && /duplicate|중복/i.test(String(data?.reason || data?.message || ""))) {
+                return true;
+            }
+            return false;
+        };
+
+        try {
             const payload = {
                 user_id: Number(localStorage.getItem("user_id")),
                 business_name: bsName,
-                business_number: bsNum, // 숫자만 10자리
+                business_number: bsNum,
                 register_tag: registerTag,
                 store_business_number: shop?.STORE_BUSINESS_NUMBER,
                 road_name: shop?.ROAD_NAME || "",
                 status: "store_ok",
             };
-
-
 
             const res = await axios.post(
                 `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/store/register`,
@@ -65,22 +87,39 @@ const AdsRegistSelf6 = ({
                 { headers: { "Content-Type": "application/json" } }
             );
 
-            if (res?.data === true) {
-                // 성공 → Step4로
-                setStoreBusinessNumber(shop?.STORE_BUSINESS_NUMBER)
+            // ✅ 성공
+            if (res?.data === true || res?.data?.available === true) {
+                setStoreBusinessNumber(shop?.STORE_BUSINESS_NUMBER);
                 if (typeof targetStep8 === "number") goToStep(targetStep8);
-            } else {
-                // 실패 → Self4로
-                if (typeof targetSelf4 === "number") goToStep(targetSelf4);
+                return;
             }
+
+            // ❗ 실패(200이지만 중복 신호)
+            if (res?.data?.available === false || isDuplicateError(null, res?.data)) {
+                window.confirm(DUP_MSG);
+                return;
+            }
+
+            // 그 외 일반 실패 → 기존 플로우
+            if (typeof targetSelf4 === "number") goToStep(targetSelf4);
+
         } catch (err) {
             console.error("매장 정보 등록 오류:", err);
-            alert(`매장 정보 등록 중 오류:\n${err?.response?.data?.detail || err.message}`);
-            if (typeof targetSelf4 === "number") goToStep(targetSelf4);
+
+            // ❗ 서버 에러 중 중복
+            if (isDuplicateError(err)) {
+                window.confirm(DUP_MSG);
+                goToStep(targetSelf4);
+            } else {
+                window.alert(`매장 정보 등록 중 오류:\n${err?.response?.data?.detail || err.message}`);
+                if (typeof targetSelf4 === "number") goToStep(targetSelf4);
+            }
         } finally {
             setLoading(false);
         }
     };
+
+
 
 
     return (

@@ -58,7 +58,6 @@ const AdsRegistSelf7 = ({ setStoreBusinessNumber, seed, goToStep, targetStep8 })
 
             if (res?.data.success === true) {
                 // 성공 → Step4로
-                alert("성공")
                 setStoreBusinessNumber(res.data.store_business_number)
                 // sns 입력 창으로 이동
                 goToStep(targetStep8);

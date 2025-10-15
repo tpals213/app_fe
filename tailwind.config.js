@@ -17,7 +17,9 @@ module.exports = {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    require("@tailwindcss/line-clamp"), // ← 추가
+  ],
   variants: {
     extend: {
       scrollbar: ['rounded'],
