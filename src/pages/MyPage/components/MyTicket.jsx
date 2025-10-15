@@ -11,6 +11,24 @@ import PaymentHistory from "./MyPaymentHistory";
 import MyTokenHistory from "./MyTokenHistory";
 import { sendToApp, addAppMessageListener } from "../../../bridges/appBridge";
 
+function waitAppMessage(filterFn, timeoutMs = 8000) {
+    return new Promise((resolve, reject) => {
+        const off = addAppMessageListener((msg) => {
+            try {
+                if (filterFn(msg)) {
+                    clearTimeout(timer);
+                    off?.();
+                    resolve(msg);
+                }
+            } catch { }
+        });
+        const timer = setTimeout(() => {
+            off?.();
+            reject(new Error(`waitAppMessage timeout ${timeoutMs}ms`));
+        }, timeoutMs);
+    });
+}
+
 const MyTicket = () => {
     const navigate = useNavigate();
     // const location = useLocation();
@@ -30,6 +48,7 @@ const MyTicket = () => {
     const [paymentList, setPaymentList] = useState([]);
     const [isPurchasing, setIsPurchasing] = useState(false);
     const [appMsg, setAppMsg] = useState(null);
+    const [stateMsg, setStateMsg] = useState(null);
     const [isCancelling, setIsCancelling] = useState(false);
 
     useEffect(() => {
@@ -277,10 +296,15 @@ const MyTicket = () => {
     }
 
 
+    async function requestIapInfoSimple(timeoutMs = 8000) {
+        sendToApp("GET_IAPINFO");
+        const msg = await waitAppMessage((m) => m?.type === "IAPINFO", timeoutMs);
+        return msg.payload ?? msg;
+    }
 
 
     // 결제 버튼
-    const onPurchase = () => {
+    const onPurchase = async () => {
         if (allSelectedItems.length === 0) {
             alert("구매할 항목을 선택해주세요.");
             return;
@@ -296,7 +320,14 @@ const MyTicket = () => {
         sendToApp("START_SUBSCRIPTION", {
             product_id: productId,
         });
-        sendToApp("GET_IAPINFO")
+
+        try {
+            const info = await requestIapInfoSimple(10000); // 10초 타임아웃 예시
+            console.log("[IAPINFO]", info);
+            setStateMsg({ type: "IAPINFO", payload: info }); // 화면에 띄우고 싶으면
+        } catch (e) {
+            console.warn("IAPINFO timeout/error:", e);
+        }
     }
 
     // 구독 해지 버튼
@@ -486,7 +517,8 @@ const MyTicket = () => {
                         </button>
                         {showBizInfo && (
                             <div className="pt-2 space-y-0.5 text-xs">
-                                {appMsg ? JSON.stringify(appMsg, null, 2) : ""}
+                                {appMsg ? JSON.stringify(appMsg, null, 2) : "1"}
+                                {stateMsg ? JSON.stringify(appMsg, null, 2) : "2"}
 
                                 <p> · 대표이사 : 정용관 | 사업자등록번호 : 113-86-30615</p>
                                 <p> · 주소 : 서울시 영등포구 영등포동8가 92 knk 디지털타워 606호</p>
