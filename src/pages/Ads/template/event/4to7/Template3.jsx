@@ -1,247 +1,232 @@
+// src/components/.../Template3.jsx
 import React, { useEffect, useRef, useState } from "react";
-import "../../../../../styles/templateFont.css"
-import "../../../../../styles/templateText.css"
+import "../../../../../styles/templateFont.css";
+import "../../../../../styles/templateText.css";
 import useTextExtraction from "../../../../../hooks/useTextExtraction";
 
+const BG_W = 1024;   // 배경(템플릿) 기준 가로
+const BG_H = 1792;   // 배경(템플릿) 기준 세로
+
+// 메인 이미지가 들어갈 박스(오브젝트-커버로 채움)
+const TARGET_W = 1024;  // 메인 이미지 목표 가로
+const TARGET_H = 1080;  // 메인 이미지 목표 세로
+const IMG_LEFT = (BG_W - TARGET_W) / 2; // 중앙 정렬
+const IMG_TOP  = 402;                   // 상단 Y 오프셋
+
+function loadImage(src) {
+  return new Promise((resolve, reject) => {
+    if (!src) return reject(new Error("empty src"));
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = src;
+  });
+}
+
 const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
-    const canvasRef = useRef(null);
-    const [finalImage, setFinalImage] = useState(null);
+  const canvasRef = useRef(null);
+  const [finalImage, setFinalImage] = useState(null);
 
-    const bgWidth = 1024; // 배경 이미지 가로 크기
-    const bgHeight = 1792; // 배경 이미지 세로 크기
-
-    const wantWidth = 1024; // 메인 이미지 가로 크기
-    const wantHeight = 1080; // 메인 이미지 세로 크기
-
-    const imgTop = 402; // 메인 이미지 배치할 y 위치 (조절 가능)
-    const imgLeft = (bgWidth - wantWidth) / 2;
-
-    useEffect(() => {
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      try {
         if (!imageUrl) return;
 
-        // ✅ 배경 이미지 로드
-        const bgImg = new Image();
-        bgImg.src = "/assets/template_back/event/4to7/ver3/gray_image.png"; // 배경 이미지
-        bgImg.crossOrigin = "Anonymous";
+        // 1) 이미지 로드
+        const [bgImg, mainImg] = await Promise.all([
+          loadImage("/assets/template_back/event/4to7/ver3/gray_image.png"),
+          loadImage(imageUrl),
+        ]);
+        if (!alive) return;
 
-        const img = new Image();
-        img.src = imageUrl; // 메인 이미지
-        img.crossOrigin = "Anonymous";
+        // 2) 캔버스 준비
+        const canvas = canvasRef.current;
+        const ctx = canvas.getContext("2d");
+        canvas.width = BG_W;
+        canvas.height = BG_H;
+        ctx.imageSmoothingEnabled = true;
 
-        let bgLoaded = false;
-        let imgLoaded = false;
+        // 3) 배경 그리기
+        ctx.drawImage(bgImg, 0, 0, BG_W, BG_H);
 
+        // 4) 메인 이미지 object-cover 크롭 계산
+        const s = Math.max(TARGET_W / mainImg.width, TARGET_H / mainImg.height);
+        const scaledW = Math.ceil(mainImg.width * s);
+        const scaledH = Math.ceil(mainImg.height * s);
 
-        bgImg.onload = () => {
-            bgLoaded = true;
-            checkAllLoaded();
-        };
+        // 오프스크린에 스케일 먼저 적용
+        const off = document.createElement("canvas");
+        off.width = scaledW;
+        off.height = scaledH;
+        const offCtx = off.getContext("2d");
+        offCtx.imageSmoothingEnabled = true;
+        offCtx.drawImage(mainImg, 0, 0, scaledW, scaledH);
 
-        img.onload = () => {
-            imgLoaded = true;
-            checkAllLoaded();
-        };
+        // 중앙 크롭 좌표
+        const cropX = Math.max(0, Math.floor((scaledW - TARGET_W) / 2));
+        const cropY = Math.max(0, Math.floor((scaledH - TARGET_H) / 2));
 
-        function checkAllLoaded() {
-            if (bgLoaded && imgLoaded) {
-                processCanvas();
-            }
-        }
+        // 5) 최종 배치
+        ctx.drawImage(
+          off,
+          cropX, cropY, TARGET_W, TARGET_H,
+          IMG_LEFT, IMG_TOP, TARGET_W, TARGET_H
+        );
 
-        function processCanvas() {
-            const canvas = canvasRef.current;
-            const ctx = canvas.getContext("2d");
+        // 6) 최종 이미지(JPEG)로 저장 — 스와이프/공유 성능 ↑
+        const url = canvas.toDataURL("image/jpeg", 0.92);
+        if (alive) setFinalImage(url);
+      } catch (e) {
+        console.error("[Template3] compose failed:", e);
+        if (alive) setFinalImage(null);
+      }
+    })();
+    return () => { alive = false; };
+  }, [imageUrl]);
 
-            canvas.width = bgWidth;  // 배경 크기 (1024)
-            canvas.height = bgHeight; // 배경 크기 (1792)
+  const { editTopText, editBotText, handleTop, handleBot } = useTextExtraction(text);
 
-            // ✅ 1. 배경 이미지 먼저 캔버스에 그리기
-            ctx.drawImage(bgImg, 0, 0, bgWidth, bgHeight);
+  // 9글자 단위 줄바꿈(기존 규칙 유지)
+  const formatStoreName = (name = "") => {
+    const chunk = 9;
+    const out = [];
+    for (let i = 0; i < name.length; i += chunk) out.push(name.slice(i, i + chunk));
+    return out.join("\n");
+  };
 
-            // ✅ 2. 원본 이미지 크기 가져오기
-            const originalWidth = img.width;
-            const originalHeight = img.height;
+  // 폰트 스케일: 템플릿 폭 1024 기준
+  const W_SCALE = BG_W / 1024;
 
-            // 목표 크기
-            const targetWidth = wantWidth;  // 원하는 가로 크기 (815)
-            const targetHeight = wantHeight;  // 원하는 세로 크기 (1091)
-
-            // ✅ 3. 비율 유지하면서 리사이징 (resize)
-            const originalRatio = originalWidth / originalHeight;
-            const targetRatio = targetWidth / targetHeight;
-
-            let newWidth, newHeight;
-            if (originalRatio > targetRatio) {
-                // 원본 가로가 더 길면 → 세로를 기준으로 리사이징
-                newHeight = targetHeight;
-                newWidth = Math.round(originalWidth * (targetHeight / originalHeight));
-            } else {
-                // 원본 세로가 더 길면 → 가로를 기준으로 리사이징
-                newWidth = targetWidth;
-                newHeight = Math.round(originalHeight * (targetWidth / originalWidth));
-            }
-
-            // ✅ 4. `offscreenCanvas`에서 리사이징 수행
-            const offscreenCanvas = document.createElement("canvas");
-            offscreenCanvas.width = newWidth;
-            offscreenCanvas.height = newHeight;
-            const offscreenCtx = offscreenCanvas.getContext("2d");
-            offscreenCtx.drawImage(img, 0, 0, newWidth, newHeight);
-
-            // ✅ 5. 크롭 좌표 계산 (중앙 크롭)
-            const cropX = Math.max(0, Math.round((newWidth - targetWidth) / 2));
-            const cropY = Math.max(0, Math.round((newHeight - targetHeight) / 2));
-
-            // ✅ 6. 최종 위치 계산 (배경 이미지 위에 배치)
-            const imgX = imgLeft; // 원하는 가로 위치
-            const imgY = imgTop; // 원하는 세로 위치
-
-            // ✅ 7. 최종 캔버스에 그리기 (크롭 후 배경 위에 배치)
-            ctx.drawImage(
-                offscreenCanvas,
-                cropX, cropY, targetWidth, targetHeight,  // 크롭할 영역
-                imgX, imgY, targetWidth, targetHeight  // 최종 캔버스 배치 위치
-            );
-
-            // ✅ 8. 최종 이미지 저장
-            const finalImageUrl = canvas.toDataURL("image/png");
-            setFinalImage(finalImageUrl);
-        }
-
-    }, [imageUrl, imgLeft]);
-
-    const {
-        editTopText,
-        editBotText,
-        handleTop,
-        handleBot
-    } = useTextExtraction(text);
-
-    const formatStoreName = (name) => {
-        const chunkSize = 9;
-        let result = "";
-        for (let i = 0; i < name.length; i += chunkSize) {
-            result += name.slice(i, i + chunkSize) + "\n";
-        }
-        return result.trim();
-    };
-
-    return (
-        <div id="template_event_4to7_3" className="relative">
-            {/* ✅ 최종 이미지 출력 */}
-            {finalImage ? (
-                <div className="photo-layer">
-                    <img
-                        src={finalImage}
-                        alt="Template 3"
-                        className="w-full h-full object-cover"
-                    />
-                </div>
-            ) : (
-                <p>이미지 로딩 중...</p>
-            )}
-
-            {/* ✅ 텍스트 오버레이 */}
-            <div className="absolute w-full"
-                style={{ bottom: `${(638 / 1792) * 207.5}%`, left: "50%", transform: "translateX(-50%)" }}>
-                <p
-                    contentEditable
-                    suppressContentEditableWarning
-                    onBlur={handleTop}
-                    className={`editable-text blinking-cursor pb-8 text-center break-keep relative ${isCaptured ? "no-blinking" : ""}`}
-                    style={{
-                        color: "#7F624C",
-                        fontFeatureSettings: "'case' on",
-                        fontFamily: "Pretendard",
-                        fontSize: `${40 * (365 / 1024)}px`,
-                        fontStyle: "normal",
-                        fontWeight: 700,
-                        lineHeight: `${55 * (365 / 1024)}px`,
-                        whiteSpace: "pre-line",
-                        letterSpacing: "0.11em"
-                    }}
-                    data-html2canvas-ignore={isCaptured ? "true" : "false"}
-                >
-                    {editTopText}
-                </p>
-                <p className="text-white text-center break-keep"
-                    style={{
-                        color: "#7F624C",
-                        fontFeatureSettings: "'case' on",
-                        fontFamily: "Pretendard",
-                        fontSize: `${110 * (365 / 1024)}px`,
-                        fontStyle: "normal",
-                        fontWeight: 800,
-                        lineHeight: `${120 * (365 / 1024)}px`,
-                        whiteSpace: "pre-line",
-                        letterSpacing: "0.10em",
-                        paddingTop: "0.2em",
-                    }}>
-                    {formatStoreName(storeName)}
-                </p>
-            </div>
-            <div className="absolute w-[80%]"
-                style={{ top: `${(638 / 1792) * 238}%`, left: "50%", transform: "translateX(-50%)" }}>
-                <p
-                    contentEditable
-                    suppressContentEditableWarning
-                    onBlur={handleBot}
-                    className={`editable-text blinking-cursor text-center break-keep relative ${isCaptured ? "no-blinking" : ""}`}
-                    style={{
-                        color: "#7F624C",
-                        fontFeatureSettings: "'case' on",
-                        fontFamily: "Pretendard",
-                        fontSize: `${37 * (365 / 1024)}px`,
-                        fontStyle: "normal",
-                        fontWeight: 500,
-                        lineHeight: `${48 * (365 / 1024)}px`,
-                    }}
-                    data-html2canvas-ignore={isCaptured ? "true" : "false"}
-                >
-                    {editBotText}
-                </p>
-            </div>
-
-            <div
-                className="absolute w-full flex items-center justify-center gap-x-3"
-                style={{
-                    top: `${(638 / 1792) * 83}%`,
-                    left: "50%",
-                    transform: "translateX(-50%)"
-                }}
-            >
-                <img
-                    src={require("../../../../../assets/image/icon/site.png")}
-                    alt="위즈 아이콘"
-                    style={{
-                        width: "1.1em",  // 글자 크기 기준
-                        height: "1.1em", // 텍스트와 동일 높이
-                    }}
-                />
-
-                <p
-                    className="text-white text-center"
-                    style={{
-                        color: "#7F624C",
-                        fontFeatureSettings: "'case' on",
-                        fontFamily: "Pretendard",
-                        fontSize: `${38 * (365 / 1024)}px`,
-                        fontStyle: "normal",
-                        fontWeight: 500,
-                        lineHeight: `${40 * (365 / 1024)}px`,
-                        margin: 0, // 기본 마진 제거
-                    }}
-                >
-                    {roadName}
-                </p>
-            </div>
-
-
-
-            {/* ✅ Canvas (숨김 처리) */}
-            <canvas ref={canvasRef} style={{ display: "none" }} />
+  return (
+    <div id="template_event_4to7_3" className="relative">
+      {/* ✅ 합성 결과 */}
+      {finalImage ? (
+        <div className="photo-layer">
+          <img src={finalImage} alt="Template 3" className="w-full h-full object-cover" />
         </div>
-    );
+      ) : (
+        <p>이미지 로딩 중...</p>
+      )}
+
+      {/* ✅ 상단 타이틀 & 매장명 */}
+      <div
+        className="absolute w-full"
+        style={{
+          // 기존 퍼센트 기반 대신 정확 좌표를 픽셀 기준으로 고정
+          // 디자인 기준치(대략 상단 텍스트 블록의 top) → 1180px 부근.
+          // 기존 코드의 비율 유지 의도 반영: 필요시 미세 조정만 하면 됨.
+          top: 1180,
+          left: "50%",
+          transform: "translateX(-50%)",
+        }}
+      >
+        <p
+          contentEditable
+          suppressContentEditableWarning
+          onBlur={handleTop}
+          className={`editable-text blinking-cursor pb-8 text-center break-keep relative ${isCaptured ? "no-blinking" : ""}`}
+          style={{
+            color: "#7F624C",
+            fontFeatureSettings: "'case' on",
+            fontFamily: "Pretendard",
+            fontSize: `${40 * W_SCALE}px`,
+            fontStyle: "normal",
+            fontWeight: 700,
+            lineHeight: `${55 * W_SCALE}px`,
+            whiteSpace: "pre-line",
+            letterSpacing: "0.11em",
+          }}
+          data-html2canvas-ignore={isCaptured ? "true" : "false"}
+        >
+          {editTopText}
+        </p>
+
+        <p
+          className="text-center break-keep"
+          style={{
+            color: "#7F624C",
+            fontFeatureSettings: "'case' on",
+            fontFamily: "Pretendard",
+            fontSize: `${110 * W_SCALE}px`,
+            fontStyle: "normal",
+            fontWeight: 800,
+            lineHeight: `${120 * W_SCALE}px`,
+            whiteSpace: "pre-line",
+            letterSpacing: "0.10em",
+            paddingTop: "0.2em",
+          }}
+        >
+          {formatStoreName(storeName)}
+        </p>
+      </div>
+
+      {/* ✅ 하단 설명 */}
+      <div
+        className="absolute"
+        style={{
+          width: BG_W * 0.8,
+          left: "50%",
+          transform: "translateX(-50%)",
+          top: 1370, // 기존 비율에서 픽셀 고정으로 교체
+        }}
+      >
+        <p
+          contentEditable
+          suppressContentEditableWarning
+          onBlur={handleBot}
+          className={`editable-text blinking-cursor text-center break-keep relative ${isCaptured ? "no-blinking" : ""}`}
+          style={{
+            color: "#7F624C",
+            fontFeatureSettings: "'case' on",
+            fontFamily: "Pretendard",
+            fontSize: `${37 * W_SCALE}px`,
+            fontStyle: "normal",
+            fontWeight: 500,
+            lineHeight: `${48 * W_SCALE}px`,
+          }}
+          data-html2canvas-ignore={isCaptured ? "true" : "false"}
+        >
+          {editBotText}
+        </p>
+      </div>
+
+      {/* ✅ 주소 라인 */}
+      <div
+        className="absolute w-full flex items-center justify-center gap-x-3"
+        style={{
+          top: 1120, // 기존 비율에서 픽셀 고정
+          left: "50%",
+          transform: "translateX(-50%)",
+        }}
+      >
+        <img
+          src={require("../../../../../assets/image/icon/site.png")}
+          alt="위즈 아이콘"
+          style={{ width: "1.1em", height: "1.1em" }}
+        />
+        <p
+          className="text-center"
+          style={{
+            color: "#7F624C",
+            fontFeatureSettings: "'case' on",
+            fontFamily: "Pretendard",
+            fontSize: `${38 * W_SCALE}px`,
+            fontStyle: "normal",
+            fontWeight: 500,
+            lineHeight: `${40 * W_SCALE}px`,
+            margin: 0,
+          }}
+        >
+          {roadName}
+        </p>
+      </div>
+
+      {/* ✅ Hidden Canvas */}
+      <canvas ref={canvasRef} style={{ display: "none" }} />
+    </div>
+  );
 };
 
 export default Template3;
