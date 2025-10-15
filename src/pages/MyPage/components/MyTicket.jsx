@@ -49,7 +49,7 @@ const MyTicket = () => {
     const [isPurchasing, setIsPurchasing] = useState(false);
     const [appMsg, setAppMsg] = useState(null);
     const [stateMsg, setStateMsg] = useState(null);
-    const [isCancelling, setIsCancelling] = useState(false);
+    // const [isCancelling, setIsCancelling] = useState(false);
 
     useEffect(() => {
         const sendReady = () => {
@@ -316,9 +316,11 @@ const MyTicket = () => {
         const item = allSelectedItems[0];
         const productId = mapPlanToProductId(item);
 
-        sendToApp("START_SUBSCRIPTION", {
-            product_id: productId,
-        });
+        if (item.billingCycle === "없음") {
+            sendToApp("START_ONE_TIME_PURCHASE", { product_id: productId });
+        } else {
+            sendToApp("START_SUBSCRIPTION", { product_id: productId });
+        }
 
         try {
             const info = await requestIapInfoSimple(10000); // 10초 타임아웃 예시
@@ -331,7 +333,7 @@ const MyTicket = () => {
 
     // 구독 해지 버튼
     const onCancelSubscribe = () => {
-        setIsCancelling(true);
+        // setIsCancelling(true);
         sendToApp("MANAGE_SUBSCRIPTION")
     }
 
@@ -553,12 +555,12 @@ const MyTicket = () => {
                         <div className="pb-2">
                             <button
                                 onClick={onCancelSubscribe}
-                                disabled={isCancelling}
-                                className={`bg-[#0095FE] text-white w-full py-3 rounded-lg text-center font-bold
-                            ${isCancelling ? "opacity-20 cursor-not-allowed" : ""}`}
+                                // disabled={isCancelling}
+                                className={`bg-[#0095FE] text-white w-full py-3 rounded-lg text-center font-bold`}
+                            // ${isCancelling ? "opacity-20 cursor-not-allowed" : ""}`}
                             >
-                                {/* 구매하기 */}
-                                {isCancelling ? "처리 중" : "해지하기"}
+                                {/* {isCancelling ? "처리 중" : "해지하기"} */}
+                                해지하기
                             </button>
                         </div>
                         <button
