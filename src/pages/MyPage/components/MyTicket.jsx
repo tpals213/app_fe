@@ -155,7 +155,7 @@ const MyTicket = () => {
 
     useEffect(() => {
         const off = addAppMessageListener(async (msg) => {
-            if (msg?.type !== "SUBSCRIPTION_RESULT") return;
+            // if (msg?.type !== "SUBSCRIPTION_RESULT") return;
             setAppMsg(msg || {});
 
             const p = msg.payload ?? {};
