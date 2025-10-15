@@ -163,6 +163,7 @@ const AdsRegistSelf7 = ({ setStoreBusinessNumber, seed, goToStep, targetStep8 })
                         <legend className={legendCls}>사업자등록번호</legend>
                         <input
                             type="text"
+                            className="w-full text-black outline-none"
                             inputMode="numeric"
                             pattern="[0-9]*"
                             maxLength={10} // 국내 사업자번호 10자리

@@ -171,7 +171,7 @@ const AdsRegistSelf4 = ({
 
                 {/* 가게 이름 */}
                 <div className="py-4">
-                    <fieldset className="border border-[#7864F9] px-2 pt-2 pb-4 rounded-md">
+                    <fieldset className="border border-[#7864F9] p-2 rounded-md">
                         <legend className={legendCls}>가게 이름</legend>
                         <input
                             className="w-full text-black outline-none"
@@ -195,6 +195,7 @@ const AdsRegistSelf4 = ({
                             placeholder="도로명 주소를 선택해 주세요."
                             value={roadAddress}
                             readOnly
+                            onClick={openPostcodeUniversal}
                         />
                         <span className="absolute -top-2 left-3 text-xs text-gray-400 bg-white px-1">
                             주소
@@ -211,14 +212,6 @@ const AdsRegistSelf4 = ({
                             // onClick={() => setIsPostcodeOpen(true)}
                             onClick={openPostcodeUniversal}
                         />
-                        <button
-                            type="button"
-                            // onClick={() => setIsPostcodeOpen(true)}
-                            onClick={openPostcodeUniversal}
-                            className="w-28 rounded-md bg-blue-500 text-white text-sm font-semibold"
-                        >
-                            주소 검색
-                        </button>
                     </div>
 
                     {/* 세부 주소 */}

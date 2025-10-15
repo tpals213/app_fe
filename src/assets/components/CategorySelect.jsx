@@ -63,7 +63,7 @@ const CategorySelect = ({
                 value={mainCategory}
                 onChange={handleMainCategoryChange}
                 disabled={reference === '0'}
-                className="p-2 text-sm border border-[#DDDDDD] rounded w-1/3 flex-1 block bg-white"
+                className="p-3 text-sm border border-[#DDDDDD] rounded w-1/3 flex-1 block bg-white"
             >
                 {mainOptions.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -76,7 +76,7 @@ const CategorySelect = ({
                 value={subCategory}
                 onChange={handleSubCategoryChange}
                 disabled={mainCategory === '0'}
-                className="p-2 text-sm border border-[#DDDDDD] rounded w-1/3 flex-1 block bg-white"
+                className="p-3 text-sm border border-[#DDDDDD] rounded w-1/3 flex-1 block bg-white"
             >
                 {subOptions.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -89,7 +89,7 @@ const CategorySelect = ({
                 value={detailCategory}
                 onChange={handleDetailCategoryChange}
                 disabled={subCategory === '0'}
-                className="p-2 text-sm border border-[#DDDDDD] rounded w-1/3 flex-1 block bg-white"
+                className="p-3 text-sm border border-[#DDDDDD] rounded w-1/3 flex-1 block bg-white"
             >
                 {detailOptions.map((opt) => (
                     <option key={opt.value} value={opt.value}>
