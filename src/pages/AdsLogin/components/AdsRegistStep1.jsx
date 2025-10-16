@@ -1,16 +1,18 @@
 import React, { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import Icon from "../../../assets/image/icon/wizMarket_icon.png";
 import kakao from "../../../assets/image/login/kakao_icon.png";
 import google from "../../../assets/image/login/google_icon.png";
 // import naver from "../../../assets/image/login/naver_icon.png";
 import apple from "../../../assets/image/login/apple_icon.png";
+import test from "../../../assets/image/login/test_icon.svg"
 import { postToApp } from "../../../bridges/appBridge";
 // import useNativeAuthBridge from "../../../hooks/Regist/useNativeAuthBridge";
 import AuthDebugPanelInline from "./detailComponents/AuthDebugPanelInline";
 
 
 const AdsRegistStep1 = ({ isOK, onNext, session, isAuthed, loading, error }) => {
-
+    const navigate = useNavigate();
 
     // ✅ 화면에 결과를 보여줄 로컬 상태
     // const [lastResult, setLastResult] = useState(null);     // SIGNIN_RESULT / SIGNOUT_RESULT
@@ -149,6 +151,19 @@ const AdsRegistStep1 = ({ isOK, onNext, session, isAuthed, loading, error }) => 
                             <img src={apple} alt="Kakao" className=" shrink-0" />
                             <span className="text-[clamp(16px,4.8vw,18px)] leading-6 text-gray-400 break-keep flex-1 min-w-0">
                                 애플 아이디로 시작하기
+                            </span>
+                        </div>
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={()=>navigate(`/ads/login/MA010120220808570604`)}
+                        className="w-full border border-gray-200 rounded-xl bg-white hover:bg-gray-100 transition py-3"
+                    >
+                        <div className="flex items-center gap-3 px-4">
+                            <img src={test} alt="Kakao" className=" shrink-0" />
+                            <span className="text-[clamp(16px,4.8vw,18px)] leading-6 text-gray-400 break-keep flex-1 min-w-0">
+                                위즈마켓 계정으로 로그인
                             </span>
                         </div>
                     </button>

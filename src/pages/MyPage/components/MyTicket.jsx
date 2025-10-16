@@ -41,10 +41,10 @@ const MyTicket = () => {
     const [planList, setPlanList] = useState([]);
     const [quantities, setQuantities] = useState(planList.map(() => 1)); // 기본 수량 1
     // const [quantities] = useState(planList.map(() => 1)); // 기본 수량 1
-    const [paymentList, setPaymentList] = useState([]);
+    // const [paymentList, setPaymentList] = useState([]);
     const [isPurchasing, setIsPurchasing] = useState(false);
-    const [appMsg, setAppMsg] = useState(null);
-    const [stateMsg, setStateMsg] = useState(null);
+    // const [appMsg, setAppMsg] = useState(null);
+    // const [stateMsg, setStateMsg] = useState(null);
     // const [isCancelling, setIsCancelling] = useState(false);
 
     useEffect(() => {
@@ -84,7 +84,7 @@ const MyTicket = () => {
                     params: { user_id },
                 }
             );
-            setPaymentList(res.data || []);
+            // setPaymentList(res.data || []);
         } catch (err) {
             console.error("결제 내역 조회 실패", err);
         }
@@ -188,23 +188,24 @@ const MyTicket = () => {
 
     useEffect(() => {
         const off = addAppMessageListener(async (msg) => {
+            // setAppMsg(msg || {});
+
             if (!["SUBSCRIPTION_RESULT", "PURCHASE_RESULT"].includes(msg?.type)) {
                 return;
             }
-            setAppMsg(msg || {});
 
             const p = msg.payload ?? {};
             const success = !!p.success;
             const platform = p.platform ?? "android";
-            const productId = p.product_id ?? "";
-            const txId = p.transaction_id ?? "";
+            // const productId = p.product_id ?? "";
+            // const txId = p.transaction_id ?? "";
 
             alert(
                 [
                     `구독 ${success ? "성공 ✅" : "실패/취소 ❌"}`,
                     `플랫폼: ${platform}`,
-                    productId && `상품ID: ${productId}`,
-                    txId && `거래ID: ${txId}`,
+                    // productId && `상품ID: ${productId}`,
+                    // txId && `거래ID: ${txId}`,
                 ].filter(Boolean).join("\n")
             );
 
@@ -218,52 +219,53 @@ const MyTicket = () => {
                 return;
             }
 
-            // const now = new Date();
-            // const user_id = localStorage.getItem("user_id");
+            const now = new Date();
+            const user_id = localStorage.getItem("user_id");
 
-            // const selectedItems = allSelectedItems.map(item => ({
-            //     user_id,
-            //     ticket_id: item.id,
-            //     payment_method: "app",
-            //     payment_date: now.toISOString(),
-            //     qty: item.qty,
-            //     type: item.type,
-            //     billing_cycle: item.billingCycle,
-            //     plan_type: item.planType
-            // }));
+            const selectedItems = allSelectedItems.map(item => ({
+                user_id,
+                ticket_id: item.id,
+                payment_method: "app",
+                payment_date: now.toISOString(),
+                qty: item.qty,
+                type: item.type,
+                billing_cycle: item.billingCycle,
+                plan_type: item.planType
+            }));
 
-            // try {
-            //     const response = await axios.post(
-            //         `${process.env.REACT_APP_FASTAPI_ADS_URL}/ticket/payment`,
-            //         selectedItems,
-            //         { headers: { "Content-Type": "application/json" } }
-            //     );
+            try {
+                const response = await axios.post(
+                    `${process.env.REACT_APP_FASTAPI_ADS_URL}/ticket/payment`,
+                    selectedItems,
+                    { headers: { "Content-Type": "application/json" } }
+                );
 
-            //     if (response.status === 200 || response.status === 201) {
-            //         alert("결제가 완료되었습니다!");
-            //         await fetchPaymentList(); // ✅ 한 번만, await로
-            //     } else {
-            //         alert("결제는 처리되었지만 응답이 비정상입니다.");
-            //         console.error("결제 요청 실패:", response);
-            //     }
-            // } catch (error) {
-            //     if (error.response) {
-            //         if (error.response.status === 400) {
-            //             alert("이미 토큰을 구매하였습니다.");
-            //         } else {
-            //             alert("이용권을 선택해주세요.");
-            //         }
-            //     } else {
-            //         alert("서버와 연결할 수 없습니다. 네트워크 상태를 확인해주세요.");
-            //         console.error("요청 자체 실패:", error);
-            //     }
-            // } finally {
-            //     setIsPurchasing(false);
-            // }
+                if (response.status === 200 || response.status === 201) {
+                    alert("결제가 완료되었습니다!");
+                    await fetchPaymentList(); // ✅ 한 번만, await로
+                } else {
+                    alert("결제는 처리되었지만 응답이 비정상입니다.");
+                    console.error("결제 요청 실패:", response);
+                }
+            } catch (error) {
+                if (error.response) {
+                    if (error.response.status === 400) {
+                        alert("이미 토큰을 구매하였습니다.");
+                    } else {
+                        alert("이용권을 선택해주세요.");
+                    }
+                } else {
+                    alert("서버와 연결할 수 없습니다. 네트워크 상태를 확인해주세요.");
+                    console.error("요청 자체 실패:", error);
+                }
+            } finally {
+                setIsPurchasing(false);
+            }
         });
 
         return () => off?.();
-    }, []);
+    }, [allSelectedItems, fetchPaymentList, setIsPurchasing]);
+    // }, []);
 
 
 
@@ -321,7 +323,7 @@ const MyTicket = () => {
         try {
             const info = await requestIapInfoSimple(10000); // 10초 타임아웃 예시
             console.log("[IAPINFO]", info);
-            setStateMsg({ type: "IAPINFO", payload: info }); // 화면에 띄우고 싶으면
+            // setStateMsg({ type: "IAPINFO", payload: info }); // 화면에 띄우고 싶으면
         } catch (e) {
             console.warn("IAPINFO timeout/error:", e);
         }
@@ -489,8 +491,8 @@ const MyTicket = () => {
                     </button>
                     {showBizInfo && (
                         <div className="pt-2 space-y-0.5 text-xs">
-                            {appMsg ? JSON.stringify(appMsg, null, 2) : "1"}
-                            {stateMsg ? JSON.stringify(appMsg, null, 2) : "2"}
+                            {/* {appMsg ? JSON.stringify(appMsg, null, 2) : "1"} */}
+                            {/* {stateMsg ? JSON.stringify(appMsg, null, 2) : "2"} */}
 
                             <p> · 대표이사 : 정용관 | 사업자등록번호 : 113-86-30615</p>
                             <p> · 주소 : 서울시 영등포구 영등포동8가 92 knk 디지털타워 606호</p>
