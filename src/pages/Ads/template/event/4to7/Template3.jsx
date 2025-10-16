@@ -1,115 +1,243 @@
 // src/components/.../Template3.jsx
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useCallback } from "react";
 import "../../../../../styles/templateFont.css";
 import "../../../../../styles/templateText.css";
 import useTextExtraction from "../../../../../hooks/useTextExtraction";
 
-const BG_W = 1024;
-const BG_H = 1792;
-const TARGET_W = 1024; // 메인 이미지 영역
-const TARGET_H = 1080;
-const IMG_TOP  = 402;
-const IMG_LEFT = (BG_W - TARGET_W) / 2;
+const W = 1024;
+const H = 1792;
+const MAIN_W = 1024;
+const MAIN_H = 1080;
+const MAIN_TOP = 402;
+const MAIN_LEFT = (W - MAIN_W) / 2;
+
+const POS = {
+  titleTop: 180,    // 상단 소제목 y
+  addressTop: 250,  // 주소줄 y
+  storeTop: 310,    // 매장명 y
+};
+
+const COLOR = "#7F624C";
+const KEY = "template_event_4to7_3";
+const BG_URL   = "/assets/template_back/event/4to7/ver3/gray_image.png";
+const ICON_URL = "/assets/image/icon/site.png";
+
+// ---------- helpers ----------
+function loadImage(src) {
+  return new Promise((resolve) => {
+    if (!src) return resolve(null);
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.crossOrigin = "anonymous"; // 동일 출처면 문제 없음
+    img.src = src;
+  });
+}
+function measureWithLetterSpacing(ctx, text, letterSpacing) {
+  if (!text) return 0;
+  const base = ctx.measureText(text).width;
+  const ls = Number.isFinite(letterSpacing) ? letterSpacing : 0;
+  return base + Math.max(0, text.length - 1) * ls;
+}
+function drawLineWithLetterSpacing(ctx, line, x, y, align, letterSpacing) {
+  const ls = Number.isFinite(letterSpacing) ? letterSpacing : 0;
+  let startX = x;
+  if (align === "center" || align === "right") {
+    const w = measureWithLetterSpacing(ctx, line, ls);
+    if (align === "center") startX = x - w / 2;
+    else startX = x - w;
+  }
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    ctx.fillText(ch, startX, y);
+    startX += ctx.measureText(ch).width + ls;
+  }
+}
+function drawCoverIntoRegion(ctx, img, dx, dy, dw, dh) {
+  if (!img) return;
+  const s = Math.max(dw / img.width, dh / img.height);
+  const sw = Math.round(dw / s);
+  const sh = Math.round(dh / s);
+  const sx = Math.max(0, Math.floor((img.width - sw) / 2));
+  const sy = Math.max(0, Math.floor((img.height - sh) / 2));
+  ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
+}
+const formatStoreName = (name = "") => {
+  const chunk = 9, out = [];
+  for (let i = 0; i < name.length; i += chunk) out.push(name.slice(i, i + chunk));
+  return out.join("\n");
+};
 
 const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
   const rootRef = useRef(null);
   const canvasRef = useRef(null);
   const [finalImage, setFinalImage] = useState(null);
-  const [scale, setScale] = useState(1); // ★ 루트 폭 기준 스케일
+  const [scale, setScale] = useState(1);
 
-  // ---- 이미지 합성(지금 쓰던 방식 유지) ---------------------------------
+  const { editTopText, editBotText, handleTop, handleBot } = useTextExtraction(text);
+
+  // ===== 미리보기 합성 (배경 + 메인만) =====
   useEffect(() => {
-    if (!imageUrl) return;
+    let canceled = false;
+    (async () => {
+      if (!imageUrl) { setFinalImage(null); return; }
+      const [bg, main] = await Promise.all([
+        loadImage(BG_URL),
+        loadImage(imageUrl),
+      ]);
+      if (canceled) return;
 
-    const bgImg = new Image();
-    bgImg.src = "/assets/template_back/event/4to7/ver3/gray_image.png";
-    bgImg.crossOrigin = "anonymous";
+      const cvs = canvasRef.current;
+      const ctx = cvs.getContext("2d");
+      cvs.width = W; cvs.height = H;
 
-    const img = new Image();
-    img.src = imageUrl;
-    img.crossOrigin = "anonymous";
+      // 바닥 배경색 (투명 PNG 대비)
+      const bgColor = getComputedStyle(rootRef.current)?.backgroundColor || "#E7E1DC";
+      ctx.fillStyle = bgColor; ctx.fillRect(0, 0, W, H);
 
-    let done = 0;
-    const ok = () => {
-      done += 1;
-      if (done < 2) return;
+      if (bg) ctx.drawImage(bg, 0, 0, W, H);
+      if (main) drawCoverIntoRegion(ctx, main, MAIN_LEFT, MAIN_TOP, MAIN_W, MAIN_H);
 
-      const canvas = canvasRef.current;
-      const ctx = canvas.getContext("2d");
-      canvas.width = BG_W;
-      canvas.height = BG_H;
-
-      // 배경 깔기(배경제거 PNG 대비)
-      const bgColor = getComputedStyle(rootRef.current).backgroundColor || "#E7E1DC";
-      ctx.fillStyle = bgColor;
-      ctx.fillRect(0, 0, BG_W, BG_H);
-
-      // 배경 이미지 전체 덮기
-      ctx.drawImage(bgImg, 0, 0, BG_W, BG_H);
-
-      // 메인 이미지 object-cover로 지정 영역에 배치
-      const iw = img.width, ih = img.height;
-      const s = Math.max(TARGET_W / iw, TARGET_H / ih);
-      const sw = Math.round(TARGET_W / s);
-      const sh = Math.round(TARGET_H / s);
-      const sx = Math.max(0, Math.floor((iw - sw) / 2));
-      const sy = Math.max(0, Math.floor((ih - sh) / 2));
-      ctx.drawImage(img, sx, sy, sw, sh, IMG_LEFT, IMG_TOP, TARGET_W, TARGET_H);
-
-      setFinalImage(canvas.toDataURL("image/png"));
-    };
-
-    bgImg.onload = ok; img.onload = ok;
+      try { setFinalImage(cvs.toDataURL("image/png")); }
+      catch { setFinalImage(null); }
+    })();
+    return () => { canceled = true; };
   }, [imageUrl]);
 
-  // ---- ★ 루트 폭 기준 동적 스케일 계산 (px → px*scale) -------------------
+  // ===== 화면 스케일 =====
   useEffect(() => {
     const el = rootRef.current;
     if (!el) return;
-    const set = () => setScale(el.clientWidth / BG_W);
-    set();
-    const ro = new ResizeObserver(set);
+    const update = () => setScale(el.clientWidth / W);
+    update();
+    const ro = new ResizeObserver(update);
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+  const spx = (v) => Math.round(v * scale); // (리턴부에서 사용 중)
 
-  // ---- 텍스트 추출 --------------------------------------------------------
-  const { editTopText, editBotText, handleTop, handleBot } = useTextExtraction(text);
+  // ===== 저장/공유용: 텍스트까지 포함해 평면화 =====
+  const exportAsImage = useCallback(async (as = "dataUrl") => {
+    try { if (document.fonts?.ready) await document.fonts.ready; } catch {}
+    const dpr = Math.max(1, Math.floor(window.devicePixelRatio || 1));
+    const cvs = document.createElement("canvas");
+    const ctx = cvs.getContext("2d");
+    cvs.width = Math.round(W * dpr);
+    cvs.height = Math.round(H * dpr);
+    ctx.scale(dpr, dpr);
+    ctx.imageSmoothingEnabled = true;
 
-  // 숫자 px에 스케일 적용
-  const spx = (v) => Math.round(v * scale);
+    const [bg, main, icon] = await Promise.all([
+      loadImage(BG_URL),
+      loadImage(imageUrl),
+      loadImage(ICON_URL),
+    ]);
 
-  const formatStoreName = (name = "") => {
-    const c = 9, out = [];
-    for (let i = 0; i < name.length; i += c) out.push(name.slice(i, i + c));
-    return out.join("\n");
-  };
+    // 0) 배경색
+    const bgColor = getComputedStyle(rootRef.current)?.backgroundColor || "#E7E1DC";
+    ctx.fillStyle = bgColor; ctx.fillRect(0, 0, W, H);
 
-  return (
-    <div
-      id="template_event_4to7_3"
-      ref={rootRef}
-      className="relative"
-      style={{
-        width: "100%",
-        aspectRatio: `${BG_W} / ${BG_H}`, // ★ 화면에서도 4:7 고정
-        background: "#E7E1DC",
-        overflow: "hidden",
-      }}
-    >
-      {/* 합성 미리보기 */}
-      {finalImage ? (
-        <img
-          src={finalImage}
-          alt="Template 3"
-          className="absolute inset-0 w-full h-full object-cover select-none pointer-events-none"
-          draggable={false}
-        />
-      ) : (
-        <div className="absolute inset-0 flex items-center justify-center text-black/60">이미지 로딩 중...</div>
-      )}
+    // 1) 배경 + 메인
+    if (bg) ctx.drawImage(bg, 0, 0, W, H);
+    if (main) drawCoverIntoRegion(ctx, main, MAIN_LEFT, MAIN_TOP, MAIN_W, MAIN_H);
 
-      {/* ★ 텍스트: 1024×1792 기준 좌표 + 동적 스케일을 직접 적용 */}
+    // 2) 텍스트
+    ctx.fillStyle = COLOR;
+    ctx.textBaseline = "alphabetic";
+    const cx = W / 2;
+
+    // 상단 소제목
+    ctx.textAlign = "center";
+    ctx.font = `700 40px Pretendard`;
+    drawLineWithLetterSpacing(ctx, String(editTopText || ""), cx, POS.titleTop, "center", 0.11 * 40); // 0.11em
+
+    // 매장명 여러 줄
+    ctx.font = `800 110px Pretendard`;
+    String(formatStoreName(storeName || "")).split("\n").forEach((line, i) => {
+      const y = POS.storeTop + i * 120;
+      drawLineWithLetterSpacing(ctx, line, cx, y, "center", 0.10 * 110);
+    });
+
+    // 주소 (아이콘 + 텍스트 중앙정렬)
+    ctx.textAlign = "left";
+    ctx.font = `500 38px Pretendard`;
+    const addr = String(roadName || "");
+    const textW = ctx.measureText(addr).width;
+    const iconSize = 38, gap = 12;
+    const totalW = (icon ? iconSize + gap : 0) + textW;
+    let startX = cx - totalW / 2;
+    const yAddr = POS.addressTop;
+    if (icon) { ctx.drawImage(icon, startX, yAddr - iconSize + 10, iconSize, iconSize); startX += iconSize + gap; }
+    ctx.fillText(addr, startX, yAddr);
+
+    // 3) 내보내기
+    let dataUrl;
+    try { dataUrl = cvs.toDataURL("image/jpeg", 0.92); }
+    catch { dataUrl = cvs.toDataURL("image/png"); }
+
+    if (as === "dataUrl") return dataUrl;
+    const base64 = (dataUrl.split(",")[1] || "");
+    const filename = `${KEY}.jpg`;
+    const mime = dataUrl.startsWith("data:image/png") ? "image/png" : "image/jpeg";
+    if (as === "rawBase64") return { base64, filename, mime };
+
+    try {
+      const b = atob(base64);
+      const ab = new ArrayBuffer(b.length);
+      const u8 = new Uint8Array(ab);
+      for (let i = 0; i < b.length; i++) u8[i] = b.charCodeAt(i);
+      return { dataUrl, blob: new Blob([ab], { type: mime }), filename };
+    } catch {
+      return { dataUrl, filename, mime };
+    }
+  }, [imageUrl, editTopText, storeName, roadName]);
+
+  // RN 브리지 노출
+  useEffect(() => {
+    const api = {
+      getDataUrl: () => exportAsImage("dataUrl"),
+      getBase64: () => exportAsImage("rawBase64"),
+      async share() {
+        try {
+          const res = await exportAsImage("rawBase64");
+          if (!res) return { ok: false, error: "export failed" };
+          const payload = JSON.stringify({
+            type: "shareImage",
+            filename: res.filename,
+            mime: res.mime,
+            base64: res.base64,
+          });
+          if (window?.ReactNativeWebView?.postMessage) {
+            window.ReactNativeWebView.postMessage(payload);
+            return { ok: true };
+          }
+          return { ok: false, error: "ReactNativeWebView.postMessage not found" };
+        } catch (e) {
+          return { ok: false, error: String(e) };
+        }
+      },
+    };
+    if (!window.__templateExports) window.__templateExports = {};
+    window.__templateExports[KEY] = api;
+    return () => { if (window.__templateExports) delete window.__templateExports[KEY]; };
+  }, [exportAsImage]);
+
+    return (
+        <div id="template_event_4to7_3"  ref={rootRef} className="relative">
+            {/* ✅ 최종 이미지 출력 */}
+            {finalImage ? (
+                <div className="photo-layer">
+                    <img
+                        src={finalImage}
+                        alt="Template 3"
+                        className="w-full h-full object-cover"
+                    />
+                </div>
+            ) : (
+                <p>이미지 로딩 중...</p>
+            )}
+
+            {/* ✅ 텍스트 오버레이 */}
             <div className="absolute w-full"
                 style={{ bottom: `${(638 / 1792) * 207.5}%`, left: "50%", transform: "translateX(-50%)" }}>
                 <p
@@ -204,9 +332,12 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                 </p>
             </div>
 
-      <canvas ref={canvasRef} style={{ display: "none" }} />
-    </div>
-  );
+
+
+            {/* ✅ Canvas (숨김 처리) */}
+            <canvas ref={canvasRef} style={{ display: "none" }} />
+        </div>
+    );
 };
 
 export default Template3;
