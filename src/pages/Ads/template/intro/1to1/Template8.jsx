@@ -1,286 +1,400 @@
-import React, { useEffect, useRef, useState } from "react";
+// src/components/.../Template8.jsx
+import React, { useEffect, useRef, useState, useCallback } from "react";
 import "../../../../../styles/templateFont.css";
-import useTextExtraction from "../../../../../hooks/useTextExtraction";
 import "../../../../../styles/templateText.css";
+import useTextExtraction from "../../../../../hooks/useTextExtraction";
+
+const W = 1080;
+const H = 1080;
+const KEY = "template_intro_1to1_8";
+
+// ---------- utils ----------
+function loadImage(src) {
+  return new Promise((resolve) => {
+    if (!src) return resolve(null);
+    const img = new Image();
+    try { img.crossOrigin = "anonymous"; } catch {}
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
+// 정사각형 프레임(W×W)로 cover → 중앙 크롭
+function drawCoverToRect(ctx, img, dx, dy, dw, dh) {
+  if (!img) return;
+  const ir = img.width / img.height;
+  const tr = dw / dh;
+  let rw, rh;
+  if (ir > tr) { // 가로가 더 김 → 좌우 자르기
+    rh = dh; rw = img.width * (dh / img.height);
+  } else {
+    rw = dw; rh = img.height * (dw / img.width);
+  }
+  const off = document.createElement("canvas");
+  off.width = Math.round(rw); off.height = Math.round(rh);
+  off.getContext("2d").drawImage(img, 0, 0, rw, rh);
+  const cx = Math.max(0, Math.round((rw - dw) / 2));
+  const cy = Math.max(0, Math.round((rh - dh) / 2));
+  ctx.drawImage(off, cx, cy, dw, dh, dx, dy, dw, dh);
+}
+
+const px = (v) => (Number.isFinite(parseFloat(v)) ? parseFloat(v) : 0);
+function measureWithLetterSpacing(ctx, text, letterSpacing) {
+  if (!text) return 0;
+  const base = ctx.measureText(text).width;
+  const ls = Number.isFinite(letterSpacing) ? letterSpacing : 0;
+  return base + Math.max(0, text.length - 1) * ls;
+}
+function drawLineWithLetterSpacing(ctx, line, x, y, align, letterSpacing) {
+  const ls = Number.isFinite(letterSpacing) ? letterSpacing : 0;
+  let startX = x;
+  if (align === "center" || align === "right") {
+    const w = measureWithLetterSpacing(ctx, line, ls);
+    startX = align === "center" ? x - w / 2 : x - w;
+  }
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    ctx.fillText(ch, startX, y);
+    startX += ctx.measureText(ch).width + ls;
+  }
+}
+function drawTextFromDOM(ctx, el, containerRect) {
+  const text = el?.textContent ?? "";
+  if (!text || !el) return;
+
+  const cs = getComputedStyle(el);
+  const fontStyle = cs.fontStyle || "normal";
+  const fontWeight = cs.fontWeight || "400";
+  const fontSize = cs.fontSize || "16px";
+  const fontFamily = cs.fontFamily || "sans-serif";
+  const textAlign = (cs.textAlign || "left").toLowerCase();
+  const color = cs.color || "rgba(0,0,0,1)";
+  const opacity = cs.opacity != null ? Number(cs.opacity) : 1;
+  const letterSpacing = cs.letterSpacing === "normal" ? 0 : px(cs.letterSpacing);
+  const fs = px(fontSize);
+  const cssLH = cs.lineHeight === "normal" ? 0 : px(cs.lineHeight);
+  const lineHeight = cssLH || Math.max(fs * 1.2, fs);
+  const padT = px(cs.paddingTop), padB = px(cs.paddingBottom);
+  const padL = px(cs.paddingLeft), padR = px(cs.paddingRight);
+
+  ctx.save();
+  ctx.globalAlpha = opacity;
+  ctx.fillStyle = color;
+  ctx.font = `${fontStyle} ${fontWeight} ${fontSize} ${fontFamily}`;
+  ctx.textBaseline = "alphabetic";
+
+  const r = el.getBoundingClientRect();
+  const cx = containerRect.left, cy = containerRect.top;
+  const xBox = r.left - cx + padL;
+  const yBox = r.top  - cy + padT;
+  const boxW = Math.max(0, r.width - padL - padR);
+
+  const xLeft = xBox;
+  const xCenter = xBox + boxW / 2;
+  const xRight = xBox + boxW;
+
+  const m = ctx.measureText("Mg");
+  const ascent = m.actualBoundingBoxAscent || fs * 0.8;
+  let y = yBox + ascent;
+
+  const lines = String(text).split(/\n/).flatMap(raw => {
+    const words = raw.split(" ");
+    let cur = "", out = [];
+    for (let i = 0; i < words.length; i++) {
+      const test = cur ? cur + " " + words[i] : words[i];
+      const w = measureWithLetterSpacing(ctx, test, letterSpacing);
+      if (w <= boxW) cur = test;
+      else { if (cur) out.push(cur); cur = words[i]; }
+    }
+    out.push(cur);
+    return out;
+  });
+
+  let baseX;
+  if (textAlign === "left") baseX = xLeft;
+  else if (textAlign === "right") baseX = xRight;
+  else baseX = xCenter;
+
+  for (const line of lines) {
+    drawLineWithLetterSpacing(ctx, line, baseX, y, textAlign, letterSpacing);
+    y += lineHeight;
+  }
+  ctx.restore();
+}
+async function waitForLayout(el, timeoutMs = 800) {
+  const t0 = performance.now();
+  return new Promise((resolve) => {
+    const loop = () => {
+      const r = el?.getBoundingClientRect?.();
+      if (r && r.width > 1 && r.height > 1) return resolve(r);
+      if (performance.now() - t0 > timeoutMs) return resolve(r || { left:0, top:0, width:W, height:H });
+      requestAnimationFrame(loop);
+    };
+    loop();
+  });
+}
+// --------------------------------
 
 const Template8 = ({
-    imageUrl,
-    text,
-    storeName,
-    roadName,
-    weather,
-    tag,
-    weekday,
-    isCaptured,
+  imageUrl, text, storeName, roadName, weather, tag, weekday, isCaptured,
 }) => {
-    const canvasRef = useRef(null);
-    const textRef = useRef(null);
-    const [finalImage, setFinalImage] = useState(null);
-    const { editBotText, handleBot } = useTextExtraction(text);
+  const rootRef = useRef(null);
+  const canvasRef = useRef(null);
+  const [finalImage, setFinalImage] = useState(null);
 
-    useEffect(() => {
-        if (!imageUrl) return;
+  // 화면 텍스트 refs
+  const storeRef = useRef(null);
+  const bodyRef  = useRef(null);
+  const roadRef  = useRef(null);
+  const leftFlashRef  = useRef(null);  // 회전 플래시
+  const rightFlashRef = useRef(null);
 
-        const img = new Image();
-        img.src = imageUrl;
-        img.crossOrigin = "Anonymous";
+  const { editBotText, handleBot } = useTextExtraction(text);
 
-        img.onload = () => {
-            const canvas = canvasRef.current;
-            const ctx = canvas.getContext("2d");
+  // 고정 레이아웃 값 (디자인 기준 1080×1080)
+  const IMG_W = 626, IMG_H = 694;
+  const IMG_X = (W - IMG_W) / 2;      // 227
+  const IMG_Y = (H - IMG_H) / 2;      // 193
+  const CORNER_LEN = 300, CORNER_THK = 30, CORNER_OFFSET = 30;
 
-            const CANVAS_SIZE = 1080;
-            canvas.width = CANVAS_SIZE;
-            canvas.height = CANVAS_SIZE;
+  // ===== 미리보기 합성 =====
+  useEffect(() => {
+    let canceled = false;
+    (async () => {
+      if (!imageUrl) { setFinalImage(null); return; }
+      const main = await loadImage(imageUrl);
+      if (canceled) return;
 
-            // ✅ 기준 스케일 계산
-            const scaleX = CANVAS_SIZE / 1080;
-            const scaleY = CANVAS_SIZE / 1080;
+      const cvs = canvasRef.current;
+      const ctx = cvs.getContext("2d");
+      cvs.width = W; cvs.height = H;
 
-            // ✅ 배경 색상 칠하기
-            ctx.fillStyle = "#9BC5C4";
-            ctx.fillRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
+      // 배경
+      ctx.clearRect(0,0,W,H);
+      ctx.fillStyle = "#9BC5C4";
+      ctx.fillRect(0,0,W,H);
 
-            // ✅ 중앙 기준 좌표 및 크기
-            const baseImgW = 626;
-            const baseImgH = 694;
-            const baseX = (1080 - baseImgW) / 2; // 227
-            const baseY = (1080 - baseImgH) / 2; // 193
+      // 이미지 영역 배경(보라)
+      ctx.fillStyle = "#2C1E5E";
+      ctx.fillRect(IMG_X, IMG_Y, IMG_W, IMG_H);
 
-            const imgX = baseX * scaleX;
-            const imgY = baseY * scaleY;
-            const imgW = baseImgW * scaleX;
-            const imgH = baseImgH * scaleY;
+      // 이미지 cover
+      drawCoverToRect(ctx, main, IMG_X, IMG_Y, IMG_W, IMG_H);
 
-            // ✅ 이미지 크롭 및 리사이즈
-            const originalRatio = img.width / img.height;
-            const targetRatio = imgW / imgH;
+      // 모서리 꺾쇠
+      ctx.fillStyle = "#FFFFFF";
+      // TL (offset만큼 바깥)
+      ctx.fillRect(IMG_X - CORNER_OFFSET, IMG_Y - CORNER_OFFSET, CORNER_LEN, CORNER_THK);
+      ctx.fillRect(IMG_X - CORNER_OFFSET, IMG_Y - CORNER_OFFSET, CORNER_THK, CORNER_LEN);
+      // BR
+      ctx.fillRect(IMG_X + IMG_W + CORNER_OFFSET - CORNER_LEN, IMG_Y + IMG_H + CORNER_OFFSET - CORNER_THK, CORNER_LEN, CORNER_THK);
+      ctx.fillRect(IMG_X + IMG_W + CORNER_OFFSET - CORNER_THK, IMG_Y + IMG_H + CORNER_OFFSET - CORNER_LEN, CORNER_THK, CORNER_LEN);
 
-            let resizeW, resizeH;
-            if (originalRatio > targetRatio) {
-                resizeH = imgH;
-                resizeW = img.width * (imgH / img.height);
-            } else {
-                resizeW = imgW;
-                resizeH = img.height * (imgW / img.width);
-            }
+      // 상/하 라인
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(0, 110); ctx.lineTo(W, 110); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, 984); ctx.lineTo(W, 984); ctx.stroke();
 
-            // ✅ 오프스크린에서 리사이즈된 이미지 그리기
-            const offCanvas = document.createElement("canvas");
-            offCanvas.width = resizeW;
-            offCanvas.height = resizeH;
-            const offCtx = offCanvas.getContext("2d");
-            offCtx.drawImage(img, 0, 0, resizeW, resizeH);
+      try { setFinalImage(cvs.toDataURL("image/png")); }
+      catch { setFinalImage(null); }
+    })();
+    return () => { canceled = true; };
+  }, [imageUrl]);
 
-            const cropX = (resizeW - imgW) / 2;
-            const cropY = (resizeH - imgH) / 2;
+  // ===== 저장용 합성 =====
+  const exportAsImage = useCallback(async () => {
+    try { if (document.fonts?.ready) await document.fonts.ready; } catch {}
+    const r = await waitForLayout(rootRef.current);
+    const viewW = r?.width || W;
+    const viewH = r?.height || H;
 
-            ctx.fillStyle = "#2C1E5E";
-            ctx.fillRect(imgX, imgY, imgW, imgH);
+    const dpr = Math.max(1, Math.floor(window.devicePixelRatio || 1));
+    const cvs = document.createElement("canvas");
+    const ctx = cvs.getContext("2d");
+    cvs.width = Math.round(W * dpr);
+    cvs.height = Math.round(H * dpr);
+    const scale = W / viewW;
+    ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
 
-            ctx.drawImage(
-                offCanvas,
-                cropX,
-                cropY,
-                imgW,
-                imgH,
-                imgX,
-                imgY,
-                imgW,
-                imgH
-            );
+    // 1) 배경 + 베이스
+    ctx.fillStyle = "#9BC5C4";
+    ctx.fillRect(0, 0, viewW, viewH);
 
-            // ✅ 꺾쇠도 중앙 이미지 기준으로 그리기
-            const offset = 30 * scaleX; // 이미지 바깥으로 밀어낼 거리
+    if (finalImage) {
+      const base = await loadImage(finalImage);
+      if (base) ctx.drawImage(base, 0, 0, viewW, viewH);
+    } else {
+      const main = await loadImage(imageUrl);
+      // 이미지 영역 배경
+      ctx.fillStyle = "#2C1E5E";
+      ctx.fillRect(IMG_X, IMG_Y, IMG_W, IMG_H);
+      drawCoverToRect(ctx, main, IMG_X, IMG_Y, IMG_W, IMG_H);
 
-            const lineLength = 300 * scaleX;
-            const thickness = 30 * scaleX;
-            ctx.fillStyle = "white";
+      // 모서리/라인
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(IMG_X - CORNER_OFFSET, IMG_Y - CORNER_OFFSET, CORNER_LEN, CORNER_THK);
+      ctx.fillRect(IMG_X - CORNER_OFFSET, IMG_Y - CORNER_OFFSET, CORNER_THK, CORNER_LEN);
+      ctx.fillRect(IMG_X + IMG_W + CORNER_OFFSET - CORNER_LEN, IMG_Y + IMG_H + CORNER_OFFSET - CORNER_THK, CORNER_LEN, CORNER_THK);
+      ctx.fillRect(IMG_X + IMG_W + CORNER_OFFSET - CORNER_THK, IMG_Y + IMG_H + CORNER_OFFSET - CORNER_LEN, CORNER_THK, CORNER_LEN);
 
-            // Top-Left
-            // ctx.fillRect(imgX, imgY, lineLength, thickness);
-            // ctx.fillRect(imgX, imgY, thickness, lineLength);
-            ctx.fillRect(imgX - offset, imgY - offset, lineLength, thickness);
-            ctx.fillRect(imgX - offset, imgY - offset, thickness, lineLength);
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(0, 110); ctx.lineTo(W, 110); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, 984); ctx.lineTo(W, 984); ctx.stroke();
+    }
 
-            ctx.fillRect(
-                imgX + imgW + offset - lineLength,
-                imgY + imgH + offset - thickness,
-                lineLength,
-                thickness
-            );
-            ctx.fillRect(
-                imgX + imgW + offset - thickness,
-                imgY + imgH + offset - lineLength,
-                thickness,
-                lineLength
-            );
+    // 2) 텍스트 복제 (DOM 스타일/좌표)
+    drawTextFromDOM(ctx, storeRef.current, r);
+    drawTextFromDOM(ctx, bodyRef.current,  r);
+    drawTextFromDOM(ctx, roadRef.current,  r);
 
-            ctx.strokeStyle = "white";
-            ctx.lineWidth = 5;
-            ctx.beginPath();
-            ctx.moveTo(0, 110);
-            ctx.lineTo(CANVAS_SIZE, 110);
-            ctx.stroke();
-            ctx.beginPath();
-            ctx.moveTo(0, 984);
-            ctx.lineTo(CANVAS_SIZE, 984);
-            ctx.stroke();
-
-            const finalImageUrl = canvas.toDataURL("image/png");
-            setFinalImage(finalImageUrl);
-        };
-    }, [imageUrl, text]);
-
-    const formatStoreName = (name) => {
-        const chunkSize = 11;
-        let result = "";
-        for (let i = 0; i < name.length; i += chunkSize) {
-            result += name.slice(i, i + chunkSize) + "\n";
-        }
-        return result.trim();
+    // 3) 회전 텍스트(FLASH SALE) 수동 렌더 — DOM transform 미반영 보완
+    const drawRotated = (text, x, y, deg) => {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate((deg * Math.PI) / 180);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = `700 ${24 * (431/1024)}px Pretendard, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(text, 0, 0);
+      ctx.restore();
     };
+    // 화면에서 쓴 퍼센트 좌표에 맞춰 변환
+    drawRotated((leftFlashRef.current?.textContent || "FLASH SALE"), (116/1024)*viewW, 0.5*viewH, -90);
+    drawRotated((rightFlashRef.current?.textContent || "FLASH SALE"), (916/1024)*viewW, 0.40*viewH, 90);
 
-    return (
-        <div
-            id="template_intro_1to1_8"
-            className="relative"
-            style={{
-                background: "#2C1E5E",
-            }}
+    // 4) export
+    try { return cvs.toDataURL("image/jpeg", 0.92); }
+    catch { return cvs.toDataURL("image/png"); }
+  }, [finalImage, imageUrl]);
+
+  // 외부(onSave 등)에서 호출할 수 있게 등록
+  useEffect(() => {
+    if (!window.__templateExports) window.__templateExports = {};
+    window.__templateExports[KEY] = exportAsImage;
+    return () => { delete window.__templateExports[KEY]; };
+  }, [exportAsImage]);
+
+  const formatStoreName = (name = "") => {
+    const chunk = 11;
+    let out = "";
+    for (let i = 0; i < name.length; i += chunk) out += name.slice(i, i + chunk) + "\n";
+    return out.trim();
+  };
+
+  return (
+    <div
+      id="template_intro_1to1_8"
+      ref={rootRef}
+      className="relative"
+      style={{ background:"#9BC5C4", width:"100%", aspectRatio:`${W}/${H}`, overflow:"hidden" }}
+    >
+      {finalImage ? (
+        <img
+          src={finalImage}
+          alt="Template 8"
+          className="w-full h-full object-cover select-none pointer-events-none"
+          draggable={false}
+        />
+      ) : (<p>이미지 로딩 중...</p>)}
+
+      {/* 왼쪽/오른쪽 세로 텍스트(화면 표시용) */}
+      <div
+        className="absolute"
+        style={{
+          top:"50%",
+          left:`${(116/1024)*100}%`,
+          transform:"rotate(-90deg) translateX(-50%)",
+          transformOrigin:"left center",
+        }}
+      >
+        <p ref={leftFlashRef} className="font-bold tracking-wide text-white">FLASH SALE</p>
+      </div>
+      <div
+        className="absolute"
+        style={{
+          top:"40%",
+          left:`${(916/1024)*100}%`,
+          transform:"translateY(-50%) rotate(90deg)",
+          transformOrigin:"left center",
+          whiteSpace:"nowrap",
+        }}
+      >
+        <p ref={rightFlashRef} className="font-bold tracking-wide text-white">FLASH SALE</p>
+      </div>
+
+      {/* 하단 상호명(중앙) */}
+      <div className="absolute left-1/2 transform -translate-x-1/2" style={{ top:`${(930/1080)*100}%` }}>
+        <p
+          ref={storeRef}
+          className="text-white text-center break-keep px-2"
+          style={{
+            color:"#FFFFFF",
+            fontFeatureSettings:"'case' on",
+            fontFamily:'"Pretendard", sans-serif',
+            fontSize:`${36 * (431/1024)}px`,
+            fontWeight:100,
+            lineHeight:`${84 * (431/1024)}px`,
+            whiteSpace:"pre-line",
+            wordBreak:"break-word",
+            background:"#9BC5C4",
+          }}
         >
-            {/* ✅ 최종 이미지 출력 */}
-            {finalImage ? (
-                <img
-                    src={finalImage}
-                    alt="Template 8"
-                    className="w-full h-full object-cover"
-                />
-            ) : (
-                <p>이미지 로딩 중...</p>
-            )}
+          {formatStoreName(storeName)}
+        </p>
+      </div>
 
-            {/* 왼쪽 세로 텍스트 */}
-            <div
-                className="absolute"
-                style={{
-                    top: "50%", // 세로 중앙 정렬
-                    left: `${(116 / 1024) * 100}%`,
-                    // left: "calc(150px - 40px)", // 이미지 왼쪽 기준에서 약간 여백
-                    transform: "rotate(-90deg) translateX(-50%)",
-                    transformOrigin: "left center",
-                }}
-            >
-                <p className="font-bold tracking-wide text-white">FLASH SALE</p>
-            </div>
+      {/* 상단 멘트(중앙, 배경색 동일) */}
+      <div className="absolute w-full flex justify-center" style={{ top:`${(70/1024)*100}%` }}>
+        <p
+          ref={bodyRef}
+          contentEditable
+          suppressContentEditableWarning
+          onBlur={handleBot}
+          className={`editable-text blinking-cursor text-center break-keep relative ${isCaptured ? "no-blinking" : ""}`}
+          style={{
+            color:"#fff",
+            fontFamily:"Pretendard",
+            fontSize:`${18 * (650/1024)}px`,
+            fontWeight:700,
+            lineHeight:`${50 * (431/1024)}px`,
+            whiteSpace:"pre-line",
+            overflowWrap:"break-word",
+            background:"#9BC5C4",
+            display:"inline-block",
+            maxWidth:"90%",
+          }}
+          data-html2canvas-ignore={isCaptured ? "true" : "false"}
+        >
+          {editBotText}
+        </p>
+      </div>
 
-            {/* 오른쪽 세로 텍스트 */}
-            <div
-                className="absolute"
-                style={{
-                    top: "40%", // 세로 중앙 정렬
-                    left: `${(916 / 1024) * 100}%`,
-                    // left: "calc(150px - 40px)", // 이미지 왼쪽 기준에서 약간 여백
-                    transform: "translateY(-50%) rotate(90deg) translateX(0%)",
-                    transformOrigin: "left center",
-                    whiteSpace: "nowrap",
-                }}
-            >
-                <p className="font-bold tracking-wide text-white">FLASH SALE</p>
-            </div>
+      {/* 주소 */}
+      <div className="absolute" style={{ left:`${(143/1080)*100}%`, width:`${(776/1080)*100}%` }}>
+        <p
+          ref={roadRef}
+          className="absolute bottom-1 w-full text-center pt-2"
+          style={{
+            color:"#fff",
+            fontFeatureSettings:"'case' on",
+            fontFamily:"Pretendard",
+            fontSize:`${24 * (431/1024)}px`,
+            fontWeight:100,
+            whiteSpace:"pre-line",
+          }}
+        >
+          {roadName}
+        </p>
+      </div>
 
-            {/* ✅ 텍스트 오버레이 */}
-            <div
-                className="absolute left-1/2 transform -translate-x-1/2"
-                style={{
-                    top: `${(930 / 1080) * 100}%`,
-                    // left: `${(130 / 1024) * 100}%`,
-                    // width: `${(764 / 1080) * 100}%`,
-                }}
-            >
-                <p
-                    className="text-white text-center break-keep px-2"
-                    style={{
-                        color: "#FFFFFF",
-                        fontFeatureSettings: "'case' on",
-                        fontFamily: '"Pretendard", sns-serif',
-                        fontSize: `${36 * (431 / 1024)}px`,
-                        fontStyle: "normal",
-                        fontWeight: 100,
-                        lineHeight: `${84 * (431 / 1024)}px`,
-                        whiteSpace: "pre-line", // 줄 바꿈 허용
-                        wordBreak: "break-word", // 긴 단어가 있을 경우 줄 바꿈
-                        background: "#9BC5C4",
-                    }}
-                >
-                    {formatStoreName(storeName)}
-                </p>
-            </div>
-
-            <div
-                className="absolute w-full flex justify-center"
-                style={{
-                    top: `${(70 / 1024) * 100}%`,
-                    // left: `${(143 / 1080) * 100}%`,
-                    // width: `${(776 / 1080) * 100}%`,
-                }}
-            >
-                <p
-                    ref={textRef}
-                    contentEditable
-                    suppressContentEditableWarning
-                    onBlur={handleBot}
-                    className={`editable-text blinking-cursor text-center break-keep relative ${
-                        isCaptured ? "no-blinking" : ""
-                    }`}
-                    style={{
-                        color: "#fff", // 브라운 느낌의 고기 광고 텍스트 컬러
-                        fontFamily: "Pretendard",
-                        fontSize: `${18 * (650 / 1024)}px`,
-                        fontWeight: 700,
-                        fontStyle: "normal",
-                        lineHeight: `${50 * (431 / 1024)}px`,
-                        whiteSpace: "pre-line",
-                        overflowWrap: "break-word",
-                        background: "#9BC5C4",
-                        display: "inline-block",
-                        maxWidth: "90%",
-                    }}
-                    data-html2canvas-ignore={isCaptured ? "true" : "false"}
-                >
-                    {editBotText}
-                </p>
-            </div>
-
-            <div
-                className="absolute"
-                style={{
-                    left: `${(143 / 1080) * 100}%`,
-                    width: `${(776 / 1080) * 100}%`,
-                }}
-            >
-                <p
-                    className="absolute bottom-1 w-full text-center pt-2"
-                    style={{
-                        color: "#fff",
-                        fontFeatureSettings: "'case' on",
-                        fontFamily: "Pretendard",
-                        fontSize: `${24 * (431 / 1024)}px`,
-                        fontStyle: "normal",
-                        fontWeight: 100,
-                        // bottom: `${(80 / 1080) * 100}%`,
-                        whiteSpace: "pre-line",
-                    }}
-                >
-                    {roadName}
-                </p>
-            </div>
-
-            {/* ✅ Canvas (숨김 처리) */}
-            <canvas ref={canvasRef} style={{ display: "none" }} />
-        </div>
-    );
+      {/* 숨김 캔버스 */}
+      <canvas ref={canvasRef} style={{ display:"none" }} />
+    </div>
+  );
 };
 
-// ✅ default export 추가
 export default Template8;
