@@ -208,6 +208,10 @@ const MyPage = ({ data }) => {
         navigate("/myticket", { state: { storeBusinessNumber } });
     };
 
+    const movePlan = () => {
+        navigate("/myplan", { state: { storeBusinessNumber } });
+    };
+
     const moveMyInfo = () => {
         navigate("/myInfo", { state: { info, roadName } });
     };
@@ -399,7 +403,7 @@ const MyPage = ({ data }) => {
                         </button>
                     </li>
                     <li className="border-b border-gray-100">
-                        <button onClick={moveTicket} className="w-full flex justify-between items-center hover:bg-gray-100 px-2 py-3">
+                        <button onClick={movePlan} className="w-full flex justify-between items-center hover:bg-gray-100 px-2 py-3">
                             <span className="text-sm text-gray-700">플랜 관리</span>
                             <FiChevronRight className="text-lg text-black" />
                         </button>

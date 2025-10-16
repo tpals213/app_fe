@@ -365,7 +365,7 @@ const MyTicket = () => {
                 <div className="px-2">
                     <button onClick={navMyPage}><FiArrowLeft className="w-6 h-6 justify-center translate-y-1" /></button>
                 </div>
-                <h1 className="text-xl font-bold">플랜 구매</h1>
+                <h1 className="text-xl font-bold">플랜 관리</h1>
             </div>
 
             <div className="flex">
