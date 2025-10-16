@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import { IoIosRefresh  } from "react-icons/io";
+import { IoIosRefresh } from "react-icons/io";
 import { X } from "lucide-react";
 import { useUIState } from "../../../bridges/uiStateContext";
 
@@ -10,8 +10,8 @@ const Event2 = ({ data, exData, updateData, onBack, onNext, onHome }) => {
   // 하드웨어 뒤로키를 페이지 단위로 onBack에 연결
   const { registerPageBackHandler } = useUIState();
   useEffect(() => {
-      const unregister = registerPageBackHandler(() => onBack?.());
-      return () => unregister();
+    const unregister = registerPageBackHandler(() => onBack?.());
+    return () => unregister();
   }, [onBack, registerPageBackHandler]);
 
   const [attempted, setAttempted] = useState(false);
@@ -19,14 +19,13 @@ const Event2 = ({ data, exData, updateData, onBack, onNext, onHome }) => {
     data.theme &&
     (data.theme !== "상품소개" || (data.customText && data.customText.trim() !== ""));
 
-  const [isLoading, setIsLoading] = useState(false);
-  const [isReloading, setIsReloading] = useState(false); 
+  const [isReloading, setIsReloading] = useState(false);
 
 
   // 이벤트 생성 요청 (작성한 내용과 무관한 새 내용)
   const genMarketingCopy = async () => {
 
-    setIsLoading(true);
+    setIsReloading(true);
     try {
       const response = await axios.post(
         `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/event/gen/copy`,
@@ -50,7 +49,7 @@ const Event2 = ({ data, exData, updateData, onBack, onNext, onHome }) => {
       console.error("자동화 광고 생성 중 오류:", error);
       alert("광고 생성에 실패했습니다. 다시 시도해주세요.");
     } finally {
-      setIsLoading(false);
+      setIsReloading(false);
     }
   };
 
@@ -83,6 +82,11 @@ const Event2 = ({ data, exData, updateData, onBack, onNext, onHome }) => {
     }
   };
 
+  // 버튼 위쪽 어딘가(컴포넌트 내부)
+  const hasCustomText = !!(data?.customText && String(data.customText).trim().length > 0);
+  const handleClick = hasCustomText ? regenMarketingCopy : genMarketingCopy;
+
+
 
   return (
     <div className="min-h-screen px-6">
@@ -99,12 +103,12 @@ const Event2 = ({ data, exData, updateData, onBack, onNext, onHome }) => {
 
       {/* 텍스트 입력 */}
       <div className="pt-24 pb-3">
-            <p className="text-xl pb-1">이벤트 내용</p>
-            <p className="text-base">이벤트에 사용하고 싶은 내용이 있나요? </p>
-            <p className="text-base">최종 이벤트 문구는 AI가 생성해드립니다.</p>
+        <p className="text-xl pb-1">이벤트 내용</p>
+        <p className="text-base">이벤트에 사용하고 싶은 내용이 있나요? </p>
+        <p className="text-base">최종 이벤트 문구는 AI가 생성해드립니다.</p>
 
       </div>
-      
+
       {/* 텍스트 입력 영역 */}
       <div className="">
         <textarea
@@ -120,26 +124,33 @@ const Event2 = ({ data, exData, updateData, onBack, onNext, onHome }) => {
         {(data.customText || "").length} / 100자 이내
       </div>
 
-      <div className="text-left justify-end pb-16">
-        {data.customText ? (
-          <button
-            onClick={regenMarketingCopy}
-            className="bg-[#7864F9] text-white rounded-xl p-4 w-[220px] flex justify-center items-center"
-            disabled={isReloading}
-          >
-            {isReloading ? (
-              <div className="w-5 h-5 border-4 border-white border-t-transparent rounded-full animate-spin" />
-            ) : (
-              <>
-                <p className="pr-2.5">AI 이벤트 내용 다시 생성</p>
-                <IoIosRefresh />
-              </>
-            )}
+      {/* 버튼 라인 */}
+      <div className="mt-3 flex w-full justify-end">
+        <button
+          onClick={handleClick}
+          disabled={isReloading}
+          aria-busy={isReloading}
+          className={[
+            "relative inline-flex items-center justify-center",
+            "w-28 h-8",                 // 고정 크기 유지
+            "rounded-lg text-white text-xs",
+            "bg-[#7864F9] disabled:opacity-60 disabled:cursor-not-allowed",
+          ].join(" ")}
+        >
+          <span className={isReloading ? "opacity-0" : "opacity-100"}>
+            AI 문구 생성
+          </span>
+
+          {isReloading && (
+            <span className="absolute inset-0 grid place-items-center" aria-hidden="true">
+              <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+            </span>
+          )}
         </button>
-        ) : (<></>)}
-
-
       </div>
+
+
+
 
       {attempted && !isValid && (
         <p className="text-lg text-red-500" style={{ transform: "translateY(-545px)" }}>
@@ -149,26 +160,11 @@ const Event2 = ({ data, exData, updateData, onBack, onNext, onHome }) => {
 
       {/* 버튼 */}
       <div className="fixed bottom-0 left-0 w-full px-6 flex gap-4 bg-white py-2">
-        {/* <button
+        <button
           className="w-24 py-4 rounded-lg bg-gray-400 text-white"
           onClick={onBack}
         >
           이전
-        </button> */}
-
-        <button
-          className="bg-[#654AEE] text-white rounded-lg flex-1 flex justify-center items-center"
-          onClick={genMarketingCopy}
-          disabled={isLoading}
-        >
-          {isLoading ? (
-            <div className="w-5 h-5 border-4 border-white border-t-transparent flex rounded-full animate-spin" />
-          ) : (
-            <>
-              <p >AI 자동생성</p>
-            </>
-          )}
-
         </button>
 
         <button
