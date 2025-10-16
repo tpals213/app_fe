@@ -260,55 +260,82 @@ const AutoMarketingResult = () => {
             useOptionPath = "1to1";
         }
 
-        const index = checkImages[0];
+        const index = checkImages?.[0];
+        const key = `template_${titlePath}_${useOptionPath}_${index}`;
+        const templateElement = document.getElementById(key);
 
-        const templateElement = document.getElementById(
-            `template_${titlePath}_${useOptionPath}_${index}`
-        );
-
-        if (!index) {
-            console.log({ index })
+        if (index === undefined || index === null) {
+            console.log({ index });
             alert("템플릿이 적용된 이미지를 선택해 주세요.");
             setIsLoading(false);
             return;
-        } else if (!templateElement) {
-            console.log(`template_${titlePath}_${useOptionPath}_${index}`)
+        }
+        if (!templateElement) {
+            console.log(key);
             alert("템플릿 요소를 찾을 수 없습니다.");
             setIsLoading(false);
             return;
         }
 
 
-        const imageBlob = await captureImageFromTemplate(index, titlePath, useOptionPath, {
-            returnType: "blob",
-            mime: "image/jpeg",   // 투명 필요하면 "image/png"
-            quality: 0.9,
-            maxPixelRatio: 2,
-        });
-        if (!imageBlob) {
-            alert("이미지 생성 중 오류가 발생했습니다.");
-            setIsLoading(false)
-            return;
+
+        // 3) 이미지 생성: exporter 우선, 없으면 기존 캡처 함수 폴백
+        let imageData;
+        const exporter = window.__templateExports?.[key];
+
+        try {
+            if (typeof exporter === "function") {
+                // 템플릿 내부에서 캔버스로 직접 합성 (화면=저장 1:1)
+                // 보통 dataURL(jpeg/png) 반환
+                imageData = await exporter();
+            } else {
+                // 기존 방식 유지
+                imageData = await captureImageFromTemplate(index, titlePath, useOptionPath);
+            }
+        } catch (e) {
+            console.error("exporter/capture 실패:", e);
+            // 최종 폴백 한 번 더 시도
+            imageData = await captureImageFromTemplate(index, titlePath, useOptionPath);
         }
 
-        const fd = new FormData();
-        fd.append("image", new File([imageBlob], `template_${Date.now()}.jpg`, { type: "image/jpeg" }));
-        fd.append("title", String(initTitle));
-        fd.append("age", String(core_f) + "0");
-        fd.append("style", String(initStyle));
-        fd.append("channel", String(initChannel));
-        fd.append("repeat", "없음");
-        fd.append("date_range", JSON.stringify([onlyDate, onlyDate]));
-        fd.append("upload_time", onlyTime);
-        fd.append("alert_check", "false");
-        fd.append("user_id", localStorage.getItem("user_id"));
-        fd.append("type", "auto");
+
+
+
+
+
+        // const fd = new FormData();
+        // fd.append("image", imageData);
+        // fd.append("title", String(initTitle));
+        // fd.append("age", String(core_f) + "0");
+        // fd.append("style", String(initStyle));
+        // fd.append("channel", String(initChannel));
+        // fd.append("repeat", "없음");
+        // fd.append("date_range", JSON.stringify([onlyDate, onlyDate]));
+        // fd.append("upload_time", onlyTime);
+        // fd.append("alert_check", "false");
+        // fd.append("user_id", localStorage.getItem("user_id"));
+        // fd.append("type", "auto");
+
+        const data = {
+                title: initTitle + "",
+                age: core_f + "0",
+                style: initStyle + "",
+                channel: initChannel + "",
+                repeat: "없음",
+                date_range: [onlyDate, onlyDate],
+                upload_time: onlyTime,
+                alert_check: false,
+                user_id: localStorage.getItem("user_id"),
+                image: imageData,
+                type: "auto",
+            };
+            console.log(data)
 
         try {
             const response = await axios.post(
                 `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/auto/app/save`,
-                fd,
-                { headers: { "Content-Type": "multipart/form-data" } }
+                data,
+                { headers: { "Content-Type": "application/json" } }
             );
             const { success, imageUrl } = response.data || {};
 
@@ -340,7 +367,7 @@ const AutoMarketingResult = () => {
 
                     navigate("/auto/marketing/final", {
                         state: {
-                            image: imageUrl,
+                            image: imageData,
                             selections: {
                                 title: initTitle,
                                 age: core_f + "0",
@@ -373,7 +400,7 @@ const AutoMarketingResult = () => {
 
                     navigate("/auto/marketing/final", {
                         state: {
-                            image: imageUrl,
+                            image: imageData,
                             selections: {
                                 title: initTitle,
                                 age: core_f + "0",

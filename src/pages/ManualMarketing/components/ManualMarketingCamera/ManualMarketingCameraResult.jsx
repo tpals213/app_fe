@@ -309,7 +309,7 @@ const ManualMarketingCameraResult = () => {
                 image: imageData,
                 type: "manual",
             };
-
+            console.log(data)
             const requestId = Math.random().toString(36).slice(2);
 
             try {

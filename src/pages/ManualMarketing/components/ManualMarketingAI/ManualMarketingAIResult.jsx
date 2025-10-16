@@ -264,165 +264,183 @@ const ManualMarketingAIResult = () => {
     const onUpload = async () => {
         setIsLoading(true);
 
-        let useOptionPath = "";
-        let titlePath = "";
-
-        if (selections.title === "1" || selections.title === "2") {
-            titlePath = "intro";
-        } else if (selections.title === "3") {
-            titlePath = "event";
-        }
-
-        if (selections.channel === "1" || selections.channel === "2") {
-            useOptionPath = "4to7";
-        } else if (selections.channel === "3" || selections.channel === "4") {
-            useOptionPath = "1to1";
-        }
-
-        const index = checkImages[0];
-        const templateElement = document.getElementById(
-            `template_${titlePath}_${useOptionPath}_${index}`
-        );
-
-        if (!index) {
-            console.log({ index })
-            alert("템플릿이 적용된 이미지를 선택해 주세요.");
-            setIsLoading(false);
-            return;
-        } else if (!templateElement) {
-            console.log(`template_${titlePath}_${useOptionPath}_${index}`)
-            alert("템플릿 요소를 찾을 수 없습니다.");
-            setIsLoading(false);
-            return;
-        }
-
-        const imageData = await captureImageFromTemplate(index, titlePath, useOptionPath);
-        if (!imageData) {
-            alert("이미지 생성 중 오류가 발생했습니다.");
-            return;
-        }
-
-
-        const manualDateRange = [onlyDate, onlyDate]
-        const userId = localStorage.getItem("user_id")
-        const data = {
-            title: initTitle + "",
-            age: core_f + "0",
-            style: initStyle + "",
-            channel: initChannel + "",
-            repeat: "없음",
-            date_range: manualDateRange,
-            upload_time: onlyTime,
-            alert_check: false,
-            user_id: userId,
-            image: imageData,
-            type: "manual"
-        }
-
-
         try {
+            // 1) selections 기반 경로 계산 (기존 로직 유지)
+            let useOptionPath = "";
+            let titlePath = "";
+
+            if (selections.title === "1" || selections.title === "2") {
+                titlePath = "intro";
+            } else if (selections.title === "3") {
+                titlePath = "event";
+            }
+
+            if (selections.channel === "1" || selections.channel === "2") {
+                useOptionPath = "4to7";
+            } else if (selections.channel === "3" || selections.channel === "4") {
+                useOptionPath = "1to1";
+            }
+
+            // 2) 대상 템플릿 찾기
+            const index = checkImages?.[0];
+            const key = `template_${titlePath}_${useOptionPath}_${index}`;
+            const templateElement = document.getElementById(key);
+
+            if (index === undefined || index === null) {
+                console.log({ index });
+                alert("템플릿이 적용된 이미지를 선택해 주세요.");
+                setIsLoading(false);
+                return;
+            }
+            if (!templateElement) {
+                console.log(key);
+                alert("템플릿 요소를 찾을 수 없습니다.");
+                setIsLoading(false);
+                return;
+            }
+
+            // 3) 이미지 생성: exporter 우선, 없으면 기존 캡처 함수 폴백
+            let imageData;
+            const exporter = window.__templateExports?.[key];
+
+            try {
+                if (typeof exporter === "function") {
+                    // 템플릿 내부에서 캔버스로 직접 합성 (화면=저장 1:1)
+                    // 보통 dataURL(jpeg/png) 반환
+                    imageData = await exporter();
+                } else {
+                    // 기존 방식 유지
+                    imageData = await captureImageFromTemplate(index, titlePath, useOptionPath);
+                }
+            } catch (e) {
+                console.error("exporter/capture 실패:", e);
+                // 최종 폴백 한 번 더 시도
+                imageData = await captureImageFromTemplate(index, titlePath, useOptionPath);
+            }
+
+            if (!imageData) {
+                alert("이미지 생성 중 오류가 발생했습니다.");
+                return;
+            }
+
+            // 4) 저장 요청 payload (기존 값 그대로 사용)
+            const manualDateRange = [onlyDate, onlyDate];
+            const userId = localStorage.getItem("user_id");
+            const data = {
+                title: initTitle + "",
+                age: core_f + "0",
+                style: initStyle + "",
+                channel: initChannel + "",
+                repeat: "없음",
+                date_range: manualDateRange,
+                upload_time: onlyTime,
+                alert_check: false,
+                user_id: userId,
+                image: imageData,
+                type: "manual",
+            };
+            console.log(data)
+
+            // 5) 백엔드 저장
             const response = await axios.post(
                 `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/auto/app/save`,
                 data,
-                {
-                    headers: {
-                        "Content-Type": "application/json",
-                    },
-                }
+                { headers: { "Content-Type": "application/json" } }
             );
+
             const { success, imageUrl } = response.data || {};
+            if (!success || !imageUrl) {
+                alert("저장 실패");
+                return;
+            }
 
+            // 6) 앱 공유
+            const requestId = Math.random().toString(36).slice(2);
+            const platform = platformFromChannel(initChannel);
 
-            if (success && imageUrl) {
-                // console.log("저장된 경로:", imageUrl);
+            setSharePending(true);
+            postToApp({
+                type: "share.toChannel",
+                requestId,
+                social: platform,
+                data: {
+                    imageUrl,
+                    caption: instaText || "",
+                    hashtags: "#wizmarket",
+                    couponEnabled: false,
+                    link: "http://www.wizmarket.ai",
+                },
+            });
 
-                // 앱에 넘기기
-                // Web → App 표준 브릿지: START_SHARE 전송
-                const requestId = Math.random().toString(36).slice(2);
+            // DEV 폴백
+            if (!window.ReactNativeWebView) {
+                console.log("[DEV] START_SHARE", {
+                    platform,
+                    caption: instaText,
+                    imageUrl: imageUrl.slice(0, 64) + "...",
+                });
 
-                const platform = platformFromChannel(initChannel);
-                setSharePending(true);
-                postToApp({
-                    type: "share.toChannel",
-                    requestId,
-                    social: platform,
-                    data: {
-                        imageUrl: imageUrl,
-                        caption: instaText || "",
-                        hashtags: "#wizmarket",
-                        couponEnabled: false,
-                        link: "http://www.wizmarket.ai"
+                navigate("/manual/marketing/final", {
+                    state: {
+                        image: imageData,
+                        selections: {
+                            title: initTitle,
+                            age: core_f + "0",
+                            channel: initChannel,
+                            style: initStyle,
+                        },
+                        instaText: instaText || "",
+                        storeBusinessNumber,
+                        type: "manual",
+                        time: fullDate,
                     },
                 });
-                // DEV 환경(브라우저) 폴백
-                if (!window.ReactNativeWebView) {
-                    console.log("[DEV] START_SHARE", { platform, caption: instaText, imageUrl: imageUrl.slice(0, 64) + "..." });
+            }
 
-                    navigate("/manual/marketing/final", {
-                        state: {
-                            image: imageData,
-                            selections: {
-                                title: initTitle,
-                                age: core_f + "0",
-                                channel: initChannel,
-                                style: initStyle,
-                            },
-                            instaText: instaText || "",
-                            storeBusinessNumber,
-                            type: "manual",
-                            time: fullDate,
-                        },
-                    });
+            // 7) 앱의 SHARE_RESULT 기다리기
+            const off = addAppMessageListener((msg) => {
+                if (msg?.type !== "SHARE_RESULT") return;
+                if (msg?.payload?.platform && msg.payload.platform !== platform) return;
+
+                off?.();
+                setSharePending(false);
+
+                const ok = msg?.payload?.success === true;
+                if (!ok) {
+                    alert("공유가 실패했습니다.");
+                    return;
                 }
 
-                // 앱의 SHARE_RESULT를 기다렸다가 이동
-                const off = addAppMessageListener((msg) => {
-                    if (msg?.type !== "SHARE_RESULT") return;
-                    // (선택) 플랫폼 매칭: 동시에 여러 공유가 있을 때 안전
-                    if (msg?.payload?.platform && msg.payload.platform !== platform) return;
-
-                    off?.();
-                    setSharePending(false);
-
-                    const ok = msg?.payload?.success === true;
-                    if (!ok) {
-                        // 실패/취소면 이동하지 않음 (필요 시 안내만)
-                        alert("공유가 실패했습니다.");
-                        return;
-                    }
-
-                    navigate("/manual/marketing/final", {
-                        state: {
-                            image: imageData,
-                            selections: {
-                                title: initTitle,
-                                age: core_f + "0",
-                                channel: initChannel,
-                                style: initStyle,
-                            },
-                            instaText: instaText || "",
-                            storeBusinessNumber,
-                            type: "manual",
-                            time: fullDate,
+                navigate("/manual/marketing/final", {
+                    state: {
+                        image: imageData,
+                        selections: {
+                            title: initTitle,
+                            age: core_f + "0",
+                            channel: initChannel,
+                            style: initStyle,
                         },
-                    });
+                        instaText: instaText || "",
+                        storeBusinessNumber,
+                        type: "manual",
+                        time: fullDate,
+                    },
                 });
+            });
 
-                // 응답 없으면 아무것도 하지 않기 — 타임아웃 콜백만 정리
-                setTimeout(() => { off?.(); setSharePending(false); }, 150000);
-
-            } else {
-                alert("저장 실패");
-            }
+            // 응답 타임아웃 정리
+            setTimeout(() => {
+                off?.();
+                setSharePending(false);
+            }, 150000);
         } catch (error) {
             console.error("백엔드 요청 실패:", error);
-            alert("저장 오류")
+            alert("저장 오류");
         } finally {
             setIsLoading(false);
         }
-
-
     };
+
 
     // 초기값과 현재 selections 비교
     const hasChanged =
