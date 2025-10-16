@@ -19,8 +19,8 @@ const POS = {
 
 const COLOR = "#7F624C";
 const KEY = "template_event_4to7_3";
-const BG_URL   = "/assets/template_back/event/4to7/ver3/gray_image.png";
-const ICON_URL = "/assets/image/icon/site.png";
+const BG_URL   = process.env.PUBLIC_URL + "/assets/template_back/event/4to7/ver3/gray_image.png";
+const ICON_URL = process.env.PUBLIC_URL + "/assets/image/icon/site.png";
 
 // ---------- helpers ----------
 function loadImage(src) {
@@ -29,7 +29,11 @@ function loadImage(src) {
     const img = new Image();
     img.onload = () => resolve(img);
     img.onerror = () => resolve(null);
-    img.crossOrigin = "anonymous"; // 동일 출처면 문제 없음
+    try {
+      if (/^https?:\/\//i.test(src)) {
+        img.crossOrigin = "anonymous";
+      }
+    } catch {}
     img.src = src;
   });
 }
