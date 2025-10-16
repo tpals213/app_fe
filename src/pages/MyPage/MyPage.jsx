@@ -342,7 +342,7 @@ const MyPage = ({ data }) => {
                     </div>
                 </div>
             </div>
-            <div className="flex-1 bg-gray-100 py-2 px-6"></div>
+            <div className="flex-1 bg-gray-100 py-1 px-6"></div>
             {/* 이용권 정보 */}
             <div className="py-4 px-2 border-b border-gray-200">
                 <div className="flex justify-between items-center">
@@ -386,13 +386,28 @@ const MyPage = ({ data }) => {
                             <p className="text-lg">잔여 토큰이 없습니다.</p>
                         )} */}
                     </div>
-                    <div className="pt-8">
-                        <button onClick={moveTicket} className="text-sm px-3 py-1 bg-[#E6F4FF] text-[#0095FE] rounded-md">
-                            플랜 관리
-                        </button>
-                    </div>
+
                 </div>
             </div>
+
+            <div className="text-black pb-4">
+                <ul>
+                    <li className="border-b border-gray-100">
+                        <button onClick={moveTicket} className="w-full flex justify-between items-center hover:bg-gray-100 px-2 py-3">
+                            <span className="text-sm text-gray-700">플랜 상품</span>
+                            <FiChevronRight className="text-lg text-black" />
+                        </button>
+                    </li>
+                    <li className="border-b border-gray-100">
+                        <button onClick={moveTicket} className="w-full flex justify-between items-center hover:bg-gray-100 px-2 py-3">
+                            <span className="text-sm text-gray-700">플랜 관리</span>
+                            <FiChevronRight className="text-lg text-black" />
+                        </button>
+                    </li>
+                </ul>
+            </div>
+
+
 
             {/* 토큰 정보 */}
             {/* <div className="py-4 px-2 border-b border-gray-200">
@@ -420,9 +435,9 @@ const MyPage = ({ data }) => {
             </div> */}
 
             {/* 메뉴 리스트 */}
-            <ul className="text-sm text-gray-700">
-                <div className="flex-1 bg-gray-100 py-2 px-6"></div>
-                {/* <div className="w-full flex justify-between items-center px-2 py-3">고객 센터</div> */}
+            <ul className="text-sm text-black">
+                
+                <div className="w-full flex justify-between items-center text-gray-500 px-2 py-3">고객 센터</div>
                 {menuItems.map((item, index, array) => {
                     const isFirst = index === 0;
                     const isLast = index === array.length - 1;
@@ -460,7 +475,7 @@ const MyPage = ({ data }) => {
 
 
             {/* 로그아웃 */}
-            <div className="flex-1 bg-gray-100 py-2 px-6"></div>
+            <div className="flex-1 bg-gray-100 py-1 px-6"></div>
             <div className="pt-2">
                 <button
                     onClick={handleLogout}
@@ -472,7 +487,7 @@ const MyPage = ({ data }) => {
             </div>
 
 
-            <div className="flex-1 bg-gray-100 py-2 px-6"></div>
+            <div className="flex-1 bg-gray-100 py-1 px-6"></div>
             <div className="pt-2">
                 <button
                     onClick={handleDeleteUser}
@@ -482,7 +497,7 @@ const MyPage = ({ data }) => {
                     <FiChevronRight className="text-lg text-black" />
                 </button>
             </div>
-            <div className="flex-1 bg-gray-100 py-2 px-6"></div>
+
 
         </div>
     );

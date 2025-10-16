@@ -7,8 +7,6 @@ import { useNavigate } from "react-router-dom";
 // import { useLocation } from "react-router-dom";
 import { FiArrowLeft } from "react-icons/fi";
 import axios from "axios";
-import PaymentHistory from "./MyPaymentHistory";
-import MyTokenHistory from "./MyTokenHistory";
 import { sendToApp, addAppMessageListener } from "../../../bridges/appBridge";
 
 function waitAppMessage(filterFn, timeoutMs = 8000) {
@@ -33,7 +31,6 @@ const MyTicket = () => {
     const navigate = useNavigate();
     // const location = useLocation();
     // const store_business_number = location.state.storeBusinessNumber;
-    const [tab, setTab] = useState("ticket");
     // const [tab2, setTab2] = useState("ticket_m");
     // const [selectedIndexT, setSelectedIndexT] = useState(new Set());
     const [selectedRegular, setSelectedRegular] = useState({});      // { [groupKey]: 'm' | 'y' }
@@ -44,7 +41,6 @@ const MyTicket = () => {
     const [planList, setPlanList] = useState([]);
     const [quantities, setQuantities] = useState(planList.map(() => 1)); // 기본 수량 1
     // const [quantities] = useState(planList.map(() => 1)); // 기본 수량 1
-    const [sortOrder, setSortOrder] = useState("desc");
     const [paymentList, setPaymentList] = useState([]);
     const [isPurchasing, setIsPurchasing] = useState(false);
     const [appMsg, setAppMsg] = useState(null);
@@ -97,7 +93,7 @@ const MyTicket = () => {
     useEffect(() => {
         fetchPlans();
         // setTab2("ticket_y");
-        fetchPaymentList();
+        fetchPaymentList()
     }, [fetchPaymentList]);
 
 
@@ -192,11 +188,10 @@ const MyTicket = () => {
 
     useEffect(() => {
         const off = addAppMessageListener(async (msg) => {
-            setAppMsg(msg || {});
-
             if (!["SUBSCRIPTION_RESULT", "PURCHASE_RESULT"].includes(msg?.type)) {
                 return;
             }
+            setAppMsg(msg || {});
 
             const p = msg.payload ?? {};
             const success = !!p.success;
@@ -223,52 +218,52 @@ const MyTicket = () => {
                 return;
             }
 
-            const now = new Date();
-            const user_id = localStorage.getItem("user_id");
+            // const now = new Date();
+            // const user_id = localStorage.getItem("user_id");
 
-            const selectedItems = allSelectedItems.map(item => ({
-                user_id,
-                ticket_id: item.id,
-                payment_method: "app",
-                payment_date: now.toISOString(),
-                qty: item.qty,
-                type: item.type,
-                billing_cycle: item.billingCycle,
-                plan_type: item.planType
-            }));
+            // const selectedItems = allSelectedItems.map(item => ({
+            //     user_id,
+            //     ticket_id: item.id,
+            //     payment_method: "app",
+            //     payment_date: now.toISOString(),
+            //     qty: item.qty,
+            //     type: item.type,
+            //     billing_cycle: item.billingCycle,
+            //     plan_type: item.planType
+            // }));
 
-            try {
-                const response = await axios.post(
-                    `${process.env.REACT_APP_FASTAPI_ADS_URL}/ticket/payment`,
-                    selectedItems,
-                    { headers: { "Content-Type": "application/json" } }
-                );
+            // try {
+            //     const response = await axios.post(
+            //         `${process.env.REACT_APP_FASTAPI_ADS_URL}/ticket/payment`,
+            //         selectedItems,
+            //         { headers: { "Content-Type": "application/json" } }
+            //     );
 
-                if (response.status === 200 || response.status === 201) {
-                    alert("결제가 완료되었습니다!");
-                    await fetchPaymentList(); // ✅ 한 번만, await로
-                } else {
-                    alert("결제는 처리되었지만 응답이 비정상입니다.");
-                    console.error("결제 요청 실패:", response);
-                }
-            } catch (error) {
-                if (error.response) {
-                    if (error.response.status === 400) {
-                        alert("이미 토큰을 구매하였습니다.");
-                    } else {
-                        alert("이용권을 선택해주세요.");
-                    }
-                } else {
-                    alert("서버와 연결할 수 없습니다. 네트워크 상태를 확인해주세요.");
-                    console.error("요청 자체 실패:", error);
-                }
-            } finally {
-                setIsPurchasing(false);
-            }
+            //     if (response.status === 200 || response.status === 201) {
+            //         alert("결제가 완료되었습니다!");
+            //         await fetchPaymentList(); // ✅ 한 번만, await로
+            //     } else {
+            //         alert("결제는 처리되었지만 응답이 비정상입니다.");
+            //         console.error("결제 요청 실패:", response);
+            //     }
+            // } catch (error) {
+            //     if (error.response) {
+            //         if (error.response.status === 400) {
+            //             alert("이미 토큰을 구매하였습니다.");
+            //         } else {
+            //             alert("이용권을 선택해주세요.");
+            //         }
+            //     } else {
+            //         alert("서버와 연결할 수 없습니다. 네트워크 상태를 확인해주세요.");
+            //         console.error("요청 자체 실패:", error);
+            //     }
+            // } finally {
+            //     setIsPurchasing(false);
+            // }
         });
 
         return () => off?.();
-    }, [allSelectedItems, fetchPaymentList, setIsPurchasing]);
+    }, []);
 
 
 
@@ -342,16 +337,9 @@ const MyTicket = () => {
 
     // const getOriginalPrice = (discounted) => Math.round(parsePrice(discounted) / 0.8);
 
-    // 결제 내역 정렬
-    const toggleSortOrder = () => {
-        setSortOrder(prev => (prev === "desc" ? "asc" : "desc"));
-    };
 
-    const sortedPayments = [...paymentList].sort((a, b) => {
-        const aDate = new Date(a[2]); // 결제일
-        const bDate = new Date(b[2]);
-        return sortOrder === "desc" ? bDate - aDate : aDate - bDate;
-    });
+
+
 
     const navMyPage = () => {
         // navigate(`/ads/main`, { state: { storeBusinessNumber: store_business_number } });
@@ -362,237 +350,201 @@ const MyTicket = () => {
 
     return (
         <div className="bg-white min-h-screen px-3 pt-6">
-            <div className="flex items-center justify-start pb-6">
+            <div className="flex items-center justify-start pb-2">
                 <div className="px-2">
                     <button onClick={navMyPage}><FiArrowLeft className="w-6 h-6 justify-center translate-y-1" /></button>
                 </div>
-                <h1 className="text-xl font-bold">플랜 구매</h1>
+                <h1 className="text-xl font-bold">플랜 상품</h1>
             </div>
 
-            <div className="flex">
-                <button
-                    onClick={() => {
-                        setTab("ticket");
-                        // setTab2("ticket_m");
-                    }}
-                    className={`flex-1 pb-2 text-center font-semibold ${tab === "ticket" ? "border-b-4 border-[#0095FE] text-black" : "text-gray-400"}`}
-                >플랜상품</button>
-                <button
-                    onClick={() => setTab("history")}
-                    className={`flex-1 pb-2 text-center font-semibold ${tab === "history" ? "border-b-4 border-[#0095FE] text-black" : "text-gray-400"}`}
-                >결제 내역</button>
-                <button
-                    onClick={() => setTab("token")}
-                    className={`flex-1 pb-2 text-center font-semibold ${tab === "token" ? "border-b-4 border-[#0095FE] text-black" : "text-gray-400"}`}
-                >토큰 사용 기록</button>
-            </div>
 
-            {tab === "ticket" && (
-                <div className="pt-4">
-                    <p className="text-lg text-black font-semibold pb-2">wizMarket 플랜이용 방법</p>
-                    <div className="text-gray-500 text-xs pb-8">
-                        <p>※ 정기결제의 경우, 이용기간 30일 기준으로 자동으로 결제됩니다.</p>
-                        <p>※ 문자발송시 통신사 정책에 따라 별도 과금이 청구 될 수 있습니다.</p>
-                        <p>※ 중도 해지 시 할인 받은 금액 만큼 차감 후 환불 처리 됩니다.</p>
-                    </div>
-                    {/* 정기권(월/연 한 카드) */}
-                    <AdsScroll>
-                        {regularGroups.map(g => {
-                            const sel = selectedRegular[g.key]; // 'm' | 'y'
-                            const mPrice = g.monthly ? Number(g.monthly.TICKET_PRICE) : null;
-                            const yPrice = g.yearly ? Number(g.yearly.TICKET_PRICE) : null;
-                            const yBase = mPrice != null ? mPrice * 12 : null; // 연간 원가(월*12)
-                            const nBase = g.none ? Number(g.none.TICKET_PRICE) : null;
+            <div className="pt-2">
+                <p className="text-lg text-black font-semibold pb-2">wizMarket 플랜이용 방법</p>
+                <div className="text-gray-500 text-xs pb-8">
+                    <p>※ 정기결제의 경우, 이용기간 30일 기준으로 자동으로 결제됩니다.</p>
+                    <p>※ 문자 발송시 통신사 정책에 따라 별도 과금이 청구 될 수 있습니다.</p>
+                    <p>※ 중도 해지 시 할인 받은 금액 만큼 차감 후 환불 처리 됩니다.</p>
+                </div>
+                {/* 정기권(월/연 한 카드) */}
+                <AdsScroll>
+                    {regularGroups.map(g => {
+                        const sel = selectedRegular[g.key]; // 'm' | 'y'
+                        const mPrice = g.monthly ? Number(g.monthly.TICKET_PRICE) : null;
+                        const yPrice = g.yearly ? Number(g.yearly.TICKET_PRICE) : null;
+                        const yBase = mPrice != null ? mPrice * 12 : null; // 연간 원가(월*12)
+                        const nBase = g.none ? Number(g.none.TICKET_PRICE) : null;
 
-                            return (
-                                <div key={g.key} className="relative w-[300px] border rounded-2xl ring-1 ring-gray-200 bg-white p-4 z-0 mb-2
+                        return (
+                            <div key={g.key} className="relative w-[300px] border rounded-2xl ring-1 ring-gray-200 bg-white p-4 z-0 mb-2
                                                             shadow-[0_4px_4px_rgba(0,0,0,0.25)]">
-                                    <div className="flex flex-col min-h-[125px]">
-                                        <div className="text-base font-bold">{g.name}</div>
-                                        {g.monthly && (
-                                            <>
-                                                <div className="text-sm text-gray-600 pb-3">
-                                                    AI토큰 월 {g.tokens}개
-                                                    {/* AI토큰 {noExpiry ? "" : "월 "}{g.tokens}개{noExpiry && " (기간제한 없음)"} */}
-                                                </div>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => toggleRegular(g.key, "m")}
-                                                    className={`pt-1 w-full flex items-center justify-between ${sel === "m" ? "bg-gray-200" : ""}`}
-                                                    aria-pressed={sel === "m"}
-                                                >
-                                                    <div className="text-m font-bold text-[#0095FE]">{fmt(mPrice)}원</div>
-                                                    <div className="text-sm text-gray-500">/ 월(자동연장)</div>
-                                                    <span className={`${sel === "m" ? "text-[#0095FE] font-bold" : "text-gray-300"} pr-2`}>✓</span>
-                                                </button>
-                                            </>
-                                        )}
-
-                                        {g.yearly && (
+                                <div className="flex flex-col min-h-[125px]">
+                                    <div className="text-base font-bold">{g.name}</div>
+                                    {g.monthly && (
+                                        <>
+                                            <div className="text-sm text-gray-600 pb-3">
+                                                AI토큰 월 {g.tokens}개
+                                                {/* AI토큰 {noExpiry ? "" : "월 "}{g.tokens}개{noExpiry && " (기간제한 없음)"} */}
+                                            </div>
                                             <button
                                                 type="button"
-                                                onClick={() => toggleRegular(g.key, "y")}
-                                                className={`pt-1 w-full flex items-center justify-between ${sel === "y" ? "bg-gray-200" : ""}`}
-                                                aria-pressed={sel === "y"}
+                                                onClick={() => toggleRegular(g.key, "m")}
+                                                className={`pt-1 w-full flex items-center justify-between ${sel === "m" ? "bg-gray-200" : ""}`}
+                                                aria-pressed={sel === "m"}
                                             >
-                                                <div className="flex items-baseline gap-3">
-                                                    {yBase != null && <div className="text-sm line-through text-gray-400">{fmt(yBase)}원</div>}
-                                                    <div className="text-m font-bold text-[#0095FE]">{fmt(yPrice)}원</div>
-                                                    <div className="text-sm text-gray-500">/ 1년</div>
-                                                </div>
-                                                <span className={`${sel === "y" ? "text-[#0095FE] font-bold" : "text-gray-300"} pr-2`}>✓</span>
+                                                <div className="text-m font-bold text-[#0095FE]">{fmt(mPrice)}원</div>
+                                                <div className="text-sm text-gray-500">/ 월(자동연장)</div>
+                                                <span className={`${sel === "m" ? "text-[#0095FE] font-bold" : "text-gray-300"} pr-2`}>✓</span>
                                             </button>
-                                        )}
+                                        </>
+                                    )}
 
-                                        {g.none && (
-                                            <>
-                                                <div className="text-sm text-gray-600 pb-3">
-                                                    AI토큰 {g.tokens}개 (기간 제한 없음)
-                                                    {/* AI토큰 {noExpiry ? "" : "월 "}{g.tokens}개{noExpiry && " (기간제한 없음)"} */}
-                                                </div>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => toggleRegular(g.key, "n")}
-                                                    className={`pt-1 w-full flex items-center justify-between ${sel === "n" ? "bg-gray-200" : ""}`}
-                                                    aria-pressed={sel === "n"}
-                                                >
-                                                    <div className="text-m font-bold text-[#0095FE]">{fmt(nBase)}원</div>
-                                                    <span className={`${sel === "n" ? "text-[#0095FE] font-bold" : "text-gray-300"} pr-2`}>✓</span>
-                                                </button>
-                                            </>
-                                        )}
-                                    </div>
+                                    {g.yearly && (
+                                        <button
+                                            type="button"
+                                            onClick={() => toggleRegular(g.key, "y")}
+                                            className={`pt-1 w-full flex items-center justify-between ${sel === "y" ? "bg-gray-200" : ""}`}
+                                            aria-pressed={sel === "y"}
+                                        >
+                                            <div className="flex items-baseline gap-3">
+                                                {yBase != null && <div className="text-sm line-through text-gray-400">{fmt(yBase)}원</div>}
+                                                <div className="text-m font-bold text-[#0095FE]">{fmt(yPrice)}원</div>
+                                                <div className="text-sm text-gray-500">/ 1년</div>
+                                            </div>
+                                            <span className={`${sel === "y" ? "text-[#0095FE] font-bold" : "text-gray-300"} pr-2`}>✓</span>
+                                        </button>
+                                    )}
 
-                                    <hr />
-                                    {(() => {
-                                        const type = String(g.monthly?.TICKET_TYPE ?? g.yearly?.TICKET_TYPE ?? "").toLowerCase();
-
-                                        // 타입별 문구 정의
-                                        let features = [];
-                                        if (type === "standard") {
-                                            features = [
-                                                "년간 플랜 구매 시 20% 할인",
-                                                "AI Report 제공",
-                                                "AI 사진 배경제거, 배경변경",
-                                            ];
-                                        } else if (type === "premium") {
-                                            features = [
-                                                "년간 플랜 구매 시 30% 할인",
-                                                "AI Report + 상권·입지분석 제공",
-                                                "AI 사진 배경제거, 배경변경, 이미지 필터 제공",
-                                            ];
-                                        } else if (type === "concierge") {
-                                            features = [
-                                                "프리미엄 플랜과 동일 기능 적용",
-                                                "AI 마케팅 전문가가 월 40회 사용자 채널에 마케팅 콘텐츠 등록",
-                                            ];
-                                        } else {
-                                            features = [
-                                                "AI Report 제공",
-                                                "AI 사진 배경제거, 배경변경",
-                                            ];
-                                        }
-                                        return (
-                                            <ul className="mt-2 list-none text-sm text-gray-800">
-                                                {features.map((txt, i) => (
-                                                    <li
-                                                        key={i}
-                                                        className="relative pl-4 before:content-['•'] before:absolute before:left-0 before:top-0.5 before:text-base before:text-gray-500"
-                                                    >
-                                                        {txt}
-                                                    </li>
-                                                ))}
-                                            </ul>
-                                        );
-                                    })()}
+                                    {g.none && (
+                                        <>
+                                            <div className="text-sm text-gray-600 pb-3">
+                                                AI토큰 {g.tokens}개 (기간 제한 없음)
+                                                {/* AI토큰 {noExpiry ? "" : "월 "}{g.tokens}개{noExpiry && " (기간제한 없음)"} */}
+                                            </div>
+                                            <button
+                                                type="button"
+                                                onClick={() => toggleRegular(g.key, "n")}
+                                                className={`pt-1 w-full flex items-center justify-between ${sel === "n" ? "bg-gray-200" : ""}`}
+                                                aria-pressed={sel === "n"}
+                                            >
+                                                <div className="text-m font-bold text-[#0095FE]">{fmt(nBase)}원</div>
+                                                <span className={`${sel === "n" ? "text-[#0095FE] font-bold" : "text-gray-300"} pr-2`}>✓</span>
+                                            </button>
+                                        </>
+                                    )}
                                 </div>
-                            );
-                        })}
 
+                                <hr />
+                                {(() => {
+                                    const type = String(g.monthly?.TICKET_TYPE ?? g.yearly?.TICKET_TYPE ?? "").toLowerCase();
 
-                    </AdsScroll>
-
-
-                    <div className="pt-10 text-xs text-gray-600 pb-4">
-                        <button className="w-full flex justify-between items-center font-semibold text-black" onClick={() => setShowBizInfo(!showBizInfo)}>
-                            제이에스(주) 사업자 정보 보기 {showBizInfo ? <FiChevronUp /> : <FiChevronDown />}
-                        </button>
-                        {showBizInfo && (
-                            <div className="pt-2 space-y-0.5 text-xs">
-                                {appMsg ? JSON.stringify(appMsg, null, 2) : "1"}
-                                {stateMsg ? JSON.stringify(appMsg, null, 2) : "2"}
-
-                                <p> · 대표이사 : 정용관 | 사업자등록번호 : 113-86-30615</p>
-                                <p> · 주소 : 서울시 영등포구 영등포동8가 92 knk 디지털타워 606호</p>
-                                <p> · 상호명 : 제이에스 주식회사 | 법인번호 : 110111-4121143</p>
-                                <p> · 문의전화 : 010-5756-9604 (평일 : 10:00 ~ 17:00)</p>
+                                    // 타입별 문구 정의
+                                    let features = [];
+                                    if (type === "standard") {
+                                        features = [
+                                            "년간 플랜 구매 시 20% 할인",
+                                            "AI Report 제공",
+                                            "AI 사진 배경제거, 배경변경",
+                                        ];
+                                    } else if (type === "premium") {
+                                        features = [
+                                            "년간 플랜 구매 시 30% 할인",
+                                            "AI Report + 상권·입지분석 제공",
+                                            "AI 사진 배경제거, 배경변경, 이미지 필터 제공",
+                                        ];
+                                    } else if (type === "concierge") {
+                                        features = [
+                                            "프리미엄 플랜과 동일 기능 적용",
+                                            "AI 마케팅 전문가가 월 40회 사용자 채널에 마케팅 콘텐츠 등록",
+                                        ];
+                                    } else {
+                                        features = [
+                                            "AI Report 제공",
+                                            "AI 사진 배경제거, 배경변경",
+                                        ];
+                                    }
+                                    return (
+                                        <ul className="mt-2 list-none text-sm text-gray-800">
+                                            {features.map((txt, i) => (
+                                                <li
+                                                    key={i}
+                                                    className="relative pl-4 before:content-['•'] before:absolute before:left-0 before:top-0.5 before:text-base before:text-gray-500"
+                                                >
+                                                    {txt}
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    );
+                                })()}
                             </div>
-                        )}
-                    </div>
+                        );
+                    })}
 
-                    <div className="pt-6 text-xs text-gray-600 pb-4">
-                        <p className="font-semibold">선택하신 항목</p>
-                        <ul className="list-disc pl-5 pt-2 text-sm text-black space-y-1">
-                            {allSelectedItems.map((item, idx) => (
-                                <li key={idx} className="flex items-center justify-between">
-                                    <span>
-                                        {item.name}
-                                        {item.billingCycle && (
-                                            <span className="text-xs text-gray-500 ml-1">({item.billingCycle})</span>
-                                        )}
-                                    </span>
-                                </li>
-                            ))}
-                        </ul>
 
-                        <p className="text-sm text-black pt-2 font-semibold">
-                            총 결제 금액: <span className="text-[#0095FE]">{totalSelectedPrice.toLocaleString()}원</span>
-                        </p>
-                    </div>
+                </AdsScroll>
 
-                    {/* {allSelectedItems[0] ? (mapPlanToProductId(allSelectedItems[0])) : ("")} */}
 
-                    <div className="sticky bottom-0 left-0 right-0 bg-white px-4 py-1">
-                        <div className="pb-2">
-                            <button
-                                onClick={onCancelSubscribe}
-                                // disabled={isCancelling}
-                                className={`bg-[#0095FE] text-white w-full py-3 rounded-lg text-center font-bold`}
-                            // ${isCancelling ? "opacity-20 cursor-not-allowed" : ""}`}
-                            >
-                                {/* {isCancelling ? "처리 중" : "해지하기"} */}
-                                해지하기
-                            </button>
+                <div className="pt-10 text-xs text-gray-600 pb-4">
+                    <button className="w-full flex justify-between items-center font-semibold text-black" onClick={() => setShowBizInfo(!showBizInfo)}>
+                        제이에스(주) 사업자 정보 보기 {showBizInfo ? <FiChevronUp /> : <FiChevronDown />}
+                    </button>
+                    {showBizInfo && (
+                        <div className="pt-2 space-y-0.5 text-xs">
+                            {appMsg ? JSON.stringify(appMsg, null, 2) : "1"}
+                            {stateMsg ? JSON.stringify(appMsg, null, 2) : "2"}
+
+                            <p> · 대표이사 : 정용관 | 사업자등록번호 : 113-86-30615</p>
+                            <p> · 주소 : 서울시 영등포구 영등포동8가 92 knk 디지털타워 606호</p>
+                            <p> · 상호명 : 제이에스 주식회사 | 법인번호 : 110111-4121143</p>
+                            <p> · 문의전화 : 010-5756-9604 (평일 : 10:00 ~ 17:00)</p>
                         </div>
+                    )}
+                </div>
+
+                <div className="pt-6 text-xs text-gray-600 pb-4">
+                    <p className="font-semibold">선택하신 항목</p>
+                    <ul className="list-disc pl-5 pt-2 text-sm text-black space-y-1">
+                        {allSelectedItems.map((item, idx) => (
+                            <li key={idx} className="flex items-center justify-between">
+                                <span>
+                                    {item.name}
+                                    {item.billingCycle && (
+                                        <span className="text-xs text-gray-500 ml-1">({item.billingCycle})</span>
+                                    )}
+                                </span>
+                            </li>
+                        ))}
+                    </ul>
+
+                    <p className="text-sm text-black pt-2 font-semibold">
+                        총 결제 금액: <span className="text-[#0095FE]">{totalSelectedPrice.toLocaleString()}원</span>
+                    </p>
+                </div>
+
+                {/* {allSelectedItems[0] ? (mapPlanToProductId(allSelectedItems[0])) : ("")} */}
+
+                <div className="sticky bottom-0 left-0 right-0 bg-white px-4 py-1">
+                    <div className="pb-2">
                         <button
-                            onClick={onPurchase}
-                            disabled={isPurchasing || allSelectedItems.length === 0}
-                            className={`bg-[#0095FE] text-white w-full py-3 rounded-lg text-center font-bold
-                            ${isPurchasing || allSelectedItems.length === 0 ? "opacity-20 cursor-not-allowed" : ""}`}
+                            onClick={onCancelSubscribe}
+                            // disabled={isCancelling}
+                            className={`bg-[#0095FE] text-white w-full py-3 rounded-lg text-center font-bold`}
+                        // ${isCancelling ? "opacity-20 cursor-not-allowed" : ""}`}
                         >
-                            {/* 구매하기 */}
-                            {isPurchasing ? "처리 중" : "구매하기"}
+                            {/* {isCancelling ? "처리 중" : "해지하기"} */}
+                            해지하기
                         </button>
                     </div>
+                    <button
+                        onClick={onPurchase}
+                        disabled={isPurchasing || allSelectedItems.length === 0}
+                        className={`bg-[#0095FE] text-white w-full py-3 rounded-lg text-center font-bold
+                            ${isPurchasing || allSelectedItems.length === 0 ? "opacity-20 cursor-not-allowed" : ""}`}
+                    >
+                        {/* 구매하기 */}
+                        {isPurchasing ? "처리 중" : "구매하기"}
+                    </button>
                 </div>
-            )}
-
-
-            {tab === "history" && (
-                <PaymentHistory
-                    payments={sortedPayments}
-                    sortOrder={sortOrder}
-                    toggleSortOrder={toggleSortOrder}
-                />
-            )}
-
-            {tab === "token" && (
-                <MyTokenHistory
-                    payments={sortedPayments}
-                    sortOrder={sortOrder}
-                    toggleSortOrder={toggleSortOrder}
-                />
-            )}
+            </div>
         </div>
     );
 };

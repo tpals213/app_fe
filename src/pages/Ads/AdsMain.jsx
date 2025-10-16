@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import Home from "./components/AdsHome"
 import Reserve from "./components/AdsReserve"
 import Mypage from "../MyPage/MyPage"
@@ -122,12 +122,19 @@ const AdsMain = () => {
         fetchToken();
     }, []);
 
+    // ✅ location.state.tab은 "초기 1회"만 흡수하고 바로 비운다.
+    const didHydrateTabFromState = useRef(false);
     useEffect(() => {
+        if (didHydrateTabFromState.current) return;
         const incoming = location.state?.tab;
-        if (incoming == null || incoming === tab) return;   // 동일 탭이면 무시
-        setTab(incoming);                                   // 한 번만 반영
+        if (incoming != null) {
+            setTab(incoming);
+        }
+        didHydrateTabFromState.current = true;
+        // state를 바로 비워서 이후에 탭 덮어쓰지 않도록
         navigate(".", { replace: true, state: null });
-    }, [location.state?.tab, tab, navigate]);
+        // 의존성 비움: "초기 1회"만 실행
+    }, []);
 
 
     const handleTabChange = async (newTab) => {
