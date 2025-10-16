@@ -1,14 +1,15 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { FiChevronDown, FiChevronUp } from "react-icons/fi";
 // import Ticket from "../../../assets/image/mypage/ticket.png";
 // import TicketChoice from "../../../assets/image/mypage/ticket_choice.png";
-import AdsScroll from "../../../assets/components/AdsScroll";
+// import AdsScroll from "../../../assets/components/AdsScroll";
 import { useNavigate } from "react-router-dom";
 // import { useLocation } from "react-router-dom";
 import { FiArrowLeft } from "react-icons/fi";
 import axios from "axios";
 import PaymentHistory from "./MyPaymentHistory";
 import MyTokenHistory from "./MyTokenHistory";
+import logo from "../../../assets/image/mypage/wizlogo.svg";
 import { sendToApp, addAppMessageListener } from "../../../bridges/appBridge";
 
 function waitAppMessage(filterFn, timeoutMs = 8000) {
@@ -34,19 +35,14 @@ const MyTicket = () => {
     // const location = useLocation();
     // const store_business_number = location.state.storeBusinessNumber;
     const [tab, setTab] = useState("ticket");
-    // const [tab2, setTab2] = useState("ticket_m");
-    // const [selectedIndexT, setSelectedIndexT] = useState(new Set());
-    const [selectedRegular, setSelectedRegular] = useState({});      // { [groupKey]: 'm' | 'y' }
-    // const [selectedIndexM, setSelectedIndexM] = useState(new Set());
-    // const [selectedIndex, setSelectedIndex] = useState(new Set());
     const [showBizInfo, setShowBizInfo] = useState(false);
+    const [showPlanInfo, setShowPlanInfo] = useState(false);
     // const [sortOrder, setSortOrder] = useState("desc");
     const [planList, setPlanList] = useState([]);
-    const [quantities, setQuantities] = useState(planList.map(() => 1)); // 기본 수량 1
+    // const [quantities, setQuantities] = useState(planList.map(() => 1)); // 기본 수량 1
     // const [quantities] = useState(planList.map(() => 1)); // 기본 수량 1
     const [sortOrder, setSortOrder] = useState("desc");
     const [paymentList, setPaymentList] = useState([]);
-    const [isPurchasing, setIsPurchasing] = useState(false);
     const [appMsg, setAppMsg] = useState(null);
     const [stateMsg, setStateMsg] = useState(null);
     // const [isCancelling, setIsCancelling] = useState(false);
@@ -101,174 +97,10 @@ const MyTicket = () => {
     }, [fetchPaymentList]);
 
 
-    const toggleRegular = (key, which) => {
-        setSelectedRegular(prev => {
-            const isSame = prev[key] === which;
-            // 같은 버튼을 다시 누르면 전체 해제, 아니면 해당 선택만 유지(단일 선택)
-            return isSame ? {} : { [key]: which };
-        });
-        // (선택 전환 시 수량 초기화가 필요하면 같이 초기화)
-        setQuantities({});
-    };
-
-    const parsePrice = (price) => parseInt((price + "").replace(/,/g, '')) || 0;
-
-
     const plans = React.useMemo(
         () => (Array.isArray(planList) ? planList : []),
         [planList]
     );
-
-    // 월/연을 한 카드로 묶기: (TICKET_TYPE + TOKEN_AMOUNT) 기준
-    const regularGroups = React.useMemo(() => {
-        const map = new Map();
-        for (const p of plans) {
-            const type = String(p.TICKET_TYPE || "").toLowerCase();
-            if (type === "test" || type === "start") continue;
-            const key = `${p.TICKET_TYPE}|${p.TOKEN_AMOUNT}`;
-            if (!map.has(key)) {
-                map.set(key, {
-                    key,
-                    name: p.TICKET_NAME,
-                    tokens: p.TOKEN_AMOUNT,
-                    monthly: null,
-                    yearly: null
-                });
-            }
-            const g = map.get(key);
-            const cycle = Number(p.BILLING_CYCLE);
-            if (cycle === 1) g.monthly = p;
-            if (cycle === 12) g.yearly = p;
-            if (cycle === 0) g.none = p;
-        }
-        return Array.from(map.values()).sort(
-            (a, b) =>
-                Number(a.key.toLowerCase().startsWith('basic|')) -
-                Number(b.key.toLowerCase().startsWith('basic|'))
-        );
-    }, [plans]);
-
-
-    // const changeQuantity = (key, delta) => {
-    //     setQuantities(prev => {
-    //         const current = prev[key] || 1;
-    //         const next = Math.max(1, current + delta);
-    //         return { ...prev, [key]: next };
-    //     });
-    // };
-
-
-    const regularSelected = regularGroups.flatMap((g, i) => {
-        const sel = selectedRegular[g.key]; // 'm' | 'y' | 'n'
-        if (!sel) return [];
-        const plan =
-            sel === 'm' ? g.monthly :
-                sel === 'y' ? g.yearly :
-                    sel === 'n' ? g.none : null;
-        if (!plan) return [];
-
-        const planType = String(g.monthly?.TICKET_TYPE ?? g.yearly?.TICKET_TYPE ?? g.none?.TICKET_TYPE ?? "").toLowerCase();
-
-        return [{
-            key: `${sel}_${i}`,
-            id: plan.TICKET_ID,
-            name: plan.TICKET_NAME,
-            qty: 1,
-            price: parsePrice(plan.TICKET_PRICE),
-            type: "regular",
-            billingCycle: sel === 'm' ? '월간' : sel === 'y' ? '연간' : '없음',
-            planType, // <-- 추가
-        }];
-    });
-
-
-    const allSelectedItems = React.useMemo(() => [...regularSelected], [regularSelected]);
-    const totalSelectedPrice = React.useMemo(() =>
-        allSelectedItems.reduce((sum, it) => (
-            sum + it.price * (quantities[it.key] ?? 1)
-        ), 0),
-        [allSelectedItems, quantities]);
-
-
-    useEffect(() => {
-        const off = addAppMessageListener(async (msg) => {
-            if (!["SUBSCRIPTION_RESULT", "PURCHASE_RESULT"].includes(msg?.type)) {
-                return;
-            }
-            setAppMsg(msg || {});
-
-            const p = msg.payload ?? {};
-            const success = !!p.success;
-            const platform = p.platform ?? "android";
-            const productId = p.product_id ?? "";
-            const txId = p.transaction_id ?? "";
-
-            alert(
-                [
-                    `구독 ${success ? "성공 ✅" : "실패/취소 ❌"}`,
-                    `플랫폼: ${platform}`,
-                    productId && `상품ID: ${productId}`,
-                    txId && `거래ID: ${txId}`,
-                ].filter(Boolean).join("\n")
-            );
-
-            // 성공 시 결제내역 새로고침 원하면 주석 해제
-            // if (success) fetchPaymentList();
-
-            // 성공 시 결제 내역 추가 및 토큰 지급
-
-            if (!success) {
-                setIsPurchasing(false);
-                return;
-            }
-
-            // const now = new Date();
-            // const user_id = localStorage.getItem("user_id");
-
-            // const selectedItems = allSelectedItems.map(item => ({
-            //     user_id,
-            //     ticket_id: item.id,
-            //     payment_method: "app",
-            //     payment_date: now.toISOString(),
-            //     qty: item.qty,
-            //     type: item.type,
-            //     billing_cycle: item.billingCycle,
-            //     plan_type: item.planType
-            // }));
-
-            // try {
-            //     const response = await axios.post(
-            //         `${process.env.REACT_APP_FASTAPI_ADS_URL}/ticket/payment`,
-            //         selectedItems,
-            //         { headers: { "Content-Type": "application/json" } }
-            //     );
-
-            //     if (response.status === 200 || response.status === 201) {
-            //         alert("결제가 완료되었습니다!");
-            //         await fetchPaymentList(); // ✅ 한 번만, await로
-            //     } else {
-            //         alert("결제는 처리되었지만 응답이 비정상입니다.");
-            //         console.error("결제 요청 실패:", response);
-            //     }
-            // } catch (error) {
-            //     if (error.response) {
-            //         if (error.response.status === 400) {
-            //             alert("이미 토큰을 구매하였습니다.");
-            //         } else {
-            //             alert("이용권을 선택해주세요.");
-            //         }
-            //     } else {
-            //         alert("서버와 연결할 수 없습니다. 네트워크 상태를 확인해주세요.");
-            //         console.error("요청 자체 실패:", error);
-            //     }
-            // } finally {
-            //     setIsPurchasing(false);
-            // }
-        });
-
-        return () => off?.();
-    }, []);
-
 
 
 
@@ -302,44 +134,11 @@ const MyTicket = () => {
     }
 
 
-    // 결제 버튼
-    const onPurchase = async () => {
-        if (allSelectedItems.length === 0) {
-            alert("구매할 항목을 선택해주세요.");
-            return;
-        }
-
-        setIsPurchasing(true);
-
-
-        // 인앱 결제
-        const item = allSelectedItems[0];
-        const productId = mapPlanToProductId(item);
-
-        if (item.billingCycle === "없음") {
-            sendToApp("START_ONE_TIME_PURCHASE", { product_id: productId });
-        } else {
-            sendToApp("START_SUBSCRIPTION", { product_id: productId });
-        }
-
-        try {
-            const info = await requestIapInfoSimple(10000); // 10초 타임아웃 예시
-            console.log("[IAPINFO]", info);
-            setStateMsg({ type: "IAPINFO", payload: info }); // 화면에 띄우고 싶으면
-        } catch (e) {
-            console.warn("IAPINFO timeout/error:", e);
-        }
-    }
-
     // 구독 해지 버튼
     const onCancelSubscribe = () => {
         // setIsCancelling(true);
         sendToApp("MANAGE_SUBSCRIPTION")
     }
-
-
-
-    // const getOriginalPrice = (discounted) => Math.round(parsePrice(discounted) / 0.8);
 
     // 결제 내역 정렬
     const toggleSortOrder = () => {
@@ -357,7 +156,174 @@ const MyTicket = () => {
         navigate("/ads/main", { state: { tab: "mypage" } });
     }
 
+    const onChangePlan = () => {
+        navigate("/myticket");
+    }
+
+    const parseDateSafe = (v) => {
+        if (!v) return null;
+        let s = String(v).trim();
+        if (/^\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}/.test(s)) s = s.replace(" ", "T");
+        const d = new Date(s);
+        return isNaN(d) ? null : d;
+    };
+
+    // 개월 더하기 (말일 보정: 1/31 + 1개월 → 2월 말일)
+    const addMonthsClamped = (date, months) => {
+        const y = date.getFullYear();
+        const m = date.getMonth();
+        const d = date.getDate();
+        const target = new Date(y, m + months, 1);
+        const lastDay = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+        target.setDate(Math.min(d, lastDay));
+        target.setHours(date.getHours(), date.getMinutes(), date.getSeconds(), date.getMilliseconds());
+        return target;
+    };
+
+    const fmtYYMMDD = (d) => {
+        if (!d) return "-";
+        const yy = String(d.getFullYear()).slice(-2);
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const dd = String(d.getDate()).padStart(2, "0");
+        return `${yy}.${mm}.${dd}`;
+    };
+
+    const calcDDay = (endDate) => {
+        if (!endDate) return null;
+        const end = new Date(endDate);
+        end.setHours(23, 59, 59, 999);
+        const now = new Date();
+        return Math.ceil((end - now) / (1000 * 60 * 60 * 24));
+    };
+
+    
     const fmt = (n) => (Number(n) || 0).toLocaleString();
+
+    const mapPaymentRow = (row) => {
+        const isCycle2 = [0, 1, 12].includes(Number(row?.[2]));
+        const isCycle0 = [0, 1, 12].includes(Number(row?.[0]));
+        let name, amount, cycle, paidAt, endAt, tokenAmount;
+
+        if (isCycle2) {
+            // [name, amount, cycle, paidAt, endAt, tokenAmount?]
+            [name, amount, cycle, paidAt, endAt, tokenAmount] =
+                [row[0], row[1], row[2], row[3], row[4], row[5]];
+        } else if (isCycle0) {
+            // [cycle, name, amount, paidAt, endAt, tokenAmount?]
+            [cycle, name, amount, paidAt, endAt, tokenAmount] =
+                [row[0], row[1], row[2], row[3], row[4], row[5]];
+        } else {
+            // 폴백(형태 불명): 기존 인덱스 가정
+            [name, amount, cycle, paidAt, endAt, tokenAmount] =
+                [row?.[1] ?? row?.[0], row?.[2] ?? row?.[1], row?.[0] ?? row?.[2], row?.[3], row?.[4], row?.[5]];
+        }
+
+        return {
+            name: String(name ?? "-"),
+            amount: Number(amount) || 0,
+            cycle: Number(cycle) || 0,                 // 0|1|12
+            paidAt: parseDateSafe(paidAt),
+            endAt: parseDateSafe(endAt),
+            tokens: tokenAmount != null ? Number(tokenAmount) : null,
+        };
+    };
+
+    // 최신 구독 1건 (결제내역: [name, amount, cycle, paidAt, endAt, ...], cycle = idx 2)
+    const latestSub = useMemo(() => {
+        const list = Array.isArray(paymentList) ? paymentList : [];
+        const rows = list
+            .filter(r => [1, 12].includes(Number(r?.[2]))) // 월간/연간만
+            .map(r => ({
+                name: String(r?.[0] ?? "-"),
+                amount: Number(r?.[1]) || 0,
+                cycle: Number(r?.[2]) || 0,
+                paidAt: parseDateSafe(r?.[3]),
+                endAt: parseDateSafe(r?.[4]),
+            }))
+            .filter(r => r.paidAt)
+            .sort((a, b) => b.paidAt - a.paidAt);
+
+        return rows[0] || null;
+    }, [paymentList]);
+
+    // 해당 cycle 토큰 수량 (ticket/list 포맷: [cycle, name, amount, paidAt, endAt, token], cycle = idx 0, token = idx 5)
+    const tokenAmountForCycle = useMemo(() => {
+        if (!latestSub) return null;
+        const list = Array.isArray(paymentList) ? paymentList : [];
+        const sameCycleRows = list
+            .filter(r => Number(r?.[0]) === latestSub.cycle) // idx 0 == BILLING_CYCLE
+            .map(r => ({
+                token: r?.[5] != null ? Number(r?.[5]) : null,
+                paidAt: parseDateSafe(r?.[3]),
+            }))
+            .filter(x => x.paidAt && x.token != null)
+            .sort((a, b) => b.paidAt - a.paidAt);
+
+        return sameCycleRows[0]?.token ?? null;
+    }, [paymentList, latestSub]);
+
+    // plan/list 에서 같은 cycle 하나만 사용 (이름 매칭 X)
+    const planForCycle = useMemo(() => {
+        if (!latestSub) return null;
+        const arr = Array.isArray(plans) ? plans : [];
+        return arr.find(p => Number(p.BILLING_CYCLE) === latestSub.cycle) || null;
+    }, [plans, latestSub]);
+
+    // 화면 바인딩용 현재 플랜 (토큰은 ticket/list만)
+    const currentPlan = useMemo(() => {
+        if (!latestSub) return null;
+        return {
+            name: planForCycle?.TICKET_NAME ?? latestSub.name,
+            amount: Number(planForCycle?.TICKET_PRICE ?? latestSub.amount) || 0,
+            cycle: latestSub.cycle,             // 1 or 12
+            tokens: tokenAmountForCycle,        // token/list에서만
+            paidAt: latestSub.paidAt,
+            endAt: latestSub.endAt,
+        };
+    }, [latestSub, planForCycle, tokenAmountForCycle]);
+
+    // 다음 결제일 (주기만 사용)
+    const nextBilling = useMemo(() => {
+        if (!currentPlan) return null;
+        const months = currentPlan.cycle === 12 ? 12 : 1;
+        const nextDate = addMonthsClamped(currentPlan.paidAt, months);
+        return {
+            planName: currentPlan.name,
+            nextDate,
+            amount: currentPlan.amount,
+            cycleLabel: currentPlan.cycle === 12 ? "연간" : "월간",
+        };
+    }, [currentPlan]);
+
+    // 플랜 이용기간: “10/2 결제 → 11/1까지 이용” (다음 결제일 - 1일)
+    const planPeriod = useMemo(() => {
+        if (!currentPlan) return null;
+        const start = currentPlan.paidAt;
+        const months = currentPlan.cycle === 12 ? 12 : 1;
+        const next = addMonthsClamped(start, months); // 다음 결제일
+        const end = new Date(next.getTime());
+        end.setDate(end.getDate() - 1);               // 포함 종료일 = 다음 결제일 - 1
+        end.setHours(23, 59, 59, 999);
+        return { start, end };
+    }, [currentPlan]);
+
+    const BulletItem = ({ children, className = "" }) => (
+        <li className={`relative pl-4 ${className}`}>
+            <span aria-hidden className="absolute left-0 text-black">•</span>
+            {children}
+        </li>
+    );
+
+    const BulletSection = ({ title, items, titleClassName = "" }) => (
+        <div>
+            <h3 className={`text-sm py-1 font-bold text-black ${titleClassName}`}>{title}</h3>
+            <ul className="list list-disc">
+                {items.map((txt, i) => (
+                    <BulletItem key={`${title}-${i}`}>{txt}</BulletItem>
+                ))}
+            </ul>
+        </div>
+    );
 
     return (
         <div className="bg-white min-h-screen px-3 pt-6">
@@ -375,7 +341,7 @@ const MyTicket = () => {
                         // setTab2("ticket_m");
                     }}
                     className={`flex-1 pb-2 text-center font-semibold ${tab === "ticket" ? "border-b-4 border-[#0095FE] text-black" : "text-gray-400"}`}
-                >플랜상품</button>
+                >구독한 플랜</button>
                 <button
                     onClick={() => setTab("history")}
                     className={`flex-1 pb-2 text-center font-semibold ${tab === "history" ? "border-b-4 border-[#0095FE] text-black" : "text-gray-400"}`}
@@ -388,190 +354,236 @@ const MyTicket = () => {
 
             {tab === "ticket" && (
                 <div className="pt-4">
-                    <p className="text-lg text-black font-semibold pb-2">wizMarket 플랜이용 방법</p>
-                    <div className="text-gray-500 text-xs pb-8">
-                        <p>※ 정기결제의 경우, 이용기간 30일 기준으로 자동으로 결제됩니다.</p>
-                        <p>※ 문자발송시 통신사 정책에 따라 별도 과금이 청구 될 수 있습니다.</p>
-                        <p>※ 중도 해지 시 할인 받은 금액 만큼 차감 후 환불 처리 됩니다.</p>
+                    <div className="w-full rounded-2xl bg-white shadow-[2px_2px_10px_0_rgba(0,0,0,0.04)] px-4 py-3 flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-lg overflow-hidden grid place-items-center">
+                            <img src={logo} className="w-full h-full object-cover border" />
+                        </div>
+                        <div className="min-w-0 flex-1 flex items-center">
+                            <div className="text-xs leading-4 font-semibold text-black">플랜 이용기간</div>
+                            <div className="text-sm leading-6 font-bold text-black ml-auto">
+                                {planPeriod ? `${fmtYYMMDD(planPeriod.start)}~${fmtYYMMDD(planPeriod.end)}` : "-"}
+                            </div>
+                        </div>
+                        <div className="flex-shrink-0">
+                            <span className="inline-flex items-center rounded-full px-3 py-0.5 text-xs font-semibold bg-[#5950FF] text-white">
+                                {planPeriod ? (() => {
+                                    const d = calcDDay(planPeriod.end);
+                                    return d > 0 ? `D-${d}` : d === 0 ? "D-DAY" : `D+${Math.abs(d)}`;
+                                })() : "-"}
+                            </span>
+                        </div>
                     </div>
-                    {/* 정기권(월/연 한 카드) */}
-                    <AdsScroll>
-                        {regularGroups.map(g => {
-                            const sel = selectedRegular[g.key]; // 'm' | 'y'
-                            const mPrice = g.monthly ? Number(g.monthly.TICKET_PRICE) : null;
-                            const yPrice = g.yearly ? Number(g.yearly.TICKET_PRICE) : null;
-                            const yBase = mPrice != null ? mPrice * 12 : null; // 연간 원가(월*12)
-                            const nBase = g.none ? Number(g.none.TICKET_PRICE) : null;
 
-                            return (
-                                <div key={g.key} className="relative w-[300px] border rounded-2xl ring-1 ring-gray-200 bg-white p-4 z-0 mb-2
-                                                            shadow-[0_4px_4px_rgba(0,0,0,0.25)]">
-                                    <div className="flex flex-col min-h-[125px]">
-                                        <div className="text-base font-bold">{g.name}</div>
-                                        {g.monthly && (
-                                            <>
-                                                <div className="text-sm text-gray-600 pb-3">
-                                                    AI토큰 월 {g.tokens}개
-                                                    {/* AI토큰 {noExpiry ? "" : "월 "}{g.tokens}개{noExpiry && " (기간제한 없음)"} */}
-                                                </div>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => toggleRegular(g.key, "m")}
-                                                    className={`pt-1 w-full flex items-center justify-between ${sel === "m" ? "bg-gray-200" : ""}`}
-                                                    aria-pressed={sel === "m"}
-                                                >
-                                                    <div className="text-m font-bold text-[#0095FE]">{fmt(mPrice)}원</div>
-                                                    <div className="text-sm text-gray-500">/ 월(자동연장)</div>
-                                                    <span className={`${sel === "m" ? "text-[#0095FE] font-bold" : "text-gray-300"} pr-2`}>✓</span>
-                                                </button>
-                                            </>
-                                        )}
-
-                                        {g.yearly && (
-                                            <button
-                                                type="button"
-                                                onClick={() => toggleRegular(g.key, "y")}
-                                                className={`pt-1 w-full flex items-center justify-between ${sel === "y" ? "bg-gray-200" : ""}`}
-                                                aria-pressed={sel === "y"}
-                                            >
-                                                <div className="flex items-baseline gap-3">
-                                                    {yBase != null && <div className="text-sm line-through text-gray-400">{fmt(yBase)}원</div>}
-                                                    <div className="text-m font-bold text-[#0095FE]">{fmt(yPrice)}원</div>
-                                                    <div className="text-sm text-gray-500">/ 1년</div>
-                                                </div>
-                                                <span className={`${sel === "y" ? "text-[#0095FE] font-bold" : "text-gray-300"} pr-2`}>✓</span>
-                                            </button>
-                                        )}
-
-                                        {g.none && (
-                                            <>
-                                                <div className="text-sm text-gray-600 pb-3">
-                                                    AI토큰 {g.tokens}개 (기간 제한 없음)
-                                                    {/* AI토큰 {noExpiry ? "" : "월 "}{g.tokens}개{noExpiry && " (기간제한 없음)"} */}
-                                                </div>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => toggleRegular(g.key, "n")}
-                                                    className={`pt-1 w-full flex items-center justify-between ${sel === "n" ? "bg-gray-200" : ""}`}
-                                                    aria-pressed={sel === "n"}
-                                                >
-                                                    <div className="text-m font-bold text-[#0095FE]">{fmt(nBase)}원</div>
-                                                    <span className={`${sel === "n" ? "text-[#0095FE] font-bold" : "text-gray-300"} pr-2`}>✓</span>
-                                                </button>
-                                            </>
-                                        )}
-                                    </div>
-
-                                    <hr />
-                                    {(() => {
-                                        const type = String(g.monthly?.TICKET_TYPE ?? g.yearly?.TICKET_TYPE ?? "").toLowerCase();
-
-                                        // 타입별 문구 정의
-                                        let features = [];
-                                        if (type === "standard") {
-                                            features = [
-                                                "년간 플랜 구매 시 20% 할인",
-                                                "AI Report 제공",
-                                                "AI 사진 배경제거, 배경변경",
-                                            ];
-                                        } else if (type === "premium") {
-                                            features = [
-                                                "년간 플랜 구매 시 30% 할인",
-                                                "AI Report + 상권·입지분석 제공",
-                                                "AI 사진 배경제거, 배경변경, 이미지 필터 제공",
-                                            ];
-                                        } else if (type === "concierge") {
-                                            features = [
-                                                "프리미엄 플랜과 동일 기능 적용",
-                                                "AI 마케팅 전문가가 월 40회 사용자 채널에 마케팅 콘텐츠 등록",
-                                            ];
-                                        } else {
-                                            features = [
-                                                "AI Report 제공",
-                                                "AI 사진 배경제거, 배경변경",
-                                            ];
-                                        }
-                                        return (
-                                            <ul className="mt-2 list-none text-sm text-gray-800">
-                                                {features.map((txt, i) => (
-                                                    <li
-                                                        key={i}
-                                                        className="relative pl-4 before:content-['•'] before:absolute before:left-0 before:top-0.5 before:text-base before:text-gray-500"
-                                                    >
-                                                        {txt}
-                                                    </li>
-                                                ))}
-                                            </ul>
-                                        );
-                                    })()}
-                                </div>
-                            );
-                        })}
-
-
-                    </AdsScroll>
-
-
-                    <div className="pt-10 text-xs text-gray-600 pb-4">
-                        <button className="w-full flex justify-between items-center font-semibold text-black" onClick={() => setShowBizInfo(!showBizInfo)}>
-                            제이에스(주) 사업자 정보 보기 {showBizInfo ? <FiChevronUp /> : <FiChevronDown />}
+                    <div className="flex items-center justify-between p-1 py-2 mt-3">
+                        <p className="text-lg text-black font-bold">사용중인 플랜</p>
+                        <button
+                            type="button"
+                            onClick={onChangePlan}
+                            className="text-m text-gray-400 hover:underline"
+                        >
+                            플랜 변경
                         </button>
-                        {showBizInfo && (
-                            <div className="pt-2 space-y-0.5 text-xs">
-                                {appMsg ? JSON.stringify(appMsg, null, 2) : "1"}
-                                {stateMsg ? JSON.stringify(appMsg, null, 2) : "2"}
+                    </div>
+                    {currentPlan ? (
+                        <div className="mt-2 p-4 rounded-2xl bg-white shadow-[0_4px_15px_0_rgba(0,0,0,0.15)]">
+                            <div className="text-base font-bold">{currentPlan.name}</div>
 
-                                <p> · 대표이사 : 정용관 | 사업자등록번호 : 113-86-30615</p>
-                                <p> · 주소 : 서울시 영등포구 영등포동8가 92 knk 디지털타워 606호</p>
-                                <p> · 상호명 : 제이에스 주식회사 | 법인번호 : 110111-4121143</p>
-                                <p> · 문의전화 : 010-5756-9604 (평일 : 10:00 ~ 17:00)</p>
+                            <div className="text-sm text-gray-600 pb-3">
+                                {currentPlan?.tokens != null
+                                    ? `AI토큰 월 ${currentPlan.tokens}개`
+                                    : "AI토큰 정보 없음"}
+                            </div>
+
+                            <div className="flex items-center justify-between bg-[#E5E5E5]">
+                                <div className="flex items-baseline gap-3">
+                                    {/* 연간일 때만 원가(예시) */}
+                                    {currentPlan.cycle === 12 && (
+                                        <div className="text-sm line-through text-gray-400">
+                                            {fmt(Math.round(currentPlan.amount / 0.7))}원
+                                        </div>
+                                    )}
+                                    <div className="text-m font-bold text-[#0095FE]">
+                                        {fmt(currentPlan.amount)}원
+                                    </div>
+                                    <div className="text-sm text-gray-500">
+                                        / {currentPlan.cycle === 12 ? "1년" : "월"}
+                                    </div>
+                                </div>
+                                <span className="text-[#0095FE] font-bold">✓</span>
+                            </div>
+
+                            <hr className="my-2" />
+
+                            {(() => {
+                                const name = (currentPlan.name || "").toLowerCase();
+                                let features = [];
+                                if (name.includes("premium") || name.includes("프리미엄")) {
+                                    features = [
+                                        "년간 플랜 구매 시 30% 할인",
+                                        "AI Report + 상권·입지분석 제공",
+                                        "AI 사진 배경제거, 배경변경, 이미지 필터 제공",
+                                    ];
+                                } else if (name.includes("standard") || name.includes("스탠다드")) {
+                                    features = [
+                                        "년간 플랜 구매 시 20% 할인",
+                                        "AI Report 제공",
+                                        "AI 사진 배경제거, 배경변경",
+                                    ];
+                                } else {
+                                    features = [
+                                        "AI Report 제공",
+                                        "AI 사진 배경제거, 배경변경",
+                                    ];
+                                }
+                                return (
+                                    <ul className="mt-1 list-none text-sm text-gray-800">
+                                        {features.map((txt, i) => (
+                                            <li
+                                                key={i}
+                                                className="relative pl-4 before:content-['•'] before:absolute before:left-0 before:top-0.5 before:text-base before:text-gray-500"
+                                            >
+                                                {txt}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                );
+                            })()}
+                        </div>
+                    ) : (
+                        <div className="text-sm text-gray-500 px-1 py-2">표시할 결제 내역이 없어요.</div>
+                    )}
+
+                    <div className="pt-6">
+                        <div className="flex items-center justify-between p-1 pt-3">
+                            <p className="text-lg text-black font-bold">다음 결제 정보</p>
+                            <button
+                                type="button"
+                                onClick={onCancelSubscribe}
+                                className="text-m text-gray-400"
+                            >
+                                플랜 해지
+                            </button>
+                        </div>
+
+                        <div className="mt-2 rounded-2xl bg-white shadow-[0_4px_15px_0_rgba(0,0,0,0.15)]">
+                            <div className="px-4 pt-3 pb-2 text-base font-bold text-black">
+                                {nextBilling ? nextBilling.planName : "구독 정보를 불러오는 중"}
+                            </div>
+                            <hr className="border-neutral-200 mx-3" />
+
+                            <div className="px-4 py-3 space-y-2">
+                                <div className="flex items-center justify-between">
+                                    <span className="text-sm text-gray-500">결제 예정 날짜</span>
+                                    <span className="text-base font-extrabold text-black">
+                                        {nextBilling ? fmtYYMMDD(nextBilling.nextDate) : "-"}
+                                    </span>
+                                </div>
+                                <div className="flex items-center justify-between">
+                                    <span className="text-sm text-gray-500">결제 예정 금액</span>
+                                    <span className="text-base font-extrabold text-[#0095FE]">
+                                        {nextBilling ? nextBilling.amount.toLocaleString() : "-"}원
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div className="pt-10 text-sm pb-4 px-2">
+                        <button className="w-full flex justify-between items-center font-semibold text-black" onClick={() => setShowPlanInfo(!showPlanInfo)}>
+                            플랜 구독 유의사항 {showPlanInfo ? <FiChevronUp /> : <FiChevronDown />}
+                        </button>
+                        {showPlanInfo && (
+                            <div className="pt-2 text-black space-y-3">
+                                <BulletSection
+                                    title="구매안내"
+                                    items={[
+                                        "결제 금액은 부가세(VAT)가 포함된 가격입니다.",
+                                        "결제 실패 또는 만료 시 핵심 유료 기능이 제한될 수 있습니다. 스토어에서 결제 수단을 확인해 주세요.",
+                                        "매월(혹은 매년) 정기 결제 또는 기간 연장에 의해 갱신됩니다.",
+                                        "멤버십은 언제든 해지할 수 있습니다.",
+                                        "구독 갱신 중단하려면, 구독 종료 하루 전까지 해지해야하며, 앱에서 정기 구독을 신청하면, 각 스토어에서 구독 처리됩니다.",
+                                        "언제든 재구독이 가능하지만, 이전 가격·프로모션은 보장되지 않을 수 있습니다.",
+                                        "가격·혜택은 사전 예고 후 변경될 수 있습니다. 변경 시 다음 갱신분부터 적용됩니다.",
+                                    ]}
+                                />
+
+                                <div className="text-sm">
+                                    <h3 className="font-semibold text-black">플랜 변경</h3>
+                                    <p className="pt-1">[낮은 가격으로 변경(다운 그레이드)]</p>
+                                    <ul>
+                                        {[
+                                            "다음 결제일부터 적용됩니다. 그 전까지는 기존 플랜 혜택 유지합니다.",
+                                            "이미 지급된 토큰은 월 말일까지 사용 가능, 다음 사이클부터 하위 플랜 기준으로 지급됩니다.",
+                                        ].map((txt, i) => (
+                                            <BulletItem key={`down-${i}`}>{txt}</BulletItem>
+                                        ))}
+                                    </ul>
+
+                                    <p className="pt-1">[높은 가격으로 변경(업그레이드)]</p>
+                                    <ul>
+                                        {["결제 승인 즉시 상위 플랜 혜택 사용할 수 있습니다."].map((txt, i) => (
+                                            <BulletItem key={`up-${i}`}>{txt}</BulletItem>
+                                        ))}
+                                    </ul>
+                                </div>
+
+                                <div className="text-sm">
+                                    <h3 className="font-semibold text-black">플랜 해지</h3>
+                                    <p className="pt-1">[해지 방법]</p>
+                                    <ul>
+                                        {[
+                                            "구독 해지는 각 스토어의 구독 관리 화면에서만 가능합니다. (앱의 버튼은 스토어 화면으로 이동만 지원)",
+                                            "해지 효력 시점: 해지 후 다음 갱신일부터 과금이 중단됩니다. 만료일(갱신 전날)까지는 기존 혜택을 이용하실 수 있습니다.",
+                                        ].map((txt, i) => (
+                                            <BulletItem key={`down-${i}`}>{txt}</BulletItem>
+                                        ))}
+                                    </ul>
+                                    <p className="pt-1">[토큰/이용권]</p>
+                                    <ul>
+                                        {[
+                                            "매월 지급되는 구독 토큰은 구독이 끝나는 날까지 유효합니다. 해지하더라도 보유 토큰은 만료일까지 사용 가능하며, 차감은 유효기간이 빠른 토큰부터 진행됩니다.",
+                                        ].map((txt, i) => (
+                                            <BulletItem key={`down-${i}`}>{txt}</BulletItem>
+                                        ))}
+                                    </ul>
+                                    <p className="pt-1">[계정/데이터]</p>
+                                    <ul>
+                                        {[
+                                            "구독 해지는 계정 탈퇴가 아닙니다. 생성한 콘텐츠와 기록은 정책에 따라 보존되며, 계정 탈퇴 시 삭제될 수 있습니다.",
+                                        ].map((txt, i) => (
+                                            <BulletItem key={`down-${i}`}>{txt}</BulletItem>
+                                        ))}
+                                    </ul>
+                                </div>
+
+                                <BulletSection
+                                    title="환불안내"
+                                    items={[
+                                        "환불은 이미지 생성을 하지 않은 경우 7일 이내 가능합니다.",
+                                        "구독 갱신을 중단하려면, 구독 종료 하루전까지 해지해야합니다.",
+                                        "환불 규정은 플랫폼(스토어) 정책을 따릅니다. 일부 국가/상품은 부분 환불이 불가할 수 있습니다.",
+                                    ]}
+                                />
                             </div>
                         )}
                     </div>
 
-                    <div className="pt-6 text-xs text-gray-600 pb-4">
-                        <p className="font-semibold">선택하신 항목</p>
-                        <ul className="list-disc pl-5 pt-2 text-sm text-black space-y-1">
-                            {allSelectedItems.map((item, idx) => (
-                                <li key={idx} className="flex items-center justify-between">
-                                    <span>
-                                        {item.name}
-                                        {item.billingCycle && (
-                                            <span className="text-xs text-gray-500 ml-1">({item.billingCycle})</span>
-                                        )}
-                                    </span>
-                                </li>
-                            ))}
-                        </ul>
-
-                        <p className="text-sm text-black pt-2 font-semibold">
-                            총 결제 금액: <span className="text-[#0095FE]">{totalSelectedPrice.toLocaleString()}원</span>
-                        </p>
-                    </div>
-
-                    {/* {allSelectedItems[0] ? (mapPlanToProductId(allSelectedItems[0])) : ("")} */}
-
-                    <div className="sticky bottom-0 left-0 right-0 bg-white px-4 py-1">
-                        <div className="pb-2">
-                            <button
-                                onClick={onCancelSubscribe}
-                                // disabled={isCancelling}
-                                className={`bg-[#0095FE] text-white w-full py-3 rounded-lg text-center font-bold`}
-                            // ${isCancelling ? "opacity-20 cursor-not-allowed" : ""}`}
-                            >
-                                {/* {isCancelling ? "처리 중" : "해지하기"} */}
-                                해지하기
-                            </button>
-                        </div>
-                        <button
-                            onClick={onPurchase}
-                            disabled={isPurchasing || allSelectedItems.length === 0}
-                            className={`bg-[#0095FE] text-white w-full py-3 rounded-lg text-center font-bold
-                            ${isPurchasing || allSelectedItems.length === 0 ? "opacity-20 cursor-not-allowed" : ""}`}
-                        >
-                            {/* 구매하기 */}
-                            {isPurchasing ? "처리 중" : "구매하기"}
+                    <div className="text-sm text-gray-600 pb-4 px-2">
+                        <button className="w-full flex justify-between items-center font-semibold text-black" onClick={() => setShowBizInfo(!showBizInfo)}>
+                            제이에스(주) 사업자 정보 보기 {showBizInfo ? <FiChevronUp /> : <FiChevronDown />}
                         </button>
+                        {showBizInfo && (
+                        <div className="pt-2 space-y-0.5 text-xs">
+                            {appMsg ? JSON.stringify(appMsg, null, 2) : "1"}
+                            {stateMsg ? JSON.stringify(appMsg, null, 2) : "2"}
+
+                            <p> · 대표이사 : 정용관 | 사업자등록번호 : 113-86-30615</p>
+                            <p> · 주소 : 서울시 영등포구 영등포동8가 92 knk 디지털타워 606호</p>
+                            <p> · 상호명 : 제이에스 주식회사 | 법인번호 : 110111-4121143</p>
+                            <p> · 문의전화 : 010-5756-9604 (평일 : 10:00 ~ 17:00)</p>
+                        </div>
+                    )}
                     </div>
                 </div>
             )}
