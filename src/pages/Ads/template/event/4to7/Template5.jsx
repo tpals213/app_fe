@@ -220,7 +220,7 @@ const Template5 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
       style={{
         width: "100%",
         aspectRatio: `${WANT_W} / ${WANT_H}`,
-        background: "#1f2937", // 로딩 중 배경
+        background: "#6A57FF", // 로딩 중 배경
         overflow: "hidden",
       }}
     >

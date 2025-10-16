@@ -294,7 +294,7 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
       style={{
         width: "100%",
         aspectRatio: `${WANT_W} / ${WANT_H}`, // 오타 방지!
-        background: "#243b6b",                // 배경 제거 시 이 색이 저장/공유에도 반영
+        background: "#6A57FF",                // 배경 제거 시 이 색이 저장/공유에도 반영
         overflow: "hidden",
       }}
     >
