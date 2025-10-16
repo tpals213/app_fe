@@ -110,112 +110,99 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
       )}
 
       {/* ★ 텍스트: 1024×1792 기준 좌표 + 동적 스케일을 직접 적용 */}
-      {/* 상단 타이틀/매장명 블록 */}
-      <div
-        className="absolute"
-        style={{
-          top: spx(1180),          // 디자인 기준 y=1180px
-          left: "50%",
-          transform: "translateX(-50%)",
-          width: "100%",
-        }}
-      >
-        <p
-          contentEditable
-          suppressContentEditableWarning
-          onBlur={handleTop}
-          className={`editable-text blinking-cursor text-center break-keep ${isCaptured ? "no-blinking" : ""}`}
-          style={{
-            color: "#7F624C",
-            fontFamily: "Pretendard",
-            fontWeight: 700,
-            fontStyle: "normal",
-            whiteSpace: "pre-line",
-            letterSpacing: "0.11em",
-            fontSize: spx(40),     // 40px * scale
-            lineHeight: spx(55),   // 55px * scale
-            marginBottom: spx(12),
-          }}
-          data-html2canvas-ignore={isCaptured ? "true" : "false"}
-        >
-          {editTopText}
-        </p>
-        <p
-          className="text-center break-keep"
-          style={{
-            color: "#7F624C",
-            fontFamily: "Pretendard",
-            fontWeight: 800,
-            fontStyle: "normal",
-            whiteSpace: "pre-line",
-            letterSpacing: "0.10em",
-            fontSize: spx(110),    // 110px * scale
-            lineHeight: spx(120),  // 120px * scale
-          }}
-        >
-          {formatStoreName(storeName)}
-        </p>
-      </div>
+            <div className="absolute w-full"
+                style={{ bottom: `${(638 / 1792) * 207.5}%`, left: "50%", transform: "translateX(-50%)" }}>
+                <p
+                    contentEditable
+                    suppressContentEditableWarning
+                    onBlur={handleTop}
+                    className={`editable-text blinking-cursor pb-8 text-center break-keep relative ${isCaptured ? "no-blinking" : ""}`}
+                    style={{
+                        color: "#7F624C",
+                        fontFeatureSettings: "'case' on",
+                        fontFamily: "Pretendard",
+                        fontSize: `${40 * (365 / 1024)}px`,
+                        fontStyle: "normal",
+                        fontWeight: 700,
+                        lineHeight: `${55 * (365 / 1024)}px`,
+                        whiteSpace: "pre-line",
+                        letterSpacing: "0.11em"
+                    }}
+                    data-html2canvas-ignore={isCaptured ? "true" : "false"}
+                >
+                    {editTopText}
+                </p>
+                <p className="text-white text-center break-keep"
+                    style={{
+                        color: "#7F624C",
+                        fontFeatureSettings: "'case' on",
+                        fontFamily: "Pretendard",
+                        fontSize: `${110 * (365 / 1024)}px`,
+                        fontStyle: "normal",
+                        fontWeight: 800,
+                        lineHeight: `${120 * (365 / 1024)}px`,
+                        whiteSpace: "pre-line",
+                        letterSpacing: "0.10em",
+                        paddingTop: "0.2em",
+                    }}>
+                    {formatStoreName(storeName)}
+                </p>
+            </div>
+            <div className="absolute w-[80%]"
+                style={{ top: `${(638 / 1792) * 238}%`, left: "50%", transform: "translateX(-50%)" }}>
+                <p
+                    contentEditable
+                    suppressContentEditableWarning
+                    onBlur={handleBot}
+                    className={`editable-text blinking-cursor text-center break-keep relative ${isCaptured ? "no-blinking" : ""}`}
+                    style={{
+                        color: "#7F624C",
+                        fontFeatureSettings: "'case' on",
+                        fontFamily: "Pretendard",
+                        fontSize: `${37 * (365 / 1024)}px`,
+                        fontStyle: "normal",
+                        fontWeight: 500,
+                        lineHeight: `${48 * (365 / 1024)}px`,
+                    }}
+                    data-html2canvas-ignore={isCaptured ? "true" : "false"}
+                >
+                    {editBotText}
+                </p>
+            </div>
 
-      {/* 하단 설명 */}
-      <div
-        className="absolute"
-        style={{
-          top: spx(1370),          // 디자인 기준 y=1370px
-          left: "50%",
-          transform: "translateX(-50%)",
-          width: "80%",
-        }}
-      >
-        <p
-          contentEditable
-          suppressContentEditableWarning
-          onBlur={handleBot}
-          className={`editable-text blinking-cursor text-center break-keep ${isCaptured ? "no-blinking" : ""}`}
-          style={{
-            color: "#7F624C",
-            fontFamily: "Pretendard",
-            fontWeight: 500,
-            fontStyle: "normal",
-            whiteSpace: "pre-line",
-            fontSize: spx(37),     // 37px * scale
-            lineHeight: spx(48),   // 48px * scale
-          }}
-          data-html2canvas-ignore={isCaptured ? "true" : "false"}
-        >
-          {editBotText}
-        </p>
-      </div>
+            <div
+                className="absolute w-full flex items-center justify-center gap-x-3"
+                style={{
+                    top: `${(638 / 1792) * 83}%`,
+                    left: "50%",
+                    transform: "translateX(-50%)"
+                }}
+            >
+                <img
+                    src={require("../../../../../assets/image/icon/site.png")}
+                    alt="위즈 아이콘"
+                    style={{
+                        width: "1.1em",  // 글자 크기 기준
+                        height: "1.1em", // 텍스트와 동일 높이
+                    }}
+                />
 
-      {/* 주소 라인 */}
-      <div
-        className="absolute w-full flex items-center justify-center gap-x-3"
-        style={{
-          top: spx(1120),          // 디자인 기준 y=1120px
-          left: "50%",
-          transform: "translateX(-50%)",
-        }}
-      >
-        <img
-          src={require("../../../../../assets/image/icon/site.png")}
-          alt="위즈 아이콘"
-          style={{ width: spx(38), height: spx(38) }}
-        />
-        <p
-          className="text-center"
-          style={{
-            color: "#7F624C",
-            fontFamily: "Pretendard",
-            fontWeight: 500,
-            fontStyle: "normal",
-            margin: 0,
-            fontSize: spx(38),
-            lineHeight: spx(40),
-          }}
-        >
-          {roadName}
-        </p>
-      </div>
+                <p
+                    className="text-white text-center"
+                    style={{
+                        color: "#7F624C",
+                        fontFeatureSettings: "'case' on",
+                        fontFamily: "Pretendard",
+                        fontSize: `${38 * (365 / 1024)}px`,
+                        fontStyle: "normal",
+                        fontWeight: 500,
+                        lineHeight: `${40 * (365 / 1024)}px`,
+                        margin: 0, // 기본 마진 제거
+                    }}
+                >
+                    {roadName}
+                </p>
+            </div>
 
       <canvas ref={canvasRef} style={{ display: "none" }} />
     </div>

@@ -1,97 +1,149 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useCallback } from "react";
 import "../../../../../styles/templateFont.css"
 import "../../../../../styles/templateText.css"
 import useTextExtraction from "../../../../../hooks/useTextExtraction";
 
-const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
-    const canvasRef = useRef(null);
-    const [finalImage, setFinalImage] = useState(null);
+const W = 1024;
+const H = 1792;
 
-    const wantWidth = 664.6;
-    const wantHeight = 1180;
+const REGION_W = 664.6;
+const REGION_H = 1180;
+const REGION_TOP = 330;
+const REGION_LEFT = (W - REGION_W) / 2;
 
-    // ✅ 크롭 영역 (원본 크기 유지)
-    const bgWidth = 1024;
-    const bgHeight = 1792;
+const KEY = "template_event_4to7_6";
 
-    const imgTop = 330;
-    const imgLeft = (bgWidth-wantWidth)/2;
-    
+// 동일 출처 전제 로더
+function loadImage(src) {
+  return new Promise((resolve) => {
+    if (!src) return resolve(null);
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
 
-    useEffect(() => {
-            if (!imageUrl) return;
-        
-            const img = new Image();
-            img.src = imageUrl;
-            img.crossOrigin = "Anonymous"; // 크로스 도메인 문제 방지
-        
-            img.onload = () => {
-                const canvas = canvasRef.current;
-                const ctx = canvas.getContext("2d");
-        
-                // ✅ 🎯 캔버스 크기 명시적으로 설정 (중요!)
-                canvas.width = bgWidth; 
-                canvas.height = bgHeight; 
-        
-                // 원본 이미지 크기
-                const originalWidth = img.width;
-                const originalHeight = img.height;
-        
-                // 목표 크기
-                const targetWidth = wantWidth;  // 원하는 가로 크기 (1024)
-                const targetHeight = wantHeight;  // 원하는 세로 크기 (1792)
-        
-                // 목표 비율 계산
-                const originalRatio = originalWidth / originalHeight;
-                const targetRatio = targetWidth / targetHeight;
-        
-                let newWidth, newHeight;
-                if (originalRatio > targetRatio) {
-                    // 원본 가로가 더 길면 → 세로를 기준으로 리사이징
-                    newHeight = targetHeight;
-                    newWidth = Math.round(originalWidth * (targetHeight / originalHeight));
-                } else {
-                    // 원본 세로가 더 길면 → 가로를 기준으로 리사이징
-                    newWidth = targetWidth;
-                    newHeight = Math.round(originalHeight * (targetWidth / originalWidth));
-                }
-        
-                // ✅ 4. `offscreenCanvas`에서 리사이징 수행
-                const offscreenCanvas = document.createElement("canvas");
-                offscreenCanvas.width = newWidth;
-                offscreenCanvas.height = newHeight;
-                const offscreenCtx = offscreenCanvas.getContext("2d");
-                offscreenCtx.drawImage(img, 0, 0, newWidth, newHeight);
-        
-                // ✅ 5. 크롭 좌표 계산 (중앙 크롭)
-                const cropX = Math.max(0, Math.round((newWidth - targetWidth) / 2));
-                const cropY = Math.max(0, Math.round((newHeight - targetHeight) / 2));
-        
-                // ✅ 6. 최종 위치 계산 (배경 이미지 위에 배치)
-                const imgX = imgLeft; // 원하는 가로 위치
-                const imgY = imgTop; // 원하는 세로 위치
-        
-                // ✅ 7. 최종 캔버스에 그리기 (크롭 후 배경 위에 배치)
-                ctx.drawImage(
-                    offscreenCanvas,
-                    cropX, cropY, targetWidth, targetHeight,  // 크롭할 영역
-                    imgX, imgY, targetWidth, targetHeight  // 최종 캔버스 배치 위치
-                );
-        
-                // ✅ 최종 이미지 저장
-                const finalImageUrl = canvas.toDataURL("image/png");
-                setFinalImage(finalImageUrl);
-            };
-    }, [imageUrl, imgLeft, text]);
+// object-cover로 특정 영역에 맞춰 그리기
+function drawCoverIntoRegion(ctx, img, dx, dy, dw, dh) {
+  if (!img) return;
+  const s = Math.max(dw / img.width, dh / img.height);
+  const sw = Math.round(dw / s);
+  const sh = Math.round(dh / s);
+  const sx = Math.max(0, Math.floor((img.width - sw) / 2));
+  const sy = Math.max(0, Math.floor((img.height - sh) / 2));
+  ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
+}
 
+const Template6 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
+  const canvasRef = useRef(null);
+  const [finalImage, setFinalImage] = useState(null);
 
+  // ✅ 아래 오버레이에서 쓰는 값/핸들러를 미리 정의 (no-undef 방지)
+  const { editTopText, editBotText, handleTop, handleBot } = useTextExtraction(text);
 
-    const {
-        editTopText,
-        editBotText,
-        handleTop,
-        handleBot
-    } = useTextExtraction(text);
+  // ✅ 미리보기 합성: 배경색 → 메인 이미지(지정 영역)
+  useEffect(() => {
+    let canceled = false;
+    (async () => {
+      if (!imageUrl) { setFinalImage(null); return; }
+
+      const main = await loadImage(imageUrl);
+      if (canceled) return;
+
+      const cvs = canvasRef.current;
+      const ctx = cvs.getContext("2d");
+      cvs.width = W;
+      cvs.height = H;
+
+      // 템플릿 배경색
+      ctx.fillStyle = "rgba(24, 63, 46, 1)"; // #183F2E
+      ctx.fillRect(0, 0, W, H);
+
+      // 메인 이미지 합성 (가운데 664.6×1180 영역)
+      drawCoverIntoRegion(ctx, main, REGION_LEFT, REGION_TOP, REGION_W, REGION_H);
+
+      try {
+        setFinalImage(cvs.toDataURL("image/png"));
+      } catch {
+        setFinalImage(null);
+      }
+    })();
+
+    return () => { canceled = true; };
+  }, [imageUrl]);
+
+  // ✅ iOS 저장/공유용 내보내기 API (이미지 합성만 포함; 텍스트 오버레이는 건드리지 않음)
+  const exportAsImage = useCallback(async (as = "dataUrl") => {
+    const dpr = Math.max(1, Math.floor(window.devicePixelRatio || 1));
+    const cvs = document.createElement("canvas");
+    const ctx = cvs.getContext("2d");
+    cvs.width = Math.round(W * dpr);
+    cvs.height = Math.round(H * dpr);
+    ctx.scale(dpr, dpr);
+    ctx.imageSmoothingEnabled = true;
+
+    const main = await loadImage(imageUrl);
+
+    // 배경
+    ctx.fillStyle = "rgba(24, 63, 46, 1)";
+    ctx.fillRect(0, 0, W, H);
+
+    // 메인 이미지 합성
+    drawCoverIntoRegion(ctx, main, REGION_LEFT, REGION_TOP, REGION_W, REGION_H);
+
+    // 내보내기
+    let dataUrl;
+    try { dataUrl = cvs.toDataURL("image/jpeg", 0.92); }
+    catch { dataUrl = cvs.toDataURL("image/png"); }
+
+    if (as === "dataUrl") return dataUrl;
+    const base64 = (dataUrl.split(",")[1] || "");
+    const filename = `${KEY}.jpg`;
+    const mime = dataUrl.startsWith("data:image/png") ? "image/png" : "image/jpeg";
+
+    if (as === "rawBase64") return { base64, filename, mime };
+
+    try {
+      const b = atob(base64);
+      const ab = new ArrayBuffer(b.length);
+      const u8 = new Uint8Array(ab);
+      for (let i = 0; i < b.length; i++) u8[i] = b.charCodeAt(i);
+      return { dataUrl, blob: new Blob([ab], { type: mime }), filename };
+    } catch {
+      return { dataUrl, filename, mime };
+    }
+  }, [imageUrl]);
+
+  // ✅ RN/WebView 브리지 노출
+  useEffect(() => {
+    const api = {
+      getDataUrl: () => exportAsImage("dataUrl"),
+      getBase64: () => exportAsImage("rawBase64"),
+      async share() {
+        try {
+          const res = await exportAsImage("rawBase64");
+          if (!res) return { ok: false, error: "export failed" };
+          const payload = JSON.stringify({
+            type: "shareImage",
+            filename: res.filename,
+            mime: res.mime,
+            base64: res.base64,
+          });
+          if (window?.ReactNativeWebView?.postMessage) {
+            window.ReactNativeWebView.postMessage(payload);
+            return { ok: true };
+          }
+          return { ok: false, error: "ReactNativeWebView.postMessage not found" };
+        } catch (e) {
+          return { ok: false, error: String(e) };
+        }
+      },
+    };
+    if (!window.__templateExports) window.__templateExports = {};
+    window.__templateExports[KEY] = api;
+    return () => { if (window.__templateExports) delete window.__templateExports[KEY]; };
+  }, [exportAsImage]);
 
     return (
         <div
@@ -193,4 +245,4 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
 };
 
 // ✅ default export 추가
-export default Template1;
+export default Template6;

@@ -1,142 +1,214 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useCallback } from "react";
 import "../../../../../styles/templateFont.css"
 import "../../../../../styles/templateText.css"
 import useTextExtraction from "../../../../../hooks/useTextExtraction";
 
+const W = 1024;
+const H = 1792;
+const KEY = "template_event_4to7_4";
+
+// public/assets 기준 정적 경로
+const TOP_URL = process.env.PUBLIC_URL + "/assets/template_back/event/4to7/ver4/back_top.png";
+const BTM_URL = process.env.PUBLIC_URL + "/assets/template_back/event/4to7/ver4/back_bottom.png";
+
+function loadImage(src) {
+  return new Promise((resolve) => {
+    if (!src) return resolve(null);
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
+function drawObjectCover(ctx, img, dx, dy, dw, dh) {
+  if (!img) return;
+  const s = Math.max(dw / img.width, dh / img.height);
+  const sw = Math.round(dw / s);
+  const sh = Math.round(dh / s);
+  const sx = Math.max(0, Math.floor((img.width - sw) / 2));
+  const sy = Math.max(0, Math.floor((img.height - sh) / 2));
+  ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
+}
 
 const Template4 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
-    const canvasRef = useRef(null);
-    const [finalImage, setFinalImage] = useState(null);
-    // console.log(weather)
-    // ✅ 크롭 영역 (원본 크기 유지)
-    const wantWidth = 1024;
-    const wantHeight = 1792;
+  const canvasRef = useRef(null);
+  const rootRef = useRef(null);
+  const [finalImage, setFinalImage] = useState(null);
 
+  const { editTopText, editBotText, handleTop, handleBot } = useTextExtraction(text);
 
-    useEffect(() => {
-        if (!imageUrl) return;
+   const formatTop = (name = "") => {
+    const chunkSize = 11;
+    const out = [];
+    for (let i = 0; i < name.length; i += chunkSize) out.push(name.slice(i, i + chunkSize));
+    return out.join("\n");
+  };
+  
+  // 미리보기 합성
+  useEffect(() => {
+    let canceled = false;
+    (async () => {
+      if (!imageUrl) { setFinalImage(null); return; }
 
-        const img = new Image();
-        img.src = imageUrl;
-        img.crossOrigin = "Anonymous"; // 크로스 도메인 문제 방지
+      const [main, top, bottom] = await Promise.all([
+        loadImage(imageUrl), loadImage(TOP_URL), loadImage(BTM_URL)
+      ]);
+      if (canceled) return;
 
-        const topImg = new Image();
-        topImg.src = "/assets/template_back/event/4to7/ver4/back_top.png"; // QR 코드 이미지
-        topImg.crossOrigin = "Anonymous";
+      const cvs = canvasRef.current;
+      const ctx = cvs.getContext("2d");
+      cvs.width = W; cvs.height = H;
 
-        const btImg = new Image();
-        btImg.src = "/assets/template_back/event/4to7/ver4/back_bottom.png"; // QR 코드 이미지
-        btImg.crossOrigin = "Anonymous";
+      ctx.clearRect(0, 0, W, H);
+      drawObjectCover(ctx, main, 0, 0, W, H);
+      if (top) ctx.drawImage(top, 0, 0, 1024, 415);
+      if (bottom) ctx.drawImage(bottom, 0, 970, 1024, 822);
 
-        img.onload = () => {
-            const canvas = canvasRef.current;
-            const ctx = canvas.getContext("2d");
+      try {
+        setFinalImage(cvs.toDataURL("image/png"));
+      } catch {
+        setFinalImage(null);
+      }
+    })();
+    return () => { canceled = true; };
+  }, [imageUrl]);
 
-            // ✅ 🎯 캔버스 크기 명시적으로 설정 (중요!)
-            canvas.width = wantWidth;
-            canvas.height = wantHeight;
+  // 캔버스 내보내기 (합성 + 텍스트 포함)
+  const exportAsImage = useCallback(async (as = "dataUrl") => {
+    try { if (document.fonts?.ready) await document.fonts.ready; } catch {}
 
-            // 원본 이미지 크기
-            const originalWidth = img.width;
-            const originalHeight = img.height;
+    const dpr = Math.max(1, Math.floor(window.devicePixelRatio || 1));
+    const cvs = document.createElement("canvas");
+    const ctx = cvs.getContext("2d");
+    cvs.width = W * dpr; cvs.height = H * dpr; ctx.scale(dpr, dpr);
+    ctx.imageSmoothingEnabled = true;
 
-            // 목표 크기
-            const targetWidth = wantWidth;  // 원하는 가로 크기 (1024)
-            const targetHeight = wantHeight;  // 원하는 세로 크기 (1792)
+    const [main, top, bottom] = await Promise.all([
+      loadImage(imageUrl), loadImage(TOP_URL), loadImage(BTM_URL)
+    ]);
 
-            // 목표 비율 계산
-            const originalRatio = originalWidth / originalHeight;
-            const targetRatio = targetWidth / targetHeight;
+    ctx.clearRect(0, 0, W, H);
+    drawObjectCover(ctx, main, 0, 0, W, H);
+    if (top) ctx.drawImage(top, 0, 0, 1024, 415);
+    if (bottom) ctx.drawImage(bottom, 0, 970, 1024, 822);
 
-            let newWidth, newHeight;
-            if (originalRatio > targetRatio) {
-                // 원본 가로가 더 길면 → 세로를 기준으로 리사이징
-                newHeight = targetHeight;
-                newWidth = Math.round(originalWidth * (targetHeight / originalHeight));
-            } else {
-                // 원본 세로가 더 길면 → 가로를 기준으로 리사이징
-                newWidth = targetWidth;
-                newHeight = Math.round(originalHeight * (targetWidth / originalWidth));
-            }
+    // 텍스트(픽셀 고정 좌표)
+    ctx.fillStyle = "#FFFFFF";
+    ctx.textBaseline = "alphabetic";
+    ctx.textAlign = "left";
 
-            // ✅ 4. `offscreenCanvas`에서 리사이징 수행
-            const offscreenCanvas = document.createElement("canvas");
-            offscreenCanvas.width = newWidth;
-            offscreenCanvas.height = newHeight;
-            const offscreenCtx = offscreenCanvas.getContext("2d");
-            offscreenCtx.drawImage(img, 0, 0, newWidth, newHeight);
+    // 상단 카피(헤드라인) 좌상단 x= (DOM의 left 26% 기준으로 약 266px 근처), y ≈ 1218px
+    const HL_X = 266, HL_Y = 1218;
+    ctx.font = `700 64px Pretendard`;
+    (String(editTopText || "")).split("\n").forEach((line, i) => {
+      ctx.fillText(line, HL_X, HL_Y + i * 64);
+    });
 
-            // ✅ 5. 크롭 좌표 계산 (중앙 크롭)
-            const cropX = Math.max(0, Math.round((newWidth - targetWidth) / 2));
-            const cropY = Math.max(0, Math.round((newHeight - targetHeight) / 2));
+    // 본문(헤드라인 아래 0.6em)
+    const BODY_Y0 = HL_Y + 64 + Math.round(0.6 * 64);
+    ctx.font = `500 40px Pretendard`;
+    ctx.fillStyle = "#FFFFFF";
+    (String(editBotText || "")).split("\n").forEach((line, i) => {
+      ctx.fillText(line, HL_X, BODY_Y0 + i * 52);
+    });
 
-            // ✅ 6. 최종 위치 계산 (배경 이미지 위에 배치)
-            const imgX = 0; // 원하는 가로 위치
-            const imgY = 0; // 원하는 세로 위치
+    // 스토어명(중앙, 상/하 라인)
+    ctx.textAlign = "center";
+    const CENTER_X = W / 2;
+    const STORE_Y = 95; // 첫 줄 기준 시작 y
+    const storeLines = String(storeName || "").replace(/\r/g, "").split("\n");
+    ctx.font = `700 56px Pretendard`;
+    storeLines.forEach((line, i) => {
+      const y = STORE_Y + i * 60;
+      ctx.fillText(line, CENTER_X, y);
+    });
+    // 라인
+    if (storeLines.length > 0) {
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.lineWidth = 1;
+      const firstY = STORE_Y - 56;  // 글자 상단 근처에서 약간 여백
+      const lastY = STORE_Y + (storeLines.length - 1) * 60 + 12;
+      // 중앙 가로 라인 길이를 텍스트 폭의 적당한 비율로 잡아도 되지만 여기선 고정폭
+      const lineW = Math.round(W * 0.55);
+      const x1 = CENTER_X - lineW / 2, x2 = CENTER_X + lineW / 2;
+      ctx.beginPath(); ctx.moveTo(x1, firstY); ctx.lineTo(x2, firstY); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x1, lastY); ctx.lineTo(x2, lastY); ctx.stroke();
+    }
 
-            // ✅ 7. 최종 캔버스에 그리기 (크롭 후 배경 위에 배치)
-            ctx.drawImage(
-                offscreenCanvas,
-                cropX, cropY, targetWidth, targetHeight,  // 크롭할 영역
-                imgX, imgY, targetWidth, targetHeight  // 최종 캔버스 배치 위치
-            );
+    // 하단 주소(중앙)
+    ctx.font = `500 32px Pretendard`;
+    ctx.fillStyle = "rgba(255,255,255,0.80)";
+    const ADDR_Y = H - 60;
+    ctx.fillText(String(roadName || ""), CENTER_X, ADDR_Y);
 
-            // ✅ 9. SEASON 코드 추가 (우측 하단)
-            const topWidth = 1024;
-            const topHeight = 415;
-            const topX = 0
-            const topY = 0
+    let dataUrl;
+    try { dataUrl = cvs.toDataURL("image/jpeg", 0.92); }
+    catch { dataUrl = cvs.toDataURL("image/png"); }
 
-            ctx.drawImage(topImg, topX, topY, topWidth, topHeight);
+    if (as === "dataUrl") return dataUrl;
+    const base64 = (dataUrl.split(",")[1] || "");
+    const filename = `${KEY}.jpg`;
+    const mime = dataUrl.startsWith("data:image/png") ? "image/png" : "image/jpeg";
+    if (as === "rawBase64") return { base64, filename, mime };
 
-            const btWidth = 1024;
-            const btHeight = 822;
-            const btX = 0
-            const btY = 970
+    try {
+      const b = atob(base64);
+      const ab = new ArrayBuffer(b.length);
+      const u8 = new Uint8Array(ab);
+      for (let i = 0; i < b.length; i++) u8[i] = b.charCodeAt(i);
+      return { dataUrl, blob: new Blob([ab], { type: mime }), filename };
+    } catch {
+      return { dataUrl, filename, mime };
+    }
+  }, [imageUrl, editTopText, editBotText, storeName, roadName]);
 
-            ctx.drawImage(btImg, btX, btY, btWidth, btHeight);
-
-            // ✅ 최종 이미지 저장
-            const finalImageUrl = canvas.toDataURL("image/png");
-            setFinalImage(finalImageUrl);
-        };
-    }, [imageUrl, text]);
-
-    const {
-        editTopText,
-        editBotText,
-        handleTop,
-        handleBot
-    } = useTextExtraction(text);
-
-    const formatTop = (name) => {
-        const chunkSize = 11;
-        let result = "";
-        for (let i = 0; i < name.length; i += chunkSize) {
-            result += name.slice(i, i + chunkSize) + "\n";
+  // RN에서 호출할 수 있도록 노출
+  useEffect(() => {
+    const api = {
+      getDataUrl: () => exportAsImage("dataUrl"),
+      getBase64: () => exportAsImage("rawBase64"),
+      async share() {
+        try {
+          const res = await exportAsImage("rawBase64");
+          if (!res) return { ok: false, error: "export failed" };
+          const payload = JSON.stringify({
+            type: "shareImage",
+            filename: res.filename,
+            mime: res.mime,
+            base64: res.base64,
+          });
+          if (window?.ReactNativeWebView?.postMessage) {
+            window.ReactNativeWebView.postMessage(payload);
+            return { ok: true };
+          }
+          return { ok: false, error: "ReactNativeWebView.postMessage not found" };
+        } catch (e) {
+          return { ok: false, error: String(e) };
         }
-        return result.trim();
+      },
     };
+    if (!window.__templateExports) window.__templateExports = {};
+    window.__templateExports[KEY] = api;
+    return () => { if (window.__templateExports) delete window.__templateExports[KEY]; };
+  }, [exportAsImage]);
 
-
-    return (
-        <div
-            id="template_event_4to7_4"
-            className="relative"
-            style={{
-                background: "#6A57FF"
-            }}
-        >
-            {/* ✅ 최종 이미지 출력 */}
-            {finalImage ? (
-                <div className="photo-layer">
-                    <img
-                        src={finalImage}
-                        alt="Template 4"
-                        className="w-full h-full object-cover"
-                    />
-                </div>
-            ) : (
+  // 미리보기 DOM(텍스트는 DOM으로 보이되, 실제 저장은 캔버스에서 그려짐)
+  return (
+    <div
+      id="template_event_4to7_4"
+      ref={rootRef}
+      className="relative"
+      style={{ background: "#6A57FF", aspectRatio: `${W} / ${H}`, width: "100%", overflow: "hidden" }}
+    >
+      {finalImage ? (
+        <img
+          src={finalImage}
+          alt="Template 4"
+          className="absolute inset-0 w-full h-full object-cover select-none pointer-events-none"
+          draggable={false}
+        />
+      ) : (
                 <p>이미지 로딩 중...</p>
             )}
 
