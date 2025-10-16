@@ -268,7 +268,7 @@ const MyTicket = () => {
         });
 
         return () => off?.();
-    }, []);
+    }, [allSelectedItems, fetchPaymentList, setIsPurchasing]);
 
 
 
