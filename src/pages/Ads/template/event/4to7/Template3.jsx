@@ -11,15 +11,11 @@ const MAIN_H = 1080;
 const MAIN_TOP = 402;
 const MAIN_LEFT = (W - MAIN_W) / 2;
 
-const POS = {
-  titleTop: 180,    // 상단 소제목 y
-  addressTop: 250,  // 주소줄 y
-  storeTop: 310,    // 매장명 y
-};
+
 
 const COLOR = "#7F624C";
 const KEY = "template_event_4to7_3";
-const BG_URL   = process.env.PUBLIC_URL + "/assets/template_back/event/4to7/ver3/gray_image.png";
+const BG_URL = process.env.PUBLIC_URL + "/assets/template_back/event/4to7/ver3/gray_image.png";
 const ICON_URL = process.env.PUBLIC_URL + "/assets/image/icon/site.png";
 
 // ---------- helpers ----------
@@ -29,7 +25,7 @@ function loadImage(src) {
     const img = new Image();
     img.onload = () => resolve(img);
     img.onerror = () => resolve(null);
-    try { if (/^https?:\/\//i.test(src)) img.crossOrigin = "anonymous"; } catch {}
+    try { if (/^https?:\/\//i.test(src)) img.crossOrigin = "anonymous"; } catch { }
     img.src = src;
   });
 }
@@ -131,7 +127,7 @@ async function waitForLayout(el, timeoutMs = 1000) {
     const loop = () => {
       const r = el?.getBoundingClientRect?.();
       if (r && r.width > 1 && r.height > 1) return resolve(r);
-      if (performance.now() - t0 > timeoutMs) return resolve(r || { left:0, top:0, width:W, height:H });
+      if (performance.now() - t0 > timeoutMs) return resolve(r || { left: 0, top: 0, width: W, height: H });
       requestAnimationFrame(loop);
     };
     loop();
@@ -149,7 +145,7 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
   const [finalImage, setFinalImage] = useState(null);
 
   // ✅ DOM 텍스트/아이콘 위치 읽기용 refs (Template2와 동일 패턴)
-  const topRef  = useRef(null);  // 소제목
+  const topRef = useRef(null);  // 소제목
   const storeRef = useRef(null); // 매장명
   const bodyRef = useRef(null);  // 본문(editBotText)
   const roadRef = useRef(null);  // 주소 텍스트
@@ -162,7 +158,7 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     let canceled = false;
     (async () => {
       if (!imageUrl) { setFinalImage(null); return; }
-      const [bg, main] = await Promise.all([ loadImage(BG_URL), loadImage(imageUrl) ]);
+      const [bg, main] = await Promise.all([loadImage(BG_URL), loadImage(imageUrl)]);
       if (canceled) return;
 
       const cvs = canvasRef.current;
@@ -173,7 +169,7 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
       const bgColor = getComputedStyle(rootRef.current)?.backgroundColor || "#E7E1DC";
       ctx.fillStyle = bgColor; ctx.fillRect(0, 0, W, H);
 
-      if (bg)   ctx.drawImage(bg, 0, 0, W, H);
+      if (bg) ctx.drawImage(bg, 0, 0, W, H);
       if (main) drawCoverIntoRegion(ctx, main, MAIN_LEFT, MAIN_TOP, MAIN_W, MAIN_H);
 
       try { setFinalImage(cvs.toDataURL("image/png")); }
@@ -184,7 +180,7 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
 
   // ===== 저장/공유: 배경+그라데이션+메인+DOM텍스트/아이콘 전부 캔버스 합성 =====
   const exportAsImage = useCallback(async (as = "dataUrl") => {
-    try { if (document.fonts?.ready) await document.fonts.ready; } catch {}
+    try { if (document.fonts?.ready) await document.fonts.ready; } catch { }
     const r = await waitForLayout(rootRef.current);
     const viewW = r?.width || W;
     const viewH = r?.height || H;
@@ -192,7 +188,7 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     const dpr = Math.max(1, Math.floor(window.devicePixelRatio || 1));
     const cvs = document.createElement("canvas");
     const ctx = cvs.getContext("2d");
-    cvs.width  = Math.round(W * dpr);
+    cvs.width = Math.round(W * dpr);
     cvs.height = Math.round(H * dpr);
     const scale = W / viewW;
     ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
@@ -202,15 +198,15 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     ctx.fillStyle = bgColor; ctx.fillRect(0, 0, viewW, viewH);
 
     // 2) 배경 PNG + 메인 cover
-    const [bg, main, iconImg] = await Promise.all([ loadImage(BG_URL), loadImage(imageUrl), loadImage(ICON_URL) ]);
+    const [bg, main, iconImg] = await Promise.all([loadImage(BG_URL), loadImage(imageUrl), loadImage(ICON_URL)]);
     if (bg) ctx.drawImage(bg, 0, 0, viewW, viewH);
     drawCoverIntoRegion(
       ctx,
       main,
       MAIN_LEFT * (viewW / W),
-      MAIN_TOP  * (viewH / H),
-      MAIN_W    * (viewW / W),
-      MAIN_H    * (viewH / H)
+      MAIN_TOP * (viewH / H),
+      MAIN_W * (viewW / W),
+      MAIN_H * (viewH / H)
     );
 
     // 3) (선택) 그라데이션 - 저장물에도 반영
@@ -232,16 +228,16 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
 
     // 4) DOM 텍스트 합성 (=> 네가 배치한 그대로 캔버스에 복제)
     const containerRect = r || { left: 0, top: 0, width: viewW, height: viewH };
-    drawTextFromDOM(ctx, topRef.current,   containerRect);
+    drawTextFromDOM(ctx, topRef.current, containerRect);
     drawTextFromDOM(ctx, storeRef.current, containerRect);
-    drawTextFromDOM(ctx, bodyRef.current,  containerRect);
-    drawTextFromDOM(ctx, roadRef.current,  containerRect);
+    drawTextFromDOM(ctx, bodyRef.current, containerRect);
+    drawTextFromDOM(ctx, roadRef.current, containerRect);
 
     // 5) 아이콘도 DOM 위치대로 합성
     if (iconImg && iconRef.current) {
       const ir = iconRef.current.getBoundingClientRect();
       const dx = ir.left - containerRect.left;
-      const dy = ir.top  - containerRect.top;
+      const dy = ir.top - containerRect.top;
       ctx.drawImage(iconImg, dx, dy, ir.width, ir.height);
     }
 
@@ -253,27 +249,25 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     if (as === "dataUrl") return dataUrl;
     const base64 = (dataUrl.split(",")[1] || "");
     const mime = dataUrl.startsWith("data:image/png") ? "image/png" : "image/jpeg";
-    const ab = Uint8Array.from(atob(base64), c=>c.charCodeAt(0)).buffer;
+    const ab = Uint8Array.from(atob(base64), c => c.charCodeAt(0)).buffer;
     return { dataUrl, blob: new Blob([ab], { type: mime }), filename: `${KEY}.jpg` };
-  }, [imageUrl, editTopText, editBotText, storeName, roadName]);
+  }, [imageUrl]);
 
-  // RN/외부 호출 노출
+
+  // RN/외부 호출 노출 (onSave가 함수 호출을 기대하므로 함수로 등록)
   useEffect(() => {
-    const api = {
-      getDataUrl: () => exportAsImage("dataUrl"),
-      getBase64:  () => exportAsImage("rawBase64"),
-    };
-    if (!window.__templateExports) window.__templateExports = {};
-    window.__templateExports[KEY] = api;
-    return () => { if (window.__templateExports) delete window.__templateExports[KEY]; };
-  }, [exportAsImage]);
+      const key = "template_event_4to7_3";
+      if (!window.__templateExports) window.__templateExports = {};
+      window.__templateExports[key] = exportAsImage;
+      return () => { delete window.__templateExports[key]; };
+    }, [exportAsImage]);
 
   return (
-    <div id="template_event_4to7_3" ref={rootRef} className="relative" style={{ width:"100%", aspectRatio:`${W}/${H}`, background:"#E7E1DC", overflow:"hidden" }}>
+    <div id="template_event_4to7_3" ref={rootRef} className="relative" style={{ width: "100%", aspectRatio: `${W}/${H}`, background: "#E7E1DC", overflow: "hidden" }}>
       {/* ✅ 최종 이미지(배경+메인) */}
       {finalImage ? (
         <div className="photo-layer">
-          <img src={finalImage} alt="Template 3" className="w-full h-full object-cover select-none pointer-events-none" draggable={false}/>
+          <img src={finalImage} alt="Template 3" className="w-full h-full object-cover select-none pointer-events-none" draggable={false} />
         </div>
       ) : (
         <p>이미지 로딩 중...</p>
@@ -281,7 +275,7 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
 
       {/* ✅ 텍스트 오버레이 (기존 위치 계산식을 그대로 유지) */}
       <div className="absolute w-full"
-           style={{ bottom: `${(638 / 1792) * 207.5}%`, left: "50%", transform: "translateX(-50%)" }}>
+        style={{ bottom: `${(638 / 1792) * 207.5}%`, left: "50%", transform: "translateX(-50%)" }}>
         <p
           ref={topRef}
           contentEditable
@@ -322,7 +316,7 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
       </div>
 
       <div className="absolute w-[80%]"
-           style={{ top: `${(638 / 1792) * 238}%`, left: "50%", transform: "translateX(-50%)" }}>
+        style={{ top: `${(638 / 1792) * 238}%`, left: "50%", transform: "translateX(-50%)" }}>
         <p
           ref={bodyRef}
           contentEditable
@@ -345,7 +339,7 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
       </div>
 
       <div className="absolute w-full flex items-center justify-center gap-x-3"
-           style={{ top: `${(638 / 1792) * 83}%`, left: "50%", transform: "translateX(-50%)" }}>
+        style={{ top: `${(638 / 1792) * 83}%`, left: "50%", transform: "translateX(-50%)" }}>
         <img
           ref={iconRef}
           src={require("../../../../../assets/image/icon/site.png")}

@@ -281,10 +281,11 @@ const Template2 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
   const latestRef = useRef(null);
   latestRef.current = exportAsImage;
   useEffect(() => {
-    if (!window.__templateExports) window.__templateExports = {};
-    window.__templateExports[KEY] = (...args) => latestRef.current?.(...args);
-    return () => { delete window.__templateExports[KEY]; };
-  }, []);
+        const key = "template_event_4to7_2";
+        if (!window.__templateExports) window.__templateExports = {};
+        window.__templateExports[key] = exportAsImage;
+        return () => { delete window.__templateExports[key]; };
+      }, [exportAsImage]);
 
   return (
     <div

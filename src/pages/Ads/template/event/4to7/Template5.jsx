@@ -1,5 +1,5 @@
 // src/components/.../Template5.jsx
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useCallback } from "react";
 import "../../../../../styles/templateFont.css";
 import "../../../../../styles/templateText.css";
 import useTextExtraction from "../../../../../hooks/useTextExtraction";
@@ -130,7 +130,7 @@ const Template5 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
   const { editTopText, editBotText, handleTop, handleBot } = useTextExtraction(text);
 
   // 내보내기(화면 좌표계→저장 해상도 자동 스케일)
-  const exportAsImage = async (opts = {}) => {
+  const exportAsImage = useCallback(async (opts = {}) => {
     if (!imageUrl) throw new Error("imageUrl is empty");
     if (document.fonts?.ready) { try { await document.fonts.ready; } catch {} }
 
@@ -201,7 +201,7 @@ const Template5 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     // (선택) 아이콘 등 추가 합성은 동일하게: DOM rect를 읽어 drawImage
 
     return canvas.toDataURL("image/jpeg", 0.92);
-  };
+  }, [imageUrl]);
 
   // onSave에서 호출
   useEffect(() => {
@@ -209,7 +209,7 @@ const Template5 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     if (!window.__templateExports) window.__templateExports = {};
     window.__templateExports[key] = exportAsImage;
     return () => { delete window.__templateExports[key]; };
-  }, [imageUrl, editTopText, editBotText, storeName, roadName]);
+  }, [exportAsImage]);
 
   // 화면 렌더(반응형): 폭 100% + 고정 비율 → “크게 보임” 문제 해소
   return (

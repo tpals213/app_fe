@@ -239,33 +239,11 @@ const Template6 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
 
   // RN/WebView 브리지
   useEffect(() => {
-    const api = {
-      getDataUrl: () => exportAsImage("dataUrl"),
-      getBase64:  () => exportAsImage("rawBase64"),
-      async share() {
-        try {
-          const res = await exportAsImage("rawBase64");
-          if (!res) return { ok: false, error: "export failed" };
-          const payload = JSON.stringify({
-            type: "shareImage",
-            filename: res.filename,
-            mime: res.mime,
-            base64: res.base64,
-          });
-          if (window?.ReactNativeWebView?.postMessage) {
-            window.ReactNativeWebView.postMessage(payload);
-            return { ok: true };
-          }
-          return { ok: false, error: "ReactNativeWebView.postMessage not found" };
-        } catch (e) {
-          return { ok: false, error: String(e) };
-        }
-      },
-    };
-    if (!window.__templateExports) window.__templateExports = {};
-    window.__templateExports[KEY] = api;
-    return () => { if (window.__templateExports) delete window.__templateExports[KEY]; };
-  }, [exportAsImage]);
+        const key = "template_event_4to7_6";
+        if (!window.__templateExports) window.__templateExports = {};
+        window.__templateExports[key] = exportAsImage;
+        return () => { delete window.__templateExports[key]; };
+      }, [exportAsImage]);
 
   return (
     <div

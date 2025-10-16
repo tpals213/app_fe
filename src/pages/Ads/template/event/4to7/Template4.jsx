@@ -193,7 +193,7 @@ const Template4 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
   }, [imageUrl]);
 
   // ========== 내보내기: 화면과 동일 배치로 캔버스 합성 ==========
-  const exportAsImage = useCallback(async (as = "rawBase64") => {
+  const exportAsImage = useCallback(async (as = "dataUrl") => {
     try { if (document.fonts?.ready) await document.fonts.ready; } catch {}
 
     const r = await waitForLayout(rootRef.current);
@@ -304,48 +304,15 @@ const Template4 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     } catch {
       return { dataUrl, filename, mime };
     }
-  }, [finalImage, imageUrl, editTopText, editBotText, storeName, roadName]);
+  }, [finalImage, imageUrl]);
 
   // ===== RN에서 호출할 API =====
   useEffect(() => {
-    const api = {
-      async save() {
-        const res = await exportAsImage("rawBase64");
-        if (!res) return { ok: false, error: "export failed" };
-        const payload = JSON.stringify({
-          type: "DOWNLOAD_IMAGE",
-          filename: res.filename,
-          mime: res.mime,
-          base64: res.base64,
-        });
-        if (window?.ReactNativeWebView?.postMessage) {
-          window.ReactNativeWebView.postMessage(payload);
-          return { ok: true };
-        }
-        return { ok: false, error: "ReactNativeWebView.postMessage not found" };
-      },
-      async share() {
-        const res = await exportAsImage("rawBase64");
-        if (!res) return { ok: false, error: "export failed" };
-        const payload = JSON.stringify({
-          type: "SHARE_IMAGE",
-          filename: res.filename,
-          mime: res.mime,
-          base64: res.base64,
-        });
-        if (window?.ReactNativeWebView?.postMessage) {
-          window.ReactNativeWebView.postMessage(payload);
-          return { ok: true };
-        }
-        return { ok: false, error: "ReactNativeWebView.postMessage not found" };
-      },
-      getBase64: () => exportAsImage("rawBase64"),
-      getDataUrl: () => exportAsImage("dataUrl"),
-    };
-    if (!window.__templateExports) window.__templateExports = {};
-    window.__templateExports[KEY] = api;
-    return () => { if (window.__templateExports) delete window.__templateExports[KEY]; };
-  }, [exportAsImage]);
+      const key = "template_event_4to7_4";
+      if (!window.__templateExports) window.__templateExports = {};
+      window.__templateExports[key] = exportAsImage;
+      return () => { delete window.__templateExports[key]; };
+    }, [exportAsImage]);
 
   // ===== 렌더 (DOM 위치 계산은 기존 % 식 그대로 유지) =====
   return (
