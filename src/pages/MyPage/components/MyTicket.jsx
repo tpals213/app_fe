@@ -201,9 +201,10 @@ const MyTicket = () => {
             setAppMsg(msg || {});
 
             if (!["SUBSCRIPTION_RESULT", "PURCHASE_RESULT"].includes(msg?.type)) {
-                setStateMsg(msg || {});
                 return;
             }
+
+            setStateMsg(msg || {});
 
             const p = msg.payload ?? {};
             const success = !!p.success;
