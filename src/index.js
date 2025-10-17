@@ -5,10 +5,12 @@ import reportWebVitals from './reportWebVitals';
 import Router from './Router';
 import { Provider } from 'react-redux';
 import store from './stores';
+import LifecycleGuard from './features/LifecycleGuard';
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
     <Provider store={store}>
+      <LifecycleGuard />
       <Router />
     </Provider>
 );
