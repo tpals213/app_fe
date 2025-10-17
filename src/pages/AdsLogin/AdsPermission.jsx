@@ -70,7 +70,9 @@ const AdsPermission = () => {
             const t = msg?.type;
             const p = msg?.payload || {};
             if (t === "PUSH_TOKEN") {
-                localStorage.setItem("device_token", p.token || "");
+                //플랫폼 2차 확인
+                localStorage.setItem("platform", p.platform || "")
+                // localStorage.setItem("device_token", p.token || "");
             }
 
             if (msg?.type === "PERMISSION_STATUS") {
@@ -124,7 +126,8 @@ const AdsPermission = () => {
     };
 
     const onExit = () => {
-        postToApp({ type: "EXIT_APP" });
+        onExit()
+        // postToApp({ type: "EXIT_APP" });
 
         // 3) 폴백(브라우저 환경 대비): 창 닫기 시도
         try { window.close(); } catch (_) { }
