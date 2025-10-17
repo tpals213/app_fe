@@ -43,7 +43,7 @@ const MyTicket = () => {
     // const [quantities] = useState(planList.map(() => 1)); // 기본 수량 1
     // const [paymentList, setPaymentList] = useState([]);
     const [isPurchasing, setIsPurchasing] = useState(false);
-    // const [appMsg, setAppMsg] = useState(null);
+    const [appMsg, setAppMsg] = useState(null);
     // const [stateMsg, setStateMsg] = useState(null);
     // const [isCancelling, setIsCancelling] = useState(false);
     const [currentPlan, setCurrentPlan] = useState(null)
@@ -198,7 +198,7 @@ const MyTicket = () => {
 
     useEffect(() => {
         const off = addAppMessageListener(async (msg) => {
-            // setAppMsg(msg || {});
+            setAppMsg(msg || {});
 
             if (!["SUBSCRIPTION_RESULT", "PURCHASE_RESULT"].includes(msg?.type)) {
                 return;
@@ -563,7 +563,7 @@ const MyTicket = () => {
                     </button>
                     {showBizInfo && (
                         <div className="pt-2 space-y-0.5 text-xs">
-                            {/* {appMsg ? JSON.stringify(appMsg, null, 2) : "1"} */}
+                            {appMsg ? JSON.stringify(appMsg, null, 2) : "1"}
                             {/* {stateMsg ? JSON.stringify(appMsg, null, 2) : "2"} */}
 
                             <p> · 대표이사 : 정용관 | 사업자등록번호 : 113-86-30615</p>
