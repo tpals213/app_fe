@@ -190,7 +190,7 @@ const AdsPermission = () => {
                     </div>
 
                     {/* {tokenMsg} */}
-                    {tokenMsg ? JSON.stringify(appMsg, null, 2) : "1"}
+                    {tokenMsg ? JSON.stringify(tokenMsg, null, 2) : "1"}
                 </div>
             </div>
         </div>
