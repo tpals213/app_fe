@@ -133,7 +133,7 @@ async function waitForLayout(el, timeoutMs = 800) {
 
 // --------------------------------
 
-const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured, tag }) => {
+const Template8 = ({ imageUrl, text, storeName, roadName, isCaptured, tag }) => {
   const canvasRef = useRef(null);
   const rootRef   = useRef(null);
   const [finalImage, setFinalImage] = useState(null);
@@ -141,7 +141,7 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured, tag }) => 
   // 레이아웃 상수 (논리 좌표)
   const wantWidth  = 1024;
   const wantHeight = 1080;
-  const imgTop     = 402;
+  const imgTop     = 402 / 1920 * 1792;
   const imgLeft    = (W - wantWidth) / 2;
 
   // DOM refs (텍스트 & 아이콘)
@@ -366,4 +366,4 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured, tag }) => 
   );
 };
 
-export default Template3;
+export default Template8;

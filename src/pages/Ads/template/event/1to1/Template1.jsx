@@ -360,7 +360,7 @@ const Template1 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
       {/* 하단 스토어/주소 (기존 퍼센트 계산 유지) */}
       <div
         className="absolute w-full"
-        style={{ top: `${(870 / 1024) * 94}%`, left: "50%", transform: "translateX(-50%)" }}
+        style={{ top: `${(870 / 1024) * 100}%`, left: "50%", transform: "translateX(-50%)" }}
       >
         <p
           ref={storeRef}

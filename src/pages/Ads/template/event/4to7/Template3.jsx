@@ -16,7 +16,7 @@ const MAIN_LEFT = (W - MAIN_W) / 2;
 const COLOR = "#7F624C";
 const KEY = "template_event_4to7_3";
 const BG_URL = process.env.PUBLIC_URL + "/assets/template_back/event/4to7/ver3/gray_image.png";
-const ICON_URL = process.env.PUBLIC_URL + "/assets/image/icon/site.png";
+// const ICON_URL = process.env.PUBLIC_URL + "/assets/image/icon/site.png";
 
 // ---------- helpers ----------
 function loadImage(src) {
@@ -198,7 +198,7 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     ctx.fillStyle = bgColor; ctx.fillRect(0, 0, viewW, viewH);
 
     // 2) 배경 PNG + 메인 cover
-    const [bg, main, iconImg] = await Promise.all([loadImage(BG_URL), loadImage(imageUrl), loadImage(ICON_URL)]);
+    const [bg, main] = await Promise.all([loadImage(BG_URL), loadImage(imageUrl)]);
     if (bg) ctx.drawImage(bg, 0, 0, viewW, viewH);
     drawCoverIntoRegion(
       ctx,
@@ -234,11 +234,19 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     drawTextFromDOM(ctx, roadRef.current, containerRect);
 
     // 5) 아이콘도 DOM 위치대로 합성
-    if (iconImg && iconRef.current) {
+    if (iconRef.current) {
       const ir = iconRef.current.getBoundingClientRect();
-      const dx = ir.left - containerRect.left;
-      const dy = ir.top - containerRect.top;
-      ctx.drawImage(iconImg, dx, dy, ir.width, ir.height);
+      // const dx = ir.left - containerRect.left;
+      // const dy = ir.top - containerRect.top;
+      // ctx.drawImage(iconImg, dx, dy, ir.width, ir.height);
+      const src = iconRef.current.currentSrc || iconRef.current.src;
+      const icon = await loadImage(src);
+      if (icon) {
+        const dx = ir.left - containerRect.left;
+        const dy = ir.top  - containerRect.top;
+        ctx.drawImage(icon, dx, dy, ir.width, ir.height);
+        ctx.restore();
+      }
     }
 
     // 6) 출력

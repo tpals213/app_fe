@@ -1,5 +1,5 @@
 // src/components/.../Template3.jsx
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useCallback } from "react";
 import "../../../../../styles/templateFont.css";
 import "../../../../../styles/templateText.css";
 import useTextExtraction from "../../../../../hooks/useTextExtraction";
@@ -147,6 +147,49 @@ function drawCoverToViewFrame(ctx, img, viewW, viewH) {
   const sy = Math.max(0, Math.floor((naturalH - sh) / 2));
   ctx.drawImage(img, sx, sy, sw, sh, 0, 0, viewW, viewH);
 }
+function drawCenterSingleLine(ctx, el, containerRect) {
+  if (!el) return;
+  const text = el.textContent ?? "";
+  if (!text) return;
+
+  const cs = getComputedStyle(el);
+  const r = el.getBoundingClientRect();
+
+  const x0 = r.left - containerRect.left;
+  const y0 = r.top  - containerRect.top;
+  const w  = r.width;
+  const h  = r.height;
+
+  // 폰트/색상
+  const fontStyle  = cs.fontStyle || "normal";
+  const fontWeight = cs.fontWeight || "400";
+  const fontSize   = cs.fontSize || "16px";
+  const fontFamily = cs.fontFamily || "sans-serif";
+  const color      = cs.color || "#000";
+  const letterSpacing = cs.letterSpacing === "normal" ? 0 : parseFloat(cs.letterSpacing) || 0;
+
+  ctx.save();
+  ctx.fillStyle = color;
+  ctx.font = `${fontStyle} ${fontWeight} ${fontSize} ${fontFamily}`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+
+  // 중앙 좌표
+  const cx = x0 + w / 2;
+  const cy = y0 + h / 2;
+
+  // letter-spacing 간단 적용(문자 단위로)
+  if (letterSpacing) {
+    let x = cx - (ctx.measureText(text).width + (text.length - 1) * letterSpacing) / 2;
+    for (const ch of text) {
+      ctx.fillText(ch, x, cy);
+      x += ctx.measureText(ch).width + letterSpacing;
+    }
+  } else {
+    ctx.fillText(text, cx, cy);
+  }
+  ctx.restore();
+}
 
 // ---- Component ----------------------------------------------
 const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
@@ -166,7 +209,7 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
   const { editTopText, editBotText, handleTop, handleBot } = useTextExtraction(text);
 
   // 내보내기: 화면 좌표계를 기준으로 캔버스에서 직접 합성
-  const exportAsImage = async () => {
+  const exportAsImage = useCallback(async (mode = "dataUrl") => {
     if (!imageUrl) throw new Error("imageUrl is empty");
     if (document.fonts?.ready) { try { await document.fonts.ready; } catch {} }
 
@@ -203,10 +246,11 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     drawTextFromDOM(ctx, botRef.current, containerRect);
     drawTextFromDOM(ctx, storeRef.current, containerRect);
     drawTextFromDOM(ctx, roadRef.current, containerRect);
-    drawTextFromDOM(ctx, badgeTextRef.current, containerRect);
+    // drawTextFromDOM(ctx, badgeTextRef.current, containerRect);
+    drawCenterSingleLine(ctx, badgeTextRef.current, containerRect);
 
     return canvas.toDataURL("image/png");
-  };
+  }, [imageUrl]);
 
   // 외부(onSave 등)에서 부를 수 있게 export 등록
   useEffect(() => {
@@ -214,7 +258,8 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     if (!window.__templateExports) window.__templateExports = {};
     window.__templateExports[key] = exportAsImage;
     return () => { delete window.__templateExports[key]; };
-  }, [imageUrl, editTopText, editBotText, storeName, roadName]);
+  // }, [imageUrl, editTopText, editBotText, storeName, roadName]);
+  }, [exportAsImage]);
 
   // 화면 편집용 렌더(정사각형 비율 고정)
   return (
@@ -296,6 +341,7 @@ const Template3 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
           className="text-white text-center font-normal leading-[16px]"
           style={{
             fontSize: `${32 * (365 / 1024)}px`,
+            lineHeight: `${32 * (365 / 1024)}px`,
             fontFamily: "DoHyeon",
             whiteSpace: "pre-line",
           }}

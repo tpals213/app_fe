@@ -301,9 +301,11 @@ const Template5 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
             <div
                 className="absolute text-white text-center"
                 style={{
-                    top: `${(740 / 1080) * 100}%`,
-                    left: `${(201 / 1080) * 100}%`,
-                    width: `${(330 / 1080) * 100}%`,
+                    top: `${(720 / 1024) * 100}%`,
+                    left: `${(171 / 1024) * 100}%`,
+                    width: `${(330 / 1024) * 100}%`,
+                    textAlign: "center",
+                    pointerEvents: "auto",
                 }}
             >
                 <p
@@ -318,7 +320,8 @@ const Template5 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
                         fontFamily: "Montserrat",
                         fontSize: `${25 * (431 / 1024)}px`,
                         fontWeight: 400,
-                        lineHeight: "normal",
+                        // lineHeight: "normal",
+                        lineHeight: `${25 * (431 / 1024)}px`,
                         whiteSpace: "pre-line",
                     }}
                     data-html2canvas-ignore={isCaptured ? "true" : "false"}

@@ -7,6 +7,9 @@ import "../../../../../styles/templateText.css";
 const W = 1024;
 const H = 1024;
 const KEY = "template_event_1to1_5";
+const OVERLAY_URL = "/assets/template_back/event/1to1/ver5/paper.png";
+const OVERLAY_OPACITY = 1.0;
+const OVERLAY_BLEND = "multiply";
 
 // ---------- utils ----------
 function loadImage(src) {
@@ -194,14 +197,26 @@ const Template5 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
       ctx.fillStyle = "#2C1E5E"; ctx.fillRect(0, 0, viewW, viewH);
       const [img] = await Promise.all([ loadImage(imageUrl) ]);
       drawCoverSquare(ctx, img, viewW);
-
-      // 상자 PNG도 재합성(뷰폭 기준 스케일)
-      const boxImg = await loadImage("/assets/template_back/event/1to1/ver5/box_and_star.png");
-      const s = viewW / 1024; // 1024 디자인 기준
-      const boxW = (973 * (1024 / 1080)) * s;
-      const boxH = (976 * (1024 / 1080)) * s;
-      ctx.drawImage(boxImg, 52 * s, 52 * s, boxW, boxH);
     }
+
+    // 종이질감 오버레이
+    try {
+      const overlay = await loadImage(OVERLAY_URL);
+      if (overlay) {
+        ctx.save();
+        ctx.globalAlpha = OVERLAY_OPACITY;
+        ctx.globalCompositeOperation = OVERLAY_BLEND; // 'multiply' 추천
+        ctx.drawImage(overlay, 0, 0, viewW, viewH);
+        ctx.restore();
+      }
+    } catch {}
+    
+    // 상자 PNG도 재합성(뷰폭 기준 스케일)
+    const boxImg = await loadImage("/assets/template_back/event/1to1/ver5/box_and_star.png");
+    const s = viewW / 1024; // 1024 디자인 기준
+    const boxW = (973 * (1024 / 1080)) * s;
+    const boxH = (976 * (1024 / 1080)) * s;
+    ctx.drawImage(boxImg, 52 * s, 52 * s, boxW, boxH);
 
     // 2) DOM 텍스트 복제
     const containerRect = r || { left: 0, top: 0, width: viewW, height: viewH };
@@ -234,6 +249,8 @@ const Template5 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
       {finalImage ? (
         <div className="photo-layer">
           <img src={finalImage} alt="Template 5" className="w-full h-full object-cover select-none pointer-events-none" draggable={false} />
+          <img src={OVERLAY_URL} alt="paper texture" className="absolute inset-0 w-full h-full pointer-events-none select-none" style={{ mixBlendMode: OVERLAY_BLEND, opacity: OVERLAY_OPACITY }} draggable={false}/>
+          <img src="/assets/template_back/event/1to1/ver5/box_and_star.png" alt="box_and_star" className="absolute pointer-events-none select-none" style={{ left: `${(52/1024)*100}%`, top: `${(52/1024)*100}%`, width: `${(973/1080)*100}%`, height: `${(976/1080)*100}%` }} draggable={false} />
         </div>
       ) : (
         <p>이미지 로딩 중...</p>
@@ -322,8 +339,8 @@ const Template5 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
         style={{
           top: `${(365 / 1080) * 19}%`,
           left: `${(365 / 1080) * 19}%`,
-          maxWidth: "70%",
-          textAlign: "right",
+          width: "70%",
+          textAlign: "left",
         }}
       >
         <p
@@ -332,7 +349,7 @@ const Template5 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
             color: "#9BC5C4",
             fontFamily: "Pretendard",
             fontSize: `${30 * (365 / 1024)}px`,
-            lineHeight: `${30 * (365 / 1080)}px`,
+            lineHeight: `${30 * (365 / 1024)}px`,
             fontWeight: 600,
             whiteSpace: "pre-line",
             wordBreak: "keep-all",
@@ -345,9 +362,9 @@ const Template5 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
       <div
         className="absolute"
         style={{
-          top: `${(365 / 1080) * 18.5}%`,
-          right: `${(365 / 1080) * 21}%`,
-          maxWidth: "70%",
+          top: `${(365 / 1080) * 20}%`,
+          right: `${(365 / 1080) * 19}%`,
+          width: "70%",
           textAlign: "right",
         }}
       >
@@ -356,8 +373,8 @@ const Template5 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
           style={{
             color: "#9BC5C4",
             fontFamily: "Pretendard",
-            fontSize: `${24 * (365 / 1080)}px`,
-            lineHeight: `${30 * (365 / 1080)}px`,
+            fontSize: `${24 * (365 / 1024)}px`,
+            lineHeight: `${30 * (365 / 1024)}px`,
             fontWeight: 500,
             whiteSpace: "pre-line",
             wordBreak: "keep-all",
