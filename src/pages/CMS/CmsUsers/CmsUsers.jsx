@@ -24,8 +24,8 @@ const TICKET_NAME_MAP = [
   "전체",
   "스탠다드 플랜",
   "프리미엄 플랜",
-  "컨시어지 플랜(마케팅 대행)",
-  "베이직 단품 플랜",
+  "컨시어지 플랜",
+  "베이직 플랜",
 ];
 
 const APPLIED_DEFAULT = {
@@ -47,7 +47,7 @@ const CmsUsers = () => {
   // const [product, setProduct] = useState("all"); // all | standard | premium | concierge | basic
   const [users, setUsers] = useState([]);
   const [ticketName, setTicketName] = useState("전체");
-  
+
   const [showJoinPicker, setShowJoinPicker] = useState(false);
   const [joinMode, setJoinMode] = useState("single"); // 'single' | 'range'
   const [joinSingle, setJoinSingle] = useState(null); // Date | null
@@ -68,7 +68,7 @@ const CmsUsers = () => {
 
   // 상태
   const [stopOpen, setStopOpen] = useState(false);
-  const [stopTarget, setStopTarget] = useState(null);  
+  const [stopTarget, setStopTarget] = useState(null);
   const [unstopOpen, setUnstopOpen] = useState(false);
   const [unstopTarget, setUnstopTarget] = useState(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -96,10 +96,10 @@ const CmsUsers = () => {
 
   const getCurrentJoinParams = useCallback(() => {
     if (joinMode === "single" && joinSingle) {
-        return toKstIsoRange(joinSingle, joinSingle);
+      return toKstIsoRange(joinSingle, joinSingle);
     }
     if (joinMode === "range" && joinRange.from) {
-        return toKstIsoRange(joinRange.from, joinRange.to || joinRange.from);
+      return toKstIsoRange(joinRange.from, joinRange.to || joinRange.from);
     }
     return {};
   }, [joinMode, joinSingle, joinRange]);
@@ -137,7 +137,7 @@ const CmsUsers = () => {
     const tip = `${y}.${m}.${dd} ${hh}:${mm}:${ss}`;
     return <time dateTime={d.toISOString()} title={tip}>{`${y}-${m}-${dd}`}</time>;
   }, []);
-  
+
   const fetchUsers = useCallback(async () => {
     try {
       setLoading(true);
@@ -151,7 +151,7 @@ const CmsUsers = () => {
       setLoading(false);
     }
   }, []);
-  
+
   const getUserCode = useCallback((u) => {
     if (!u) return "-";
     if (u.user_code) return u.user_code;
@@ -164,7 +164,7 @@ const CmsUsers = () => {
       const prev = byId.get(u.user_id);
       if (!prev) { byId.set(u.user_id, u); continue; }
       const prevTime = new Date(prev.last_seen || prev.created_at || 0).getTime();
-      const currTime = new Date(u.last_seen  || u.created_at  || 0).getTime();
+      const currTime = new Date(u.last_seen || u.created_at || 0).getTime();
       if (currTime > prevTime) byId.set(u.user_id, u);
     }
     const list = Array.from(byId.values());
@@ -172,7 +172,7 @@ const CmsUsers = () => {
 
     const hasJoinRange = Boolean(applied.joinStart && applied.joinEnd);
     const startMs = hasJoinRange ? new Date(applied.joinStart).getTime() : null;
-    const endMs   = hasJoinRange ? new Date(applied.joinEnd).getTime()   : null;
+    const endMs = hasJoinRange ? new Date(applied.joinEnd).getTime() : null;
 
     return list.filter((u) => {
       if (applied.channel !== "all") {
@@ -225,6 +225,15 @@ const CmsUsers = () => {
     return `${local[0]}${"*".repeat(local.length - 1)}@${domain}`;
   };
 
+  const cleanTicketName = (name = "") => {
+    let s = String(name || "");
+    s = s.replace(/\s*단품\s*/g, " ");            // “단품” 제거
+    s = s.replace(/\s*\(마케팅\s*대행\)\s*/g, " "); // “(마케팅 대행)” 제거
+    s = s.replace(/\s+/g, " ").trim();            // 공백 정리
+    return s;
+  };
+
+
   // 컬럼 정의
   const columns = useMemo(() => ([
     // { key: "_rownum", header: "번호", type: "number", sortable: true, render: (_v, _r, index) => index + 1 },
@@ -232,30 +241,36 @@ const CmsUsers = () => {
     { key: "login_provider", header: "채널", type: "string", sortable: true, render: (v) => <span>{CHANNEL_LABELS[v] ?? "-"}</span> },
     { key: "email", header: "소셜 계정", type: "string", sortable: true, render: (v) => <span className="line-clamp-1">{maskEmail(v)}</span> },
     { key: "nickname", header: "이름", type: "string", sortable: true, render: (v) => <span className="line-clamp-1">{v}</span> },
-    { key: "status", header: "회원상태", type: "string", sortable: false, 
-        render: (_v, row) => {
-          const s = row?.status ?? row?.user_state ?? row?.user_state_label;
-          const label = stateLabel(s); // UserStateModal에서 named export한 함수
-          return <span>{label}</span>;
-        },
+    {
+      key: "status", header: "회원상태", type: "string", sortable: false,
+      render: (_v, row) => {
+        const s = row?.status ?? row?.user_state ?? row?.user_state_label;
+        const label = stateLabel(s); // UserStateModal에서 named export한 함수
+        return <span>{label}</span>;
+      },
     },
-    { key: "ticket_name", header: "상품명", type: "string", sortable: true, render: (v) => <span className="line-clamp-1">{v}</span> },
+    {
+      key: "ticket_name", header: "상품명", type: "string", sortable: true,
+      sortBy: (row) => cleanTicketName(row.ticket_name),
+      render: (v) => <span className="line-clamp-1">{cleanTicketName(v)}</span>,
+    },
     { key: "created_at", header: "가입일", type: "date", sortable: true, render: withDateTooltip },
-    { key: "last_seen", header: "최근 로그인", type: "date", sortable: true, render: withDateTooltip},
-    { key: "actions", header: "", sortable: false,
+    { key: "last_seen", header: "최근 로그인", type: "date", sortable: true, render: withDateTooltip },
+    {
+      key: "actions", header: "", sortable: false,
       cellClassName: "p-0 pr-0 text-center overflow-visible",
       render: (_v, row) => (
-      <RowActions
-        items={[
-          isRowStopped(row)
-            ? { key: "unstop", label: "회원 정지 해제", onClick: () => onUnstop(row) }
-            : { key: "stop", label: "회원 정지", onClick: () => onStop(row) },
-          { key: "delete", label: "회원 삭제", danger: true, onClick: () => onDelete(row) },
-        ]}
-      />),
+        <RowActions
+          items={[
+            isRowStopped(row)
+              ? { key: "unstop", label: "회원 정지 해제", onClick: () => onUnstop(row) }
+              : { key: "stop", label: "회원 정지", onClick: () => onStop(row) },
+            { key: "delete", label: "회원 삭제", danger: true, onClick: () => onDelete(row) },
+          ]}
+        />),
     },
   ]), [getUserCode, withDateTooltip, onStop, onUnstop, onDelete]);
-  
+
 
   const total = filteredUsers.length;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -292,7 +307,7 @@ const CmsUsers = () => {
       joinEnd: cur.join_end || "",
     });
   };
-  
+
   useEffect(() => {
     fetchUsers();
   }, [fetchUsers]);
@@ -304,7 +319,7 @@ const CmsUsers = () => {
     setTicketName("전체");
     setJoinMode("single");
     setJoinSingle(null);
-    setJoinRange({ from: null, to: null });   
+    setJoinRange({ from: null, to: null });
     setApplied(APPLIED_DEFAULT);
     fetchUsers();         // ← 전체 다시 가져오기
   };
@@ -316,16 +331,16 @@ const CmsUsers = () => {
           <LeftNav activeKey="/admin/users" />
           <div className="flex-1 min-w-0 bg-neutral-50/70">
             <main className="pt-12 flex flex-col p-4 overflow-x-hidden w-full">
-              <section className="p-4 w-full overflow-x-hidden">
+              <section className="px-4 py-2 w-full overflow-x-hidden">
                 <div className="mb-3 flex items-center justify-between">
                   <h2 className="text-xl font-semibold mb-4">회원정보</h2>
                 </div>
 
                 {/* 검색바: user_id 입력 */}
-                <div className="rounded-lg bg-white p-3">
+                <div className="rounded-lg bg-white px-3 py-2">
                   <div className="grid grid-cols-1 gap-3 mb-3">
                     <div className="flex flex-col gap-1">
-                      <label className="text-sm text-neutral-500">검색</label>                      
+                      <label className="text-sm text-neutral-500">검색</label>
                       <div className="flex flex-wrap items-center gap-2">
                         <select
                           value={searchField}
@@ -342,14 +357,14 @@ const CmsUsers = () => {
                           type="text"
                           placeholder={
                             searchField === "user_id" ? "회원 번호 입력" :
-                            searchField === "nickname" ? "표시 이름(닉네임) 입력" : "검색어 입력"
+                              searchField === "nickname" ? "표시 이름(닉네임) 입력" : "검색어 입력"
                           }
                           className="h-9 w-56 rounded-md border border-neutral-300 bg-white px-3 text-sm"
                         />
                       </div>
                     </div>
                   </div>
-                    
+
                   <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
                     <div className="flex flex-col gap-1">
                       <label className="text-sm text-neutral-500">채널</label>
@@ -367,15 +382,15 @@ const CmsUsers = () => {
 
                     <div className="flex flex-col gap-1">
                       <label className="text-sm text-neutral-500">상품명</label>
-                        <select
-                          className="h-9 rounded-md border border-neutral-300 bg-white px-2 text-sm"
-                          value={ticketName}
-                          onChange={(e) => setTicketName(e.target.value)}
-                        >
-                          {TICKET_NAME_MAP.map(opt => (
-                            <option key={opt} value={opt}>{opt}</option>
-                          ))}
-                        </select>
+                      <select
+                        className="h-9 rounded-md border border-neutral-300 bg-white px-2 text-sm"
+                        value={ticketName}
+                        onChange={(e) => setTicketName(e.target.value)}
+                      >
+                        {TICKET_NAME_MAP.map(opt => (
+                          <option key={opt} value={opt}>{opt}</option>
+                        ))}
+                      </select>
                     </div>
 
                     <div className="flex flex-col gap-1 relative">
@@ -387,17 +402,17 @@ const CmsUsers = () => {
                                 rounded-md border border-neutral-300 bg-white px-2 text-sm whitespace-nowrap"
                       >
                         <span className="truncate">
-                        {(() => {
-                          const cur = getCurrentJoinParams();
-                          if (cur.join_start && cur.join_end) {
-                            const s = new Date(cur.join_start);
-                            const e = new Date(cur.join_end);
-                            const fmt = (d) =>
-                              `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-                            return `${fmt(s)} ~ ${fmt(e)}`;
-                          }
-                          return "-";
-                        })()}
+                          {(() => {
+                            const cur = getCurrentJoinParams();
+                            if (cur.join_start && cur.join_end) {
+                              const s = new Date(cur.join_start);
+                              const e = new Date(cur.join_end);
+                              const fmt = (d) =>
+                                `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+                              return `${fmt(s)} ~ ${fmt(e)}`;
+                            }
+                            return "-";
+                          })()}
                         </span>
                         <Calendar />
                       </button>
@@ -420,13 +435,13 @@ const CmsUsers = () => {
                                 <option value="range">기간</option>
                               </select>
                             </div>
-                            
+
                             <PeriodPicker
                               mode={joinMode}
                               value={joinMode === "single" ? joinSingle : joinRange}
                               onChange={(val) => {
-                                if (joinMode === "single") {setJoinSingle(val || null);}
-                                else {setJoinRange(val ?? { from: null, to: null });}
+                                if (joinMode === "single") { setJoinSingle(val || null); }
+                                else { setJoinRange(val ?? { from: null, to: null }); }
                               }}
                               onConfirm={() => setShowJoinPicker(false)}
                             />
@@ -461,7 +476,7 @@ const CmsUsers = () => {
                   </div>
                 </div>
 
-                <div className="rounded-xl border bg-white text-sm overflow-hidden flex flex-col h-[50vh] p-4">
+                <div className="rounded-xl border bg-white text-sm overflow-hidden flex flex-col h-[55vh] p-4">
                   {loading ? (
                     <div className="p-10 text-center text-gray-500">불러오는 중…</div>
                   ) : users.length === 0 ? (
@@ -478,7 +493,7 @@ const CmsUsers = () => {
                       bodyClassName="text-sm text-black/50"
                       headerPaddingClass="px-2 py-2"
                       cellPaddingClass="px-2 py-2"
-                      columnWidths={["90px","75px","180px","80px","90px","170px","105px","105px","28px"]}
+                      columnWidths={["90px", "75px", "12rem", "80px", "90px", "8rem", "105px", "105px", "28px"]}
                     />
                   )}
                 </div>

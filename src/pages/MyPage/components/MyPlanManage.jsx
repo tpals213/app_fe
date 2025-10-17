@@ -136,8 +136,7 @@ const MyTicket = () => {
 
     // 구독 해지 버튼
     const onCancelSubscribe = () => {
-        // setIsCancelling(true);
-        sendToApp("MANAGE_SUBSCRIPTION")
+        navigate("/myplan/cancel");
     }
 
     // 결제 내역 정렬
