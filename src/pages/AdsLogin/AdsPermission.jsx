@@ -71,7 +71,8 @@ const AdsPermission = () => {
             const t = msg?.type;
             const p = msg?.payload || {};
             if (t === "PUSH_TOKEN") {
-                setTokenMsg(p.token || "not here")
+                setTokenMsg(msg || "not here")
+
                 localStorage.setItem("device_token", p.token || "");
             }
 
