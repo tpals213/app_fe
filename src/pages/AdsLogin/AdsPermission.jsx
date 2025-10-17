@@ -113,7 +113,7 @@ const AdsPermission = () => {
         sendToApp("GET_INSTALLATION_ID", { ts: Date.now() });
 
         // 디바이스 토큰 재호출
-        // sendToApp("GET_PUSH_TOKEN", { ts: Date.now() });
+        sendToApp("GET_PUSH_TOKEN", { ts: Date.now() });
 
         return () => off?.();
     }, []);
