@@ -39,7 +39,7 @@ const AdsStart = () => {
 
       if (t === "PUSH_TOKEN") {
         // alert(p.token)
-        localStorage.setItem("device_token", p.token || "fRuJ5p-LSNKeJJxoIdo9DP:APA91bHZqnxIjpSeId9IVMt80Qk_Qax73FD61_TfpnKrn6owp7SdRbaMYqOFASH5FVlia1jioFVb44E26QdV4IM5FxsAomD6VxLqMwjqEAgvym2REXNkuEQ");
+        localStorage.setItem("device_token", p.token || "");
       }
     });
 
