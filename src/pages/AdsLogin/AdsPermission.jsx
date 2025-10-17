@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 // import Icon from "../../assets/image/icon/wizMarket_icon.png";
@@ -11,6 +11,7 @@ import { sendToApp, addAppMessageListener, postToApp } from "../../bridges/appBr
 
 const AdsPermission = () => {
     const navigate = useNavigate();
+    const [tokenMsg, setTokenMsg] = useState("")
 
     // useEffect(() => {
     //     // 앱과 무관하게, 웹 저장소만 기준으로 자동 로그인 검증
@@ -70,30 +71,37 @@ const AdsPermission = () => {
             const t = msg?.type;
             const p = msg?.payload || {};
             if (t === "PUSH_TOKEN") {
-                // alert(p.token)
+                setTokenMsg(p.token || "not here")
                 localStorage.setItem("device_token", p.token || "");
             }
 
-            if (msg?.type === "PERMISSION_STATUS" || msg?.type === "PUSH_TOKEN") {
+            if (msg?.type === "PERMISSION_STATUS") {
                 const { push } = msg.payload || {};
                 const ok = push.granted
                 // alert(localStorage.getItem("device_token"))
 
-                if (ok) {
-                    axios.post(
-                        `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/login/permission/confirm`,
-                        {},
-                        { params: { install_id: localStorage.getItem("install_id") }, headers: { "Content-Type": "application/json" } }
-                    ).then(() => {
-                        navigate("/ads/register", { replace: true });
-                    }).catch((e) => {
-                        console.error("permission confirm 실패", e);
-                        alert("권한 확인에 실패했습니다. 잠시 후 다시 시도해 주세요.");
-                    });
-                } else {
-                    alert("권한 비동의 시 앱을 사용할 수 없습니다.")
-                    onExit();
+                if (!ok) {
+                    alert("권한 비동의 시 업로드 예약 기능을 사용할 수 없습니다.")
+                    // onExit();
                 }
+
+                axios.post(
+                    `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/login/permission/confirm`,
+                    {},
+                    {
+                        params: {
+                            install_id: localStorage.getItem("install_id"),
+                            push_consent: ok ? 1 : 0,
+                        },
+                        headers: { "Content-Type": "application/json" }
+                    }
+                ).then(() => {
+                    navigate("/ads/register", { replace: true });
+                }).catch((e) => {
+                    console.error("permission confirm 실패", e);
+                    alert("권한 확인에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+                });
+            } else {
             }
             if (msg?.type === "INSTALLATION_ID") {
                 const { install_id } = msg.payload || {};
@@ -105,6 +113,9 @@ const AdsPermission = () => {
         sendToApp("WEB_READY", { ts: Date.now() });
         // 필요 시 명시적 요청
         sendToApp("GET_INSTALLATION_ID", { ts: Date.now() });
+
+        // 디바이스 토큰 재호출
+        sendToApp("GET_PUSH_TOKEN", { ts: Date.now() });
 
         return () => off?.();
     }, []);
@@ -176,6 +187,8 @@ const AdsPermission = () => {
                             확인
                         </button>
                     </div>
+
+                    {tokenMsg}
                 </div>
             </div>
         </div>
