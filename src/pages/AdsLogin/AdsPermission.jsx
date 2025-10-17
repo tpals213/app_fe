@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 // import Icon from "../../assets/image/icon/wizMarket_icon.png";
@@ -11,7 +11,6 @@ import { sendToApp, addAppMessageListener, postToApp } from "../../bridges/appBr
 
 const AdsPermission = () => {
     const navigate = useNavigate();
-    const [tokenMsg, setTokenMsg] = useState("")
 
     // useEffect(() => {
     //     // 앱과 무관하게, 웹 저장소만 기준으로 자동 로그인 검증
@@ -71,8 +70,6 @@ const AdsPermission = () => {
             const t = msg?.type;
             const p = msg?.payload || {};
             if (t === "PUSH_TOKEN") {
-                setTokenMsg(p || "not here")
-
                 localStorage.setItem("device_token", p.token || "");
             }
 
@@ -116,7 +113,7 @@ const AdsPermission = () => {
         sendToApp("GET_INSTALLATION_ID", { ts: Date.now() });
 
         // 디바이스 토큰 재호출
-        sendToApp("GET_PUSH_TOKEN", { ts: Date.now() });
+        // sendToApp("GET_PUSH_TOKEN", { ts: Date.now() });
 
         return () => off?.();
     }, []);
@@ -189,8 +186,6 @@ const AdsPermission = () => {
                         </button>
                     </div>
 
-                    {/* {tokenMsg} */}
-                    {tokenMsg ? JSON.stringify(tokenMsg, null, 2) : "1"}
                 </div>
             </div>
         </div>
