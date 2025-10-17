@@ -32,6 +32,7 @@ export default function useNativeAuthBridge({ deviceToken, installationId }) {
             email: email,
             device_token: localStorage.getItem("device_token") || null,
             installation_id: localStorage.getItem("install_id") || null,
+            platform: localStorage.getItem("platform") || "unknown",
             // device_token: deviceToken || null,
             // installation_id: installationId || null,
           },
@@ -96,6 +97,7 @@ export default function useNativeAuthBridge({ deviceToken, installationId }) {
             email: kakaoEmail,
             device_token: localStorage.getItem("device_token") || null,
             installation_id: localStorage.getItem("install_id") || null,
+            platform: localStorage.getItem("platform") || "unknown",
           },
           { headers: { "Content-Type": "application/json" } }
         );
@@ -157,6 +159,7 @@ export default function useNativeAuthBridge({ deviceToken, installationId }) {
             email: appleEmail,
             device_token: localStorage.getItem("device_token") || null,
             installation_id: localStorage.getItem("install_id") || null,
+            platform: localStorage.getItem("platform") || "unknown",
           },
           { headers: { "Content-Type": "application/json" } }
         );
