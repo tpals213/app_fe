@@ -10,27 +10,9 @@ import axios from "axios";
 import PaymentHistory from "./MyPaymentHistory";
 import MyTokenHistory from "./MyTokenHistory";
 import logo from "../../../assets/image/mypage/wizlogo.svg";
-import { sendToApp, addAppMessageListener } from "../../../bridges/appBridge";
 
-function waitAppMessage(filterFn, timeoutMs = 8000) {
-    return new Promise((resolve, reject) => {
-        const off = addAppMessageListener((msg) => {
-            try {
-                if (filterFn(msg)) {
-                    clearTimeout(timer);
-                    off?.();
-                    resolve(msg);
-                }
-            } catch { }
-        });
-        const timer = setTimeout(() => {
-            off?.();
-            reject(new Error(`waitAppMessage timeout ${timeoutMs}ms`));
-        }, timeoutMs);
-    });
-}
 
-const MyTicket = () => {
+const MyPlanManage = () => {
     const navigate = useNavigate();
     // const location = useLocation();
     // const store_business_number = location.state.storeBusinessNumber;
@@ -43,8 +25,6 @@ const MyTicket = () => {
     // const [quantities] = useState(planList.map(() => 1)); // 기본 수량 1
     const [sortOrder, setSortOrder] = useState("desc");
     const [paymentList, setPaymentList] = useState([]);
-    const [appMsg, setAppMsg] = useState(null);
-    const [stateMsg, setStateMsg] = useState(null);
     // const [isCancelling, setIsCancelling] = useState(false);
 
     useEffect(() => {
@@ -104,34 +84,9 @@ const MyTicket = () => {
 
 
 
-    function mapPlanToProductId(item) {
-        // item.planType: basic | standard | premium | concierge
-        // item.billingCycle: "월간" | "연간" | "없음"
-        if (item.type !== "regular") {
-            throw new Error("정기권 이외 상품은 현재 안드로이드 결제 플로우에 미연결");
-        }
-
-        const t = String(item.planType || "").toLowerCase();
-        const c = item.billingCycle;
-
-        const table = {
-            basic: { "없음": "wm_basic_n" },
-            standard: { "월간": "wm_standard_m", "연간": "wm_standard_y" },
-            premium: { "월간": "wm_premium_m", "연간": "wm_premium_y" },
-            concierge: { "월간": "wm_concierge_m" },
-        };
-
-        const productId = table[t]?.[c];
-        if (!productId) throw new Error(`매핑 누락: type=${t}, cycle=${c}`);
-        return productId;
-    }
 
 
-    async function requestIapInfoSimple(timeoutMs = 8000) {
-        sendToApp("GET_IAPINFO");
-        const msg = await waitAppMessage((m) => m?.type === "IAPINFO", timeoutMs);
-        return msg.payload ?? msg;
-    }
+
 
 
     // 구독 해지 버튼
@@ -198,34 +153,7 @@ const MyTicket = () => {
     
     const fmt = (n) => (Number(n) || 0).toLocaleString();
 
-    const mapPaymentRow = (row) => {
-        const isCycle2 = [0, 1, 12].includes(Number(row?.[2]));
-        const isCycle0 = [0, 1, 12].includes(Number(row?.[0]));
-        let name, amount, cycle, paidAt, endAt, tokenAmount;
 
-        if (isCycle2) {
-            // [name, amount, cycle, paidAt, endAt, tokenAmount?]
-            [name, amount, cycle, paidAt, endAt, tokenAmount] =
-                [row[0], row[1], row[2], row[3], row[4], row[5]];
-        } else if (isCycle0) {
-            // [cycle, name, amount, paidAt, endAt, tokenAmount?]
-            [cycle, name, amount, paidAt, endAt, tokenAmount] =
-                [row[0], row[1], row[2], row[3], row[4], row[5]];
-        } else {
-            // 폴백(형태 불명): 기존 인덱스 가정
-            [name, amount, cycle, paidAt, endAt, tokenAmount] =
-                [row?.[1] ?? row?.[0], row?.[2] ?? row?.[1], row?.[0] ?? row?.[2], row?.[3], row?.[4], row?.[5]];
-        }
-
-        return {
-            name: String(name ?? "-"),
-            amount: Number(amount) || 0,
-            cycle: Number(cycle) || 0,                 // 0|1|12
-            paidAt: parseDateSafe(paidAt),
-            endAt: parseDateSafe(endAt),
-            tokens: tokenAmount != null ? Number(tokenAmount) : null,
-        };
-    };
 
     // 최신 구독 1건 (결제내역: [name, amount, cycle, paidAt, endAt, ...], cycle = idx 2)
     const latestSub = useMemo(() => {
@@ -355,7 +283,7 @@ const MyTicket = () => {
                 <div className="pt-4">
                     <div className="w-full rounded-2xl bg-white shadow-[2px_2px_10px_0_rgba(0,0,0,0.04)] px-4 py-3 flex items-center gap-3">
                         <div className="w-8 h-8 rounded-lg overflow-hidden grid place-items-center">
-                            <img src={logo} className="w-full h-full object-cover border" />
+                            <img src={logo} alt="로고"className="w-full h-full object-cover border" />
                         </div>
                         <div className="min-w-0 flex-1 flex items-center">
                             <div className="text-xs leading-4 font-semibold text-black">플랜 이용기간</div>
@@ -574,9 +502,6 @@ const MyTicket = () => {
                         </button>
                         {showBizInfo && (
                         <div className="pt-2 space-y-0.5 text-xs">
-                            {appMsg ? JSON.stringify(appMsg, null, 2) : "1"}
-                            {stateMsg ? JSON.stringify(appMsg, null, 2) : "2"}
-
                             <p> · 대표이사 : 정용관 | 사업자등록번호 : 113-86-30615</p>
                             <p> · 주소 : 서울시 영등포구 영등포동8가 92 knk 디지털타워 606호</p>
                             <p> · 상호명 : 제이에스 주식회사 | 법인번호 : 110111-4121143</p>
@@ -607,4 +532,4 @@ const MyTicket = () => {
     );
 };
 
-export default MyTicket;
+export default MyPlanManage;

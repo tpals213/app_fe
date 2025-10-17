@@ -46,6 +46,7 @@ const MyTicket = () => {
     // const [appMsg, setAppMsg] = useState(null);
     // const [stateMsg, setStateMsg] = useState(null);
     // const [isCancelling, setIsCancelling] = useState(false);
+    const [currentPlan, setCurrentPlan] = useState(null)
 
     useEffect(() => {
         const sendReady = () => {
@@ -84,6 +85,13 @@ const MyTicket = () => {
                     params: { user_id },
                 }
             );
+            const row = res.data?.[0]; // DESC 정렬이라 최신
+            if (Array.isArray(row)) {
+                const [name, amount, cycle, paidAt, endAt] = row;
+                setCurrentPlan({ name, amount, cycle, paidAt, endAt }); // ✅ 객체화
+            } else {
+                setCurrentPlan(null);
+            }
             // setPaymentList(res.data || []);
         } catch (err) {
             console.error("결제 내역 조회 실패", err);
@@ -171,11 +179,13 @@ const MyTicket = () => {
             name: plan.TICKET_NAME,
             qty: 1,
             price: parsePrice(plan.TICKET_PRICE),
-            type: "regular",
+            type: sel === 'n' ? "one_time" : "plan",
             billingCycle: sel === 'm' ? '월간' : sel === 'y' ? '연간' : '없음',
             planType, // <-- 추가
         }];
     });
+
+
 
 
     const allSelectedItems = React.useMemo(() => [...regularSelected], [regularSelected]);
@@ -329,16 +339,52 @@ const MyTicket = () => {
         }
     }
 
-    // 구독 해지 버튼
-    const onCancelSubscribe = () => {
-        // setIsCancelling(true);
-        sendToApp("MANAGE_SUBSCRIPTION")
-    }
-
-
-
     // const getOriginalPrice = (discounted) => Math.round(parsePrice(discounted) / 0.8);
 
+    // 컴포넌트 상단 헬퍼들 (MyTicket 내부 어디 위쪽)
+    const isBasicOneTime = (name) => String(name || "").includes("베이직 단품 플랜");
+    const hasCurrentPlan = (cp) => !!cp && [1, 12].includes(Number(cp.cycle)); // 월/연 구독 보유
+
+
+
+    const getPurchaseButtonLabel = () => {
+        if (allSelectedItems.length === 0) return "구매하기";        // ✅ 아무것도 없으면
+
+        const selected = allSelectedItems[0];
+        const selectedType = selected.type; // 'plan' | 'one_time'
+
+        // 현재 구독 상태
+        const currentIsPlan = hasCurrentPlan(currentPlan);                    // 현 구독이 월/연
+
+        if (selectedType === "plan") {
+            // 플랜 선택
+            return currentIsPlan ? "변경하기" : "구매하기";
+        } else {
+            // 단품(기간 없음) 선택
+            return "구매하기";
+        }
+    };
+
+
+    const samePlanName = (a, b) => {
+        // 공백/대소문자만 무시하고 비교 (불필요한 오탑 방지)
+        const na = String(a || "").replace(/\s+/g, "").toLowerCase();
+        const nb = String(b || "").replace(/\s+/g, "").toLowerCase();
+        return na === nb;
+    };
+
+    // 현재 구독(M/Y)과 동일한 상품인지?
+    const isSubscribedPlan = (plan, currentPlan) => {
+        if (!plan || !currentPlan) return false;
+        // 예외: 현 구독이 '베이직 단품 플랜'이면 막지 않음
+        if (isBasicOneTime(currentPlan.name)) return false;
+
+        const planCycle = Number(plan.BILLING_CYCLE); // 1|12 만 구독
+        if (![1, 12].includes(planCycle)) return false;
+
+        return samePlanName(plan.TICKET_NAME, currentPlan.name)
+            && currentPlan.cycle === planCycle;
+    };
 
 
 
@@ -358,7 +404,6 @@ const MyTicket = () => {
                 </div>
                 <h1 className="text-xl font-bold">플랜 상품</h1>
             </div>
-
 
             <div className="pt-2">
                 <p className="text-lg text-black font-semibold pb-2">wizMarket 플랜이용 방법</p>
@@ -381,40 +426,67 @@ const MyTicket = () => {
                                                             shadow-[0_4px_4px_rgba(0,0,0,0.25)]">
                                 <div className="flex flex-col min-h-[125px]">
                                     <div className="text-base font-bold">{g.name}</div>
-                                    {g.monthly && (
-                                        <>
-                                            <div className="text-sm text-gray-600 pb-3">
-                                                AI토큰 월 {g.tokens}개
-                                                {/* AI토큰 {noExpiry ? "" : "월 "}{g.tokens}개{noExpiry && " (기간제한 없음)"} */}
-                                            </div>
+                                    {g.monthly && (() => {
+                                        const isUsingM = isSubscribedPlan(g.monthly, currentPlan);
+                                        return (
+                                            <>
+                                                <div className="text-sm text-gray-600 pb-3">
+                                                    AI토큰 월 {g.tokens}개
+                                                </div>
+                                                <button
+                                                    type="button"
+                                                    onClick={isUsingM ? undefined : () => toggleRegular(g.key, "m")}
+                                                    disabled={isUsingM}
+                                                    className={`pt-1 w-full flex items-center justify-between rounded-lg
+                    ${sel === "m" ? "bg-gray-200" : ""}`}
+                                                    aria-pressed={sel === "m"}
+                                                >
+                                                    <div className="text-m font-bold text-[#0095FE]">{fmt(mPrice)}원</div>
+                                                    <div className="text-sm text-gray-500">/ 월(자동연장)</div>
+                                                    <span className={`pr-2 ${isUsingM ? "text-gray-500 text-xs font-semibold" : (sel === "m" ? "text-[#0095FE] font-bold" : "text-gray-300")}`}>
+                                                        {isUsingM ? (
+                                                            <span className="ml-2 inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold bg-[#5950FF] text-white">
+                                                                사용중
+                                                            </span>
+                                                        ) : (
+                                                            <span className={`pr-2 ${sel === "m" ? "text-[#0095FE] font-bold" : "text-gray-300"}`}>✓</span>
+                                                        )}
+                                                    </span>
+                                                </button>
+                                            </>
+                                        );
+                                    })()}
+
+
+                                    {g.yearly && (() => {
+                                        const isUsingY = isSubscribedPlan(g.yearly, currentPlan);
+                                        return (
                                             <button
                                                 type="button"
-                                                onClick={() => toggleRegular(g.key, "m")}
-                                                className={`pt-1 w-full flex items-center justify-between ${sel === "m" ? "bg-gray-200" : ""}`}
-                                                aria-pressed={sel === "m"}
+                                                onClick={isUsingY ? undefined : () => toggleRegular(g.key, "y")}
+                                                disabled={isUsingY}
+                                                className={`pt-1 w-full flex items-center justify-between rounded-lg
+                  ${sel === "y" ? "bg-gray-200" : ""}`}
+                                                aria-pressed={sel === "y"}
                                             >
-                                                <div className="text-m font-bold text-[#0095FE]">{fmt(mPrice)}원</div>
-                                                <div className="text-sm text-gray-500">/ 월(자동연장)</div>
-                                                <span className={`${sel === "m" ? "text-[#0095FE] font-bold" : "text-gray-300"} pr-2`}>✓</span>
+                                                <div className="flex items-baseline gap-3">
+                                                    {yBase != null && <div className="text-sm line-through text-gray-400">{fmt(yBase)}원</div>}
+                                                    <div className="text-m font-bold text-[#0095FE]">{fmt(yPrice)}원</div>
+                                                    <div className="text-sm text-gray-500">/ 1년</div>
+                                                </div>
+                                                <span className={`pr-2 ${isUsingY ? "text-gray-500 text-xs font-semibold" : (sel === "y" ? "text-[#0095FE] font-bold" : "text-gray-300")}`}>
+                                                    {isUsingY ? (
+                                                        <span className="ml-2 inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold bg-[#5950FF] text-white">
+                                                            사용중
+                                                        </span>
+                                                    ) : (
+                                                        <span className={`pr-2 ${sel === "y" ? "text-[#0095FE] font-bold" : "text-gray-300"}`}>✓</span>
+                                                    )}
+                                                </span>
                                             </button>
-                                        </>
-                                    )}
+                                        );
+                                    })()}
 
-                                    {g.yearly && (
-                                        <button
-                                            type="button"
-                                            onClick={() => toggleRegular(g.key, "y")}
-                                            className={`pt-1 w-full flex items-center justify-between ${sel === "y" ? "bg-gray-200" : ""}`}
-                                            aria-pressed={sel === "y"}
-                                        >
-                                            <div className="flex items-baseline gap-3">
-                                                {yBase != null && <div className="text-sm line-through text-gray-400">{fmt(yBase)}원</div>}
-                                                <div className="text-m font-bold text-[#0095FE]">{fmt(yPrice)}원</div>
-                                                <div className="text-sm text-gray-500">/ 1년</div>
-                                            </div>
-                                            <span className={`${sel === "y" ? "text-[#0095FE] font-bold" : "text-gray-300"} pr-2`}>✓</span>
-                                        </button>
-                                    )}
 
                                     {g.none && (
                                         <>
@@ -525,26 +597,17 @@ const MyTicket = () => {
                 {/* {allSelectedItems[0] ? (mapPlanToProductId(allSelectedItems[0])) : ("")} */}
 
                 <div className="sticky bottom-0 left-0 right-0 bg-white px-4 py-1">
-                    <div className="pb-2">
-                        <button
-                            onClick={onCancelSubscribe}
-                            // disabled={isCancelling}
-                            className={`bg-[#0095FE] text-white w-full py-3 rounded-lg text-center font-bold`}
-                        // ${isCancelling ? "opacity-20 cursor-not-allowed" : ""}`}
-                        >
-                            {/* {isCancelling ? "처리 중" : "해지하기"} */}
-                            해지하기
-                        </button>
-                    </div>
+
                     <button
                         onClick={onPurchase}
                         disabled={isPurchasing || allSelectedItems.length === 0}
                         className={`bg-[#0095FE] text-white w-full py-3 rounded-lg text-center font-bold
-                            ${isPurchasing || allSelectedItems.length === 0 ? "opacity-20 cursor-not-allowed" : ""}`}
+              ${isPurchasing || allSelectedItems.length === 0 ? "opacity-20 cursor-not-allowed" : ""}`}
                     >
-                        {/* 구매하기 */}
-                        {isPurchasing ? "처리 중" : "구매하기"}
+
+                        {isPurchasing ? "처리 중" : getPurchaseButtonLabel()}
                     </button>
+
                 </div>
             </div>
         </div>
