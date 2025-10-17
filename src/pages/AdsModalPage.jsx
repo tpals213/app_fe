@@ -65,6 +65,7 @@ import MyCalendar from "./MyPage/components/MyCalendar";
 import MyInfo from "./MyPage/components/MyInfo";
 // import MyUsage from "./MyPage/components/MyUsage";
 
+import Login from "./CMS/Admin/Login/Login"
 import CMSMain from "./CMS/Main/Main";
 import BusinessList from "./CMS/BusinessRegister/BusinessList";
 import CmsNotice from "./CMS/CmsNotice/CmsNotice";
@@ -165,6 +166,7 @@ const AdsModalPage = ({ type }) => {
     myinfo: <MyInfo />,
     // myusage: <MyUsage />
 
+    adminLogin : <Login />,
     cms: <CMSMain />,
     businessList: <BusinessList />,
     cmsNotice: <CmsNotice />,

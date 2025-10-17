@@ -32,6 +32,7 @@ function AppRoutes() {
 
         <Route path="/inapp" element={<AdsModalPage type="inapp" />} />
 
+        <Route path="/admin/login" element={<AdsModalPage type="adminLogin" />} />
         <Route path="/cms" element={<AdsModalPage type="cms" />} />
         <Route path="/cms/business/list" element={<AdsModalPage type="businessList" />} />
         <Route path="/cms/notice" element={<AdsModalPage type="cmsNotice" />} />
