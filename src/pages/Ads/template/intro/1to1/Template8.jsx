@@ -75,7 +75,7 @@ function drawTextFromDOM(ctx, el, containerRect) {
   const fs = px(fontSize);
   const cssLH = cs.lineHeight === "normal" ? 0 : px(cs.lineHeight);
   const lineHeight = cssLH || Math.max(fs * 1.2, fs);
-  const padT = px(cs.paddingTop), padB = px(cs.paddingBottom);
+  const padT = px(cs.paddingTop);
   const padL = px(cs.paddingLeft), padR = px(cs.paddingRight);
 
   ctx.save();
@@ -133,6 +133,23 @@ async function waitForLayout(el, timeoutMs = 800) {
     };
     loop();
   });
+}
+
+function drawDomRect(ctx, el, containerRect) {
+  if (!el) return;
+  const r = el.getBoundingClientRect();
+  const cs = getComputedStyle(el);
+  const x = r.left - containerRect.left;
+  const y = r.top  - containerRect.top;
+  const w = r.width, h = r.height;
+  const bg = cs.backgroundColor || "rgba(0,0,0,0)";
+  const opacity = cs.opacity != null ? Number(cs.opacity) : 1;
+
+  ctx.save();
+  ctx.globalAlpha = opacity;
+  ctx.fillStyle = bg;
+  ctx.fillRect(x, y, w, h);   // 요소 배경 전체 복제
+  ctx.restore();
 }
 // --------------------------------
 
@@ -201,7 +218,7 @@ const Template8 = ({
       catch { setFinalImage(null); }
     })();
     return () => { canceled = true; };
-  }, [imageUrl]);
+  }, [imageUrl, IMG_X, IMG_Y]);
 
   // ===== 저장용 합성 =====
   const exportAsImage = useCallback(async () => {
@@ -246,30 +263,41 @@ const Template8 = ({
     }
 
     // 2) 텍스트 복제 (DOM 스타일/좌표)
+    // drawTextFromDOM(ctx, storeRef.current, r);
+    // drawTextFromDOM(ctx, bodyRef.current,  r);
+    drawDomRect(ctx, storeRef.current, r);
     drawTextFromDOM(ctx, storeRef.current, r);
-    drawTextFromDOM(ctx, bodyRef.current,  r);
+    drawDomRect(ctx, bodyRef.current, r);  // #9BC5C4 배경 먼저
+    drawTextFromDOM(ctx, bodyRef.current, r);
     drawTextFromDOM(ctx, roadRef.current,  r);
 
     // 3) 회전 텍스트(FLASH SALE) 수동 렌더 — DOM transform 미반영 보완
-    const drawRotated = (text, x, y, deg) => {
+    const drawRotated = (text, x, y, deg, fontPx) => {
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate((deg * Math.PI) / 180);
       ctx.fillStyle = "#FFFFFF";
-      ctx.font = `700 ${24 * (431/1024)}px Pretendard, sans-serif`;
+      ctx.font = `700 ${fontPx}px Pretendard, sans-serif`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(text, 0, 0);
       ctx.restore();
     };
+    const centerOf = (el) => {
+      const a = el?.getBoundingClientRect(); if (!a) return null;
+      return { x: (a.left - r.left) + a.width/2, y: (a.top - r.top) + a.height/2 };
+    };
+
     // 화면에서 쓴 퍼센트 좌표에 맞춰 변환
-    drawRotated((leftFlashRef.current?.textContent || "FLASH SALE"), (116/1024)*viewW, 0.5*viewH, -90);
-    drawRotated((rightFlashRef.current?.textContent || "FLASH SALE"), (916/1024)*viewW, 0.40*viewH, 90);
+    const lf = centerOf(leftFlashRef.current);
+    const rf = centerOf(rightFlashRef.current);
+    if (lf) drawRotated(leftFlashRef.current?.textContent || "FLASH SALE", lf.x, lf.y, -90, 24 * (431/1080));
+    if (rf) drawRotated(rightFlashRef.current?.textContent || "FLASH SALE", rf.x, rf.y,  90, 24 * (431/1080));
 
     // 4) export
     try { return cvs.toDataURL("image/jpeg", 0.92); }
     catch { return cvs.toDataURL("image/png"); }
-  }, [finalImage, imageUrl]);
+  }, [finalImage, imageUrl, IMG_X, IMG_Y]);
 
   // 외부(onSave 등)에서 호출할 수 있게 등록
   useEffect(() => {
@@ -363,7 +391,7 @@ const Template8 = ({
             lineHeight:`${50 * (431/1024)}px`,
             whiteSpace:"pre-line",
             overflowWrap:"break-word",
-            background:"#9BC5C4",
+            backgroundColor:"#9BC5C4",
             display:"inline-block",
             maxWidth:"90%",
           }}

@@ -90,6 +90,7 @@ function drawTextFromDOM(ctx, el, containerRect) {
   const ascent = m.actualBoundingBoxAscent || px(fontSize) * 0.8;
   const computedLineHeight = lineHeight || Math.max(px(fontSize) * 1.2, ascent * 1.2);
   let y = boxTop + ascent;
+  const firstLineShim = Number(el?.getAttribute?.("data-firstline-shim")) || 0;
 
   const rawLines = String(text).split(/\n/);
   const lines = [];
@@ -111,7 +112,7 @@ function drawTextFromDOM(ctx, el, containerRect) {
   else baseX = xCenter;
 
   for (const line of lines) {
-    drawLineWithLetterSpacing(ctx, line, baseX, y, textAlign, letterSpacing);
+      drawLineWithLetterSpacing(ctx, line, baseX, y + firstLineShim, textAlign, letterSpacing);
     y += computedLineHeight;
   }
   ctx.restore();
@@ -350,12 +351,13 @@ const Template1 = ({
           contentEditable
           suppressContentEditableWarning
           onBlur={handleBot}
+          data-firstline-shim="6"
           className={`editable-text blinking-cursor text-center break-keep relative ${isCaptured ? "no-blinking" : ""}`}
           style={{
             color: "#000",
             fontFeatureSettings: "'case' on",
             fontFamily: "GowunDodum",
-            fontSize: `${(36 / 1080) * 100}vw`,
+            fontSize: `${36 * (431 / 1024)}px`,
             fontWeight: 400,
             lineHeight: `${42 * (431 / 1024)}px`,
             whiteSpace: "pre-line",
