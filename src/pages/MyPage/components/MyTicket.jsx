@@ -9,23 +9,23 @@ import { FiArrowLeft } from "react-icons/fi";
 import axios from "axios";
 import { sendToApp, addAppMessageListener } from "../../../bridges/appBridge";
 
-// function waitAppMessage(filterFn, timeoutMs = 8000) {
-//     return new Promise((resolve, reject) => {
-//         const off = addAppMessageListener((msg) => {
-//             try {
-//                 if (filterFn(msg)) {
-//                     clearTimeout(timer);
-//                     off?.();
-//                     resolve(msg);
-//                 }
-//             } catch { }
-//         });
-//         const timer = setTimeout(() => {
-//             off?.();
-//             reject(new Error(`waitAppMessage timeout ${timeoutMs}ms`));
-//         }, timeoutMs);
-//     });
-// }
+function waitAppMessage(filterFn, timeoutMs = 8000) {
+    return new Promise((resolve, reject) => {
+        const off = addAppMessageListener((msg) => {
+            try {
+                if (filterFn(msg)) {
+                    clearTimeout(timer);
+                    off?.();
+                    resolve(msg);
+                }
+            } catch { }
+        });
+        const timer = setTimeout(() => {
+            off?.();
+            reject(new Error(`waitAppMessage timeout ${timeoutMs}ms`));
+        }, timeoutMs);
+    });
+}
 
 const MyTicket = () => {
     const navigate = useNavigate();
@@ -305,11 +305,11 @@ const MyTicket = () => {
     }
 
 
-    // async function requestIapInfoSimple(timeoutMs = 8000) {
-    //     sendToApp("GET_IAPINFO");
-    //     const msg = await waitAppMessage((m) => m?.type === "IAPINFO", timeoutMs);
-    //     return msg.payload ?? msg;
-    // }
+    async function requestIapInfoSimple(timeoutMs = 8000) {
+        sendToApp("GET_IAPINFO");
+        const msg = await waitAppMessage((m) => m?.type === "IAPINFO", timeoutMs);
+        return msg.payload ?? msg;
+    }
 
 
     // 결제 버튼
@@ -326,21 +326,22 @@ const MyTicket = () => {
         const item = allSelectedItems[0];
         const productId = mapPlanToProductId(item);
 
-        // if (item.billingCycle === "없음") {
-        //     sendToApp("START_ONE_TIME_PURCHASE", { product_id: productId });
-        //     sendToApp("GET_IAPINFO");
-        // } else {
-        sendToApp("START_SUBSCRIPTION", { product_id: productId });
-        sendToApp("GET_IAPINFO");
-        // }
 
-        // try {
-        //     const info = await requestIapInfoSimple(10000); // 10초 타임아웃 예시
-        //     console.log("[IAPINFO]", info);
-        //     // setStateMsg({ type: "IAPINFO", payload: info }); // 화면에 띄우고 싶으면
-        // } catch (e) {
-        //     console.warn("IAPINFO timeout/error:", e);
-        // }
+        if (item.billingCycle === "없음") {
+            sendToApp("START_ONE_TIME_PURCHASE", { product_id: productId });
+            setStateMsg({ type: "START_ONE_TIME_PURCHASE", payload: { product_id: productId } });
+        } else {
+            sendToApp("START_SUBSCRIPTION", { product_id: productId });
+            setStateMsg({ type: "START_SUBSCRIPTION", payload: { product_id: productId } });
+        }
+
+        try {
+            const info = await requestIapInfoSimple(10000); // 10초 타임아웃 예시
+            console.log("[IAPINFO]", info);
+            // setStateMsg({ type: "IAPINFO", payload: info }); // 화면에 띄우고 싶으면
+        } catch (e) {
+            console.warn("IAPINFO timeout/error:", e);
+        }
     }
 
     // const getOriginalPrice = (discounted) => Math.round(parsePrice(discounted) / 0.8);
@@ -567,8 +568,8 @@ const MyTicket = () => {
                     </button>
                     {showBizInfo && (
                         <div className="pt-2 space-y-0.5 text-xs">
-                            <p>{appMsg ? JSON.stringify(appMsg, null, 2) : "1"}</p>
-                            <p>{stateMsg ? JSON.stringify(appMsg, null, 2) : "2"}</p>
+                            {appMsg ? JSON.stringify(appMsg, null, 2) : "1"}
+                            {stateMsg ? JSON.stringify(appMsg, null, 2) : "2"}
 
                             <p> · 대표이사 : 정용관 | 사업자등록번호 : 113-86-30615</p>
                             <p> · 주소 : 서울시 영등포구 영등포동8가 92 knk 디지털타워 606호</p>
