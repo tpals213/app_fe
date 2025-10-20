@@ -6,6 +6,7 @@ import BackController from "./bridges/BackController";
 import { UIStateProvider } from "./bridges/uiStateContext";
 import ProtectedRoute from "./pages/CMS/Admin/Login/ProtectRoute";
 import { AuthProvider } from "./pages/CMS/Admin/Login/AuthContext";
+import AdminLayout from "./pages/CMS/CommonComponents/AdminLayout";
 
 // WebView 안인지 판단하여 WebView면 URL을 안 바꾸는 MemoryRouter 사용 -> 스플래시 방지
 const isWebView = typeof window !== "undefined" && !!window.ReactNativeWebView;
@@ -36,23 +37,29 @@ function AppRoutes() {
 
         {/* CMS 공통 보호 영역 */}
         <Route element={<ProtectedRoute />}>
-          <Route path="/cms" element={<AdsModalPage type="cms" />} />
-          <Route path="/cms/business/list" element={<AdsModalPage type="businessList" />} />
-          <Route path="/cms/notice" element={<AdsModalPage type="cmsNotice" />} />
-          <Route path="/cms/notice/create" element={<AdsModalPage type="CmsNoticeCreate" />} />
-          <Route path="/cms/notice/edit/:notice_no" element={<AdsModalPage type="CmsNoticeCreate" />} />
-          <Route path="/cms/notice/:notice_no" element={<AdsModalPage type="CmsNoticeDetail" />} />
-          <Route path="/cms/faq" element={<AdsModalPage type="cmsFaq" />} />
-          <Route path="/cms/faq/create" element={<AdsModalPage type="cmsFaqCreate" />} />
-          <Route path="/cms/inquiry" element={<AdsModalPage type="cmsInquiry" />} />
-          <Route path="/cms/inquiry/:id" element={<AdsModalPage type="cmsInquiryDetail" />} />
+          <Route element={<AdminLayout />}>
+            <Route path="/cms" element={<AdsModalPage type="cms" />} />
+            <Route path="/cms/business/list" element={<AdsModalPage type="businessList" />} />
+            <Route path="/cms/notice" element={<AdsModalPage type="cmsNotice" />} />
+            <Route path="/cms/notice/create" element={<AdsModalPage type="CmsNoticeCreate" />} />
+            <Route path="/cms/notice/edit/:notice_no" element={<AdsModalPage type="CmsNoticeCreate" />} />
+            <Route path="/cms/notice/:notice_no" element={<AdsModalPage type="CmsNoticeDetail" />} />
+            <Route path="/cms/faq" element={<AdsModalPage type="cmsFaq" />} />
+            <Route path="/cms/faq/create" element={<AdsModalPage type="cmsFaqCreate" />} />
+            <Route path="/cms/inquiry" element={<AdsModalPage type="cmsInquiry" />} />
+            <Route path="/cms/inquiry/:id" element={<AdsModalPage type="cmsInquiryDetail" />} />
+          </Route>
         </Route>
 
         {/* SUPER 전용 보호 영역 */}
         <Route element={<ProtectedRoute roles={['SUPER']} />}>
-          <Route path="/admin/users" element={<AdsModalPage type="cmsUsers" />} />
-          <Route path="/admin/users/:user_id" element={<AdsModalPage type="cmsUsersDetail" />} />
+          <Route element={<AdminLayout />}>
+            <Route path="/admin/users" element={<AdsModalPage type="cmsUsers" />} />
+            <Route path="/admin/users/:user_id" element={<AdsModalPage type="cmsUsersDetail" />} />
+            <Route path="/admin/list" element={<AdsModalPage type="adminList" />} />
+          </Route>
         </Route>
+
 
         {/* 나머지 공개 라우트 */}
         <Route path="/ads/admin" element={<AdsModalPage type="admin" />} />

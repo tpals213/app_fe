@@ -77,7 +77,7 @@ import CmsInquiry from "./CMS/CmsInquiry/CmsInquiry";
 import CmsInquiryDetail from "./CMS/CmsInquiry/CmsInquiryDetail";
 import CmsUsers from "./CMS/CmsUsers/CmsUsers";
 import CmsUsersDetail from "./CMS/CmsUsers/CmsUsersDetail";
-
+import AdminList from "./CMS/Admin/AdminList/AdminList";
 
 import Home from "./Home/Home";
 import Help from "./Help/Inquiry1to1/Help"
@@ -178,6 +178,7 @@ const AdsModalPage = ({ type }) => {
     cmsInquiryDetail: <CmsInquiryDetail />,
     cmsUsers : <CmsUsers />,
     cmsUsersDetail : <CmsUsersDetail />,
+    adminList : <AdminList />,
 
     home: <Home />,
     help: <Help />,

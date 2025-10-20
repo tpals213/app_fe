@@ -34,6 +34,22 @@ const ALL_GROUPS = [
       { key: "events", label: "이벤트 | 프로모션", to: "/cms/events" },
     ],
   },
+  {
+    header: "전시 관리",
+    items: [
+      { key: "push", label: "PUSH 알림 관리", to: "/cms/notice" },
+      { key: "pushList", label: "PUSH 발송 내역", to: "/cms/faq" },
+      { key: "popUp", label: "메인 팝업 관리", to: "/cms/inquiry" },
+      { key: "banner", label: "메인 배너 관리", to: "/cms/push" },
+    ],
+  },
+  {
+    header: "시스템 관리",
+    items: [
+      { key: "adminList", label: "관리자계정 | 권한 관리", to: "/admin/list" },
+      { key: "policy", label: "회원 정책 관리", to: "/cms/push" },
+    ],
+  },
 ];
 
 // 권한별로 노출 그룹 필터

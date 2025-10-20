@@ -342,7 +342,7 @@ const CmsNotice = ( {type = "admin"} ) => {
         <div className="min-h-screen bg-neutral-50">
             <div className="mx-auto max-w-[1280px] bg-white rounded-2xl shadow overflow-hidden">
                 <div className="flex">
-                    <LeftNav activeKey="notice" />
+                    
                     <div className="flex-1 min-w-0 bg-neutral-50/70">
                         <main className="pt-12 flex flex-col p-4 overflow-x-hidden w-full">
                             <section className="p-4 w-full overflow-x-hidden">
