@@ -71,6 +71,7 @@ const MyTicket = () => {
         try {
             const res = await axios.get(`${process.env.REACT_APP_FASTAPI_ADS_URL}/plan/list`);
             setPlanList(res.data || []);
+            console.log("이용권 목록", res.data);
         } catch (err) {
             console.error("목록 조회 실패", err);
         }
@@ -129,7 +130,7 @@ const MyTicket = () => {
         const map = new Map();
         for (const p of plans) {
             const type = String(p.TICKET_TYPE || "").toLowerCase();
-            if (type === "test" || type === "start") continue;
+            if (type === "test" || type === "start" || type === "concierge") continue;
             const key = `${p.TICKET_TYPE}|${p.TOKEN_AMOUNT}`;
             if (!map.has(key)) {
                 map.set(key, {
