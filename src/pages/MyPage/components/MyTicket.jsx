@@ -45,6 +45,7 @@ const MyTicket = () => {
     const [isPurchasing, setIsPurchasing] = useState(false);
     const [appMsg, setAppMsg] = useState(null);
     const [stateMsg, setStateMsg] = useState(null);
+    const [sentMsg, setSentMsg] = useState(null);
     // const [isCancelling, setIsCancelling] = useState(false);
     const [currentPlan, setCurrentPlan] = useState(null)
 
@@ -285,9 +286,9 @@ const MyTicket = () => {
     function mapPlanToProductId(item) {
         // item.planType: basic | standard | premium | concierge
         // item.billingCycle: "월간" | "연간" | "없음"
-        if (item.type !== "regular") {
-            throw new Error("정기권 이외 상품은 현재 안드로이드 결제 플로우에 미연결");
-        }
+        // if (item.type !== "plan") {
+        //     throw new Error("정기권 이외 상품은 현재 안드로이드 결제 플로우에 미연결");
+        // }
 
         const t = String(item.planType || "").toLowerCase();
         const c = item.billingCycle;
@@ -325,6 +326,7 @@ const MyTicket = () => {
         // 인앱 결제
         const item = allSelectedItems[0];
         const productId = mapPlanToProductId(item);
+        setSentMsg(productId);
 
 
         if (item.billingCycle === "없음") {
@@ -568,9 +570,9 @@ const MyTicket = () => {
                     </button>
                     {showBizInfo && (
                         <div className="pt-2 space-y-0.5 text-xs">
-                            {appMsg ? JSON.stringify(appMsg, null, 2) : "1"}
+                            <p>{appMsg ? JSON.stringify(appMsg, null, 2) : "1"}</p>
                             {stateMsg ? JSON.stringify(appMsg, null, 2) : "2"}
-
+                            <p>{sentMsg ?? "3"}</p>
                             <p> · 대표이사 : 정용관 | 사업자등록번호 : 113-86-30615</p>
                             <p> · 주소 : 서울시 영등포구 영등포동8가 92 knk 디지털타워 606호</p>
                             <p> · 상호명 : 제이에스 주식회사 | 법인번호 : 110111-4121143</p>
