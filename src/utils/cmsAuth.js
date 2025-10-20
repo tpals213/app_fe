@@ -56,7 +56,7 @@ export async function authFetch(url, opts = {}) {
 // 기존 파일에 추가
 export async function changePassword(oldPw, newPw) {
   const token = getToken();
-  const res = await fetch(`${API_BASE}/admin/change-password`, {
+  const res = await fetch(`${API_BASE}/admin/change/password`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
