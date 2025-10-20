@@ -25,75 +25,28 @@ const AdsRegistSelf4 = ({
     const location = useLocation();
 
 
-    // 페이지 상단에 유틸
-    // const isIOSWebKit = () => /iPhone|iPad|iPod/i.test(navigator.userAgent);
-
     // 깃허브 페이지스 주소 (예: https://yourname.github.io/postcode.html)
     const PAGES_URL = "https://jyesapps.github.io/kakaomap/";
 
-    // 검색 결과를 다시 돌아올 곳(현재 페이지 경로)
-    // const RETURN_URL = `http://wizmarket.ai/ads/register?step=3`;
-
     // 공용 열기 함수
     const openPostcodeUniversal = async () => {
-        // iOS: 깃허브 페이지스를 "전체 화면"으로 열어서 처리하고,
-        // if (isIOSWebKit()) {
-        // 선택되면 그 페이지가 RETURN_URL로 리다이렉트(주소를 query/hash에 싣기)
-        // const url = `${PAGES_URL}?return=${encodeURIComponent(RETURN_URL)}`;
-        // window.location.href = url;      // 새 탭보다 같은 WebView 내 이동이 안전
-
         const url = `${PAGES_URL}?inapp=1`;
         navigate(`/inapp/address?url=${encodeURIComponent(url)}`, {
-            state: { background: location, modal: true },
+            state: { background: location, modal: true, returnTo: location },
         });
-        return;
-        // }
-
-        // // Android/웹: 기존 모달 + embed 로직
-        // await openPostcodeEmbed();
     };
 
-
-    // // 안드/웹 임베드용 (최소 버전)
-    // function openPostcodeEmbed() {
-    //     setIsPostcodeOpen(true);
-    // }
-
-    // ✅ 주소 선택/닫힘 수신 (CustomEvent)
+    // ★ replace 복귀 시 state로도 값 수신 (이벤트 폴백)
     useEffect(() => {
-        const onSelected = (e) => {
-            const { road, zip } = e.detail || {};
-            if (road) setRoadAddress(road);
-            if (zip) setZonecode(zip);
-            setTimeout(() => detailRef.current?.focus(), 0);
-        };
-        const onClosed = () => {
-            // 닫기만 한 경우 별도 처리 필요하면 여기에
-        };
-        window.addEventListener("POSTCODE_SELECTED", onSelected);
-        window.addEventListener("POSTCODE_CLOSED", onClosed);
-        return () => {
-            window.removeEventListener("POSTCODE_SELECTED", onSelected);
-            window.removeEventListener("POSTCODE_CLOSED", onClosed);
-        };
-    }, []);
+        const r = location.state?.postcodeResult;
+        if (!r) return;
+        if (r.road) setRoadAddress(r.road);
+        if (r.zip) setZonecode(r.zip);
+        setTimeout(() => detailRef.current?.focus(), 0);
+        // 필요하면, 한번 반영 후 깔끔히 state 비우기(선택)
+        // navigate(location.pathname + location.search + location.hash, { replace: true, state: { ...location.state, postcodeResult: undefined } });
+    }, [location.state?.postcodeResult]);
 
-    // android/web 도로명 위젯
-    useEffect(() => {
-        if (!isPostcodeOpen || !postcodeRef.current) return;
-        if (!(window && window.daum && window.daum.Postcode)) return;
-
-        const pc = new window.daum.Postcode({
-            oncomplete: (data) => {
-                const fullRoadAddr = data.roadAddress || data.jibunAddress || "";
-                setZonecode(data.zonecode || "");
-                setRoadAddress(fullRoadAddr);
-                setIsPostcodeOpen(false);
-                setTimeout(() => detailRef.current && detailRef.current.focus(), 0);
-            },
-        });
-        pc.embed(postcodeRef.current);
-    }, [isPostcodeOpen]);
 
     // 유효성
     const isValid =
