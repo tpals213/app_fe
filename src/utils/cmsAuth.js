@@ -1,7 +1,8 @@
 // src/utils/cmsAuth.js
 const API_BASE =
-  process.env.REACT_APP_FASTAPI_SEVER_URL ||
-  ""; // 예: "https://api.yourdomain.com"
+  process.env.REACT_APP_FASTAPI_SEVER_URL || // 
+  process.env.NEXT_PUBLIC_API_BASE ||         // (있으면 사용)
+  ""; // 같은 오리진이면 빈 문자열
 
 const TOKEN_KEY = "cms_access_token";
 
@@ -25,7 +26,7 @@ export async function cmsLogin(username, password) {
     const msg = (await res.json().catch(()=>({})))?.detail || "로그인 실패";
     throw new Error(msg);
   }
-  return res.json(); // { access_token, refresh_token, must_change_password }
+  return res.json();
 }
 
 export async function cmsMe() {
@@ -35,15 +36,37 @@ export async function cmsMe() {
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!res.ok) throw new Error("UNAUTHORIZED");
-  return res.json(); // { id, username, email, role, must_change_password }
+  return res.json();
 }
 
-export async function authFetch(url, opts={}) {
+export async function authFetch(url, opts = {}) {
   const token = getToken();
-  const headers = { ...(opts.headers||{}), Authorization: `Bearer ${token}` };
+  const headers = { ...(opts.headers || {}), Authorization: `Bearer ${token}` };
   const res = await fetch(`${API_BASE}${url}`, { ...opts, headers });
   if (res.status === 401 || res.status === 403) {
     clearToken();
+    const p = window.location.pathname;
+    if (p.startsWith("/cms") || p.startsWith("/admin")) {
+      window.location.href = "/admin/login";
+    }
   }
   return res;
+}
+
+// 기존 파일에 추가
+export async function changePassword(oldPw, newPw) {
+  const token = getToken();
+  const res = await fetch(`${API_BASE}/admin/change-password`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ old_password: oldPw, new_password: newPw }),
+  });
+  if (!res.ok) {
+    const msg = (await res.json().catch(()=>({})))?.detail || "비밀번호 변경 실패";
+    throw new Error(msg);
+  }
+  return res.json(); // { ok: true }
 }

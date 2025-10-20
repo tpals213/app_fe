@@ -1,21 +1,31 @@
 // src/pages/Cms/LoginCard.jsx
 import React, { useState } from "react";
-import { cmsLogin, setToken, cmsMe } from "../../../../utils/cmsAuth";
+import { cmsLogin, setToken } from "../../../../utils/cmsAuth";
+import { useAuth } from "./AuthContext";
+import { useNavigate, useLocation } from "react-router-dom";
 
-const Login = ({ onLoggedIn }) => {
+const Login = () => {
+  const { reload } = useAuth();
+  const nav = useNavigate();
+  const loc = useLocation();
+  const from = loc.state?.from?.pathname; // 보호 라우트에서 온 경우 복귀 경로
+
   const [username, setUsername] = useState("");
   const [pw, setPw] = useState("");
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState("");
 
   const doLogin = async () => {
-    if (!username || !pw) return setErr("아이디와 비밀번호를 입력하세요.");
+    if (loading) return; // 중복 클릭 방지
+    const u = username.trim();
+    if (!u || !pw) return setErr("아이디와 비밀번호를 입력하세요.");
     setErr(""); setLoading(true);
     try {
-      const r = await cmsLogin(username.trim(), pw);
+      const r = await cmsLogin(u, pw);
       setToken(r.access_token);
-      const me = await cmsMe();
-      onLoggedIn(me); // 부모에서 라우팅/상태 갱신
+      await reload(); // 전역 me 1회 갱신
+      // 원래 가려던 곳이 있으면 그리로, 없으면 /cms
+      nav(from || "/cms", { replace: true });
     } catch (e) {
       setErr(e?.message || "로그인 실패");
     } finally {
@@ -23,7 +33,7 @@ const Login = ({ onLoggedIn }) => {
     }
   };
 
-  const onKey = (e) => { if (e.key === "Enter") doLogin(); };
+  const onSubmit = (e) => { e.preventDefault(); doLogin(); };
 
   return (
     <div className="min-h-screen bg-neutral-50 flex items-center justify-center px-4">
@@ -33,13 +43,13 @@ const Login = ({ onLoggedIn }) => {
             wiz Market App. 관리자 시스템
           </div>
 
-          <div className="space-y-3">
+          <form className="space-y-3" onSubmit={onSubmit}>
             <input
               className="w-full rounded-md border border-neutral-200 px-3 py-2 outline-none focus:border-[#7864F9]"
               placeholder="관리자 아이디"
               value={username}
-              onChange={(e)=>setUsername(e.target.value)}
-              onKeyDown={onKey}
+              onChange={(e) => setUsername(e.target.value)}
+              disabled={loading}
             />
             <div className="flex gap-3">
               <input
@@ -47,11 +57,11 @@ const Login = ({ onLoggedIn }) => {
                 type="password"
                 placeholder="비밀번호"
                 value={pw}
-                onChange={(e)=>setPw(e.target.value)}
-                onKeyDown={onKey}
+                onChange={(e) => setPw(e.target.value)}
+                disabled={loading}
               />
               <button
-                onClick={doLogin}
+                type="submit"
                 disabled={loading}
                 className="w-[96px] rounded-md bg-[#7864F9] text-white font-semibold hover:opacity-95 disabled:opacity-60"
               >
@@ -60,7 +70,7 @@ const Login = ({ onLoggedIn }) => {
             </div>
 
             {err && <div className="text-sm text-red-500 mt-1">{err}</div>}
-          </div>
+          </form>
 
           <div className="mt-6 text-center text-xs text-neutral-400">
             Copyright© 주식회사 lyves. All rights reserved

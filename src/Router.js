@@ -1,9 +1,11 @@
+// src/Router.jsx
 import React from "react";
 import { BrowserRouter, MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
-// import Main from "./pages/Main/Main";
 import AdsModalPage from "./pages/AdsModalPage";
 import BackController from "./bridges/BackController";
 import { UIStateProvider } from "./bridges/uiStateContext";
+import ProtectedRoute from "./pages/CMS/Admin/Login/ProtectRoute";
+import { AuthProvider } from "./pages/CMS/Admin/Login/AuthContext";
 
 // WebView 안인지 판단하여 WebView면 URL을 안 바꾸는 MemoryRouter 사용 -> 스플래시 방지
 const isWebView = typeof window !== "undefined" && !!window.ReactNativeWebView;
@@ -14,46 +16,51 @@ const initialEntry =
 
 function AppRoutes() {
   const location = useLocation();
-  const state =
-    location && typeof location.state === "object" ? location.state : null;
+  const state = location && typeof location.state === "object" ? location.state : null;
   const background = state && state.background ? state.background : null;
 
   return (
     <>
-      {/* 기본 라우트: background가 있으면 그걸로, 없으면 현재 location */}
       <Routes location={background || location}>
+        {/* 공개 라우트 */}
         <Route path="/" element={<AdsModalPage type="home" />} />
         <Route path="/help" element={<AdsModalPage type="help" />} />
         <Route path="/help/faq" element={<AdsModalPage type="helpFaq" />} />
         <Route path="/help/inquiry" element={<AdsModalPage type="helpInquiry" />} />
         <Route path="/help/notice" element={<AdsModalPage type="helpNotice" />} />
         <Route path="/help/notice/:notice_no" element={<AdsModalPage type="helpNoticeDetail" />} />
-
-
         <Route path="/inapp" element={<AdsModalPage type="inapp" />} />
 
+        {/* 관리자 로그인 (공개) */}
         <Route path="/admin/login" element={<AdsModalPage type="adminLogin" />} />
-        <Route path="/cms" element={<AdsModalPage type="cms" />} />
-        <Route path="/cms/business/list" element={<AdsModalPage type="businessList" />} />
-        <Route path="/cms/notice" element={<AdsModalPage type="cmsNotice" />} />
-        <Route path="/cms/notice/create" element={<AdsModalPage type="CmsNoticeCreate" />} />
-        <Route path="/cms/notice/edit/:notice_no" element={<AdsModalPage type="CmsNoticeCreate" />} />
-        <Route path="/cms/notice/:notice_no" element={<AdsModalPage type="CmsNoticeDetail" />} />
-        <Route path="/cms/faq" element={<AdsModalPage type="cmsFaq" />} />
-        <Route path="/cms/faq/create" element={<AdsModalPage type="cmsFaqCreate" />} />
-        <Route path="/cms/inquiry" element={<AdsModalPage type="cmsInquiry" />} />
-        <Route path="/cms/inquiry/:id" element={<AdsModalPage type="cmsInquiryDetail" />} />
-        <Route path="/admin/users" element={<AdsModalPage type="cmsUsers" />} />
-        <Route path="/admin/users/:user_id" element={<AdsModalPage type="cmsUsersDetail" />} />
 
+        {/* CMS 공통 보호 영역 */}
+        <Route element={<ProtectedRoute />}>
+          <Route path="/cms" element={<AdsModalPage type="cms" />} />
+          <Route path="/cms/business/list" element={<AdsModalPage type="businessList" />} />
+          <Route path="/cms/notice" element={<AdsModalPage type="cmsNotice" />} />
+          <Route path="/cms/notice/create" element={<AdsModalPage type="CmsNoticeCreate" />} />
+          <Route path="/cms/notice/edit/:notice_no" element={<AdsModalPage type="CmsNoticeCreate" />} />
+          <Route path="/cms/notice/:notice_no" element={<AdsModalPage type="CmsNoticeDetail" />} />
+          <Route path="/cms/faq" element={<AdsModalPage type="cmsFaq" />} />
+          <Route path="/cms/faq/create" element={<AdsModalPage type="cmsFaqCreate" />} />
+          <Route path="/cms/inquiry" element={<AdsModalPage type="cmsInquiry" />} />
+          <Route path="/cms/inquiry/:id" element={<AdsModalPage type="cmsInquiryDetail" />} />
+        </Route>
+
+        {/* SUPER 전용 보호 영역 */}
+        <Route element={<ProtectedRoute roles={['SUPER']} />}>
+          <Route path="/admin/users" element={<AdsModalPage type="cmsUsers" />} />
+          <Route path="/admin/users/:user_id" element={<AdsModalPage type="cmsUsersDetail" />} />
+        </Route>
+
+        {/* 나머지 공개 라우트 */}
         <Route path="/ads/admin" element={<AdsModalPage type="admin" />} />
         <Route path="/ads/fee" element={<AdsModalPage type="fee" />} />
-
         <Route path="/ads/start" element={<AdsModalPage type="start" />} />
         <Route path="/ads/login/:storeBusinessNumber" element={<AdsModalPage type="login" />} />
         <Route path="/ads/login" element={<AdsModalPage type="appLogin" />} />
         <Route path="/ads/login/permission" element={<AdsModalPage type="permission" />} />
-
         <Route path="/ads/register" element={<AdsModalPage type="register" />} />
         <Route path="/ads/notice" element={<AdsModalPage type="notice" />} />
         <Route path="/ads/notice/:notice_no" element={<AdsModalPage type="detail" />} />
@@ -62,11 +69,8 @@ function AppRoutes() {
         <Route path="/ads/faq" element={<AdsModalPage type="faq" />} />
         <Route path="/ads/faq/create" element={<AdsModalPage type="faqCreate" />} />
         <Route path="ads/policy" element={<AdsModalPage type="policy" />} />
-
-
         <Route path="/ads/main" element={<AdsModalPage type="main" />} />
         <Route path="/ads/reserve" element={<AdsModalPage type="reserve" />} />
-
         <Route path="/auto/marketing/prompt/loading" element={<AdsModalPage type="autoPrompt" />} />
         <Route path="/auto/marketing" element={<AdsModalPage type="auto" />} />
         <Route path="/auto/marketing/loading" element={<AdsModalPage type="autoLoading" />} />
@@ -74,14 +78,11 @@ function AppRoutes() {
         <Route path="/auto/marketing/regen/loading" element={<AdsModalPage type="autoRegenLoading" />} />
         <Route path="/auto/marketing/final" element={<AdsModalPage type="autoFinal" />} />
         <Route path="/auto/marketing/update" element={<AdsModalPage type="autoUpdate" />} />
-
-
         <Route path="/manual/marketing" element={<AdsModalPage type="manual" />} />
         <Route path="/manual/marketing/ai" element={<AdsModalPage type="manualAI" />} />
         <Route path="/manual/marketing/ai/loading" element={<AdsModalPage type="manualAILoading" />} />
         <Route path="/manual/marketing/ai/result" element={<AdsModalPage type="manualAIResult" />} />
         <Route path="/manual/marketing/final" element={<AdsModalPage type="manualFinal" />} />
-
         <Route path="/manual/marketing/camera" element={<AdsModalPage type="camera" />} />
         <Route path="/manual/marketing/camera/loading" element={<AdsModalPage type="cameraLoading" />} />
         <Route path="/manual/marketing/camera/result" element={<AdsModalPage type="cameraResult" />} />
@@ -89,20 +90,17 @@ function AppRoutes() {
         <Route path="/manual/marketing/camera/upload" element={<AdsModalPage type="cameraUpload" />} />
         <Route path="/manual/marketing/camera/final" element={<AdsModalPage type="cameraFinal" />} />
         <Route path="/manual/marketing/gallery" element={<AdsModalPage type="gallery" />} />
-
         <Route path="/event/marketing" element={<AdsModalPage type="eventMarketing" />} />
         <Route path="/event/marketing/ai" element={<AdsModalPage type="eventAI" />} />
         <Route path="/event/marketing/ai/loading" element={<AdsModalPage type="eventAILoading" />} />
         <Route path="/event/marketing/gallery" element={<AdsModalPage type="eventGallery" />} />
         <Route path="/event/marketing/camera" element={<AdsModalPage type="eventCamera" />} />
         <Route path="/event/marketing/camera/loading" element={<AdsModalPage type="eventCameraLoading" />} />
-
         <Route path="/katalk/marketing" element={<AdsModalPage type="katalk" />} />
         <Route path="/katalk/marketing/loading" element={<AdsModalPage type="katalkLoading" />} />
         <Route path="/katalk/marketing/gallery" element={<AdsModalPage type="katalkGallery" />} />
         <Route path="/katalk/marketing/camera" element={<AdsModalPage type="katalkCamera" />} />
         <Route path="/katalk/marketing/camera/loading" element={<AdsModalPage type="katalkCameraLoading" />} />
-
         <Route path="/mypage" element={<AdsModalPage type="mypage" />} />
         <Route path="/myrecord" element={<AdsModalPage type="myrecord" />} />
         <Route path="/myticket" element={<AdsModalPage type="myticket" />} />
@@ -110,8 +108,6 @@ function AppRoutes() {
         <Route path="/myplan/cancel" element={<AdsModalPage type="myplanCancel" />} />
         <Route path="/myinfo" element={<AdsModalPage type="myinfo" />} />
         <Route path="/mycalendar" element={<AdsModalPage type="mycalendar" />} />
-        {/* <Route path="/token/usage" element={<AdsModalPage type="myusage" />} /> */}
-
       </Routes>
 
       {/* 모달 라우트: background가 있을 때만 오버레이로 띄움 */}
@@ -129,10 +125,12 @@ export default function Router() {
 
   return (
     <UIStateProvider>
-      <RouterImpl {...(isWebView ? { initialEntries: [initialEntry] } : {})}>
-        <BackController rootPath="/ads/main" />
-        <AppRoutes />
-      </RouterImpl>
+      <AuthProvider>
+        <RouterImpl {...(isWebView ? { initialEntries: [initialEntry] } : {})}>
+          <BackController rootPath="/ads/main" />
+          <AppRoutes />
+        </RouterImpl>
+      </AuthProvider>
     </UIStateProvider>
   );
 }

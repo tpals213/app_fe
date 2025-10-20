@@ -1,16 +1,17 @@
 // Components/LeftNav.jsx
 import React from "react";
-import { Link, useLocation } from "react-router-dom";
-import logo from "../../../assets/image/cms/jyes_logo.svg"
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import logo from "../../../assets/image/cms/jyes_logo.svg";
+import { useAuth } from "../Admin/Login/AuthContext";
 
-const ACCENT = "#7864F9"; // 보라 포인트
+const ACCENT = "#7864F9";
 
-// 그룹 + 메뉴 예시 (필요하면 라우트 수정해서 쓰면 됨)
-const groups = [
+// 전체 메뉴 정의
+const ALL_GROUPS = [
   {
     header: "회원 관리",
     items: [
-      { key: "users", label: "회원정보", to: "/admin/users" },
+      { key: "users", label: "회원정보", to: "/admin/users" },               // SUPER 전용 라우트 (라우터에서도 보호됨)
       { key: "users-dormant", label: "휴면 회원관리", to: "/admin/users/dormant" },
       { key: "users-withdrawn", label: "탈퇴 회원관리", to: "/admin/users/withdrawn" },
     ],
@@ -35,15 +36,38 @@ const groups = [
   },
 ];
 
+// 권한별로 노출 그룹 필터
+function groupsByRole(role) {
+  if (role === "SUPER" || role === "MANAGER") return ALL_GROUPS;
+  // STAFF → 콘텐츠 관리만
+  const content = ALL_GROUPS.find(g => g.header === "콘텐츠 관리");
+  return content ? [content] : [];
+}
+
 const LeftNav = ({
-  userName = "홍길동",
-  userEmail = "naver@naver.com",
+  userName: userNameProp = "홍길동",
+  userEmail: userEmailProp = "naver@naver.com",
   onLogout,
   onChangePassword,
   className = "",
 }) => {
+  const { me, logout } = useAuth();
+  const navigate = useNavigate();
   const { pathname } = useLocation();
+
+  const role = me?.role || "STAFF";
+  const visibleGroups = groupsByRole(role);
+
+  const displayName = me?.username || userNameProp || "관리자";
+  const displayEmail = me?.email || userEmailProp || "";
+
   const isActive = (to) => pathname === to || pathname.startsWith(to);
+
+  // 기본 로그아웃: 컨텍스트 logout 후 로그인 페이지로
+  const defaultLogout = () => {
+    try { logout?.(); } catch { }
+    navigate("/admin/login", { replace: true });
+  };
 
   const Item = ({ it }) => {
     const active = isActive(it.to);
@@ -70,7 +94,7 @@ const LeftNav = ({
     >
       {/* ===== 상단 브랜드 영역 ===== */}
       <div className="px-6 pt-6">
-        <div className=" pt-6 pb-4">
+        <div className="pt-6 pb-4">
           <Link to="/" className="block leading-none">
             <span
               style={{
@@ -91,13 +115,12 @@ const LeftNav = ({
         {/* 인사/아바타 */}
         <div className="mt-4 flex items-center gap-3">
           <div className="h-10 w-10 rounded-full bg-gray-100 overflow-hidden flex items-center justify-center">
-            {/* 로고 자리 - 임시 */}
             <span className="text-sm font-bold text-white bg-gradient-to-tr from-sky-400 to-emerald-400 w-8 h-8 rounded-full inline-flex items-center justify-center">
               W
             </span>
           </div>
           <div className="text-[15px] font-semibold text-gray-900">
-            {userName}님 반갑습니다.
+            {displayName}님 반갑습니다.
           </div>
         </div>
 
@@ -111,7 +134,7 @@ const LeftNav = ({
           </button>
           <div className="w-px h-4 bg-gray-200" />
           <button
-            onClick={onLogout}
+            onClick={onLogout || defaultLogout}
             className="h-8 px-3 rounded-lg text-sm border bg-gray-50 text-gray-700 hover:bg-gray-100"
           >
             로그아웃
@@ -133,9 +156,11 @@ const LeftNav = ({
 
       {/* ===== 메뉴 그룹들 ===== */}
       <div className="px-4 pt-3 pb-6 overflow-y-auto">
-        {groups.map((g) => (
+        {visibleGroups.map((g) => (
           <div key={g.header} className="mt-6 first:mt-3">
-            <div className="px-2 text-xs font-semibold text-gray-400 mb-2">{g.header}</div>
+            <div className="px-2 text-xs font-semibold text-gray-400 mb-2">
+              {g.header}
+            </div>
             <nav className="space-y-1">
               {g.items.map((it) => (
                 <Item key={it.key} it={it} />
@@ -152,12 +177,11 @@ const LeftNav = ({
         </div>
         <div className="px-6 py-8">
           <div className="flex items-center gap-3">
-            {/* JYES 로고 자리 */}
             <img src={logo} alt="로고" className="h-10 w-28 rounded" />
           </div>
           <div className="mt-4">
             <div className="font-semibold">Administrator</div>
-            <div className="text-sm text-gray-400">{userEmail}</div>
+            <div className="text-sm text-gray-400">{displayEmail}</div>
           </div>
         </div>
       </div>
