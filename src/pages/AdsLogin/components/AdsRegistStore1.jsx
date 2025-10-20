@@ -37,7 +37,7 @@ const AdsRegistStore1 = ({
             form.append("file", file)
 
             const res = await axios.post(
-                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/store/ocr`, form, {
+                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/store/ocr`, form, { // 이 엔드포인트 삭제함
                 headers: { "Content-Type": "multipart/form-data" },
             });
 
