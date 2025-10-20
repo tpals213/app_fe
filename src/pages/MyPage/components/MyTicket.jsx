@@ -326,13 +326,13 @@ const MyTicket = () => {
         const item = allSelectedItems[0];
         const productId = mapPlanToProductId(item);
 
-        if (item.billingCycle === "없음") {
-            sendToApp("START_ONE_TIME_PURCHASE", { product_id: productId });
-            sendToApp("GET_IAPINFO");
-        } else {
-            sendToApp("START_SUBSCRIPTION", { product_id: productId });
-            sendToApp("GET_IAPINFO");
-        }
+        // if (item.billingCycle === "없음") {
+        //     sendToApp("START_ONE_TIME_PURCHASE", { product_id: productId });
+        //     sendToApp("GET_IAPINFO");
+        // } else {
+        sendToApp("START_SUBSCRIPTION", { product_id: productId });
+        sendToApp("GET_IAPINFO");
+        // }
 
         // try {
         //     const info = await requestIapInfoSimple(10000); // 10초 타임아웃 예시
@@ -567,8 +567,8 @@ const MyTicket = () => {
                     </button>
                     {showBizInfo && (
                         <div className="pt-2 space-y-0.5 text-xs">
-                            {appMsg ? JSON.stringify(appMsg, null, 2) : "1"}
-                            {stateMsg ? JSON.stringify(appMsg, null, 2) : "2"}
+                            <p>{appMsg ? JSON.stringify(appMsg, null, 2) : "1"}</p>
+                            <p>{stateMsg ? JSON.stringify(appMsg, null, 2) : "2"}</p>
 
                             <p> · 대표이사 : 정용관 | 사업자등록번호 : 113-86-30615</p>
                             <p> · 주소 : 서울시 영등포구 영등포동8가 92 knk 디지털타워 606호</p>
