@@ -45,7 +45,6 @@ const MyTicket = () => {
     const [isPurchasing, setIsPurchasing] = useState(false);
     const [appMsg, setAppMsg] = useState(null);
     const [stateMsg, setStateMsg] = useState(null);
-    const [sentMsg, setSentMsg] = useState(null);
     // const [isCancelling, setIsCancelling] = useState(false);
     const [currentPlan, setCurrentPlan] = useState(null)
 
@@ -327,8 +326,6 @@ const MyTicket = () => {
         // 인앱 결제
         const item = allSelectedItems[0];
         const productId = mapPlanToProductId(item);
-        setSentMsg(productId);
-
 
         if (item.billingCycle === "없음") {
             sendToApp("START_ONE_TIME_PURCHASE", { product_id: productId });
@@ -573,7 +570,6 @@ const MyTicket = () => {
                         <div className="pt-2 space-y-0.5 text-xs">
                             <p>{appMsg ? JSON.stringify(appMsg, null, 2) : "1"}</p>
                             {stateMsg ? JSON.stringify(appMsg, null, 2) : "2"}
-                            <p>{sentMsg ?? "3"}</p>
                             <p> · 대표이사 : 정용관 | 사업자등록번호 : 113-86-30615</p>
                             <p> · 주소 : 서울시 영등포구 영등포동8가 92 knk 디지털타워 606호</p>
                             <p> · 상호명 : 제이에스 주식회사 | 법인번호 : 110111-4121143</p>

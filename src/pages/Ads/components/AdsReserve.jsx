@@ -265,11 +265,13 @@ const AdsReserve = (data) => {
                                                         };
                                                         const koreanDay = dayKoreanMap[day] || day;
 
-                                                        const time = item.upload_times[0] || "";
-                                                        const [hour, minute] = time.split(":").map(Number);
+                                                        const time = item.upload_times?.[0] ?? "";
+                                                        const [hStr = "0", mStr = "0"] = (typeof time === "string" ? time : "").split(":");
+                                                        const hour = Number(hStr) || 0;
+                                                        const minute = Number(mStr) || 0;
                                                         const ampm = hour < 12 ? "AM" : "PM";
                                                         const hour12 = hour % 12 === 0 ? 12 : hour % 12;
-                                                        const formattedTime = `${ampm} ${hour12}:${minute.toString().padStart(2, "0")}`;
+                                                        const formattedTime = `${ampm} ${hour12}:${String(minute).padStart(2, "0")}`;
 
                                                         return (
                                                             <span key={i} className="text-[#0095FE] bg-[#E6F4FF] text-sm font-medium px-2.5 py-1 rounded">
