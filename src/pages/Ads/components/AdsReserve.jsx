@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate, userNavigate } from "react-router-dom"
 // import Back from "../../assets/image/login/back_icon.png";
 import Next from "../../../assets/image/main/next.png";
 import Reserve from "../../../assets/image/main/reserve.png"
@@ -7,11 +6,9 @@ import axios from "axios";
 import "../../../styles/scroll.css"; // 오타 없이 정확하게!
 import BottomSheet from "../../AutoMarketing/components/detailComponents/BottomSheet/BottomSheet"
 import AdsReserveContent from "./detailComponents/AdsReserveContent"
-import { sendToApp, addAppMessageListener } from "../../../bridges/appBridge"
 
 
 const AdsReserve = (data) => {
-    const navigate = useNavigate();
     const [reserveList, setReserveList] = useState([]);
     const userId = localStorage.getItem("user_id");
     const deviceToken = localStorage.getItem("device_token")
@@ -96,38 +93,38 @@ const AdsReserve = (data) => {
         sendGenerateRequest();
     }, [userId]);
 
-    useEffect(() => {
-        const off = addAppMessageListener((msg) => {
-            const t = msg?.type;
-            const p = msg?.payload || {};
+    // useEffect(() => {
+    //     const off = addAppMessageListener((msg) => {
+    //         const t = msg?.type;
+    //         const p = msg?.payload || {};
 
-            if (t === "PERMISSION_STATUS") {
-                const { push } = p || {};
-                const ok = push.granted
+    //         if (t === "PERMISSION_STATUS") {
+    //             const { push } = p || {};
+    //             const ok = push.granted
 
-                if (!ok) {
-                    alert("권한 비동의 시 업로드 예약 기능을 사용할 수 없습니다.")
-                    return;
-                }
+    //             if (!ok) {
+    //                 alert("권한 비동의 시 업로드 예약 기능을 사용할 수 없습니다.")
+    //                 return;
+    //             }
 
-                axios.post(
-                    `${process.env.REACT_APP_FASTAPI_ADS_URL}/reserve/update/push`,
-                    deviceData,
-                    {
-                        headers: { "Content-Type": "application/json" }
-                    }
-                ).then(() => {
-                    navigate("/ads/register", { replace: true });
-                }).catch((e) => {
-                    console.error("permission confirm 실패", e);
-                    alert("권한 확인에 실패했습니다. 잠시 후 다시 시도해 주세요.");
-                });
-            }
+    //             axios.post(
+    //                 `${process.env.REACT_APP_FASTAPI_ADS_URL}/reserve/update/push`,
+    //                 deviceData,
+    //                 {
+    //                     headers: { "Content-Type": "application/json" }
+    //                 }
+    //             ).then(() => {
+    //                 navigate("/ads/register", { replace: true });
+    //             }).catch((e) => {
+    //                 console.error("permission confirm 실패", e);
+    //                 alert("권한 확인에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+    //             });
+    //         }
 
-        });
+    //     });
 
-        return () => off?.();
-    }, []);
+    //     return () => off?.();
+    // }, []);
 
 
     const handlePushCheck = () => {
@@ -156,7 +153,8 @@ const AdsReserve = (data) => {
                 // 수신하는 사람에 한해서
                 openSheet();
             } else {
-                sendToApp("REQUEST_PERMISSION", { name: "push" });
+                alert("예약 알림이 꺼져있습니다.")
+                // 푸시 알림 설정 | 예약 알림 설정
             }
         } catch (e) {
             alert("푸시 알림 수신 여부 조회에 실패했습니다. 다시 시도해주세요.");
@@ -279,7 +277,11 @@ const AdsReserve = (data) => {
                                 언제 소셜 채널에 콘텐츠를 업데이트할지 고민하지 마세요.
                             </p>
                             <p className="text-gray-500 break-keep pt-1">
-                                AI가 지금 상황에 최적화된 마케팅 광고를 선정합니다. 광고예약을 설정하시면 광고 업로드를 AI가 자동으로 수행하며 고객님은 그때그때 확인만 해주세요.
+                                AI가 지금 상황에 최적화된 마케팅 광고를 선정합니다. 
+                                광고예약을 설정하시면 광고 업로드를 AI가 자동으로 수행하며 고객님은 그때그때 확인만 해주세요.
+                            </p>
+                            <p className="text-gray-400 break-keep pt-1 text-sm">
+                                알림 설정 : 설정 &gt; 앱/애플리케이션 &gt; wizmarket &gt; 알림 &gt; 알림 허용 
                             </p>
                         </div>
                         <div className="w-full items-center justify-center text-center px-2 ">
