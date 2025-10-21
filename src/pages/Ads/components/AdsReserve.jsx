@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useNavigate, userNavigate } from "react-router-dom"
 // import Back from "../../assets/image/login/back_icon.png";
 import Next from "../../../assets/image/main/next.png";
 import Reserve from "../../../assets/image/main/reserve.png"
@@ -6,12 +7,18 @@ import axios from "axios";
 import "../../../styles/scroll.css"; // 오타 없이 정확하게!
 import BottomSheet from "../../AutoMarketing/components/detailComponents/BottomSheet/BottomSheet"
 import AdsReserveContent from "./detailComponents/AdsReserveContent"
+import { sendToApp, addAppMessageListener } from "../../../bridges/appBridge"
 
 
 const AdsReserve = (data) => {
-
+    const navigate = useNavigate();
     const [reserveList, setReserveList] = useState([]);
     const userId = localStorage.getItem("user_id");
+    const deviceToken = localStorage.getItem("device_token")
+    const deviceData = {
+        user_id: Number(userId),
+        device_token: deviceToken,
+    };
 
     const [isSheetOpen, setIsSheetOpen] = useState(false);
     const openSheet = () => setIsSheetOpen(true);
@@ -88,6 +95,72 @@ const AdsReserve = (data) => {
 
         sendGenerateRequest();
     }, [userId]);
+
+    useEffect(() => {
+        const off = addAppMessageListener((msg) => {
+            const t = msg?.type;
+            const p = msg?.payload || {};
+
+            if (t === "PERMISSION_STATUS") {
+                const { push } = p || {};
+                const ok = push.granted
+
+                if (!ok) {
+                    alert("권한 비동의 시 업로드 예약 기능을 사용할 수 없습니다.")
+                }
+
+                axios.post(
+                    `${process.env.REACT_APP_FASTAPI_ADS_URL}/reserve/update/push`,
+                    deviceData,
+                    {
+                        headers: { "Content-Type": "application/json" }
+                    }
+                ).then(() => {
+                    navigate("/ads/register", { replace: true });
+                }).catch((e) => {
+                    console.error("permission confirm 실패", e);
+                    alert("권한 확인에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+                });
+            }
+
+        });
+
+        return () => off?.();
+    }, []);
+
+
+    const handlePushCheck = () => {
+        if (typeof window !== "undefined" && !window.ReactNativeWebView) {
+            openSheet();
+            return;
+        }
+
+        if (!deviceToken) {
+            openSheet();
+            return;
+        }
+
+        // DB 조회
+        try {
+            const res = axios.post(
+                `${process.env.REACT_APP_FASTAPI_ADS_URL}/reserve/get/push`,
+                deviceData,
+                {
+                    headers: { "Content-Type": "application/json" }
+                }
+            )
+
+            const pushConsent = res?.data?.push_consent;
+            if (pushConsent) {
+                // 수신하는 사람에 한해서
+                openSheet();
+            } else {
+                sendToApp("REQUEST_PERMISSION", { name: "push" });
+            }
+        } catch (e) {
+            alert("푸시 알림 수신 여부 조회에 실패했습니다. 다시 시도해주세요.");
+        }
+    }
 
     const handleReserveCreated = (newItem) => {
         const parsedItem = {
@@ -209,7 +282,7 @@ const AdsReserve = (data) => {
                             </p>
                         </div>
                         <div className="w-full items-center justify-center text-center px-2 ">
-                            <button className="py-3 px-1 text-white bg-[#7864F9] w-full rounded-lg" onClick={openSheet}>
+                            <button className="py-3 px-1 text-white bg-[#7864F9] w-full rounded-lg" onClick={handlePushCheck}>
                                 AI 광고 예약 만들기 +
                             </button>
                         </div>
@@ -371,6 +444,7 @@ const AdsReserve = (data) => {
                                 ))}
                             </div>
                         </div>
+                        {deviceToken||"empty"}
                         {/* 바텀시트 */}
                         <BottomSheet isOpen={isSheetOpen} onClose={closeSheet} height="h-[90vh]">
                             <AdsReserveContent

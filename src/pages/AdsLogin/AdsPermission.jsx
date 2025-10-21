@@ -99,10 +99,10 @@ const AdsPermission = () => {
                     navigate("/ads/register", { replace: true });
                 }).catch((e) => {
                     console.error("permission confirm 실패", e);
-                    alert("권한 확인에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+                    alert("권한 확인에 실패했습니다. 앱 재설치 후 다시 시도해 주세요.");
                 });
-            } else {
-            }
+            } 
+
             if (msg?.type === "INSTALLATION_ID") {
                 const { install_id } = msg.payload || {};
                 if (install_id) localStorage.setItem("install_id", install_id);
