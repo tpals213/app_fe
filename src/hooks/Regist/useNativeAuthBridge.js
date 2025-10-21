@@ -95,7 +95,7 @@ export default function useNativeAuthBridge({ deviceToken, installationId }) {
           {
             kakao_access_token: kakaoAccessToken,
             email: kakaoEmail,
-            device_token: localStorage.getItem("device_token") || null,
+            device_token: localStorage.getItem("device_token") || "empty_token",
             installation_id: localStorage.getItem("install_id") || null,
             platform: localStorage.getItem("platform") || "unknown",
           },

@@ -72,7 +72,7 @@ const AdsPermission = () => {
             if (t === "PUSH_TOKEN") {
                 //플랫폼 2차 확인
                 localStorage.setItem("platform", p.platform || "")
-                // localStorage.setItem("device_token", p.token || "");
+                localStorage.setItem("device_token", p.token || "");
             }
 
             if (msg?.type === "PERMISSION_STATUS") {
