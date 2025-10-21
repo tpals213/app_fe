@@ -107,6 +107,7 @@ const AdsReserve = (data) => {
 
                 if (!ok) {
                     alert("권한 비동의 시 업로드 예약 기능을 사용할 수 없습니다.")
+                    return;
                 }
 
                 axios.post(
@@ -282,7 +283,7 @@ const AdsReserve = (data) => {
                             </p>
                         </div>
                         <div className="w-full items-center justify-center text-center px-2 ">
-                            <button className="py-3 px-1 text-white bg-[#7864F9] w-full rounded-lg" onClick={handlePushCheck}>
+                            <button className="py-3 px-1 text-white bg-[#7864F9] w-full rounded-lg" onClick={openSheet}>
                                 AI 광고 예약 만들기 +
                             </button>
                         </div>
@@ -444,7 +445,9 @@ const AdsReserve = (data) => {
                                 ))}
                             </div>
                         </div>
-                        {deviceToken||"empty"}
+                        <button onClick={handlePushCheck}>
+                            임시버튼
+                        </button>
                         {/* 바텀시트 */}
                         <BottomSheet isOpen={isSheetOpen} onClose={closeSheet} height="h-[90vh]">
                             <AdsReserveContent
