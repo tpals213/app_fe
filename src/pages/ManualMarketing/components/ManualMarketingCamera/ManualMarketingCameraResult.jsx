@@ -71,7 +71,7 @@ const ManualMarketingCameraResult = () => {
         이벤트: 3,
     };
     // 초기 값
-    const {
+    let {
         origin_image,
         title,
         channel,
@@ -85,7 +85,16 @@ const ManualMarketingCameraResult = () => {
         style,
         prompt,
         filter_idx,
+        event_title
     } = state || {};
+
+    console.log(event_title)
+    console.log(copyright)
+    console.log(title)
+
+    if (title === "이벤트" && event_title !== "") {
+        copyright = `제목 : ${event_title ?? ""} 내용 : ${copyright ?? ""}`;
+    }
 
     const originImage = origin;
     // 매칭된 숫자 값 추출

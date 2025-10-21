@@ -41,7 +41,7 @@ const AutoMarketingResult = () => {
 
 
     // 초기 값
-    const {
+    let  {
         store_business_number: storeBusinessNumber,
         origin_image,
         style: initStyle,
@@ -58,8 +58,14 @@ const AutoMarketingResult = () => {
         detail_category_name,
         register_tag,
         prompt,
-        ad_text
+        ad_text,
+        event_title
     } = state || {};
+
+    if (initTitle === "3" && event_title !== "") {
+        copyright = `제목 : ${event_title ?? ""} 내용 : ${copyright ?? ""}`;
+    }
+
 
     const effectiveTag =
         register_tag ??

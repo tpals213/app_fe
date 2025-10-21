@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { X } from "lucide-react";
+import ClearInput from "../../../CommonComponents/ClearInput"
 
 const Step1 = ({ data, userMenu, updateData, onNext, onHome }) => {
   const [attempted, setAttempted] = useState(false);
@@ -21,6 +22,9 @@ const Step1 = ({ data, userMenu, updateData, onNext, onHome }) => {
       category: "", // 버튼 선택값 초기화
     });
   };
+
+  const displayValue =
+    ["null", null, undefined].includes(data?.customMenu) ? "" : data.customMenu;
 
   return (
     <div className="min-h-screen px-6">
@@ -53,17 +57,17 @@ const Step1 = ({ data, userMenu, updateData, onNext, onHome }) => {
 
 
 
-      <fieldset className="border border-[#654AEE] rounded-md px-3  w-full">
+      <fieldset className="border border-[#654AEE] rounded-md px-3 w-full">
         <legend className="text-[#654AEE] text-sm px-1">세부업종 입력</legend>
-        <input
-          type="text"
-          placeholder="예) 숙성돼지고기"
-          maxLength={20}
-          value={["null", null].includes(data?.customMenu) ? "" : data?.customMenu}
-          onChange={handleCustomInput}
-          className="w-full outline-none placeholder-gray-400 text-base py-2"
-        />
 
+        <ClearInput
+          value={displayValue}
+          onChange={handleCustomInput} // 기존 onChange 그대로 사용
+          placeholder="예) 숙성돼지고기 / 망고스무디바나나 / 안경점"
+          maxLength={20}
+          // 필요시 스타일 커스터마이즈
+          inputClassName="text-base"
+        />
       </fieldset>
 
 
@@ -81,9 +85,8 @@ const Step1 = ({ data, userMenu, updateData, onNext, onHome }) => {
 
         <button
           // className="flex-1 py-4 rounded-lg bg-[#654AEE] text-white"
-          className={`flex-1 py-4 rounded-lg text-white ${
-            isValid ? "bg-[#654AEE]" : "bg-gray-300 cursor-not-allowed"
-          }`}
+          className={`flex-1 py-4 rounded-lg text-white ${isValid ? "bg-[#654AEE]" : "bg-gray-300 cursor-not-allowed"
+            }`}
           onClick={() => {
             setAttempted(true);
             if (!isValid) return;

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { X } from "lucide-react";
 import { useUIState } from "../../../../bridges/uiStateContext";
+import ClearTextArea from "../../../CommonComponents/ClearTextArea"
 
 const themes = ["매장홍보", "상품소개", "이벤트"];
 // , "감사인사"
@@ -10,8 +11,8 @@ const Step4 = ({ data, exData, updateData, aiTitle, onBack, onNext, onHome }) =>
   // 하드웨어 뒤로키를 페이지 단위로 onBack에 연결
   const { registerPageBackHandler } = useUIState();
   useEffect(() => {
-      const unregister = registerPageBackHandler(() => onBack?.());
-      return () => unregister();
+    const unregister = registerPageBackHandler(() => onBack?.());
+    return () => unregister();
   }, [onBack, registerPageBackHandler]);
 
   const [attempted, setAttempted] = useState(false);
@@ -20,7 +21,7 @@ const Step4 = ({ data, exData, updateData, aiTitle, onBack, onNext, onHome }) =>
     (data.theme !== "상품소개" || (data.customText && data.customText.trim() !== ""));
 
   const [isLoading, setIsLoading] = useState(false); // 로딩 상태 추가
-  
+
   // AI 추천에 따라 자동 선택
   useEffect(() => {
     const index = Number(aiTitle) - 1;
@@ -100,7 +101,7 @@ const Step4 = ({ data, exData, updateData, aiTitle, onBack, onNext, onHome }) =>
       <div className="flex flex-wrap gap-3 justify-start">
         {themes.map((th) => {
           const isSelected = data.theme === th;
-          const isRecommended = recommendedTheme === th; 
+          const isRecommended = recommendedTheme === th;
 
           return (
             <div key={th} className="w-[30%] relative">
@@ -130,29 +131,62 @@ const Step4 = ({ data, exData, updateData, aiTitle, onBack, onNext, onHome }) =>
 
       {/* 텍스트 입력 */}
       <div className="pt-4 pb-2">
-        {data.theme === "상품소개" ? (
-          <>
-            <p className="text-lg pb-1">(필수사항) 상품소개 내용</p>
-            <p className="text-sm">어떤 상품을 홍보하실 건가요?</p>
-            <p className="text-sm">홍보하실 상품내용을 구체적으로 알려주세요.</p>
-            <p className="text-sm">
-              최종 광고문구는 AI가 생성해드립니다. 최종 이미지 선택시 텍스트 문구는 수정하실 수 있습니다.
-            </p>
-          </>
-        ) : (
-          <>
-            <p className="text-lg pb-1">(선택사항) 광고 내용</p>
-            <p className="text-sm">광고에 사용하고 싶은 내용이 있나요?</p>
-            <p className="text-sm">
-              최종 광고문구는 AI가 생성해드립니다. 최종 이미지 선택시 텍스트 문구는 수정하실 수 있습니다.
-            </p>
-          </>
-        )}
+        {(() => {
+          const theme = data?.theme ?? "";
+
+          // ① 테마별 문구 정의 (필요 시 여기만 수정)
+          const copyByTheme = {
+            "상품소개": {
+              title: "(필수사항) 상품소개 내용",
+              lines: [
+                "어떤 상품을 홍보하실 건가요?",
+                "홍보하실 상품내용을 구체적으로 알려주세요.",
+                "최종 광고문구는 AI가 생성해드립니다. 최종 이미지 선택시 텍스트 문구는 수정하실 수 있습니다.",
+              ],
+            },
+            "매장홍보": {
+              title: "(선택사항) 매장 홍보 내용",
+              lines: [
+                "어떤 매장인지 한 줄 설명을 적어주세요. (예: 24시간 운영, 주차 가능, 대표 메뉴 등)",
+                "위치/편의/특징을 간단히 적어주세요.",
+                "최종 광고문구는 AI가 생성해드립니다. 최종 이미지 선택시 텍스트 문구는 수정하실 수 있습니다.",
+              ],
+            },
+            "이벤트": {
+              title: "(선택사항) 이벤트/행사 내용",
+              lines: [
+                "진행 중인 이벤트를 적어주세요. (예: 주말 1+1, 신규회원 10% 할인, 해피아워 17–19시)",
+                "기간/대상/혜택 조건을 적어주시면 더 정확해요.",
+                "최종 광고문구는 AI가 생성해드립니다. 최종 이미지 선택시 텍스트 문구는 수정하실 수 있습니다.",
+              ],
+            },
+            // ② 예외/미정 테마 기본값
+            "default": {
+              title: "(선택사항) 광고 내용",
+              lines: [
+                "광고에 사용하고 싶은 내용이 있나요?",
+                "최종 광고문구는 AI가 생성해드립니다. 최종 이미지 선택시 텍스트 문구는 수정하실 수 있습니다.",
+              ],
+            },
+          };
+
+          const { title, lines } = copyByTheme[theme] ?? copyByTheme.default;
+
+          // ③ 렌더
+          return (
+            <>
+              <p className="text-lg pb-1">{title}</p>
+              {lines.map((t, i) => (
+                <p key={i} className="text-sm">{t}</p>
+              ))}
+            </>
+          );
+        })()}
       </div>
+
       {/* 텍스트 입력 영역 */}
       <div className="">
-        <textarea
-          className="w-full border border-[#654AEE] px-3 py-2 rounded-lg"
+        <ClearTextArea
           maxLength={100}
           rows={5}
           placeholder="예시) 오늘 방문하신 고객에게 테이블당 소주 1병 서비스!!"

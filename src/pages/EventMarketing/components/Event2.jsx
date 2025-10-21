@@ -3,6 +3,7 @@ import axios from "axios";
 import { IoIosRefresh } from "react-icons/io";
 import { X } from "lucide-react";
 import { useUIState } from "../../../bridges/uiStateContext";
+import ClearTextArea from "../../CommonComponents/ClearTextArea"
 
 // const themes = ["매장홍보", "상품소개", "이벤트", "감사인사"];
 
@@ -111,8 +112,7 @@ const Event2 = ({ data, exData, updateData, onBack, onNext, onHome }) => {
 
       {/* 텍스트 입력 영역 */}
       <div className="">
-        <textarea
-          className="w-full border border-[#654AEE] px-3 py-2 rounded-lg"
+        <ClearTextArea
           maxLength={100}
           rows={7}
           placeholder="예시) 오늘 방문하신 고객에게 테이블당 소주 1병 서비스!!"

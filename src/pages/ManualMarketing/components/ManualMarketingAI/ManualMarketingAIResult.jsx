@@ -42,7 +42,7 @@ const ManualMarketingAIResult = () => {
     const [checkedBox, setCheckedBox] = useState(false);
 
     // 초기 값
-    const {
+    let {
         store_business_number: storeBusinessNumber,
         origin_image,
         style: initStyle,
@@ -59,8 +59,14 @@ const ManualMarketingAIResult = () => {
         menu,
         detail_category_name,
         prompt,
-        customText
+        customText,
+        event_title
     } = state[0] || {};
+
+    if (initTitle === "3" && event_title !== "") {
+        copyright = `제목 : ${event_title ?? ""} 내용 : ${copyright ?? ""}`;
+    }
+    
 
     const aiChannel = localStorage.getItem("aiChannel") || "1";
     const aiTitle = localStorage.getItem("aiTitle") || "1";

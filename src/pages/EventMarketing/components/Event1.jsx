@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { X } from "lucide-react";
+import ClearInput from "../../CommonComponents/ClearInput";
 
 const Event1 = ({ data, updateData, userMenu, onNext, onHome }) => {
   const [attempted, setAttempted] = useState(false);
@@ -52,17 +53,15 @@ const Event1 = ({ data, updateData, userMenu, onNext, onHome }) => {
         <h2 className="font-bold">정확한 홍보내용 입력은 정교한 AI이미지 생성이 가능합니다.</h2>
       </div>
 
-
-
       <fieldset className="border border-[#654AEE] rounded-md px-3  w-full">
         <legend className="text-[#654AEE] text-sm px-1">세부업종 입력</legend>
-        <input
-          type="text"
+        <ClearInput
+          value={["null", null].includes(data?.customMenu) ? "" : data?.customMenu}
+          onChange={handleCustomInput} // 기존 onChange 그대로 사용
           placeholder="예) 숙성돼지고기 / 망고스무디바나나 / 안경점"
           maxLength={20}
-          value={["null", null].includes(data?.customMenu) ? "" : data?.customMenu}
-          onChange={handleCustomInput}
-          className="w-full outline-none placeholder-gray-400 text-base py-2"
+          // 필요시 스타일 커스터마이즈
+          inputClassName="text-base"
         />
       </fieldset>
 

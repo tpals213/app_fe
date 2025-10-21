@@ -82,7 +82,6 @@ const ManualMarketingAI = ({ onBack }) => {
 
     // 최종 로딩창으로 넘기기
     const handleNewAdCreation = () => {
-        console.log(manualData)
         navigate(`/manual/marketing/ai/loading`, { state: manualData });
     };
 
