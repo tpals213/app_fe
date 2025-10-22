@@ -26,6 +26,29 @@ const AdReservationSheetContent = ({ onClose, mode = "create", initialData = nul
     const [tempRange, setTempRange] = useState({ from: null, to: null });
     const [init, setInit] = useState(false)
 
+    
+    const hasAllRequired = () => {
+        if (!start || !end) return false;
+        if (!repeatCycle) return false;
+
+        const rc = Number(repeatCount);
+        if (!rc || rc < 1) return false;
+
+        if (repeatCycle === "daily") {
+            const arr = timeSelections.slice(0, rc);
+            if (arr.length < rc) return false;
+            if (arr.some((t) => !t)) return false;
+        } else if (repeatCycle === "weekly") {
+            if (selectedWeekdays.length !== rc) return false;
+            if (!repeatTime) return false;
+        } else if (repeatCycle === "monthly") {
+            if (selectedDates.length !== rc) return false;
+            if (!repeatTime) return false;
+        }
+
+        return true;
+    };
+
     useEffect(() => {
         if (mode === "edit" && initialData) {
             setRepeatCycle(initialData.repeat_type);
@@ -107,6 +130,7 @@ const AdReservationSheetContent = ({ onClose, mode = "create", initialData = nul
     };
 
     const onUpdateReserve = async () => {
+        if (!hasAllRequired()) { alert("모든 값을 입력해주세요."); return; }
         // 수정 처리 코드
         const koreanToEnglishDayMap = {
             "월": "Mon",
@@ -160,7 +184,8 @@ const AdReservationSheetContent = ({ onClose, mode = "create", initialData = nul
 
 
     const onSaveReserve = async () => {
-        if (!start || !end || !repeatCycle || !repeatCount) {
+        // if (!start || !end || !repeatCycle || !repeatCount) {
+        if (!hasAllRequired()) {
             alert("모든 예약 정보를 입력해주세요.");
             return;
         }

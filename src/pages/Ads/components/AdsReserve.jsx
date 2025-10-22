@@ -247,11 +247,13 @@ const AdsReserve = (data) => {
 
     const formatDate = (isoString) => {
         const date = new Date(isoString);
-        const yyyy = date.getFullYear();
-        const mm = String(date.getMonth() + 1).padStart(2, "0");
-        const dd = String(date.getDate()).padStart(2, "0");
-        const hh = String(date.getHours()).padStart(2, "0");
-        const mi = String(date.getMinutes()).padStart(2, "0");
+        // KST = UTC+9 → 9시간 더한 뒤 UTC 기반 게터 사용
+        const kst = new Date(date.getTime() + 9 * 60 * 60 * 1000);
+        const yyyy = kst.getFullYear();
+        const mm = String(kst.getMonth() + 1).padStart(2, "0");
+        const dd = String(kst.getDate()).padStart(2, "0");
+        const hh = String(kst.getHours()).padStart(2, "0");
+        const mi = String(kst.getMinutes()).padStart(2, "0");
 
         return `${yyyy}-${mm}-${dd} ${hh}:${mi}`;
     };
