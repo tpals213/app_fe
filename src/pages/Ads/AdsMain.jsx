@@ -36,6 +36,8 @@ const AdsMain = () => {
     const today = useMemo(() => format(new Date(), 'yyyy-MM-dd'), []);
     const { setAppData: setAppDataZustand, getAppData } = useMainAppDataStore();
 
+    // 기록
+    const [records, setRecords] = useState([]);
 
     const closeMenu = () => {
         if (isMenuOpen) {
@@ -122,6 +124,32 @@ const AdsMain = () => {
         fetchToken();
     }, []);
 
+    // ✅ 최초 한번: 전체 기록 가져오기
+    useEffect(() => {
+        const userId = localStorage.getItem("user_id");
+
+        const sendGenerateRequest = async () => {
+            try {
+                const response = await axios.post(
+                    `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/get/user/reco`,
+                    { userId },
+                    {
+                        headers: {
+                            "Content-Type": "application/json",
+                        },
+                    }
+                );
+                const rawRecords = response.data.record || [];
+                const normalized = Array.isArray(rawRecords) ? rawRecords : [rawRecords];
+                setRecords(normalized); // ✅ records 상태 업데이트 (다음 useEffect에서 사용됨)
+            } catch (error) {
+                console.error("자동화 광고 생성 중 오류:", error);
+                alert("광고 생성에 실패했습니다. 다시 시도해주세요.");
+            }
+        };
+        sendGenerateRequest();
+    }, []);
+
     // ✅ location.state.tab은 "초기 1회"만 흡수하고 바로 비운다.
     const didHydrateTabFromState = useRef(false);
     useEffect(() => {
@@ -183,7 +211,15 @@ const AdsMain = () => {
 
     const renderPage = () => {
         switch (tab) {
-            case "home": return <Home appData={appData} imageList={imageList} instaInfo={instaInfo} showSheet={showSheet} setShowSheet={setShowSheet} />;
+            case "home": return <Home 
+                                    appData={appData} 
+                                    imageList={imageList} 
+                                    instaInfo={instaInfo} 
+                                    showSheet={showSheet} 
+                                    setShowSheet={setShowSheet} 
+                                    records = {records} 
+                                    setRecords = {setRecords}
+                                />;
             case "reserve": return <Reserve data={appData} />;
             case "mypage": return <Mypage data={appData} />;
             default: return <Home />;

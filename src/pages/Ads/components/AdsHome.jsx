@@ -11,13 +11,17 @@ import Marquee from "react-fast-marquee";
 import { useNavigate } from "react-router-dom";
 import PortalModal from "./detailComponents/PortalModal"
 import { useUIState } from "../../../bridges/uiStateContext"; // 경로는 프로젝트에 맞춰 조정
+import AdsRecords from "./detailComponents/AdsRecords";
 
-const AdsHome = ({ appData, imageList, instaInfo, showSheet, setShowSheet }) => {
+const AdsHome = ({ appData, imageList, instaInfo, showSheet, setShowSheet, records, setRecords }) => {
 
     const navigate = useNavigate();
     const { registerModalCloser, registerPageBackHandler } = useUIState();
 
     const [popupImage, setPopupImage] = useState(null);
+
+
+    console.log(records)
 
     // 등록 해제용 ref
     const unregisterModalCloserRef = useRef(null);
@@ -177,11 +181,20 @@ const AdsHome = ({ appData, imageList, instaInfo, showSheet, setShowSheet }) => 
                             </PortalModal>
                         )}
 
-                        <div className="w-full overflow-x-auto fixed bottom-0 left-0 pb-16">
-                            <div className='p-4'>
-                                <AdsScrollMenu data={appData} />
-                            </div>
+                        <div className="w-full py-4 px-2">
+                            <AdsScrollMenu data={appData} />
                         </div>
+
+                        {/* 최근 7일 업로드 이미지 */}
+                        <div className="w-full py-4 px-2">
+                            <AdsRecords records={records}/>
+                        </div>
+
+
+
+
+
+
                     </div>
 
                     <div className="z-50">
