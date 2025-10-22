@@ -3,12 +3,14 @@ import axios from "axios";
 import { useNavigate } from "react-router-dom";  // useNavigate 훅 추가
 import { PiBell } from "react-icons/pi";
 
-const AdsAlarm = (data) => {
+const AdsAlarm = ({data, currentTab}) => {
     const [open, setOpen] = useState(false);
     const [notices, setNotices] = useState([]);
     const [unreadCount, setUnreadCount] = useState(0);
     const [unreadNoticeNos, setUnreadNoticeNos] = useState([]);
     const navigate = useNavigate();  // navigate 훅 사용
+    const storeBusinessNumber = data.store_business_number;
+    const fromTab = currentTab === "mypage" ? "mypage" : "home";
 
     useEffect(() => {
         const fetchData = async () => {
@@ -49,7 +51,8 @@ const AdsAlarm = (data) => {
         // 숨김(N)이라면 배지/목록엔 영향 주지 않도록 즉시 무시
         if (notice.notice_post !== 'Y') {
             navigate(`/ads/notice/${notice.notice_no}`, {
-                state: { notice, storeBusinessNumber: data.data.store_business_number },
+                // state: { notice, storeBusinessNumber: data.data.store_business_number },
+                state: {notice, storeBusinessNumber },
             });
             return;
         }
@@ -73,7 +76,8 @@ const AdsAlarm = (data) => {
         navigate(`/ads/notice/${notice.notice_no}`, {
             state: {
                 notice: notice,
-                storeBusinessNumber: data.data.store_business_number,  // ✅ 추가로 전달할 데이터
+                // storeBusinessNumber: data.data.store_business_number,  // ✅ 추가로 전달할 데이터
+                storeBusinessNumber: storeBusinessNumber,
             },
         });
     };
@@ -82,7 +86,8 @@ const AdsAlarm = (data) => {
     return (
         <div className="relative pt-1">
             {/* 알람 버튼 */}
-            <button onClick={() => navigate("/ads/notice", { state: { storeBusinessNumber: data.data.store_business_number } })}>
+            {/* <button onClick={() => navigate("/ads/notice", { state: { storeBusinessNumber: data.data.store_business_number } })}> */}
+            <button onClick={() => navigate("/ads/notice", { state: { storeBusinessNumber, fromTab } })}>
                 <PiBell className="text-2xl" alt="알림 아이콘" />
                 {/* <img
                     src={require("../image/icon/alarm.png")}

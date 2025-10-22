@@ -50,7 +50,7 @@ const AdsHeader = ({ data, token, tokenValid, tab }) => {
             {/* <img src={calendar} alt="달력 아이콘" /> */}
           </button>
           <div className="flex items-center z-10">
-            <AdsAlarm data={data} />
+            <AdsAlarm data={data} currentTab = {tab} />
           </div>
         </div>
 

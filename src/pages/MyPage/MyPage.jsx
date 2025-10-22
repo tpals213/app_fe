@@ -110,7 +110,7 @@ const MyPage = ({ data }) => {
     }, [userId]);
 
     const handleToNoticeList = () => {
-        navigate('/ads/notice', { state: { storeBusinessNumber } });  // 목록 페이지로 이동
+        navigate('/ads/notice', { state: { storeBusinessNumber, fromTab: 'mypage' } });  // 목록 페이지로 이동
     };
 
     // const handleTokenUsage = () => navigate("/token/usage", { state: { storeBusinessNumber } });
@@ -378,7 +378,7 @@ const MyPage = ({ data }) => {
                                 <span className="text-[#0095FE] text-xl font-semibold">플랜</span> 이 없습니다.
                             </p>
                         )}
-                        {/* {ticketInfo.token_amount === undefined ? (
+                        {ticketInfo.token_amount === undefined ? (
                             // 아직 API 응답 오기 전
                             <p className="text-lg text-gray-400">로딩 중...</p>
                         ) : ticketInfo.token_amount > 0 ? (
@@ -388,7 +388,7 @@ const MyPage = ({ data }) => {
                             </p>
                         ) : (
                             <p className="text-lg">잔여 토큰이 없습니다.</p>
-                        )} */}
+                        )}
                     </div>
 
                 </div>

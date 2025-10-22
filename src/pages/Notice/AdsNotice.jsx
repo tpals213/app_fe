@@ -13,6 +13,7 @@ const AdsNotice = () => {
     const location = useLocation();
     const type = location.state?.type ?? "";
     const storeBusinessNumber = location.state.storeBusinessNumber ?? "";
+    const fromTab = location.state?.fromTab;
 
     // useEffect(() => {
         const fetchNotices = useCallback(async () => {
@@ -40,9 +41,16 @@ const AdsNotice = () => {
     };
 
     // 🔄 뒤로 가기(홈)
-    const handleHome = () => {
-        navigate("/ads/main", { state: { tab: "mypage" } });
-    }
+    // const handleHome = () => {
+    //     navigate("/ads/main", { state: { tab: "mypage" } });
+    // }
+    const handleClose = () => {
+        if (fromTab === "mypage") {
+            navigate("/ads/main", { state: { storeBusinessNumber : storeBusinessNumber, tab: "mypage" } });
+        } else {
+            navigate(-1); // home에서 온 경우는 그냥 뒤로가기
+        }
+    };
 
     const handleBack = () => {
         navigate("/ads/admin", { state: { type: type } });
@@ -62,7 +70,7 @@ const AdsNotice = () => {
                     </button>
                 ) : (
                     <button
-                        onClick={handleHome}
+                        onClick={handleClose}
                         className="flex items-center text-gray-600 hover:text-black"
                     >
                             <X className="w-6 h-6 text-gray-600" />
