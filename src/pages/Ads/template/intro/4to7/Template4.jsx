@@ -21,8 +21,8 @@ const Template4 = ({ imageUrl, text, storeName, roadName, weather, tag, weekday,
         if (!imageUrl) return;
 
         const img = new Image();
+        img.crossOrigin = "anonymous"; // 크로스 도메인 문제 방지
         img.src = imageUrl;
-        img.crossOrigin = "Anonymous"; // 크로스 도메인 문제 방지
 
         img.onload = () => {
             const canvas = canvasRef.current;
