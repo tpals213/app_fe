@@ -199,9 +199,8 @@ const MyTicket = () => {
 
     useEffect(() => {
         const off = addAppMessageListener(async (msg) => {
-            setAppMsg(msg || {});
-
             if (!["SUBSCRIPTION_RESULT", "PURCHASE_RESULT"].includes(msg?.type)) {
+                setAppMsg(msg || {});
                 return;
             }
 
@@ -569,7 +568,7 @@ const MyTicket = () => {
                     {showBizInfo && (
                         <div className="pt-2 space-y-0.5 text-xs">
                             <p>{appMsg ? JSON.stringify(appMsg, null, 2) : "1"}</p>
-                            {stateMsg ? JSON.stringify(appMsg, null, 2) : "2"}
+                            {stateMsg ? JSON.stringify(stateMsg, null, 2) : "2"}
                             <p> · 대표이사 : 정용관 | 사업자등록번호 : 113-86-30615</p>
                             <p> · 주소 : 서울시 영등포구 영등포동8가 92 knk 디지털타워 606호</p>
                             <p> · 상호명 : 제이에스 주식회사 | 법인번호 : 110111-4121143</p>
