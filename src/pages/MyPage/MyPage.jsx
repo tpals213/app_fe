@@ -11,6 +11,14 @@ const MyPage = ({ data }) => {
     const roadName = data?.road_name ?? "";
     const storeBusinessNumber = localStorage.getItem("store_business_number")
     const userId = localStorage.getItem("user_id")
+    const login_provider = localStorage.getItem("login_provider")
+
+    const loginLabel = ({
+        local: "로컬",
+        apple: "애플",
+        kakao: "카카오",
+        google: "구글",
+    })[login_provider];
 
     const [name, setName] = useState("")
     const [registerTag, setRegisterTag] = useState("")
@@ -294,6 +302,7 @@ const MyPage = ({ data }) => {
                 <div className="flex justify-between items-center px-2">
                     <div>
                         <h2 className="text-2xl font-semibold pb-1">{data.store_name}</h2>
+                        <p className="text-sm text-gray-700">⦁ {loginLabel} 로그인</p>
                         {hasName && <p className="text-sm text-gray-600">⦁ {name}</p>}
 
                         <p className="text-sm text-gray-700">
