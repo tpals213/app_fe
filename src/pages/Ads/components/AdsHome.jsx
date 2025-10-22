@@ -90,14 +90,14 @@ const AdsHome = ({ appData, imageList, instaInfo, showSheet, setShowSheet }) => 
     return (
         <div className="flex h-full ">
             {appData && (
-                <div className="bg-white  w-full overflow-auto" >
+                <div className="bg-white  w-full overflow-y-auto overflow-x-visible" >
                     <div className=''>
                         <AdsHeaderImage
                             imageList={appData.image_list}
                             data={appData}
                         />
 
-                        <div className="pt-8 px-4">
+                        {/* <div className="pt-8 px-4">
                             {styleImages.length === 0 ? (
                                 <p className="text-sm text-gray-500">해당 스타일의 이미지가 없습니다.</p>
                             ) : (
@@ -110,7 +110,7 @@ const AdsHome = ({ appData, imageList, instaInfo, showSheet, setShowSheet }) => 
                                             "linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 8%, rgba(0,0,0,1) 92%, rgba(0,0,0,0) 100%)",
                                     }}
                                 >
-                                    {/* 좌/우 “빛” 오버레이 */}
+
                                     <div className="pointer-events-none absolute inset-y-0 left-0 w-2 z-20
                       bg-gradient-to-r from-white/70 via-white/30 to-transparent
                       backdrop-blur-[2px]" />
@@ -118,7 +118,6 @@ const AdsHome = ({ appData, imageList, instaInfo, showSheet, setShowSheet }) => 
                       bg-gradient-to-l from-white/70 via-white/30 to-transparent
                       backdrop-blur-[2px]" />
 
-                                    {/* ✅ 한 줄 마큇 */}
                                     <Marquee key={popupImage ? "modal-open" : "modal-closed"} direction="left" speed={30} gradient={false} autoFill pauseOnHover>
                                         {styleImages.map((img, i) => (
                                             <img
@@ -133,7 +132,7 @@ const AdsHome = ({ appData, imageList, instaInfo, showSheet, setShowSheet }) => 
                                     </Marquee>
                                 </div>
                             )}
-                        </div>
+                        </div> */}
 
                         {popupImage && (
                              <PortalModal>

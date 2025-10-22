@@ -26,7 +26,7 @@ const AdsHeader = ({ data, token, tokenValid, tab }) => {
           {tab === "home" && (
             <div className="flex flex-col justify-center">
               <p className="text-2xl font-semibold text-black">{data.store_name}</p>
-              <p className="text-sm text-gray-400">{data.road_name}</p>
+              {/* <p className="text-sm text-gray-400">{data.road_name}</p> */}
             </div>
           )}
           {tab === "reserve" && (
@@ -56,16 +56,15 @@ const AdsHeader = ({ data, token, tokenValid, tab }) => {
 
       </div>
 
-      {tab === "home" && (
+      {/* {tab === "home" && (
         <div className="pt-4">
           <p className=''>
             이번달 잔여 토큰 : &nbsp;
             <span className="text-[#634EE8]">{token || 0}개 </span>
-            {/* | 유효 기간 :
-            <span className="text-[#634EE8]"> {tokenValid || "기한 없음"} </span> */}
+            <span className="text-[#634EE8]"> {tokenValid || "기한 없음"} </span>
           </p>
         </div>
-      )}
+      )} */}
 
 
 

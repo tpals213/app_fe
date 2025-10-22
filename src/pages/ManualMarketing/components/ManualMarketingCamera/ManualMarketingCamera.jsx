@@ -87,6 +87,8 @@ const ManualMarketingCamera = () => {
     const [isLoading, setIsLoading] = useState(false)
     const [loading, setLoading] = useState(false);
 
+    const [customText, setCustomText] = useState("");
+
     const channel = localStorage.getItem("aiChannel") || "1";
     const title = localStorage.getItem("aiTitle") || "1";
     const age = localStorage.getItem("aiAge") || "3";
@@ -233,7 +235,8 @@ const ManualMarketingCamera = () => {
                     district_name: data.district_name,
                     main: data.main,
                     temp: data.temp,
-                    data: data
+                    data: data,
+                    customText: customText
                 }
             });
         } finally {
@@ -360,7 +363,7 @@ const ManualMarketingCamera = () => {
                 onClose={() => setActiveSheet(null)}
                 height={
                     activeSheet === "channel" ? "h-[43%]" :
-                        activeSheet === "title" ? "h-[50%]" :
+                        activeSheet === "title" ? "h-[65%]" :
                             activeSheet === "age" ? "h-[40%]" :
                                 activeSheet === "style" ? "h-[35%]" :
                                     "h-[43%]"
@@ -380,6 +383,9 @@ const ManualMarketingCamera = () => {
                     <CameraTitleOptionSheet
                         selected={selectedTitle}
                         aiRecommended={aiTitle}
+                        customText= {customText}
+                        setCustomText= {setCustomText}
+                        data= {data}
                         onSelect={(val) => {
                             setSelectedTitle(val);
                             setActiveSheet(null);

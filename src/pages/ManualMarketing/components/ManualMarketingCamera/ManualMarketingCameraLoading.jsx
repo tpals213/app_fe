@@ -54,6 +54,7 @@ const ManualMarketingCameraLoading = () => {
       formData.append("district_name", data.district_name);
       formData.append("main", data.main);
       formData.append("temp", data.temp);
+      formData.append("custom_text", data.customText || "");
 
       try {
         const start = Date.now();

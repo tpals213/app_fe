@@ -1,0 +1,15 @@
+.mySwiper .swiper-wrapper { align-items: center; }
+.mySwiper .swiper-slide,
+.mySwiper .swiper-slide-duplicate {
+  transition: transform .25s ease, opacity .25s ease ;
+}
+.mySwiper .swiper-slide-active,
+.mySwiper .swiper-slide-duplicate-active {
+  transform: scale(1);
+}
+.mySwiper .swiper-slide-prev,
+.mySwiper .swiper-slide-next,
+.mySwiper .swiper-slide-duplicate-prev,
+.mySwiper .swiper-slide-duplicate-next {
+  transform: scale(.92); /* 필요 없으면 삭제 */
+}

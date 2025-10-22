@@ -10,6 +10,7 @@ import AppManualBottomSheet from "./AppManualBottomSheet";
 import axios from "axios";
 import BottomSheet from "../../pages/AutoMarketing/components/detailComponents/BottomSheet/BottomSheet";
 import BannerFilter from "../image/main/banner_gr.png"
+import AdsHeaderCss from "../../styles/AdsHeader.css"
 
 const AdsHeader = ({ imageList, data }) => {
     const navigate = useNavigate();
@@ -164,25 +165,26 @@ const AdsHeader = ({ imageList, data }) => {
             <div className="">
                 <Swiper
                     modules={[Pagination]}
-                    pagination={{
-                        el: ".custom-pagination",
-                        clickable: true,
-                        bulletClass: "short-bullet",
-                        bulletActiveClass: "short-bullet-active",
-                    }}
+                    
                     loop={mergedImageList.length > 1}
+                    slidesPerView={"auto"}
+                    centeredSlides
+                    centeredSlidesBounds
+
+                    watchSlidesProgress     
+
                     onSlideChange={(swiper) => setActiveIndex(swiper.realIndex)}
-                    className="w-full aspect-[1.6/1] relative rounded-2xl overflow-hidden" // ✅ 비율 고정
+                    className="mySwiper w-full relative overflow-visible" // ✅ 비율 고정
                     touchEventsTarget="container"
                 >
                     {mergedImageList.map((img, index) => (
                         <SwiperSlide
                             key={index}
-                            className="relative w-full h-full"
+                            className="relative !w-[80%]"
                         >
                             {index === 1 && img.design_id === 99 ? (
                                 <div
-                                    className="w-full h-full flex items-center justify-center rounded-xl"
+                                    className="relative w-full aspect-square rounded-2xl overflow-hidden"
                                     style={{
                                         background:
                                             " linear-gradient(113.87deg, rgba(182, 109, 255, 0.7) 17.59%, rgba(109, 66, 153, 0.7) 100.03%)",
@@ -191,14 +193,14 @@ const AdsHeader = ({ imageList, data }) => {
                                     <img
                                         src={img.path}
                                         alt={`직접 업로드 이미지 ${index + 1}`}
-                                        className="w-4/5 h-4/5 object-contain"
+                                        className="object-contain"
                                     />
                                     <img src={BannerFilter} alt="배너 필터"
                                         className="absolute inset-0 w-full h-full object-cover pointer-events-none z-10" />
                                 </div>
                             ) : index === 2 && img.design_id === 100 ? (
                                 <div
-                                    className="w-full h-full flex items-center justify-center rounded-xl"
+                                    className="relative w-full aspect-square rounded-2xl overflow-hidden"
                                     style={{
                                         background:
                                             "linear-gradient(113.87deg, rgba(109, 223, 255, 0.7) 17.59%, rgba(66, 109, 153, 0.7) 100.03%)",
@@ -215,7 +217,7 @@ const AdsHeader = ({ imageList, data }) => {
                                         className="absolute inset-0 w-full h-full object-cover pointer-events-none z-10" />
                                 </div>
                             ) : (
-                                <div className="relative w-full h-full rounded-xl overflow-hidden">
+                                <div className="relative w-full aspect-square rounded-2xl overflow-hidden">
                                     {/* 이미지 */}
                                     <img
                                         src={img.path}
@@ -319,7 +321,6 @@ const AdsHeader = ({ imageList, data }) => {
                     ))}
                 </Swiper>
                 {/* 페이지네이션 */}
-                <div className="custom-pagination absolute bottom-0 left-0 right-0 flex justify-center z-10 transform translate-y-6"></div>
             </div>
 
             {/* 사이드바 및 배경 오버레이 */}
