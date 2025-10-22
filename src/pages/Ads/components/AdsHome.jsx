@@ -89,7 +89,11 @@ const AdsHome = ({ appData, imageList, instaInfo, showSheet, setShowSheet, recor
     }, [imageList, aiStyle]);
 
     const onCreate = () => {
-        navigate(`/manual/marketing/ai`, { state: appData });
+        navigate(`/auto/marketing/prompt/loading`, {
+            state: {
+                data: appData,
+            },
+        });
     }
 
     return (
