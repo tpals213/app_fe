@@ -91,7 +91,6 @@ const AdsPermission = () => {
                     {
                         params: {
                             install_id: localStorage.getItem("install_id"),
-                            push_consent: ok ? 1 : 0,
                         },
                         headers: { "Content-Type": "application/json" }
                     }
