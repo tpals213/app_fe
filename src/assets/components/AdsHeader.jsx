@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import AdsAlarm from "./AdsAlarm";
 import AdsSideBar from "./AdsSideBar";
 import { useNavigate } from "react-router-dom";
-import { PiCalendarDots } from "react-icons/pi";
+import Calender from "../../assets/icons/Header/calendar.svg"
 // import axios from "axios";
 // import { FiMenu } from "react-icons/fi"; // 상단에 추가
 // import calendar from ".././../assets/image/main/calendar.png";
@@ -14,7 +14,7 @@ const AdsHeader = ({ data, token, tokenValid, tab }) => {
 
   return (
     <div className="relative w-full p-4">
-      <div className="flex justify-between items-center w-full">
+      <div className="flex justify-between items-center w-full pt-4">
         {/* 왼쪽 영역: 메뉴 버튼 + 가게 정보 */}
         <div className="flex items-center space-x-4">
           {/* <button
@@ -46,7 +46,7 @@ const AdsHeader = ({ data, token, tokenValid, tab }) => {
             className="flex items-center z-10"
             onClick={() => { navigate(`/mycalendar`, { state: data }) }}
           >
-            <PiCalendarDots className="text-2xl" />
+            <img src={Calender} alt="달력 아이콘" className=""/>
             {/* <img src={calendar} alt="달력 아이콘" /> */}
           </button>
           <div className="flex items-center z-10">

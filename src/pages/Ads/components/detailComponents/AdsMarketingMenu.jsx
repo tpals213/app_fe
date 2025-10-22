@@ -1,9 +1,9 @@
 // src/.../AdsScrollMenu.jsx
 import React, { useEffect, useState } from "react";
-import AI from "../../../../assets/icons/ai_marketing.svg";
-import Camera from "../../../../assets/icons/camera_marketing.svg";
-import Event from "../../../../assets/icons/event_marketing.svg";
-import KakaoMarketing from "../../../../assets/icons/kakao_marketing_empty.svg";
+import AI from "../../../../assets/icons/HomeTab/ai_marketing.svg";
+import Camera from "../../../../assets/icons/HomeTab/camera_marketing.svg";
+import Event from "../../../../assets/icons/HomeTab/event_marketing.svg";
+import KakaoMarketing from "../../../../assets/icons/HomeTab/kakao_marketing_empty.svg";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 
@@ -56,22 +56,22 @@ const AdsScrollMenu = ({ data }) => {
     };
 
     return (
-        <div className="w-full">
+        <div className="w-full pt-8">
             {/* 섹션 타이틀 */}
-            <h3 className="px-4 pb-3 text-xl font-extrabold text-[#0F172A]">
+            <h3 className="px-4 pb-3 text-lg font-extrabold text-[#0F172A]">
                 나만의 홍보물 만들기
             </h3>
 
             {/* 2×2 그리드 버튼 */}
-            <div className="px-4 grid grid-cols-2 gap-3 pb-4">
+            <div className="px-2 grid grid-cols-2 gap-3 pb-4">
                 {menuItems.map((item) => (
                     <button
                         key={item.id}
                         onClick={() => redirect(item.id)}
                         className="
                             flex items-center gap-1
-                            h-14 px-4 w-full
-                            rounded-2xl
+                            h-11 px-4 w-full
+                            rounded-xl
                             bg-[#ECF0FF] text-[#0F172A]
                             shadow-sm
                             hover:bg-[#E6EAFF] active:bg-[#DDE2FF]

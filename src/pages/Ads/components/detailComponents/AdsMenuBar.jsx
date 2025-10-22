@@ -1,12 +1,12 @@
 import React from "react";
-import Home from "../../../../assets/image/menu/home.png";
-import HomeActive from "../../../../assets/image/menu/homeActive.png";
-import Reserve from "../../../../assets/image/menu/reserve.png";
-import ReserveActive from "../../../../assets/image/menu/reserveActive.png";
-import Report from "../../../../assets/image/menu/report.png";
-import ReportActive from "../../../../assets/image/menu/reportActive.png"
-import Mypage from "../../../../assets/image/menu/mypage.png";
-import MypageActive from "../../../../assets/image/menu/mypageActive.png"
+import Home from "../../../../assets/icons/TabBar/home_disabled.svg";
+import HomeActive from "../../../../assets/icons/TabBar/home_active.svg";
+import Reserve from "../../../../assets/icons/TabBar/reserve_disabled.svg";
+import ReserveActive from "../../../../assets/icons/TabBar/reserve_active.svg";
+import Report from "../../../../assets/icons/TabBar/report_disabled.svg";
+import ReportActive from "../../../../assets/icons/TabBar/report_active.svg"
+import Mypage from "../../../../assets/icons/TabBar/mypage_disabled.svg";
+import MypageActive from "../../../../assets/icons/TabBar/mypage_active.svg"
 
 const menuList = [
     { key: "home", label: "홈", icon: Home, activeIcon: HomeActive },
@@ -17,7 +17,7 @@ const menuList = [
 
 const AdsMenuBar = ({ tab, setTab }) => {
     return (
-        <div className="bg-white rounded-xl shadow-lg py-2 px-4 flex justify-between items-center w-full">
+        <div className="bg-white py-2 px-4 flex justify-between items-center w-full">
             {menuList.map((item) => {
                 const isActive = item.key === tab;
 

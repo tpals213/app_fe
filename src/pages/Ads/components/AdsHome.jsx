@@ -4,7 +4,7 @@ import "swiper/css/pagination"; // pagination 스타일 추가
 import "./../../../styles/swiper.css";
 import "./../../../styles/drag.css";
 import "../../../styles/templateFont.css"
-import AdsScrollMenu from './detailComponents/AdsScrollMenu';
+import AdsMarketingMenu from './detailComponents/AdsMarketingMenu';
 import AdsMainBottomSheet from './BottomSheet/AdsMainBottomSheet';
 import AdsHeaderImage from "../../../assets/components/AdsHeaderImage"
 import Marquee from "react-fast-marquee";
@@ -19,9 +19,6 @@ const AdsHome = ({ appData, imageList, instaInfo, showSheet, setShowSheet, recor
     const { registerModalCloser, registerPageBackHandler } = useUIState();
 
     const [popupImage, setPopupImage] = useState(null);
-
-
-    console.log(records)
 
     // 등록 해제용 ref
     const unregisterModalCloserRef = useRef(null);
@@ -90,6 +87,10 @@ const AdsHome = ({ appData, imageList, instaInfo, showSheet, setShowSheet, recor
             return m && m[2] === aiStyle; // 두 번째 캡처(스타일)가 aiStyle과 일치
         });
     }, [imageList, aiStyle]);
+
+    const onCreate = () => {
+        navigate(`/manual/marketing/ai`, { state: appData });
+    }
 
     return (
         <div className="flex h-full ">
@@ -181,19 +182,14 @@ const AdsHome = ({ appData, imageList, instaInfo, showSheet, setShowSheet, recor
                             </PortalModal>
                         )}
 
-                        <div className="w-full py-4 px-2">
-                            <AdsScrollMenu data={appData} />
+                        <div className="w-full p-2">
+                            <AdsMarketingMenu data={appData} />
                         </div>
 
                         {/* 최근 7일 업로드 이미지 */}
                         <div className="w-full py-4 px-2">
-                            <AdsRecords records={records}/>
+                            <AdsRecords records={records} onCreateClick = {onCreate}/>
                         </div>
-
-
-
-
-
 
                     </div>
 
