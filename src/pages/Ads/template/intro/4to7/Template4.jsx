@@ -23,6 +23,7 @@ const Template4 = ({ imageUrl, text, storeName, roadName, weather, tag, weekday,
         const img = new Image();
         img.crossOrigin = "anonymous"; // 크로스 도메인 문제 방지
         img.src = imageUrl;
+        let objectUrl = null;
 
         img.onload = () => {
             const canvas = canvasRef.current;
@@ -78,8 +79,28 @@ const Template4 = ({ imageUrl, text, storeName, roadName, weather, tag, weekday,
             );
 
             // ✅ 최종 이미지 저장
-            const finalImageUrl = canvas.toDataURL("image/png");
-            setFinalImage(finalImageUrl);
+            // const finalImageUrl = canvas.toDataURL("image/png");
+            // setFinalImage(finalImageUrl);
+            
+            try {
+                canvas.toBlob((blob) => {
+                    if (!blob) { setFinalImage(null); return; }
+                    const url = URL.createObjectURL(blob); // ✅ blob URL 권장
+                    setFinalImage(url);
+                }, "image/jpeg", 0.92); // 용량↓ 겸 호환↑
+            } catch (e) {
+                console.error("toBlob failed:", e);
+                setFinalImage(null);
+            }
+        };
+
+        img.onerror = (e) => {
+            console.error("image load failed:", e);
+            setFinalImage(null);
+        };
+
+        return () => {
+            if (objectUrl) URL.revokeObjectURL(objectUrl);
         };
     }, [imageUrl, text]);
 
