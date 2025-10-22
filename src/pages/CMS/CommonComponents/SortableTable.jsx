@@ -151,6 +151,7 @@ const SortableTable = ({
                         {columns.map((col) => {
                             const isSortable = col.sortable !== false;
                             const hasHeaderRender = typeof col.headerRender === "function";
+                            const headerIsElement = React.isValidElement(col.header);
                             const clickable = isSortable && !hasHeaderRender;
                             const isActive = clickable && sort.key === col.key;
                             const ico = icon(col.key, isSortable);
@@ -176,6 +177,8 @@ const SortableTable = ({
                                 >
                                     {hasHeaderRender ? (
                                         col.headerRender()
+                                    ) : headerIsElement ? (
+                                        col.header
                                     ) : (
                                         // <span style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
                                         //     {col.header}
@@ -186,7 +189,8 @@ const SortableTable = ({
                                                 className={
                                                 // 아이콘 자리는 항상 존재 (정렬 불가/중립이면 투명 처리)
                                                 "inline-block w-4 text-center " +
-                                                (isSortable ? (isActive ? "opacity-90" : "opacity-40") : "opacity-0")
+                                                // (isSortable ? (isActive ? "opacity-90" : "opacity-40") : "opacity-0")
+                                                (isActive ? "opacity-90" : "opacity-40")
                                                 }
                                                 aria-hidden="true"
                                             >
