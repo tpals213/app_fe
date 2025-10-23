@@ -348,6 +348,11 @@ const ManualMarketingCameraResult = () => {
                     // ✅ 전역 즉시 반영 (네트워크 재조회 없이 홈/Records가 바로 갱신됨)
                     addRecord(newRecord);
 
+                    const makeNaverSearchUrl = (name, region) =>
+                    `https://map.naver.com/p/search/${encodeURIComponent(`${region} ${name}`)}`;
+
+                    const link = makeNaverSearchUrl("로다커피", "영등포구");
+
                     const platform = platformFromChannel(channel);
                     setSharePending(true);
                     postToApp({
@@ -359,7 +364,7 @@ const ManualMarketingCameraResult = () => {
                             caption: instaText || "",
                             hashtags: "#wizmarket",
                             couponEnabled: false,
-                            link: "http://www.wizmarket.ai"
+                            link: link,
                         },
                     });
 
