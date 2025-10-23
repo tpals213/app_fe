@@ -69,14 +69,14 @@ const AdsPermission = () => {
         const off = addAppMessageListener((msg) => {
             const t = msg?.type;
             const p = msg?.payload || {};
-            if (t === "PUSH_TOKEN") {
-                //플랫폼 2차 확인
-                localStorage.setItem("platform", p.platform || "")
-                localStorage.setItem("device_token", p.token || "");
-            }
+            // if (t === "PUSH_TOKEN") {
+            //     //플랫폼 2차 확인
+            //     localStorage.setItem("platform", p.platform || "")
+            //     localStorage.setItem("device_token", p.token || "");
+            // }
 
-            if (msg?.type === "PERMISSION_STATUS") {
-                const { push } = msg.payload || {};
+            if (t === "PERMISSION_STATUS") {
+                const { push } = p || {};
                 const ok = push.granted
                 // alert(localStorage.getItem("device_token"))
 
@@ -100,21 +100,21 @@ const AdsPermission = () => {
                     console.error("permission confirm 실패", e);
                     alert("권한 확인에 실패했습니다. 앱 재설치 후 다시 시도해 주세요.");
                 });
-            } 
-
-            if (msg?.type === "INSTALLATION_ID") {
-                const { install_id } = msg.payload || {};
-                if (install_id) localStorage.setItem("install_id", install_id);
             }
+
+            // if (msg?.type === "INSTALLATION_ID") {
+            //     const { install_id } = msg.payload || {};
+            //     if (install_id) localStorage.setItem("install_id", install_id);
+            // }
         });
 
-        // 네이티브에게 준비됐다고 알리기 → 즉시 PUSH_TOKEN/INSTALLATION_ID 받기
-        sendToApp("WEB_READY", { ts: Date.now() });
-        // 필요 시 명시적 요청
-        sendToApp("GET_INSTALLATION_ID", { ts: Date.now() });
+        // // 네이티브에게 준비됐다고 알리기 → 즉시 PUSH_TOKEN/INSTALLATION_ID 받기
+        // sendToApp("WEB_READY", { ts: Date.now() });
+        // // 필요 시 명시적 요청
+        // sendToApp("GET_INSTALLATION_ID", { ts: Date.now() });
 
-        // 디바이스 토큰 재호출
-        sendToApp("GET_PUSH_TOKEN", { ts: Date.now() });
+        // // 디바이스 토큰 재호출
+        // sendToApp("GET_PUSH_TOKEN", { ts: Date.now() });
 
         return () => off?.();
     }, []);
