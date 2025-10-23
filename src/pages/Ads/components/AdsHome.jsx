@@ -13,7 +13,7 @@ import PortalModal from "./detailComponents/PortalModal"
 import { useUIState } from "../../../bridges/uiStateContext"; // 경로는 프로젝트에 맞춰 조정
 import AdsRecords from "./detailComponents/AdsRecords";
 
-const AdsHome = ({ appData, imageList, instaInfo, showSheet, setShowSheet, records, setRecords }) => {
+const AdsHome = ({ appData, imageList, instaInfo, showSheet, setShowSheet }) => {
 
     const navigate = useNavigate();
     const { registerModalCloser, registerPageBackHandler } = useUIState();
@@ -192,7 +192,7 @@ const AdsHome = ({ appData, imageList, instaInfo, showSheet, setShowSheet, recor
 
                         {/* 최근 7일 업로드 이미지 */}
                         <div className="w-full py-4 px-2">
-                            <AdsRecords records={records} onCreateClick = {onCreate}/>
+                            <AdsRecords onCreateClick = {onCreate}/>
                         </div>
 
                     </div>

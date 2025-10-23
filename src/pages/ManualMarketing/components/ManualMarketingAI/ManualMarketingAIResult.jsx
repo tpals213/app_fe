@@ -17,6 +17,7 @@ import { addAppMessageListener, postToApp } from "../../../../bridges/appBridge"
 import useFormattedDateOnce from "../../../../hooks/useFormattedDate";
 import platformFromChannel from "../../../../hooks/getPlatform";
 import useStrictBackBlock from "../../../../bridges/useStrictBackBlock";
+import { useRecordsStore } from "../../../../stores/useReordsStore";
 
 
 const styleOptions = {
@@ -40,6 +41,9 @@ const ManualMarketingAIResult = () => {
     const { state } = useLocation();
     const navigate = useNavigate();
     const [checkedBox, setCheckedBox] = useState(false);
+
+    // 글로벌 기록 스토어 저장용
+    const addRecord = useRecordsStore((s) => s.addRecord);
 
     // 초기 값
     let {
@@ -345,7 +349,6 @@ const ManualMarketingAIResult = () => {
                 image: imageData,
                 type: "manual",
             };
-            console.log(data)
 
             // 5) 백엔드 저장
             const response = await axios.post(
@@ -359,6 +362,19 @@ const ManualMarketingAIResult = () => {
                 alert("저장 실패");
                 return;
             }
+
+            const newRecord = {
+                image_path: imageUrl,                         // 썸네일/원본 URL
+                title: String(initTitle),                  // "1" | "2" | "3"
+                age: typeof core_f === "string" ? Number(core_f) : core_f,
+                style: initStyle,                       // 숫자 or 문자열: Records에서 쓰는 타입에 맞추기
+                channel: Number(initChannel),
+                repeat_time: "없음",
+                start_date: Array.isArray(manualDateRange) ? manualDateRange[0] : undefined,
+                end_date: Array.isArray(manualDateRange) ? manualDateRange[1] : undefined,
+            };
+
+            addRecord(newRecord);
 
             // 6) 앱 공유
             const requestId = Math.random().toString(36).slice(2);
