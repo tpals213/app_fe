@@ -127,7 +127,7 @@ const AdsReserve = (data) => {
     // }, []);
 
 
-    const handlePushCheck = () => {
+    const handlePushCheck = async () => {
         if (typeof window !== "undefined" && !window.ReactNativeWebView) {
             openSheet();
             return;
@@ -140,7 +140,7 @@ const AdsReserve = (data) => {
 
         // DB 조회
         try {
-            const res = axios.post(
+            const res = await axios.post(
                 `${process.env.REACT_APP_FASTAPI_ADS_URL}/reserve/get/push`,
                 deviceData,
                 {
@@ -148,15 +148,17 @@ const AdsReserve = (data) => {
                 }
             )
 
-            const pushConsent = res?.data?.push_consent;
-            if (pushConsent) {
+            const { push_consent } = res.data;
+            if (push_consent) {
                 // 수신하는 사람에 한해서
                 openSheet();
             } else {
                 alert("예약 알림이 꺼져있습니다.")
                 // 푸시 알림 설정 | 예약 알림 설정
+
             }
         } catch (e) {
+            console.error("[get/push] error:", e);
             alert("푸시 알림 수신 여부 조회에 실패했습니다. 다시 시도해주세요.");
         }
     }
