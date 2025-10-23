@@ -1,6 +1,7 @@
 // src/components/adsRecords.jsx
 import React, { useMemo, useState } from "react";
 import { AiOutlineExclamationCircle } from "react-icons/ai";
+import { useRecordsStore } from "../../../../stores/useReordsStore";
 
 const FILTERS = [
   { key: "all", label: "전체" },
@@ -9,7 +10,9 @@ const FILTERS = [
   { key: "3", label: "이벤트" },
 ];
 
-const AdsRecords = ({ records = [], onCreateClick = () => { } }) => {
+const AdsRecords = ({  onCreateClick = () => { } }) => {
+
+  const records = useRecordsStore((s) => s.records);
   const [active, setActive] = useState("all");
 
   // --- 날짜 파싱 유틸 ---

@@ -17,6 +17,7 @@ import useFormattedDateOnce from "../../../hooks/useFormattedDate";
 import platformFromChannel from "../../../hooks/getPlatform";
 import useTemplateCapture from "../../../hooks/useTemplateCapture";
 import useStrictBackBlock from "../../../bridges/useStrictBackBlock";
+import { useRecordsStore } from "../../../stores/useReordsStore";
 
 const styleOptions = {
     "1": "3D 감성", "2": "포토실사", "3": "캐릭터/만화",
@@ -39,6 +40,8 @@ const AutoMarketingResult = () => {
     const { state } = useLocation();
     const navigate = useNavigate();
 
+    // 글로벌 기록 스토어 저장용
+    const addRecord = useRecordsStore((s) => s.addRecord);
 
     // 초기 값
     let  {
@@ -335,7 +338,7 @@ const AutoMarketingResult = () => {
                 image: imageData,
                 type: "auto",
             };
-            console.log(data)
+
 
         try {
             const response = await axios.post(
@@ -348,6 +351,20 @@ const AutoMarketingResult = () => {
 
             if (success && imageUrl) {
                 // console.log("저장된 경로:", imageUrl);
+                // 기록 저장
+                const newRecord = {
+                    image_path: imageUrl,                         // 썸네일/원본 URL
+                    title: String(initTitle),                  // "1" | "2" | "3"
+                    age: typeof core_f === "string" ? Number(core_f) : core_f,
+                    style: initStyle,                       // 숫자 or 문자열: Records에서 쓰는 타입에 맞추기
+                    channel: Number(initChannel),
+                    repeat_time: "없음",
+                    start_date: onlyDate,
+                    end_date: onlyDate,
+                };
+
+                    // ✅ 전역 즉시 반영 (네트워크 재조회 없이 홈/Records가 바로 갱신됨)
+                    addRecord(newRecord);
 
                 // 앱에 넘기기
                 // Web → App 표준 브릿지: START_SHARE 전송

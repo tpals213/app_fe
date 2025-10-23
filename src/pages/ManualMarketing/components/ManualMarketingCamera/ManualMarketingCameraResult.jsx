@@ -9,6 +9,7 @@ import couponImg from "../../../../assets/image/icon/coupon.png";
 import { addAppMessageListener, postToApp } from "../../../../bridges/appBridge";
 import axios from "axios";
 import useStrictBackBlock from "../../../../bridges/useStrictBackBlock";
+import { useRecordsStore } from "../../../../stores/useReordsStore";
 
 const channelMap = {
     "1": "카카오톡",
@@ -58,6 +59,11 @@ const ManualMarketingCameraResult = () => {
     const navigate = useNavigate();
     const [isLoading, setIsLoading] = useState(false);
     const [checkedBox, setCheckedBox] = useState(false);
+
+    // 글로벌 기록 스토어 저장용
+    const addRecord = useRecordsStore((s) => s.addRecord);
+
+
     const channelToIdMap = {
         카카오톡: 1,
         "인스타 스토리": 2,
@@ -88,9 +94,6 @@ const ManualMarketingCameraResult = () => {
         event_title
     } = state || {};
 
-    console.log(event_title)
-    console.log(copyright)
-    console.log(title)
 
     if (title === "이벤트" && event_title !== "") {
         copyright = `제목 : ${event_title ?? ""} 내용 : ${copyright ?? ""}`;
@@ -318,7 +321,6 @@ const ManualMarketingCameraResult = () => {
                 image: imageData,
                 type: "manual",
             };
-            console.log(data)
             const requestId = Math.random().toString(36).slice(2);
 
             try {
@@ -330,6 +332,22 @@ const ManualMarketingCameraResult = () => {
                 const { success, imageUrl } = response.data || {};
 
                 if (success && imageUrl) {
+
+                    // 기록 저장
+                    const newRecord = {
+                        image_path: imageUrl,                         // 썸네일/원본 URL
+                        title: String(defaultTitle),                  // "1" | "2" | "3"
+                        age: typeof ageStr === "string" ? Number(ageStr) : ageStr,
+                        style: styleMap[style],                       // 숫자 or 문자열: Records에서 쓰는 타입에 맞추기
+                        channel: Number(defaultChannel),
+                        repeat_time: "없음",
+                        start_date: Array.isArray(manualDateRange) ? manualDateRange[0] : undefined,
+                        end_date: Array.isArray(manualDateRange) ? manualDateRange[1] : undefined,
+                    };
+
+                    // ✅ 전역 즉시 반영 (네트워크 재조회 없이 홈/Records가 바로 갱신됨)
+                    addRecord(newRecord);
+
                     const platform = platformFromChannel(channel);
                     setSharePending(true);
                     postToApp({

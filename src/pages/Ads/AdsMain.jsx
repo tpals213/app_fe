@@ -10,6 +10,7 @@ import AdsHeader from '../../assets/components/AdsHeader';
 import Main from "../../assets/image/main/main.png"
 import useImageListStore from '../../stores/imageList';
 import useMainAppDataStore from '../../stores/mainAppData';
+import { useRecordsStore } from '../../stores/useReordsStore';
 
 
 const AdsMain = () => {
@@ -37,7 +38,9 @@ const AdsMain = () => {
     const { setAppData: setAppDataZustand, getAppData } = useMainAppDataStore();
 
     // 기록
-    const [records, setRecords] = useState([]);
+    const setRecordsZ = useRecordsStore((s) => s.setRecords);
+
+
 
     const closeMenu = () => {
         if (isMenuOpen) {
@@ -141,7 +144,8 @@ const AdsMain = () => {
                 );
                 const rawRecords = response.data.record || [];
                 const normalized = Array.isArray(rawRecords) ? rawRecords : [rawRecords];
-                setRecords(normalized); // ✅ records 상태 업데이트 (다음 useEffect에서 사용됨)
+                console.log(normalized)
+                setRecordsZ(normalized);
             } catch (error) {
                 console.error("자동화 광고 생성 중 오류:", error);
                 alert("광고 생성에 실패했습니다. 다시 시도해주세요.");
@@ -217,8 +221,6 @@ const AdsMain = () => {
                                     instaInfo={instaInfo} 
                                     showSheet={showSheet} 
                                     setShowSheet={setShowSheet} 
-                                    records = {records} 
-                                    setRecords = {setRecords}
                                 />;
             case "reserve": return <Reserve data={appData} />;
             case "mypage": return <Mypage data={appData} />;
