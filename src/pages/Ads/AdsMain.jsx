@@ -76,10 +76,7 @@ const AdsMain = () => {
                 setAppData(appData)
                 setAppDataZustand(storeBusinessNumber, today, appData); // ✅ zustand 저장
 
-
                 setInstaInfo(insta_info);
-
-                console.log(response.data)
 
                 const ageDigit = response.data.ai_age[0];
                 const aiReco = response.data.ai_data;
