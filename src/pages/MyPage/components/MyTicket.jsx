@@ -200,11 +200,8 @@ const MyTicket = () => {
     useEffect(() => {
         const off = addAppMessageListener(async (msg) => {
             if (!["SUBSCRIPTION_RESULT", "PURCHASE_RESULT"].includes(msg?.type)) {
-                setAppMsg(msg || {});
                 return;
             }
-
-            setStateMsg(msg || {});
 
             const p = msg.payload ?? {};
             const success = !!p.success;
@@ -230,6 +227,13 @@ const MyTicket = () => {
                 setIsPurchasing(false);
                 return;
             }
+
+            if (!p.waited) {
+                setAppMsg(msg || {});
+                return;
+            }
+
+            setStateMsg(msg || {});
 
             const now = new Date();
             const user_id = localStorage.getItem("user_id");
