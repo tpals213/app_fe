@@ -206,8 +206,21 @@ const MyTicket = () => {
             const p = msg.payload ?? {};
             const success = !!p.success;
             const platform = p.platform ?? "android";
-            // const productId = p.product_id ?? "";
-            // const txId = p.transaction_id ?? "";
+            const waited = p.waited;
+
+            if (!success) {
+                alert([
+                    `구독 실패`,
+                    `플랫폼: ${platform}`,
+                ].filter(Boolean).join("\n"))
+                setIsPurchasing(false);
+                return;
+            }
+
+            if (platform === "ios" && !waited) {
+                setAppMsg(msg || {});
+                return;
+            }
 
             alert(
                 [
@@ -217,21 +230,6 @@ const MyTicket = () => {
                     // txId && `거래ID: ${txId}`,
                 ].filter(Boolean).join("\n")
             );
-
-            // 성공 시 결제내역 새로고침 원하면 주석 해제
-            // if (success) fetchPaymentList();
-
-            // 성공 시 결제 내역 추가 및 토큰 지급
-
-            if (!success) {
-                setIsPurchasing(false);
-                return;
-            }
-
-            if (!p.waited) {
-                setAppMsg(msg || {});
-                return;
-            }
 
             setStateMsg(msg || {});
 
