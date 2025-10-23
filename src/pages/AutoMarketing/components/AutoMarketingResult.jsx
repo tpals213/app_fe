@@ -370,6 +370,11 @@ const AutoMarketingResult = () => {
                 // Web → App 표준 브릿지: START_SHARE 전송
                 const requestId = Math.random().toString(36).slice(2);
 
+                const makeNaverSearchUrl = (name, region) =>
+                    `https://map.naver.com/p/search/${encodeURIComponent(`${region} ${name}`)}`;
+
+                const link = makeNaverSearchUrl((localStorage.getItem("storeName")), (localStorage.getItem("roadName")));
+
                 const platform = platformFromChannel(initChannel);
                 setSharePending(true);
                 postToApp({
@@ -381,7 +386,7 @@ const AutoMarketingResult = () => {
                         caption: instaText || "",
                         hashtags: "#wizmarket",
                         couponEnabled: false,
-                        link: "http://www.wizmarket.ai"
+                        link: link
                     },
                 });
                 // DEV 환경(브라우저) 폴백

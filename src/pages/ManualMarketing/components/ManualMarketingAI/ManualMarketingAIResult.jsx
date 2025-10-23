@@ -378,6 +378,12 @@ const ManualMarketingAIResult = () => {
 
             // 6) 앱 공유
             const requestId = Math.random().toString(36).slice(2);
+
+            const makeNaverSearchUrl = (name, region) =>
+                    `https://map.naver.com/p/search/${encodeURIComponent(`${region} ${name}`)}`;
+
+            const link = makeNaverSearchUrl((localStorage.getItem("storeName")), (localStorage.getItem("roadName")));
+
             const platform = platformFromChannel(initChannel);
 
             setSharePending(true);
@@ -390,7 +396,7 @@ const ManualMarketingAIResult = () => {
                     caption: instaText || "",
                     hashtags: "#wizmarket",
                     couponEnabled: false,
-                    link: "http://www.wizmarket.ai",
+                    link: link,
                 },
             });
 

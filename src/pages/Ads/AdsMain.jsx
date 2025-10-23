@@ -79,6 +79,8 @@ const AdsMain = () => {
 
                 setInstaInfo(insta_info);
 
+                console.log(response.data)
+
                 const ageDigit = response.data.ai_age[0];
                 const aiReco = response.data.ai_data;
                 localStorage.setItem("aiAge", ageDigit);
@@ -93,6 +95,8 @@ const AdsMain = () => {
                 localStorage.setItem("store_business_number", storeBusinessNumber)
                 localStorage.setItem("user_id", response.data.user_id)
 
+                localStorage.setItem("roadName", response.data.road_name)
+                localStorage.setItem("storeName", response.data.store_name)
 
             } catch (err) {
                 console.error("❌ 초기 데이터 로드 실패:", err);

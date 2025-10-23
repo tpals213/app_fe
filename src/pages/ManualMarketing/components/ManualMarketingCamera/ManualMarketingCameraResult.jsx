@@ -351,7 +351,7 @@ const ManualMarketingCameraResult = () => {
                     const makeNaverSearchUrl = (name, region) =>
                     `https://map.naver.com/p/search/${encodeURIComponent(`${region} ${name}`)}`;
 
-                    const link = makeNaverSearchUrl("로다커피", "영등포구");
+                    const link = makeNaverSearchUrl((localStorage.getItem("storeName")), (localStorage.getItem("roadName")));
 
                     const platform = platformFromChannel(channel);
                     setSharePending(true);
