@@ -1,13 +1,27 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import ClearTextArea from "../../../../CommonComponents/ClearTextArea";
 import axios from "axios";
 
 
 const titleOptions = ["매장홍보", "상품소개", "이벤트"];
 
-const CameraTitleOptionSheet = ({ selected, aiRecommended, customText, setCustomText, data, onSelect }) => {
+const CameraTitleOptionSheet = ({ selected, aiRecommended, customText, setCustomText = () => {}, data, onSelect, onClose }) => {
 
     const [isReloading, setIsReloading] = useState(false);
+    const [localSelected, setLocalSelected] = useState(selected ?? "");
+    const [localText, setLocalText] = useState(
+        typeof customText === "string" ? customText : ""
+    );
+
+    useEffect(() => {
+        setLocalSelected(selected ?? "");
+    }, [selected]);
+
+    useEffect(() => {
+        if (typeof customText === "string" && customText !== localText) {
+            setLocalText(customText);
+        }
+    }, [customText, localText]);
 
     const toText = (v) =>
         typeof v === "string" ? v : v?.target?.value ?? "";
@@ -33,7 +47,10 @@ const CameraTitleOptionSheet = ({ selected, aiRecommended, customText, setCustom
                     headers: { "Content-Type": "application/json" },
                 }
             );
-            setCustomText(response.data.copyright);
+            if (typeof setCustomText === "function") {
+                setCustomText(response.data.copyright);
+            }
+            console.log("customText before send:", data.customText);
         } catch (error) {
             console.error("자동화 광고 생성 중 오류:", error);
             alert("광고 생성에 실패했습니다. 다시 시도해주세요.");
@@ -54,8 +71,10 @@ const CameraTitleOptionSheet = ({ selected, aiRecommended, customText, setCustom
                     temp: data.temp,
                     road_name: data.road_name,
                     category: data.category || data.custom_menu,
-                    custom_text: customText,
+                    // custom_text: customText,
+                    custom_text: localText,
                     theme: "이벤트",
+                    title: localSelected,
                 },
                 {
                     headers: { "Content-Type": "application/json" },
@@ -70,8 +89,10 @@ const CameraTitleOptionSheet = ({ selected, aiRecommended, customText, setCustom
         }
     };
 
-    const safeText = typeof customText === "string" ? customText : ""; // value 보호
-    const hasCustomText = !!(customText && String(customText).trim().length > 0);
+    // const safeText = typeof customText === "string" ? customText : ""; // value 보호
+    const safeText = localText;
+    // const hasCustomText = !!(customText && String(customText).trim().length > 0);
+    const hasCustomText = safeText.trim().length > 0;
     const handleClick = hasCustomText ? regenMarketingCopy : genMarketingCopy;
 
 
@@ -82,7 +103,8 @@ const CameraTitleOptionSheet = ({ selected, aiRecommended, customText, setCustom
             <div className="pt-4 pb-12">
                 {(() => {
                     // ✅ data?.theme 대신 selected 사용
-                    const theme = selected ?? "";
+                    // const theme = selected ?? "";
+                    const theme = localSelected ?? "";
 
                     // 테마별 문구 정의
                     const copyByTheme = {
@@ -134,13 +156,15 @@ const CameraTitleOptionSheet = ({ selected, aiRecommended, customText, setCustom
 
             <div className="flex flex-wrap gap-2">
                 {titleOptions.map((title) => {
-                    const isSelected = selected === title;
+                    // const isSelected = selected === title;
+                    const isSelected = localSelected === title;
                     const isAI = aiRecommended === title;
 
                     return (
                         <button
                             key={title}
-                            onClick={() => onSelect(title)}
+                            // onClick={() => onSelect(title)}
+                            onClick={() => setLocalSelected(title)}
                             className={`relative text-sm px-4 py-2 rounded-lg text-white ${isSelected ? "bg-[#7864F9]" : "bg-[#55555580]"
                                 }`}
                         >
@@ -168,9 +192,16 @@ const CameraTitleOptionSheet = ({ selected, aiRecommended, customText, setCustom
                     placeholder="예시) 오늘 방문하신 고객에게 테이블당 소주 1병 서비스!!"
                     // ✅ 이벤트/값 모두 처리
                     value={safeText}
-                    onChange={(v) => setCustomText(toText(v))}
+                    // onChange={(v) => setCustomText(toText(v))}
+                    onChange={(v) => {
+                        const next = toText(v);
+                        setLocalText(next)
+                        setCustomText?.(next); 
+                    }}
                     // 만약 ClearTextArea가 onClear를 제공한다면 아래처럼 비워주면 더 깔끔
-                    onClear={() => setCustomText("")}
+                    onClear={() => {
+                        setCustomText("");
+                    }}
                 />
             </div>
             <div className="mt-3 flex w-full justify-end">
@@ -194,6 +225,18 @@ const CameraTitleOptionSheet = ({ selected, aiRecommended, customText, setCustom
                             <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
                         </span>
                     )}
+                </button>
+            </div>
+
+            <div className="fixed bottom-0 left-0 w-full px-6 flex gap-4 bg-white py-2">
+                <button className="w-24 py-4 rounded-lg bg-gray-400 text-white" onClick={onClose}>
+                    닫기
+                </button>
+                <button
+                    className="flex-1 py-4 rounded-lg bg-[#654AEE] text-white"
+                    onClick={() => onSelect?.(localSelected, localText)}
+                >
+                    저장
                 </button>
             </div>
         </div>

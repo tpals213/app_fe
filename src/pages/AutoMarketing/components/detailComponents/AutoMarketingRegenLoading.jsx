@@ -31,6 +31,8 @@ const AutoMarketingRegenLoading = () => {
         district_name,
         store_business_number,
         ad_text,
+        ad_text_theme,
+        ad_text_override,
     } = state || {};
     const storeBusinessNumber = store_business_number
 
@@ -71,7 +73,11 @@ const AutoMarketingRegenLoading = () => {
                 custom_menu,
                 road_name,
                 district_name,
-                ad_text,
+                // ad_text,
+                ad_text: (ad_text_override ?? ad_text ?? ""),
+                ad_text_theme: ad_text_theme ?? null,
+                use_override: true,
+                ad_text_override: (ad_text_override ?? ad_text ?? ""),
             };
 
             const start = Date.now();

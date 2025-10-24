@@ -17,6 +17,8 @@ const ManualMarketingGallery = () => {
     // const [revealReco, setRevealReco] = useState(false); // 추천값 표시 애니메이션용
     const delayTimerRef = useRef(null)
 
+    const [customText, setCustomText] = useState("");
+
     useEffect(() => {
         return () => {
             if (delayTimerRef.current) clearTimeout(delayTimerRef.current);
@@ -194,7 +196,8 @@ const ManualMarketingGallery = () => {
                     district_name: data.district_name,
                     main: data.main,
                     temp: data.temp,
-                    data: data
+                    data: data,
+                    customText: customText,
                 }
             });
         } finally {
@@ -400,10 +403,15 @@ const ManualMarketingGallery = () => {
                     <CameraTitleOptionSheet
                         selected={selectedTitle}
                         aiRecommended={aiTitle}
-                        onSelect={(val) => {
+                        customText= {customText}
+                        setCustomText= {setCustomText}
+                        data= {data}
+                        onSelect={(val, text) => {
                             setSelectedTitle(val);
+                            if (typeof text === "string") setCustomText(text);
                             setActiveSheet(null);
                         }}
+                        onClose={() => setActiveSheet(null)}
                     />
                 )}
                 {activeSheet === "age" && (

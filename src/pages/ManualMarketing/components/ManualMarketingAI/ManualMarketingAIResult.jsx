@@ -37,6 +37,8 @@ const ageOptions = {
     "1": "10대", "2": "20대", "3": "30대", "4": "40대", "5": "50대", "6": "60대 이상",
 };
 
+const themeLabelMap = { "1": "매장홍보", "2": "상품소개", "3": "이벤트" };
+
 const ManualMarketingAIResult = () => {
     const { state } = useLocation();
     const navigate = useNavigate();
@@ -134,7 +136,20 @@ const ManualMarketingAIResult = () => {
 
     // 주제
     const [selectedTitle, setSelectedTitle] = useState(initTitle || "1");
-    const [adText, setAdText] = useState(customText || "")
+    // const [adText, setAdText] = useState(customText || "")
+    
+    // 입력값
+    const initialAdText = state[0]?.ad_text ?? customText ?? "";
+    const [adTextMap, setAdTextMap] = useState(() => ({
+        "1": initTitle === "1" ? initialAdText : "",
+        "2": initTitle === "2" ? initialAdText : "",
+        "3": initTitle === "3" ? initialAdText : "",
+    }));
+    const currentAdText = adTextMap[selectedTitle] ?? "";
+    const setCurrentAdText = (val) =>
+        setAdTextMap(prev => ({ ...prev, [selectedTitle]: (val || "").slice(0, 100) }));
+    const [adTextTheme, setAdTextTheme] = useState(() => themeLabelMap[initTitle] || null);
+
 
     // 채널
     const [selectedChannel, setSelectedChannel] = useState(initChannel || "1")
@@ -188,7 +203,7 @@ const ManualMarketingAIResult = () => {
 
     // 재생성하기
     const reGenerate = () => {
-        console.log(selectedChannel)
+        // console.log(selectedChannel)
         navigate(`/auto/marketing/regen/loading`, {
             state: {
                 style: selectedStyle,
@@ -204,7 +219,10 @@ const ManualMarketingAIResult = () => {
                 road_name: road_name,
                 district_name: district_name,
                 store_business_number: storeBusinessNumber,
-                ad_text: adText || "",
+                // ad_text: adText || "",
+                ad_text_override: currentAdText ?? "",
+                use_override: true,
+                ad_text_theme: adTextTheme ?? themeLabelMap[String(selectedTitle)] ?? null,
             },
         });
     }
@@ -555,18 +573,23 @@ const ManualMarketingAIResult = () => {
                     <TitleOptionSheet
                         selected={selectedTitle}
                         recommended={aiTitle}
-                        onSelect={(value) => {
+                        onSelect={(value, text) => {
                             setSelectedTitle(value);
                             setSelections(prev => ({ ...prev, title: value }));
+                            setAdTextMap(prev => ({ ...prev, [String(value)]: (text ?? "").slice(0, 100) })); 
                             closeSheet();
                         }}
+                        onClose={closeSheet}
                         detail_category_name={detail_category_name}
                         store_name={store_name}
                         road_name={road_name}
                         main={main}
                         temp={temp}
-                        adText={adText}
-                        setAdText={setAdText}
+                        // adText={adText}
+                        adText={currentAdText}
+                        // setAdText={setAdText}
+                        setAdText={setCurrentAdText}
+                        setAdTextTheme={setAdTextTheme}
                     />
                 )}
                 {activeOption === "age" && (
