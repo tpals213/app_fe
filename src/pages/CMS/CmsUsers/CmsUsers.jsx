@@ -2,7 +2,6 @@
 import React, { useEffect, useState, useCallback, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import LeftNav from "../CommonComponents/LeftNav";
 import SortableTable from "../CommonComponents/SortableTable";
 import PeriodPicker, { toKstIsoRange } from "../CommonComponents/PeriodPicker";
 import RowActions from "../CommonComponents/RowActions";

@@ -2,7 +2,6 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
-import LeftNav from "../CommonComponents/LeftNav";
 
 const formatDate = (dateString) => {
     const d = new Date(dateString);
@@ -78,8 +77,6 @@ const CmsNoticeDetail = () => {
         <div className="min-h-screen bg-neutral-50">
             <div className="mx-auto max-w-[1280px] bg-white rounded-2xl shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_40px_80px_-24px_rgba(0,0,0,0.12)] overflow-hidden">
                 <div className="flex">
-                    {/* Left Nav */}
-                    <LeftNav activeKey="notice" />
 
                     {/* Right content */}
                     <div className="flex-1 min-w-0">

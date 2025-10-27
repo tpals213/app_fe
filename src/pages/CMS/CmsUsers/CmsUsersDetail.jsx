@@ -2,7 +2,6 @@
 import React, { useEffect, useMemo, useState, useCallback } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import axios from "axios";
-import LeftNav from "../CommonComponents/LeftNav";
 import TokenAllModal from "./CmsTokenAllModal"
 import PaymentsModal from "./CmsPaymentsModal"
 import StopModal from "./StopModal";

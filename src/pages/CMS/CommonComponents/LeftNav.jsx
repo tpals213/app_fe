@@ -12,16 +12,16 @@ const ALL_GROUPS = [
     header: "회원 관리",
     items: [
       { key: "users", label: "회원정보", to: "/admin/users" },               // SUPER 전용 라우트 (라우터에서도 보호됨)
-      { key: "users-dormant", label: "휴면 회원관리", to: "/admin/users/dormant" },
-      { key: "users-withdrawn", label: "탈퇴 회원관리", to: "/admin/users/withdrawn" },
+      { key: "users-dormant", label: "휴면 회원관리", to: "/admin/sleep/users", disable: true },
+      { key: "users-withdrawn", label: "탈퇴 회원관리", to: "/admin/deleted/users", disable: true },
     ],
   },
   {
     header: "구독 관리",
     items: [
-      { key: "sub-products", label: "구독 상품 관리", to: "/admin/subscription/products" },
-      { key: "sub-payments", label: "구독 결제 관리", to: "/admin/subscription/payments" },
-      { key: "sub-refunds", label: "구독 환불 관리", to: "/admin/subscription/refunds" },
+      { key: "sub-products", label: "구독 상품 관리", to: "/admin/subscription/products", disable: true },
+      { key: "sub-payments", label: "구독 결제 관리", to: "/admin/subscription/payments", disable: true },
+      { key: "sub-refunds", label: "구독 환불 관리", to: "/admin/subscription/refunds", disable: true },
     ],
   },
   {
@@ -30,24 +30,24 @@ const ALL_GROUPS = [
       { key: "notice", label: "공지사항", to: "/cms/notice" },
       { key: "faq", label: "FAQ", to: "/cms/faq" },
       { key: "inquiry", label: "1:1 문의", to: "/cms/inquiry" },
-      { key: "push", label: "푸시 | 팝업 관리", to: "/cms/push" },
-      { key: "events", label: "이벤트 | 프로모션", to: "/cms/events" },
+      { key: "push", label: "푸시 | 팝업 관리", to: "/cms/push/popup", disable: true },
+      { key: "events", label: "이벤트 | 프로모션", to: "/cms/events", disable: true },
     ],
   },
   {
     header: "전시 관리",
     items: [
-      { key: "push", label: "PUSH 알림 관리", to: "/cms/notice" },
-      { key: "pushList", label: "PUSH 발송 내역", to: "/cms/faq" },
-      { key: "popUp", label: "메인 팝업 관리", to: "/cms/inquiry" },
-      { key: "banner", label: "메인 배너 관리", to: "/cms/push" },
+      { key: "push", label: "PUSH 알림 관리", to: "/cms/push", disable: true },
+      { key: "pushList", label: "PUSH 발송 내역", to: "/cms/push/list", disable: true },
+      { key: "popUp", label: "메인 팝업 관리", to: "/cms/main/popup", disable: true },
+      { key: "banner", label: "메인 배너 관리", to: "/cms/banner", disable: true },
     ],
   },
   {
     header: "시스템 관리",
     items: [
       { key: "adminList", label: "관리자계정 | 권한 관리", to: "/admin/list" },
-      { key: "policy", label: "회원 정책 관리", to: "/cms/push" },
+      { key: "policy", label: "회원 정책 관리", to: "/cms/policy", disable: true },
     ],
   },
 ];
@@ -59,6 +59,18 @@ function groupsByRole(role) {
   const content = ALL_GROUPS.find(g => g.header === "콘텐츠 관리");
   return content ? [content] : [];
 }
+
+// (1) 가장 구체적인 active 항목 계산
+const getActiveTo = (groups, pathname) => {
+  const items = groups.flatMap(g => g.items || []);
+  // 정확히 일치하거나, 하위 경로(/...)까지 포함해 후보를 모으고
+  const candidates = items.filter(it =>
+    pathname === it.to || pathname.startsWith(it.to + "/")
+  );
+  // 가장 긴 경로(가장 구체적)를 선택
+  return candidates.sort((a, b) => b.to.length - a.to.length)[0]?.to;
+};
+
 
 const LeftNav = ({
   userName: userNameProp = "홍길동",
@@ -77,7 +89,7 @@ const LeftNav = ({
   const displayName = me?.username || userNameProp || "관리자";
   const displayEmail = me?.email || userEmailProp || "";
 
-  const isActive = (to) => pathname === to || pathname.startsWith(to);
+  const activeTo = getActiveTo(visibleGroups, pathname);
 
   // 기본 로그아웃: 컨텍스트 logout 후 로그인 페이지로
   const defaultLogout = () => {
@@ -85,21 +97,40 @@ const LeftNav = ({
     navigate("/admin/login", { replace: true });
   };
 
-  const Item = ({ it }) => {
-    const active = isActive(it.to);
+  // (2) Item: disable이면 div로, active 판단은 activeTo로
+const Item = ({ it }) => {
+  const disabled = !!it.disable;
+  const active = !disabled && it.to === activeTo;
+
+  if (disabled) {
     return (
-      <Link
-        to={it.to}
+      <div
         className={[
-          "block rounded-lg px-3 py-2 text-[15px] transition min-w-0",
-          active ? "font-semibold" : "text-gray-800 hover:bg-gray-50",
+          "block rounded-lg px-3 py-2 text-[15px] min-w-0 select-none",
+          "text-gray-400 bg-gray-50/50 cursor-not-allowed pointer-events-none",
         ].join(" ")}
-        style={active ? { color: ACCENT, backgroundColor: `${ACCENT}1A` } : {}}
+        aria-disabled="true"
+        tabIndex={-1}
       >
         <span className="truncate">{it.label}</span>
-      </Link>
+      </div>
     );
-  };
+  }
+
+  return (
+    <Link
+      to={it.to}
+      className={[
+        "block rounded-lg px-3 py-2 text-[15px] transition min-w-0",
+        active ? "font-semibold" : "text-gray-800 hover:bg-gray-50",
+      ].join(" ")}
+      style={active ? { color: ACCENT, backgroundColor: `${ACCENT}1A` } : {}}
+    >
+      <span className="truncate">{it.label}</span>
+    </Link>
+  );
+};
+
 
   return (
     <aside

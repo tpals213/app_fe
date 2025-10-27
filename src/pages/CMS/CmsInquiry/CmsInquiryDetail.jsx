@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate, useLocation, useParams } from "react-router-dom";
 import axios from "axios";
-import LeftNav from "../CommonComponents/LeftNav";
 
 const API = process.env.REACT_APP_FASTAPI_ADS_URL;
 
@@ -135,7 +134,6 @@ export default function CmsInquiryDetail({ type = "admin" }) {
     <div className="min-h-screen bg-neutral-50">
       <div className="mx-auto max-w-[1280px] bg-white rounded-2xl shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_40px_80px_-24px_rgba(0,0,0,0.12)] overflow-hidden">
         <div className="flex">
-          <LeftNav activeKey="inquiry" />
 
           <div className="flex-1 min-w-0 bg-neutral-50/70">
             <main className="pt-12 flex flex-col gap-4 p-4 overflow-x-hidden w-full">

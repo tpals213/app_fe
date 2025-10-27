@@ -2,7 +2,6 @@
 import React, { useEffect, useState, useCallback, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import LeftNav from "../CommonComponents/LeftNav";
 import SortableTable from "../CommonComponents/SortableTable";
 import PeriodPicker, { toKstIsoRange } from "../CommonComponents/PeriodPicker";
 import RowActions from "../CommonComponents/RowActions";
@@ -37,7 +36,7 @@ const APPLIED_DEFAULT = {
   ticketName: "전체",
 };
 
-const CmsUsersDormant = () => {
+const CmsUsersDeleted = () => {
   const navigate = useNavigate();
 
   // 🔎 검색/필터 상태
@@ -62,7 +61,7 @@ const CmsUsersDormant = () => {
   // 회원 상세 조회 API 재사용
   const getUserDetail = useCallback(async (userId) => {
     if (!userId) return null;
-    const { data } = await axios.get(`${process.env.REACT_APP_FASTAPI_ADS_URL}/cms/get/user/detail`, { params: { user_id: userId } });
+    const { data } = await axios.get(`${process.env.REACT_APP_FASTAPI_ADS_URL}/cms/get/deleted/user/detail`, { params: { user_id: userId } });
     return data?.detail ?? data ?? null;
   }, []);
 
@@ -141,7 +140,7 @@ const CmsUsersDormant = () => {
   const fetchUsers = useCallback(async () => {
     try {
       setLoading(true);
-      const url = `${process.env.REACT_APP_FASTAPI_ADS_URL}/cms/get/user/list`;
+      const url = `${process.env.REACT_APP_FASTAPI_ADS_URL}/cms/get/deleted/user/list`;
       const { data } = await axios.get(url);
       setUsers(Array.isArray(data) ? data : []);
     } catch (error) {
@@ -329,7 +328,6 @@ const CmsUsersDormant = () => {
     <div className="min-h-screen bg-neutral-50">
       <div className="mx-auto max-w-[1280px] bg-white rounded-2xl shadow overflow-hidden">
         <div className="flex">
-          <LeftNav activeKey="/admin/users-dormant" />
           <div className="flex-1 min-w-0 bg-neutral-50/70">
             <main className="pt-12 flex flex-col p-4 overflow-x-hidden w-full">
               <section className="px-4 py-2 w-full overflow-x-hidden">
@@ -570,4 +568,4 @@ const CmsUsersDormant = () => {
   );
 };
 
-export default CmsUsersDormant;
+export default CmsUsersDeleted;

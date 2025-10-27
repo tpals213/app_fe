@@ -56,6 +56,7 @@ function AppRoutes() {
           <Route element={<AdminLayout />}>
             <Route path="/admin/users" element={<AdsModalPage type="cmsUsers" />} />
             <Route path="/admin/users/:user_id" element={<AdsModalPage type="cmsUsersDetail" />} />
+            <Route path="/admin/deleted/users" element={<AdsModalPage type="cmsDeletedUsers" />} />
             <Route path="/admin/list" element={<AdsModalPage type="adminList" />} />
             <Route path="/admin/list/create" element={<AdsModalPage type="adminCreate" />} />
             <Route path="/admin/:id" element={<AdsModalPage type="adminDetail" />} />

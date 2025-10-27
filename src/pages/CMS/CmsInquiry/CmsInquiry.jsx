@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom"
 import axios from "axios";
-import LeftNav from "../CommonComponents/LeftNav";
 import SortableTable from "../CommonComponents/SortableTable";
 import PeriodPicker, { toKstIsoRange } from "../CommonComponents/PeriodPicker";
 // import { FiPlus } from "react-icons/fi";
