@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import ai from "../../../assets/image/manual/ai.png";
-import camera from "../../../assets/image/manual/camera.png";
+// import camera from "../../../assets/image/manual/camera.png";
 import gallery from "../../../assets/image/manual/gallery.png";
 import { useNavigate } from "react-router-dom";
 import clsx from "clsx";
@@ -14,9 +14,9 @@ const Event5 = ({ data, onHome }) => {
         navigate(`/event/marketing/gallery`, { state: data });
     };
 
-    const redirectCamera = () => {
-        navigate(`/event/marketing/camera`, { state: { data } });
-    };
+    // const redirectCamera = () => {
+    //     navigate(`/event/marketing/camera`, { state: { data } });
+    // };
 
     const redirectAI = () => {
         navigate(`/event/marketing/ai`, { state: { data } });
@@ -63,7 +63,7 @@ const Event5 = ({ data, onHome }) => {
                     </div>
 
                     {/* 카메라 버튼 */}
-                    <div className="relative">
+                    {/* <div className="relative">
                         {hoveredButton === "camera" && (
                             <div className="absolute -top-12 -right-20 bg-[#AA2DFF] text-white text-sm px-3 py-1 rounded-xl z-10 whitespace-nowrap w-max">
                                 직접 이미지를 촬영하여 컨텐츠 제작
@@ -82,7 +82,7 @@ const Event5 = ({ data, onHome }) => {
                             <img src={camera} alt="카메라" />
                         </button>
 
-                    </div>
+                    </div> */}
 
                     {/* AI 버튼 */}
                     <div className="relative">

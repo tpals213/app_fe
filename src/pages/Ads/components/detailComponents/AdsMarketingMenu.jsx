@@ -19,10 +19,14 @@ const AdsScrollMenu = ({ data }) => {
     const userId = localStorage.getItem("user_id");
 
     // 필요하면 유지 (지금 UI에는 카운트 표시 안 함)
-    const [autoReco, setAutoReco] = useState(null);
-    const [manualReco, setManualReco] = useState(null);
-    const [eventReco, setEventReco] = useState(null);
-    const [directReco, setDirectReco] = useState(null);
+    // const [autoReco, setAutoReco] = useState(null);
+    // const [manualReco, setManualReco] = useState(null);
+    // const [eventReco, setEventReco] = useState(null);
+    // const [directReco, setDirectReco] = useState(null);
+    const [, setAutoReco] = useState(null);
+    const [, setManualReco] = useState(null);
+    const [, setEventReco] = useState(null);
+    const [, setDirectReco] = useState(null);
 
     useEffect(() => {
         const load = async () => {
@@ -49,7 +53,7 @@ const AdsScrollMenu = ({ data }) => {
     const redirect = (id) => {
         switch (id) {
             case 1: navigate(`/manual/marketing/ai`, { state: data }); break;
-            case 2: navigate(`/manual/marketing`, { state: data }); break;
+            case 2: navigate(`/manual/marketing/gallery`, { state: data }); break;
             case 3: navigate(`/event/marketing`, { state: data }); break;
             default: navigate(`/katalk/marketing`, { state: data }); break;
         }

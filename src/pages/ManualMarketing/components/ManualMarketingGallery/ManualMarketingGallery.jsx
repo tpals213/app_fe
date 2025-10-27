@@ -383,7 +383,7 @@ const ManualMarketingGallery = () => {
                 onClose={() => setActiveSheet(null)}
                 height={
                     activeSheet === "channel" ? "h-[43%]" :
-                        activeSheet === "title" ? "h-[50%]" :
+                        activeSheet === "title" ? "h-[70%]" :
                             activeSheet === "age" ? "h-[30%]" :
                                 activeSheet === "style" ? "h-[25%]" :
                                     "h-[43%]"

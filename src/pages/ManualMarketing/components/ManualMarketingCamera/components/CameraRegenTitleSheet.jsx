@@ -6,7 +6,7 @@ import ClearTextArea from "../../../../CommonComponents/ClearTextArea";
 const titleOptions = ["매장홍보", "상품소개", "이벤트"];
 // , "명함", "감사인사"
 
-const CameraRegenTitleSheet = ({ open, onOpenChange, value, onSelect, aiTitle, customTextByTitle = {}, initialText = "", onClose, data }) => {
+const CameraRegenTitleSheet = ({ open, onOpenChange, value, onSelect, aiTitle, customTextByTitle = {}, initialText = "", setCustomText = () => {}, onClose, data }) => {
     const [localSelected, setLocalSelected] = useState(value ?? "");
     const [localText, setLocalText] = useState("");
     const [isReloading, setIsReloading] = useState(false);
@@ -86,21 +86,18 @@ const CameraRegenTitleSheet = ({ open, onOpenChange, value, onSelect, aiTitle, c
         onOpenChange?.(false);
     };
 
-        const genMarketingCopy = async () => {
+    const genMarketingCopy = async () => {
 
         setIsReloading(true);
         try {
             const response = await axios.post(
-                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/event/gen/copy`,
+                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/camera/gen/copy`,
                 {
                     store_name: data?.store_name,
-                    weather: data?.main,
+                    main: data?.main,
                     temp: data?.temp,
                     road_name: data?.road_name,
-                    category: data?.category || data?.custom_menu,
-                    // age: data.age,
-                    // channel: data.channel,
-                    // subChannel: data.subChannel,
+                    category: data.register_tag || data.category,
                     theme: localSelected,
                 },
                 {
@@ -116,41 +113,6 @@ const CameraRegenTitleSheet = ({ open, onOpenChange, value, onSelect, aiTitle, c
             setIsReloading(false);
         }
     };
-
-    const regenMarketingCopy = async () => {
-
-        setIsReloading(true);
-        try {
-            const response = await axios.post(
-                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/event/regen/copy`,
-                {
-                    store_name: data.store_name,
-                    weather: data.main,
-                    temp: data.temp,
-                    road_name: data.road_name,
-                    category: data.category || data.custom_menu,
-                    // custom_text: customText,
-                    custom_text: localText,
-                    theme: "이벤트",
-                    title: localSelected,
-                },
-                {
-                    headers: { "Content-Type": "application/json" },
-                }
-            );
-            const nextCopy = response?.data?.copyright ?? "";
-            if (typeof nextCopy === "string") setLocalText(nextCopy);
-        } catch (error) {
-            console.error("자동화 광고 생성 중 오류:", error);
-            alert("광고 생성에 실패했습니다. 다시 시도해주세요.");
-        } finally {
-            setIsReloading(false);
-        }
-    };
-
-    const safeText = localText;
-    const hasCustomText = safeText.trim().length > 0;
-    const handleClick = hasCustomText ? regenMarketingCopy : genMarketingCopy;
 
     return (
         <AnimatePresence>
@@ -231,15 +193,19 @@ const CameraRegenTitleSheet = ({ open, onOpenChange, value, onSelect, aiTitle, c
                                 onChange={(v) => {
                                     const next = typeof v === "string" ? v : v?.target?.value ?? "";
                                     setLocalText(next);
+                                    setCustomText?.(next);
                                 }}
                                 // 만약 ClearTextArea가 onClear를 제공한다면 아래처럼 비워주면 더 깔끔
-                                onClear={() => {setLocalText(""); }}
+                                onClear={() => {
+                                    setLocalText("");
+                                    setCustomText("");
+                                 }}
                             />
                         </div>
 
                         <div className="mt-3 flex w-full justify-end">
                             <button
-                                onClick={handleClick}
+                                onClick={genMarketingCopy}
                                 disabled={isReloading}
                                 aria-busy={isReloading}
                                 className={[

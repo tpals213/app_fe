@@ -27,21 +27,23 @@ const CameraTitleOptionSheet = ({ selected, aiRecommended, customText, setCustom
         typeof v === "string" ? v : v?.target?.value ?? "";
 
     const genMarketingCopy = async () => {
+        const theme = (localSelected || "").trim();
+        if (!titleOptions.includes(theme)) {
+            alert("주제를 선택해 주세요.");
+            return;
+        }
 
         setIsReloading(true);
         try {
             const response = await axios.post(
-                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/event/gen/copy`,
+                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/camera/gen/copy`,
                 {
                     store_name: data.store_name,
-                    weather: data.main,
+                    main: data.main,
                     temp: data.temp,
                     road_name: data.road_name,
-                    category: data.category || data.custom_menu,
-                    // age: data.age,
-                    // channel: data.channel,
-                    // subChannel: data.subChannel,
-                    theme: selected,
+                    category: data.register_tag || data.category,
+                    theme,
                 },
                 {
                     headers: { "Content-Type": "application/json" },
@@ -58,42 +60,6 @@ const CameraTitleOptionSheet = ({ selected, aiRecommended, customText, setCustom
             setIsReloading(false);
         }
     };
-
-    const regenMarketingCopy = async () => {
-
-        setIsReloading(true);
-        try {
-            const response = await axios.post(
-                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/event/regen/copy`,
-                {
-                    store_name: data.store_name,
-                    weather: data.main,
-                    temp: data.temp,
-                    road_name: data.road_name,
-                    category: data.category || data.custom_menu,
-                    // custom_text: customText,
-                    custom_text: localText,
-                    theme: "이벤트",
-                    title: localSelected,
-                },
-                {
-                    headers: { "Content-Type": "application/json" },
-                }
-            );
-            setCustomText(response.data.copyright);
-        } catch (error) {
-            console.error("자동화 광고 생성 중 오류:", error);
-            alert("광고 생성에 실패했습니다. 다시 시도해주세요.");
-        } finally {
-            setIsReloading(false);
-        }
-    };
-
-    // const safeText = typeof customText === "string" ? customText : ""; // value 보호
-    const safeText = localText;
-    // const hasCustomText = !!(customText && String(customText).trim().length > 0);
-    const hasCustomText = safeText.trim().length > 0;
-    const handleClick = hasCustomText ? regenMarketingCopy : genMarketingCopy;
 
 
     return (
@@ -191,22 +157,23 @@ const CameraTitleOptionSheet = ({ selected, aiRecommended, customText, setCustom
                     rows={5}
                     placeholder="예시) 오늘 방문하신 고객에게 테이블당 소주 1병 서비스!!"
                     // ✅ 이벤트/값 모두 처리
-                    value={safeText}
+                    value={localText}
                     // onChange={(v) => setCustomText(toText(v))}
                     onChange={(v) => {
                         const next = toText(v);
                         setLocalText(next)
-                        setCustomText?.(next); 
+                        setCustomText?.(next);
                     }}
                     // 만약 ClearTextArea가 onClear를 제공한다면 아래처럼 비워주면 더 깔끔
                     onClear={() => {
+                        setLocalText("");
                         setCustomText("");
                     }}
                 />
             </div>
             <div className="mt-3 flex w-full justify-end">
                 <button
-                    onClick={handleClick}
+                    onClick={genMarketingCopy}
                     disabled={isReloading}
                     aria-busy={isReloading}
                     className={[
