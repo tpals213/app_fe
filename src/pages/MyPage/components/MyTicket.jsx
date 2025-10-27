@@ -255,7 +255,7 @@ const MyTicket = () => {
                 );
 
                 if (response.status === 200 || response.status === 201) {
-                    alert("결제가 완료되었습니다!");
+                    alert("토큰이 지급되었습니다!");
                     await fetchPaymentList(); // ✅ 한 번만, await로
                 } else {
                     alert("결제는 처리되었지만 응답이 비정상입니다.");
