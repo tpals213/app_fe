@@ -44,7 +44,7 @@ const AutoMarketingResult = () => {
     const addRecord = useRecordsStore((s) => s.addRecord);
 
     // 초기 값
-    let  {
+    let {
         store_business_number: storeBusinessNumber,
         origin_image,
         style: initStyle,
@@ -326,18 +326,18 @@ const AutoMarketingResult = () => {
         // fd.append("type", "auto");
 
         const data = {
-                title: initTitle + "",
-                age: core_f + "0",
-                style: initStyle + "",
-                channel: initChannel + "",
-                repeat: "없음",
-                date_range: [onlyDate, onlyDate],
-                upload_time: onlyTime,
-                alert_check: false,
-                user_id: localStorage.getItem("user_id"),
-                image: imageData,
-                type: "auto",
-            };
+            title: initTitle + "",
+            age: core_f + "0",
+            style: initStyle + "",
+            channel: initChannel + "",
+            repeat: "없음",
+            date_range: [onlyDate, onlyDate],
+            upload_time: onlyTime,
+            alert_check: false,
+            user_id: localStorage.getItem("user_id"),
+            image: imageData,
+            type: "auto",
+        };
 
 
         try {
@@ -363,8 +363,8 @@ const AutoMarketingResult = () => {
                     end_date: onlyDate,
                 };
 
-                    // ✅ 전역 즉시 반영 (네트워크 재조회 없이 홈/Records가 바로 갱신됨)
-                    addRecord(newRecord);
+                // ✅ 전역 즉시 반영 (네트워크 재조회 없이 홈/Records가 바로 갱신됨)
+                addRecord(newRecord);
 
                 // 앱에 넘기기
                 // Web → App 표준 브릿지: START_SHARE 전송
@@ -372,10 +372,12 @@ const AutoMarketingResult = () => {
 
                 const makeNaverSearchUrl = (name, region) =>
                     `https://map.naver.com/p/search/${encodeURIComponent(`${region} ${name}`)}`;
-
-                const link = makeNaverSearchUrl((localStorage.getItem("storeName")), (localStorage.getItem("roadName")));
-
                 const platform = platformFromChannel(initChannel);
+                let link = ""
+                if (platform === 'KAKAO') {
+                    link = makeNaverSearchUrl((localStorage.getItem("storeName")), (localStorage.getItem("roadName")));
+                }
+
                 setSharePending(true);
                 postToApp({
                     type: "share.toChannel",

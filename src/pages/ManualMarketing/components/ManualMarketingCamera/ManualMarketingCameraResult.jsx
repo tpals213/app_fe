@@ -363,11 +363,14 @@ const ManualMarketingCameraResult = () => {
                     addRecord(newRecord);
 
                     const makeNaverSearchUrl = (name, region) =>
-                    `https://map.naver.com/p/search/${encodeURIComponent(`${region} ${name}`)}`;
-
-                    const link = makeNaverSearchUrl((localStorage.getItem("storeName")), (localStorage.getItem("roadName")));
+                        `https://map.naver.com/p/search/${encodeURIComponent(`${region} ${name}`)}`;
 
                     const platform = platformFromChannel(channel);
+                    let link = ""
+                    if (platform === 'KAKAO') {
+                        link = makeNaverSearchUrl((localStorage.getItem("storeName")), (localStorage.getItem("roadName")));
+                    }
+
                     setSharePending(true);
                     postToApp({
                         type: "share.toChannel",

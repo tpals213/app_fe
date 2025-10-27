@@ -72,7 +72,7 @@ const ManualMarketingAIResult = () => {
     if (initTitle === "3" && event_title !== "") {
         copyright = `제목 : ${event_title ?? ""} 내용 : ${copyright ?? ""}`;
     }
-    
+
 
     const aiChannel = localStorage.getItem("aiChannel") || "1";
     const aiTitle = localStorage.getItem("aiTitle") || "1";
@@ -137,7 +137,7 @@ const ManualMarketingAIResult = () => {
     // 주제
     const [selectedTitle, setSelectedTitle] = useState(initTitle || "1");
     // const [adText, setAdText] = useState(customText || "")
-    
+
     // 입력값
     const initialAdText = state[0]?.ad_text ?? customText ?? "";
     const [adTextMap, setAdTextMap] = useState(() => ({
@@ -398,11 +398,13 @@ const ManualMarketingAIResult = () => {
             const requestId = Math.random().toString(36).slice(2);
 
             const makeNaverSearchUrl = (name, region) =>
-                    `https://map.naver.com/p/search/${encodeURIComponent(`${region} ${name}`)}`;
-
-            const link = makeNaverSearchUrl((localStorage.getItem("storeName")), (localStorage.getItem("roadName")));
+                `https://map.naver.com/p/search/${encodeURIComponent(`${region} ${name}`)}`;
 
             const platform = platformFromChannel(initChannel);
+            let link = ""
+            if (platform === 'KAKAO') {
+                link = makeNaverSearchUrl((localStorage.getItem("storeName")), (localStorage.getItem("roadName")));
+            }
 
             setSharePending(true);
             postToApp({
@@ -576,7 +578,7 @@ const ManualMarketingAIResult = () => {
                         onSelect={(value, text) => {
                             setSelectedTitle(value);
                             setSelections(prev => ({ ...prev, title: value }));
-                            setAdTextMap(prev => ({ ...prev, [String(value)]: (text ?? "").slice(0, 100) })); 
+                            setAdTextMap(prev => ({ ...prev, [String(value)]: (text ?? "").slice(0, 100) }));
                             closeSheet();
                         }}
                         onClose={closeSheet}
