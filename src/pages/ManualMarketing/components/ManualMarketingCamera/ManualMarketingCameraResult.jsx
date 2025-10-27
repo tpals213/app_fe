@@ -48,6 +48,7 @@ const platformFromChannel = (ch) => {
         case "인스타그램": return "INSTAGRAM";
         case "인스타 스토리": return "INSTAGRAM_STORIES";
         case "카카오톡": return "KAKAO";
+        case "네이버밴드": return "BAND"
         default: return "system"; // OS 공유 시트 등 폴백
     }
 };
@@ -69,6 +70,7 @@ const ManualMarketingCameraResult = () => {
         "인스타 스토리": 2,
         인스타그램: 3,
         블로그: 4,
+        네이버밴드 : 6,
     };
 
     const titleToIdMap = {
@@ -93,7 +95,6 @@ const ManualMarketingCameraResult = () => {
         filter_idx,
         event_title
     } = state || {};
-
 
     if (title === "이벤트" && event_title !== "") {
         copyright = `제목 : ${event_title ?? ""} 내용 : ${copyright ?? ""}`;
@@ -222,7 +223,7 @@ const ManualMarketingCameraResult = () => {
 
         if (["1", "인스타스토리", "스토리", "인스타 스토리", "카카오톡", "2"].includes(normalizedUseOption)) {
             useOptionPath = "4to7";
-        } else if (["3", "인스타그램", "인스타", "피드", "블로그", "4"].includes(normalizedUseOption)) {
+        } else if (["3", "인스타그램", "인스타", "피드", "블로그", "4", "5", "네이버밴드"].includes(normalizedUseOption)) {
             useOptionPath = "1to1";
         }
 

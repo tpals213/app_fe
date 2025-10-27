@@ -145,7 +145,7 @@ const AdsMain = () => {
                 );
                 const rawRecords = response.data.record || [];
                 const normalized = Array.isArray(rawRecords) ? rawRecords : [rawRecords];
-                console.log(normalized)
+
                 setRecordsZ(normalized);
             } catch (error) {
                 console.error("자동화 광고 생성 중 오류:", error);
