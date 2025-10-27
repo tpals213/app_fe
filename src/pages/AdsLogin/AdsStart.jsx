@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { sendToApp, addAppMessageListener } from "../../bridges/appBridge";
 import Main from "../../assets/image/main/main.png";
+import { set } from "date-fns";
 
 const AdsStart = () => {
   const navigate = useNavigate();
@@ -46,7 +47,7 @@ const AdsStart = () => {
       // PUSH_TOKEN
       if (t === "PUSH_TOKEN") {
         localStorage.setItem("platform", p.platform || "unknown");
-        localStorage.setItem("device_token", p.token || "false_token");
+        localStorage.setItem("device_token", p.token || null);
         setDeviceToken(p.token || "false_token");
         gotDeviceTokenRef.current = true;
         if (toPush) clearTimeout(toPush);
@@ -100,7 +101,11 @@ const AdsStart = () => {
     // 두 값 모두 truthy여야 다음 단계 진행
     if (!installId || !deviceToken) return;
 
-    alert(`installId: ${installId}\ndeviceToken: ${deviceToken}`);
+    localStorage.setItem("install_id", installId);
+    localStorage.setItem("device_token", deviceToken);
+    const platform = localStorage.getItem("platform") || "unknown";
+
+    alert(`installId: ${installId}\n 플랫폼 : ${platform} \ndeviceToken: ${deviceToken}`);
 
     // === 여기부터 기존 2단계 로직 유지 ===
     (async () => {
