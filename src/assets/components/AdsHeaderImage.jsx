@@ -111,7 +111,7 @@ const AdsHeader = ({ imageList, data }) => {
         const currentImage = mergedImageList[activeIndex];
 
         if (currentImage.design_id === 99) {
-            navigate(`/manual/marketing`, {
+            navigate(`/manual/marketing/gallery`, {
                 state: { ...data, fromHeader: true },
             });
             return;

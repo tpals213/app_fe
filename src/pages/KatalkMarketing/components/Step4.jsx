@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import ai from "../../../assets/image/manual/ai.png";
-import camera from "../../../assets/image/manual/camera.png";
+// import camera from "../../../assets/image/manual/camera.png";
 import gallery from "../../../assets/image/manual/gallery.png";
 import { X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -24,9 +24,9 @@ const Step4 = ({ katalkData, onNext, onHome, onBack }) => {
         navigate(`/katalk/marketing/gallery`, { state: katalkData });
     };
 
-    const redirectCamera = () => {
-        navigate(`/katalk/marketing/camera`, { state: katalkData });
-    };
+    // const redirectCamera = () => {
+    //     navigate(`/katalk/marketing/camera`, { state: katalkData });
+    // };
 
     // const redirectAI = () => {
     //     navigate(`/manual/marketing/ai`, { state: data });
@@ -72,7 +72,7 @@ const Step4 = ({ katalkData, onNext, onHome, onBack }) => {
                     </div>
 
                     {/* 카메라 버튼 */}
-                    <div className="relative">
+                    {/* <div className="relative">
                         {hoveredButton === "camera" && (
                             <div className="absolute -top-12 -right-20 bg-[#AA2DFF] text-white text-sm px-3 py-1 rounded-xl z-10 whitespace-nowrap w-max">
                                 직접 이미지를 촬영하여 컨텐츠 제작
@@ -91,7 +91,7 @@ const Step4 = ({ katalkData, onNext, onHome, onBack }) => {
                             <img src={camera} alt="카메라" />
                         </button>
 
-                    </div>
+                    </div> */}
 
                     {/* AI 버튼 */}
                     <div className="relative">

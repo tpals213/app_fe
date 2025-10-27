@@ -363,7 +363,7 @@ const ManualMarketingCamera = () => {
                 onClose={() => setActiveSheet(null)}
                 height={
                     activeSheet === "channel" ? "h-[43%]" :
-                        activeSheet === "title" ? "h-[65%]" :
+                        activeSheet === "title" ? "h-[70%]" :
                             activeSheet === "age" ? "h-[40%]" :
                                 activeSheet === "style" ? "h-[35%]" :
                                     "h-[43%]"
@@ -386,10 +386,12 @@ const ManualMarketingCamera = () => {
                         customText= {customText}
                         setCustomText= {setCustomText}
                         data= {data}
-                        onSelect={(val) => {
+                        onSelect={(val, text) => {
                             setSelectedTitle(val);
+                            if (typeof text === "string") setCustomText(text);
                             setActiveSheet(null);
                         }}
+                        onClose={() => setActiveSheet(null)}
                     />
                 )}
                 {activeSheet === "age" && (

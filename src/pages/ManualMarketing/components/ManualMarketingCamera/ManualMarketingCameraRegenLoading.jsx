@@ -54,6 +54,8 @@ const ManualMarketingCameraRegenLoading = () => {
       formData.append("district_name", data.district_name);
       formData.append("main", data.main);
       formData.append("temp", data.temp);
+      const userCopy = typeof data.customText === "string" ? data.customText : "";
+      formData.append("custom_text", userCopy);
 
       try {
         const start = Date.now();
@@ -89,6 +91,7 @@ const ManualMarketingCameraRegenLoading = () => {
               state: response.data,
               data: data.data,
               origin: data.originImage,
+              userCopy,
             },
           });
         }, remaining + 800)); // 0.8초 여유 후 이동

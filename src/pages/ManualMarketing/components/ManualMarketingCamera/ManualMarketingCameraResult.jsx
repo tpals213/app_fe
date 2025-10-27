@@ -54,7 +54,7 @@ const platformFromChannel = (ch) => {
 
 const ManualMarketingCameraResult = () => {
     const location = useLocation();
-    const { state, data, origin } = location.state;
+    const { state, data, origin, userCopy = "" } = location.state;
     const storeBusinessNumber = data.store_business_number;
     const navigate = useNavigate();
     const [isLoading, setIsLoading] = useState(false);
@@ -98,6 +98,20 @@ const ManualMarketingCameraResult = () => {
     if (title === "이벤트" && event_title !== "") {
         copyright = `제목 : ${event_title ?? ""} 내용 : ${copyright ?? ""}`;
     }
+
+    const [customTextByTitle, setCustomTextByTitle] = useState({
+        "매장홍보": "",
+        "상품소개": "",
+        "이벤트": "",
+    });
+
+    // 첫 진입 시, 현재 결과의 주제(title)에 사용자 입력 시드(있을 때만)
+    useEffect(() => {
+        const seed = String(userCopy || "").trim();
+        if (seed) {
+            setCustomTextByTitle(prev => ({ ...prev, [title]: seed }));
+        }
+    }, [title, userCopy]);
 
     const originImage = origin;
     // 매칭된 숫자 값 추출
@@ -555,6 +569,8 @@ const ManualMarketingCameraResult = () => {
                         setBgPrompt={setBgPrompt}
                         filter={filter}
                         setFilter={setFilter}
+                        customTextByTitle={customTextByTitle}
+                        setCustomTextByTitle={setCustomTextByTitle}
                     />
                 </div>
 

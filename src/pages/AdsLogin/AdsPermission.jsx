@@ -6,7 +6,7 @@ import IcStorage from "../../assets/image/permissions/ic_storage.png";
 import IcCamera from "../../assets/image/permissions/ic_camera.png";
 import Icnotifications from "../../assets/image/permissions/ic_notifications.png";
 // import { FiArrowLeft } from "react-icons/fi";
-import { sendToApp, addAppMessageListener, postToApp } from "../../bridges/appBridge";
+import { sendToApp, addAppMessageListener } from "../../bridges/appBridge";
 
 
 const AdsPermission = () => {
@@ -69,11 +69,13 @@ const AdsPermission = () => {
         const off = addAppMessageListener((msg) => {
             const t = msg?.type;
             const p = msg?.payload || {};
-            // if (t === "PUSH_TOKEN") {
-            //     //플랫폼 2차 확인
-            //     localStorage.setItem("platform", p.platform || "")
-            //     localStorage.setItem("device_token", p.token || "");
-            // }
+            if (t === "PUSH_TOKEN") {
+                // 2차 확인
+                // localStorage.setItem("platform", p.platform || "")
+                if (localStorage.getItem("device_token") === "false_token") {
+                    localStorage.setItem("device_token", p.token || "empty_token");
+                }
+            }
 
             if (t === "PERMISSION_STATUS") {
                 const { push } = p || {};
@@ -113,8 +115,8 @@ const AdsPermission = () => {
         // // 필요 시 명시적 요청
         // sendToApp("GET_INSTALLATION_ID", { ts: Date.now() });
 
-        // // 디바이스 토큰 재호출
-        // sendToApp("GET_PUSH_TOKEN", { ts: Date.now() });
+        // 디바이스 토큰 재호출
+        sendToApp("GET_PUSH_TOKEN", { ts: Date.now() });
 
         return () => off?.();
     }, []);

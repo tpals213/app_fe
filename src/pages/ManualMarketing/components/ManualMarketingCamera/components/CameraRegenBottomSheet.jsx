@@ -38,7 +38,9 @@ const CameraRegenBottomSheet = ({
     bgPrompt,
     setBgPrompt,
     filter,
-    setFilter
+    setFilter,
+    customTextByTitle,
+    setCustomTextByTitle
 }) => {
     const [regenLoading, setRegenLoading] = useState(false)
 
@@ -59,6 +61,7 @@ const CameraRegenBottomSheet = ({
         try {
             // ✅ 0.5초 대기
             await new Promise((res) => setTimeout(res, 500));
+            const userCopy = String(customTextByTitle?.[regenTitle] ?? "").trim();
             navigate("/manual/marketing/camera/regen/loading", {
                 state: {
                     originImage,
@@ -74,7 +77,8 @@ const CameraRegenBottomSheet = ({
                     district_name: data.district_name,
                     main: data.main,
                     temp: data.temp,
-                    data: data
+                    data: data,
+                    customText: userCopy,
                 }
             });
         } finally {
@@ -199,7 +203,20 @@ const CameraRegenBottomSheet = ({
                             onOpenChange={setOpenTitleSheet}
                             value={regenTitle}
                             aiTitle={aiTitle}
-                            onSelect={setRegenTitle}
+                            // onSelect={setRegenTitle}
+                            customTextByTitle={customTextByTitle}
+                            initialText={customTextByTitle?.[regenTitle] ?? ""}
+                            data={data}
+                            onSelect={(label, text) => {
+                                setRegenTitle(label);                                
+                                if (typeof text === "string") {
+                                    setCustomTextByTitle((prev) => ({
+                                        ...prev,
+                                        [label]: text.trim(),
+                                    }));
+                                }
+                                setOpenTitleSheet(false);
+                            }}
                         />
                         <CameraRegenAgeSheet
                             open={openAgeSheet}

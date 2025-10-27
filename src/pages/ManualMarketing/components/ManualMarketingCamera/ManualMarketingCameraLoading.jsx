@@ -49,19 +49,25 @@ const ManualMarketingCameraLoading = () => {
       // formData.append("custom_menu", localStorage.getItem("customMenu"))
       formData.append("custom_menu", data.custom_menu);
       formData.append("register_tag", localStorage.getItem("registerTag"))
+      // 선택(있을 때만)
+      // 백엔드가 category를 필수로 받음: navigate 단계에서 넣어둔 data.category 우선, 없으면 detail_category_name
+      // formData.append("category", data.category ?? data.detail_category_name);
       formData.append("store_name", data.store_name);
       formData.append("road_name", data.road_name);
       formData.append("district_name", data.district_name);
       formData.append("main", data.main);
       formData.append("temp", data.temp);
-      formData.append("custom_text", data.customText || "");
+      // formData.append("custom_text", data.customText || "");
+
+      const userCopy = typeof data.customText === "string" ? data.customText : "";
+      formData.append("custom_text", userCopy);
 
       try {
         const start = Date.now();
         const response = await axios.post(
           `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/manual/app/camera`,
           formData,
-          { headers: { "Content-Type": "multipart/form-data" } }
+          // { headers: { "Content-Type": "multipart/form-data" } }
         );
         const end = Date.now();
 
@@ -81,14 +87,18 @@ const ManualMarketingCameraLoading = () => {
         timers.push(setTimeout(() => {
           setStepStates(["done", "done", "done"]);
         }, remaining));
-
         // ✅ 결과 페이지로 이동
+        const res = response?.data || {};
+        if (res?.title === "이벤트" && !(data.customText && String(data.customText).trim()) && res?.event_title) {
+          res.copyright = `제목 : ${res.event_title ?? ""} 내용 : ${res.copyright ?? ""}`;
+        }
         timers.push(setTimeout(() => {
           navigate("/manual/marketing/camera/result", {
             state: {
-              state: response.data,
+              state: res,
               data: data.data,
               origin: data.imageFile,
+              userCopy,
             },
           });
         }, remaining + 800)); // 0.8초 보여주고 이동
