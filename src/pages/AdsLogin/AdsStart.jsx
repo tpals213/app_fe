@@ -100,6 +100,8 @@ const AdsStart = () => {
     // 두 값 모두 truthy여야 다음 단계 진행
     if (!installId || !deviceToken) return;
 
+    alert(`installId: ${installId}\ndeviceToken: ${deviceToken}`);
+
     // === 여기부터 기존 2단계 로직 유지 ===
     (async () => {
       try {
