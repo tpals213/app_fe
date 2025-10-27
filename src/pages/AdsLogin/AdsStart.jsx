@@ -103,9 +103,9 @@ const AdsStart = () => {
 
     localStorage.setItem("install_id", installId);
     localStorage.setItem("device_token", deviceToken);
-    const platform = localStorage.getItem("platform") || "unknown";
+    // const platform = localStorage.getItem("platform") || "unknown";
 
-    alert(`installId: ${installId}\n 플랫폼 : ${platform} \ndeviceToken: ${deviceToken}`);
+    // alert(`installId: ${installId}\n 플랫폼 : ${platform} \ndeviceToken: ${deviceToken}`);
 
     // === 여기부터 기존 2단계 로직 유지 ===
     (async () => {
