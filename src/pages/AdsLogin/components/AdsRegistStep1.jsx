@@ -13,6 +13,7 @@ import AuthDebugPanelInline from "./detailComponents/AuthDebugPanelInline";
 
 const AdsRegistStep1 = ({ isOK, onNext, session, isAuthed, loading, error }) => {
     const navigate = useNavigate();
+    const platform = localStorage.getItem("platform")
 
     // ✅ 화면에 결과를 보여줄 로컬 상태
     // const [lastResult, setLastResult] = useState(null);     // SIGNIN_RESULT / SIGNOUT_RESULT
@@ -142,22 +143,24 @@ const AdsRegistStep1 = ({ isOK, onNext, session, isAuthed, loading, error }) => 
                         </div>
                     </button>
 
-                    <button
-                        type="button"
-                        onClick={handleAppleLogin}
-                        className="w-full border border-gray-200 rounded-xl bg-white hover:bg-gray-100 transition py-3"
-                    >
-                        <div className="flex items-center gap-3 px-4">
-                            <img src={apple} alt="Kakao" className=" shrink-0" />
-                            <span className="text-[clamp(16px,4.8vw,18px)] leading-6 text-gray-400 break-keep flex-1 min-w-0">
-                                애플 아이디로 시작하기
-                            </span>
-                        </div>
-                    </button>
+                    {platform === "ios" && (
+                        <button
+                            type="button"
+                            onClick={handleAppleLogin}
+                            className="w-full border border-gray-200 rounded-xl bg-white hover:bg-gray-100 transition py-3"
+                        >
+                            <div className="flex items-center gap-3 px-4">
+                                <img src={apple} alt="Kakao" className=" shrink-0" />
+                                <span className="text-[clamp(16px,4.8vw,18px)] leading-6 text-gray-400 break-keep flex-1 min-w-0">
+                                    애플 아이디로 시작하기
+                                </span>
+                            </div>
+                        </button>
+                    )}
 
                     <button
                         type="button"
-                        onClick={()=>navigate(`/ads/login/MA010120220808570604`)}
+                        onClick={() => navigate(`/ads/login/MA010120220808570604`)}
                         className="w-full border border-gray-200 rounded-xl bg-white hover:bg-gray-100 transition py-3"
                     >
                         <div className="flex items-center gap-3 px-4">
