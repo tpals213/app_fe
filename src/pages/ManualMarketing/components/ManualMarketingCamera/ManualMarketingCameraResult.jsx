@@ -49,7 +49,8 @@ const platformFromChannel = (ch) => {
         case "인스타 스토리": return "INSTAGRAM_STORIES";
         case "카카오톡": return "KAKAO";
         case "네이버밴드": return "BAND"
-        default: return "system"; // OS 공유 시트 등 폴백
+        case "X(트위터)": return "TWITTER";
+        default: return "SYSTEM"; // OS 공유 시트 등 폴백
     }
 };
 
@@ -71,6 +72,7 @@ const ManualMarketingCameraResult = () => {
         인스타그램: 3,
         블로그: 4,
         네이버밴드 : 6,
+        "X(트위터)": 7
     };
 
     const titleToIdMap = {
@@ -223,7 +225,7 @@ const ManualMarketingCameraResult = () => {
 
         if (["1", "인스타스토리", "스토리", "인스타 스토리", "카카오톡", "2"].includes(normalizedUseOption)) {
             useOptionPath = "4to7";
-        } else if (["3", "인스타그램", "인스타", "피드", "블로그", "4", "5", "네이버밴드"].includes(normalizedUseOption)) {
+        } else if (["3", "인스타그램", "인스타", "피드", "블로그", "4", "5", "네이버밴드", "X(트위터)"].includes(normalizedUseOption)) {
             useOptionPath = "1to1";
         }
 
