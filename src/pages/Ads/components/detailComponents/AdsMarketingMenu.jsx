@@ -5,7 +5,8 @@ import Camera from "../../../../assets/icons/HomeTab/camera_marketing.svg";
 import Event from "../../../../assets/icons/HomeTab/event_marketing.svg";
 import KakaoMarketing from "../../../../assets/icons/HomeTab/kakao_marketing_empty.svg";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
+import { sendTextZoom } from "../../../../utils/textZoomBridge";
+
 
 const menuItems = [
     { id: 1, label: "AI 이미지생성", icon: AI },
@@ -14,31 +15,14 @@ const menuItems = [
     { id: 4, label: "카톡 마케팅", icon: KakaoMarketing },
 ];
 
-const AdsScrollMenu = ({ data }) => {
-    const navigate = useNavigate();
-    const userId = localStorage.getItem("user_id");
+const AdsMarketingMenu = ({ data }) => {
 
     useEffect(() => {
-        const load = async () => {
-            try {
-                const res = await axios.post(
-                    `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/get/user/info`,
-                    { userId },
-                    { headers: { "Content-Type": "application/json" } }
-                );
-                const records = res.data.record || [];
-                const auto = records.filter((r) => r.upload_type === "manual" && r.style <= 6).length;
-                const manual = records.filter((r) => r.upload_type === "manual" && r.style >= 7).length;
-                const event = records.filter((r) => r.title === "3").length;
-                const direct = records.filter((r) => r.channel === 1).length;
-                // 카운트는 현재 UI 미사용
-                localStorage.setItem("registerTag", res.data.info.register_tag);
-            } catch (e) {
-                console.error("추천 정보 로드 실패:", e);
-            }
-        };
-        load();
-    }, [userId]);
+        sendTextZoom('system', 'ads-scroll-menu-enter');
+        return () => sendTextZoom('fixed', 'ads-scroll-menu-exit');
+    }, []);
+
+    const navigate = useNavigate();
 
     const redirect = (id) => {
         switch (id) {
@@ -94,4 +78,4 @@ const AdsScrollMenu = ({ data }) => {
     );
 };
 
-export default AdsScrollMenu;
+export default AdsMarketingMenu;

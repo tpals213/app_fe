@@ -11,7 +11,7 @@ import Main from "../../assets/image/main/main.png"
 import useImageListStore from '../../stores/imageList';
 import useMainAppDataStore from '../../stores/mainAppData';
 import { useRecordsStore } from '../../stores/useReordsStore';
-
+import { sendTextZoom } from '../../utils/textZoomBridge';
 
 const AdsMain = () => {
 
@@ -49,7 +49,16 @@ const AdsMain = () => {
     }
 
 
+    useEffect(() => {
+        sendTextZoom('fixed', 'ads-main-enter');
+        return () => sendTextZoom('fixed', 'ads-main-exit');
+    }, []);
 
+    useEffect(() => {
+        if (tab !== 'home') {
+            sendTextZoom('fixed', `tab-${tab}`);
+        }
+    }, [tab]);
 
 
 
@@ -216,13 +225,13 @@ const AdsMain = () => {
 
     const renderPage = () => {
         switch (tab) {
-            case "home": return <Home 
-                                    appData={appData} 
-                                    imageList={imageList} 
-                                    instaInfo={instaInfo} 
-                                    showSheet={showSheet} 
-                                    setShowSheet={setShowSheet} 
-                                />;
+            case "home": return <Home
+                appData={appData}
+                imageList={imageList}
+                instaInfo={instaInfo}
+                showSheet={showSheet}
+                setShowSheet={setShowSheet}
+            />;
             case "reserve": return <Reserve data={appData} />;
             case "mypage": return <Mypage data={appData} />;
             default: return <Home />;
