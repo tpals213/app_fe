@@ -203,6 +203,7 @@ const MyTicket = () => {
     useEffect(() => {
         const off = addAppMessageListener(async (msg) => {
             if (!["SUBSCRIPTION_RESULT", "PURCHASE_RESULT"].includes(msg?.type)) {
+                setAppMsg(msg || {});
                 return;
             }
 
@@ -221,10 +222,9 @@ const MyTicket = () => {
             }
 
             if (platform === "ios" && !waited) {
-                setStateMsg(msg || {});
                 return;
             }
-            setAppMsg(msg || {});
+            setStateMsg(msg || {});
 
 
             alert(
@@ -236,49 +236,6 @@ const MyTicket = () => {
                 ].filter(Boolean).join("\n")
             );
 
-
-            const now = new Date();
-            const user_id = localStorage.getItem("user_id");
-
-            const selectedItems = allSelectedItems.map(item => ({
-                user_id,
-                ticket_id: item.id,
-                payment_method: "app",
-                payment_date: now.toISOString(),
-                qty: item.qty,
-                type: item.type,
-                billing_cycle: item.billingCycle,
-                plan_type: item.planType
-            }));
-
-            try {
-                const response = await axios.post(
-                    `${process.env.REACT_APP_FASTAPI_ADS_URL}/ticket/payment`,
-                    selectedItems,
-                    { headers: { "Content-Type": "application/json" } }
-                );
-
-                if (response.status === 200 || response.status === 201) {
-                    alert("토큰이 지급되었습니다!");
-                    await fetchPaymentList(); // ✅ 한 번만, await로
-                } else {
-                    alert("결제는 처리되었지만 응답이 비정상입니다.");
-                    console.error("결제 요청 실패:", response);
-                }
-            } catch (error) {
-                if (error.response) {
-                    if (error.response.status === 400) {
-                        alert("이미 토큰을 구매하였습니다.");
-                    } else {
-                        alert("이용권을 선택해주세요.");
-                    }
-                } else {
-                    alert("서버와 연결할 수 없습니다. 네트워크 상태를 확인해주세요.");
-                    console.error("요청 자체 실패:", error);
-                }
-            } finally {
-                setIsPurchasing(false);
-            }
         });
 
         return () => off?.();
@@ -346,6 +303,51 @@ const MyTicket = () => {
             // setStateMsg({ type: "IAPINFO", payload: info }); // 화면에 띄우고 싶으면
         } catch (e) {
             console.warn("IAPINFO timeout/error:", e);
+        }
+
+
+        // 인앱처리와 무관하게 토큰 지급
+        const now = new Date();
+        const user_id = localStorage.getItem("user_id");
+
+        const selectedItems = allSelectedItems.map(item => ({
+            user_id,
+            ticket_id: item.id,
+            payment_method: "app",
+            payment_date: now.toISOString(),
+            qty: item.qty,
+            type: item.type,
+            billing_cycle: item.billingCycle,
+            plan_type: item.planType
+        }));
+
+        try {
+            const response = await axios.post(
+                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ticket/payment`,
+                selectedItems,
+                { headers: { "Content-Type": "application/json" } }
+            );
+
+            if (response.status === 200 || response.status === 201) {
+                alert("토큰이 지급되었습니다!");
+                await fetchPaymentList(); // ✅ 한 번만, await로
+            } else {
+                alert("결제는 처리되었지만 응답이 비정상입니다.");
+                console.error("결제 요청 실패:", response);
+            }
+        } catch (error) {
+            if (error.response) {
+                if (error.response.status === 400) {
+                    alert("이미 토큰을 구매하였습니다.");
+                } else {
+                    alert("이용권을 선택해주세요.");
+                }
+            } else {
+                alert("서버와 연결할 수 없습니다. 네트워크 상태를 확인해주세요.");
+                console.error("요청 자체 실패:", error);
+            }
+        } finally {
+            setIsPurchasing(false);
         }
     }
 
