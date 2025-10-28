@@ -42,7 +42,7 @@ const themeLabelMap = { "1": "매장홍보", "2": "상품소개", "3": "이벤�
 const ManualMarketingAIResult = () => {
     const { state } = useLocation();
     const navigate = useNavigate();
-    const [checkedBox, setCheckedBox] = useState(false);
+    const [checkedBox] = useState(false);
 
     // 글로벌 기록 스토어 저장용
     const addRecord = useRecordsStore((s) => s.addRecord);
@@ -311,8 +311,8 @@ const ManualMarketingAIResult = () => {
 
             // 2) 대상 템플릿 찾기
             const index = checkImages?.[0];
-            const key = `template_${titlePath}_${useOptionPath}_${index}`;
-            const templateElement = document.getElementById(key);
+            // const key = `template_${titlePath}_${useOptionPath}_${index}`;
+            // const templateElement = document.getElementById(key);
 
             if (index === undefined || index === null) {
                 console.log({ index });
@@ -320,30 +320,35 @@ const ManualMarketingAIResult = () => {
                 setIsLoading(false);
                 return;
             }
-            if (!templateElement) {
-                console.log(key);
-                alert("템플릿 요소를 찾을 수 없습니다.");
-                setIsLoading(false);
-                return;
-            }
-
-            // 3) 이미지 생성: exporter 우선, 없으면 기존 캡처 함수 폴백
             let imageData;
-            const exporter = window.__templateExports?.[key];
+            if (index === 0) {
+                // ✅ 원본: DOM 캡처 없이 base64 원본 사용
+                imageData = imageSrc; // e.g. data:image/png;base64,...
+            } else {
+                const key = `template_${titlePath}_${useOptionPath}_${index}`;
+                const templateElement = document.getElementById(key);
+                if (!templateElement) {
+                    console.log(key);
+                    alert("템플릿 요소를 찾을 수 없습니다.");
+                    setIsLoading(false);
+                    return;
+                }
+                const exporter = window.__templateExports?.[key];
 
-            try {
-                if (typeof exporter === "function") {
-                    // 템플릿 내부에서 캔버스로 직접 합성 (화면=저장 1:1)
-                    // 보통 dataURL(jpeg/png) 반환
-                    imageData = await exporter();
-                } else {
-                    // 기존 방식 유지
+                try {
+                    if (typeof exporter === "function") {
+                        // 템플릿 내부에서 캔버스로 직접 합성 (화면=저장 1:1)
+                        // 보통 dataURL(jpeg/png) 반환
+                        imageData = await exporter();
+                    } else {
+                        // 기존 방식 유지
+                        imageData = await captureImageFromTemplate(index, titlePath, useOptionPath);
+                    }
+                } catch (e) {
+                    console.error("exporter/capture 실패:", e);
+                    // 최종 폴백 한 번 더 시도
                     imageData = await captureImageFromTemplate(index, titlePath, useOptionPath);
                 }
-            } catch (e) {
-                console.error("exporter/capture 실패:", e);
-                // 최종 폴백 한 번 더 시도
-                imageData = await captureImageFromTemplate(index, titlePath, useOptionPath);
             }
 
             if (!imageData) {
@@ -529,7 +534,7 @@ const ManualMarketingAIResult = () => {
                 />
             )}
 
-            <div className="flex pt-1">
+            {/* <div className="flex pt-1">
                 <label className="flex items-center px-1">
                     <input
                         type="checkbox"
@@ -538,7 +543,7 @@ const ManualMarketingAIResult = () => {
                     />
                     <p className="px-1">민생 회복 소비 쿠폰</p>
                 </label>
-            </div>
+            </div> */}
 
             <div className="flex item-center text-l font-bold pt-3">
                 홍보 컨텐츠 생성 설정
