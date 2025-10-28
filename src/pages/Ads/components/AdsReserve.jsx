@@ -451,9 +451,9 @@ const AdsReserve = (data) => {
                                 ))}
                             </div>
                         </div>
-                        <button onClick={handlePushCheck}>
+                        {/* <button onClick={handlePushCheck}>
                             임시버튼
-                        </button>
+                        </button> */}
                         {/* 바텀시트 */}
                         <BottomSheet isOpen={isSheetOpen} onClose={closeSheet} height="h-[90vh]">
                             <AdsReserveContent
