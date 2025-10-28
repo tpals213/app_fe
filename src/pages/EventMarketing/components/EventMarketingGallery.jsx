@@ -97,6 +97,7 @@ const EventMarketingGallery = () => {
             if (data.age) setSelectedAge(data.age);
             if (data.channel === "카카오톡") setSelectedChannel(data.channel);
             else if (data.channel === "블로그") setSelectedChannel(data.channel)
+            else if (data.channel === "네이버밴드") setSelectedChannel(data.channel)
             else if (data.subChannel === "스토리") setSelectedChannel("인스타 스토리");
             else setSelectedChannel("인스타그램");
 

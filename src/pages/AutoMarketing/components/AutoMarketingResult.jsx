@@ -29,7 +29,7 @@ const titleOptions = {
 };
 
 const channelOptions = {
-    "1": "카카오톡", "2": "인스타스토리", "3": "인스타그램",
+    "1": "카카오톡", "2": "인스타스토리", "3": "인스타그램", "6": "네이버밴드"
 };
 
 const ageOptions = {
@@ -467,8 +467,6 @@ const AutoMarketingResult = () => {
 
 
     useStrictBackBlock(true);
-
-
 
     return (
         <div className="p-4 bg-white text-black min-h-screen">

@@ -98,19 +98,40 @@ const AdsRecords = ({ onCreateClick = () => { } }) => {
                 />
 
                 {/* 오버레이: 채널 아이콘 + 타이틀 */}
-                <div className="absolute bottom-2 left-2 flex items-center gap-1">
+                {/* 오버레이: 채널 아이콘 + 타이틀 */}
+                <div
+                  className="
+    absolute bottom-2 left-2
+    flex items-center gap-1
+    /* 글자 커지면 세로 스택으로 전환 (아이콘 위 / 글자 아래) */
+    max-[28em]:flex-col max-[28em]:items-start max-[28em]:gap-[2px]
+  "
+                >
                   {badge.icon && (
                     <img
                       src={badge.icon}
                       alt={badge.label}
-                      className="w-4 h-4 object-contain"
+                      className="w-4 h-4 object-contain shrink-0"
                       draggable={false}
                     />
                   )}
-                  <span className="text-white text-sm font-semibold text-glow">
+
+                  {/* 항상 1줄 + … (절대 2줄 금지) */}
+                  <span
+                    className="
+                      text-white text-sm font-semibold text-glow
+                      whitespace-nowrap overflow-hidden text-ellipsis
+                      /* 가로 배치일 때도 깨지지 않게 최대폭 제한 */
+                      max-w-[6.5rem]
+                      /* 세로 스택 시(글자 커진 상황) 폭 더 좁혀서 확실히 1줄 유지 */
+                      max-[28em]:max-w-[5rem]
+                    "
+                    title={titleText} /* 전체 문구 툴팁 */
+                  >
                     {titleText}
                   </span>
                 </div>
+
               </figure>
             );
           })}
