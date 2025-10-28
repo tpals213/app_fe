@@ -48,7 +48,7 @@ const AdsStart = () => {
       if (t === "PUSH_TOKEN") {
         localStorage.setItem("platform", p.platform || "unknown");
         localStorage.setItem("device_token", p.token || null);
-        setDeviceToken(p.token || "false_token");
+        setDeviceToken(p.token || null);
         gotDeviceTokenRef.current = true;
         if (toPush) clearTimeout(toPush);
       }
