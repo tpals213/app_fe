@@ -217,24 +217,24 @@ const MyTicket = () => {
                 //     `구독 실패`,
                 //     `플랫폼: ${platform}`,
                 // ].filter(Boolean).join("\n"))
-                setIsPurchasing(false);
+                // setIsPurchasing(false);
                 return;
             }
 
-            if (platform === "ios" && !waited) {
-                return;
-            }
+            // if (platform === "ios" && !waited) {
+            //     return;
+            // }
             setStateMsg(msg || {});
 
 
-            alert(
-                [
-                    `구독 ${success ? "성공 ✅" : "실패/취소 ❌"}`,
-                    `플랫폼: ${platform}`,
-                    // productId && `상품ID: ${productId}`,
-                    // txId && `거래ID: ${txId}`,
-                ].filter(Boolean).join("\n")
-            );
+            // alert(
+            //     [
+            //         `구독 ${success ? "성공 ✅" : "실패/취소 ❌"}`,
+            //         `플랫폼: ${platform}`,
+            //         // productId && `상품ID: ${productId}`,
+            //         // txId && `거래ID: ${txId}`,
+            //     ].filter(Boolean).join("\n")
+            // );
 
         });
 
@@ -329,7 +329,7 @@ const MyTicket = () => {
             );
 
             if (response.status === 200 || response.status === 201) {
-                alert("토큰이 지급되었습니다!");
+                // alert("토큰이 지급되었습니다!");
                 await fetchPaymentList(); // ✅ 한 번만, await로
             } else {
                 alert("결제는 처리되었지만 응답이 비정상입니다.");
