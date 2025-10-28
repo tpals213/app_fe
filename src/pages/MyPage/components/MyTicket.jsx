@@ -8,6 +8,8 @@ import { useNavigate } from "react-router-dom";
 import { FiArrowLeft } from "react-icons/fi";
 import axios from "axios";
 import { sendToApp, addAppMessageListener } from "../../../bridges/appBridge";
+import useAuth from "../../../hooks/Regist/useAuth";
+import AuthDebugPanelInline from "../../AdsLogin/components/detailComponents/AuthDebugPanelInline";
 
 function waitAppMessage(filterFn, timeoutMs = 8000) {
     return new Promise((resolve, reject) => {
@@ -47,6 +49,7 @@ const MyTicket = () => {
     const [stateMsg, setStateMsg] = useState(null);
     // const [isCancelling, setIsCancelling] = useState(false);
     const [currentPlan, setCurrentPlan] = useState(null)
+    const { session, isAuthed, loading, error } = useAuth();
 
     useEffect(() => {
         const sendReady = () => {
@@ -209,18 +212,20 @@ const MyTicket = () => {
             const waited = p.waited;
 
             if (!success) {
-                alert([
-                    `구독 실패`,
-                    `플랫폼: ${platform}`,
-                ].filter(Boolean).join("\n"))
+                // alert([
+                //     `구독 실패`,
+                //     `플랫폼: ${platform}`,
+                // ].filter(Boolean).join("\n"))
                 setIsPurchasing(false);
                 return;
             }
 
             if (platform === "ios" && !waited) {
-                setAppMsg(msg || {});
+                setStateMsg(msg || {});
                 return;
             }
+            setAppMsg(msg || {});
+
 
             alert(
                 [
@@ -231,7 +236,6 @@ const MyTicket = () => {
                 ].filter(Boolean).join("\n")
             );
 
-            setStateMsg(msg || {});
 
             const now = new Date();
             const user_id = localStorage.getItem("user_id");
@@ -599,6 +603,7 @@ const MyTicket = () => {
                     </p>
                 </div>
 
+                <AuthDebugPanelInline session={session} isAuthed={isAuthed} loading={loading} error={error} />
                 {/* {allSelectedItems[0] ? (mapPlanToProductId(allSelectedItems[0])) : ("")} */}
 
                 <div className="sticky bottom-0 left-0 right-0 bg-white px-4 py-1">
