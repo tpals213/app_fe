@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useEffect, useRef } from "react"; // useEffect, useRef 추가
+import React, { useState, useEffect, useRef } from "react"; // useEffect, useRef 추가
 import "swiper/css";
 import "swiper/css/pagination"; // pagination 스타일 추가
 import "./../../../styles/swiper.css";
@@ -7,16 +7,13 @@ import "../../../styles/templateFont.css"
 import AdsMarketingMenu from './detailComponents/AdsMarketingMenu';
 import AdsMainBottomSheet from './BottomSheet/AdsMainBottomSheet';
 import AdsHeaderImage from "../../../assets/components/AdsHeaderImage"
-import Marquee from "react-fast-marquee";
 import { useNavigate } from "react-router-dom";
 import PortalModal from "./detailComponents/PortalModal"
-import { useUIState } from "../../../bridges/uiStateContext"; // 경로는 프로젝트에 맞춰 조정
 import AdsRecords from "./detailComponents/AdsRecords";
 
 const AdsHome = ({ appData, imageList, instaInfo, showSheet, setShowSheet }) => {
 
     const navigate = useNavigate();
-    const { registerModalCloser, registerPageBackHandler } = useUIState();
 
     const [popupImage, setPopupImage] = useState(null);
 
@@ -24,23 +21,7 @@ const AdsHome = ({ appData, imageList, instaInfo, showSheet, setShowSheet }) => 
     const unregisterModalCloserRef = useRef(null);
     const unregisterBackHandlerRef = useRef(null);
 
-    const handleClickImage = (img) => {
-        setPopupImage(img); // 클릭한 이미지 객체 저장 → 팝업 열림
 
-        // ★ 모달 closer 등록 (스택 최상단에서 닫히도록)
-        if (!unregisterModalCloserRef.current) {
-            unregisterModalCloserRef.current = registerModalCloser(() => {
-                setPopupImage(null);
-            });
-        }
-
-        // ★ 뒤로가기 핸들러 등록: 뒤로가기 누르면 모달 닫기
-        if (!unregisterBackHandlerRef.current) {
-            unregisterBackHandlerRef.current = registerPageBackHandler(() => {
-                setPopupImage(null);
-            });
-        }
-    };
 
     const cleanupModalRegs = () => {
         if (unregisterModalCloserRef.current) {
@@ -79,14 +60,6 @@ const AdsHome = ({ appData, imageList, instaInfo, showSheet, setShowSheet }) => 
         navigate(`/auto/marketing/prompt/loading`, { state: { data: nextData } });
     };
 
-    const aiStyle = String(localStorage.getItem("aiStyle") ?? "");
-    const styleImages = useMemo(() => {
-        if (!Array.isArray(imageList)) return [];
-        return imageList.filter((it) => {
-            const m = it?.path?.match(/\/thumbnail\/(\d+)\/(\d+)\//);
-            return m && m[2] === aiStyle; // 두 번째 캡처(스타일)가 aiStyle과 일치
-        });
-    }, [imageList, aiStyle]);
 
     const onCreate = () => {
         navigate(`/auto/marketing/prompt/loading`, {
@@ -105,43 +78,6 @@ const AdsHome = ({ appData, imageList, instaInfo, showSheet, setShowSheet }) => 
                             imageList={appData.image_list}
                             data={appData}
                         />
-
-                        {/* <div className="pt-8 px-4">
-                            {styleImages.length === 0 ? (
-                                <p className="text-sm text-gray-500">해당 스타일의 이미지가 없습니다.</p>
-                            ) : (
-                                <div
-                                    className="relative overflow-hidden rounded-xl"
-                                    style={{
-                                        WebkitMaskImage:
-                                            "linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 8%, rgba(0,0,0,1) 92%, rgba(0,0,0,0) 100%)",
-                                        maskImage:
-                                            "linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 8%, rgba(0,0,0,1) 92%, rgba(0,0,0,0) 100%)",
-                                    }}
-                                >
-
-                                    <div className="pointer-events-none absolute inset-y-0 left-0 w-2 z-20
-                      bg-gradient-to-r from-white/70 via-white/30 to-transparent
-                      backdrop-blur-[2px]" />
-                                    <div className="pointer-events-none absolute inset-y-0 right-0 w-2 z-20
-                      bg-gradient-to-l from-white/70 via-white/30 to-transparent
-                      backdrop-blur-[2px]" />
-
-                                    <Marquee key={popupImage ? "modal-open" : "modal-closed"} direction="left" speed={30} gradient={false} autoFill pauseOnHover>
-                                        {styleImages.map((img, i) => (
-                                            <img
-                                                key={`m-${img.path}-${i}`}
-                                                src={img.path}
-                                                alt=""
-                                                className="h-28 w-28 object-cover mx-1 cursor-pointer active:opacity-80"
-                                                loading="lazy"
-                                                onClick={() => handleClickImage(img)}
-                                            />
-                                        ))}
-                                    </Marquee>
-                                </div>
-                            )}
-                        </div> */}
 
                         {popupImage && (
                              <PortalModal>
