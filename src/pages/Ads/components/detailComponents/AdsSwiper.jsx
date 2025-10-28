@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Pagination } from "swiper/modules";
 import "swiper/css";
@@ -40,6 +40,8 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
   const folderTitle = titleMap[title] || title;
   const folderUseOption = useOptionMap[useOption] || useOption;
   const couponImgUrl = require("../../../../assets/image/icon/coupon.png");
+
+  const swiperRef = useRef(null);
 
   // 체크박스
   // const fileInputRef = useRef(null);
@@ -88,6 +90,17 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
 
     loadTemplates();
   }, [folderTitle, folderUseOption]); // ✅ `useEffect`의 의존성을 최소화하여 ESLint 경고 해결
+
+  // ✅ 추가: 템플릿이 늦게 로드될 때 초기 선택 보정
+  useEffect(() => {
+    if (!swiperRef.current || templates.length === 0) return;
+    const s = swiperRef.current;
+    const total = templates.length + 1;      // 템플릿 N + 원본 1
+    const real = s.realIndex % total;        // loop와 무관한 실제 인덱스
+    const isOriginal = real === templates.length; 
+    const id = isOriginal ? 0 : templates[real]?.id;
+    handleImageClick(id);
+  }, [templates]); // templates 로드 완료 시 1회 보정
 
   const handleSaveClick = (id) => {
     setPendingSaveId(id);
@@ -226,18 +239,18 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
         });
 
         let iconElement = null;
-        if (checkedBox) {
-          iconElement = document.createElement("img");
-          iconElement.src = couponImgUrl;
-          iconElement.className = "w-16 h-16 object-contain";
-          iconElement.style.position = "absolute";
-          iconElement.style.bottom = "28px";
-          iconElement.style.right = "20px";
-          iconElement.style.zIndex = "99";
+        // if (checkedBox) {
+        //   iconElement = document.createElement("img");
+        //   iconElement.src = couponImgUrl;
+        //   iconElement.className = "w-16 h-16 object-contain";
+        //   iconElement.style.position = "absolute";
+        //   iconElement.style.bottom = "28px";
+        //   iconElement.style.right = "20px";
+        //   iconElement.style.zIndex = "99";
 
-          templateElement.style.position = "relative"; // 템플릿 요소에 position relative 추가
-          templateElement.appendChild(iconElement);
-        }
+        //   templateElement.style.position = "relative"; // 템플릿 요소에 position relative 추가
+        //   templateElement.appendChild(iconElement);
+        // }
 
         let dataUrl = null;
         let filename = `template_image_${index}_${Date.now()}.jpg`;
@@ -321,6 +334,14 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
     <div className="flex flex-col justify-center items-center rounded-[16px] text-white pb-4">
       <Swiper
         modules={[Pagination]}
+        onSwiper={(s) => (swiperRef.current = s)} // 인스턴스 보관
+        onAfterInit={(s) => {
+          const total = templates.length + 1;      // 템플릿 N + 원본 1
+          const real = s.realIndex % total;        // loop와 무관한 실제 인덱스
+          const isOriginal = real === templates.length; 
+          const id = isOriginal ? 0 : templates[real]?.id;
+          handleImageClick(id);
+        }}
         pagination={{
           el: ".custom-pagination",
           clickable: true,
@@ -330,50 +351,19 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
         className="w-full h-full relative"
         loop={templates.length + 1 >= 3}
         onSlideChange={(swiper) => {
-          const index = swiper.realIndex; // 현재 슬라이드 인덱스
-          const id = index === 0 ? 0 : templates[index - 1]?.id; // 첫 슬라이드는 원본이므로 id 0
+          // const index = swiper.realIndex; // 현재 슬라이드 인덱스
+          // const id = index === 0 ? 0 : templates[index - 1]?.id; // 첫 슬라이드는 원본이므로 id 0
+          const total = templates.length + 1;      // 템플릿 N + 원본 1
+          const real = swiper.realIndex % total;   // loop 복제와 무관한 실제 인덱스
+          const isOriginal = real === templates.length; // 마지막이 원본
+          const id = isOriginal ? 0 : templates[real]?.id;
           handleImageClick(id); // ✅ 자동 실행
         }} //onSlideChange 추가됨
       >
-        {/* 원본 이미지 */}
-        <SwiperSlide key={0}>
-          {/* <div className="flex justify-center items-center relative pt-4 pb-4" onClick={() => handleImageClick(0)}> */}
-          <div className="flex justify-center items-center relative pt-4 pb-4">
-            <img src={imageTemplateList[0]} alt="원본" className="max-w-full object-cover" />
-            <div
-              className="absolute top-8 right-3 flex justify-center items-center cursor-pointer z-10"
-              onClick={(e) => {
-                e.stopPropagation();
-                handleSaveClick(0); // ✅ 팝업 먼저 띄움
-              }}
-            >
-              {savedMap[0] ? (
-                <img src={Saved} alt="saved" className="" />
-              ) : (
-                <img src={Save} alt="save" className="" />
-              )}
-            </div>
-
-            {/* <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 flex justify-center items-center cursor-pointer w-16 h-16">
-              <img src={checkImages.includes(0) ? require("../../../../assets/image/icon/check_icon.png") : require("../../../../assets/image/icon/non_check_icon.png")} alt={checkImages.includes(0) ? "Checked" : "Non-checked"} className="w-full h-full" />
-            </div> */}
-
-            {/* 외부 체크박스에 의해 LuTicketPlus 표시 */}
-            {/* {checkedBox && (
-              <div className="absolute bottom-11 right-5 flex items-center justify-center">
-                <img src={require("../../../../assets/image/icon/coupon.png")}
-                  alt="쿠폰"
-                  className="w-16 h-16"
-                />
-            </div>
-            )} */}
-          </div>
-        </SwiperSlide>
-
         {/* 동적 템플릿 */}
         {templates.map(({ id, Component }) => (
-          <SwiperSlide key={id}>
-            <div className="flex justify-center items-center relative pt-4 pb-4" onClick={() => handleImageClick(id)}>
+          <SwiperSlide key={id} data-kind="template" data-tplid={id}>
+            <div id={`template_${folderTitle}_${folderUseOption}_${id}`} className="flex justify-center items-center relative pt-4 pb-4" onClick={() => handleImageClick(id)}>
               <Component imageUrl={imageTemplateList[0]} text={content} storeName={storeName} roadName={roadName} weather={weather} tag={tag} weekday={weekday} />
               <div
                 className="absolute top-8 right-3 flex justify-center items-center cursor-pointer z-10"
@@ -406,6 +396,42 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
             </div>
           </SwiperSlide>
         ))}
+
+        {/* 원본 이미지 */}
+        {/* <SwiperSlide key={0}> */}
+        <SwiperSlide  key="original" data-kind="original" data-tplid="0">
+          {/* <div className="flex justify-center items-center relative pt-4 pb-4" onClick={() => handleImageClick(0)}> */}
+          <div className="flex justify-center items-center relative pt-4 pb-4">
+            <img src={imageTemplateList[0]} alt="원본" className="max-w-full object-cover" />
+            <div
+              className="absolute top-8 right-3 flex justify-center items-center cursor-pointer z-10"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleSaveClick(0); // ✅ 팝업 먼저 띄움
+              }}
+            >
+              {savedMap[0] ? (
+                <img src={Saved} alt="saved" className="" />
+              ) : (
+                <img src={Save} alt="save" className="" />
+              )}
+            </div>
+
+            {/* <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 flex justify-center items-center cursor-pointer w-16 h-16">
+              <img src={checkImages.includes(0) ? require("../../../../assets/image/icon/check_icon.png") : require("../../../../assets/image/icon/non_check_icon.png")} alt={checkImages.includes(0) ? "Checked" : "Non-checked"} className="w-full h-full" />
+            </div> */}
+
+            {/* 외부 체크박스에 의해 LuTicketPlus 표시 */}
+            {/* {checkedBox && (
+              <div className="absolute bottom-11 right-5 flex items-center justify-center">
+                <img src={require("../../../../assets/image/icon/coupon.png")}
+                  alt="쿠폰"
+                  className="w-16 h-16"
+                />
+            </div>
+            )} */}
+          </div>
+        </SwiperSlide>
       </Swiper>
 
       {/* 페이지네이션 */}

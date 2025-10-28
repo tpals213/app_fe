@@ -60,7 +60,7 @@ const ManualMarketingCameraResult = () => {
     const storeBusinessNumber = data.store_business_number;
     const navigate = useNavigate();
     const [isLoading, setIsLoading] = useState(false);
-    const [checkedBox, setCheckedBox] = useState(false);
+    const [checkedBox] = useState(false);
 
     // 글로벌 기록 스토어 저장용
     const addRecord = useRecordsStore((s) => s.addRecord);
@@ -229,78 +229,95 @@ const ManualMarketingCameraResult = () => {
             useOptionPath = "1to1";
         }
 
+        // const index = checkImages[0];
+        // const key = `template_${titlePath}_${useOptionPath}_${index}`; // 예: template_event_4to7_5
+        // const templateElement = document.getElementById(key);
         const index = checkImages[0];
-        const key = `template_${titlePath}_${useOptionPath}_${index}`; // 예: template_event_4to7_5
-        const templateElement = document.getElementById(key);
 
         if (index === undefined || index === null) {
             console.log({ index });
             alert("템플릿이 적용된 이미지를 선택해 주세요.");
             setIsLoading(false);
             return;
-        } else if (!templateElement) {
-            console.log(key);
-            alert("템플릿 요소를 찾을 수 없습니다.");
-            setIsLoading(false);
-            return;
+        // } else if (!templateElement) {
+        //     console.log(key);
+        //     alert("템플릿 요소를 찾을 수 없습니다.");
+        //     setIsLoading(false);
+        //     return;
         }
 
+        let templateElement = null;
         let couponEl = null;
         let cursorElements = [];
         let editableElements = [];
+        let imageData;
 
         try {
-            // 표시용 클래스/보더 제거
-            cursorElements = Array.from(templateElement.querySelectorAll(".blinking-cursor"));
-            cursorElements.forEach((el) => {
-                el.classList.remove("blinking-cursor");
-                el.classList.add("no-blinking");
-            });
-
-            editableElements = Array.from(templateElement.querySelectorAll(".editable-text"));
-            editableElements.forEach((el) => {
-                el.setAttribute("data-prev-border", el.style.border || "");
-                el.style.border = "none";
-            });
-
-            // 쿠폰 아이콘 (onSave와 동일 좌표)
-            if (checkedBox) {
-                await loadReadyImage(couponImg); // 로드 보장
-                couponEl = document.createElement("img");
-                couponEl.src = couponImg;
-                couponEl.alt = "쿠폰";
-                couponEl.className = "w-16 h-16 object-contain";
-                couponEl.style.position = "absolute";
-                couponEl.style.bottom = "28px";
-                couponEl.style.right = "20px";
-                couponEl.style.zIndex = "99";
-                if (getComputedStyle(templateElement).position === "static") {
-                    templateElement.style.position = "relative";
-                }
-                templateElement.appendChild(couponEl);
-                await nextFrame();
-            }
-
-            // ==== 핵심 변경: 특정 키에서만 캔버스 직접 합성 ====
-            const exporter = window.__templateExports?.[key];
-            let imageData;
-
-            // if ((key === "template_event_4to7_5" || key === "template_event_1to1_3") && typeof exporter === "function") {
-            if (typeof exporter === "function") {
-                // ✅ 새 방식: 배경+그라데이션+텍스트를 캔버스에서 직접 합성 (JPEG/PNG는 exporter 내부 결정)
-                imageData = await exporter(); // dataURL 반환
+            if (index === 0) {
+                // ✅ 원본: DOM 캡처 생략, AdsSwiper에 넣었던 원본 dataURL 그대로 사용
+                imageData = imageSrc; // 예: data:image/png;base64,....
             } else {
-                // ✅ 기존 방식 유지: html-to-image → toCanvas
-                //   해상도 향상: 내부 2배 렌더(원하면 배율 조절)
-                const w = templateElement.offsetWidth;
-                const h = templateElement.offsetHeight;
-                const canvas = await toCanvas(templateElement, {
-                    width: w * 2,
-                    height: h * 2,
-                    style: { transform: "scale(2)", transformOrigin: "top left" },
-                    cacheBust: true,
+                // ✅ 템플릿: 기존처럼 DOM 캡처
+                const key = `template_${titlePath}_${useOptionPath}_${index}`;
+                templateElement = document.getElementById(key);
+                if (!templateElement) {
+                    console.log(key);
+                    alert("템플릿 요소를 찾을 수 없습니다.");
+                    setIsLoading(false);
+                    return;
+                }
+                // 표시용 클래스/보더 제거
+                cursorElements = Array.from(templateElement.querySelectorAll(".blinking-cursor"));
+                cursorElements.forEach((el) => {
+                    el.classList.remove("blinking-cursor");
+                    el.classList.add("no-blinking");
                 });
-                imageData = canvas.toDataURL("image/png", 1.0);
+
+                editableElements = Array.from(templateElement.querySelectorAll(".editable-text"));
+                editableElements.forEach((el) => {
+                    el.setAttribute("data-prev-border", el.style.border || "");
+                    el.style.border = "none";
+                });
+
+                // 쿠폰 아이콘 (onSave와 동일 좌표)
+                if (checkedBox) {
+                    await loadReadyImage(couponImg); // 로드 보장
+                    couponEl = document.createElement("img");
+                    couponEl.src = couponImg;
+                    couponEl.alt = "쿠폰";
+                    couponEl.className = "w-16 h-16 object-contain";
+                    couponEl.style.position = "absolute";
+                    couponEl.style.bottom = "28px";
+                    couponEl.style.right = "20px";
+                    couponEl.style.zIndex = "99";
+                    if (getComputedStyle(templateElement).position === "static") {
+                        templateElement.style.position = "relative";
+                    }
+                    templateElement.appendChild(couponEl);
+                    await nextFrame();
+                }
+
+                // ==== 핵심 변경: 특정 키에서만 캔버스 직접 합성 ====
+                const exporter = window.__templateExports?.[key];
+                // let imageData;
+
+                // if ((key === "template_event_4to7_5" || key === "template_event_1to1_3") && typeof exporter === "function") {
+                if (typeof exporter === "function") {
+                    // ✅ 새 방식: 배경+그라데이션+텍스트를 캔버스에서 직접 합성 (JPEG/PNG는 exporter 내부 결정)
+                    imageData = await exporter(); // dataURL 반환
+                } else {
+                    // ✅ 기존 방식 유지: html-to-image → toCanvas
+                    //   해상도 향상: 내부 2배 렌더(원하면 배율 조절)
+                    const w = templateElement.offsetWidth;
+                    const h = templateElement.offsetHeight;
+                    const canvas = await toCanvas(templateElement, {
+                        width: w * 2,
+                        height: h * 2,
+                        style: { transform: "scale(2)", transformOrigin: "top left" },
+                        cacheBust: true,
+                    });
+                    imageData = canvas.toDataURL("image/png", 1.0);
+                }
             }
             // ===============================================
 
@@ -522,7 +539,7 @@ const ManualMarketingCameraResult = () => {
                 </div>
             )}
 
-            <div className="flex pt-4">
+            {/* <div className="flex pt-4">
                 <label className="flex items-center px-1">
                     <input
                         type="checkbox"
@@ -531,7 +548,7 @@ const ManualMarketingCameraResult = () => {
                     />
                     <p className="px-1">민생 회복 소비 쿠폰</p>
                 </label>
-            </div>
+            </div> */}
 
             <div className="w-full px-6 flex gap-4 pt-4">
                 {/* 왼쪽 버튼 + 문구 영역 */}
