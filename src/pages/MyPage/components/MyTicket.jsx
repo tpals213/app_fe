@@ -51,6 +51,22 @@ const MyTicket = () => {
     const [currentPlan, setCurrentPlan] = useState(null)
     const { session, isAuthed, loading, error } = useAuth();
 
+    // ✨ 팝업 상태 (showPopup 스타일)
+    const [dlgOpen, setDlgOpen] = useState(false);          // 팝업 on/off
+    const [dlgType, setDlgType] = useState(null);           // 'upgrade' | 'downgrade'
+    const [pendingItem, setPendingItem] = useState(null);   // 확인 시 진행할 선택 항목
+    const [approvedChange, setApprovedChange] = useState(false);
+
+    // ✨ 정기 플랜 등급(standard/premium만)
+    const PLAN_ORDER = { standard: 1, premium: 2 };
+
+    function nameToType(name) {
+        const n = String(name || '').toLowerCase();
+        if (/premium|프리미엄/.test(n)) return "premium";
+        if (/standard|스탠다드/.test(n)) return "standard";
+        return -1;
+    }
+
     useEffect(() => {
         const sendReady = () => {
             window.ReactNativeWebView?.postMessage(JSON.stringify({ type: 'WEB_IAP_READY' }));
@@ -277,6 +293,24 @@ const MyTicket = () => {
 
     // 결제 버튼
     const onPurchase = async () => {
+        if (allSelectedItems.length > 0) {
+            const selected = allSelectedItems[0];
+            const kind = classifyChange(currentPlan, selected);
+
+            // 업/다운인데 아직 확인을 안 눌렀으면 팝업 오픈하고 종료
+            if ((kind === 'upgrade' || kind === 'downgrade') && !approvedChange) {
+                setPendingItem(selected);
+                setDlgType(kind);
+                setDlgOpen(true);
+                return;
+            }
+
+            // 팝업에서 확인 눌러 돌아온 경우: 한 번만 통과시키고 바로 리셋
+            if (approvedChange) {
+                setApprovedChange(false);
+            }
+        }
+
         if (allSelectedItems.length === 0) {
             alert("구매할 항목을 선택해주세요.");
             return;
@@ -399,6 +433,37 @@ const MyTicket = () => {
     };
 
 
+    function classifyChange(currentPlanObj, selectedItem) {
+        // 영구형(basic)·단품은 모달 대상 아님
+        if (selectedItem?.type !== 'plan') return 'other';
+        if (String(selectedItem?.planType).toLowerCase() === 'basic') return 'other';
+
+        // 현재 정기 구독 없거나(단품만 보유 포함) → 신규
+        if (!hasCurrentPlan(currentPlanObj)) return 'new';
+        if (isBasicOneTime(currentPlanObj?.name)) return 'new';
+
+        const curCycle = Number(currentPlanObj?.cycle); // 1|12
+        const selCycle = selectedItem.billingCycle === '월간' ? 1
+            : selectedItem.billingCycle === '연간' ? 12 : 0;
+        if (![1, 12].includes(selCycle)) return 'other';
+
+        // 동일 상품 & 동일 사이클 → 변경 아님
+        if (samePlanName(currentPlanObj?.name, selectedItem?.name) && curCycle === selCycle) {
+            return 'same';
+        }
+
+        // ✅ 등급 비교 (한글/영문 모두 지원)
+        const curType = nameToType(currentPlanObj?.name); // 'standard' | 'premium' | null
+        const selType = String(selectedItem?.planType || '').toLowerCase(); // 'standard' | 'premium'
+        const curRank = curType ? PLAN_ORDER[curType] : null;
+        const selRank = PLAN_ORDER[selType] ?? null;
+
+        if (selRank > curRank) return 'upgrade';     // 스탠다드 → 프리미엄
+        if (selRank < curRank) return 'downgrade';   // 프리미엄 → 스탠다드
+
+        // 등급 같고 월↔연 변경만 → 모달 없이 바로 진행
+        return 'cycle-change';
+    }
 
 
     const navMyPage = () => {
@@ -621,6 +686,69 @@ const MyTicket = () => {
                     </button>
 
                 </div>
+                
+                {/* === Plan Change Popup (showPopup 스타일) === */}
+                {dlgOpen && (
+                    <div className="fixed inset-0 z-[2000] flex items-center justify-center bg-black/40">
+                        <div className="w-[320px] rounded-2xl bg-white p-5 shadow-xl">
+                            <h2 className="mb-3 text-lg font-extrabold text-black">
+                                {dlgType === 'upgrade'
+                                    ? '프리미엄 플랜으로 변경하시겠어요?'
+                                    : '스탠다드 플랜으로 변경하시겠어요?'}
+                            </h2>
+
+                            {dlgType === 'upgrade' ? (
+                                <>
+                                    <div className="mb-3 rounded-xl bg-[#F3F5FF] p-3">
+                                        <div className="text-xs text-[#5950FF] font-semibold mb-1">변경 플랜</div>
+                                        <div className="flex items-center justify-between">
+                                            <div className="text-sm font-semibold">{pendingItem?.name}</div>
+                                            <div className="text-sm font-bold">{(pendingItem?.price ?? 0).toLocaleString()}원</div>
+                                        </div>
+                                        <div className="mt-1 text-xs text-gray-500">
+                                            {pendingItem?.billingCycle} · 토큰 {
+                                                (() => {
+                                                    const g = regularGroups.find(x => x.name === pendingItem?.name);
+                                                    return g?.tokens ?? '';
+                                                })()
+                                            }{(() => {
+                                                const g = regularGroups.find(x => x.name === pendingItem?.name);
+                                                return g?.tokens ? '개' : '';
+                                            })()}
+                                        </div>
+                                    </div>
+                                    <p className="mb-4 text-xs text-gray-600">
+                                        결제 승인 즉시 상위 플랜 혜택을 사용할 수 있습니다.
+                                    </p>
+                                </>
+                            ) : (
+                                <p className="mb-6 text-xs text-gray-600">
+                                    지금 변경해도 남은 기간동안 프리미엄 혜택을 사용할 수 있으며 만료 후 자동으로 전환됩니다.
+                                </p>
+                            )}
+
+                            <div className="mt-1 grid grid-cols-2 gap-2">
+                                <button
+                                    onClick={() => { setDlgOpen(false); setPendingItem(null); }}
+                                    className="h-10 rounded-lg border border-gray-200 bg-gray-50 text-sm font-semibold text-gray-700"
+                                >
+                                    취소
+                                </button>
+                                <button
+                                    onClick={() => {
+                                        setDlgOpen(false);
+                                        setApprovedChange(true);
+                                        setTimeout(() => onPurchase(), 0); // 기존 onPurchase 본문 실행
+                                    }}
+                                    className="h-10 rounded-lg bg-[#5950FF] text-sm font-bold text-white"
+                                >
+                                    변경하기
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
             </div>
         </div>
     );
