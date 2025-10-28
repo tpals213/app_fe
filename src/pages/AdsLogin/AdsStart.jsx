@@ -68,7 +68,7 @@ const AdsStart = () => {
         localStorage.setItem("platform", p.platform || "unknown");
         localStorage.setItem("device_token", p.token || null);
         setDeviceToken(p.token || null);
-        alert(p.token)
+        // alert(p.token)
         gotDeviceTokenRef.current = true;
         if (toPush) clearTimeout(toPush);
       }
