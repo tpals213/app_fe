@@ -177,20 +177,20 @@ const MyPlanManage = () => {
     }, [paymentList]);
 
     // 해당 cycle 토큰 수량 (ticket/list 포맷: [cycle, name, amount, paidAt, endAt, token], cycle = idx 0, token = idx 5)
-    const tokenAmountForCycle = useMemo(() => {
-        if (!latestSub) return null;
-        const list = Array.isArray(paymentList) ? paymentList : [];
-        const sameCycleRows = list
-            .filter(r => Number(r?.[0]) === latestSub.cycle) // idx 0 == BILLING_CYCLE
-            .map(r => ({
-                token: r?.[5] != null ? Number(r?.[5]) : null,
-                paidAt: parseDateSafe(r?.[3]),
-            }))
-            .filter(x => x.paidAt && x.token != null)
-            .sort((a, b) => b.paidAt - a.paidAt);
+    // const tokenAmountForCycle = useMemo(() => {
+    //     if (!latestSub) return null;
+    //     const list = Array.isArray(paymentList) ? paymentList : [];
+    //     const sameCycleRows = list
+    //         .filter(r => Number(r?.[0]) === latestSub.cycle) // idx 0 == BILLING_CYCLE
+    //         .map(r => ({
+    //             token: r?.[5] != null ? Number(r?.[5]) : null,
+    //             paidAt: parseDateSafe(r?.[3]),
+    //         }))
+    //         .filter(x => x.paidAt && x.token != null)
+    //         .sort((a, b) => b.paidAt - a.paidAt);
 
-        return sameCycleRows[0]?.token ?? null;
-    }, [paymentList, latestSub]);
+    //     return sameCycleRows[0]?.token ?? null;
+    // }, [paymentList, latestSub]);
 
     // plan/list 에서 같은 cycle 하나만 사용 (이름 매칭 X)
     // const planForCycle = useMemo(() => {
@@ -210,7 +210,7 @@ const MyPlanManage = () => {
             paidAt: latestSub.paidAt,
             endAt: latestSub.endAt,
         };
-    }, [latestSub, tokenAmountForCycle]);
+    }, [latestSub]);
 
     // 다음 결제일 (주기만 사용)
     const nextBilling = useMemo(() => {
