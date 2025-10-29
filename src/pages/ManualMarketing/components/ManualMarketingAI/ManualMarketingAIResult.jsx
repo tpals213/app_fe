@@ -529,7 +529,7 @@ const ManualMarketingAIResult = () => {
                 />
             )}
 
-            <div className="flex pt-1">
+            {/* <div className="flex pt-1">
                 <label className="flex items-center px-1">
                     <input
                         type="checkbox"
@@ -538,7 +538,7 @@ const ManualMarketingAIResult = () => {
                     />
                     <p className="px-1">민생 회복 소비 쿠폰</p>
                 </label>
-            </div>
+            </div> */}
 
             <div className="flex item-center text-l font-bold pt-3">
                 홍보 컨텐츠 생성 설정
