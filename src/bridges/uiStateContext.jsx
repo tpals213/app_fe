@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useMemo, useRef, useState, useCallback } from "react";
+import React, { createContext, useContext, useMemo, useRef, useState, useEffect, useCallback } from "react";
 
 const UIStateContext = createContext(null);
 
@@ -47,6 +47,40 @@ export function UIStateProvider({ children }) {
 
   // 뒤로가기/차단 상태
   const [needsConfirm, setNeedsConfirm] = useState(false);
+
+  // 🔒 바텀시트/모달 열리면 배경 스크롤 잠그고, 닫히면 복원
+    const scrollYRef = useRef(0);
+    useEffect(() => {
+        const lock = bottom.open || modal.open;  // 필요하면 || needsConfirm 포함
+        const body = document.body;
+
+        if (lock) {
+            scrollYRef.current = window.scrollY || 0;
+            const original = {
+                position: body.style.position,
+                top: body.style.top,
+                overflow: body.style.overflow,
+                width: body.style.width,
+            };
+            body.dataset._lock = JSON.stringify(original);
+            body.style.position = "fixed";
+            body.style.top = `-${scrollYRef.current}px`;
+            body.style.overflow = "hidden";
+            body.style.width = "100%";
+        } else {
+            // 복원
+            const saved = body.dataset._lock;
+            if (saved) {
+                const original = JSON.parse(saved);
+                body.style.position = original.position || "";
+                body.style.top = original.top || "";
+                body.style.overflow = original.overflow || "";
+                body.style.width = original.width || "";
+                delete body.dataset._lock;
+                window.scrollTo(0, scrollYRef.current);
+            }
+        }
+    }, [bottom.open, modal.open]);
 
   // 페이지 뒤로가기 핸들러
   const pageBackHandlersRef = useRef(new Set());
