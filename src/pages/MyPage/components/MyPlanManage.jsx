@@ -173,7 +173,6 @@ const MyPlanManage = () => {
             }))
             .filter(r => r.paidAt && r.endAt && r.endAt >= today)
             .sort((a, b) => b.paidAt - a.paidAt);
-        console.log(rows[0])
         return rows[0] || null;
     }, [paymentList]);
 
