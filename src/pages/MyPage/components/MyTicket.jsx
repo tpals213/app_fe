@@ -89,7 +89,7 @@ const MyTicket = () => {
         try {
             const res = await axios.get(`${process.env.REACT_APP_FASTAPI_ADS_URL}/plan/list`);
             setPlanList(res.data || []);
-            console.log("이용권 목록", res.data);
+            // console.log("이용권 목록", res.data);
         } catch (err) {
             console.error("목록 조회 실패", err);
         }
@@ -105,16 +105,27 @@ const MyTicket = () => {
                     params: { user_id },
                 }
             );
-            const row = res.data?.[0]; // DESC 정렬이라 최신
-            if (Array.isArray(row)) {
-                const [name, amount, cycle, paidAt, endAt] = row;
-                setCurrentPlan({ name, amount, cycle, paidAt, endAt }); // ✅ 객체화
-            } else {
-                setCurrentPlan(null);
+
+            const payload = res.data ?? {};
+            let rowsValid = Array.isArray(payload.valid) ? payload.valid : [];
+            let rowsAll = Array.isArray(payload.all) ? payload.all : [];
+
+            if (!rowsValid.length && !rowsAll.length && Array.isArray(payload)) {
+                rowsAll = payload;
             }
-            // setPaymentList(res.data || []);
+
+            const mapRow = (row) => {
+                if (!Array.isArray(row)) return null;
+                const [name, amount, cycle, token, paidAt, endAt] = row;
+                return { name, amount, cycle: Number(cycle), token: Number(token), paidAt, endAt };
+            };
+
+            const pickPlan = (arr) => (arr || []).map(mapRow).find(r => r && [1, 12].includes(r.cycle));
+            const cur = pickPlan(rowsValid) || null;
+            setCurrentPlan(cur); // null이면 구독 없음(단건만 보유)
         } catch (err) {
             console.error("결제 내역 조회 실패", err);
+            setCurrentPlan(null);
         }
     }, []);
 
@@ -686,7 +697,7 @@ const MyTicket = () => {
                     </button>
 
                 </div>
-                
+
                 {/* === Plan Change Popup (showPopup 스타일) === */}
                 {dlgOpen && (
                     <div className="fixed inset-0 z-[2000] flex items-center justify-center bg-black/40">

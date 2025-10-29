@@ -64,7 +64,9 @@ const MyPlanManage = () => {
                     params: { user_id },
                 }
             );
-            setPaymentList(res.data || []);
+            const payload = res.data ?? [];
+            const all = Array.isArray(payload) ? payload : (Array.isArray(payload.all) ? payload.all : []);
+            setPaymentList(all);
         } catch (err) {
             console.error("결제 내역 조회 실패", err);
         }
@@ -150,13 +152,14 @@ const MyPlanManage = () => {
         return Math.ceil((end - now) / (1000 * 60 * 60 * 24));
     };
 
-    
     const fmt = (n) => (Number(n) || 0).toLocaleString();
 
 
 
     // 최신 구독 1건 (결제내역: [name, amount, cycle, paidAt, endAt, ...], cycle = idx 2)
     const latestSub = useMemo(() => {
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
         const list = Array.isArray(paymentList) ? paymentList : [];
         const rows = list
             .filter(r => [1, 12].includes(Number(r?.[2]))) // 월간/연간만
@@ -164,12 +167,13 @@ const MyPlanManage = () => {
                 name: String(r?.[0] ?? "-"),
                 amount: Number(r?.[1]) || 0,
                 cycle: Number(r?.[2]) || 0,
-                paidAt: parseDateSafe(r?.[3]),
-                endAt: parseDateSafe(r?.[4]),
+                token: Number(r?.[3]),
+                paidAt: parseDateSafe(r?.[4]),
+                endAt: parseDateSafe(r?.[5]),
             }))
-            .filter(r => r.paidAt)
+            .filter(r => r.paidAt && r.endAt && r.endAt >= today)
             .sort((a, b) => b.paidAt - a.paidAt);
-
+        console.log(rows[0])
         return rows[0] || null;
     }, [paymentList]);
 
@@ -190,24 +194,24 @@ const MyPlanManage = () => {
     }, [paymentList, latestSub]);
 
     // plan/list 에서 같은 cycle 하나만 사용 (이름 매칭 X)
-    const planForCycle = useMemo(() => {
-        if (!latestSub) return null;
-        const arr = Array.isArray(plans) ? plans : [];
-        return arr.find(p => Number(p.BILLING_CYCLE) === latestSub.cycle) || null;
-    }, [plans, latestSub]);
+    // const planForCycle = useMemo(() => {
+    //     if (!latestSub) return null;
+    //     const arr = Array.isArray(plans) ? plans : [];
+    //     return arr.find(p => Number(p.BILLING_CYCLE) === latestSub.cycle) || null;
+    // }, [plans, latestSub]);
 
     // 화면 바인딩용 현재 플랜 (토큰은 ticket/list만)
     const currentPlan = useMemo(() => {
         if (!latestSub) return null;
         return {
-            name: planForCycle?.TICKET_NAME ?? latestSub.name,
-            amount: Number(planForCycle?.TICKET_PRICE ?? latestSub.amount) || 0,
+            name: latestSub.name,
+            amount: Number(latestSub.amount) || 0,
             cycle: latestSub.cycle,             // 1 or 12
-            tokens: tokenAmountForCycle,        // token/list에서만
+            tokens: latestSub.token,        // token/list에서만
             paidAt: latestSub.paidAt,
             endAt: latestSub.endAt,
         };
-    }, [latestSub, planForCycle, tokenAmountForCycle]);
+    }, [latestSub, tokenAmountForCycle]);
 
     // 다음 결제일 (주기만 사용)
     const nextBilling = useMemo(() => {
@@ -283,7 +287,7 @@ const MyPlanManage = () => {
                 <div className="pt-4">
                     <div className="w-full rounded-2xl bg-white shadow-[2px_2px_10px_0_rgba(0,0,0,0.04)] px-4 py-3 flex items-center gap-3">
                         <div className="w-8 h-8 rounded-lg overflow-hidden grid place-items-center">
-                            <img src={logo} alt="로고"className="w-full h-full object-cover border" />
+                            <img src={logo} alt="로고" className="w-full h-full object-cover border" />
                         </div>
                         <div className="min-w-0 flex-1 flex items-center">
                             <div className="text-xs leading-4 font-semibold text-black">플랜 이용기간</div>
@@ -316,9 +320,11 @@ const MyPlanManage = () => {
                             <div className="text-base font-bold">{currentPlan.name}</div>
 
                             <div className="text-sm text-gray-600 pb-3">
-                                {currentPlan?.tokens != null
-                                    ? `AI토큰 월 ${currentPlan.tokens}개`
-                                    : "AI토큰 정보 없음"}
+                                {currentPlan?.cycle != null ?
+                                    `AI토큰 연 ${currentPlan.tokens * 12}개`
+                                    : currentPlan?.tokens != null
+                                        ? `AI토큰 월 ${currentPlan.tokens}개`
+                                        : "AI토큰 정보 없음"}
                             </div>
 
                             <div className="flex items-center justify-between bg-[#E5E5E5]">
@@ -501,13 +507,13 @@ const MyPlanManage = () => {
                             제이에스(주) 사업자 정보 보기 {showBizInfo ? <FiChevronUp /> : <FiChevronDown />}
                         </button>
                         {showBizInfo && (
-                        <div className="pt-2 space-y-0.5 text-xs">
-                            <p> · 대표이사 : 정용관 | 사업자등록번호 : 113-86-30615</p>
-                            <p> · 주소 : 서울시 영등포구 영등포동8가 92 knk 디지털타워 606호</p>
-                            <p> · 상호명 : 제이에스 주식회사 | 법인번호 : 110111-4121143</p>
-                            <p> · 문의전화 : 010-5756-9604 (평일 : 10:00 ~ 17:00)</p>
-                        </div>
-                    )}
+                            <div className="pt-2 space-y-0.5 text-xs">
+                                <p> · 대표이사 : 정용관 | 사업자등록번호 : 113-86-30615</p>
+                                <p> · 주소 : 서울시 영등포구 영등포동8가 92 knk 디지털타워 606호</p>
+                                <p> · 상호명 : 제이에스 주식회사 | 법인번호 : 110111-4121143</p>
+                                <p> · 문의전화 : 010-5756-9604 (평일 : 10:00 ~ 17:00)</p>
+                            </div>
+                        )}
                     </div>
                 </div>
             )}
