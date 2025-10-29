@@ -134,14 +134,14 @@ const CameraRegenTitleSheet = ({ open, onOpenChange, value, onSelect, aiTitle, c
                         animate={{ y: 0 }}
                         exit={{ y: "100%" }}
                         transition={{ duration: 0.3 }}
-                        className="fixed bottom-0 left-0 right-0 bg-white rounded-t-2xl p-6 z-60 shadow-2xl h-[80vh] max-h-[80vh]"
+                        className="fixed bottom-0 left-0 right-0 bg-white rounded-t-2xl p-6 z-60 shadow-2xl h-[70vh] flex-1 overflow-y-auto overscroll-contain pb-4"
                     >
                         <h3 className="text-lg font-bold">맞춤 주제 선택</h3>
-                        <p className="text-sm text-gray-500 pb-6">
+                        {/* <p className="text-sm text-gray-500 pb-6">
                             누구에게 홍보할지 선택해주세요. 연령대를 선택하시면 선택하신 연령대가 가장 선호하는 홍보문구와 이미지 스타일로 정해드립니다.
-                        </p>
+                        </p> */}
 
-                        <div className="flex flex-wrap gap-2 pt-4">
+                        <div className="flex flex-wrap gap-2 pt-12">
                             {titleOptions.map((option) => (
                                 <div
                                     key={option}

@@ -5,17 +5,38 @@ import axios from "axios";
 
 const titleOptions = ["매장홍보", "상품소개", "이벤트"];
 
+const normalizeTheme = (v) => {
+    const t = (v ?? "").toString().trim();
+    if (t === "상품 소개") return "상품소개";
+    if (t === "매장 홍보") return "매장홍보";
+    return titleOptions.includes(t) ? t : "";
+};
+
 const CameraTitleOptionSheet = ({ selected, aiRecommended, customText, setCustomText = () => {}, data, onSelect, onClose }) => {
 
     const [isReloading, setIsReloading] = useState(false);
-    const [localSelected, setLocalSelected] = useState(selected ?? "");
+    const [localSelected, setLocalSelected] = useState(normalizeTheme(selected) || normalizeTheme(aiRecommended) || "");
     const [localText, setLocalText] = useState(
         typeof customText === "string" ? customText : ""
     );
 
+    // useEffect(() => {
+    //     setLocalSelected(selected ?? "");
+    // }, [selected]);
+
+    // ✅ selected가 유효하게 바뀐 경우에만 반영
     useEffect(() => {
-        setLocalSelected(selected ?? "");
+        const norm = normalizeTheme(selected);
+        if (norm) setLocalSelected(norm);
     }, [selected]);
+
+    // ✅ 아직 미선택이고 aiRecommended가 도착/변경되면 기본값으로 세팅
+    useEffect(() => {
+        if (!localSelected) {
+            const normAI = normalizeTheme(aiRecommended);
+            if (normAI) setLocalSelected(normAI);
+        }
+    }, [aiRecommended, localSelected]);
 
     useEffect(() => {
         if (typeof customText === "string" && customText !== localText) {
@@ -27,7 +48,8 @@ const CameraTitleOptionSheet = ({ selected, aiRecommended, customText, setCustom
         typeof v === "string" ? v : v?.target?.value ?? "";
 
     const genMarketingCopy = async () => {
-        const theme = (localSelected || "").trim();
+        // const theme = (localSelected || "").trim();
+        const theme = normalizeTheme(localSelected);
         if (!titleOptions.includes(theme)) {
             alert("주제를 선택해 주세요.");
             return;
@@ -63,14 +85,46 @@ const CameraTitleOptionSheet = ({ selected, aiRecommended, customText, setCustom
 
 
     return (
-        <div>
-            <h2 className="text-xl font-bold">맞춤 주제 선택</h2>
+        <div className="flex-1 overflow-y-auto overscroll-contain pb-4">
+            <h2 className="text-xl font-bold pb-12">맞춤 주제 선택</h2>
+            <div className="flex flex-wrap gap-2">
+                {titleOptions.map((title) => {
+                    // const isSelected = selected === title;
+                    const isSelected = localSelected === title;
+                    // const isAI = aiRecommended === title;
+                    const isAI = normalizeTheme(aiRecommended) === title;
 
-            <div className="pt-4 pb-12">
+                    return (
+                        <button
+                            key={title}
+                            // onClick={() => onSelect(title)}
+                            onClick={() => setLocalSelected(title)}
+                            className={`relative text-sm px-4 py-2 rounded-lg text-white ${isSelected ? "bg-[#7864F9]" : "bg-[#55555580]"
+                                }`}
+                        >
+                            {title}
+                            {isAI && (
+                                <div className="absolute -top-8 left-1/2 -translate-x-1/2 z-50">
+                                    <div className="bg-[#7864F9] text-white text-2xs font-bold px-3 py-0.5 rounded-full whitespace-nowrap">
+                                        AI추천
+                                        <div
+                                            className="absolute left-1/2 -bottom-1 w-1 h-1 -translate-x-1/2 
+                        border-l-4 border-r-4 border-t-4 border-l-transparent border-r-transparent border-t-[#7864F9]"
+                                        />
+                                    </div>
+                                </div>
+                            )}
+                        </button>
+                    );
+                })}
+            </div>
+
+            <div className="pt-4">                
                 {(() => {
                     // ✅ data?.theme 대신 selected 사용
                     // const theme = selected ?? "";
-                    const theme = localSelected ?? "";
+                    // ✅ localSelected가 비었으면 aiRecommended를 바로 사용해 안내문 노출
+                    const theme = normalizeTheme(localSelected) || normalizeTheme(aiRecommended) || "";
 
                     // 테마별 문구 정의
                     const copyByTheme = {
@@ -118,37 +172,6 @@ const CameraTitleOptionSheet = ({ selected, aiRecommended, customText, setCustom
                         </>
                     );
                 })()}
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-                {titleOptions.map((title) => {
-                    // const isSelected = selected === title;
-                    const isSelected = localSelected === title;
-                    const isAI = aiRecommended === title;
-
-                    return (
-                        <button
-                            key={title}
-                            // onClick={() => onSelect(title)}
-                            onClick={() => setLocalSelected(title)}
-                            className={`relative text-sm px-4 py-2 rounded-lg text-white ${isSelected ? "bg-[#7864F9]" : "bg-[#55555580]"
-                                }`}
-                        >
-                            {title}
-                            {isAI && (
-                                <div className="absolute -top-8 left-1/2 -translate-x-1/2 z-50">
-                                    <div className="bg-[#7864F9] text-white text-2xs font-bold px-3 py-0.5 rounded-full whitespace-nowrap">
-                                        AI추천
-                                        <div
-                                            className="absolute left-1/2 -bottom-1 w-1 h-1 -translate-x-1/2 
-                        border-l-4 border-r-4 border-t-4 border-l-transparent border-r-transparent border-t-[#7864F9]"
-                                        />
-                                    </div>
-                                </div>
-                            )}
-                        </button>
-                    );
-                })}
             </div>
 
             <div className="pt-4">

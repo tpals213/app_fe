@@ -86,11 +86,11 @@ const TitleOptionSheet = ({ data, selected, onClose, recommended, onSelect, deta
 
 
     return (
-        <div className="p-2">
-            <h2 className="text-2xl font-bold pb-4">맞춤 주제 선택</h2>
-            <div className="pb-8 text-sm text-gray-700 leading-tight">
+        <div className="p-2 flex-1 overflow-y-auto overscroll-contain pb-4">
+            <h2 className="text-2xl font-bold pb-8">맞춤 주제 선택</h2>
+            {/* <div className="pb-8 text-sm text-gray-700 leading-tight">
                 <p>이번 콘텐츠의 주제를 선택해주세요. 선택하신 목적에 따라 문구와 이미지 톤이 달라집니다.</p>
-            </div>
+            </div> */}
 
             <div className="flex flex-wrap gap-2 pb-2">
                 {Object.entries(titleOptions).map(([key, label]) => (
