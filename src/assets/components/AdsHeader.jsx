@@ -86,11 +86,11 @@ const AdsHeader = ({ data, token, tokenValid, tab }) => {
             <img
               src={Calender}
               alt="달력 아이콘"
-              className="w-[24px] h-[24px] object-contain shrink-0"
+              className="object-contain shrink-0"
               draggable={false}
             />
           </button>
-          <div className="flex items-center z-10">
+          <div className="flex items-center z-10 shrink-0">
             <AdsAlarm data={data} currentTab={tab} />
           </div>
         </div>
