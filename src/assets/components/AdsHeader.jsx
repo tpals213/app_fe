@@ -1,12 +1,19 @@
-import React, { useState } from "react";
+// src/components/AdsHeader.jsx
+import React, { useState, useEffect } from "react";
 import AdsAlarm from "./AdsAlarm";
 import AdsSideBar from "./AdsSideBar";
 import { useNavigate } from "react-router-dom";
 import Calender from "../../assets/icons/Header/calendar.svg";
+import { sendTextZoom } from "../../utils/textZoomBridge"; // 브릿지 경로에 맞게 조정
 
 const AdsHeader = ({ data, token, tokenValid, tab }) => {
   const navigate = useNavigate();
   const [isSidebarOpen, setSidebarOpen] = useState(false);
+
+  // 이 화면에서는 글자 확대 고정(안드 접근성 폰트크기 영향 차단)
+  useEffect(() => {
+    sendTextZoom(100, "AdsHeader mount"); // 또는 'fixed'
+  }, []);
 
   const titleByTab = {
     home: data?.store_name || "",
@@ -19,53 +26,61 @@ const AdsHeader = ({ data, token, tokenValid, tab }) => {
   return (
     <div
       className="
-        ui-textlock                            /* 이 영역만 자동확대 차단 */
+        ui-textlock
         relative w-full
-        px-[16px] py-[12px]                   /* px 고정 패딩 */
+        px-[16px] py-[12px]
         select-none
       "
+      // 브라우저 자동 글자확대 방지(요소 단위)
+      style={{ WebkitTextSizeAdjust: "100%", textSizeAdjust: "100%" }}
     >
       <div
         className="
           flex justify-between items-center w-full
-          pt-[8px]                            /* px 고정 여백 */
-          gap-[12px]                          /* 좌/우 영역 간격 고정 */
-          min-h-[56px]                        /* 헤더 최소 높이 고정 */
+          pt-[8px]
+          gap-[12px]
+          min-h-[56px]
         "
       >
         {/* 왼쪽: (메뉴버튼 자리) + 타이틀 */}
         <div className="flex items-center gap-[12px] min-w-0">
-          {/* 메뉴 버튼 자리 (주석 유지 가능) */}
-          {/* <button
-              onClick={() => setSidebarOpen(!isSidebarOpen)}
-              className="z-10"
-            >
-              <FiMenu className="w-[24px] h-[24px] text-black" />
-            </button> */}
+          {/* 메뉴 버튼 자리 (필요 시 주석 해제)
+          <button
+            onClick={() => setSidebarOpen(!isSidebarOpen)}
+            className="z-10"
+            type="button"
+          >
+            <FiMenu className="w-[24px] h-[24px] text-black" />
+          </button>
+          */}
           <div className="flex flex-col justify-center min-w-0">
-            {/* 제목 px 고정 + 한 줄 고정 + 잘림 처리 */}
+            {/* 제목: px 고정 + 한 줄 고정 + 말줄임 + 자동확대 방지 */}
             <p
               className="
                 text-[20px] leading-[24px] font-semibold text-black
                 whitespace-nowrap overflow-hidden text-ellipsis
-                max-w-[68vw]                        /* 너무 길면 말줄임 */
+                max-w-[68vw]
               "
-              title={title}                          /* 툴팁으로 전체 표시 */
+              style={{ WebkitTextSizeAdjust: "100%", textSizeAdjust: "100%" }}
+              title={title}
             >
               {title}
             </p>
-            {/* 필요 시 보조텍스트도 px 고정으로 */}
-            {/* <p className="text-[12px] leading-[16px] text-[#94A3B8]">
+            {/* 필요 시 보조텍스트
+            <p className="text-[12px] leading-[16px] text-[#94A3B8]">
               {data?.road_name}
-            </p> */}
+            </p>
+            */}
           </div>
         </div>
 
-        {/* 오른쪽: 캘린더 + 알림 아이콘 (고정 크기) */}
+        {/* 오른쪽: 캘린더 + 알림 아이콘 */}
         <div className="flex items-center gap-[10px] z-10 pr-[4px] shrink-0">
           <button
             className="flex items-center z-10"
-            onClick={() => { navigate(`/mycalendar`, { state: data }); }}
+            onClick={() => {
+              navigate(`/mycalendar`, { state: data });
+            }}
             type="button"
           >
             <img
@@ -76,14 +91,13 @@ const AdsHeader = ({ data, token, tokenValid, tab }) => {
             />
           </button>
           <div className="flex items-center z-10">
-            {/* AdsAlarm 내부도 가능하면 px 고정으로 유지 */}
             <AdsAlarm data={data} currentTab={tab} />
           </div>
         </div>
       </div>
 
-      {/* 토큰 영역은 숨김 유지 (필요 시 동일 원칙으로 px 고정) */}
-      {/* {tab === "home" && (
+      {/* 토큰 영역(숨김)
+      {tab === "home" && (
         <div className="pt-[8px]">
           <p className="text-[13px] leading-[18px]">
             이번달 잔여 토큰 :&nbsp;
@@ -91,10 +105,15 @@ const AdsHeader = ({ data, token, tokenValid, tab }) => {
             <span className="text-[#634EE8]"> {tokenValid || "기한 없음"} </span>
           </p>
         </div>
-      )} */}
+      )}
+      */}
 
-      {/* 사이드바 및 배경 오버레이 */}
-      <AdsSideBar isOpen={isSidebarOpen} onClose={() => setSidebarOpen(false)} data={data} />
+      {/* 사이드바 & 오버레이 */}
+      <AdsSideBar
+        isOpen={isSidebarOpen}
+        onClose={() => setSidebarOpen(false)}
+        data={data}
+      />
       {isSidebarOpen && (
         <div
           onClick={() => setSidebarOpen(false)}
