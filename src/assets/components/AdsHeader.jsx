@@ -1,19 +1,13 @@
 // src/components/AdsHeader.jsx
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import AdsAlarm from "./AdsAlarm";
 import AdsSideBar from "./AdsSideBar";
 import { useNavigate } from "react-router-dom";
 import Calender from "../../assets/icons/Header/calendar.svg";
-import { sendTextZoom } from "../../utils/textZoomBridge"; // 브릿지 경로에 맞게 조정
 
 const AdsHeader = ({ data, token, tokenValid, tab }) => {
   const navigate = useNavigate();
   const [isSidebarOpen, setSidebarOpen] = useState(false);
-
-  // 이 화면에서는 글자 확대 고정(안드 접근성 폰트크기 영향 차단)
-  useEffect(() => {
-    sendTextZoom(100, "AdsHeader mount"); // 또는 'fixed'
-  }, []);
 
   const titleByTab = {
     home: data?.store_name || "",
@@ -26,12 +20,11 @@ const AdsHeader = ({ data, token, tokenValid, tab }) => {
   return (
     <div
       className="
-        ui-textlock
         relative w-full
         px-[16px] py-[12px]
         select-none
       "
-      // 브라우저 자동 글자확대 방지(요소 단위)
+      // 브라우저/OS 자동 글자확대 방지
       style={{ WebkitTextSizeAdjust: "100%", textSizeAdjust: "100%" }}
     >
       <div
@@ -44,7 +37,7 @@ const AdsHeader = ({ data, token, tokenValid, tab }) => {
       >
         {/* 왼쪽: (메뉴버튼 자리) + 타이틀 */}
         <div className="flex items-center gap-[12px] min-w-0">
-          {/* 메뉴 버튼 자리 (필요 시 주석 해제)
+          {/* 메뉴 버튼 필요 시 복구
           <button
             onClick={() => setSidebarOpen(!isSidebarOpen)}
             className="z-10"
@@ -66,11 +59,10 @@ const AdsHeader = ({ data, token, tokenValid, tab }) => {
             >
               {title}
             </p>
-            {/* 필요 시 보조텍스트
-            <p className="text-[12px] leading-[16px] text-[#94A3B8]">
+            {/* 보조텍스트 필요 시 */}
+            {/* <p className="text-[12px] leading-[16px] text-[#94A3B8]">
               {data?.road_name}
-            </p>
-            */}
+            </p> */}
           </div>
         </div>
 
@@ -96,7 +88,7 @@ const AdsHeader = ({ data, token, tokenValid, tab }) => {
         </div>
       </div>
 
-      {/* 토큰 영역(숨김)
+      {/* 토큰 영역(숨김 유지)
       {tab === "home" && (
         <div className="pt-[8px]">
           <p className="text-[13px] leading-[18px]">

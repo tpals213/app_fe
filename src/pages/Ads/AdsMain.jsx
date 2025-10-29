@@ -1,66 +1,66 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import Home from "./components/AdsHome"
-import Reserve from "./components/AdsReserve"
-import Mypage from "../MyPage/MyPage"
+import Home from "./components/AdsHome";
+import Reserve from "./components/AdsReserve";
+import Mypage from "../MyPage/MyPage";
 import AdsMenuBar from "./components/detailComponents/AdsMenuBar";
 import { useLocation, useNavigate } from "react-router-dom";
 import { format } from 'date-fns';
 import axios from 'axios';
 import AdsHeader from '../../assets/components/AdsHeader';
-import Main from "../../assets/image/main/main.png"
+import Main from "../../assets/image/main/main.png";
 import useImageListStore from '../../stores/imageList';
 import useMainAppDataStore from '../../stores/mainAppData';
 import { useRecordsStore } from '../../stores/useReordsStore';
-import { sendTextZoom } from '../../utils/textZoomBridge';
+// 🔥 sendTextZoom 제거
 
 const AdsMain = () => {
-
     const [isMenuOpen, setIsMenuOpen] = useState(false);
-    // const [tab, setTab] = useState("home");
     const [loading, setLoading] = useState(false);
     const [tokenAll, setTokenAll] = useState(0);
     const [tokenValid, setTokenValid] = useState(null);
     const [instaInfo, setInstaInfo] = useState(null);
-    const [appData, setAppData] = useState("")
+    const [appData, setAppData] = useState("");
     const [error, setError] = useState(null);
     const [showSheet, setShowSheet] = useState(false);
 
     const navigate = useNavigate();
     const location = useLocation();
-    // const { storeBusinessNumber } = location.state || {};
     const initialState = location.state || {};
     const storeBusinessNumber = initialState.storeBusinessNumber || localStorage.getItem("store_business_number");
     const [tab, setTab] = useState(initialState.tab || "home");
 
     const { setImageList, getImageList } = useImageListStore();
-
     const today = useMemo(() => format(new Date(), 'yyyy-MM-dd'), []);
     const { setAppData: setAppDataZustand, getAppData } = useMainAppDataStore();
 
     // 기록
     const setRecordsZ = useRecordsStore((s) => s.setRecords);
 
+    const closeMenu = () => { if (isMenuOpen) setIsMenuOpen(false); };
 
-
-    const closeMenu = () => {
-        if (isMenuOpen) {
-            setIsMenuOpen(false);
-        }
-    }
-
-
+    // ✅ 환경 폰트 크기 영향 차단(전역 CSS 주입)
     useEffect(() => {
-        sendTextZoom('fixed', 'ads-main-enter');
-        return () => sendTextZoom('fixed', 'ads-main-exit');
+        const STYLE_ID = 'fix-text-zoom-global';
+        if (!document.getElementById(STYLE_ID)) {
+            const style = document.createElement('style');
+            style.id = STYLE_ID;
+            style.innerHTML = `
+        /* 시스템 글자크기/자동확대 영향 차단 */
+        html, body, #root {
+          -webkit-text-size-adjust: 100% !important;
+          text-size-adjust: 100% !important;
+          /* 일부 기기에서 더 강하게 막고 싶다면 다음 줄의 주석을 해제 */
+          /* -webkit-text-size-adjust: none !important; */
+        }
+      `;
+            document.head.appendChild(style);
+        }
+        return () => {
+            // 페이지 전환 시에도 유지하고 싶으면 제거하지 말고 아래 두 줄 주석 처리
+            // const el = document.getElementById(STYLE_ID);
+            // if (el) el.remove();
+        };
     }, []);
-
-    useEffect(() => {
-        if (tab !== 'home') {
-            sendTextZoom('fixed', `tab-${tab}`);
-        }
-    }, [tab]);
-
-
 
     useEffect(() => {
         const fetchInitialData = async () => {
@@ -68,10 +68,10 @@ const AdsMain = () => {
                 setLoading(true);
 
                 const cachedImageList = getImageList(storeBusinessNumber);
-                const cachedAppData = getAppData(storeBusinessNumber, today)
+                const cachedAppData = getAppData(storeBusinessNumber, today);
                 if (cachedImageList && cachedAppData) {
                     setAppData(cachedAppData);
-                    return
+                    return;
                 }
 
                 const response = await axios.post(
@@ -82,9 +82,8 @@ const AdsMain = () => {
                 const { all_image_list, insta_info, ...appData } = response.data;
 
                 setImageList(storeBusinessNumber, all_image_list);
-                setAppData(appData)
+                setAppData(appData);
                 setAppDataZustand(storeBusinessNumber, today, appData); // ✅ zustand 저장
-
                 setInstaInfo(insta_info);
 
                 const ageDigit = response.data.ai_age[0];
@@ -96,30 +95,27 @@ const AdsMain = () => {
                 localStorage.setItem("aiTitle", aiReco[3]);
                 localStorage.setItem("aiDay", aiReco[4]);
                 localStorage.setItem("aiTime", aiReco[5]);
-                localStorage.setItem("registerTag", response.data.register_tag)
-                localStorage.setItem("customMenu", response.data.custom_menu)
-                localStorage.setItem("store_business_number", storeBusinessNumber)
-                localStorage.setItem("user_id", response.data.user_id)
+                localStorage.setItem("registerTag", response.data.register_tag);
+                localStorage.setItem("customMenu", response.data.custom_menu);
+                localStorage.setItem("store_business_number", storeBusinessNumber);
+                localStorage.setItem("user_id", response.data.user_id);
                 localStorage.setItem("login_provider", response.data.login_provider)
-                localStorage.setItem("roadName", response.data.road_name)
-                localStorage.setItem("storeName", response.data.store_name)
+                localStorage.setItem("roadName", response.data.road_name);
+                localStorage.setItem("storeName", response.data.store_name);
 
             } catch (err) {
                 console.error("❌ 초기 데이터 로드 실패:", err);
-                setError("조회 실패")
+                setError("조회 실패");
             } finally {
                 setLoading(false);
             }
         };
 
-        if (storeBusinessNumber) {
-            fetchInitialData();
-        }
+        if (storeBusinessNumber) fetchInitialData();
     }, [storeBusinessNumber, today, getAppData, getImageList, setAppDataZustand, setImageList]);
 
     useEffect(() => {
         const user_id = localStorage.getItem("user_id");
-
         const fetchToken = async () => {
             try {
                 const tokenResponse = await axios.get(
@@ -133,28 +129,21 @@ const AdsMain = () => {
                 console.error("❌ 토큰 정보 조회 실패:", err);
             }
         };
-
         fetchToken();
     }, []);
 
     // ✅ 최초 한번: 전체 기록 가져오기
     useEffect(() => {
         const userId = localStorage.getItem("user_id");
-
         const sendGenerateRequest = async () => {
             try {
                 const response = await axios.post(
                     `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/get/user/reco`,
                     { userId },
-                    {
-                        headers: {
-                            "Content-Type": "application/json",
-                        },
-                    }
+                    { headers: { "Content-Type": "application/json" } }
                 );
                 const rawRecords = response.data.record || [];
                 const normalized = Array.isArray(rawRecords) ? rawRecords : [rawRecords];
-
                 setRecordsZ(normalized);
             } catch (error) {
                 console.error("자동화 광고 생성 중 오류:", error);
@@ -162,25 +151,19 @@ const AdsMain = () => {
             }
         };
         sendGenerateRequest();
-    }, []);
+    }, [setRecordsZ]);
 
-    // ✅ location.state.tab은 "초기 1회"만 흡수하고 바로 비운다.
+    // ✅ location.state.tab은 "초기 1회"만 흡수하고 바로 비움
     const didHydrateTabFromState = useRef(false);
     useEffect(() => {
         if (didHydrateTabFromState.current) return;
         const incoming = location.state?.tab;
-        if (incoming != null) {
-            setTab(incoming);
-        }
+        if (incoming != null) setTab(incoming);
         didHydrateTabFromState.current = true;
-        // state를 바로 비워서 이후에 탭 덮어쓰지 않도록
         navigate(".", { replace: true, state: null });
-        // 의존성 비움: "초기 1회"만 실행
-    }, []);
-
+    }, [location.state, navigate]);
 
     const handleTabChange = async (newTab) => {
-        // alert(localStorage.getItem("store_business_number"))
         if (newTab === "report") {
             try {
                 const store_business_number = localStorage.getItem("store_business_number");
@@ -188,32 +171,16 @@ const AdsMain = () => {
                     alert("사업자 번호가 없습니다. 다시 로그인 해주세요.");
                     return;
                 }
-
-                const payload = {
-                    store_business_id: store_business_number
-                };
-
+                const payload = { store_business_id: store_business_number };
                 const response = await axios.post(
                     `${process.env.REACT_APP_FASTAPI_REPORT_URL}/report/get/store/uuid`,
                     payload,
-                    {
-                        headers: { 'Content-Type': 'application/json' },
-                    }
+                    { headers: { 'Content-Type': 'application/json' } }
                 );
-
                 const { uuid } = response.data;
                 const REPORT_PATH = `/wizmarket/report/${encodeURIComponent(uuid)}`;
                 const REPORT_URL = `${process.env.REACT_APP_REPORT}${REPORT_PATH}?uuid=${encodeURIComponent(uuid)}`;
-
-                // ✅ Android WebView 환경이면 native로 열기 요청
-                // if (window.Android?.openExternalLink) {
-                //     window.Android.openExternalLink(REPORT_URL);
-                // } else {
-                //     // ✅ 일반 브라우저 환경
-                //     window.open(REPORT_URL, '_blank', 'noopener,noreferrer');
-                // }
                 navigate(`/inapp?url=${encodeURIComponent(REPORT_URL)}`);
-
             } catch (error) {
                 console.error("리포트 열기 실패:", error);
                 alert("리포트 조회 중 오류가 발생했습니다.");
@@ -225,19 +192,24 @@ const AdsMain = () => {
 
     const renderPage = () => {
         switch (tab) {
-            case "home": return <Home
-                appData={appData}
-                imageList={imageList}
-                instaInfo={instaInfo}
-                showSheet={showSheet}
-                setShowSheet={setShowSheet}
-            />;
-            case "reserve": return <Reserve data={appData} />;
-            case "mypage": return <Mypage data={appData} />;
-            default: return <Home />;
+            case "home":
+                return (
+                    <Home
+                        appData={appData}
+                        imageList={imageList}
+                        instaInfo={instaInfo}
+                        showSheet={showSheet}
+                        setShowSheet={setShowSheet}
+                    />
+                );
+            case "reserve":
+                return <Reserve data={appData} />;
+            case "mypage":
+                return <Mypage data={appData} />;
+            default:
+                return <Home />;
         }
     };
-
 
     if (loading) {
         return (
@@ -257,10 +229,18 @@ const AdsMain = () => {
 
     const imageList = getImageList(storeBusinessNumber) || [];
 
-
-
     return (
-        <div onClick={closeMenu} className='min-h-0 overflow-y-auto overscroll-contain h-dvh'>
+        <div
+            onClick={closeMenu}
+            className='min-h-0 overflow-y-auto overscroll-contain h-dvh'
+            // 보수적으로 한 번 더 방어
+            style={{
+                WebkitTextSizeAdjust: '100%',
+                textSizeAdjust: '100%',
+                // 필요시 아래 주석 해제(더 강력)
+                // WebkitTextSizeAdjust: 'none',
+            }}
+        >
             <div className="flex justify-between items-center relative z-100">
                 <AdsHeader
                     data={appData}
@@ -269,12 +249,11 @@ const AdsMain = () => {
                     tab={tab}
                 />
             </div>
-            <div>
 
-            </div>
             <div className='pb-24'>
                 {renderPage()}
             </div>
+
             <div className="fixed bottom-0 left-0 w-full flex gap-4 bg-white border-t">
                 <AdsMenuBar tab={tab} setTab={handleTabChange} data={appData} />
             </div>
