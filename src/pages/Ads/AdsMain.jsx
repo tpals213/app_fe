@@ -100,7 +100,7 @@ const AdsMain = () => {
                 localStorage.setItem("customMenu", response.data.custom_menu)
                 localStorage.setItem("store_business_number", storeBusinessNumber)
                 localStorage.setItem("user_id", response.data.user_id)
-
+                localStorage.setItem("login_provider", response.data.login_provider)
                 localStorage.setItem("roadName", response.data.road_name)
                 localStorage.setItem("storeName", response.data.store_name)
 
