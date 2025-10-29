@@ -17,12 +17,9 @@ function loadImage(src) {
   return new Promise((resolve) => {
     if (!src) return resolve(null);
     const img = new Image();
-    try { img.crossOrigin = "anonymous"; } catch {}
+    try { img.crossOrigin = "anonymous"; } catch { }
     img.onload = () => resolve(img);
-    img.onerror = () => {
-      console.warn("[Template4] image load failed:", src);
-      resolve(null);
-    };
+    img.onerror = () => { console.warn("[Template4] image load failed:", src); resolve(null); };
     img.src = src;
   });
 }
@@ -37,9 +34,9 @@ function drawObjectCover(ctx, img, dx, dy, dw, dh) {
 }
 function safeToDataURL(cvs) {
   try { return cvs.toDataURL("image/jpeg", 0.92); }
-  catch (e1) {
+  catch {
     try { return cvs.toDataURL("image/png"); }
-    catch (e2) { return null; }
+    catch { return null; }
   }
 }
 
@@ -79,26 +76,32 @@ function drawTextFromDOM(ctx, el, containerRect) {
   const letterSpacing = cs.letterSpacing === "normal" ? 0 : px(cs.letterSpacing);
   let lineHeight = cs.lineHeight === "normal" ? 0 : px(cs.lineHeight);
 
+  // padding/border 반영 (content-box 기준 계산)
+  const padL = px(cs.paddingLeft), padR = px(cs.paddingRight);
+  const padT = px(cs.paddingTop), padB = px(cs.paddingBottom);
+  const borL = px(cs.borderLeftWidth), borR = px(cs.borderRightWidth);
+  const borT = px(cs.borderTopWidth), borB = px(cs.borderBottomWidth);
+
   ctx.save();
   ctx.globalAlpha = opacity;
   ctx.fillStyle = color;
   ctx.font = `${fontStyle} ${fontWeight} ${fontSize} ${fontFamily}`;
-  ctx.textBaseline = "alphabetic";
+  ctx.textBaseline = "top";
 
   const r = el.getBoundingClientRect();
   const cx = containerRect.left, cy = containerRect.top;
   const boxLeft = r.left - cx;
   const boxTop = r.top - cy;
-  const boxWidth = r.width;
+  const contentLeft = boxLeft + borL + padL;
+  const contentTop = boxTop + borT + padT;
+  const contentWidth = Math.max(0, r.width - (borL + borR + padL + padR));
 
   const xLeft = boxLeft;
-  const xCenter = boxLeft + boxWidth / 2;
-  const xRight = boxLeft + boxWidth;
+  const xCenter = contentLeft + contentWidth / 2;
+  const xRight = contentLeft + contentWidth;
 
-  const m = ctx.measureText("Mg");
-  const ascent = m.actualBoundingBoxAscent || px(fontSize) * 0.8;
-  const computedLineHeight = lineHeight || Math.max(px(fontSize) * 1.2, ascent * 1.2);
-  let y = boxTop + ascent;
+  const computedLineHeight = lineHeight || Math.max(px(fontSize) * 1.2, px(fontSize) * 1.2);
+  let y = contentTop;
 
   const rawLines = String(text).split(/\n/);
   const lines = [];
@@ -108,7 +111,7 @@ function drawTextFromDOM(ctx, el, containerRect) {
     for (let i = 0; i < words.length; i++) {
       const test = cur ? cur + " " + words[i] : words[i];
       const w = measureWithLetterSpacing(ctx, test, letterSpacing);
-      if (w <= boxWidth) cur = test;
+      if (w <= contentWidth) cur = test;
       else { if (cur) lines.push(cur); cur = words[i]; }
     }
     lines.push(cur);
@@ -132,7 +135,7 @@ async function waitForLayout(el, timeoutMs = 1000) {
     const loop = () => {
       const r = el?.getBoundingClientRect?.();
       if (r && r.width > 1 && r.height > 1) return resolve(r);
-      if (performance.now() - t0 > timeoutMs) return resolve(r || { left:0, top:0, width:W, height:H });
+      if (performance.now() - t0 > timeoutMs) return resolve(r || { left: 0, top: 0, width: W, height: H });
       requestAnimationFrame(loop);
     };
     loop();
@@ -142,14 +145,16 @@ async function waitForLayout(el, timeoutMs = 1000) {
 const Template4 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
   const rootRef = useRef(null);
   const canvasRef = useRef(null);
+  const imgRef = useRef(null);
   const [finalImage, setFinalImage] = useState(null);
 
-  // DOM refs (화면 편집 그대로 유지)
+  // DOM refs
   const headlineRef = useRef(null);
   const bodyRef = useRef(null);
   const storeWrapRef = useRef(null);
   const addrRef = useRef(null);
   const badgeWrapRef = useRef(null);
+  const badgeBgRef = useRef(null);
   const badgeTextRef = useRef(null);
 
   const { editTopText, editBotText, handleTop, handleBot } = useTextExtraction(text);
@@ -192,23 +197,31 @@ const Template4 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     return () => { canceled = true; };
   }, [imageUrl]);
 
-  // ========== 내보내기: 화면과 동일 배치로 캔버스 합성 ==========
+  // ========== 내보내기 ==========
   const exportAsImage = useCallback(async (as = "dataUrl") => {
-    try { if (document.fonts?.ready) await document.fonts.ready; } catch {}
+    try { if (document.fonts?.ready) await document.fonts.ready; } catch { }
 
-    const r = await waitForLayout(rootRef.current);
+    // 기준 rect: 배경 이미지(없으면 root)
+    const rootRect = await waitForLayout(rootRef.current);
+    const imgRect = imgRef.current?.getBoundingClientRect?.();
+    const r = imgRect && imgRect.width > 1 ? imgRect : rootRect;
+
     const viewW = r?.width || W;
     const viewH = r?.height || H;
 
-    const dpr = Math.min(2, Math.max(1, Math.floor(window.devicePixelRatio || 1)));
+    // dpr 반올림 제거
+    const dpr = (window.devicePixelRatio || 1);
     const cvs = document.createElement("canvas");
     const ctx = cvs.getContext("2d");
     cvs.width = W * dpr; cvs.height = H * dpr;
-    const scale = W / viewW;
-    ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+    const scaleX = W / viewW;
+    const scaleY = H / viewH;
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.scale(scaleX, scaleY);
     ctx.imageSmoothingEnabled = true;
 
-    // 1) 베이스(미리보기 스냅샷 또는 폴백 재합성)
+    // 1) 베이스
     if (finalImage) {
       const base = await loadImage(finalImage);
       ctx.clearRect(0, 0, viewW, viewH);
@@ -220,11 +233,11 @@ const Template4 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
       ctx.clearRect(0, 0, viewW, viewH);
       ctx.fillStyle = "#6A57FF"; ctx.fillRect(0, 0, viewW, viewH);
       drawObjectCover(ctx, main, 0, 0, viewW, viewH);
-      if (top) ctx.drawImage(top, 0, 0, viewW, (415/1024)*viewW);
-      if (bottom) ctx.drawImage(bottom, 0, (970/1792)*viewH, viewW, (822/1792)*viewH);
+      if (top) ctx.drawImage(top, 0, 0, viewW, (415 / 1024) * viewW);
+      if (bottom) ctx.drawImage(bottom, 0, (970 / 1792) * viewH, viewW, (822 / 1792) * viewH);
     }
 
-    // 2) 그라디언트(저장물에도 반영)
+    // 2) 그라디언트
     {
       const topGradH = Math.round(viewH * 0.4324);
       const gTop = ctx.createLinearGradient(0, 0, 0, topGradH);
@@ -243,45 +256,35 @@ const Template4 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
       ctx.fillRect(0, btmY, viewW, btmH);
     }
 
-    // 3) 배지(배경박스 + 텍스트) 복제
-    if (badgeWrapRef.current) {
-      const br = badgeWrapRef.current.getBoundingClientRect();
-      const pr = r;
-      const x = br.left - pr.left;
-      const y = br.top  - pr.top;
-      // 배지 배경(단색)
+    // 배지 배경
+    if (badgeBgRef.current) {
+      const br = badgeBgRef.current.getBoundingClientRect();
+      const x = br.left - r.left;      // ✅ r 기준
+      const y = br.top - r.top;
       ctx.fillStyle = "#09C5FE";
       ctx.fillRect(x, y, br.width, br.height);
-      // 배지 텍스트
-      if (badgeTextRef.current) {
-        drawTextFromDOM(ctx, badgeTextRef.current, r);
-      }
     }
 
-    // 4) 헤드라인/본문/주소 DOM 텍스트 복제
+    // 배지 텍스트 / 일반 텍스트
+    drawTextFromDOM(ctx, badgeTextRef.current, r);
     drawTextFromDOM(ctx, headlineRef.current, r);
     drawTextFromDOM(ctx, bodyRef.current, r);
     drawTextFromDOM(ctx, addrRef.current, r);
 
-    // 5) 스토어명 줄별 복제 + 상/하단 라인
+    // 스토어명 라인
     if (storeWrapRef.current) {
       const spans = storeWrapRef.current.querySelectorAll("span");
-      if (spans.length > 0) {
-        // 각각 span 텍스트를 현재 위치/스타일로 캔버스에 그림
-        spans.forEach((span) => drawTextFromDOM(ctx, span, r));
-        // 첫 줄 상단, 마지막 줄 하단 border 라인 재현
-        const firstRect = spans[0].getBoundingClientRect();
-        const lastRect  = spans[spans.length - 1].getBoundingClientRect();
-        ctx.strokeStyle = "#FFFFFF";
-        ctx.lineWidth = 1;
-        // 화면에서 중앙 정렬로 보이므로 span 너비 기준으로 중앙선에 맞춰 그림
-        const lineLeft  = firstRect.left - r.left;
-        const lineRight = firstRect.right - r.left;
-        const topY = firstRect.top - r.top;
-        const botY = lastRect.bottom - r.top;
-        ctx.beginPath(); ctx.moveTo(lineLeft,  topY); ctx.lineTo(lineRight, topY); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(lineLeft,  botY); ctx.lineTo(lineRight, botY); ctx.stroke();
-      }
+      spans.forEach((span, idx) => {
+        drawTextFromDOM(ctx, span, r);
+        const rect = span.getBoundingClientRect();
+        const left = rect.left - r.left;
+        const right = rect.right - r.left;
+        const topY = rect.top - r.top;
+        const botY = rect.bottom - r.top;
+        ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 1;
+        if (idx === 0) { ctx.beginPath(); ctx.moveTo(left, topY); ctx.lineTo(right, topY); ctx.stroke(); }
+        if (idx === spans.length - 1) { ctx.beginPath(); ctx.moveTo(left, botY); ctx.lineTo(right, botY); ctx.stroke(); }
+      });
     }
 
     // 6) toDataURL
@@ -308,13 +311,13 @@ const Template4 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
 
   // ===== RN에서 호출할 API =====
   useEffect(() => {
-      const key = "template_event_4to7_4";
-      if (!window.__templateExports) window.__templateExports = {};
-      window.__templateExports[key] = exportAsImage;
-      return () => { delete window.__templateExports[key]; };
-    }, [exportAsImage]);
+    const key = "template_event_4to7_4";
+    if (!window.__templateExports) window.__templateExports = {};
+    window.__templateExports[key] = exportAsImage;
+    return () => { delete window.__templateExports[key]; };
+  }, [exportAsImage]);
 
-  // ===== 렌더 (DOM 위치 계산은 기존 % 식 그대로 유지) =====
+  // ===== 렌더 =====
   return (
     <div
       id="template_event_4to7_4"
@@ -324,6 +327,7 @@ const Template4 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
     >
       {finalImage ? (
         <img
+          ref={imgRef}
           src={finalImage}
           alt="Template 4"
           className="absolute inset-0 w-full h-full object-cover select-none pointer-events-none"
@@ -343,9 +347,9 @@ const Template4 = ({ imageUrl, text, storeName, roadName, isCaptured }) => {
         style={{ background: "linear-gradient(0deg, rgba(0, 0, 0, 0.8) 0%, rgba(41, 41, 41, 0) 100%)" }}
       />
 
-      {/* 상단 배지 (배경+텍스트 모두 export에 반영됨) */}
+      {/* 상단 배지 */}
       <div ref={badgeWrapRef} className="absolute top-[64.22%] left-[10%]">
-        <div className="px-1.5 flex items-center justify-center" style={{ background:"#09C5FE" }}>
+        <div ref={badgeBgRef} className="px-1.5 flex items-center justify-center" style={{ background: "#09C5FE" }}>
           <p
             ref={badgeTextRef}
             className="text-white text-center font-pretendard font-normal leading-[16px]"
