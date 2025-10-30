@@ -48,7 +48,7 @@ const AdsNotice = () => {
         if (fromTab === "mypage") {
             navigate("/ads/main", { state: { storeBusinessNumber : storeBusinessNumber, tab: "mypage" } });
         } else {
-            navigate(-1); // home에서 온 경우는 그냥 뒤로가기
+            navigate("/ads/main", { state: { storeBusinessNumber : storeBusinessNumber }}); // home에서 온 경우는 그냥 뒤로가기
         }
     };
 
