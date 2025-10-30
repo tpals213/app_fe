@@ -33,6 +33,7 @@ export default function ManualMarketingGallery() {
     const [selectedBgPrompt, setSelectedBgPrompt] = useState("");
     const [selectedFilter, setSelectedFilter] = useState("");
     const [activeSheet, setActiveSheet] = useState(null);
+    const [titleChosen, setTitleChosen] = useState(false);
 
     const [customText, setCustomText] = useState("");
     const [styleMsg, setStyleMsg] = useState(false);
@@ -137,7 +138,7 @@ export default function ManualMarketingGallery() {
                 try { postToApp({ type: "OPEN_IMAGE_PICKER", payload: { at: Date.now(), reason: "fallback_fire" } }); } catch { }
                 // 아주 옛날 외주 브리지 호환
                 try { window.Android?.openGallery?.(); } catch { }
-            }, 1000);
+            }, 300);
             return () => clearTimeout(t);
         }
 
@@ -146,7 +147,7 @@ export default function ManualMarketingGallery() {
             try {
                 fileInputRef.current?.click();
             } catch { }
-        }, 200);
+        }, 300);
         return () => clearTimeout(t);
     }, [isAndroidRN]);
 
@@ -209,6 +210,7 @@ export default function ManualMarketingGallery() {
             setStyleMsg(true);
             setSelectedChannel(channelMap[channel] || "홍보채널");
             setSelectedTitle(titleMap[title] || "맞춤주제");
+            setTitleChosen(true); // 주제 선택됨 처리 (맞춤주제 + customText 빈칸도 OK
             setSelectedStyle(styleMap[style] || "스타일");
             setSelectedAge(ageMap[age] || "대상고객");
             setLoading(false);
@@ -218,7 +220,8 @@ export default function ManualMarketingGallery() {
     const isAllSelected = ![
         !imageFile,
         selectedChannel === "홍보채널",
-        selectedTitle === "맞춤주제",
+        // selectedTitle === "맞춤주제",
+        !titleChosen,
         selectedAge === "대상고객",
         selectedStyle === "스타일",
     ].some(Boolean);
@@ -347,6 +350,7 @@ export default function ManualMarketingGallery() {
                         onSelect={(val, text) => {
                             setSelectedTitle(val);
                             if (typeof text === "string") setCustomText(text);
+                            setTitleChosen(true);  // 주제 선택됨(맞춤주제 포함, customText는 비어도 O)
                             setActiveSheet(null);
                         }}
                         onClose={() => setActiveSheet(null)}
