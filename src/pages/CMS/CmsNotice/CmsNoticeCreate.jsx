@@ -134,12 +134,10 @@ const CmsNoticeCreate = () => {
                 ? `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/edit/notice/${noticeId}`
                 : `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/create/notice`;
 
-            console.log('POST CT =', axios.defaults.headers?.post?.['Content-Type']);
-            console.log('COMMON CT =', axios.defaults.headers?.common?.['Content-Type']);
             await axios.post(url, form, {
                 headers: { 'Content-Type': undefined },
                 transformRequest: [(data) => data],
-                timeout: 15000,
+                timeout: 60000,
             });
 
             // if (isEdit) {
