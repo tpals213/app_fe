@@ -6,7 +6,7 @@ import "./../../../styles/drag.css";
 import "../../../styles/templateFont.css"
 import AdsMarketingMenu from './detailComponents/AdsMarketingMenu';
 import AdsMainBottomSheet from './BottomSheet/AdsMainBottomSheet';
-import AdsHeaderImage from "../../../assets/components/AdsHeaderImage"
+import AdsHeaderImage from "../../../assets/components/AdsHeaderImage2"
 import { useNavigate } from "react-router-dom";
 import PortalModal from "./detailComponents/PortalModal"
 import AdsRecords from "./detailComponents/AdsRecords";
