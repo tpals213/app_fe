@@ -32,7 +32,6 @@ const AdsHeader = ({ imageList, data }) => {
         2: "인스타그램 스토리",
         3: "인스타그램 피드",
         4: "네이버 블로그",
-        6: "네이버 밴드",
     };
 
     const aiStyleMap = {
@@ -122,11 +121,7 @@ const AdsHeader = ({ imageList, data }) => {
             return;
         }
 
-        navigate(`/auto/marketing/prompt/loading`, {
-            state: {
-                data: data,
-            },
-        });
+        navigate(`/manual/marketing/ai`, { state: data })
     };
 
     const handleTabChange = async () => {
@@ -166,13 +161,13 @@ const AdsHeader = ({ imageList, data }) => {
             <div className="">
                 <Swiper
                     modules={[Pagination]}
-                    
+
                     loop={mergedImageList.length > 1}
                     slidesPerView={"auto"}
                     centeredSlides
                     centeredSlidesBounds
 
-                    watchSlidesProgress     
+                    watchSlidesProgress
 
                     onSlideChange={(swiper) => setActiveIndex(swiper.realIndex)}
                     className="mySwiper w-full relative overflow-visible" // ✅ 비율 고정
@@ -306,7 +301,7 @@ const AdsHeader = ({ imageList, data }) => {
                                                 className="cursor-pointer border-2 border-white rounded-xl px-8 py-2 flex items-center"
                                             >
                                                 <span className="text-white font-bold">
-                                                    광고 만들기
+                                                    AI 마케팅하기
                                                 </span>
                                                 <img
                                                     src={AI}
