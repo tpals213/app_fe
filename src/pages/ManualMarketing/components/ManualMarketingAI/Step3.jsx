@@ -44,6 +44,8 @@ const Step3 = ({ data, updateData, aiChannel, onNext, onBack, onHome }) => {
       updateData({ channel: "카카오톡" });
     } else if (aiChannel === "4") {
       updateData({ channel: "블로그" });
+    } else if (aiChannel === "6") {
+      updateData({ channel: "네이버밴드" });
     } else if (aiChannel === "3") {
       updateData({ channel: "인스타그램", subChannel: "게시물 피드" });
     } else {
@@ -78,7 +80,7 @@ const Step3 = ({ data, updateData, aiChannel, onNext, onBack, onHome }) => {
           const isInstagramReco = [2, 3].includes(channelNum) && ch === "인스타그램";
           const isBlog = channelNum === 4 && ch === "블로그";
           // const isSMS = channelNum === 5 && ch === "문자메시지";
-          // const isBand = channelNum === 6 && ch === "네이버밴드";
+          const isBand = channelNum === 6 && ch === "네이버밴드";
           // const isX = channelNum === 7 && ch === "X(트위터)";
 
           return (

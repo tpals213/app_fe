@@ -3,12 +3,14 @@ const MAP = {
   '인스타그램': 'INSTAGRAM',
   '인스타 스토리': 'INSTAGRAM_STORIES',
   '카카오톡': 'KAKAO',
+  '네이버 밴드': 'BAND'
 };
 
 const MAP_NUM = {
   '1': 'KAKAO',
   '2': 'INSTAGRAM_STORIES',
   '3': 'INSTAGRAM',
+  '6': 'BAND'
 };
 
 export default function platformFromChannel(ch) {

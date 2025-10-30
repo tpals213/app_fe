@@ -42,6 +42,8 @@ const Event4 = ({ data, updateData, aiChannel, onNext, onBack, onHome }) => {
       updateData({ channel: "카카오톡" });
     } else if (aiChannel === "4") {
       updateData({ channel: "블로그" });
+    } else if (aiChannel === "6") {
+      updateData({ channel: "네이버밴드" });
     } else if (aiChannel === "3") {
       updateData({ channel: "인스타그램", subChannel: "게시물 피드" });
     } else {
@@ -75,10 +77,11 @@ const Event4 = ({ data, updateData, aiChannel, onNext, onBack, onHome }) => {
           const isKakaoReco = channelNum === 1 && ch === "카카오톡";
           const isInstagramReco = [2, 3].includes(channelNum) && ch === "인스타그램";
           const isBlog = channelNum === 4 && ch === "블로그";
+          const isBand = channelNum === 6 && ch === "네이버밴드";
 
           return (
             <div key={ch} className="w-[22%] flex flex-col items-center relative">
-              {(isKakaoReco || isInstagramReco || isBlog) && (
+              {(isKakaoReco || isInstagramReco || isBlog || isBand) && (
                 <div className="absolute -top-2 left-1/2 -translate-x-1/2 -translate-y-full z-10">
                   <div className="bg-[#7864F9] text-white text-[10px] font-bold px-3 py-0.5 rounded-full whitespace-nowrap">
                     AI추천

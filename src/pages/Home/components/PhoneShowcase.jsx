@@ -373,7 +373,7 @@ const PhoneShowcase = () => {
                                     홍보용 이미지를 자동으로 만들고, 바로 업로드 해보세요.
                                 </p>
                                 <div className="mt-5 flex flex-wrap gap-2.5">
-                                    {["인스타그램", "블로그", "카페/밴드", "카카오톡"].map((pill) => (
+                                    {["인스타그램", "블로그", "카페/밴드", "네이버밴드", "카카오톡"].map((pill) => (
                                         <span key={pill} className="px-3 py-1.5 rounded-full text-xs md:text-sm bg-violet-50 text-violet-700 border border-violet-100">
                                             {pill}
                                         </span>

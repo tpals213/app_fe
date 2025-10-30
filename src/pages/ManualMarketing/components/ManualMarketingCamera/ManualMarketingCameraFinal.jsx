@@ -4,6 +4,7 @@ import Bar from "../../../../assets/image/auto/timelinebar.png";
 import Kakao from "../../../../assets/image/sns/kakao.png";
 import Feed from "../../../../assets/image/sns/feed.png";
 import Story from "../../../../assets/image/sns/story.png";
+import Band from "../../../../assets/image/sns/band.png";
 
 
 const ManualMarketingCameraFinal = () => {
@@ -23,13 +24,15 @@ const ManualMarketingCameraFinal = () => {
     const channelMap = {
         "1": "카카오톡",
         "2": "인스타그램 스토리",
-        "3": "인스타그램"
+        "3": "인스타그램", 
+        "6": "네이버밴드",
     }
 
     const channelIconMap = {
         "1": Kakao,
         "2": Story,
         "3": Feed,
+        "6": Band,
     };
 
 

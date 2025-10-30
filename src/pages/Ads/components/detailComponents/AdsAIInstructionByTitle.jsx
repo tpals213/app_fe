@@ -17,7 +17,7 @@ const AdsAIInstructionByTitle = ({ useOption, title, setGptRole }) => {
     };
 
     const isSquareTemplate = (option) => {
-        return ["인스타그램 피드"].includes(option);
+        return ["인스타그램 피드", "네이버 밴드"].includes(option);
     };
 
     // useOption이 특정 값인지 확인하는 함수

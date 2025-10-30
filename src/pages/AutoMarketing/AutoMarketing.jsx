@@ -11,6 +11,7 @@ const channelMap = {
     1: "카카오톡",
     2: "인스타스토리",
     3: "인스타포스팅",
+    6: "네이버밴드"
 };
 
 const titleMap = {

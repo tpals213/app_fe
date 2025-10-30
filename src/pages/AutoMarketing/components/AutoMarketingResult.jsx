@@ -78,7 +78,7 @@ const AutoMarketingResult = () => {
     const imageSrc = `data:image/png;base64,${origin_image?.[0]}`;
     const [weekday, setWeekday] = useState('');
     const [isLoading, setIsLoading] = useState(false)
-    const [checkedBox, setCheckedBox] = useState(false);
+    const [checkedBox] = useState(false);
     const [sharePending, setSharePending] = useState(false);
     const { fullDate, onlyDate, onlyTime } = useFormattedDateOnce();
     const captureImageFromTemplate = useTemplateCapture({

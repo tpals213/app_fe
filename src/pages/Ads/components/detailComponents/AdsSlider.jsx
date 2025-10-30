@@ -119,7 +119,7 @@ const AdsSlider = ({ imageTemplateList, content, title, useOption, checkImages, 
 
     if (["1", "인스타스토리", "스토리", "카카오톡", "2"].includes(normalizedUseOption)) {
       useOptionPath = "4to7";
-    } else if (["3", "인스타그램", "인스타", "피드"].includes(normalizedUseOption)) {
+    } else if (["3", "인스타그램", "인스타", "피드", "네이버 밴드", "밴드", "네이버밴드", "6"].includes(normalizedUseOption)) {
       useOptionPath = "1to1";
     }
 

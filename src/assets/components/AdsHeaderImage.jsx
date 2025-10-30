@@ -32,6 +32,7 @@ const AdsHeader = ({ imageList, data }) => {
         2: "인스타그램 스토리",
         3: "인스타그램 피드",
         4: "네이버 블로그",
+        6: "네이버 밴드",
     };
 
     const aiStyleMap = {

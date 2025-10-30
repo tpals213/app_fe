@@ -5,6 +5,7 @@ import Kakao from "../../assets/image/sns/kakao.png";
 import Feed from "../../assets/image/sns/feed.png";
 import Story from "../../assets/image/sns/story.png";
 import blog from "../../assets/image/sns/blog.png";
+import band from "../../assets/image/sns/band.png";
 import axios from "axios";
 
 const ManualMarketingFinal = () => {
@@ -17,6 +18,7 @@ const ManualMarketingFinal = () => {
         "2": "인스타그램 스토리",
         "3": "인스타그램 피드",
         "4": "네이버 블로그",
+        "6": "네이버 밴드"
     };
 
     const channelIconMap = {
@@ -24,6 +26,7 @@ const ManualMarketingFinal = () => {
         "2": Story,
         "3": Feed,
         "4": blog,
+        "6": band,
     };
 
     const titleNameMap = {

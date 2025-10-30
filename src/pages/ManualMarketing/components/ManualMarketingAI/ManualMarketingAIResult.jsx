@@ -42,7 +42,7 @@ const themeLabelMap = { "1": "매장홍보", "2": "상품소개", "3": "이벤�
 const ManualMarketingAIResult = () => {
     const { state } = useLocation();
     const navigate = useNavigate();
-    const [checkedBox, setCheckedBox] = useState(false);
+    const [checkedBox] = useState(false);
 
     // 글로벌 기록 스토어 저장용
     const addRecord = useRecordsStore((s) => s.addRecord);

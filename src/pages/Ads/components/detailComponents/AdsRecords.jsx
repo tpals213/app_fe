@@ -5,6 +5,7 @@ import { useRecordsStore } from "../../../../stores/useReordsStore";
 import kakao_mini from "../../../../assets/icons/Channel/kakao_mini.svg";
 import feed_mini from "../../../../assets/icons/Channel/feed_mini.svg";
 import story_mini from "../../../../assets/icons/Channel/story_mini.svg";
+import band_mini from "../../../../assets/image/sns/band_mini.png";
 
 const titleMap = {
   1: "매장 홍보",
@@ -18,7 +19,7 @@ const channelBadge = {
   2: { label: "인스타 스토리", icon: story_mini },
   3: { label: "인스타 피드", icon: feed_mini },
   4: { label: "블로그", icon: null },
-  5: { label: "밴드", icon: null },
+  6: { label: "밴드", icon: band_mini },
 };
 
 // 날짜 파싱 유틸
