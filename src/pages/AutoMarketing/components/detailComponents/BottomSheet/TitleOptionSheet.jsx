@@ -86,7 +86,8 @@ const TitleOptionSheet = ({ data, selected, onClose, recommended, onSelect, deta
 
 
     return (
-        <div className="p-2 flex-1 overflow-y-auto overscroll-contain pb-4">
+        <div className="pb-2 flex-1 overflow-y-auto overscroll-contain"
+             style={{ WebkitOverflowScrolling: "touch", paddingBottom: "calc(env(safe-area-inset-bottom) + 66px)" }}>
             <h2 className="text-2xl font-bold pb-8">맞춤 주제 선택</h2>
             {/* <div className="pb-8 text-sm text-gray-700 leading-tight">
                 <p>이번 콘텐츠의 주제를 선택해주세요. 선택하신 목적에 따라 문구와 이미지 톤이 달라집니다.</p>
@@ -249,7 +250,7 @@ const TitleOptionSheet = ({ data, selected, onClose, recommended, onSelect, deta
                 <p className="text-sm">{adText.length} / 100자 이내</p>
             </div>
 
-            <div className="flex justify-end pb-6">
+            <div className="mt-3 flex justify-end">
                 <button
                     onClick={genMarketingCopy}
                     className="bg-[#7864F9] text-white rounded-xl px-4 py-2 w-[180px] flex justify-center items-center"

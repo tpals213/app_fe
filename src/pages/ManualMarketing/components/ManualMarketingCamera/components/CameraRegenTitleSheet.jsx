@@ -134,7 +134,8 @@ const CameraRegenTitleSheet = ({ open, onOpenChange, value, onSelect, aiTitle, c
                         animate={{ y: 0 }}
                         exit={{ y: "100%" }}
                         transition={{ duration: 0.3 }}
-                        className="fixed bottom-0 left-0 right-0 bg-white rounded-t-2xl p-6 z-60 shadow-2xl h-[70vh] flex-1 overflow-y-auto overscroll-contain pb-4"
+                        className="fixed bottom-0 left-0 right-0 bg-white rounded-t-2xl p-6 z-60 shadow-2xl h-[70vh] flex-1 overflow-y-auto overscroll-contain"
+                        style={{ WebkitOverflowScrolling: "touch", paddingBottom: "calc(env(safe-area-inset-bottom) + 66px)" }}
                     >
                         <h3 className="text-lg font-bold">맞춤 주제 선택</h3>
                         {/* <p className="text-sm text-gray-500 pb-6">

@@ -85,7 +85,8 @@ const CameraTitleOptionSheet = ({ selected, aiRecommended, customText, setCustom
 
 
     return (
-        <div className="flex-1 overflow-y-auto overscroll-contain pb-4">
+        <div className="flex-1 overflow-y-auto overscroll-contain pb-4"
+             style={{ WebkitOverflowScrolling: "touch", paddingBottom: "calc(env(safe-area-inset-bottom) + 66px)" }}>
             <h2 className="text-xl font-bold pb-12">맞춤 주제 선택</h2>
             <div className="flex flex-wrap gap-2">
                 {titleOptions.map((title) => {

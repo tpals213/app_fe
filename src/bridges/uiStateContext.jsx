@@ -49,38 +49,67 @@ export function UIStateProvider({ children }) {
   const [needsConfirm, setNeedsConfirm] = useState(false);
 
   // 🔒 바텀시트/모달 열리면 배경 스크롤 잠그고, 닫히면 복원
-    const scrollYRef = useRef(0);
-    useEffect(() => {
-        const lock = bottom.open || modal.open;  // 필요하면 || needsConfirm 포함
-        const body = document.body;
+  useEffect(() => {
+      const lock = bottom.open || modal.open || needsConfirm;
+      const body = document.body;
+      const html = document.documentElement;
 
-        if (lock) {
-            scrollYRef.current = window.scrollY || 0;
-            const original = {
-                position: body.style.position,
-                top: body.style.top,
-                overflow: body.style.overflow,
-                width: body.style.width,
-            };
-            body.dataset._lock = JSON.stringify(original);
-            body.style.position = "fixed";
-            body.style.top = `-${scrollYRef.current}px`;
-            body.style.overflow = "hidden";
-            body.style.width = "100%";
-        } else {
-            // 복원
-            const saved = body.dataset._lock;
-            if (saved) {
-                const original = JSON.parse(saved);
-                body.style.position = original.position || "";
-                body.style.top = original.top || "";
-                body.style.overflow = original.overflow || "";
-                body.style.width = original.width || "";
-                delete body.dataset._lock;
-                window.scrollTo(0, scrollYRef.current);
-            }
-        }
-    }, [bottom.open, modal.open]);
+      if (lock) {
+          // 1) 현재 스크롤 Y 저장
+          const scrollY = window.scrollY || html.scrollTop || 0;
+
+          // 2) 최초 잠금일 때만 스냅샷 저장
+          if (!body.dataset._lock_snapshot) {
+              const snapshot = {
+                  position: body.style.position,
+                  top: body.style.top,
+                  left: body.style.left,
+                  right: body.style.right,
+                  width: body.style.width,
+                  overflow: body.style.overflow,
+                  overscrollBehavior: body.style.overscrollBehavior,
+                  paddingRight: body.style.paddingRight,
+              };
+              body.dataset._lock_snapshot = JSON.stringify(snapshot);
+
+              // 3) 스크롤바 보정(레이아웃 흔들림 방지)
+              const hasVScroll = window.innerWidth > html.clientWidth;
+              const scrollbarWidth = hasVScroll ? (window.innerWidth - html.clientWidth) : 0;
+              if (scrollbarWidth > 0) {
+                  body.style.paddingRight = `${scrollbarWidth}px`;
+              }
+
+              // 4) 잠금 적용
+              body.style.position = "fixed";
+              body.style.top = `-${scrollY}px`;
+              body.style.left = "0";
+              body.style.right = "0";
+              body.style.width = "100%";
+              body.style.overflow = "hidden";
+              body.style.overscrollBehavior = "contain"; // iOS 체이닝/탄성 완화
+          }
+      } else {
+          // 🔓 복원 (스냅샷이 있을 때만)
+          if (body.dataset._lock_snapshot) {
+              const snapshot = JSON.parse(body.dataset._lock_snapshot);
+              delete body.dataset._lock_snapshot;
+
+              // 현재 top에서 정확한 복구값 계산(음수 문자열 안전)
+              const y = Math.abs(parseInt(body.style.top || "0", 10)) || 0;
+
+              body.style.position = snapshot.position || "";
+              body.style.top = snapshot.top || "";
+              body.style.left = snapshot.left || "";
+              body.style.right = snapshot.right || "";
+              body.style.width = snapshot.width || "";
+              body.style.overflow = snapshot.overflow || "";
+              body.style.overscrollBehavior = snapshot.overscrollBehavior || "";
+              body.style.paddingRight = snapshot.paddingRight || "";
+
+              window.scrollTo(0, y);
+          }
+      }
+  }, [bottom.open, modal.open, needsConfirm]);
 
   // 페이지 뒤로가기 핸들러
   const pageBackHandlersRef = useRef(new Set());
