@@ -137,7 +137,7 @@ const CmsNoticeCreate = () => {
             await axios.post(url, form, {
                 headers: { 'Content-Type': undefined },
                 transformRequest: [(data) => data],
-                timeout: 60000,
+                timeout: 15000,
             });
 
             // if (isEdit) {
