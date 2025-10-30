@@ -51,7 +51,7 @@ const CmsNoticeCreate = () => {
         try {
             setLoading(true);
             setError("");
-            const { data } = await axios.get(`${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/get/notice/${noticeId}`, { params: { admin: true}});
+            const { data } = await axios.get(`${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/get/notice/${noticeId}`, { params: { admin: true } });
             if (!data || data.notice_no == null) {
                 setError("공지사항을 찾을 수 없습니다.");
                 return;
@@ -90,7 +90,7 @@ const CmsNoticeCreate = () => {
         setRemoved(false);
         setExistingFile("");
     };
-        
+
     useEffect(() => {
         if (!file) {
             setPreviewUrl("");
@@ -100,12 +100,12 @@ const CmsNoticeCreate = () => {
         setPreviewUrl(url);
         return () => URL.revokeObjectURL(url); // 메모리 누수 방지
     }, [file]);
-    
+
     const handleFileClear = () => {
         setFile(null);
         setPreviewUrl("");
         setRemoved(true);
-         setExistingFile("");
+        setExistingFile("");
         if (fileInputRef.current) fileInputRef.current.value = "";
     };
 
@@ -129,26 +129,29 @@ const CmsNoticeCreate = () => {
             } else if (isEdit && removed) {
                 form.append("remove_file", "true"); // 파일 삭제 의도만 전달 (유지/삭제 구분)
             };
-            
+
             const url = isEdit
                 ? `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/edit/notice/${noticeId}`
                 : `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/create/notice`;
 
-                await axios.post(url, form);
+            await axios.post(url, form, {
+                headers: { 'Content-Type': undefined },
+            });
+
             // if (isEdit) {
-                // 수정
-                // await axios.post(`${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/edit/notice/${noticeId}`, {
-                //     notice_no: Number(noticeId),
-                //     notice_title: title.trim(),
-                //     notice_content: content.trim()
-                // });
+            // 수정
+            // await axios.post(`${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/edit/notice/${noticeId}`, {
+            //     notice_no: Number(noticeId),
+            //     notice_title: title.trim(),
+            //     notice_content: content.trim()
+            // });
             //     await axios.post(`${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/edit/notice/${noticeId}`, form);
             // } else {
-                // 등록
-                // await axios.post(`${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/create/notice`, {
-                //     notice_title: title.trim(),
-                //     notice_content: content.trim()
-                // });
+            // 등록
+            // await axios.post(`${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/create/notice`, {
+            //     notice_title: title.trim(),
+            //     notice_content: content.trim()
+            // });
             //     await axios.post(`${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/create/notice`, form);
             // }
 
@@ -284,8 +287,8 @@ const CmsNoticeCreate = () => {
                                         {(previewUrl || (existingFile && !file && !removed)) && (
                                             <div className="pt-2">
                                                 <img src={previewUrl || `${process.env.REACT_APP_FASTAPI_ADS_URL}${existingFile}`} alt="첨부 미리보기"
-                                                className="max-h-40 rounded border" />    
-                                            </div>                                            
+                                                    className="max-h-40 rounded border" />
+                                            </div>
                                         )}
                                     </div>
 
@@ -315,19 +318,21 @@ const CmsNoticeCreate = () => {
                                     onClose={() => {
                                         setOpenAlert(false);
                                         if (alertMsg && (alertMsg.includes("등록") || alertMsg.includes("수정") || alertMsg.includes("삭제"))) {
-                                        handleGoToList();
+                                            handleGoToList();
                                         }
                                     }}
                                     buttons={[
-                                        { label: "확인", intent: "primary", autoFocus: true, onClick: () => {
-                                            setOpenAlert(false);
-                                            if (alertMsg && (alertMsg.includes("등록") || alertMsg.includes("수정") || alertMsg.includes("삭제"))) {
-                                            handleGoToList();
+                                        {
+                                            label: "확인", intent: "primary", autoFocus: true, onClick: () => {
+                                                setOpenAlert(false);
+                                                if (alertMsg && (alertMsg.includes("등록") || alertMsg.includes("수정") || alertMsg.includes("삭제"))) {
+                                                    handleGoToList();
+                                                }
                                             }
-                                        }}
+                                        }
                                     ]}
                                 />
-    
+
                                 {/* 이탈 확인 */}
                                 <ConfirmModal
                                     open={openLeave}
