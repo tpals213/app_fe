@@ -25,6 +25,13 @@ const MyRecord = () => {
         }
     });
 
+    // 채널 필터 후 최신순 정렬
+    const sortedRecords = [...(filteredRecords || [])].sort((a, b) => {
+        const ta = new Date(a?.start_date || 0).getTime();
+        const tb = new Date(b?.start_date || 0).getTime();
+        return tb - ta; // 최근(큰 값) 먼저
+    });
+
     const goMypage = () => {
       navigate("/ads/main", { state: { tab: "mypage" } });
     };
@@ -65,7 +72,7 @@ const MyRecord = () => {
 
             {/* 이미지 그리드 */}
             <div className="grid grid-cols-3 pt-4">
-                {filteredRecords.map((item, index) => (
+                {sortedRecords.map((item, index) => (
                     <div
                         key={index}
                         className="relative w-full aspect-square overflow-hidden"
