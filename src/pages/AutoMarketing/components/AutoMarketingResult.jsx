@@ -281,12 +281,12 @@ const AutoMarketingResult = () => {
             setIsLoading(false);
             return;
         }
-        if (!templateElement) {
-            console.log(key);
-            alert("템플릿 요소를 찾을 수 없습니다.");
-            setIsLoading(false);
-            return;
-        }
+        // if (!templateElement) {
+        //     console.log(key);
+        //     alert("템플릿 요소를 찾을 수 없습니다.");
+        //     setIsLoading(false);
+        //     return;
+        // }
 
 
 
@@ -309,8 +309,9 @@ const AutoMarketingResult = () => {
             imageData = await captureImageFromTemplate(index, titlePath, useOptionPath);
         }
 
-
-
+        if (index === 0) {
+            imageData = imageSrc; // 이미 data:image/png;base64, ... 형식
+        }
 
 
 

@@ -320,12 +320,12 @@ const ManualMarketingAIResult = () => {
                 setIsLoading(false);
                 return;
             }
-            if (!templateElement) {
-                console.log(key);
-                alert("템플릿 요소를 찾을 수 없습니다.");
-                setIsLoading(false);
-                return;
-            }
+            // if (!templateElement) {
+            //     console.log(key);
+            //     alert("템플릿 요소를 찾을 수 없습니다.");
+            //     setIsLoading(false);
+            //     return;
+            // }
 
             // 3) 이미지 생성: exporter 우선, 없으면 기존 캡처 함수 폴백
             let imageData;
@@ -344,6 +344,10 @@ const ManualMarketingAIResult = () => {
                 console.error("exporter/capture 실패:", e);
                 // 최종 폴백 한 번 더 시도
                 imageData = await captureImageFromTemplate(index, titlePath, useOptionPath);
+            }
+
+            if (index === 0) {
+                imageData = imageSrc; // 이미 data:image/png;base64, ... 형식
             }
 
             if (!imageData) {
