@@ -87,8 +87,15 @@ export default function AdsRegister() {
   }, []);
 
   const goToMain = () => {
-    localStorage.setItem("store_business_number", storeBusinessNumber)
-    navigate("/ads/main", { replace: true, state: { storeBusinessNumber } });
+    if (storeBusinessNumber) {
+      localStorage.setItem("store_business_number", storeBusinessNumber)
+      navigate("/ads/main", { replace: true, state: { storeBusinessNumber } })
+    } else {
+      navigate("/ads/main", {
+        replace: true,
+        state: { storeBusinessNumber: localStorage.getItem("store_business_number") }
+      });
+    }
   };
 
   const goNext = (payload) => {
@@ -279,6 +286,8 @@ export default function AdsRegister() {
           if (steps[stepIndex].Component === Store1) {
             setStepIndex(indexOf(Step3));
           } else if (steps[stepIndex].Component === Self7) {
+            setStepIndex(indexOf(Self4))
+          } else if (steps[stepIndex].Component === Step8) {
             setStepIndex(indexOf(Self4))
           } else {
             setStepIndex((prev) => Math.max(prev - 1, 0));
