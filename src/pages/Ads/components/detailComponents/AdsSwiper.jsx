@@ -39,7 +39,7 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
   // title, useOption 값을 변환하여 템플릿 경로 결정
   const folderTitle = titleMap[title] || title;
   const folderUseOption = useOptionMap[useOption] || useOption;
-  const couponImgUrl = require("../../../../assets/image/icon/coupon.png");
+  // const couponImgUrl = require("../../../../assets/image/icon/coupon.png");
 
   const swiperRef = useRef(null);
 
@@ -70,7 +70,7 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
         const templateModules = [];
         for (let i = 1; i <= 10; i++) {
           if (folderTitle === "intro" && folderUseOption === "4to7" && (i === 1 || i === 3)) continue; // template_intro_4to7_1, 3 템플릿은 제외
-          // if (folderTitle === "intro" && folderUseOption === "1to1" && (i === 8 || i === 9)) continue;
+          if (folderTitle === "event" && folderUseOption === "1to1" && (i === 1 )) continue;
           try {
             const module = await import(`../../../../pages/Ads/template/${folderTitle}/${folderUseOption}/Template${i}.jsx`);
             templateModules.push({ id: i, Component: module.default });
@@ -238,7 +238,7 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
           el.style.border = "none";
         });
 
-        let iconElement = null;
+        // let iconElement = null;
         // if (checkedBox) {
         //   iconElement = document.createElement("img");
         //   iconElement.src = couponImgUrl;
