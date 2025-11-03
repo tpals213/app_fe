@@ -236,8 +236,8 @@ const MyTicket = () => {
 
             const p = msg.payload ?? {};
             const success = !!p.success;
-            const platform = p.platform ?? "android";
-            const waited = p.waited;
+            // const platform = p.platform ?? "android";
+            // const waited = p.waited;
 
             if (!success) {
                 // alert([
@@ -393,6 +393,12 @@ const MyTicket = () => {
             }
         } finally {
             setIsPurchasing(false);
+
+            // 결제 처리 후 선택 초기화
+            setSelectedRegular({});
+            setQuantities({});
+            setApprovedChange(false);
+            setPendingItem(null);
         }
     }
 
