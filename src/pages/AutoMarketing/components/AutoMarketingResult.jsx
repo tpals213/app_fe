@@ -62,12 +62,14 @@ const AutoMarketingResult = () => {
         register_tag,
         prompt,
         ad_text,
-        event_title
+        event_title,
+        route
     } = state || {};
 
-    if (initTitle === "3" && event_title !== "") {
-        copyright = `제목 : ${event_title ?? ""} 내용 : ${copyright ?? ""}`;
+    if (initTitle === "3" && event_title?.trim() && !route) {
+        copyright = `제목 : ${event_title} 내용 : ${copyright ?? ""}`;
     }
+
 
 
     const effectiveTag =
