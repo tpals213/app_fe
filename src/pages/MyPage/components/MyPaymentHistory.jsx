@@ -68,8 +68,8 @@ const PaymentHistory = ({ payments, sortOrder, toggleSortOrder }) => {
                     <div key={idx} className="flex text-sm py-3 border-b break-keep">
                         <div style={{ width: "30%" }}>{item[0]}</div>
                         <div style={{ width: "18%" }}>{item[1].toLocaleString()}원</div>
-                        <div style={{ width: "25%" }}>{item[3]}</div>
-                        <div style={{ width: "25%" }}>{item[4] || "-"}</div>
+                        <div style={{ width: "25%" }}>{item[4]}</div>
+                        <div style={{ width: "25%" }}>{item[5] || "-"}</div>
                     </div>
                 ))}
 
