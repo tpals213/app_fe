@@ -19,7 +19,7 @@ const MyRecord = () => {
             case "blog":
                 return item.channel === 4;
             case "band":
-                return item.channel === 5;
+                return item.channel === 6;
             default:
                 return false;
         }

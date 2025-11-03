@@ -100,7 +100,7 @@ const MyPage = ({ data }) => {
                         case 4:
                             counts.blog += 1;
                             break;
-                        case 5:
+                        case 6:
                             counts.band += 1;
                             break;
                         default:
@@ -335,7 +335,7 @@ const MyPage = ({ data }) => {
                         <p className="text-xl font-semibold text-black">{channelCounts.blog}</p>
                         블로그
                     </div> */}
-                    {/* <div
+                    <div
                         className="cursor-pointer"
                         onClick={() => navigate("/myrecord", {
                             state: { title: "밴드", recordList: records, channelType: "band" }
@@ -343,7 +343,7 @@ const MyPage = ({ data }) => {
                     >
                         <p className="text-xl font-semibold text-black">{channelCounts.band}</p>
                         밴드
-                    </div> */}
+                    </div>
                     <div
                         className="cursor-pointer"
                         onClick={() => navigate("/myrecord", {
