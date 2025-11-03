@@ -455,7 +455,7 @@ const ManualMarketingAIResult = () => {
 
                 const ok = msg?.payload?.success === true;
                 if (!ok) {
-                    alert("공유가 실패했습니다.");
+                    alert("해당 앱이 존재하지 않습니다. 앱 설치 후 다시 시도해주세요.");
                     return;
                 }
 

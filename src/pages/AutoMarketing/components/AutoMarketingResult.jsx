@@ -426,7 +426,7 @@ const AutoMarketingResult = () => {
                     const ok = msg?.payload?.success === true;
                     if (!ok) {
                         // 실패/취소면 이동하지 않음 (필요 시 안내만)
-                        alert("공유가 실패했습니다.");
+                        alert("해당 앱이 존재하지 않습니다. 앱 설치 후 다시 시도해주세요.");
                         return;
                     }
 

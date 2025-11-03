@@ -147,11 +147,11 @@ const ManualMarketingCameraResult = () => {
             const { type, payload = {} } = msg;
             if (type === "SHARE_RESULT") {
                 setSharePending(false);
-                if (payload.success) {
-                    console.log(`ok platform=${payload.platform} post=${payload.post_id || "-"}`);
-                } else {
-                    alert(`공유 실패: ${payload.error_code || ""} ${payload.message || ""}`);
-                }
+                // if (payload.success) {
+                //     console.log(`ok platform=${payload.platform} post=${payload.post_id || "-"}`);
+                // } else {
+                //     alert(`공유 실패: ${payload.error_code || ""} ${payload.message || ""}`);
+                // }
             }
         });
         return off;
@@ -433,7 +433,7 @@ const ManualMarketingCameraResult = () => {
 
                         const ok = msg?.payload?.success === true;
                         if (!ok) {
-                            alert("공유가 실패했습니다.");
+                            alert("해당 앱이 존재하지 않습니다. 앱 설치 후 다시 시도해주세요.");
                             return;
                         }
 
