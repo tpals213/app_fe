@@ -389,9 +389,9 @@ const AutoMarketingResult = () => {
                     data: {
                         imageUrl: imageUrl,
                         caption: instaText || "",
-                        hashtags: "#wizmarket",
+                        // hashtags: "#wizmarket",
                         couponEnabled: false,
-                        link: link
+                        // link: link
                     },
                 });
                 // DEV 환경(브라우저) 폴백

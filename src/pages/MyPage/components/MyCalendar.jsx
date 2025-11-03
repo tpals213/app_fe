@@ -11,7 +11,6 @@ import Kakao from "../../../assets/image/sns/kakao_mini.png"
 import { X } from "lucide-react";
 
 import "dayjs/locale/ko";
-import { ta } from "date-fns/locale";
 dayjs.locale("ko");
 dayjs.extend(isSameOrBefore);
 dayjs.extend(isSameOrAfter);

@@ -4,7 +4,6 @@ import { FiEdit2 } from "react-icons/fi";
 import axios from "axios";
 import { FiChevronRight } from "react-icons/fi";
 import { postToApp } from "../../bridges/appBridge";
-import { fr } from "date-fns/locale";
 
 
 const MyPage = ({ data }) => {

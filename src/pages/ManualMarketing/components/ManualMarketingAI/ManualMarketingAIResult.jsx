@@ -418,9 +418,9 @@ const ManualMarketingAIResult = () => {
                 data: {
                     imageUrl,
                     caption: instaText || "",
-                    hashtags: "#wizmarket",
+                    // hashtags: "#wizmarket",
                     couponEnabled: false,
-                    link: link,
+                    // link: link,
                 },
             });
 
