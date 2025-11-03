@@ -126,15 +126,13 @@ const AdsRegistSelf7 = ({ setStoreBusinessNumber, seed, goToStep, targetStep8 })
                     </div>
 
                     {/* 우편번호 + 버튼 한 줄 */}
-                    <div className="flex gap-2">
-                        <input
-                            className="flex-1 border p-2 rounded-md text-sm bg-gray-50 text-gray-600 cursor-not-allowed"
-                            placeholder="우편번호를 입력해 주세요."
-                            value={zonecode}
-                            readOnly
-                            tabIndex={-1}
-                        />
-                    </div>
+                    <input
+                        className="w-full border p-2 rounded-md text-sm bg-gray-50 text-gray-600 cursor-not-allowed"
+                        placeholder="우편번호를 입력해 주세요."
+                        value={zonecode}
+                        readOnly
+                        tabIndex={-1}
+                    />
 
                     {/* 세부 주소 */}
                     <input

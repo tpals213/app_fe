@@ -126,13 +126,13 @@ const AdsPermission = () => {
         sendToApp("REQUEST_PERMISSION", { name: "push" });
     };
 
-    const onExit = () => {
-        onExit()
-        // postToApp({ type: "EXIT_APP" });
+    // const onExit = () => {
+    //     onExit()
+    //     // postToApp({ type: "EXIT_APP" });
 
-        // 3) 폴백(브라우저 환경 대비): 창 닫기 시도
-        try { window.close(); } catch (_) { }
-    };
+    //     // 3) 폴백(브라우저 환경 대비): 창 닫기 시도
+    //     try { window.close(); } catch (_) { }
+    // };
 
 
     const items = [

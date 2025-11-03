@@ -164,9 +164,10 @@ const AdsRegistSelf6 = ({
 
                 {/* 사업자등록번호(숫자 10자리) */}
                 <div className="pb-4">
-                    <fieldset className="flex-1 border border-[#7864F9] px-2 pt-2 pb-4 rounded-md">
+                    <fieldset className="border border-[#7864F9] px-2 pt-2 pb-4 rounded-md">
                         <legend className={legendCls}>사업자등록번호</legend>
                         <input
+                            className="w-full text-black outline-none"
                             type="text"
                             inputMode="numeric"
                             pattern="[0-9]*"

@@ -139,33 +139,27 @@ const AdsRegistSelf4 = ({
                 {/* 주소 섹션 */}
                 <div className="space-y-3">
                     {/* 도로명 주소 */}
-                    <div
-                        className="relative"
-                        onClick={openPostcodeUniversal}  // 라벨/칸 어디 눌러도 검색 모달
-                    >
-                        <input
-                            className="w-full border rounded-md p-2 text-sm bg-white cursor-pointer focus:outline-none focus:border-[#7864F9]"
-                            placeholder="도로명 주소를 선택해 주세요."
-                            value={roadAddress}
-                            readOnly
-                            onClick={openPostcodeUniversal}
-                        />
-                        <span className="absolute -top-2 left-3 text-xs text-gray-400 bg-white px-1">
-                            주소
-                        </span>
-                    </div>
+
+                    <input
+                        className="w-full border rounded-md p-2 text-sm bg-white cursor-pointer focus:outline-none focus:border-[#7864F9]"
+                        placeholder="도로명 주소를 선택해 주세요."
+                        value={roadAddress}
+                        readOnly
+                        onClick={openPostcodeUniversal}
+                    />
+                    <span className="absolute -top-2 left-3 text-xs text-gray-400 bg-white px-1">
+                        주소
+                    </span>
 
                     {/* 우편번호 + 버튼 한 줄 */}
-                    <div className="flex gap-2">
-                        <input
-                            className="flex-1 border p-2 rounded-md text-sm bg-white"
-                            placeholder="우편번호를 입력해 주세요."
-                            value={zonecode}
-                            readOnly
-                            // onClick={() => setIsPostcodeOpen(true)}
-                            onClick={openPostcodeUniversal}
-                        />
-                    </div>
+                    <input
+                        className="w-full border p-2 rounded-md text-sm bg-white"
+                        placeholder="우편번호를 입력해 주세요."
+                        value={zonecode}
+                        readOnly
+                        // onClick={() => setIsPostcodeOpen(true)}
+                        onClick={openPostcodeUniversal}
+                    />
 
                     {/* 세부 주소 */}
                     <input
