@@ -9,6 +9,7 @@ import Band from "../../../assets/image/sns/band.png";
 // import Save from "../../../assets/image/auto/save.png";
 import BottomSheet from "./detailComponents/BottomSheet/BottomSheet";
 import ReserveOptionSheet from "./detailComponents/BottomSheet/ReserveOptionSheet";
+import useStrictBackBlock from "../../../bridges/useStrictBackBlock"
 import axios from "axios";
 
 const AutoMarketingFinal = () => {
@@ -150,6 +151,8 @@ const AutoMarketingFinal = () => {
     const returnHome = () => {
         navigate("/ads/main", { state: { storeBusinessNumber } });
     }
+
+    useStrictBackBlock(true);
 
 
     return (

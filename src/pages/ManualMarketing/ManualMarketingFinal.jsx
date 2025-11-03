@@ -7,6 +7,7 @@ import Story from "../../assets/image/sns/story.png";
 import blog from "../../assets/image/sns/blog.png";
 import band from "../../assets/image/sns/band.png";
 import axios from "axios";
+import useStrictBackBlock from "../../bridges/useStrictBackBlock";
 
 const ManualMarketingFinal = () => {
     const navigate = useNavigate();
@@ -98,6 +99,8 @@ const ManualMarketingFinal = () => {
     const returnHome = () => {
         navigate("/ads/main", { state: { storeBusinessNumber } });
     }
+
+    useStrictBackBlock(true);
 
     return (
         <div className="p-6 pt-4">

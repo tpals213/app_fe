@@ -4,6 +4,7 @@ import Bar from "../../assets/image/auto/timelinebar.png";
 // import Kakao from "../../assets/image/sns/kakao.png";
 // import Feed from "../../assets/image/sns/feed.png";
 // import Story from "../../assets/image/sns/story.png";
+import useStrictBackBlock from "../../bridges/useStrictBackBlock"
 import axios from "axios";
 
 const KatalkMarketingFinal = () => {
@@ -92,6 +93,8 @@ const KatalkMarketingFinal = () => {
     const returnHome = () => {
         navigate("/ads/main", { state: { storeBusinessNumber } });
     }
+
+    useStrictBackBlock(true);
 
     return (
         <div className="p-6 pt-4">
