@@ -139,17 +139,21 @@ const AdsRegistSelf4 = ({
                 {/* 주소 섹션 */}
                 <div className="space-y-3">
                     {/* 도로명 주소 */}
-
-                    <input
-                        className="w-full border rounded-md p-2 text-sm bg-white cursor-pointer focus:outline-none focus:border-[#7864F9]"
-                        placeholder="도로명 주소를 선택해 주세요."
-                        value={roadAddress}
-                        readOnly
+                    <div
+                        className="relative"
                         onClick={openPostcodeUniversal}
-                    />
-                    <span className="absolute -top-2 left-3 text-xs text-gray-400 bg-white px-1">
-                        주소
-                    </span>
+                    >
+                        <input
+                            className="w-full border rounded-md p-2 text-sm bg-white cursor-pointer focus:outline-none focus:border-[#7864F9]"
+                            placeholder="도로명 주소를 선택해 주세요."
+                            value={roadAddress}
+                            readOnly
+                            onClick={openPostcodeUniversal}
+                        />
+                        <span className="absolute -top-2 left-3 text-xs text-gray-400 bg-white px-1">
+                            주소
+                        </span>
+                    </div>
 
                     {/* 우편번호 + 버튼 한 줄 */}
                     <input
