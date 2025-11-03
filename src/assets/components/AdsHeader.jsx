@@ -71,7 +71,7 @@ const AdsHeader = ({ data, token, tokenValid, tab }) => {
           <button
             className="flex items-center z-10"
             onClick={() => {
-              navigate(`/mycalendar`, { state: data });
+              navigate(`/mycalendar`, { state: { data : data, tab: tab } });
             }}
             type="button"
           >

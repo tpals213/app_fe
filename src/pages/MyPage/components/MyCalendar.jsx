@@ -4,13 +4,14 @@ import isSameOrBefore from "dayjs/plugin/isSameOrBefore";
 import isSameOrAfter from "dayjs/plugin/isSameOrAfter";
 import { useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
-import Band from "../../../assets/image/sns/band.png"
+import Band from "../../../assets/image/sns/band_mini.png"
 import Blog from "../../../assets/image/sns/blog.png"
 import Feed from "../../../assets/image/sns/insta_mini.png"
 import Kakao from "../../../assets/image/sns/kakao_mini.png"
 import { X } from "lucide-react";
 
 import "dayjs/locale/ko";
+import { ta } from "date-fns/locale";
 dayjs.locale("ko");
 dayjs.extend(isSameOrBefore);
 dayjs.extend(isSameOrAfter);
@@ -20,7 +21,7 @@ const channelMap = {
     2: "인스타그램",
     3: "인스타그램",
     4: "블로그",
-    5: "밴드"
+    6: "밴드"
 };
 
 const channelIconMap = {
@@ -50,6 +51,9 @@ const MyCalendar = () => {
     const userId = localStorage.getItem("user_id");
     const location = useLocation();
     const storeBusinessNumber = location.state.store_business_number;
+    const tab = location.state.tab
+
+    // const fromTab = location.state?.fromTab || "mypage";
 
     const [records, setRecords] = useState([]);
     const [channelCounts, setChannelCounts] = useState({
@@ -101,7 +105,7 @@ const MyCalendar = () => {
             );
         });
 
-        const counts = { kakao: 0, instagram: 0 };
+        const counts = { kakao: 0, instagram: 0, band: 0 };
 
         filteredRecords.forEach((rec) => {
             switch (rec.channel) {
@@ -112,9 +116,9 @@ const MyCalendar = () => {
                 case 3:
                     counts.instagram += 1;
                     break;
-                // case 4:
-                //     counts.blog += 1;
-                //     break;
+                case 6:
+                    counts.band += 1;
+                    break;
                 default:
                     break;
             }
@@ -237,6 +241,10 @@ const MyCalendar = () => {
     }, []);  // ✅ 빈 배열로 고정
 
     const handleHome = () => {
+        if (tab === "mypage") {
+            navigate("/ads/main", { state: { tab: "mypage" } })
+            return;
+        }
         navigate("/ads/main", { state: { storeBusinessNumber } });
     }
 
@@ -272,7 +280,7 @@ const MyCalendar = () => {
                     <div
                         className="cursor-pointer"
                         onClick={() => navigate("/myrecord", {
-                            state: { title: "인스타그램", recordList: records, channelType: "instagram" }
+                            state: { title: "인스타그램", recordList: records, channelType: "instagram" , tab: tab}
                         })}
                     >
                         <p className="text-base font-semibold text-black">{channelCounts.instagram}</p>
@@ -282,14 +290,19 @@ const MyCalendar = () => {
                         <p className="text-base font-semibold text-black">{channelCounts.blog}</p>
                         블로그
                     </div> */}
-                    {/* <div>
-                        <p className="text-base font-semibold text-black">{channelCounts.band}</p>
-                        밴드
-                    </div> */}
                     <div
                         className="cursor-pointer"
                         onClick={() => navigate("/myrecord", {
-                            state: { title: "카카오톡", recordList: records, channelType: "kakao" }
+                            state: { title: "네이버밴드", recordList: records, channelType: "band", tab: tab }
+                        })}
+                    >
+                        <p className="text-base font-semibold text-black">{channelCounts.band}</p>
+                        밴드
+                    </div>
+                    <div
+                        className="cursor-pointer"
+                        onClick={() => navigate("/myrecord", {
+                            state: { title: "카카오톡", recordList: records, channelType: "kakao", tab: tab }
                         })}
                     >
                         <p className="text-base font-semibold text-black">{channelCounts.kakao}</p>

@@ -4,6 +4,7 @@ import { FiEdit2 } from "react-icons/fi";
 import axios from "axios";
 import { FiChevronRight } from "react-icons/fi";
 import { postToApp } from "../../bridges/appBridge";
+import { fr } from "date-fns/locale";
 
 
 const MyPage = ({ data }) => {
@@ -12,6 +13,9 @@ const MyPage = ({ data }) => {
     const storeBusinessNumber = localStorage.getItem("store_business_number")
     const userId = localStorage.getItem("user_id")
     const login_provider = localStorage.getItem("login_provider")
+
+    const tab = "mypage"
+    const from = "direct"
 
     const loginLabel = ({
         local: "로컬",
@@ -320,7 +324,7 @@ const MyPage = ({ data }) => {
                     <div
                         className="cursor-pointer"
                         onClick={() => navigate("/myrecord", {
-                            state: { title: "인스타그램", recordList: records, channelType: "instagram" }
+                            state: { title: "인스타그램", recordList: records, channelType: "instagram", tab: tab , from : from}
                         })}
                     >
                         <p className="text-xl font-semibold text-black">{channelCounts.instagram}</p>
@@ -338,7 +342,7 @@ const MyPage = ({ data }) => {
                     <div
                         className="cursor-pointer"
                         onClick={() => navigate("/myrecord", {
-                            state: { title: "밴드", recordList: records, channelType: "band" }
+                            state: { title: "밴드", recordList: records, channelType: "band" , tab: tab, from : from }
                         })}
                     >
                         <p className="text-xl font-semibold text-black">{channelCounts.band}</p>
@@ -347,7 +351,7 @@ const MyPage = ({ data }) => {
                     <div
                         className="cursor-pointer"
                         onClick={() => navigate("/myrecord", {
-                            state: { title: "카카오톡", recordList: records, channelType: "kakao" }
+                            state: { title: "카카오톡", recordList: records, channelType: "kakao", tab: tab , from : from }
                         })}
                     >
                         <p className="text-xl font-semibold text-black">{channelCounts.kakao}</p>

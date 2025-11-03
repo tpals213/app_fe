@@ -5,7 +5,9 @@ import { FiArrowLeft } from "react-icons/fi";
 const MyRecord = () => {
     const location = useLocation();
     const navigate = useNavigate();
-    const { recordList = [], channelType = "", title = "" } = location.state || {};
+    const { recordList = [], channelType = "", title = "", tab, from } = location.state || {};
+
+    console.log(tab)
 
     // 채널 기준으로 이미지 필터링
     const filteredRecords = (recordList || []).filter((item) => {
@@ -33,7 +35,12 @@ const MyRecord = () => {
     });
 
     const goMypage = () => {
-      navigate("/ads/main", { state: { tab: "mypage" } });
+        if (tab === "mypage" && from === "direct") {
+            navigate("/ads/main", { state: { tab: "mypage" } })
+        }
+        else {
+            navigate(-1)
+        };
     };
 
     return (

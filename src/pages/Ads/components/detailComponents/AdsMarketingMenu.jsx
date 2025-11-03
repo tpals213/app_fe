@@ -51,7 +51,7 @@ export default function AdsMarketingMenu({ data }) {
                     onClick={() => go(cards[1].id)}
                     className="w-full rounded-2xl bg-[#F5F6F9] text-left
                     transition-shadow p-2 
-                    flex flex-col items-start gap-3"
+                    flex flex-col items-start gap-2"
                 >
 
                     <img src={cards[1].icon} alt="" className=" object-contain" />
@@ -60,7 +60,7 @@ export default function AdsMarketingMenu({ data }) {
                         <div className="font-bold text-lg">
                             {cards[1].title}
                         </div>
-                        <div className="pt-1 text-[#64748B] text-xs" >
+                        <div className="text-[#64748B] text-xs" >
                             {cards[1].desc}
                         </div>
                     </div>
@@ -71,7 +71,7 @@ export default function AdsMarketingMenu({ data }) {
                     onClick={() => go(cards[2].id)}
                     className="w-full rounded-2xl bg-[#F5F6F9] text-left
              transition-shadow p-2
-             flex flex-col items-start gap-3"
+             flex flex-col items-start gap-2"
                 >
 
                     <img src={cards[2].icon} alt="" className=" object-contain" />
@@ -80,7 +80,7 @@ export default function AdsMarketingMenu({ data }) {
                         <div className="font-bold text-lg" >
                             {cards[2].title}
                         </div>
-                        <div className="pt-1 text-[#64748B] text-xs" >
+                        <div className="text-[#64748B] text-xs" >
                             {cards[2].desc}
                         </div>
                     </div>
