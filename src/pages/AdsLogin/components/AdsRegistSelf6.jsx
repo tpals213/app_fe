@@ -77,7 +77,7 @@ const AdsRegistSelf6 = ({
                 business_number: bsNum,
                 register_tag: registerTag,
                 store_business_number: shop?.STORE_BUSINESS_NUMBER,
-                road_name: shop?.ROAD_NAME || "",
+                road_name: shop?.ROAD_NAME_ADDRESS || "",
                 status: "store_ok",
             };
 
@@ -144,7 +144,7 @@ const AdsRegistSelf6 = ({
                 <div className="w-full text-left rounded-2xl border px-4 py-4 mt-6 bg-[#F3EEFF] border-[#B6A7FF]">
                     <p className="font-semibold">{shop?.STORE_NAME}</p>
                     <p className="text-sm text-gray-600">
-                        {`${shop?.ROAD_NAME || ""} ${shop?.FLOOR_INFO ? shop.FLOOR_INFO + "층" : ""}`}
+                        {`${shop?.ROAD_NAME_ADDRESS || ""} ${shop?.FLOOR_INFO ? shop.FLOOR_INFO + "층" : ""}`}
                     </p>
                 </div>
 
