@@ -47,11 +47,12 @@ const AdsAlarm = ({ data, currentTab }) => {
     }, []);
 
     const handleNoticeClick = async (notice) => {
+
         const userId = localStorage.getItem("user_id");
 
         if (notice.notice_post !== "Y") {
             navigate(`/ads/notice/${notice.notice_no}`, {
-                state: { notice, storeBusinessNumber },
+                state: { notice, storeBusinessNumber, fromTab },
             });
             return;
         }
@@ -72,7 +73,7 @@ const AdsAlarm = ({ data, currentTab }) => {
         }
 
         navigate(`/ads/notice/${notice.notice_no}`, {
-            state: { notice, storeBusinessNumber },
+            state: { notice, storeBusinessNumber, fromTab },
         });
     };
 
@@ -114,6 +115,9 @@ const AdsAlarm = ({ data, currentTab }) => {
                                                 }`}
                                         >
                                             {notice.notice_content}
+                                        </p>
+                                        <p>
+                                            {fromTab}
                                         </p>
                                     </div>
                                 );

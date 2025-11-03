@@ -15,8 +15,10 @@ const formatDate = (dateString) => {
 
 const AdsNoticeDetail = () => {
     const location = useLocation();
-    const { notice, storeBusinessNumber, type } = location.state || {};
+    const { notice, storeBusinessNumber, fromTab } = location.state || {};
     const navigate = useNavigate();
+
+    const resolvedFromTab = fromTab
 
     // 개발모드 StrictMode 중복 실행 방지 (1회 가드)
     const sentRef = useRef(false);
@@ -24,12 +26,11 @@ const AdsNoticeDetail = () => {
     useEffect(() => {
         if (sentRef.current) return;                 // 이미 보냈으면 중단
         if (!notice?.notice_no) return;              // 공지번호 없으면 중단
-        if (type === "admin") return;                // CMS에서 열면 증가 금지
 
         sentRef.current = true;                      // 이후 중복 방지
         axios.post(`${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/notice/view/${notice.notice_no}`)
             .catch(() => { });                        // 실패 무시(UX 영향 없음)
-    }, [notice?.notice_no, type]);
+    }, [notice?.notice_no]);
 
     if (!notice) {
         return <div>공지사항을 찾을 수 없습니다.</div>;
@@ -45,11 +46,7 @@ const AdsNoticeDetail = () => {
 
     // 📄 목록 → /ads/notice
     const handleBackToList = () => {
-        if (type === "admin") {
-            navigate("/ads/notice", { state: { storeBusinessNumber, type: "admin" } });
-        } else {
-            navigate("/ads/notice", { state: { storeBusinessNumber } });
-        }
+        navigate("/ads/notice", { state: { storeBusinessNumber, fromTab: resolvedFromTab } });
     };
 
     const filePath = notice.notice_file

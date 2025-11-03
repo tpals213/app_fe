@@ -15,6 +15,7 @@ const AdsNotice = () => {
     const storeBusinessNumber = location.state.storeBusinessNumber ?? "";
     const fromTab = location.state?.fromTab;
 
+
     // useEffect(() => {
         const fetchNotices = useCallback(async () => {
             try {
@@ -35,10 +36,7 @@ const AdsNotice = () => {
         }
     }, [location.state?.noticeUpdated, fetchNotices]);
 
-    // 글쓰기 페이지로 이동
-    const handleCreateNotice = () => {
-        navigate('/ads/notice/create', { state: { storeBusinessNumber : storeBusinessNumber, type : type }}); // '/ads/notice/create' 경로로 이동
-    };
+
 
     // 🔄 뒤로 가기(홈)
     // const handleHome = () => {
@@ -80,23 +78,15 @@ const AdsNotice = () => {
 
 
                 <h2 className="text-xl pl-2 font-semibold">공지사항</h2>
-                {/* 글쓰기 버튼 */}
-                {type === "admin" && (
-                        <button
-                            onClick={handleCreateNotice}
-                            className="ml-auto px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
-                        >
-                            글쓰기
-                        </button>
-                )}
+
             </div>
 
             {/* AdsNoticeList 컴포넌트 사용 */}
             <AdsNoticeList
                 notices={notices}
                 storeBusinessNumber={storeBusinessNumber}
-                onDeleteComplete={fetchNotices}
                 type={type}
+                fromTab={fromTab}
             />
         </div>
     );

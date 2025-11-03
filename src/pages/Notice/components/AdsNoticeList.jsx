@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from 'react-router-dom';
 import axios from "axios";
 
 const formatDate = (dateString) => {
@@ -12,8 +12,11 @@ const formatDate = (dateString) => {
 };
 
 
-const AdsNoticeList = ({ notices, storeBusinessNumber, onDeleteComplete, type, userId }) => {
+const AdsNoticeList = ({ notices, storeBusinessNumber, type, fromTab: propFromTab, userId }) => {
     const navigate = useNavigate();
+    const location = useLocation();
+
+    const resolvedFromTab = location.state?.fromTab ?? propFromTab ?? "home";
 
     const [readSet, setReadSet] = useState(new Set());     // 방금 읽은 항목들
     const [unreadSet, setUnreadSet] = useState(new Set()); // 서버 기준 "미읽음" notice_no 집합
@@ -63,7 +66,7 @@ const AdsNoticeList = ({ notices, storeBusinessNumber, onDeleteComplete, type, u
         }
         // 3) 상세 페이지로 이동
         navigate(`/ads/notice/${notice.notice_no}`, {
-            state: { notice, storeBusinessNumber, type }, // 공지사항 정보를 state로 전달
+            state: { notice, storeBusinessNumber, type, fromTab: resolvedFromTab  }, // 공지사항 정보를 state로 전달
         });
     };
 
