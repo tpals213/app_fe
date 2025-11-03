@@ -173,18 +173,18 @@ const AdsPermission = () => {
                     ))}
 
                     <div className="flex items-center gap-3 pb-8">
-                        <button
+                        {/* <button
                             type="button"
                             onClick={onExit}
                             className="w-1/2 py-3 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition"
                         >
                             종료
-                        </button>
+                        </button> */}
                         <button
                             type="submit"
                             onClick={onConfirm}
                             id="auto-permission-btn"
-                            className="w-1/2 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+                            className="w-full py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
                         >
                             확인
                         </button>
