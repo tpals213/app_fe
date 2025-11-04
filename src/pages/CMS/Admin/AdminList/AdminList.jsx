@@ -242,8 +242,8 @@ const CmsAdmins = () => {
     },
     { key: "role", header: "관리자 유형", type: "string", sortable: true },
     { key: "username", header: "관리자 ID", type: "string", sortable: true, render: (v) => <span className="line-clamp-1">{v}</span> },
-    { key: "name", header: "관리자 이름", type: "string", sortable: true, render: (v) => <span className="line-clamp-1">{v}</span> },
-    // { key: "email", header: "이메일", type: "string", sortable: true, render: (v) => <span className="line-clamp-1">{v || "-"}</span> },
+    // { key: "name", header: "관리자 이름", type: "string", sortable: true, render: (v) => <span className="line-clamp-1">{v}</span> },
+    { key: "email", header: "이메일", type: "string", sortable: true, render: (v) => <span className="line-clamp-1">{v || "-"}</span> },
     { key: "phone", header: "휴대폰 번호", type: "string", sortable: true, render: (v) => <span className="line-clamp-1">{v || "-"}</span> },
     { key: "created_at", header: "가입일", type: "date", sortable: true, render: withDateTooltip },
     { key: "last_login_at", header: "최종 로그인", type: "date", sortable: true, render: withDateTooltip },
@@ -455,7 +455,7 @@ const CmsAdmins = () => {
                       bodyClassName="text-sm text-black/50"
                       headerPaddingClass="px-2 py-2"
                       cellPaddingClass="px-2 py-2"
-                      columnWidths={["30px", "90px", "110px", "100px", "110px", "150px", "110px", "110px"]}
+                      columnWidths={["30px", "90px", "110px", "100px", "150px", "150px", "110px", "110px"]}
                     />
                   )}
                 </div>

@@ -19,8 +19,7 @@ const AdminDetail = () => {
   const [role, setRole] = useState("STAFF");
   const [name, setName] = useState("");
   const [username, setUsername] = useState(""); // 읽기전용
-  const [password, setPassword] = useState("");
-  const [password2, setPassword2] = useState("");
+
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [department, setDepartment] = useState("");
@@ -60,29 +59,28 @@ const AdminDetail = () => {
 
   useEffect(() => { load(); }, [load]);
 
-  const canSave =
-    username.trim() &&
-    (!password || (password.length >= 8 && password === password2));
-
   const save = async (e) => {
     e.preventDefault();
-    if (!canSave) {
-      setError("비밀번호를 변경하려면 8자 이상/확인 일치가 필요합니다.");
-      return;
-    }
+
     setSaving(true);
     setError("");
+
+    const payload = {
+      is_active: isActive ? 1 : 0,
+      role,
+      name: name.trim() || null,
+      phone: phone.trim() || null,
+      email: email.trim() || null,
+      department: department.trim() || null,
+      position: position.trim() || null,
+    }
+
+    console.log(payload)
+
     try {
-      await axios.patch(`${process.env.REACT_APP_FASTAPI_ADS_URL}/admin/update/${id}`, {
-        is_active: isActive ? 1 : 0,
-        role,
-        name: name.trim() || null,
-        phone: phone.trim() || null,
-        email: email.trim() || null,
-        department: department.trim() || null,
-        position: position.trim() || null,
-        ...(password ? { password } : {}),
-      });
+      await axios.post(`${process.env.REACT_APP_FASTAPI_ADS_URL}/admin/update/${id}`, 
+        payload
+      );
       setAlertMsg("저장이 완료되었습니다.");
       setOpenAlert(true);
     } catch (e) {
@@ -164,8 +162,6 @@ const AdminDetail = () => {
                           <L label="이메일"><I name="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} /></L>
                           <L label="부서/팀"><I name="organization" autoComplete="organization" value={department} onChange={e=>setDepartment(e.target.value)} /></L>
                           <L label="직급"><I name="organization-title" autoComplete="organization-title" value={position} onChange={e=>setPosition(e.target.value)} /></L>
-                          <L label="비밀번호"><I type="password" name="newPassword" autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="변경 시에만 입력" /></L>
-                          <L label="비밀번호 확인"><I type="password" name="newPasswordConfirm" autoComplete="new-password" value={password2} onChange={e=>setPassword2(e.target.value)} placeholder="변경 시에만 입력" /></L>
 
                         </div>
                       </div>
@@ -185,7 +181,7 @@ const AdminDetail = () => {
                     <div className="flex gap-2 justify-center">
                       <button
                         type="submit"
-                        disabled={!canSave || saving}
+                        disabled={saving}
                         className="rounded-lg bg-violet-300 text-violet-900 px-6 py-2 text-sm hover:bg-violet-500 disabled:opacity-50"
                       >
                         {saving ? "저장 중..." : "저장"}
