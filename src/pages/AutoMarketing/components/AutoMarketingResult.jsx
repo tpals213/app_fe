@@ -373,12 +373,24 @@ const AutoMarketingResult = () => {
                 // Web → App 표준 브릿지: START_SHARE 전송
                 const requestId = Math.random().toString(36).slice(2);
 
-                const makeNaverSearchUrl = (name, region) =>
-                    `https://map.naver.com/p/search/${encodeURIComponent(`${region} ${name}`)}`;
+                // const makeNaverSearchUrl = (name, region) =>
+                //     `https://map.naver.com/p/search/${encodeURIComponent(`${region} ${name}`)}`;
                 const platform = platformFromChannel(initChannel);
                 let link = ""
-                if (platform === 'KAKAO') {
-                    link = makeNaverSearchUrl((localStorage.getItem("storeName")), (localStorage.getItem("roadName")));
+                // if (platform === 'KAKAO') {
+                //     link = makeNaverSearchUrl((localStorage.getItem("storeName")), (localStorage.getItem("roadName")));
+                // }
+                if (platform === "KAKAO") {
+                    const name   = (localStorage.getItem("storeName") || "").trim();
+                    const region = (localStorage.getItem("roadName")  || "").trim();
+                    if (name && region) {
+                        const label = `${region} ${name}`.trim();
+                        const long  = `https://map.naver.com/p/search/${encodeURIComponent(label)}`;
+                        try {
+                        const { data } = await axios.post(`${process.env.REACT_APP_FASTAPI_ADS_URL}/g`, { url: long });
+                        link = data?.short || long; // 단축 성공 시 짧은 https, 실패 시 긴 URL
+                        } catch { link = long; }
+                    }
                 }
 
                 setSharePending(true);
@@ -392,6 +404,7 @@ const AutoMarketingResult = () => {
                         // hashtags: "#wizmarket",
                         couponEnabled: false,
                         // link: link
+                        ...(platform === "KAKAO" && { link })
                     },
                 });
                 // DEV 환경(브라우저) 폴백
