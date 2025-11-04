@@ -14,6 +14,7 @@ import Step0 from "./components/AdsRegistStep0";
 import Step1 from "./components/AdsRegistStep1";
 import Step2 from "./components/AdsRegistStep2";
 import Step3 from "./components/AdsRegistStep3";
+import Self0 from "./components/AdsRegistSelf0";
 // import Self1 from "./components/AdsRegistSelf1";
 // import Self2 from "./components/AdsRegistSelf2";
 // import Self3 from "./components/AdsRegistSelf3";
@@ -112,6 +113,7 @@ export default function AdsRegister() {
   // steps 정의
   const steps = [
     { Component: Step0 },
+    { Component: Self0 },
     {
       Component: Step1,
       props: {
@@ -198,7 +200,8 @@ export default function AdsRegister() {
   const aliasToIndex = useMemo(
     () => ({
       step0: 0,
-      step1: 1,
+      self0: indexOf(Self0),
+      step1: indexOf(Step1),
       self4: indexOf(Self4),
       self5: indexOf(Self5),
       self6: indexOf(Self6),

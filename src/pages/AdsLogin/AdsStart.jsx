@@ -159,11 +159,11 @@ const AdsStart = () => {
               state: { storeBusinessNumber },
             });
           } else if (status === "logout") {
-            scheduleNavigate("/ads/register?step=1", { replace: true });
-          } else if (status === "approved") {
             scheduleNavigate("/ads/register?step=2", { replace: true });
+          } else if (status === "approved") {
+            scheduleNavigate("/ads/register?step=3", { replace: true });
           } else if (status === "store_ok") {
-            scheduleNavigate("/ads/register?step=7", { replace: true });
+            scheduleNavigate("/ads/register?step=8", { replace: true });
           } else {
             scheduleNavigate("/ads/register", { replace: true });
           }
