@@ -386,12 +386,8 @@ const AutoMarketingResult = () => {
                     if (name && region) {
                         const label = `${region} ${name}`.trim();
                         const long  = `https://map.naver.com/p/search/${encodeURIComponent(label)}`;
-                        // try {
-                        // const { data } = await axios.post(`${process.env.REACT_APP_FASTAPI_ADS_URL}/g`, { url: long });
-                        // link = data?.short || long; // 단축 성공 시 짧은 https, 실패 시 긴 URL
-                        // } catch { link = long; }
                         // 👇 성공시에만 link 세팅, 실패하면 빈 문자열 유지
-                        link = await axios.post(`${process.env.REACT_APP_FASTAPI_ADS_URL}/g`, { url: long })
+                        link = await axios.post(`${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/g`, { url: long })
                             .then(r => r.data?.short || "")
                             .catch(() => "");
                     }
