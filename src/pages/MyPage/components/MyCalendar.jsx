@@ -71,7 +71,7 @@ const MyCalendar = () => {
         const sendGenerateRequest = async () => {
             try {
                 const response = await axios.post(
-                    `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/get/user/reco`,
+                    `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/get/user/info`,
                     { userId },
                     {
                         headers: {
