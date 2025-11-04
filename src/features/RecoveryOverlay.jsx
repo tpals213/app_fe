@@ -1,10 +1,11 @@
 // src/features/RecoveryOverlay.jsx
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useCallback } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { postToApp } from "../bridges/appBridge";
+import { AppLifecycle as L } from "../utils/appLifecycle";
 
-// 카운트다운 기본값 (초)
 const DEFAULT_CD = 3;
+const ALLOW_ON_PC = false;
 
 export default function RecoveryOverlay() {
     const [open, setOpen] = useState(false);
@@ -15,87 +16,102 @@ export default function RecoveryOverlay() {
     const navigate = useNavigate();
     const location = useLocation();
 
-    // 오버레이 열기(모드 선택)
-    const show = (m = "recover", cd = DEFAULT_CD) => {
-        clearTimer();
-        setMode(m);
-        setCountdown(cd);
-        setOpen(true);
+    const hasBridge = typeof window !== "undefined" && !!window.ReactNativeWebView;
+    const isIOSWeb = L.isIOS();
+    const isAllowedEnv = hasBridge || isIOSWeb || ALLOW_ON_PC;
 
-        if (m === "recover") {
-            timerRef.current = setInterval(() => {
-                setCountdown((prev) => {
-                    if (prev <= 1) {
-                        clearTimer();
-                        // 자동 새로고침
-                        try { window.location.reload(); } catch { }
-                        return 0;
-                    }
-                    return prev - 1;
-                });
-            }, 1000);
-        }
-    };
-
-    const clearTimer = () => {
+    const clearTimer = useCallback(() => {
         if (timerRef.current) {
             clearInterval(timerRef.current);
             timerRef.current = null;
         }
-    };
+    }, []);
 
-    const hide = () => {
+    // ✅ show를 useCallback으로 고정 + PC 차단 로직 사용
+    const show = useCallback(
+        (m = "recover", cd = DEFAULT_CD) => {
+            if (!isAllowedEnv) return; // PC 등 비대상 환경에선 표시 안 함
+            clearTimer();
+            setMode(m);
+            setCountdown(cd);
+            setOpen(true);
+
+            if (m === "recover") {
+                timerRef.current = setInterval(() => {
+                    setCountdown((prev) => {
+                        if (prev <= 1) {
+                            clearTimer();
+                            try { window.location.reload(); } catch { }
+                            return 0;
+                        }
+                        return prev - 1;
+                    });
+                }, 1000);
+            }
+        },
+        [clearTimer, isAllowedEnv]
+    );
+
+    const hide = useCallback(() => {
         clearTimer();
         setOpen(false);
-    };
+    }, [clearTimer]);
 
-    const handleReloadNow = () => {
+    const handleReloadNow = useCallback(() => {
         clearTimer();
         try { window.location.reload(); } catch { }
-    };
+    }, [clearTimer]);
 
-    const handleGoHome = () => {
+    const handleGoHome = useCallback(() => {
         clearTimer();
-        // 메인으로 강제 이동
         navigate("/ads/main", { replace: true, state: { from: location.pathname } });
-        // 이동 직후 잠깐 오버레이 유지 후 닫기
         setTimeout(() => setOpen(false), 400);
-    };
+    }, [clearTimer, navigate, location.pathname]);
 
-    const handleRetryOnline = () => {
-        // 오프라인일 때는 새로고침 대신 온라인 체크
+    const handleRetryOnline = useCallback(() => {
         if (navigator.onLine) {
-            // 다시 복구 플로우
             show("recover", 2);
-        } else {
-            // 그대로 유지
         }
-    };
+    }, [show]);
 
-    // 라이프사이클 유틸에서 쏘는 소프트 복구 이벤트 구독
+    const handleExitApp = useCallback(() => {
+        if (!hasBridge) {
+            alert("앱 환경에서만 종료할 수 있어요.");
+            return;
+        }
+        try {
+            postToApp({ type: "EXIT_APP" });
+        } catch (e) {
+            console.log("EXIT_APP bridge failed", e);
+        }
+    }, [hasBridge]);
+
+    // ✅ 문제 상황일 때만 열기
     useEffect(() => {
         const onSoftRecover = (e) => {
             const reason = e?.detail?.reason || "unknown";
-            if (reason === "offline") {
-                show("offline", 0);
-            } else {
-                // 일반 복귀: 카운트다운 후 자동 새로고침
-                show("recover", DEFAULT_CD);
-            }
+            const SHOWABLE = new Set([
+                "offline",
+                "white-screen",
+                "stale-heartbeat",
+                "error",
+                "manual", // 수동 테스트
+            ]);
+            if (!SHOWABLE.has(reason)) return;
+
+            if (reason === "offline") show("offline", 0);
+            else show("recover", DEFAULT_CD);
         };
 
         window.addEventListener("APP_SOFT_RECOVER", onSoftRecover);
         return () => window.removeEventListener("APP_SOFT_RECOVER", onSoftRecover);
-    }, []);
+    }, [show]);
 
-    // 온라인/오프라인 이벤트에 반응 (오프라인 진입 시 안내)
+    // ✅ 온라인/오프라인 반응 (의존성에 show 포함)
     useEffect(() => {
         const onOffline = () => show("offline", 0);
         const onOnline = () => {
-            if (open && mode === "offline") {
-                // 온라인이 되면 2초 카운트다운으로 전환
-                show("recover", 2);
-            }
+            if (open && mode === "offline") show("recover", 2);
         };
         window.addEventListener("offline", onOffline);
         window.addEventListener("online", onOnline);
@@ -103,28 +119,10 @@ export default function RecoveryOverlay() {
             window.removeEventListener("offline", onOffline);
             window.removeEventListener("online", onOnline);
         };
-    }, [open, mode]);
+    }, [open, mode, show]);
 
     if (!open) return null;
 
-    const hasBridge =
-        typeof window !== "undefined" && !!window.ReactNativeWebView;
-
-    const handleExitApp = () => {
-        if (!hasBridge) {
-            alert("앱 환경에서만 종료할 수 있어요.");
-            return;
-        }
-        // 필요시 confirm 추가 가능
-        // if (!window.confirm("앱을 종료하시겠습니까?")) return;
-        try {
-            postToApp({ type: "EXIT_APP" });
-        } catch (e) {
-            console.log("EXIT_APP bridge failed", e);
-        }
-    };
-
-    // 간단한 스타일 (Tailwind 사용 중이므로 유틸 클래스 위주)
     return (
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-sm">
             <div className="mx-4 w-full max-w-sm rounded-2xl bg-white shadow-xl">
