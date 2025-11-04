@@ -55,7 +55,7 @@ const MyTicket = () => {
     const [dlgOpen, setDlgOpen] = useState(false);          // 팝업 on/off
     const [dlgType, setDlgType] = useState(null);           // 'upgrade' | 'downgrade'
     const [pendingItem, setPendingItem] = useState(null);   // 확인 시 진행할 선택 항목
-    const [approvedChange, setApprovedChange] = useState(false);
+    const [, setApprovedChange] = useState(false);
 
     // ✨ 정기 플랜 등급(standard/premium만)
     const PLAN_ORDER = { standard: 1, premium: 2 };
@@ -303,22 +303,18 @@ const MyTicket = () => {
 
 
     // 결제 버튼
-    const onPurchase = async () => {
+    const onPurchase = async (opts = {}) => {
+        const force = !!opts.force;   // 모달 우회용
         if (allSelectedItems.length > 0) {
             const selected = allSelectedItems[0];
             const kind = classifyChange(currentPlan, selected);
 
-            // 업/다운인데 아직 확인을 안 눌렀으면 팝업 오픈하고 종료
-            if ((kind === 'upgrade' || kind === 'downgrade') && !approvedChange) {
+            // 업/다운인데 강제 진행이 아니면 → 팝업 열고 종료
+            if ((kind === 'upgrade' || kind === 'downgrade') && !force) {
                 setPendingItem(selected);
                 setDlgType(kind);
                 setDlgOpen(true);
                 return;
-            }
-
-            // 팝업에서 확인 눌러 돌아온 경우: 한 번만 통과시키고 바로 리셋
-            if (approvedChange) {
-                setApprovedChange(false);
             }
         }
 
@@ -754,8 +750,8 @@ const MyTicket = () => {
                                 <button
                                     onClick={() => {
                                         setDlgOpen(false);
-                                        setApprovedChange(true);
-                                        setTimeout(() => onPurchase(), 0); // 기존 onPurchase 본문 실행
+                                        setPendingItem(true);
+                                        onPurchase({ force: true });
                                     }}
                                     className="h-10 rounded-lg bg-[#5950FF] text-sm font-bold text-white"
                                 >
