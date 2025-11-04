@@ -382,13 +382,25 @@ const ManualMarketingCameraResult = () => {
                     // ✅ 전역 즉시 반영 (네트워크 재조회 없이 홈/Records가 바로 갱신됨)
                     addRecord(newRecord);
 
-                    const makeNaverSearchUrl = (name, region) =>
-                        `https://map.naver.com/p/search/${encodeURIComponent(`${region} ${name}`)}`;
+                    // const makeNaverSearchUrl = (name, region) =>
+                    //     `https://map.naver.com/p/search/${encodeURIComponent(`${region} ${name}`)}`;
 
                     const platform = platformFromChannel(channel);
                     let link = ""
-                    if (platform === 'KAKAO') {
-                        link = makeNaverSearchUrl((localStorage.getItem("storeName")), (localStorage.getItem("roadName")));
+                    // if (platform === 'KAKAO') {
+                    //     link = makeNaverSearchUrl((localStorage.getItem("storeName")), (localStorage.getItem("roadName")));
+                    // }
+                    if (platform === "KAKAO") {
+                        const name   = (localStorage.getItem("storeName") || "").trim();
+                        const region = (localStorage.getItem("roadName")  || "").trim();
+                        if (name && region) {
+                            const label = `${region} ${name}`.trim();
+                            const long  = `https://map.naver.com/p/search/${encodeURIComponent(label)}`;
+                            // 👇 성공시에만 link 세팅, 실패하면 빈 문자열 유지
+                            link = await axios.post(`${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/g`, { url: long })
+                                .then(r => r.data?.short || "")
+                                .catch(() => "");
+                        }
                     }
 
                     setSharePending(true);
@@ -402,6 +414,7 @@ const ManualMarketingCameraResult = () => {
                             // hashtags: "#wizmarket",
                             couponEnabled: false,
                             // link: link,
+                            ...(platform === "KAKAO" && link && { link }),
                         },
                     });
 
