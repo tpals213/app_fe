@@ -7,6 +7,7 @@ import { UIStateProvider } from "./bridges/uiStateContext";
 import ProtectedRoute from "./pages/CMS/Admin/Login/ProtectRoute";
 import { AuthProvider } from "./pages/CMS/Admin/Login/AuthContext";
 import AdminLayout from "./pages/CMS/CommonComponents/AdminLayout";
+import RecoveryOverlay from "./features/RecoveryOverlay";
 
 // WebView 안인지 판단하여 WebView면 URL을 안 바꾸는 MemoryRouter 사용 -> 스플래시 방지
 const isWebView = typeof window !== "undefined" && !!window.ReactNativeWebView;
@@ -137,6 +138,7 @@ export default function Router() {
     <UIStateProvider>
       <AuthProvider>
         <RouterImpl {...(isWebView ? { initialEntries: [initialEntry] } : {})}>
+          <RecoveryOverlay />
           <BackController rootPath="/ads/main" />
           <AppRoutes />
         </RouterImpl>
