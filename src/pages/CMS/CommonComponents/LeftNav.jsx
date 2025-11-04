@@ -97,6 +97,10 @@ const LeftNav = ({
     navigate("/admin/login", { replace: true });
   };
 
+  const moveConcierge = ({}) => {
+    navigate("/cms/concierge")
+  }
+
   // (2) Item: disable이면 div로, active 판단은 activeTo로
 const Item = ({ it }) => {
   const disabled = !!it.disable;
@@ -116,6 +120,8 @@ const Item = ({ it }) => {
       </div>
     );
   }
+
+  
 
   return (
     <Link
@@ -196,7 +202,10 @@ const Item = ({ it }) => {
         <Link to="/admin/logs" className="text-sm font-semibold">
           로그 통계
         </Link>
-        <div className="text-sm font-semibold text-gray-900">컨시어지 시스템</div>
+        <div className="text-sm font-semibold text-gray-900 cursor-pointer" onClick={moveConcierge}>컨시어지 시스템</div>
+        <Link to="/cms/auth/name" className="text-sm font-semibold">
+          실명 인증 테스트 페이지
+        </Link>
       </div>
 
       <div className="border-t" />

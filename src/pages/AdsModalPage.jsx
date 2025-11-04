@@ -79,6 +79,11 @@ import CmsUsers from "./CMS/CmsUsers/CmsUsers";
 import CmsUsersDetail from "./CMS/CmsUsers/CmsUsersDetail";
 import CmsUsersDeleted from "./CMS/CmsUsers/CmsUsersDeleted";
 
+
+import AuthName from "./CMS/AuthName/AuthName";
+
+import Concierge from "./CMS/Concierge/Concierge";
+
 import AdminList from "./CMS/Admin/AdminList/AdminList";
 import AdminCreate from "./CMS/Admin/AdminList/AdminCreate";
 import AdminDetail from "./CMS/Admin/AdminList/AdminDetail";
@@ -186,6 +191,14 @@ const AdsModalPage = ({ type }) => {
     adminList : <AdminList />,
     adminCreate: <AdminCreate />,
     adminDetail : <AdminDetail />,
+
+    
+    
+    concierge : <Concierge/>,
+
+
+    authName : <AuthName />,
+
 
     home: <Home />,
     help: <Help />,

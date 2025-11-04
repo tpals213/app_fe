@@ -49,6 +49,12 @@ function AppRoutes() {
             <Route path="/cms/faq/create" element={<AdsModalPage type="cmsFaqCreate" />} />
             <Route path="/cms/inquiry" element={<AdsModalPage type="cmsInquiry" />} />
             <Route path="/cms/inquiry/:id" element={<AdsModalPage type="cmsInquiryDetail" />} />
+
+
+            <Route path="/cms/concierge" element={<AdsModalPage type="concierge" />} />
+
+
+            <Route path="/cms/auth/name" element={<AdsModalPage type="authName" />} />
           </Route>
         </Route>
 
