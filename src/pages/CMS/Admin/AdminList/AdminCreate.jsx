@@ -9,7 +9,7 @@ const AdminCreate = () => {
   const [isActive, setIsActive] = useState(true);     // 사용 여부
   const [role, setRole] = useState("STAFF");          // SUPER | MANAGER | STAFF
   const [name, setName] = useState("");
-  const [username, setUsername] = useState("");       // 관리자 ID(로그인)
+  const [adminId, setAdminId] = useState("");       // 관리자 ID(로그인)
   const [password, setPassword] = useState("");
   const [password2, setPassword2] = useState("");
   const [phone, setPhone] = useState("");
@@ -23,7 +23,7 @@ const AdminCreate = () => {
   const [error, setError] = useState("");
 
   const canSubmit =
-    username.trim() &&
+    adminId.trim() &&
     password.length >= 8 &&
     password === password2;
 
@@ -35,18 +35,25 @@ const AdminCreate = () => {
     }
     setLoading(true);
     setError("");
+
+    const payload = {
+      is_active : isActive ? 1 : 0,
+      role,
+      name: name.trim() || null,
+      admin_id : adminId.trim() || null,
+      phone : phone,
+      temp_password : password,
+      email : email,
+      department : department.trim() || null,
+      position : position.trim() || null
+    }
+
+    console.log(payload)
+
     try {
-      await axios.post(`${process.env.REACT_APP_FASTAPI_ADS_URL}/admin/list/:id`, {
-        is_active: isActive ? 1 : 0,
-        role,
-        username: username.trim(),
-        name: name.trim() || null,
-        phone: phone.trim() || null,
-        email: email.trim() || null,
-        department: department.trim() || null,
-        position: position.trim() || null,
-        password,
-      });
+      await axios.post(`${process.env.REACT_APP_FASTAPI_ADS_URL}/admin/list/create`, 
+        payload
+      );
       setAlertMsg("등록이 완료되었습니다.");
       setOpenAlert(true);
     } catch (e) {
@@ -112,7 +119,7 @@ const AdminCreate = () => {
 
                         {/* 왼쪽 열 */}
                         <L label="이름"><I value={name} onChange={e=>setName(e.target.value)} /></L>
-                        <L label="관리자 ID"><I value={username} onChange={e=>setUsername(e.target.value)} /></L>
+                        <L label="관리자 ID"><I value={adminId} onChange={e=>setAdminId(e.target.value)} /></L>
 
                         <L label="휴대폰 번호"><I value={phone} onChange={e=>setPhone(e.target.value)} /></L>
                         <L label="비밀번호"><I type="password" value={password} onChange={e=>setPassword(e.target.value)} /></L>
