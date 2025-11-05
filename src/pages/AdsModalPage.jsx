@@ -67,6 +67,7 @@ import MyInfo from "./MyPage/components/MyInfo";
 
 import Login from "./CMS/Admin/Login/Login"
 import CMSMain from "./CMS/Main/Main";
+import CmsStats from "./CMS/CmsStatistics/CmsStats"
 import BusinessList from "./CMS/BusinessRegister/BusinessList";
 import CmsNotice from "./CMS/CmsNotice/CmsNotice";
 import CmsNoticeCreate from "./CMS/CmsNotice/CmsNoticeCreate";
@@ -177,6 +178,7 @@ const AdsModalPage = ({ type }) => {
 
     adminLogin : <Login />,
     cms: <CMSMain />,
+    cmsStats: <CmsStats />,
     businessList: <BusinessList />,
     cmsNotice: <CmsNotice />,
     CmsNoticeCreate: <CmsNoticeCreate />,

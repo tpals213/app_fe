@@ -97,45 +97,45 @@ const LeftNav = ({
     navigate("/admin/login", { replace: true });
   };
 
-  const moveConcierge = ({}) => {
+  const moveConcierge = () => {
     navigate("/cms/concierge")
   }
 
   // (2) Item: disable이면 div로, active 판단은 activeTo로
-const Item = ({ it }) => {
-  const disabled = !!it.disable;
-  const active = !disabled && it.to === activeTo;
+  const Item = ({ it }) => {
+    const disabled = !!it.disable;
+    const active = !disabled && it.to === activeTo;
 
-  if (disabled) {
+    if (disabled) {
+      return (
+        <div
+          className={[
+            "block rounded-lg px-3 py-2 text-[15px] min-w-0 select-none",
+            "text-gray-400 bg-gray-50/50 cursor-not-allowed pointer-events-none",
+          ].join(" ")}
+          aria-disabled="true"
+          tabIndex={-1}
+        >
+          <span className="truncate">{it.label}</span>
+        </div>
+      );
+    }
+
+
+
     return (
-      <div
+      <Link
+        to={it.to}
         className={[
-          "block rounded-lg px-3 py-2 text-[15px] min-w-0 select-none",
-          "text-gray-400 bg-gray-50/50 cursor-not-allowed pointer-events-none",
+          "block rounded-lg px-3 py-2 text-[15px] transition min-w-0",
+          active ? "font-semibold" : "text-gray-800 hover:bg-gray-50",
         ].join(" ")}
-        aria-disabled="true"
-        tabIndex={-1}
+        style={active ? { color: ACCENT, backgroundColor: `${ACCENT}1A` } : {}}
       >
         <span className="truncate">{it.label}</span>
-      </div>
+      </Link>
     );
-  }
-
-  
-
-  return (
-    <Link
-      to={it.to}
-      className={[
-        "block rounded-lg px-3 py-2 text-[15px] transition min-w-0",
-        active ? "font-semibold" : "text-gray-800 hover:bg-gray-50",
-      ].join(" ")}
-      style={active ? { color: ACCENT, backgroundColor: `${ACCENT}1A` } : {}}
-    >
-      <span className="truncate">{it.label}</span>
-    </Link>
-  );
-};
+  };
 
 
   return (
@@ -199,7 +199,7 @@ const Item = ({ it }) => {
 
       {/* 섹션 타이틀 */}
       <div className="px-6 py-5 space-y-2">
-        <Link to="/admin/logs" className="text-sm font-semibold">
+        <Link to="/cms/statistics" className="text-sm font-semibold">
           로그 통계
         </Link>
         <div className="text-sm font-semibold text-gray-900 cursor-pointer" onClick={moveConcierge}>컨시어지 시스템</div>

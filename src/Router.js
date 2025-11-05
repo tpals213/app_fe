@@ -40,6 +40,7 @@ function AppRoutes() {
         <Route element={<ProtectedRoute />}>
           <Route element={<AdminLayout />}>
             <Route path="/cms" element={<AdsModalPage type="cms" />} />
+            <Route path="/cms/statistics" element={<AdsModalPage type="cmsStats" />} />
             <Route path="/cms/business/list" element={<AdsModalPage type="businessList" />} />
             <Route path="/cms/notice" element={<AdsModalPage type="cmsNotice" />} />
             <Route path="/cms/notice/create" element={<AdsModalPage type="CmsNoticeCreate" />} />
