@@ -27,9 +27,8 @@ export default function LookerEmbed({ src, title="Analytics", lang="ko", height=
       <iframe
         title={title}
         src={url}
-        style={{ width: "400%", height: "100%", border: 0, display: "block" }}
+        style={{ width: "100%", height: "100%", border: 0, display: "block" }}
         loading="lazy"
-        allowFullScreen
         referrerPolicy="no-referrer-when-downgrade"
       />
     </div>

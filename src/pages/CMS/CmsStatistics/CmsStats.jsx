@@ -16,9 +16,7 @@ const CmsStats = () => {
                   <h2 className="text-xl font-semibold mb-4">로그 통계</h2>
                 </div>
 
-                <div className="p-6">
-                  <LookerEmbed src={REPORT_URL} title="가입자 추이" lang="ko" height={600} />
-                </div>
+                <LookerEmbed src={REPORT_URL} title="가입자 추이" lang="ko" height={600} />
               </section>
             </main>
           </div>
