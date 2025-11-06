@@ -124,8 +124,8 @@ export default function AdsRegister() {
         error: { error }
       }
     },
-    { Component: Self0 },
     { Component: Step2, props: { setIsNextEnabled, targetSelf4: null } },
+    { Component: Self0 },
     // { Component: Step3, props: { targetStore1: null } },
     // { Component: Self1 },
     // { Component: Self2, props: { initInfo } },

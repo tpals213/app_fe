@@ -16,9 +16,10 @@ export default function AdsRegistSelf0({ onBack, onNext }) {
     // ✅ KST/도메인 상관없이 현재 페이지로 되돌아오도록 return_url 구성
     //   (쿼리스트링 및 해시 제거, path만 유지)
     const returnUrl = useMemo(() => {
-        const { origin, pathname } = window.location;
-        // 예: https://example.com/ads/register/self  (필요 시 라우트 조정)
-        return `${origin}${pathname}`;
+        const u = new URL(window.location.href);
+        u.searchParams.set('step', '3');   // ✅ 표준창에서 돌아올 목표 페이지(인증 단계)
+        u.hash = '';
+        return u.toString();
     }, []);
 
     // ✅ 복귀 시 svc_tkn 감지 → 즉시 복호화
@@ -64,14 +65,15 @@ export default function AdsRegistSelf0({ onBack, onNext }) {
                     // ✅ 한 번만 처리
                     sessionStorage.setItem("kcb_done", "1");
 
-                    // URL 깔끔히 정리(토큰 파라미터 제거)
-                    window.history.replaceState({}, "", window.location.pathname);
-
-                    setPhase("done");
-                    setLoading(false);
-
-                    // 바로 다음 단계로
-                    onNext?.();
+                    // ✅ svc_tkn 제거 + step=4로 이동(부모 라우터가 해당 스텝 렌더)
+                    const next = new URL(window.location.href);
+                    next.searchParams.delete('svc_tkn');
+                    next.searchParams.delete('SVC_TKN');
+                    next.searchParams.set('step', '4');
+                    // 한 번만 처리 플래그
+                    sessionStorage.setItem("kcb_done", "1");
+                    // 이동(하드 네비게이션로 부모 단계도 정확히 갱신)
+                    window.location.replace(next.toString());
                 } catch (e) {
                     const msg = e?.response?.data?.detail || e?.message || "복호화 중 오류가 발생했습니다.";
                     setError(msg);
