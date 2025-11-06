@@ -118,7 +118,7 @@ const AdsRegistStep2 = ({ setIsNextEnabled, onNext, goToStep, targetSelf4 }) => 
 
             <div className="sticky bottom-0 left-0 right-0 bg-white/90 backdrop-blur border-t px-6 py-4">
                 <button
-                    onClick={() => goToStep(targetSelf4)}
+                    onClick={onNext}
                     disabled={!canProceed}
                     className={`w-full py-3 rounded-lg text-base font-semibold flex items-center justify-center gap-2 transition
             ${canProceed ? "bg-[#7864F9] text-white" : "bg-gray-200 text-white cursor-not-allowed"}
