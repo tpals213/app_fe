@@ -1,10 +1,10 @@
 import React, { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Icon from "../../../assets/image/icon/wizMarket_icon.png";
-import kakao from "../../../assets/image/login/kakao_icon.png";
-import google from "../../../assets/image/login/google_icon.png";
-// import naver from "../../../assets/image/login/naver_icon.png";
-import apple from "../../../assets/image/login/apple_icon.png";
+import kakao from "../../../assets/image/login/kakao_icon.svg";
+import google from "../../../assets/image/login/google_icon.svg";
+// import naver from "../../../assets/image/login/naver_icon.svg";
+import apple from "../../../assets/image/login/apple_icon.svg";
 import test from "../../../assets/image/login/test_icon.svg"
 import { postToApp } from "../../../bridges/appBridge";
 // import useNativeAuthBridge from "../../../hooks/Regist/useNativeAuthBridge";

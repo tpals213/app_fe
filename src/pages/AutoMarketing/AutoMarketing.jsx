@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom"; // ✅ import!
-// import Back from "../../assets/image/login/back_icon.png";
+// import Back from "../../assets/image/login/back_icon.svg";
 import { useLocation } from "react-router-dom";
 import Next from "../../assets/image/main/next.png";
 import axios from "axios";
