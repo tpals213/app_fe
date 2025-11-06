@@ -27,6 +27,46 @@ module.exports = {
         c2: ["13px", { lineHeight: "18px", letterSpacing: "0.0194em", fontWeight: "500" }], // Medium
         c3: ["11px", { lineHeight: "14px", letterSpacing: "0.0311em", fontWeight: "500" }], // Medium
       },
+      colors: {
+        /* background */
+        bg: {
+          white: "var(--bg-white)",
+          "white-subtle": "var(--bg-white-subtle)",
+        },
+
+        /* button */
+        btn: {
+          "primary-fill": "var(--btn-primary-fill)",
+          "secondary-fill": "var(--btn-secondary-fill)",
+          "secondary-border": "var(--btn-secondary-border)",
+          "disabled-fill": "var(--btn-disabled-fill)",
+        },
+
+        /* icon */
+        icon: {
+          default: "var(--icon-default)",
+          primary: "var(--icon-primary)",
+          inverse: "var(--icon-inverse)",
+          subtle: "var(--icon-subtle)",
+          disabled: "var(--icon-disabled)",
+          danger: "var(--icon-danger)",
+        },
+
+        /* text */
+        text: {
+          default: "var(--text-default)",
+          inverse: "var(--text-inverse)",
+          subtle: "var(--text-subtle)",
+          subtier: "var(--text-subtier)",
+          primary: "var(--text-primary)",
+          secondary: "var(--text-secondary)",
+          tertiary: "var(--text-tertiary)",
+          disabled: "var(--text-disabled)",
+          danger: "var(--text-danger)",
+          "black-absolute": "var(--text-black-absolute)",
+          "white-absolute": "var(--text-white-absolute)",
+        },
+      },
     },
   },
   plugins: [

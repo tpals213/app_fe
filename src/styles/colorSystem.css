@@ -1,0 +1,86 @@
+/* === Step 1. Palette Only (Light) =============================== */
+/* src/styles/colorSystem.css */
+
+:root {
+  /* Coolgrey (25~950) */
+  --cg-25:  #F5F5F9;
+  --cg-50:  #E8EDF9;
+  --cg-100: #DCDDE0;
+  --cg-200: #A7B2C8;
+  --cg-300: #8490A2;
+  --cg-400: #6D7A8C;
+  --cg-500: #596B7D;
+  --cg-600: #495C6E;
+  --cg-700: #3B4B5F;
+  --cg-800: #272E33;
+  --cg-900: #1F2C32;
+  --cg-950: #101614;
+
+  /* Blue (50~700) */
+  --blue-50:  #E6E0FF;
+  --blue-100: #D2CFFF;
+  --blue-200: #B8C0FF;
+  --blue-300: #9D94FF;
+  --blue-400: #774AFF;
+  --blue-500: #5950FF;
+  --blue-600: #4A25DD;
+  --blue-700: #4125DD;
+
+  /* Red (100/400/500/700) */
+  --red-100: #FAEAEA;
+  --red-400: #F06466;
+  --red-500: #CE1212;
+  --red-700: #97000C;
+
+  /* Alpha: white */
+  --alpha-white-6:   rgba(255,255,255,0.06);
+  --alpha-white-12:  rgba(255,255,255,0.12);
+  --alpha-white-50:  rgba(255,255,255,0.50);
+  --alpha-white-80:  rgba(255,255,255,0.80);
+  --alpha-white-100: rgba(255,255,255,1);
+
+  /* Alpha: black */
+  --alpha-black-6:   rgba(0,0,0,0.06);
+  --alpha-black-12:  rgba(0,0,0,0.12);
+  --alpha-black-50:  rgba(0,0,0,0.50);
+  --alpha-black-80:  rgba(0,0,0,0.80);
+  --alpha-black-100: rgba(0,0,0,1);
+
+  /* Alpha: primary (Blue 계열 기준) */
+  --alpha-primary-60: rgba(65, 37, 221, 0.60);  /* ≈ blue-700 @60% */
+  --alpha-primary-80: rgba(157,148,255, 0.80);  /* ≈ blue-300 @80% */
+}
+/* ================================================================ */
+:root {
+  /* background */
+  --bg-white:         var(--alpha-white-100);
+  --bg-white-subtle:  var(--cg-25);
+
+  /* button */
+  --btn-primary-fill:     var(--blue-500);
+  --btn-secondary-fill:   var(--alpha-white-100);
+  --btn-secondary-border: var(--blue-500);
+  --btn-disabled-fill:    var(--cg-50);
+
+  /* icon */
+  --icon-default:   var(--cg-950);
+  --icon-primary:   var(--blue-500);
+  --icon-inverse:   var(--alpha-white-100);
+  --icon-subtle:    var(--cg-400);
+  --icon-disabled:  var(--cg-200);
+  --icon-danger:    var(--red-500);
+
+  /* text */
+  --text-default:        var(--cg-950);
+  --text-inverse:        var(--alpha-white-100);
+  --text-subtle:         var(--cg-700);
+  --text-subtier:        var(--cg-500);
+  --text-primary:        var(--blue-500);
+  --text-secondary:      var(--teal-700);
+  --text-tertiary:       var(--cg-500);
+  --text-disabled:       var(--cg-200);
+  --text-danger:         var(--red-500);
+  --text-black-absolute: var(--cg-950);
+  --text-white-absolute: var(--alpha-white-100);
+}
+/* ================================================================ */
