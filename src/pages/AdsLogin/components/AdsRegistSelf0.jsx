@@ -63,7 +63,6 @@ export default function AdsRegistSelf0({ onBack, onNext }) {
                     // 예) await axios.post('/api/signup-or-login', { user: data.user })
 
                     // ✅ 한 번만 처리
-                    sessionStorage.setItem("kcb_done", "1");
 
                     // ✅ svc_tkn 제거 + step=4로 이동(부모 라우터가 해당 스텝 렌더)
                     const next = new URL(window.location.href);

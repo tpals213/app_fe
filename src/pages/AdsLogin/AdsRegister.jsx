@@ -38,7 +38,7 @@ export default function AdsRegister() {
 
   const { session, isAuthed, loading, error } = useAuth();
 
-  const [stepIndex, setStepIndex] = useState(0);
+  // const [stepIndex, setStepIndex] = useState(0);
   const [registerTag, setRegisterTag] = useState("");
   const [booting, setBooting] = useState(true);
   // const [loginStatus, setLoginStatus] = useState(null);
@@ -55,6 +55,17 @@ export default function AdsRegister() {
   // 네이티브 브리지 훅 (콜백은 여기서 바인딩)
   // useNativeAuthBridge({ installationId });
   const { isOK } = useNativeAuthBridge({ installationId });
+
+  const getInitialStep = () => {
+    try {
+      const raw = new URLSearchParams(window.location.search).get('step');
+      if (!raw) return 0;
+      if (/^\d+$/.test(raw)) return Number(raw); // 숫자면 그대로
+      // 별칭(step1/self4 등)이 오면 아래 alias 매핑 이후에 보정됨
+      return 0;
+    } catch { return 0; }
+  };
+  const [stepIndex, setStepIndex] = useState(getInitialStep);
 
   // 네이티브/토큰 초기 부트스트랩
   useEffect(() => {
@@ -111,9 +122,12 @@ export default function AdsRegister() {
     setStepIndex((_) => Math.max(0, Math.min(idx, steps.length - 1)));
 
   // steps 정의
+  // Step 추가 방법
+  // { Component: Self3 },  
+  // 원하는 위치에 임포트 후 추가
   const steps = [
     { Component: Step0 },
-    
+
     {
       Component: Step1,
       props: {
@@ -196,8 +210,12 @@ export default function AdsRegister() {
   steps[indexOf(Self7)].props.targetStep8 = indexOf(Step8); // self7의 prop인 targetStep8에 Step8의 idx 주입 => goToStep(indexOf(Step8))하는 것과 동일
   // steps[indexOf(Self6)].props.targetSelf4 = indexOf(Self4);
   // steps[indexOf(Store1)].props.targetStore2 = indexOf(Store2);
+  // 필요하다면 Self3로 점프시키는 타깃도 주입
+  // 예) Step2 → Self3로 보내고 싶다면:
+  // steps[indexOf(Step2)].props.targetSelf3 = indexOf(Self3);
 
   // 별칭 → 인덱스 매핑
+  // self3: indexOf(Self3),  별칭 추가하기
   const aliasToIndex = useMemo(
     () => ({
       step0: 0,
@@ -215,37 +233,59 @@ export default function AdsRegister() {
   );
 
   // 외부 링크: /ads/register?step=... 파라미터를 "초기 1회"만 반영
-  const didInitFromUrlRef = useRef(false);
-  useEffect(() => {
-    if (didInitFromUrlRef.current) return;
-    const raw = searchParams.get("step"); // "1" | "self4" | null
-    if (!raw) {
-      didInitFromUrlRef.current = true;
-      return;
-    }
+  // const didInitFromUrlRef = useRef(false);
+  // useEffect(() => {
+  //   if (didInitFromUrlRef.current) return;
+  //   const raw = searchParams.get("step"); // "1" | "self4" | null
+  //   if (!raw) {
+  //     didInitFromUrlRef.current = true;
+  //     return;
+  //   }
 
-    const toIndex = (v) => {
-      if (/^\d+$/.test(v)) return Number(v);
-      const key = String(v).toLowerCase();
-      const idx = aliasToIndex[key];
-      return Number.isInteger(idx) ? idx : null;
-    };
+  //   const toIndex = (v) => {
+  //     if (/^\d+$/.test(v)) return Number(v);
+  //     const key = String(v).toLowerCase();
+  //     const idx = aliasToIndex[key];
+  //     return Number.isInteger(idx) ? idx : null;
+  //   };
 
-    const idx = toIndex(raw);
-    if (Number.isInteger(idx)) {
-      const safe = Math.max(0, Math.min(idx, steps.length - 1));
-      setStepIndex(safe);
-    }
-    didInitFromUrlRef.current = true;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  //   const idx = toIndex(raw);
+  //   if (Number.isInteger(idx)) {
+  //     const safe = Math.max(0, Math.min(idx, steps.length - 1));
+  //     setStepIndex(safe);
+  //   }
+  //   didInitFromUrlRef.current = true;
+  //   // eslint-disable-next-line react-hooks/exhaustive-deps
+  // }, []);
 
   // 내부에서 stepIndex가 바뀌면 URL의 ?step=동기화 (다른 쿼리 보존)
+  // useEffect(() => {
+  //   const next = new URLSearchParams(searchParams);
+  //   next.set("step", String(stepIndex));
+  //   setSearchParams(next, { replace: true });
+  // }, [stepIndex, searchParams, setSearchParams]);
   useEffect(() => {
-    const next = new URLSearchParams(searchParams);
-    next.set("step", String(stepIndex));
-    setSearchParams(next, { replace: true });
-  }, [stepIndex, searchParams, setSearchParams]);
+    const curr = new URLSearchParams(window.location.search).get('step');
+    const currStr = curr == null ? null : String(curr);
+    const nextStr = String(stepIndex);
+    if (currStr !== nextStr) {
+      const next = new URLSearchParams(window.location.search);
+      next.set('step', nextStr);
+      setSearchParams(next, { replace: true });
+    }
+  }, [stepIndex, setSearchParams]);
+
+  useEffect(() => {
+    const raw = new URLSearchParams(window.location.search).get('step');
+    if (!raw) return;
+    if (/^\d+$/.test(raw)) return; // 숫자면 그대로
+
+    const key = String(raw).toLowerCase();
+    const idx = aliasToIndex[key];
+    if (Number.isInteger(idx)) setStepIndex(idx);
+    // 이후 C의 동기화 이펙트가 URL도 맞춰줌
+  }, [aliasToIndex]);
+
 
   // 로그인 상태 기반 자동 라우팅 (URL에 step이 없을 때만)
   // useEffect(() => {
