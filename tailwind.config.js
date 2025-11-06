@@ -57,7 +57,7 @@ module.exports = {
           default: "var(--text-default)",
           inverse: "var(--text-inverse)",
           subtle: "var(--text-subtle)",
-          subtier: "var(--text-subtier)",
+          subtler: "var(--text-subtler)",
           primary: "var(--text-primary)",
           secondary: "var(--text-secondary)",
           tertiary: "var(--text-tertiary)",
