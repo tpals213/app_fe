@@ -148,6 +148,30 @@ const MyPage = ({ data }) => {
         { label: "개인정보처리방침", onClick: handlePrivacy },
     ];
 
+    // 공통: 세션/스토리지 초기화 유틸(파일 상단 가까운 곳에 한 번 정의하고 두 군데서 호출)
+    function resetClientSessionForRegister() {
+        try {
+            // axios 헤더 제거
+            if (axios?.defaults?.headers?.common?.Authorization) {
+                delete axios.defaults.headers.common.Authorization;
+            }
+        } catch { }
+
+        // 자동 로그인/상태류
+        localStorage.removeItem("access_token");
+        localStorage.removeItem("refresh_token");
+        localStorage.removeItem("user_id");
+        localStorage.removeItem("store_business_number");
+
+        // KCB/PASS 흐름 재개 방지 플래그
+        sessionStorage.removeItem("kcb_starting");
+        sessionStorage.removeItem("kcb_done");
+        sessionStorage.removeItem("kcb_enc");
+
+        // 예전 네이버 콜백 값 정리
+        sessionStorage.removeItem("naver_oauth_state");
+        sessionStorage.removeItem("naver_redirect_uri");
+    }
 
 
 
@@ -171,23 +195,11 @@ const MyPage = ({ data }) => {
             if (ok) {
                 // RN에서 Firebase/Google signOut 처리}
                 try { postToApp({ type: "START_SIGNOUT" }) } catch { }
-                try {
-                    // axios Authorization 헤더 제거
-                    if (axios?.defaults?.headers?.common?.Authorization) {
-                        delete axios.defaults.headers.common.Authorization;
-                    }
-                } catch { }
-                localStorage.removeItem("access_token");        // ✅ 자동로그인에 직접 쓰는 값
-                localStorage.removeItem("refresh_token");       // (있다면) 재발급 키
-                localStorage.removeItem("user_id");
-                localStorage.removeItem("store_business_number");
+                resetClientSessionForRegister();
 
-                // (선택) 예전에 네이버 콜백에 쓴 값들이 남아있다면 같이 정리
-                sessionStorage.removeItem("naver_oauth_state");
-                sessionStorage.removeItem("naver_redirect_uri");
 
                 // 3) 라우팅 복귀
-                navigate("/ads/register", { replace: true });
+                navigate("/ads/register?step=0", { replace: true });
             }
             else {
                 const msg = response?.data?.message || "로그아웃 처리에 실패했습니다. 잠시 후 다시 시도해주세요.";
@@ -252,21 +264,11 @@ const MyPage = ({ data }) => {
                 try { postToApp({ type: "START_SIGNOUT" }); } catch { }
 
                 // 2) 웹 자동로그인 전부 제거
-                try {
-                    if (axios?.defaults?.headers?.common?.Authorization) {
-                        delete axios.defaults.headers.common.Authorization;
-                    }
-                } catch { }
-                localStorage.removeItem("access_token");
-                localStorage.removeItem("refresh_token");
-                localStorage.removeItem("user_id");
-                localStorage.removeItem("store_business_number");
-                sessionStorage.removeItem("naver_oauth_state");
-                sessionStorage.removeItem("naver_redirect_uri");
+                resetClientSessionForRegister();
 
                 alert("탈퇴가 완료되었습니다. 모든 기기에서 로그아웃됩니다.");
                 // 3) 라우팅
-                navigate("/ads/register", { replace: true });
+                navigate("/ads/register?step=0", { replace: true });
             } else {
                 const msg = response?.data?.message || "탈퇴 처리에 실패했습니다. 잠시 후 다시 시도해주세요.";
                 alert(msg);
@@ -323,7 +325,7 @@ const MyPage = ({ data }) => {
                     <div
                         className="cursor-pointer"
                         onClick={() => navigate("/myrecord", {
-                            state: { title: "인스타그램", recordList: records, channelType: "instagram", tab: tab , from : from}
+                            state: { title: "인스타그램", recordList: records, channelType: "instagram", tab: tab, from: from }
                         })}
                     >
                         <p className="text-xl font-semibold text-black">{channelCounts.instagram}</p>
@@ -341,7 +343,7 @@ const MyPage = ({ data }) => {
                     <div
                         className="cursor-pointer"
                         onClick={() => navigate("/myrecord", {
-                            state: { title: "밴드", recordList: records, channelType: "band" , tab: tab, from : from }
+                            state: { title: "밴드", recordList: records, channelType: "band", tab: tab, from: from }
                         })}
                     >
                         <p className="text-xl font-semibold text-black">{channelCounts.band}</p>
@@ -350,7 +352,7 @@ const MyPage = ({ data }) => {
                     <div
                         className="cursor-pointer"
                         onClick={() => navigate("/myrecord", {
-                            state: { title: "카카오톡", recordList: records, channelType: "kakao", tab: tab , from : from }
+                            state: { title: "카카오톡", recordList: records, channelType: "kakao", tab: tab, from: from }
                         })}
                     >
                         <p className="text-xl font-semibold text-black">{channelCounts.kakao}</p>
@@ -452,7 +454,7 @@ const MyPage = ({ data }) => {
 
             {/* 메뉴 리스트 */}
             <ul className="text-sm text-black">
-                
+
                 <div className="w-full flex justify-between items-center text-gray-500 px-2 py-3">고객 센터</div>
                 {menuItems.map((item, index, array) => {
                     const isFirst = index === 0;
