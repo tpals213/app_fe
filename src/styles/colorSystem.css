@@ -3,52 +3,55 @@
 
 :root {
   /* Coolgrey (25~950) */
-  --coolgrey-25:  #F5F5F9;
-  --coolgrey-50:  #E8EDF9;
-  --coolgrey-100: #DCDDE0;
-  --coolgrey-200: #A7B2C8;
-  --coolgrey-300: #8490A2;
-  --coolgrey-400: #6D7A8C;
-  --coolgrey-500: #596B7D;
-  --coolgrey-600: #495C6E;
-  --coolgrey-700: #3B4B5F;
-  --coolgrey-800: #272E33;
-  --coolgrey-900: #1F2C32;
-  --coolgrey-950: #101614;
+  --coolgrey-25:  #F5F6F9;
+  --coolgrey-50:  #E5E8F0;
+  --coolgrey-100: #C6CCDD;
+  --coolgrey-200: #A7B0C8;
+  --coolgrey-300: #8495B2;
+  --coolgrey-400: #6D7A9C;
+  --coolgrey-500: #59637D;
+  --coolgrey-600: #454C5E;
+  --coolgrey-700: #31353F;
+  --coolgrey-800: #272930;
+  --coolgrey-900: #1C1D22;
+  --coolgrey-950: #101014;
 
   /* Blue (50~700) */
-  --blue-50:  #E6E0FF;
-  --blue-100: #D2CFFF;
-  --blue-200: #B8C0FF;
-  --blue-300: #9D94FF;
-  --blue-400: #774AFF;
+  --blue-50:  #ECE0FF;
+  --blue-100: #DCE2FF;
+  --blue-200: #BDC6FF;
+  --blue-300: #99A4FF;
+  --blue-400: #7174FF;
   --blue-500: #5950FF;
-  --blue-600: #4A25DD;
+  --blue-600: #492EFA;
   --blue-700: #4125DD;
+  --blue-800: #3521B2;
+  --blue-900: #2F238C;
+  --blue-950: #1D1551;
 
   /* Red (100/400/500/700) */
   --red-100: #FAEAEA;
-  --red-400: #F06466;
+  --red-400: #F06666;
   --red-500: #CE1212;
-  --red-700: #97000C;
+  --red-700: #970C0C;
 
   /* Alpha: white */
   --alpha-white-6:   rgba(255,255,255,0.06);
   --alpha-white-12:  rgba(255,255,255,0.12);
-  --alpha-white-50:  rgba(255,255,255,0.50);
+  --alpha-white-60:  rgba(255,255,255,0.60);
   --alpha-white-80:  rgba(255,255,255,0.80);
   --alpha-white-100: rgba(255,255,255,1);
 
   /* Alpha: black */
   --alpha-black-6:   rgba(0,0,0,0.06);
   --alpha-black-12:  rgba(0,0,0,0.12);
-  --alpha-black-50:  rgba(0,0,0,0.50);
+  --alpha-black-60:  rgba(0,0,0,0.60);
   --alpha-black-80:  rgba(0,0,0,0.80);
   --alpha-black-100: rgba(0,0,0,1);
 
   /* Alpha: primary (Blue 계열 기준) */
   --alpha-primary-60: rgba(65, 37, 221, 0.60);  /* ≈ blue-700 @60% */
-  --alpha-primary-80: rgba(157,148,255, 0.80);  /* ≈ blue-300 @80% */
+  --alpha-primary-80: rgba(153, 164, 255, 0.80);  /* ≈ blue-300 @80% */
 }
 /* ================================================================ */
 :root {

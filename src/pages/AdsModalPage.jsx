@@ -99,6 +99,8 @@ import HelpNoticeDetail from "./Help/HelpNotice/HelpNoticeDetail";
 import AdsInApp from "./Ads/components/AdsInApp";
 import AddressInApp from "./Ads/components/AddressInApp"
 
+import ComponentTestView from "../assets/components/ComponentTestView";
+
 
 const AdsModalPage = ({ type }) => {
   const { storeBusinessNumber, notice_no } = useParams();
@@ -112,7 +114,7 @@ const AdsModalPage = ({ type }) => {
     inapp: <AdsInApp onClose={handleClose} />,
     inappAddress: <AddressInApp onClose={handleClose} />,
 
-    start: <AdsStart/>,
+    start: <AdsStart />,
     login: <AdsLogin isOpen={true} onClose={handleClose} storeBusinessNumber={storeBusinessNumber} />,
     permission: <AdsPermission />,
 
@@ -129,7 +131,7 @@ const AdsModalPage = ({ type }) => {
     faq: <AdsFaq />,
     faqCreate: <AdsFaqCreate />,
 
-    policy: <AdsPolicy/>,
+    policy: <AdsPolicy />,
 
 
     autoPrompt: <AutoMarketingPromptLoading />,
@@ -170,13 +172,13 @@ const AdsModalPage = ({ type }) => {
     mypage: <MyPage />,
     myrecord: <MyRecord />,
     myticket: <MyTicket />,
-    myplan : <MyPlan />,
-    myplanCancel : <MyPlanCancel />,
+    myplan: <MyPlan />,
+    myplanCancel: <MyPlanCancel />,
     mycalendar: <MyCalendar />,
     myinfo: <MyInfo />,
     // myusage: <MyUsage />
 
-    adminLogin : <Login />,
+    adminLogin: <Login />,
     cms: <CMSMain />,
     cmsStats: <CmsStats />,
     businessList: <BusinessList />,
@@ -187,19 +189,19 @@ const AdsModalPage = ({ type }) => {
     cmsFaqCreate: <CmsFaqCreate />,
     cmsInquiry: <CmsInquiry />,
     cmsInquiryDetail: <CmsInquiryDetail />,
-    cmsUsers : <CmsUsers />,
-    cmsUsersDetail : <CmsUsersDetail />,
-    cmsDeletedUsers : <CmsUsersDeleted />,
-    adminList : <AdminList />,
+    cmsUsers: <CmsUsers />,
+    cmsUsersDetail: <CmsUsersDetail />,
+    cmsDeletedUsers: <CmsUsersDeleted />,
+    adminList: <AdminList />,
     adminCreate: <AdminCreate />,
-    adminDetail : <AdminDetail />,
-
-    
-    
-    concierge : <Concierge/>,
+    adminDetail: <AdminDetail />,
 
 
-    authName : <AuthName />,
+
+    concierge: <Concierge />,
+
+
+    authName: <AuthName />,
 
 
     home: <Home />,
@@ -208,6 +210,8 @@ const AdsModalPage = ({ type }) => {
     helpFaq: <HelpFaq />,
     helpNotice: <HelpNotice />,
     helpNoticeDetail: <HelpNoticeDetail />,
+
+    componentTestView: <ComponentTestView />,
   };
 
   return ComponentMap[type] ?? null;  // 없으면 null 반환

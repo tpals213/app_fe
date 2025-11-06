@@ -126,6 +126,7 @@ function AppRoutes() {
         <Route path="/myplan/cancel" element={<AdsModalPage type="myplanCancel" />} />
         <Route path="/myinfo" element={<AdsModalPage type="myinfo" />} />
         <Route path="/mycalendar" element={<AdsModalPage type="mycalendar" />} />
+        <Route path="/testView" element={<AdsModalPage type="componentTestView" />} />
       </Routes>
 
       {/* 모달 라우트: background가 있을 때만 오버레이로 띄움 */}
