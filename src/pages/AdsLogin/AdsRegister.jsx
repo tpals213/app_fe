@@ -113,7 +113,7 @@ export default function AdsRegister() {
   // steps 정의
   const steps = [
     { Component: Step0 },
-    { Component: Self0 },
+    
     {
       Component: Step1,
       props: {
@@ -124,6 +124,7 @@ export default function AdsRegister() {
         error: { error }
       }
     },
+    { Component: Self0 },
     { Component: Step2, props: { setIsNextEnabled, targetSelf4: null } },
     // { Component: Step3, props: { targetStore1: null } },
     // { Component: Self1 },
