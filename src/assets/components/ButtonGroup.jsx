@@ -48,7 +48,7 @@ export const ButtonBase = forwardRef(function ButtonBase(
         sizeMap[size],
         isOff ? "cursor-not-allowed" : "cursor-pointer",
         className,
-        isOff && "!bg-[#E5E8F0] !text-[#A7B0C8] !border-0"
+        isOff && "!bg-[var(--btn-disabled-fill)] !text-[var(--text-disabled)] !border-0"
       )}
       {...rest}
     >
@@ -61,10 +61,10 @@ export const ButtonBase = forwardRef(function ButtonBase(
 
 /* 단일 버튼: type으로 스타일 선택 */
 const styles = {
-  fill: "bg-[var(--btn-primary-fill)] text-white",
-  border: "border border-[#5950FF] text-[#5950FF] bg-white",
-  gray: "bg-[#E5E8F0] text-[#A7B0C8]",
-  empty: "bg-transparent text-[#59637D]",
+  fill: "bg-[var(--btn-primary-fill)] text-[var(--text-inverse)]",
+  border: "bg-[var(--btn-secondary-fill)] text-[var(--text-primary)] border border-[var(--btn-secondary-border)]",
+  gray: "bg-[var(--btn-disabled-fill)] text-[var(--text-disabled)]",
+  empty: "bg-transparent text-[var(--text-tertiary)]",
 };
 
 
@@ -106,7 +106,7 @@ export const EmptyButton = React.forwardRef(function EmptyButton(
       size="sm"
       left={left}
       right={right}
-      className={cx("bg-transparent text-[#59637D]", className)}
+      className={cx("bg-transparent text-[var(--text-tertiary)]", className)}
       {...rest}
     />
   );
