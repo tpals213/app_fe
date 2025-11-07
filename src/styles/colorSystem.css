@@ -17,7 +17,7 @@
   --coolgrey-950: #101014;
 
   /* Blue (50~700) */
-  --blue-50:  #ECE0FF;
+  --blue-50:  #ECF0FF;
   --blue-100: #DCE2FF;
   --blue-200: #BDC6FF;
   --blue-300: #99A4FF;
@@ -77,14 +77,6 @@
   --btn-secondary-fill:   var(--alpha-white-100);
   --btn-secondary-border: var(--blue-500);
   --btn-disabled-fill:    var(--coolgrey-50);
-
-  /* icon */
-  --icon-default:   var(--coolgrey-950);
-  --icon-primary:   var(--blue-500);
-  --icon-inverse:   var(--alpha-white-100);
-  --icon-subtle:    var(--coolgrey-400);
-  --icon-disabled:  var(--coolgrey-200);
-  --icon-danger:    var(--red-500);
 
   /* text */
   --text-default:        var(--coolgrey-950);
