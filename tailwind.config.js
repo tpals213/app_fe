@@ -57,15 +57,6 @@ module.exports = {
           "disabled-fill": "var(--btn-disabled-fill)",
         },
 
-        /* border */
-        border: {
-          default: 'var(--border-default)',
-          subtle: 'var(--border-subtle)',
-          primary: 'var(--border-primary)',
-          darker: 'var(--border-darker)',
-          'white-absolute': 'var(--border-white_absolute)',
-        },
-
         /* text */
         text: {
           default: "var(--text-default)",
@@ -79,6 +70,20 @@ module.exports = {
           "black-absolute": "var(--text-black-absolute)",
           "white-absolute": "var(--text-white-absolute)",
         },
+
+        /* border */
+        border: {
+          default: 'var(--border-default)',
+          subtle: 'var(--border-subtle)',
+          primary: 'var(--border-primary)',
+          darker: 'var(--border-darker)',
+          'white-absolute': 'var(--border-white_absolute)',
+        },
+
+        shade: {
+          "shade_06" : "var(--alpha-black-6)",
+          "shade_12" : "var(--alpha-black-12)",
+        }
       },
     },
   },
