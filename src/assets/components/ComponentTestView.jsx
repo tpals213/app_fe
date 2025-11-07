@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   ButtonBase, Button, FillButton, BorderButton, GrayButton,
   EmptyButton, ThinButton, TwinColumn, SplitRowHalf, SplitRowQuarter
@@ -10,11 +10,24 @@ import {
   HeaderIconLIconsR,
   HeaderLeftTitleSubtitle,
 } from "./HeaderGroup";
+import {Chip} from "./Chip"
 import band_mini from "../icons/Channel/band_mini.svg"
 
 export default function ManualMarketingGallery() {
+  const [status, setStatus] = useState("all");
+
   return (
     <div className="p-4 space-y-3">
+      {/* Chip: 상태 필터 */}
+      <div className="space-y-1 p-3 border border-spacing-2 border-[#5950FF] rounded-2xl">
+          <h2 className="text-t3 font-bold">Chip 상태 샘플</h2>
+          <Chip badgeLabel="AI 추천" label='badgeLabel="AI 추천"' />
+          {/* 2. selected + badge */}
+          <Chip status="selected" badgeLabel="AI 추천" label='status="selected", badgeLabel="AI 추천"' />
+          {/* 3. selected + without badge */}
+          <Chip status="selected" label='status="selected"' />
+      </div>
+
       {/* 색상 사용 예시 */}
       <div className="space-y-1 p-3 border border-spacing-2 border-[#5950FF] rounded-2xl">
         <h2 className="text-t2">Color Manual</h2>
