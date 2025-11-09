@@ -22,7 +22,7 @@ function Icon({ icon, className = "w-[24px] h-[24px]" }) {
  */
 const HEADER_TITLE = "text-t2 text-[var(--text-default)]";
 
-export function HeaderShell({ children, className, bg = "bg-[var(--surface-light-subtle)]" }) {
+export function HeaderShell({ children, className, bg = "bg-bg-white" }) {
   return (
     <div
       className={cx(
