@@ -42,6 +42,7 @@ import ManualMarketingCameraRegenLoading from "./ManualMarketing/components/Manu
 import ManualMarketingCameraUpload from "./ManualMarketing/components/ManualMarketingCamera/ManualMarketingCameraUpload";
 import ManualMarketingCameraFinal from "./ManualMarketing/components/ManualMarketingCamera/ManualMarketingCameraFinal";
 import ManualMarketingGallery from "./ManualMarketing/components/ManualMarketingGallery/ManualMarketingGallery";
+import GalleryCopy  from "./ManualMarketing/components/ManualMarketingGallery/Step1"
 
 import EventMarketing from "./EventMarketing/EventMarketing";
 import EventMarketingAI from "./EventMarketing/EventMarketingAI";
@@ -155,6 +156,7 @@ const AdsModalPage = ({ type }) => {
     cameraUpload: <ManualMarketingCameraUpload />,
     cameraFinal: <ManualMarketingCameraFinal />,
     gallery: <ManualMarketingGallery />,
+    galleryCopy: <GalleryCopy />,
 
     eventMarketing: <EventMarketing />,
     eventAI: <EventMarketingAI />,
