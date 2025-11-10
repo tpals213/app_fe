@@ -45,7 +45,7 @@ export default function AdsMarketingMenu({ data }) {
                 },
             });
         };
-        reader.readFAsDataURL(file);
+        reader.readAsDataURL(file);
     };
 
     const handleManual = () => {
