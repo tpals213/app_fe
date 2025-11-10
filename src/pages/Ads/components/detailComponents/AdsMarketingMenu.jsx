@@ -1,5 +1,5 @@
 // src/.../AdsScrollMenu.jsx
-import React, { useMemo } from "react";
+import React, { useMemo, useRef } from "react";
 import AI from "../../../../assets/icons/HomeTab/auto_marketing.svg";
 import Camera from "../../../../assets/icons/HomeTab/camera_marketing.svg";
 import Event from "../../../../assets/icons/HomeTab/event_marketing.svg";
@@ -22,11 +22,31 @@ const cards = [
 
 export default function AdsMarketingMenu({ data }) {
     const navigate = useNavigate();
+    const fileInputRef = useRef(null);
+
     const ua =
         typeof navigator !== "undefined" ? navigator.userAgent || "" : "";
     const isAndroid = useMemo(() => /Android/i.test(ua), [ua]);
     const isRN = typeof window !== "undefined" && !!window.ReactNativeWebView;
     const isAndroidRN = isAndroid && isRN;
+    const isIOSRN = isRN && !isAndroidRN;
+
+    // iOS RN & 웹: 파일 선택 후 Step1로 이동
+    const handleFileChange = (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = () => {
+            navigate("/manual/marketing/gallery", {
+                state: {
+                    data,
+                    imageDataUrl: reader.result,
+                },
+            });
+        };
+        reader.readFAsDataURL(file);
+    };
 
     const handleManual = () => {
         if (!isRN) {
@@ -34,80 +54,84 @@ export default function AdsMarketingMenu({ data }) {
             return;
         }
 
+        if (isIOSRN) {
+            if (fileInputRef.current) {
+                const input = fileInputRef.current;
+                input.value = "";
+                setTimeout(() => {
+                    // 컴포넌트 살아있고 여전히 iOSRN인 경우에만 실행
+                    if (input) input.click();
+                }, 250); // 200~300ms 정도가 적당
+            }
+            return;
+        }
+
         // 🔹 레거시 방식 대비: 기존 RN이 window.receiveCameraImage(dataUrl)를 호출하는 경우
-        const originalReceive = window.receiveCameraImage;
-        window.receiveCameraImage = function (dataUri) {
-            window.receiveCameraImage = originalReceive || null; // 한 번만 처리하고 원복
+        if (isAndroidRN) {
+            const originalReceive = window.receiveCameraImage;
+            window.receiveCameraImage = function (dataUri) {
+                window.receiveCameraImage = originalReceive || null; // 한 번만 처리하고 원복
 
-            if (!dataUri) {
-                alert("이미지 결과가 비어 있습니다.");
-                return;
-            }
-
-            navigate("/manual/marketing/gallery", {
-                state: {
-                    data,
-                    imageDataUrl: dataUri,
-                },
-            });
-        };
-
-        // 이 클릭에 대한 응답 한 번만 처리
-        const off = addAppMessageListener((msg) => {
-            const t = msg?.type;
-            const p = msg?.payload || {};
-
-            if (t === "PICK_IMAGE_RESULT") {
-                off?.();
-                window.receiveCameraImage = originalReceive || null;
-
-                // base64 dataUrl 결과
-                if (p?.dataUrl) {
-                    navigate("/manual/marketing/gallery", {
-                        state: { data, imageDataUrl: p.dataUrl },
-                    });
+                if (!dataUri) {
+                    alert("이미지 결과가 비어 있습니다.");
                     return;
                 }
 
-                if (p?.uri) {
-                    navigate("/manual/marketing/gallery", {
-                        state: { data, imageUri: p.uri },
-                    });
-                    return;
-                }
-
-                alert("이미지 결과가 비어 있습니다.");
-            }
-
-            if (t === "PICK_IMAGE_CANCEL") {
-                off?.();
-                window.receiveCameraImage = originalReceive || null;
-            }
-
-            if (t === "PICK_IMAGE_ERROR") {
-                off?.();
-                window.receiveCameraImage = originalReceive || null;
-                alert(p?.message || "이미지 선택 중 오류가 발생했습니다.");
-            }
-        });
-
-        setTimeout(() => {
-            try {
-                postToApp({
-                    type: "OPEN_IMAGE_PICKER",
-                    payload: { at: Date.now(), reason: "menu_manual" },
+                navigate("/manual/marketing/gallery", {
+                    state: {
+                        data,
+                        imageDataUrl: dataUri,
+                    },
                 });
-            } catch (e) {
-                console.warn("OPEN_IMAGE_PICKER error", e);
-            }
-            if (isAndroidRN) {
+            };
+
+            // 이 클릭에 대한 응답 한 번만 처리
+            const off = addAppMessageListener((msg) => {
+                const t = msg?.type;
+                const p = msg?.payload || {};
+
+                if (t === "PICK_IMAGE_RESULT") {
+                    off?.();
+                    window.receiveCameraImage = originalReceive || null;
+
+                    // base64 dataUrl 결과
+                    if (p?.dataUrl) {
+                        navigate("/manual/marketing/gallery", {
+                            state: { data, imageDataUrl: p.dataUrl },
+                        });
+                        return;
+                    }
+
+                    if (p?.uri) {
+                        navigate("/manual/marketing/gallery", {
+                            state: { data, imageUri: p.uri },
+                        });
+                        return;
+                    }
+
+                    alert("이미지 결과가 비어 있습니다.");
+                }
+
+                if (t === "PICK_IMAGE_CANCEL" || t === "PICK_IMAGE_ERROR") {
+                    off?.();
+                    alert(p?.message || "이미지 선택 중 오류가 발생했습니다.");
+                }
+            });
+
+            setTimeout(() => {
+                try {
+                    postToApp({
+                        type: "OPEN_IMAGE_PICKER",
+                        payload: { at: Date.now(), reason: "menu_manual" },
+                    });
+                } catch (_) {}
                 try {
                     window.Android?.openGallery?.();
-                } catch (e) {
-                    // 레거시 미구현이면 조용히 무시
-                }
-            }
-        }, 300);
+                } catch (_) {}
+            }, 300);
+
+            return;
+        }
     };
 
     const go = (id) => {
@@ -202,6 +226,14 @@ export default function AdsMarketingMenu({ data }) {
                     </div>
                 </button>
             </div>
+
+            <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={handleFileChange}
+            />
         </div>
     );
 }

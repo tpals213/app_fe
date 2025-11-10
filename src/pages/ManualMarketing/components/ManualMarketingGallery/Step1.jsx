@@ -33,34 +33,38 @@ export default function Step1() {
   // 중복 호출 방지
   const triggeredRef = useRef(false);
 
+  // RN: 이미지 없이 진입하면 잘못된 흐름 → 뒤로
+  useEffect(() => {
+    if (isRN && !initialImageDataUrl) {
+      navigate(-1);
+    }
+  }, [isRN, initialImageDataUrl, navigate]);
+
   // 메뉴에서 이미지(dataUrl)를 들고 온 경우 초기 세팅
   useEffect(() => {
-    if (initialImageDataUrl && !imagePreview && !imageFile) {
-      try {
-        setImagePreview(initialImageDataUrl);
+    if (!initialImageDataUrl) return;
+    if (imagePreview || imageFile) return;
 
-        const [h, b] = initialImageDataUrl.split(",");
-        const mime =
-          h.match(/:(.*?);/)?.[1] || "image/jpeg";
-        const bin = atob(b);
-        const u8 = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++)
-          u8[i] = b.charCodeAt(i);
-        const file = new File(
-          [new Blob([u8], { type: mime })],
-          "picked.jpg",
-          { type: mime }
-        );
-        setImageFile(file);
-      } catch (e) {
-        console.warn("initialImageDataUrl decode error", e);
-      }
-      triggeredRef.current = true; // 자동 픽커 막기
+    try {
+      setImagePreview(initialImageDataUrl);
+
+      const [h, b] = initialImageDataUrl.split(",");
+      const mime =
+        h.match(/:(.*?);/)?.[1] || "image/jpeg";
+      const bin = atob(b);
+      const u8 = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u8[i] = b.charCodeAt(i);
+      const file = new File([new Blob([u8], { type: mime })], "picked.jpg", { type: mime });
+      setImageFile(file);
+    } catch (e) {
+      console.warn("initialImageDataUrl decode error", e);
     }
   }, [initialImageDataUrl, imagePreview, imageFile]);
 
   // ── 네이티브 브리지 수신 ─────────────────
   useEffect(() => {
+    if (!isRN) return;
+
     const off = addAppMessageListener((msg) => {
       const t = msg?.type;
       const p = msg?.payload || {};
@@ -80,16 +84,17 @@ export default function Step1() {
           } catch (e) {
             alert("이미지 처리에 실패했어요. 다시 시도해주세요.");
           }
-          return;
+          // return;
         }
 
-        if (p?.uri) {
-          goNext({ imageUri: p.uri });
+        // if (p?.uri) {
+        //   goNext({ imageUri: p.uri });
+        //   return;
+        // }
+        else {
+          alert("이미지 결과가 비어 있습니다.");
           return;
         }
-
-        alert("이미지 결과가 비어 있습니다.");
-        return;
       }
 
       if (t === "PICK_IMAGE_CANCEL") {
@@ -104,19 +109,19 @@ export default function Step1() {
       }
 
       // ACK 이후 한 번만 픽커 열기
-      if (
-        (t === "WEB_READY_ACK" || t === "INSTALLATION_ID") &&
-        isAndroidRN &&
-        !triggeredRef.current
-      ) {
-        triggeredRef.current = true;
-        try {
-          postToApp({
-            type: "OPEN_IMAGE_PICKER",
-            payload: { at: Date.now(), reason: "after_ack" },
-          });
-        } catch { }
-      }
+      // if (
+      //   (t === "WEB_READY_ACK" || t === "INSTALLATION_ID") &&
+      //   isAndroidRN &&
+      //   !triggeredRef.current
+      // ) {
+      //   triggeredRef.current = true;
+      //   try {
+      //     postToApp({
+      //       type: "OPEN_IMAGE_PICKER",
+      //       payload: { at: Date.now(), reason: "after_ack" },
+      //     });
+      //   } catch { }
+      // }
     });
 
     return () => {
@@ -194,7 +199,8 @@ export default function Step1() {
 
   // ── 수동으로 픽커 열기 ────────────────────
   const openPickerManually = () => {
-    if (isAndroidRN) {
+    // if (isAndroidRN) {
+    if (isRN) {
       try {
         postToApp({
           type: "OPEN_IMAGE_PICKER",
@@ -211,7 +217,11 @@ export default function Step1() {
 
   // ── 다음 단계 이동 ───────────────────────
   const goNext = ({ imageFile, imageUri }) => {
-    if (!imageFile && !imageUri) return;
+    // if (!imageFile && !imageUri) return;
+    if (!canGoNext) {
+      alert("이미지를 먼저 선택해주세요.");
+      return;
+    }
 
     navigate("/manual/marketing/camera/loading", {
       replace: true,
