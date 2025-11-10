@@ -85,7 +85,7 @@ const HEADER_TITLE = "text-t2 text-text-default";
 export function HeaderShell({
   children,
   className,
-  bg = "bg-surface-light-subtle",
+  bg = "bg-bg-white",
 }) {
   return (
     <div
