@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import {
-  ButtonBase, Button, FillButton, BorderButton, GrayButton,
+  SingleButton, Button, FillButton, BorderButton, GrayButton,
   EmptyButton, ThinButton, TwinColumn, SplitRowHalf, SplitRowQuarter
 } from "./ButtonGroup";
 import {
@@ -12,6 +12,7 @@ import {
 } from "./HeaderGroup";
 import {Chip} from "./Chip"
 import band_mini from "../icons/Channel/band_mini.svg"
+import arrowleft from "../icons/Arrow/left.svg"
 
 export default function ManualMarketingGallery() {
   const [status, setStatus] = useState("all");
@@ -89,9 +90,9 @@ export default function ManualMarketingGallery() {
       {/* 헤더 예시 */}
       <div className="space-y-1 p-3 border border-spacing-2 border-[#5950FF] rounded-2xl">
         <h2 className="text-t2">Header Group</h2>
-        <HeaderIconLR title="제목 영역" leftIcon={band_mini} rightIcon={band_mini} />
+        <HeaderIconLR title="제목 영역" leftIcon={arrowleft} rightIcon={band_mini} />
         <hr />
-        <HeaderIconL title="제목 영역" icon={band_mini} />
+        <HeaderIconL title="제목 영역" icon={arrowleft} />
         <hr />
         <HeaderIconLActionR title="제목 영역" icon={band_mini} actionText="초기화" onAction={() => console.log("입력 클릭")} />
         <hr />
@@ -111,14 +112,15 @@ export default function ManualMarketingGallery() {
       {/* 버튼 예시 */}
       <div className="space-y-1 p-3 border border-spacing-2 border-[#5950FF] rounded-2xl">
         <h2 className="text-t2">Button Group</h2>
-        <hr />
-        <ButtonBase>ButtonBase</ButtonBase>
-        <hr />
         <Button
+          type="fill"
           left={band_mini}
         // right={band_mini}
-        >Button (type: fill, border, gray, empty)</Button>
+        >Button (no padding box) </Button>
         <hr />
+        <SingleButton type="border">
+          SingleButton (type: fill, border, gray, empty)
+        </SingleButton>
         <FillButton>FillButton / Button type="fill"</FillButton>
         <hr />
         <BorderButton>BorderButton / Button type="border"</BorderButton>
@@ -136,7 +138,7 @@ export default function ManualMarketingGallery() {
           topType="fill"
           topText="up"
           topLeftIcon={band_mini}
-          bottomType="border"
+          bottomType="empty"
           bottomText="down"
           bottomLeftIcon={band_mini}
         />

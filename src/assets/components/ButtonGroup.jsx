@@ -40,6 +40,7 @@ export const ButtonBase = forwardRef(function ButtonBase(
 ) {
   const isOff = disabled || loading;
   return (
+
     <button
       ref={ref}
       disabled={isOff}
@@ -48,7 +49,7 @@ export const ButtonBase = forwardRef(function ButtonBase(
         sizeMap[size],
         isOff ? "cursor-not-allowed" : "cursor-pointer",
         className,
-        isOff && "!bg-[var(--btn-disabled-fill)] !text-[var(--text-disabled)] !border-0"
+        isOff && "!bg-[var(--btn-disabled-fill)] !text-text-disabled !border-0"
       )}
       {...rest}
     >
@@ -56,16 +57,26 @@ export const ButtonBase = forwardRef(function ButtonBase(
       <span className="truncate">{loading ? "로딩…" : children}</span>
       {right && <span className="shrink-0">{renderAdornment(right)}</span>}
     </button>
+
   );
 });
 
 /* 단일 버튼: type으로 스타일 선택 */
 const styles = {
-  fill: "bg-[var(--btn-primary-fill)] text-[var(--text-inverse)]",
-  border: "bg-[var(--btn-secondary-fill)] text-[var(--text-primary)] border border-[var(--btn-secondary-border)]",
-  gray: "bg-[var(--btn-disabled-fill)] text-[var(--text-disabled)]",
-  empty: "bg-transparent text-[var(--text-tertiary)]",
+  fill: "bg-btn-primary-fill text-text-inverse",
+  border: "bg-surface-light-white text-text-primary border border-btn-secondary-border",
+  gray: "bg-btn-disabled-fill text-text-disabled",
+  empty: "bg-bg-transparent text-text-tertiary",
 };
+
+// 버튼 그룹을 감싸는 공통 래퍼
+export function ButtonFrame({ children, className }) {
+  return (
+    <div className={cx("bg-surface-light-white p-[16px]", className)}>
+      {children}
+    </div>
+  );
+}
 
 
 /* -------------------------- 1) 기본 버튼 : 타입으로 변경 가능-------------------------- */
@@ -88,27 +99,61 @@ export const Button = React.forwardRef(function Button(
   );
 });
 
+
+export function SingleButton(props) {
+  return (
+    <ButtonFrame>
+      <Button {...props} />
+    </ButtonFrame>
+  );
+}
+
 /* 필요하면 기존 이름으로도 alias 제공 */
-export const FillButton = forwardRef((p, r) => <Button ref={r} type="fill" {...p} />);
-export const BorderButton = forwardRef((p, r) => <Button ref={r} type="border" {...p} />);
-export const GrayButton = forwardRef((p, r) => <Button ref={r} type="disabled" {...p} />);
+export const FillButton = forwardRef(function FillButton(p, r) {
+  return (
+    <ButtonFrame>
+      <Button ref={r} type="fill" {...p} />
+    </ButtonFrame>
+  );
+});
+
+export const BorderButton = forwardRef(function BorderButton(p, r) {
+  return (
+    <ButtonFrame>
+      <Button ref={r} type="border" {...p} />
+    </ButtonFrame>
+  );
+});
+
+export const GrayButton = forwardRef(function GrayButton(p, r) {
+  return (
+    <ButtonFrame>
+      <Button ref={r} type="gray" {...p} />
+    </ButtonFrame>
+  );
+});
+
 
 
 /* ------------------------------ 4) 배경/테두리 없는 얇은 버튼 ------------------------------ */
 export const EmptyButton = React.forwardRef(function EmptyButton(
-  { left, right, className, ...rest },
+  { type = "empty", left, right, className, ...rest },
   ref
 ) {
+  const variant = styles[type] || styles.fill;
+
   return (
-    <ButtonBase
-      ref={ref}
-      type="empty"
-      size="sm"
-      left={left}
-      right={right}
-      className={cx("bg-transparent text-[var(--text-tertiary)]", className)}
-      {...rest}
-    />
+    <ButtonFrame>
+      <ButtonBase
+        ref={ref}
+        size="sm"
+        type="empty"
+        left={left}
+        right={right}
+        className={cx(variant, className)}
+        {...rest}
+      />
+    </ButtonFrame>
   );
 });
 
@@ -121,16 +166,18 @@ export const ThinButton = React.forwardRef(function ThinButton(
   const forceDisabled = type === "disabled";
 
   return (
-    <ButtonBase
-      ref={ref}
-      size="sm"
-      left={left}
-      right={right}
-      className={cx(variant, className)}
-      disabled={forceDisabled || disabled}
-      loading={loading}
-      {...rest}
-    />
+    <ButtonFrame>
+      <ButtonBase
+        ref={ref}
+        size="sm"
+        left={left}
+        right={right}
+        className={cx(variant, className)}
+        disabled={forceDisabled || disabled}
+        loading={loading}
+        {...rest}
+      />
+    </ButtonFrame>
   );
 });
 
@@ -140,110 +187,102 @@ export function TwinColumn({
   topText, bottomText,
   onTop, onBottom,
   topType, bottomType,
-  // 각 버튼의 좌/우 아이콘
   topLeftIcon, topRightIcon,
   bottomLeftIcon, bottomRightIcon,
 }) {
+  const bottomIsEmpty = bottomType === "empty";
+
   return (
-    <div className={`flex flex-col gap-[8px]`}>
-      <Button
-        type={topType || "fill"}
-        className="flex-1"
-        onClick={onTop}
-        left={topLeftIcon}
-        right={topRightIcon}
-        full
-      >
-        {topText}
-      </Button>
-      <Button
-        type={bottomType || "border"}
-        className="flex-1"
-        onClick={onBottom}
-        left={bottomLeftIcon}
-        right={bottomRightIcon}
-        full
-      >
-        {bottomText}
-      </Button>
-    </div>
+    <ButtonFrame>
+      <div className="flex flex-col gap-[8px]">
+        <Button
+          type={topType || "fill"}
+          onClick={onTop}
+          left={topLeftIcon}
+          right={topRightIcon}
+        >
+          {topText}
+        </Button>
+        <Button
+          type={bottomType || "border"}
+          size={bottomIsEmpty ? "sm" : "md"}  // empty에서만 36px 적용
+          onClick={onBottom}
+          left={bottomLeftIcon}
+          right={bottomRightIcon}
+        >
+          {bottomText}
+        </Button>
+      </div>
+    </ButtonFrame>
   );
 }
 
 /* ---------- 7) 좌:회색 고스트 / 우:프라이머리 (가로 2버튼 조합) ---------- */
 export function SplitRowHalf({
-  leftText,
-  rightText,
-  onLeft,
-  onRight,
-  leftType,
-  rightType,
-  // 각 버튼의 좌/우 아이콘
-  leftLeftIcon,
-  leftRightIcon,
-  rightLeftIcon,
-  rightRightIcon,
+  leftText, rightText,
+  onLeft, onRight,
+  leftType, rightType,
+  leftLeftIcon, leftRightIcon,
+  rightLeftIcon, rightRightIcon,
 }) {
   return (
-    <div className="grid grid-cols-2 w-full gap-[12px]">
-      <Button
-        type={leftType || "gray"}
-        className="col-span-1"
-        onClick={onLeft}
-        left={leftLeftIcon}
-        right={leftRightIcon}
-      >
-        {leftText}
-      </Button>
-      <Button
-        type={rightType || "fill"}
-        className="col-span-1"
-        onClick={onRight}
-        left={rightLeftIcon}
-        right={rightRightIcon}
-      >
-        {rightText}
-      </Button>
-    </div>
+    <ButtonFrame>
+      <div className="grid grid-cols-2 w-full gap-[12px]">
+        <Button
+          type={leftType || "gray"}
+          onClick={onLeft}
+          left={leftLeftIcon}
+          right={leftRightIcon}
+        >
+          {leftText}
+        </Button>
+        <Button
+          type={rightType || "fill"}
+          onClick={onRight}
+          left={rightLeftIcon}
+          right={rightRightIcon}
+        >
+          {rightText}
+        </Button>
+      </div>
+    </ButtonFrame>
   );
 }
+
 
 
 /* ---------- 8) 좌:회색 고스트 / 우:프라이머리 (가로 2버튼 조합) ---------- */
 export function SplitRowQuarter({
-  leftText,
-  rightText,
-  onLeft,
-  onRight,
-  leftType,
-  rightType,
-  // 각 버튼의 좌/우 아이콘
-  leftLeftIcon,
-  leftRightIcon,
-  rightLeftIcon,
-  rightRightIcon,
+  leftText, rightText,
+  onLeft, onRight,
+  leftType, rightType,
+  leftLeftIcon, leftRightIcon,
+  rightLeftIcon, rightRightIcon,
 }) {
   return (
-    <div className="grid grid-cols-4 w-full gap-[12px]">
-      <Button
-        type={leftType || "empty"}
-        className="col-span-1"
-        onClick={onLeft}
-        left={leftLeftIcon}
-        right={leftRightIcon}
-      >
-        {leftText}
-      </Button>
-      <Button
-        type={rightType || "fill"}
-        className="col-span-3"
-        onClick={onRight}
-        left={rightLeftIcon}
-        right={rightRightIcon}
-      >
-        {rightText}
-      </Button>
-    </div>
+    <ButtonFrame>
+      <div className="grid grid-cols-4 w-full gap-[12px]">
+        <Button
+          type={leftType || "empty"}
+          className="col-span-1"
+          onClick={onLeft}
+          left={leftLeftIcon}
+          right={leftRightIcon}
+        >
+          {leftText}
+        </Button>
+        <Button
+          type={rightType || "fill"}
+          className="col-span-3"
+          onClick={onRight}
+          left={rightLeftIcon}
+          right={rightRightIcon}
+        >
+          {rightText}
+        </Button>
+      </div>
+    </ButtonFrame>
   );
 }
+
 
