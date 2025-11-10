@@ -10,7 +10,7 @@ import {
   HeaderIconLIconsR,
   HeaderLeftTitleSubtitle,
 } from "./HeaderGroup";
-import {Chip} from "./Chip"
+import { Chip } from "./Chip"
 import band_mini from "../icons/Channel/band_mini.svg"
 import arrowleft from "../icons/Arrow/left.svg"
 
@@ -21,12 +21,12 @@ export default function ManualMarketingGallery() {
     <div className="p-4 space-y-3">
       {/* Chip: 상태 필터 */}
       <div className="space-y-1 p-3 border border-spacing-2 border-[#5950FF] rounded-2xl">
-          <h2 className="text-t3 font-bold">Chip 상태 샘플</h2>
-          <Chip badgeLabel="AI 추천" label='badgeLabel="AI 추천"' />
-          {/* 2. selected + badge */}
-          <Chip status="selected" badgeLabel="AI 추천" label='status="selected", badgeLabel="AI 추천"' />
-          {/* 3. selected + without badge */}
-          <Chip status="selected" label='status="selected"' />
+        <h2 className="text-t3 font-bold">Chip 상태 샘플</h2>
+        <Chip badgeLabel="AI 추천" label='badgeLabel="AI 추천"' />
+        {/* 2. selected + badge */}
+        <Chip status="selected" badgeLabel="AI 추천" label='status="selected", badgeLabel="AI 추천"' />
+        {/* 3. selected + without badge */}
+        <Chip status="selected" label='status="selected"' />
       </div>
 
       {/* 색상 사용 예시 */}
@@ -90,22 +90,40 @@ export default function ManualMarketingGallery() {
       {/* 헤더 예시 */}
       <div className="space-y-1 p-3 border border-spacing-2 border-[#5950FF] rounded-2xl">
         <h2 className="text-t2">Header Group</h2>
-        <HeaderIconLR title="제목 영역" leftIcon={arrowleft} rightIcon={band_mini} />
+        <HeaderIconLR
+          title="제목 영역"
+          leftIcon={arrowleft}
+          onLeftClick={() => alert("back")}
+          rightIcon={band_mini}
+          onRightClick={() => alert("right")}
+        />
         <hr />
-        <HeaderIconL title="제목 영역" icon={arrowleft} />
+        <HeaderIconL
+          title="제목 영역"
+          icon={arrowleft}
+          onIconClick={() => alert("action")}
+        />
         <hr />
         <HeaderIconLActionR title="제목 영역" icon={band_mini} actionText="초기화" onAction={() => console.log("입력 클릭")} />
         <hr />
         <HeaderIconLIconsR
           title="제목 영역"
           leftIcon={band_mini}
-          rightIcons={[band_mini, band_mini, band_mini]}
+          onLeftClick={() => alert("back")}
+          rightIcons={[
+            { icon: band_mini, onClick: () => console.log("첫번째") },
+            { icon: band_mini, onClick: () => console.log("두번째") },
+            { icon: band_mini, onClick: () => console.log("3") },
+          ]}
         />
         <hr />
         <HeaderLeftTitleSubtitle
           title="매장명을 입력해주세요"
           subtitle="주소를 입력해주세요"
-          rightIcons={[<div className="w-[24px] h-[24px] rounded bg-[var(--blue-500)]" />, band_mini]}
+          rightIcons={[
+            { icon: <div className="w-[24px] h-[24px] rounded bg-[var(--blue-500)]" />, onClick: () => console.log("옵션1") },
+            { icon: band_mini, onClick: () => console.log("옵션2") },
+          ]}
         />
       </div>
 
@@ -138,7 +156,7 @@ export default function ManualMarketingGallery() {
           topType="fill"
           topText="up"
           topLeftIcon={band_mini}
-          bottomType="empty"
+          bottomType="border"
           bottomText="down"
           bottomLeftIcon={band_mini}
         />
@@ -146,7 +164,7 @@ export default function ManualMarketingGallery() {
         <SplitRowHalf leftText="HalfSplit" rightText="otherHalf" />
         <hr />
         <SplitRowQuarter
-          leftType="empty"
+          leftType="border"
           leftText="1/4버튼"
           leftLeftIcon={band_mini}
           rightType="fill"

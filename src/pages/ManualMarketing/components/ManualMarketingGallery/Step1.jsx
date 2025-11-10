@@ -21,7 +21,7 @@ export default function Step1() {
   const fileInputRef = useRef(null);
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
-  
+
   const canGoNext = !!imageFile;
 
   // 중복 호출 방지
@@ -81,14 +81,14 @@ export default function Step1() {
             type: "OPEN_IMAGE_PICKER",
             payload: { at: Date.now(), reason: "after_ack" },
           });
-        } catch {}
+        } catch { }
       }
     });
 
     return () => {
       try {
         off?.();
-      } catch {}
+      } catch { }
     };
   }, [navigate, isAndroidRN]);
 
@@ -122,7 +122,7 @@ export default function Step1() {
           type: "OPEN_IMAGE_PICKER",
           payload: { at: Date.now(), reason: "mount_fire" },
         });
-      } catch {}
+      } catch { }
 
       // 폴백 (구 브리지 호환)
       const t = setTimeout(() => {
@@ -131,10 +131,10 @@ export default function Step1() {
             type: "OPEN_IMAGE_PICKER",
             payload: { at: Date.now(), reason: "fallback_fire" },
           });
-        } catch {}
+        } catch { }
         try {
           window.Android?.openGallery?.();
-        } catch {}
+        } catch { }
       }, 300);
       return () => clearTimeout(t);
     }
@@ -143,7 +143,7 @@ export default function Step1() {
     const t = setTimeout(() => {
       try {
         fileInputRef.current?.click();
-      } catch {}
+      } catch { }
     }, 300);
     return () => clearTimeout(t);
   }, [isAndroidRN]);
@@ -166,10 +166,10 @@ export default function Step1() {
           type: "OPEN_IMAGE_PICKER",
           payload: { at: Date.now(), reason: "manual_button" },
         });
-      } catch {}
+      } catch { }
       try {
         window.Android?.openGallery?.();
-      } catch {}
+      } catch { }
     } else {
       fileInputRef.current?.click();
     }
@@ -216,14 +216,8 @@ export default function Step1() {
       {/* <HeaderIconL title="제목 영역" icon={band_mini} /> */}
       <HeaderIconL
         title="내 사진 사용"
-        icon={
-          <button
-            icon= {arrowleft}
-            onClick={handleBack}
-          >
-            {/* <img src={arrowleft} className="w-6 h-6" /> */}
-          </button>
-        }
+        icon={arrowleft}
+        onIconClick={handleBack}
       />
 
       {/* 이미지 미리보기 영역 */}
@@ -234,7 +228,7 @@ export default function Step1() {
               src={imagePreview}
               alt="선택한 이미지"
               className="w-auto max-w-full object-cover"
-              style={{maxHeight:"calc(100vh - 274px)"}}
+              style={{ maxHeight: "calc(100vh - 274px)" }}
             />
           ) : (
             <span className="py-14 text-text-subtler text-sm">
@@ -245,16 +239,14 @@ export default function Step1() {
       </main>
 
       {/* 하단 버튼 영역 */}
-      <div className="sticky bottom-0 left-0 right-0 px-4 pt-3 pb-6 bg-surface-elevated flex gap-2">
-        <SplitRowHalf
-          leftText="이미지 변경하기"
-          rightText="다음"
-          onLeft={openPickerManually}
-          onRight={handleNext}
-          leftType="border"
-          rightType={canGoNext ? "fill" : "gray"}
-        />
-      </div>
+      <SplitRowHalf
+        leftText="이미지 변경하기"
+        rightText="다음"
+        onLeft={openPickerManually}
+        onRight={handleNext}
+        leftType="border"
+        rightType={canGoNext ? "fill" : "gray"}
+      />
     </div>
   );
 }
