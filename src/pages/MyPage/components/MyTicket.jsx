@@ -228,41 +228,23 @@ const MyTicket = () => {
 
 
     useEffect(() => {
-        const off = addAppMessageListener(async (msg) => {
-            if (!["SUBSCRIPTION_RESULT", "PURCHASE_RESULT"].includes(msg?.type)) {
-                setAppMsg(msg || {});
-                return;
+        const off = addAppMessageListener((msg) => {
+            console.log("[APP_MSG]", msg);
+
+            if (msg?.type === "PURCHASE_RESULT" || msg?.type === "SUBSCRIPTION_RESULT") {
+                const p = msg.payload ?? msg;
+
+                // 디버그용 알럿
+                alert(
+                    [
+                        `type: ${msg.type}`,
+                        `success: ${p.success}`,
+                        `product_id: ${p.product_id}`,
+                        `transaction_id: ${p.transaction_id}`,
+                        `purchase_token: ${p.purchase_token || p.purchaseToken || "(없음)"}`,
+                    ].join("\n")
+                );
             }
-
-            const p = msg.payload ?? {};
-            const success = !!p.success;
-            // const platform = p.platform ?? "android";
-            // const waited = p.waited;
-
-            if (!success) {
-                // alert([
-                //     `구독 실패`,
-                //     `플랫폼: ${platform}`,
-                // ].filter(Boolean).join("\n"))
-                // setIsPurchasing(false);
-                return;
-            }
-
-            // if (platform === "ios" && !waited) {
-            //     return;
-            // }
-            setStateMsg(msg || {});
-
-
-            // alert(
-            //     [
-            //         `구독 ${success ? "성공 ✅" : "실패/취소 ❌"}`,
-            //         `플랫폼: ${platform}`,
-            //         // productId && `상품ID: ${productId}`,
-            //         // txId && `거래ID: ${txId}`,
-            //     ].filter(Boolean).join("\n")
-            // );
-
         });
 
         return () => off?.();
@@ -338,65 +320,65 @@ const MyTicket = () => {
             setStateMsg({ type: "START_SUBSCRIPTION", payload: { product_id: productId } });
         }
 
-        try {
-            const info = await requestIapInfoSimple(10000); // 10초 타임아웃 예시
-            console.log("[IAPINFO]", info);
-            alert(JSON.stringify(info)); 
-            // setStateMsg({ type: "IAPINFO", payload: info }); // 화면에 띄우고 싶으면
-        } catch (e) {
-            console.warn("IAPINFO timeout/error:", e);
-        }
+        // try {
+        //     const info = await requestIapInfoSimple(10000); // 10초 타임아웃 예시
+        //     console.log("[IAPINFO]", info);
+        //     alert(JSON.stringify(info)); 
+        //     // setStateMsg({ type: "IAPINFO", payload: info }); // 화면에 띄우고 싶으면
+        // } catch (e) {
+        //     console.warn("IAPINFO timeout/error:", e);
+        // }
 
 
-        // 인앱처리와 무관하게 토큰 지급
-        const now = new Date();
-        const user_id = localStorage.getItem("user_id");
+        // // 인앱처리와 무관하게 토큰 지급
+        // const now = new Date();
+        // const user_id = localStorage.getItem("user_id");
 
-        const selectedItems = allSelectedItems.map(item => ({
-            user_id,
-            ticket_id: item.id,
-            payment_method: "app",
-            payment_date: now.toISOString(),
-            qty: item.qty,
-            type: item.type,
-            billing_cycle: item.billingCycle,
-            plan_type: item.planType
-        }));
+        // const selectedItems = allSelectedItems.map(item => ({
+        //     user_id,
+        //     ticket_id: item.id,
+        //     payment_method: "app",
+        //     payment_date: now.toISOString(),
+        //     qty: item.qty,
+        //     type: item.type,
+        //     billing_cycle: item.billingCycle,
+        //     plan_type: item.planType
+        // }));
 
-        try {
-            const response = await axios.post(
-                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ticket/payment`,
-                selectedItems,
-                { headers: { "Content-Type": "application/json" } }
-            );
+        // try {
+        //     const response = await axios.post(
+        //         `${process.env.REACT_APP_FASTAPI_ADS_URL}/ticket/payment`,
+        //         selectedItems,
+        //         { headers: { "Content-Type": "application/json" } }
+        //     );
 
-            if (response.status === 200 || response.status === 201) {
-                // alert("토큰이 지급되었습니다!");
-                await fetchPaymentList(); // ✅ 한 번만, await로
-            } else {
-                alert("결제는 처리되었지만 응답이 비정상입니다.");
-                console.error("결제 요청 실패:", response);
-            }
-        } catch (error) {
-            if (error.response) {
-                if (error.response.status === 400) {
-                    alert("이미 토큰을 구매하였습니다.");
-                } else {
-                    alert("이용권을 선택해주세요.");
-                }
-            } else {
-                alert("서버와 연결할 수 없습니다. 네트워크 상태를 확인해주세요.");
-                console.error("요청 자체 실패:", error);
-            }
-        } finally {
-            setIsPurchasing(false);
+        //     if (response.status === 200 || response.status === 201) {
+        //         // alert("토큰이 지급되었습니다!");
+        //         await fetchPaymentList(); // ✅ 한 번만, await로
+        //     } else {
+        //         alert("결제는 처리되었지만 응답이 비정상입니다.");
+        //         console.error("결제 요청 실패:", response);
+        //     }
+        // } catch (error) {
+        //     if (error.response) {
+        //         if (error.response.status === 400) {
+        //             alert("이미 토큰을 구매하였습니다.");
+        //         } else {
+        //             alert("이용권을 선택해주세요.");
+        //         }
+        //     } else {
+        //         alert("서버와 연결할 수 없습니다. 네트워크 상태를 확인해주세요.");
+        //         console.error("요청 자체 실패:", error);
+        //     }
+        // } finally {
+        //     setIsPurchasing(false);
 
-            // 결제 처리 후 선택 초기화
-            setSelectedRegular({});
-            setQuantities({});
-            setApprovedChange(false);
-            setPendingItem(null);
-        }
+        //     // 결제 처리 후 선택 초기화
+        //     setSelectedRegular({});
+        //     setQuantities({});
+        //     setApprovedChange(false);
+        //     setPendingItem(null);
+        // }
     }
 
     // const getOriginalPrice = (discounted) => Math.round(parsePrice(discounted) / 0.8);
