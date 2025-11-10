@@ -341,6 +341,7 @@ const MyTicket = () => {
         try {
             const info = await requestIapInfoSimple(10000); // 10초 타임아웃 예시
             console.log("[IAPINFO]", info);
+            alert(JSON.stringify(info)); 
             // setStateMsg({ type: "IAPINFO", payload: info }); // 화면에 띄우고 싶으면
         } catch (e) {
             console.warn("IAPINFO timeout/error:", e);
