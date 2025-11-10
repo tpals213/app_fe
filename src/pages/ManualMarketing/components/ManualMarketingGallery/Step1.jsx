@@ -22,6 +22,8 @@ export default function Step1() {
   const isAndroid = useMemo(() => /Android/i.test(ua), [ua]);
   const isRN = typeof window !== "undefined" && !!window.ReactNativeWebView;
   const isAndroidRN = isAndroid && isRN;
+  const isIOSRN = isRN && !isAndroidRN;
+  const isWeb = !isRN;
 
   // ── 이미지 상태 ──────────────────────────
   const fileInputRef = useRef(null);
@@ -63,7 +65,7 @@ export default function Step1() {
 
   // ── 네이티브 브리지 수신 ─────────────────
   useEffect(() => {
-    if (!isRN) return;
+    if (isWeb) return;
 
     const off = addAppMessageListener((msg) => {
       const t = msg?.type;
@@ -154,8 +156,7 @@ export default function Step1() {
     if (triggeredRef.current) return;
     triggeredRef.current = true;
 
-    if (isAndroidRN) {
-      // 네이티브 픽커 호출
+    if (isAndroidRN && !initialImageDataUrl && !imageFile) {
       try {
         postToApp({
           type: "OPEN_IMAGE_PICKER",
@@ -179,13 +180,15 @@ export default function Step1() {
     }
 
     // 웹: 파일 선택 자동 트리거 (실패해도 무시)
-    const t = setTimeout(() => {
-      try {
-        fileInputRef.current?.click();
-      } catch { }
-    }, 300);
-    return () => clearTimeout(t);
-  }, [isAndroidRN]);
+    if (isWeb) {      
+      const t = setTimeout(() => {
+        try {
+          fileInputRef.current?.click();
+        } catch { }
+      }, 300);      
+      return () => clearTimeout(t);
+    }
+  }, [isAndroidRN, isWeb]);
 
   // ── 웹 파일 선택 ─────────────────────────
   const handleFileChange = (e) => {
@@ -199,8 +202,7 @@ export default function Step1() {
 
   // ── 수동으로 픽커 열기 ────────────────────
   const openPickerManually = () => {
-    // if (isAndroidRN) {
-    if (isRN) {
+    if (isAndroidRN) {
       try {
         postToApp({
           type: "OPEN_IMAGE_PICKER",
@@ -210,6 +212,7 @@ export default function Step1() {
       try {
         window.Android?.openGallery?.();
       } catch { }
+      return;
     } else {
       fileInputRef.current?.click();
     }
