@@ -4,7 +4,10 @@ import AI from "../../../../assets/icons/HomeTab/auto_marketing.svg";
 import Camera from "../../../../assets/icons/HomeTab/camera_marketing.svg";
 import Event from "../../../../assets/icons/HomeTab/event_marketing.svg";
 import { useNavigate } from "react-router-dom";
-import { addAppMessageListener, postToApp, } from "../../../../bridges/appBridge";
+import {
+    addAppMessageListener,
+    postToApp,
+} from "../../../../bridges/appBridge";
 
 const cards = [
     { id: 1, title: "즉시 생성", desc: "AI 마케팅 이미지 생성", icon: AI },
@@ -19,10 +22,18 @@ const cards = [
 
 export default function AdsMarketingMenu({ data }) {
     const navigate = useNavigate();
-    const ua = typeof navigator !== "undefined" ? navigator.userAgent || "" : "";
+    const ua =
+        typeof navigator !== "undefined" ? navigator.userAgent || "" : "";
     const isAndroid = useMemo(() => /Android/i.test(ua), [ua]);
-    const isAndroidRN = typeof window !== "undefined" && isAndroid && !!window.ReactNativeWebView;
-    const isIOSRN = typeof window !== "undefined" && !!(window.webkit?.messageHandlers?.appBridge);
+    const isIOS = useMemo(() => /iPhone|iPad|iPod/i.test(ua), [ua]);
+    const isAndroidRN =
+        typeof window !== "undefined" &&
+        isAndroid &&
+        !!window.ReactNativeWebView;
+    const isIOSRN =
+        typeof window !== "undefined" &&
+        isIOS &&
+        !!window.webkit?.messageHandlers?.appBridge;
     const isRN = isAndroidRN || isIOSRN;
 
     const handleManual = () => {
@@ -31,6 +42,25 @@ export default function AdsMarketingMenu({ data }) {
             return;
         }
 
+        // 🔹 레거시 방식 대비: 기존 RN이 window.receiveCameraImage(dataUrl)를 호출하는 경우
+        const originalReceive = window.receiveCameraImage;
+        window.receiveCameraImage = function (dataUri) {
+            // 한 번만 처리하고 원복
+            window.receiveCameraImage = originalReceive || null;
+
+            if (!dataUri) {
+                alert("이미지 결과가 비어 있습니다.");
+                return;
+            }
+
+            navigate("/manual/marketing/gallery", {
+                state: {
+                    data,
+                    imageDataUrl: dataUri,
+                },
+            });
+        };
+
         // 이 클릭에 대한 응답 한 번만 처리
         const off = addAppMessageListener((msg) => {
             const t = msg?.type;
@@ -38,11 +68,12 @@ export default function AdsMarketingMenu({ data }) {
 
             if (t === "PICK_IMAGE_RESULT") {
                 off?.();
+                window.receiveCameraImage = originalReceive || null;
 
                 // base64 dataUrl 결과
                 if (p?.dataUrl) {
                     navigate("/manual/marketing/gallery", {
-                        state: { data,imageDataUrl: p.dataUrl },
+                        state: { data, imageDataUrl: p.dataUrl },
                     });
                     return;
                 }
@@ -62,15 +93,16 @@ export default function AdsMarketingMenu({ data }) {
 
             if (t === "PICK_IMAGE_CANCEL") {
                 off?.();
-                // 아무 것도 안 하고 메뉴 유지
+                window.receiveCameraImage = originalReceive || null;
             }
 
             if (t === "PICK_IMAGE_ERROR") {
                 off?.();
+                window.receiveCameraImage = originalReceive || null;
                 alert(p?.message || "이미지 선택 중 오류가 발생했습니다.");
             }
         });
-        
+
         setTimeout(() => {
             try {
                 postToApp({
@@ -88,9 +120,8 @@ export default function AdsMarketingMenu({ data }) {
             return navigate(`/auto/marketing/prompt/loading`, {
                 state: { data: data },
             });
-        if (id === 2)
-            return handleManual();
-            // return navigate(`/manual/marketing/gallery`, { state: data });
+        if (id === 2) return handleManual();
+        // return navigate(`/manual/marketing/gallery`, { state: data });
         if (id === 3) return navigate(`/event/marketing`, { state: data });
     };
 
