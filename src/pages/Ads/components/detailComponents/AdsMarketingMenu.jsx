@@ -26,14 +26,10 @@ export default function AdsMarketingMenu({ data }) {
         typeof navigator !== "undefined" ? navigator.userAgent || "" : "";
     const isAndroid = useMemo(() => /Android/i.test(ua), [ua]);
     const isIOS = useMemo(() => /iPhone|iPad|iPod/i.test(ua), [ua]);
-    const isAndroidRN =
-        typeof window !== "undefined" &&
-        isAndroid &&
-        !!window.ReactNativeWebView;
-    const isIOSRN =
-        typeof window !== "undefined" &&
-        isIOS &&
-        !!window.webkit?.messageHandlers?.appBridge;
+    const hasRNBridge =
+        typeof window !== "undefined" && !!window.ReactNativeWebView;
+    const isAndroidRN = hasRNBridge && isAndroid;
+    const isIOSRN = hasRNBridge && isIOS;
     const isRN = isAndroidRN || isIOSRN;
 
     const handleManual = () => {
@@ -45,8 +41,7 @@ export default function AdsMarketingMenu({ data }) {
         // 🔹 레거시 방식 대비: 기존 RN이 window.receiveCameraImage(dataUrl)를 호출하는 경우
         const originalReceive = window.receiveCameraImage;
         window.receiveCameraImage = function (dataUri) {
-            // 한 번만 처리하고 원복
-            window.receiveCameraImage = originalReceive || null;
+            window.receiveCameraImage = originalReceive || null; // 한 번만 처리하고 원복
 
             if (!dataUri) {
                 alert("이미지 결과가 비어 있습니다.");
@@ -80,10 +75,7 @@ export default function AdsMarketingMenu({ data }) {
 
                 if (p?.uri) {
                     navigate("/manual/marketing/gallery", {
-                        state: {
-                            data,
-                            imageUri: p.uri,
-                        },
+                        state: { data, imageUri: p.uri },
                     });
                     return;
                 }
@@ -111,6 +103,13 @@ export default function AdsMarketingMenu({ data }) {
                 });
             } catch (e) {
                 console.warn("OPEN_IMAGE_PICKER error", e);
+            }
+            if (isAndroidRN) {
+                try {
+                    window.Android?.openGallery?.();
+                } catch (e) {
+                    // 레거시 미구현이면 조용히 무시
+                }
             }
         }, 300);
     };
