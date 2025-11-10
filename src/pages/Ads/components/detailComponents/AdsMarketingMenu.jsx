@@ -19,8 +19,7 @@ const cards = [
 
 export default function AdsMarketingMenu({ data }) {
     const navigate = useNavigate();
-    const ua =
-        typeof navigator !== "undefined" ? navigator.userAgent || "" : "";
+    const ua = typeof navigator !== "undefined" ? navigator.userAgent || "" : "";
     const isAndroid = useMemo(() => /Android/i.test(ua), [ua]);
     const isRN = typeof window !== "undefined" && !!window.ReactNativeWebView;
     const isAndroidRN = isAndroid && isRN;
@@ -36,7 +35,6 @@ export default function AdsMarketingMenu({ data }) {
                 type: "OPEN_IMAGE_PICKER",
                 payload: { at: Date.now(), reason: "menu_manual" },
             });
-            console.log("[AdsScrollMenu] OPEN_IMAGE_PICKER 전송 (RN)");
         } catch (e) {
             console.warn("OPEN_IMAGE_PICKER error", e);
         }
@@ -59,6 +57,17 @@ export default function AdsMarketingMenu({ data }) {
                     });
                     return;
                 }
+
+                if (p?.uri) {
+                    navigate("/manual/marketing/gallery", {
+                    state: {
+                        data,
+                        imageUri: p.uri,
+                    },
+                    });
+                    return;
+                }
+                
                 alert("이미지 결과가 비어 있습니다.");
             }
 
