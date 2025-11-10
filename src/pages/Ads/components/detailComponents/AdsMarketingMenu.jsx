@@ -26,18 +26,17 @@ export default function AdsMarketingMenu({ data }) {
     const isAndroidRN = isAndroid && isRN;
 
     const handleManual = () => {
-        // 웹: 그냥 Step1로 (기존 흐름)
-        if (!isAndroidRN) {
+        if (!isRN) {
             navigate("/manual/marketing/gallery", { state: data });
             return;
         }
 
-        // RN: 먼저 이미지 픽커(바텀시트) 요청
         try {
             postToApp({
                 type: "OPEN_IMAGE_PICKER",
                 payload: { at: Date.now(), reason: "menu_manual" },
             });
+            console.log("[AdsScrollMenu] OPEN_IMAGE_PICKER 전송 (RN)");
         } catch (e) {
             console.warn("OPEN_IMAGE_PICKER error", e);
         }
