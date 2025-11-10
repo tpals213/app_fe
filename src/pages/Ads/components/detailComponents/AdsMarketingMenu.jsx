@@ -25,12 +25,8 @@ export default function AdsMarketingMenu({ data }) {
     const ua =
         typeof navigator !== "undefined" ? navigator.userAgent || "" : "";
     const isAndroid = useMemo(() => /Android/i.test(ua), [ua]);
-    const isIOS = useMemo(() => /iPhone|iPad|iPod/i.test(ua), [ua]);
-    const hasRNBridge =
-        typeof window !== "undefined" && !!window.ReactNativeWebView;
-    const isAndroidRN = hasRNBridge && isAndroid;
-    const isIOSRN = hasRNBridge && isIOS;
-    const isRN = isAndroidRN || isIOSRN;
+    const isRN = typeof window !== "undefined" && !!window.ReactNativeWebView;
+    const isAndroidRN = isAndroid && isRN;
 
     const handleManual = () => {
         if (!isRN) {
