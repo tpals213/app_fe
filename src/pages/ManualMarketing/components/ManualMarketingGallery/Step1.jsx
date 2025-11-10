@@ -9,7 +9,13 @@ import arrowleft from "../../../../assets/icons/Arrow/left.svg"
 
 export default function Step1() {
   const navigate = useNavigate();
-  const { state: data } = useLocation();
+  // const { state: data } = useLocation();
+  const location = useLocation();
+
+  const rawState = location.state || {};
+  const data = rawState.data || rawState;
+  const initialImageDataUrl = rawState.imageDataUrl || null;
+  const initialImageUri = rawState.imageUri || null;
 
   // ── ENV 판별 ─────────────────────────────
   const ua = typeof navigator !== "undefined" ? navigator.userAgent || "" : "";
@@ -26,6 +32,32 @@ export default function Step1() {
 
   // 중복 호출 방지
   const triggeredRef = useRef(false);
+
+  // 메뉴에서 이미지(dataUrl)를 들고 온 경우 초기 세팅
+  useEffect(() => {
+    if (initialImageDataUrl && !imagePreview && !imageFile) {
+      try {
+        setImagePreview(initialImageDataUrl);
+
+        const [h, b] = initialImageDataUrl.split(",");
+        const mime =
+          h.match(/:(.*?);/)?.[1] || "image/jpeg";
+        const bin = atob(b);
+        const u8 = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++)
+          u8[i] = b.charCodeAt(i);
+        const file = new File(
+          [new Blob([u8], { type: mime })],
+          "picked.jpg",
+          { type: mime }
+        );
+        setImageFile(file);
+      } catch (e) {
+        console.warn("initialImageDataUrl decode error", e);
+      }
+      triggeredRef.current = true; // 자동 픽커 막기
+    }
+  }, [initialImageDataUrl, imagePreview, imageFile]);
 
   // ── 네이티브 브리지 수신 ─────────────────
   useEffect(() => {
@@ -61,12 +93,14 @@ export default function Step1() {
       }
 
       if (t === "PICK_IMAGE_CANCEL") {
-        navigate(-1);
+        // navigate(-1);
+        return;
       }
 
       if (t === "PICK_IMAGE_ERROR") {
         alert(p?.message || "이미지 선택 중 오류가 발생했습니다.");
-        navigate(-1);
+        // navigate(-1);
+        return;
       }
 
       // ACK 이후 한 번만 픽커 열기
