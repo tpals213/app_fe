@@ -21,29 +21,15 @@ export default function AdsMarketingMenu({ data }) {
     const navigate = useNavigate();
     const ua = typeof navigator !== "undefined" ? navigator.userAgent || "" : "";
     const isAndroid = useMemo(() => /Android/i.test(ua), [ua]);
-    const isRN = typeof window !== "undefined" && !!window.ReactNativeWebView;
-    const isAndroidRN = isAndroid && isRN;
+    const isAndroidRN = typeof window !== "undefined" && isAndroid && !!window.ReactNativeWebView;
+    const isIOSRN = typeof window !== "undefined" && !!(window.webkit?.messageHandlers?.appBridge);
+    const isRN = isAndroidRN || isIOSRN;
 
     const handleManual = () => {
-        if (!isAndroidRN) {
+        if (!isRN) {
             navigate("/manual/marketing/gallery", { state: data });
             return;
         }
-
-        try {
-            postToApp({
-                type: "OPEN_IMAGE_PICKER",
-                payload: { at: Date.now(), reason: "menu_manual" },
-            });
-        } catch (e) {
-            console.warn("OPEN_IMAGE_PICKER error", e);
-        }
-
-        const fallbackTimer = setTimeout(() => {
-            try {
-                window.Android?.openGallery?.();
-            } catch {}
-        }, 300);
 
         // 이 클릭에 대한 응답 한 번만 처리
         const off = addAppMessageListener((msg) => {
@@ -56,10 +42,7 @@ export default function AdsMarketingMenu({ data }) {
                 // base64 dataUrl 결과
                 if (p?.dataUrl) {
                     navigate("/manual/marketing/gallery", {
-                        state: {
-                            data,
-                            imageDataUrl: p.dataUrl,
-                        },
+                        state: { data,imageDataUrl: p.dataUrl },
                     });
                     return;
                 }
@@ -87,6 +70,17 @@ export default function AdsMarketingMenu({ data }) {
                 alert(p?.message || "이미지 선택 중 오류가 발생했습니다.");
             }
         });
+        
+        setTimeout(() => {
+            try {
+                postToApp({
+                    type: "OPEN_IMAGE_PICKER",
+                    payload: { at: Date.now(), reason: "menu_manual" },
+                });
+            } catch (e) {
+                console.warn("OPEN_IMAGE_PICKER error", e);
+            }
+        }, 300);
     };
 
     const go = (id) => {
