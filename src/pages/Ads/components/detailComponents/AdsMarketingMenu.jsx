@@ -25,7 +25,7 @@ export default function AdsMarketingMenu({ data }) {
     const isAndroidRN = isAndroid && isRN;
 
     const handleManual = () => {
-        if (!isRN) {
+        if (!isAndroidRN) {
             navigate("/manual/marketing/gallery", { state: data });
             return;
         }
@@ -38,6 +38,12 @@ export default function AdsMarketingMenu({ data }) {
         } catch (e) {
             console.warn("OPEN_IMAGE_PICKER error", e);
         }
+
+        const fallbackTimer = setTimeout(() => {
+            try {
+                window.Android?.openGallery?.();
+            } catch {}
+        }, 300);
 
         // 이 클릭에 대한 응답 한 번만 처리
         const off = addAppMessageListener((msg) => {
@@ -60,14 +66,14 @@ export default function AdsMarketingMenu({ data }) {
 
                 if (p?.uri) {
                     navigate("/manual/marketing/gallery", {
-                    state: {
-                        data,
-                        imageUri: p.uri,
-                    },
+                        state: {
+                            data,
+                            imageUri: p.uri,
+                        },
                     });
                     return;
                 }
-                
+
                 alert("이미지 결과가 비어 있습니다.");
             }
 
