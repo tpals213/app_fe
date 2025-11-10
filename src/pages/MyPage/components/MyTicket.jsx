@@ -236,14 +236,17 @@ const MyTicket = () => {
 
                 // 디버그용 알럿
                 alert(
-                    [
-                        `type: ${msg.type}`,
-                        `success: ${p.success}`,
-                        `product_id: ${p.product_id}`,
-                        `transaction_id: ${p.transaction_id}`,
-                        `purchase_token: ${p.purchase_token || p.purchaseToken || "(없음)"}`,
-                    ].join("\n")
-                );
+  [
+    `type: ${msg.type}`,
+    `success: ${p.success}`,
+    `product_id: ${p.product_id}`,
+    `transaction_id: ${p.transaction_id}`,
+    `purchase_token: ${p.purchase_token || p.purchaseToken || "(없음)"}`,
+    `error_code: ${p.error_code || "(없음)"}`,
+    `message: ${p.message || "(없음)"}`,
+  ].join("\n")
+);
+
             }
         });
 
