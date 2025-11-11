@@ -15,60 +15,59 @@ const cx = (...c) => c.filter(Boolean).join(" ");
  * - onClick: 우측 영역 클릭 시 동작
  */
 function SelectCardBase({
-  label = "타이틀을 입력하세요",
+  label,               // 혹시 label로 넘기는 경우도 지원
   value,
-  placeholder = "서브타이틀을 입력해주세요",
+  placeholder = "입력해주세요",
   subLabel,
   subPlaceholder,
   onClick,
 }) {
-  //우측 선택 영역 상태
+  const title = label || "타이틀";
   const hasValue = Boolean(value && String(value).trim());
   const rightText = hasValue ? value : placeholder;
   const rightColorClass = hasValue
-    ? "text-text-subtler" // 값 있을 때: 연한 회색
-    : "text-text-primary"; // 값 없을 때: 보라색
+    ? "text-text-subtler"
+    : "text-text-primary";
 
-  // 서브타이틀 상태 (textarea 연동)
   const trimmedSub = (subLabel ?? "").trim();
   const hasSubValue = !!trimmedSub;
   const showSub = hasSubValue || !!subPlaceholder;
 
   const subText = hasSubValue
-    ? trimmedSub // textarea에 실제 입력된 내용
-    : subPlaceholder || ""; // 비어있을 때 안내 문구
+    ? trimmedSub
+    : subPlaceholder || "";
 
   const subColorClass = hasSubValue
-    ? "text-text-subtler"
+    ? "text-text-subtle"
     : "text-text-disabled";
 
   return (
-    <div className="w-full p-[16px] pr-[12px] rounded-[16px] bg-surface-light-subtle">
-      {/* 1줄: Left Label + Right Select (같은 선상) */}
+    <button
+      type="button"
+      onClick={onClick}
+      className="w-full text-left p-[16px] pr-[12px] rounded-[16px] bg-surface-light-subtle"
+    >
+      {/* 1줄: Left Label + Right Select */}
       <div className="flex items-center">
         <div className="flex-1 text-t4 text-text-subtle">
-          {label}
+          {title}
         </div>
 
-        <button
-          type="button"
-          onClick={onClick}
-          className="ml-4 flex items-center gap-1 focus:outline-none"
-        >
+        <div className="ml-4 flex items-center gap-1">
           <span className={cx("text-b1", rightColorClass)}>
             {rightText}
           </span>
           <img src={chevron} alt="" className="w-[24px] h-[24px]" />
-        </button>
+        </div>
       </div>
 
-      {/* 2줄: 서브타이틀 (옵션) */}
+      {/* 2줄: 서브타이틀 */}
       {showSub && (
         <div className={cx("text-c2 pt-[8px]", subColorClass)}>
           {subText}
         </div>
       )}
-    </div>
+    </button>
   );
 }
 
