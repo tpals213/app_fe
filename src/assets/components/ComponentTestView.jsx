@@ -12,12 +12,30 @@ import {
 } from "./HeaderGroup";
 import { Chip } from "./Chip"
 import Placeholder from "./Placeholder";
+import { SelectCard, SelectCardWithSub } from "./SelectGroup";
 import band_mini from "../icons/Channel/band_mini.svg"
 import arrowleft from "../icons/Arrow/left.svg"
 
 export default function ManualMarketingGallery() {
   return (
     <div className="p-4 space-y-3">
+      {/* Select 예시 */}
+      <div className="space-y-1 p-3 border border-spacing-2 border-[#5950FF] rounded-2xl bg-black">
+        <h2 className="text-t3 font-bold text-white">Select 예시</h2>
+        <SelectCard
+          label="타이틀"
+          value={"selection1"}
+          onClick={() => console.log("true")}
+        />
+
+        <SelectCardWithSub
+          label="타이틀"
+          subLabel="서브타이틀을 입력하세요"
+          value={"selection2"}
+          onClick={() => console.log("true")}
+        />
+      </div>
+
       <div className="space-y-1 p-3 border border-spacing-2 border-[#5950FF] rounded-2xl">
         <h1 className="text-xl font-bold">Placeholder Test</h1>
         <section className="space-y-3">
