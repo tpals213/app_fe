@@ -1,129 +1,73 @@
-// src/pages/ManualMarketing/ManualMarketingGallery/Step1.jsx
-
 import React, { useRef, useState, useEffect, useMemo } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
 import { SplitRowHalf } from "../../../../assets/components/ButtonGroup";
 import { HeaderIconL } from "../../../../assets/components/HeaderGroup";
 import { addAppMessageListener, postToApp } from "../../../../bridges/appBridge";
-import arrowleft from "../../../../assets/icons/Arrow/left.svg"
+import arrowleft from "../../../../assets/icons/Arrow/left.svg";
 
-export default function Step1() {
-  const navigate = useNavigate();
-  // const { state: data } = useLocation();
-  const location = useLocation();
-
-  const rawState = location.state || {};
-  const data = rawState.data || rawState;
-  const initialImageDataUrl = rawState.imageDataUrl || null;
-  const initialImageUri = rawState.imageUri || null;
-
-  // ── ENV 판별 ─────────────────────────────
+export default function Step1({
+  data = {},
+  image,
+  setImage,
+  onNext,
+  onBack,
+}) {
+  // ENV 판별
   const ua = typeof navigator !== "undefined" ? navigator.userAgent || "" : "";
   const isAndroid = useMemo(() => /Android/i.test(ua), [ua]);
   const isRN = typeof window !== "undefined" && !!window.ReactNativeWebView;
   const isAndroidRN = isAndroid && isRN;
-  const isIOSRN = isRN && !isAndroidRN;
   const isWeb = !isRN;
 
-  // ── 이미지 상태 ──────────────────────────
   const fileInputRef = useRef(null);
-  const [imageFile, setImageFile] = useState(null);
-  const [imagePreview, setImagePreview] = useState(null);
+  const triggeredRef = useRef(false);
+
+  const [imageFile, setImageFile] = useState(image?.imageFile || null);
+  const [imagePreview, setImagePreview] = useState(image?.imagePreview || null);
 
   const canGoNext = !!imageFile;
 
-  // 중복 호출 방지
-  const triggeredRef = useRef(false);
-
-  // RN: 이미지 없이 진입하면 잘못된 흐름 → 뒤로
+  // 상위 Gallery와 동기화
   useEffect(() => {
-    if (isRN && !initialImageDataUrl) {
-      navigate(-1);
-    }
-  }, [isRN, initialImageDataUrl, navigate]);
+    if (!setImage) return;
+    setImage((prev) => ({
+      ...prev,
+      imageFile: imageFile || prev.imageFile || null,
+      imagePreview: imagePreview || prev.imagePreview || null,
+    }));
+  }, [imageFile, imagePreview, setImage]);
 
-  // 메뉴에서 이미지(dataUrl)를 들고 온 경우 초기 세팅
+  // 네이티브 메시지 리스너
   useEffect(() => {
-    if (!initialImageDataUrl) return;
-    if (imagePreview || imageFile) return;
-
-    try {
-      setImagePreview(initialImageDataUrl);
-
-      const [h, b] = initialImageDataUrl.split(",");
-      const mime =
-        h.match(/:(.*?);/)?.[1] || "image/jpeg";
-      const bin = atob(b);
-      const u8 = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) u8[i] = b.charCodeAt(i);
-      const file = new File([new Blob([u8], { type: mime })], "picked.jpg", { type: mime });
-      setImageFile(file);
-    } catch (e) {
-      console.warn("initialImageDataUrl decode error", e);
-    }
-  }, [initialImageDataUrl, imagePreview, imageFile]);
-
-  // ── 네이티브 브리지 수신 ─────────────────
-  useEffect(() => {
-    if (isWeb) return;
+    if (!isRN) return;
 
     const off = addAppMessageListener((msg) => {
       const t = msg?.type;
       const p = msg?.payload || {};
 
-      // 이미지 선택 성공
-      if (t === "PICK_IMAGE_RESULT") {
-        if (p?.dataUrl) {
-          try {
-            setImagePreview(p.dataUrl);
-            const [h, b] = p.dataUrl.split(",");
-            const mime = h.match(/:(.*?);/)?.[1] || "image/jpeg";
-            const bin = atob(b);
-            const u8 = new Uint8Array(bin.length);
-            for (let i = 0; i < bin.length; i++) u8[i] = b.charCodeAt(i);
-            const file = new File([new Blob([u8], { type: mime })], "picked.jpg", { type: mime });
-            setImageFile(file);
-          } catch (e) {
-            alert("이미지 처리에 실패했어요. 다시 시도해주세요.");
-          }
-          // return;
-        }
-
-        // if (p?.uri) {
-        //   goNext({ imageUri: p.uri });
-        //   return;
-        // }
-        else {
-          alert("이미지 결과가 비어 있습니다.");
-          return;
+      if (t === "PICK_IMAGE_RESULT" && p?.dataUrl) {
+        try {
+          setImagePreview(p.dataUrl);
+          const [h, b] = p.dataUrl.split(",");
+          const mime = h.match(/:(.*?);/)?.[1] || "image/jpeg";
+          const bin = atob(b);
+          const u8 = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) u8[i] = b.charCodeAt(i);
+          const file = new File(
+            [new Blob([u8], { type: mime })],
+            "picked.jpg",
+            { type: mime }
+          );
+          setImageFile(file);
+        } catch (e) {
+          alert("이미지 처리에 실패했어요. 다시 시도해주세요.");
         }
       }
 
-      if (t === "PICK_IMAGE_CANCEL") {
-        // navigate(-1);
-        return;
-      }
-
+      if (t === "PICK_IMAGE_CANCEL") return;
       if (t === "PICK_IMAGE_ERROR") {
         alert(p?.message || "이미지 선택 중 오류가 발생했습니다.");
-        // navigate(-1);
         return;
       }
-
-      // ACK 이후 한 번만 픽커 열기
-      // if (
-      //   (t === "WEB_READY_ACK" || t === "INSTALLATION_ID") &&
-      //   isAndroidRN &&
-      //   !triggeredRef.current
-      // ) {
-      //   triggeredRef.current = true;
-      //   try {
-      //     postToApp({
-      //       type: "OPEN_IMAGE_PICKER",
-      //       payload: { at: Date.now(), reason: "after_ack" },
-      //     });
-      //   } catch { }
-      // }
     });
 
     return () => {
@@ -131,9 +75,9 @@ export default function Step1() {
         off?.();
       } catch { }
     };
-  }, [navigate, isAndroidRN]);
+  }, [isRN]);
 
-  // ── 레거시 base64 콜백 호환 ───────────────
+  // 레거시 base64 콜백
   useEffect(() => {
     window.receiveCameraImage = function (dataUri) {
       try {
@@ -143,7 +87,11 @@ export default function Step1() {
         const bin = atob(b);
         const u8 = new Uint8Array(bin.length);
         for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
-        const file = new File([new Blob([u8], { type: mime })], "captured.jpg", { type: mime });
+        const file = new File(
+          [new Blob([u8], { type: mime })],
+          "captured.jpg",
+          { type: mime }
+        );
         setImageFile(file);
       } catch (err) {
         alert("이미지 처리에 실패했어요.");
@@ -151,46 +99,32 @@ export default function Step1() {
     };
   }, []);
 
-  // ── 첫 진입 시 자동 픽커 호출 ─────────────
+  // 첫 진입 시 자동 픽커
   useEffect(() => {
     if (triggeredRef.current) return;
     triggeredRef.current = true;
 
-    if (isAndroidRN && !initialImageDataUrl && !imageFile) {
+    if (isAndroidRN && !imageFile) {
       try {
         postToApp({
           type: "OPEN_IMAGE_PICKER",
           payload: { at: Date.now(), reason: "mount_fire" },
         });
       } catch { }
-
-      // 폴백 (구 브리지 호환)
-      const t = setTimeout(() => {
-        try {
-          postToApp({
-            type: "OPEN_IMAGE_PICKER",
-            payload: { at: Date.now(), reason: "fallback_fire" },
-          });
-        } catch { }
-        try {
-          window.Android?.openGallery?.();
-        } catch { }
-      }, 300);
-      return () => clearTimeout(t);
+      return;
     }
 
-    // 웹: 파일 선택 자동 트리거 (실패해도 무시)
-    if (isWeb) {      
+    if (isWeb && !imageFile) {
       const t = setTimeout(() => {
         try {
           fileInputRef.current?.click();
         } catch { }
-      }, 300);      
+      }, 300);
       return () => clearTimeout(t);
     }
-  }, [isAndroidRN, isWeb]);
+  }, [isAndroidRN, isWeb, imageFile]);
 
-  // ── 웹 파일 선택 ─────────────────────────
+  // 웹 파일 선택
   const handleFileChange = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -200,7 +134,7 @@ export default function Step1() {
     reader.readAsDataURL(file);
   };
 
-  // ── 수동으로 픽커 열기 ────────────────────
+  // 수동 픽커 열기
   const openPickerManually = () => {
     if (isAndroidRN) {
       try {
@@ -212,45 +146,22 @@ export default function Step1() {
       try {
         window.Android?.openGallery?.();
       } catch { }
-      return;
     } else {
       fileInputRef.current?.click();
     }
   };
 
-  // ── 다음 단계 이동 ───────────────────────
-  const goNext = ({ imageFile, imageUri }) => {
-    // if (!imageFile && !imageUri) return;
+  // 다음 스텝
+  const handleNext = () => {
     if (!canGoNext) {
       alert("이미지를 먼저 선택해주세요.");
       return;
     }
-
-    navigate("/manual/marketing/camera/loading", {
-      replace: true,
-      state: {
-        imageFile: imageFile || null,
-        imageUri: imageUri || null,
-        data,
-      },
-    });
-  };
-
-  const handleBack = () => {
-    navigate(-1);
-  };
-
-  const handleNext = () => {
-    if (!imageFile) {
-      alert("이미지를 먼저 선택해주세요.");
-      return;
-    }
-    goNext({ imageFile });
+    onNext && onNext();
   };
 
   return (
     <div className="flex flex-col min-h-dvh bg-surface-default">
-      {/* 숨김 파일 입력 (웹용) */}
       <input
         ref={fileInputRef}
         type="file"
@@ -259,15 +170,12 @@ export default function Step1() {
         onChange={handleFileChange}
       />
 
-      {/* 헤더 */}
-      {/* <HeaderIconL title="제목 영역" icon={band_mini} /> */}
       <HeaderIconL
         title="내 사진 사용"
         icon={arrowleft}
-        onIconClick={handleBack}
+        onIconClick={onBack}
       />
 
-      {/* 이미지 미리보기 영역 */}
       <main className="flex-1 px-4 pb-4">
         <div className="w-full rounded-2xl overflow-hidden bg-cg-50 flex items-center justify-center">
           {imagePreview ? (
@@ -285,7 +193,6 @@ export default function Step1() {
         </div>
       </main>
 
-      {/* 하단 버튼 영역 */}
       <SplitRowHalf
         leftText="이미지 변경하기"
         rightText="다음"

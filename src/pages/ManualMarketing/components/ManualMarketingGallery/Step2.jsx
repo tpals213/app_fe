@@ -19,37 +19,58 @@ const Step2 = ({
 }) => {
   const [hasInitialized, setHasInitialized] = useState(false);
 
+  // 항상 "문자열"만 value로 사용
+  const rawCustom = data.customMenu;
+  const value =
+    typeof rawCustom === "string"
+      ? rawCustom === "null"
+        ? ""
+        : rawCustom
+      : "";
+
+  const trimmed = value.trim();
+  const isValid = trimmed.length > 0;
+
   // 초기 1회: userMenu 있고 customMenu 비어있으면 기본값 세팅
   useEffect(() => {
     if (hasInitialized) return;
 
-    const raw = data.customMenu;
     const hasCustom =
-      typeof raw === "string" &&
-      raw.trim().length > 0 &&
-      raw !== "null";
+      typeof rawCustom === "string" &&
+      rawCustom.trim().length > 0 &&
+      rawCustom !== "null";
 
     if (!hasCustom && userMenu) {
-      updateData({
+      updateData?.({
         customMenu: userMenu,
-        category: "", // 직접 입력과 카테고리는 상호 배타
+        category: "",
       });
     }
 
     setHasInitialized(true);
-  }, [hasInitialized, data.customMenu, userMenu, updateData]);
+    // rawCustom, userMenu는 초기 세팅용으로만
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasInitialized]);
 
-  // 값 파싱
-  const raw = data.customMenu ?? "";
-  const value =
-    ["null", null, undefined].includes(data.customMenu) ? "" : raw;
-  const trimmed = value.trim();
-  const isValid = trimmed.length > 0;
-
-  // 입력 변경
+  // Placeholder onChange 대응: string / event / { value } 다 처리
   const handleChange = (next) => {
-    updateData({
-      customMenu: next,
+    let nextValue = "";
+
+    if (typeof next === "string") {
+      nextValue = next;
+    } else if (next && typeof next === "object") {
+      // onChange(e) 형태
+      if (typeof next.target?.value === "string") {
+        nextValue = next.target.value;
+      }
+      // onChange({ value }) 형태
+      else if (typeof next.value === "string") {
+        nextValue = next.value;
+      }
+    }
+
+    updateData?.({
+      customMenu: nextValue,
       category: "",
     });
   };
@@ -58,12 +79,12 @@ const Step2 = ({
   const handleNext = () => {
     if (!isValid) return;
 
-    updateData({
+    updateData?.({
       customMenu: trimmed,
       category: "",
     });
 
-    onNext && onNext();
+    onNext?.();
   };
 
   // 뒤로가기: 우선 onBack → 없으면 onHome
@@ -82,7 +103,7 @@ const Step2 = ({
       />
 
       {/* 컨텐츠 */}
-      <main className="flex-1 px-6 pt-6">
+      <main className="flex-1 px-[16px] pt-[16px]">
         <h2 className="text-t2 font-semibold text-text-default">
           마케팅 내용에
           <br />
