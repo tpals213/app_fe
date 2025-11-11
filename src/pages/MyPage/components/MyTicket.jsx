@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { FiChevronDown, FiChevronUp } from "react-icons/fi";
 // import Ticket from "../../../assets/image/mypage/ticket.png";
 // import TicketChoice from "../../../assets/image/mypage/ticket_choice.png";
@@ -50,6 +50,12 @@ const MyTicket = () => {
     // const [isCancelling, setIsCancelling] = useState(false);
     const [currentPlan, setCurrentPlan] = useState(null)
     const { session, isAuthed, loading, error } = useAuth();
+
+
+    // 상품 정보 기록용
+    const lastPurchasePayloadRef = useRef(null);
+
+
 
     // ✨ 팝업 상태 (showPopup 스타일)
     const [dlgOpen, setDlgOpen] = useState(false);          // 팝업 on/off
@@ -228,31 +234,70 @@ const MyTicket = () => {
 
 
     useEffect(() => {
-        const off = addAppMessageListener((msg) => {
+        const off = addAppMessageListener(async (msg) => {
             console.log("[APP_MSG]", msg);
 
-            if (msg?.type === "PURCHASE_RESULT" || msg?.type === "SUBSCRIPTION_RESULT") {
+            if (msg?.type === "PURCHASE_RESULT") {
                 const p = msg.payload ?? msg;
 
-                // 디버그용 알럿
-                alert(
-  [
-    `type: ${msg.type}`,
-    `success: ${p.success}`,
-    `product_id: ${p.product_id}`,
-    `transaction_id: ${p.transaction_id}`,
-    `purchase_token: ${p.purchase_token || p.purchaseToken || "(없음)"}`,
-    `error_code: ${p.error_code || "(없음)"}`,
-    `message: ${p.message || "(없음)"}`,
-  ].join("\n")
-);
+                // 실패 처리
+                if (!p.success) {
+                    alert("결제가 실패했습니다.");
+                    setIsPurchasing(false);
+                    lastPurchasePayloadRef.current = null;
+                    return;
+                }
 
+                // 결제 컨텍스트 없는 경우 (이상 케이스)
+                const base = lastPurchasePayloadRef.current;
+                if (!base) {
+                    console.error("구매 컨텍스트가 없습니다. (lastPurchasePayloadRef is null)");
+                    alert("결제 정보 매핑에 실패했습니다. 다시 시도해주세요.");
+                    setIsPurchasing(false);
+                    return;
+                }
+
+                // ✅ 최종 서버 전송 payload: 기존 결제 정보 + 인앱 검증용 필드 합치기
+                const body = {
+                    ...base,
+                    platform: p.platform || "android",
+                    product_id: p.product_id || base.product_id,
+                    purchase_token: p.purchase_token,
+                    transaction_id: p.transaction_id || null,
+                };
+
+                try {
+                    const res = await axios.post(
+                        `${process.env.REACT_APP_FASTAPI_ADS_URL}/ticket/payment`,
+                        body,
+                        { headers: { "Content-Type": "application/json" } }
+                    );
+
+                    if (res.data?.success) {
+                        alert("토큰 지급 완료!");
+                        await fetchPaymentList();
+                    } else {
+                        alert("서버 검증 실패: " + (res.data?.message || "알 수 없는 오류"));
+                    }
+                } catch (err) {
+                    console.error("결제 서버 오류:", err);
+                    alert("서버 오류로 인해 결제가 완료되지 않았습니다.");
+                } finally {
+                    setIsPurchasing(false);
+                    lastPurchasePayloadRef.current = null;
+
+                    // 선택/상태 초기화
+                    setSelectedRegular({});
+                    setQuantities({});
+                    setApprovedChange(false);
+                    setPendingItem(null);
+                }
             }
         });
 
         return () => off?.();
-    }, [allSelectedItems, fetchPaymentList, setIsPurchasing]);
-    // }, []);
+    }, [fetchPaymentList, setIsPurchasing]);
+
 
 
 
@@ -289,13 +334,13 @@ const MyTicket = () => {
 
     // 결제 버튼
     const onPurchase = async (opts = {}) => {
-        const force = !!opts.force;   // 모달 우회용
+        const force = !!opts.force;
+
         if (allSelectedItems.length > 0) {
             const selected = allSelectedItems[0];
             const kind = classifyChange(currentPlan, selected);
 
-            // 업/다운인데 강제 진행이 아니면 → 팝업 열고 종료
-            if ((kind === 'upgrade' || kind === 'downgrade') && !force) {
+            if ((kind === "upgrade" || kind === "downgrade") && !force) {
                 setPendingItem(selected);
                 setDlgType(kind);
                 setDlgOpen(true);
@@ -308,13 +353,27 @@ const MyTicket = () => {
             return;
         }
 
-        setIsPurchasing(true);
-
-
-        // 인앱 결제
         const item = allSelectedItems[0];
         const productId = mapPlanToProductId(item);
+        const user_id = localStorage.getItem("user_id");
+        const now = new Date();
 
+        // ✅ 결제 성공 시에 서버로 보낼 “원래 필요하던 정보”를 여기서 미리 저장
+        lastPurchasePayloadRef.current = {
+            user_id,
+            ticket_id: item.id,
+            payment_method: "app",
+            payment_date: now.toISOString(),
+            qty: item.qty,
+            type: item.type,
+            billing_cycle: item.billingCycle,
+            plan_type: item.planType,
+            product_id: productId, // 기대하는 상품 ID (검증용)
+        };
+
+        setIsPurchasing(true);
+
+        // ✅ 인앱 결제 시작 (서버 호출 X)
         if (item.billingCycle === "없음") {
             sendToApp("START_ONE_TIME_PURCHASE", { product_id: productId });
             setStateMsg({ type: "START_ONE_TIME_PURCHASE", payload: { product_id: productId } });
@@ -322,67 +381,8 @@ const MyTicket = () => {
             sendToApp("START_SUBSCRIPTION", { product_id: productId });
             setStateMsg({ type: "START_SUBSCRIPTION", payload: { product_id: productId } });
         }
+    };
 
-        // try {
-        //     const info = await requestIapInfoSimple(10000); // 10초 타임아웃 예시
-        //     console.log("[IAPINFO]", info);
-        //     alert(JSON.stringify(info)); 
-        //     // setStateMsg({ type: "IAPINFO", payload: info }); // 화면에 띄우고 싶으면
-        // } catch (e) {
-        //     console.warn("IAPINFO timeout/error:", e);
-        // }
-
-
-        // // 인앱처리와 무관하게 토큰 지급
-        // const now = new Date();
-        // const user_id = localStorage.getItem("user_id");
-
-        // const selectedItems = allSelectedItems.map(item => ({
-        //     user_id,
-        //     ticket_id: item.id,
-        //     payment_method: "app",
-        //     payment_date: now.toISOString(),
-        //     qty: item.qty,
-        //     type: item.type,
-        //     billing_cycle: item.billingCycle,
-        //     plan_type: item.planType
-        // }));
-
-        // try {
-        //     const response = await axios.post(
-        //         `${process.env.REACT_APP_FASTAPI_ADS_URL}/ticket/payment`,
-        //         selectedItems,
-        //         { headers: { "Content-Type": "application/json" } }
-        //     );
-
-        //     if (response.status === 200 || response.status === 201) {
-        //         // alert("토큰이 지급되었습니다!");
-        //         await fetchPaymentList(); // ✅ 한 번만, await로
-        //     } else {
-        //         alert("결제는 처리되었지만 응답이 비정상입니다.");
-        //         console.error("결제 요청 실패:", response);
-        //     }
-        // } catch (error) {
-        //     if (error.response) {
-        //         if (error.response.status === 400) {
-        //             alert("이미 토큰을 구매하였습니다.");
-        //         } else {
-        //             alert("이용권을 선택해주세요.");
-        //         }
-        //     } else {
-        //         alert("서버와 연결할 수 없습니다. 네트워크 상태를 확인해주세요.");
-        //         console.error("요청 자체 실패:", error);
-        //     }
-        // } finally {
-        //     setIsPurchasing(false);
-
-        //     // 결제 처리 후 선택 초기화
-        //     setSelectedRegular({});
-        //     setQuantities({});
-        //     setApprovedChange(false);
-        //     setPendingItem(null);
-        // }
-    }
 
     // const getOriginalPrice = (discounted) => Math.round(parsePrice(discounted) / 0.8);
 
