@@ -184,11 +184,16 @@ export const ThinButton = React.forwardRef(function ThinButton(
 
 /* --------------------- 6) 세로 2버튼 -------------------- */
 export function TwinColumn({
-  topText, bottomText,
-  onTop, onBottom,
-  topType, bottomType,
-  topLeftIcon, topRightIcon,
-  bottomLeftIcon, bottomRightIcon,
+  topText,
+  bottomText,
+  onTop,
+  onBottom,
+  topType,
+  bottomType,
+  topLeftIcon,
+  topRightIcon,
+  bottomLeftIcon,
+  bottomRightIcon,
 }) {
   const bottomIsEmpty = bottomType === "empty";
 
@@ -205,7 +210,7 @@ export function TwinColumn({
         </Button>
         <Button
           type={bottomType || "border"}
-          size={bottomIsEmpty ? "sm" : "md"}  // empty에서만 36px 적용
+          size={bottomIsEmpty ? "sm" : "md"}
           onClick={onBottom}
           left={bottomLeftIcon}
           right={bottomRightIcon}
@@ -219,11 +224,16 @@ export function TwinColumn({
 
 /* ---------- 7) 좌:회색 고스트 / 우:프라이머리 (가로 2버튼 조합) ---------- */
 export function SplitRowHalf({
-  leftText, rightText,
-  onLeft, onRight,
-  leftType, rightType,
-  leftLeftIcon, leftRightIcon,
-  rightLeftIcon, rightRightIcon,
+  leftText,
+  rightText,
+  onLeft,
+  onRight,
+  leftType,
+  rightType,
+  leftLeftIcon,
+  leftRightIcon,
+  rightLeftIcon,
+  rightRightIcon,
 }) {
   return (
     <ButtonFrame>
@@ -251,13 +261,19 @@ export function SplitRowHalf({
 
 
 
+
 /* ---------- 8) 좌:회색 고스트 / 우:프라이머리 (가로 2버튼 조합) ---------- */
 export function SplitRowQuarter({
-  leftText, rightText,
-  onLeft, onRight,
-  leftType, rightType,
-  leftLeftIcon, leftRightIcon,
-  rightLeftIcon, rightRightIcon,
+  leftText,
+  rightText,
+  onLeft,
+  onRight,
+  leftType,
+  rightType,
+  leftLeftIcon,
+  leftRightIcon,
+  rightLeftIcon,
+  rightRightIcon,
 }) {
   return (
     <ButtonFrame>
@@ -284,5 +300,4 @@ export function SplitRowQuarter({
     </ButtonFrame>
   );
 }
-
 

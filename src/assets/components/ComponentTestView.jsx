@@ -164,7 +164,10 @@ export default function ManualMarketingGallery() {
         // right={band_mini}
         >Button (no padding box) </Button>
         <hr />
-        <SingleButton type="border">
+        <SingleButton
+          type="border"
+          onClick={() => alert("true")}
+        >
           SingleButton (type: fill, border, gray, empty)
         </SingleButton>
         <FillButton>FillButton / Button type="fill"</FillButton>
@@ -184,17 +187,22 @@ export default function ManualMarketingGallery() {
           topType="fill"
           topText="up"
           topLeftIcon={band_mini}
+          onTop={() => alert("true")}
           bottomType="border"
           bottomText="down"
           bottomLeftIcon={band_mini}
         />
         <hr />
-        <SplitRowHalf leftText="HalfSplit" rightText="otherHalf" />
+        <SplitRowHalf
+          leftText="HalfSplit"
+          onLeft={() => { alert("false") }}
+          rightText="otherHalf" />
         <hr />
         <SplitRowQuarter
           leftType="border"
           leftText="1/4버튼"
           leftLeftIcon={band_mini}
+          onLeft={() => { alert("false") }}
           rightType="fill"
           rightText="SplitRowQuarter"
           rightRightIcon={band_mini}
