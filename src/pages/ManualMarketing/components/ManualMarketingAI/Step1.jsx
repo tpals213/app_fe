@@ -1,115 +1,103 @@
 import React, { useState, useEffect } from "react";
-import { X } from "lucide-react";
-import ClearInput from "../../../CommonComponents/ClearInput"
+// import { X } from "lucide-react";
+import ClearInput from "../../../CommonComponents/ClearInput";
+import { HeaderIconLIconsR } from "../../../../assets/components/HeaderGroup";
+import {
+    FillButton,
+    GrayButton,
+} from "../../../../assets/components/ButtonGroup";
+import Placeholder from "../../../../assets/components/Placeholder";
+import arrowleft from "../../../../assets/icons/Arrow/left.svg";
 
 const Step1 = ({ data, userMenu, updateData, onNext, onHome }) => {
-  const [attempted, setAttempted] = useState(false);
-  // const isValid = !!data.category || !!data.customMenu?.trim();
-  const customMenu = (data?.customMenu ?? "").trim();
-  const isValid = customMenu.length > 0 && customMenu !== "null";
-  const [hasInitialized, setHasInitialized] = useState(false);
+    const [attempted, setAttempted] = useState(false);
+    // const isValid = !!data.category || !!data.customMenu?.trim();
+    const customMenu = (data?.customMenu ?? "").trim();
+    const isValid = customMenu.length > 0 && customMenu !== "null";
+    const [hasInitialized, setHasInitialized] = useState(false);
 
-  useEffect(() => {
-    if (!hasInitialized && !data.customMenu && userMenu) {
-      updateData({ customMenu: userMenu });
-      setHasInitialized(true);
-    }
-  }, [hasInitialized, data.customMenu, userMenu, updateData]);
+    useEffect(() => {
+        if (!hasInitialized && !data.customMenu && userMenu) {
+            updateData({ customMenu: userMenu });
+            setHasInitialized(true);
+        }
+    }, [hasInitialized, data.customMenu, userMenu, updateData]);
 
-  const handleCustomInput = (e) => {
-    updateData({
-      customMenu: e.target.value,
-      category: "", // 버튼 선택값 초기화
-    });
-  };
+    const handleCustomInput = (e) => {
+        updateData({
+            customMenu: e.target.value,
+            category: "", // 버튼 선택값 초기화
+        });
+    };
 
-  const displayValue =
-    ["null", null, undefined].includes(data?.customMenu) ? "" : data.customMenu;
+    const handleNext = () => {
+        setAttempted(true);
+        if (!isValid) return;
 
-  return (
-    <div className="min-h-screen px-6">
-      <div className="flex shrink-0 pt-6 pb-4">
-        <button onClick={onHome}>
-          <X className="w-6 h-6 text-gray-600" />
-        </button>
-      </div>
+        const refined = {
+            ...data,
+            category: data.category || "",
+            customMenu: data.customMenu || "",
+        };
 
-      <div className="pb-2">
-        <h2 className="text-2xl font-bold">홍보하고 싶은 업종은 무엇인가요?</h2>
-      </div>
+        // 둘 중 하나만 값 유지
+        if (refined.category) refined.customMenu = "";
+        if (refined.customMenu) refined.category = "";
 
-      <div className="pb-4">
-        <p className="text-gray-500">광고 이미지에 생성될 메뉴예요!</p>
-        <p className="text-gray-500">
-          <span className="text-[#654AEE] font-semibold">세부 메뉴를 입력하세요.</span>
-        </p>
-      </div>
+        updateData(refined);
+        onNext();
+    };
 
-      {attempted && !isValid && (
-        <p className="text-lg text-red-500 pt-2">
-          업종을 입력해주세요.
-        </p>
-      )}
+    const displayValue = ["null", null, undefined].includes(data?.customMenu)
+        ? ""
+        : data.customMenu;
 
-      <div className="pt-12 pb-8">
-        <h2 className="font-bold">정확한 세분류 입력은 정교한 이미지 생성이 가능합니다.</h2>
-      </div>
+    return (
+        <div className="min-h-screen">
+            <HeaderIconLIconsR
+                title="AI 이미지 생성"
+                leftIcon={arrowleft}
+                onLeftClick={onHome}
+            />
 
+            <div className="flex flex-col py-[24px] px-[16px] gap-[6px]">
+                <h2 className="text-t2">
+                    어떤 상품을 이미지로 생성할까요?
+                </h2>
+                <p className="text-b1 text-text-subtler pt-2 pb-8">
+                    마케팅 이미지에 넣고 싶은 상품을 작성해주세요.
+                </p>
 
+                {attempted && !isValid && (
+                    <p className="text-lg text-red-500 pt-2">
+                        업종을 입력해주세요.
+                    </p>
+                )}
 
-      <fieldset className="border border-[#654AEE] rounded-md px-3 w-full">
-        <legend className="text-[#654AEE] text-sm px-1">세부업종 입력</legend>
+                <div className="pt-6">
+                    <Placeholder
+                        label="상품명"
+                        placeholder="예) 삼겹살/아메리카노/송편"
+                        maxLength={20}
+                        value={displayValue}
+                        onChange={handleCustomInput}
+                    />
+                </div>
 
-        <ClearInput
-          value={displayValue}
-          onChange={handleCustomInput} // 기존 onChange 그대로 사용
-          placeholder="예) 숙성돼지고기 / 망고스무디바나나 / 안경점"
-          maxLength={20}
-          // 필요시 스타일 커스터마이즈
-          inputClassName="text-base"
-        />
-      </fieldset>
-
-
-      <div className="text-right text-sm pt-1 text-gray-400 pb-16">
-        {(data.customMenu || "").length} / 20자 이내
-      </div>
-
-      <div className="fixed bottom-0 left-0 w-full px-6 flex gap-4 bg-white py-2">
-        <button
-          className="w-24 py-4 rounded-lg bg-gray-400 text-white"
-          onClick={onHome}
-        >
-          이전
-        </button>
-
-        <button
-          // className="flex-1 py-4 rounded-lg bg-[#654AEE] text-white"
-          className={`flex-1 py-4 rounded-lg text-white ${isValid ? "bg-[#654AEE]" : "bg-gray-300 cursor-not-allowed"
-            }`}
-          onClick={() => {
-            setAttempted(true);
-            if (!isValid) return;
-
-            const refined = {
-              ...data,
-              category: data.category || "",
-              customMenu: data.customMenu || "",
-            };
-
-            // 둘 중 하나만 값 유지
-            if (refined.category) refined.customMenu = "";
-            if (refined.customMenu) refined.category = "";
-
-            updateData(refined);
-            onNext();
-          }}
-        >
-          저장하고 다음으로
-        </button>
-      </div>
-    </div>
-  );
+                <div className="fixed bottom-0 left-0 right-0 w-ful">
+                    {isValid ? (
+                        <FillButton className="w-full" onClick={handleNext}>
+                            다음
+                        </FillButton>
+                    ) : (
+                        <GrayButton className="w-full" disabled>
+                            다음
+                        </GrayButton>
+                    )}
+                </div>
+            </div>
+        </div>
+    );
 };
 
 export default Step1;

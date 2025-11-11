@@ -60,18 +60,33 @@ export default function Placeholder({
     length > maxLength ? "text-text-dander" : "text-text-subtle";
 
   const handleChange = (e) => {
-    const next = e.target.value;
-    if (!onChange) setInnerValue(next);
-    onChange?.(next);
+    // onChange?.(e);
+    const next = e.target.value.slice(0, maxLength); // 20자 이상 입력 방어
+
+    // 내부 상태 사용 (uncontrolled)
+    if (controlled === undefined) {
+      setInnerValue(next);
+    }
+
+    // 부모에도 잘린 값 전달 (Step1에서 e.target.value 그대로 사용 가능)
+    onChange?.({
+      ...e,
+      target: { ...e.target, value: next },
+    });
   };
 
   const handleClear = () => {
-    if (!onChange) setInnerValue("");
-    onChange?.("");
+    // onChange?.({ target: { value: "" } });
+    if (controlled === undefined) {
+      setInnerValue("");
+    }
+    onChange?.({
+      target: { value: "" },
+    });
   };
 
   return (
-    <div className="inline-flex flex-col gap-1 pb-[8px]">
+    <div className="flex flex-col gap-2">
       {/* 라벨 (좌상단 고정) */}
       <div className="text-text-subtler text-c2">
         {label}
