@@ -265,7 +265,8 @@ const MyTicket = () => {
                     purchase_token: p.purchase_token,
                     transaction_id: p.transaction_id || null,
                 };
-                alert(body)
+                alert(JSON.stringify(body, null, 2));
+
 
                 try {
                     const res = await axios.post(
