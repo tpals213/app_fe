@@ -203,9 +203,6 @@ const LeftNav = ({
           로그 통계
         </Link>
         <div className="text-sm font-semibold text-gray-900 cursor-pointer" onClick={moveConcierge}>컨시어지 시스템</div>
-        <Link to="/cms/auth/name" className="text-sm font-semibold">
-          실명 인증 테스트 페이지
-        </Link>
       </div>
 
       <div className="border-t" />

@@ -83,8 +83,6 @@ import CmsUsersDetail from "./CMS/CmsUsers/CmsUsersDetail";
 import CmsUsersDeleted from "./CMS/CmsUsers/CmsUsersDeleted";
 
 
-import AuthName from "./CMS/AuthName/AuthName";
-
 import Concierge from "./CMS/Concierge/Concierge";
 
 import AdminList from "./CMS/Admin/AdminList/AdminList";
@@ -203,9 +201,6 @@ const AdsModalPage = ({ type }) => {
 
 
     concierge: <Concierge />,
-
-
-    authName: <AuthName />,
 
 
     home: <Home />,
