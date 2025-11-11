@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import {
   SingleButton, Button, FillButton, BorderButton, GrayButton,
   EmptyButton, ThinButton, TwinColumn, SplitRowHalf, SplitRowQuarter
@@ -11,22 +11,32 @@ import {
   HeaderLeftTitleSubtitle,
 } from "./HeaderGroup";
 import { Chip } from "./Chip"
+import Placeholder from "./Placeholder";
 import band_mini from "../icons/Channel/band_mini.svg"
 import arrowleft from "../icons/Arrow/left.svg"
 
 export default function ManualMarketingGallery() {
-  const [status, setStatus] = useState("all");
-
   return (
     <div className="p-4 space-y-3">
+      <div className="space-y-1 p-3 border border-spacing-2 border-[#5950FF] rounded-2xl">
+        <h1 className="text-xl font-bold">Placeholder Test</h1>
+        <section className="space-y-3">
+          <h2 className="text-lg font-semibold">placeholder 테스트</h2>
+          <Placeholder
+            label="타이틀"
+            placeholder="텍스트를 입력해주세요"
+            maxLength={20}
+          />
+        </section>
+      </div>
+
       {/* Chip: 상태 필터 */}
       <div className="space-y-1 p-3 border border-spacing-2 border-[#5950FF] rounded-2xl">
         <h2 className="text-t3 font-bold">Chip 상태 샘플</h2>
-        <Chip badgeLabel="AI 추천" label='badgeLabel="AI 추천"' />
-        {/* 2. selected + badge */}
-        <Chip status="selected" badgeLabel="AI 추천" label='status="selected", badgeLabel="AI 추천"' />
-        {/* 3. selected + without badge */}
-        <Chip status="selected" label='status="selected"' />
+        <Chip chip="a" status="selected" badgeLabel="AI 추천" label="a (status = selected, badgeLabel=AI 추천)" />
+        <Chip chip="a" status="disabled" badgeLabel="AI 추천" label="a (status = disabled, badgeLabel=AI 추천)" />
+        <Chip chip="d" status="selected" label="d (status = selected)" />
+        <Chip chip="d" status="disabled" label="d (status = disabled)" />
       </div>
 
       {/* 색상 사용 예시 */}

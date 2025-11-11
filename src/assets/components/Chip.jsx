@@ -5,52 +5,102 @@ import { Badge } from "./Badge";
 const cx = (...c) => c.filter(Boolean).join(" ");
 
 /**
- * Chip
- * - label: 칩 텍스트 (예: "입력")  [필수]
- * - badgeLabel: 왼쪽 배지 텍스트 (예: "AI 추천") [옵션]
- * - status: "default" | "selected" | "disabled"
+ * Chip (Preset 기반)
  *
- * Figma 패턴:
- * 1) disabled + badge + label
- * 2) selected + badge + label
- * 3) selected + label (badge 없음)
+ * props:
+ * - chip: 칩 이름 (디자인 세트)
+ * - status: "default" | "selected" | "disabled"
+ * - label: 메인 텍스트
+ * - badgeLabel: 배지 텍스트
+ * - allowBadge: (옵션) true면 해당 칩이 badgeMode="optional"일 때만 badge 사용
+ *
+ * 내부 규칙:
+ * - badgeMode: "none" | "optional"
+ *   - none     : 이 칩은 배지 디자인 안 씀 (badgeLabel 무시)
+ *   - optional : badgeLabel이 들어오면 표시
  */
 
-const baseClass =
-  "inline-flex items-center gap-2 rounded-full h-9 px-5 border whitespace-nowrap text-b2";
+const CHIP_PRESET = {
+  // AI 추천 옵션 칩 (배지 가능, 기본 패턴)
+  a: {
+    base: "inline-flex items-center gap-2 h-9 px-5 rounded-full border",
+    status: {
+      default:
+        "bg-surface-light-white border-border-subtle text-text-subtle text-c2",
+      selected:
+        "bg-surface-light-primary-light border-border-primary text-text-primary text-c1",
+      disabled:
+        "bg-surface-light-white border-border-subtle text-text-subtle text-c2", //detault
+    },
+    badgeMode: "optional",
+  },
 
-const getStatusClass = (status) => {
-  switch (status) {
-    case "selected":
-      return "bg-surface-light-primary-light border-border-primary text-text-primary";
-    // case "disabled":
-    //   return "bg-surface-light-white border-border-subtle text-text-disabled cursor-not-allowed";
-    default:
-      return "bg-surface-light-white border-border-subtle text-text-subtle";
-  }
+  // 일반 칩 (배지 없음)
+  d: {
+    base: "inline-flex items-center gap-1 h-8 px-3 rounded-[12px] border",
+    status: {
+      default:
+        "bg-surface-primary-light border-border-primary text-text-primary text-c1",
+      selected:
+        "bg-surface-primary-light border-border-primary text-text-primary text-c1", //default
+      disabled:        
+        "bg-surface-light-white border-border-default text-text-disabled text-c2",
+    },
+    badgeMode: "none",
+  },
 };
 
+function resolvePreset(chip, status) {
+  const preset = CHIP_PRESET[chip] || CHIP_PRESET.a;
+  const statusMap = preset.status || {};
+
+  const statusClass =
+    statusMap[status] ??
+    statusMap.default ??
+    statusMap.selected ??
+    statusMap.disabled ??
+    "";
+
+  return {
+    baseClass: preset.base,
+    statusClass,
+    badgeMode: preset.badgeMode || "none",
+  };
+}
+
 export function Chip({
+  chip = "a",
+  status = "default",
   label,
   badgeLabel,
-  status = "default",
+  allowBadge = true, // 칩이 optional인 경우에만 의미 있음
   className = "",
   ...props
 }) {
   const isDisabled = status === "disabled";
-  const statusClass = getStatusClass(status);
+  const { baseClass, statusClass, badgeMode } = resolvePreset(chip, status);
+
+  const showBadge =
+    badgeMode === "optional" && allowBadge && !!badgeLabel && !isDisabled;
 
   return (
     <button
       type="button"
-      // disabled={isDisabled}
-      className={cx(baseClass, statusClass, className)}
+      disabled={isDisabled}
+      className={cx(
+        baseClass,
+        statusClass,
+        // isDisabled ? "cursor-not-allowed" : "cursor-pointer",
+        className
+      )}
       {...props}
     >
-      {badgeLabel && (
+      {showBadge && (
         <Badge
           size="xsmall"
-          selected={isDisabled}>
+          selected={status === "selected"}
+          disabled={isDisabled}
+        >
           {badgeLabel}
         </Badge>
       )}
