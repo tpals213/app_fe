@@ -8,6 +8,7 @@ import {
   SelectCardWithSub,
 } from "../../../../assets/components/SelectGroup";
 import { HeaderIconLActionR } from "../../../../assets/components/HeaderGroup";
+import { Chip } from "../../../../assets/components/Chip";
 import BottomSheet from "../../../AutoMarketing/components/detailComponents/BottomSheet/BottomSheet";
 import arrowleft from "../../../../assets/icons/Arrow/left.svg";
 
@@ -78,9 +79,16 @@ export default function Step2() {
 
       {/* 내용 영역 (스크롤) */}
       <div className="flex-1 overflow-y-auto p-[16px]">
-        <h2 className="pb-[32px] text-t2 font-semibold text-ink-default">
-          옵션 설정
-        </h2>
+        <div className="flex items-center justify-between pb-[32px]">
+          <h2 className="text-t2">
+            옵션 설정
+          </h2>
+          <Chip
+            chip="d"
+            label="AI 자동 선택"
+            status="default"
+          />
+        </div>
 
         <div className="flex flex-col gap-[16px]">
           {/* 홍보 고객 */}

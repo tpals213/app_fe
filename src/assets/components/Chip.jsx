@@ -40,9 +40,9 @@ const CHIP_PRESET = {
     base: "inline-flex items-center gap-1 h-8 px-3 rounded-[12px] border",
     status: {
       default:
-        "bg-surface-primary-light border-border-primary text-text-primary text-c1",
+        "bg-surface-light-primary-light border-border-primary text-text-primary text-c1",
       selected:
-        "bg-surface-primary-light border-border-primary text-text-primary text-c1", //default
+        "bg-surface-light-primary-light border-border-primary text-text-primary text-c1", //default
       disabled:        
         "bg-surface-light-white border-border-default text-text-disabled text-c2",
     },
