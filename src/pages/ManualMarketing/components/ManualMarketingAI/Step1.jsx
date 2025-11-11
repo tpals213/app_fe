@@ -84,7 +84,7 @@ const Step1 = ({ data, userMenu, updateData, onNext, onHome }) => {
                     />
                 </div>
 
-                <div className="fixed bottom-0 left-0 right-0 w-ful">
+                <div className="fixed bottom-0 left-0 right-0">
                     {isValid ? (
                         <FillButton className="w-full" onClick={handleNext}>
                             다음
