@@ -67,7 +67,7 @@ export default function ManualMarketingGallery() {
     <div className="p-4 space-y-3">
       {/* Select & BottomSheet 예시 */}
       <div className="space-y-1 p-3 border border-spacing-2 border-[#5950FF] rounded-2xl bg-black">
-        <h2 className="text-t3 font-bold text-white">Select 예시</h2>
+        <h2 className="text-t3 font-bold text-white">Select & BottomSheet 예시</h2>
         <SelectCard
           label="타이틀"
           value={bottomValue}
