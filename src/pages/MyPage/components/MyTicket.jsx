@@ -31,23 +31,13 @@ function waitAppMessage(filterFn, timeoutMs = 8000) {
 
 const MyTicket = () => {
     const navigate = useNavigate();
-    // const location = useLocation();
-    // const store_business_number = location.state.storeBusinessNumber;
-    // const [tab2, setTab2] = useState("ticket_m");
-    // const [selectedIndexT, setSelectedIndexT] = useState(new Set());
     const [selectedRegular, setSelectedRegular] = useState({});      // { [groupKey]: 'm' | 'y' }
-    // const [selectedIndexM, setSelectedIndexM] = useState(new Set());
-    // const [selectedIndex, setSelectedIndex] = useState(new Set());
     const [showBizInfo, setShowBizInfo] = useState(false);
-    // const [sortOrder, setSortOrder] = useState("desc");
     const [planList, setPlanList] = useState([]);
     const [quantities, setQuantities] = useState(planList.map(() => 1)); // 기본 수량 1
-    // const [quantities] = useState(planList.map(() => 1)); // 기본 수량 1
-    // const [paymentList, setPaymentList] = useState([]);
     const [isPurchasing, setIsPurchasing] = useState(false);
     const [appMsg, setAppMsg] = useState(null);
     const [stateMsg, setStateMsg] = useState(null);
-    // const [isCancelling, setIsCancelling] = useState(false);
     const [currentPlan, setCurrentPlan] = useState(null)
     const { session, isAuthed, loading, error } = useAuth();
 
@@ -236,6 +226,7 @@ const MyTicket = () => {
     useEffect(() => {
         const off = addAppMessageListener(async (msg) => {
             console.log("[APP_MSG]", msg);
+            setAppMsg(msg)
 
             if (msg?.type === "PURCHASE_RESULT") {
                 const p = msg.payload ?? msg;
@@ -353,6 +344,14 @@ const MyTicket = () => {
         if (allSelectedItems.length === 0) {
             alert("구매할 항목을 선택해주세요.");
             return;
+        }
+
+        try {
+            const info = await requestIapInfoSimple(10000)
+            console.log("[IAPINFO]", info)
+            alert(JSON.stringify(info));
+        } catch (e) {
+            console.warn("IAPINFO timeout/error:", e)
         }
 
         const item = allSelectedItems[0];
