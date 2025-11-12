@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import sandBaseImg from "../../../assets/image/home/sand.png";
 import sandCloudImg from "../../../assets/image/home/sandcloud.png";
-import sandPhoneImg from "../../../assets/image/home/sandPhone.png";
+import sandPhoneImg from "../../../assets/image/home/sandPhone.svg";
 
 const SandHome = () => {
     const titleLines = [

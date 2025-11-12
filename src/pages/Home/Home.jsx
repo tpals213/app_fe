@@ -4,12 +4,14 @@ import { motion } from "framer-motion";
 import wizMarket from "../../assets/image/home/wizMarketLogo.png"
 import playStore from "../../assets/image/home/playstroeLogo.png"
 import appStore from "../../assets/image/home/appStoreLogo.png"
-import adsEx from "../../assets/image/home/iPhoneAds.png"
+import adsEx from "../../assets/image/home/iPhoneAds.svg"
 import homeBody2 from "../../assets/image/home/homeBody2.png"
 import homeBody3 from "../../assets/image/home/homeBody3.png"
 import homeBody4 from "../../assets/image/home/homeBody4.png"
 import homeOverlay from "../../assets/image/home/homeOverlay.png"
 import SandHome from "./components/SandHome.jsx";
+import Concerge from "./components/Concierge.jsx"
+import Concierge from "./components/Concierge.jsx";
 // import PhoneShowcase from "./components/PhoneShowcase.jsx"
 
 
@@ -97,11 +99,25 @@ const Home = () => {
             <img src={homeBody2} alt="홈"/>
             {/* <PhoneShowcase showHeader={true} headerEyebrow="Function"/> */}
             <img src={homeBody3} alt="홈"/>
+
+
+            {/* 컨시어지 컴포넌트 */}
+            <Concierge/>
+
+
+
+
+
+
+
+
+
+
             <section className="relative min-h-[75vh] md:min-h-[85vh] isolate overflow-hidden">
                 <img src={homeBody4} alt="홈" className="absolute inset-0 w-full h-full object-cover block"/>
                 <img src={homeOverlay} alt="필터" className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none block" />
                 <div className="relative z-10 max-w-5xl mx-auto px-6 py-20 md:py-28 text-center text-white">
-                    <h1 className="font-extrabold leading-tight tracking-tight text-3xl sm:text-4xl md:text-5xl lg:text-6xl">
+                    <h1 className="font-extrabold leading-tight tracking-tight text-5xl ">
                         ‘wizMarket’을 다운로드 하고,<br />
                         <span className="block pt-3">더 스마트한 마케팅을 시작하세요!</span>                        
                     </h1>
