@@ -75,18 +75,23 @@ export function Chip({
   badgeLabel,
   allowBadge = true, // 칩이 optional인 경우에만 의미 있음
   className = "",
+  onClick,
   ...props
 }) {
+  // const preset = CHIP_PRESET[chip] || CHIP_PRESET.a;
   const isDisabled = status === "disabled";
   const { baseClass, statusClass, badgeMode } = resolvePreset(chip, status);
 
   const showBadge =
-    badgeMode === "optional" && allowBadge && !!badgeLabel && !isDisabled;
+    badgeMode === "optional" && (allowBadge ?? true) && !!badgeLabel && !isDisabled; // ← && 사용
+    // badgeMode === "optional" && allowBadge && !!badgeLabel && !isDisabled;
+    // badgeMode !== "none" && !!badgeLabel && (allowBadge ?? true) & !isDisabled;
 
   return (
     <button
       type="button"
       disabled={isDisabled}
+      onClick={isDisabled ? undefined : onClick}  // ✅ 클릭 연결
       className={cx(
         baseClass,
         statusClass,
@@ -100,6 +105,7 @@ export function Chip({
           size="xsmall"
           selected={status === "selected"}
           disabled={isDisabled}
+          label={badgeLabel}
         >
           {badgeLabel}
         </Badge>

@@ -1,6 +1,6 @@
 // src/pages/ManualMarketing/ManualMarketingGallery/Step2.jsx
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { SingleButton } from "../../../../assets/components/ButtonGroup";
 import {
   SelectCard,
@@ -13,11 +13,11 @@ import arrowleft from "../../../../assets/icons/Arrow/left.svg";
 import { Chip } from "../../../../assets/components/Chip";
 
 import AgeSelectSheet from "../../../Ads/components/BottomSheet/AgeSelectSheet";
+import TitleSelectSheet from "../../../Ads/components/BottomSheet/TitleSelectSheet";
 import AIStyleOptionSheet from "../../../Ads/components/BottomSheet/AIStyleOptionSheet";
 
+
 const CHANNEL_OPTIONS = ["인스타그램", "카카오톡 채널", "네이버 밴드"];
-const TOPIC_OPTIONS = ["신메뉴 출시", "이벤트 안내", "영업 시간 변경"];
-const STYLE_OPTIONS = ["모던", "미니멀", "레트로", "감성 사진"];
 
 export default function Step2({
   data,
@@ -27,7 +27,9 @@ export default function Step2({
   onHome,
   aiAge,
   aiChannel,
+  aiTitle,
   aiStyle,
+  exData,
 }) {
   const { registerPageBackHandler } = useUIState();
 
@@ -40,14 +42,16 @@ export default function Step2({
 
   const aiAgeRaw = aiAge ?? data?.aiAge ?? null;
   const aiChannelRaw = aiChannel ?? data?.aiChannel ?? null;
+  const aiTitleRaw = aiTitle ?? data?.aiTitle ?? null;
   const aiStyleRaw = aiStyle ?? data.aiStyle ?? null;
+  const ex = exData ?? data; // ← exData 없으면 data로 대체
 
   const [customer, setCustomer] = useState(data.customer || "");
   const [channel, setChannel] = useState(data.channel || "");
   const [subChannel, setSubChannel] = useState(data.subChannel || "");
-  const [topic, setTopic] = useState(data.topic || "");
+  // const [topic, setTopic] = useState(data.topic || "");
   const [style, setStyle] = useState(data.style || "");
-  const [selectedStyle, setSelectedStyle] = useState(aiStyle || "");
+  // const [selectedStyle, setSelectedStyle] = useState(aiStyle || "");
   // 'age' | 'channel' | 'topic' | 'style' | null
   const [activeSheet, setActiveSheet] = useState(null);
   const openSheet = (key) => setActiveSheet(key);
@@ -85,7 +89,7 @@ export default function Step2({
     setCustomer("");
     setChannel("");
     setSubChannel("");
-    setTopic("");
+    // setTopic("");
     setStyle("");
     setActiveSheet(null);
 
@@ -93,7 +97,7 @@ export default function Step2({
       customer: "",
       channel: "",
       subChannel: "",
-      topic: "",
+      // topic: "",
       style: "",
     });
   };
@@ -112,7 +116,7 @@ export default function Step2({
       customer,
       channel,
       subChannel: channel === "인스타그램" ? subChannel : "",
-      topic,
+      // topic,
       style,
       aiAge: aiAgeRaw ?? null,
       aiChannel: aiChannelRaw ?? null,
@@ -122,15 +126,46 @@ export default function Step2({
   };
 
   // ChannelSelectSheet에서 쓸 핸들러
-  const handleSelectChannel = (ch) => {
-    setChannel(ch);
-    updateData({ channel: ch });
-  };
+  // const handleSelectChannel = (ch) => {
+  //   setChannel(ch);
+  //   updateData({ channel: ch });
+  // };
 
-  const handleSelectSubChannel = (sub) => {
-    setSubChannel(sub);
-    updateData({ subChannel: sub });
+  // const handleSelectSubChannel = (sub) => {
+  //   setSubChannel(sub);
+  //   updateData({ subChannel: sub });
+  // };
+  
+  const STYLE_LABEL = { 1:"3D 이미지", 2:"실사 이미지", 3:"캐릭터/만화", 4:"레트로", 5:"AI모델", 6:"예술" };
+  // const displayStyle = STYLE_LABEL[String(style || aiStyleRaw)] || "스타일 선택";
+
+// 로컬스토리지 기준으로만 aiTitle 사용
+  const THEME_OPTIONS = ["매장홍보", "상품소개", "이벤트"];
+  const norm = (s="") => String(s).trim().replace(/\s+/g,"").toLowerCase();
+  const mapAiToTheme = (val) => {
+    if (val == null) return null;
+    const s = String(val).trim();
+    const byCode = { "1":"매장홍보", "2":"상품소개", "3":"이벤트" };
+    if (byCode[s]) return byCode[s];
+    const hit = THEME_OPTIONS.find(t => norm(t) === norm(s));
+    return hit || null;
   };
+  const aiTitleRawFromLS = useMemo(() => {
+    try { return localStorage.getItem("aiTitle"); } catch { return null; }
+  }, []);
+  const aiTitleLabelSafe = mapAiToTheme(aiTitleRawFromLS);                 // "매장홍보"|...
+  const aiTitleCodeSafe  = useMemo(() => {
+    if (!aiTitleLabelSafe) return "";
+    const idx = THEME_OPTIONS.indexOf(aiTitleLabelSafe);
+    return idx >= 0 ? String(idx + 1) : "";
+  }, [aiTitleLabelSafe]);
+
+  // 페이지 들어오자마자 주제 비어 있으면 로컬 추천값을 기본으로 세팅
+  useEffect(() => {
+    if (!data?.theme && aiTitleLabelSafe) {
+      updateData?.({ theme: aiTitleLabelSafe });
+    }
+  }, [aiTitleLabelSafe, data?.theme, updateData]);
 
   return (
     <div className="relative flex flex-col min-h-dvh bg-surface-default">
@@ -174,9 +209,9 @@ export default function Step2({
           {/* 맞춤 주제 */}
           <SelectCardWithSub
             label="맞춤 주제"
-            subLabel={topic || ""}
+            value={data.theme || ""}
+            subLabel={data.customText || ""}
             subPlaceHolder="작성한 내용이 없습니다"
-            value={topic}
             placeholder="주제 선택"
             onClick={() => openSheet("topic")}
           />
@@ -184,17 +219,12 @@ export default function Step2({
           {/* 이미지 스타일 */}
           <SelectCard
             label="이미지 스타일"
-            value={style}
+            // value={style}
+            value={STYLE_LABEL[String(style || aiStyleRaw)] || "스타일 선택"}
             placeholder="스타일 선택"
             onClick={() => openSheet("style")}
           />
         </div>
-      </div>
-
-      <div className="fixed bottom-0 left-0 right-0 bg-surface-default">
-        <SingleButton type="fill" disabled={!canGoNext} onClick={handleNext}>
-          이미지 생성하기
-        </SingleButton>
       </div>
 
       {/* 🔻 연령 선택 BottomSheet */}
@@ -230,44 +260,49 @@ export default function Step2({
       </BottomSheet>
 
       {/* 🔻 맞춤 주제 */}
-      <BottomSheet
+      <TitleSelectSheet
         isOpen={activeSheet === "topic"}
         onClose={closeSheet}
-        title="맞춤 주제 선택"
-      >
-        {TOPIC_OPTIONS.map((opt) => (
-          <button
-            key={opt}
-            className="w-full text-left py-3 text-b1 text-ink-default"
-            onClick={() => {
-              setTopic(opt);
-              updateData({ topic: opt });
-              closeSheet();
-            }}
-          >
-            {opt}
-          </button>
-        ))}
-      </BottomSheet>
+        value={data.theme}
+        // aiTitle={data.aiReco || aiTitleRaw}
+        aiTitle={aiTitleLabelSafe}   // ← 라벨 폴백에 aiTitleRaw 사용
+        aiReco={aiTitleCodeSafe}     // ← 코드 폴백에 aiTitleRaw 사용
+        detailValue={data.customText || data.aiTitleText || ""}
+        data={data}
+        exData={ex}
+        updateData={updateData}
+        onConfirm={({ theme, customText }) => {
+          updateData({ theme, customText });
+          closeSheet();
+        }}
+      />
 
       {/* 🔻 이미지 스타일 */}
-      <BottomSheet
-        isOpen={activeSheet === "style"}
-        onClose={closeSheet}
-        title="" // 내부에서 타이틀 렌더하니까 빈 값
-      >
         <AIStyleOptionSheet
-          exData={data}                 // store_business_number 포함된 객체
-          aiStyle={data?.aiStyle ?? null}
-          initialStyle={style}
-          onConfirm={({ style: pickedStyle, prompt }) => {
-            // 선택 완료 시 Step2 state + data 업데이트
-            setStyle(pickedStyle);
-            updateData({ style: pickedStyle, prompt });
-          }}
+          isOpen={activeSheet === "style"}
           onClose={closeSheet}
+          exData={data}
+          aiStyle={style || aiStyleRaw}
+          updateData={(patch) => {
+            updateData(patch);
+            if (patch?.style != null) setStyle(String(patch.style));
+           }}
+          onConfirm={({ style: pickedStyle, prompt }) => {
+            const s = String(pickedStyle)
+            setStyle(s);
+            updateData({ style: s, ...(prompt ? { prompt } : {}) });
+            closeSheet();
+          }}
+          // onClose={closeSheet}
+          // updateData={updateData}
         />
-      </BottomSheet>
+        
+
+      <div className="fixed bottom-0 left-0 right-0 bg-surface-default">
+        <SingleButton type="fill" disabled={!canGoNext} onClick={handleNext}>
+          이미지 생성하기
+        </SingleButton>
+      </div>
     </div>
   );
 }
