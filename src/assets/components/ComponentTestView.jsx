@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   SingleButton, Button, FillButton, BorderButton, GrayButton,
   EmptyButton, ThinButton, TwinColumn, SplitRowHalf, SplitRowQuarter
@@ -13,27 +13,132 @@ import {
 import { Chip } from "./Chip"
 import Placeholder from "./Placeholder";
 import { SelectCard, SelectCardWithSub } from "./SelectGroup";
+import { Bottom, BottomWithButton } from "./BottomSheetGroup"
 import band_mini from "../icons/Channel/band_mini.svg"
 import arrowleft from "../icons/Arrow/left.svg"
 
+// bottom 컴포넌트 예시용
+const OPTIONS_SIMPLE = ["옵션 A", "옵션 B", "옵션 C"];
+const OPTIONS_WITH_BUTTON = ["선택 1", "선택 2", "선택 3"];
+
 export default function ManualMarketingGallery() {
+  const [activeSheet, setActiveSheet] = useState(null);
+  // Simple 시트 선택 값
+  const [bottomValue, setBottomValue] = useState("");
+  // WithButton 시트 확정 값 + 임시 값
+  const [withButtonValue, setWithButtonValue] = useState("");
+  const [withButtonTemp, setWithButtonTemp] = useState("");
+
+  const openBottom = () => setActiveSheet("simple");
+  const closeBottom = () => setActiveSheet(null);
+
+  const handleSelect = (opt) => {
+    setBottomValue(opt);
+    closeBottom();
+  }
+
+  const openWithButtonSheet = () => {
+    // 열 때 현재 확정 값 기준으로 temp 세팅
+    setWithButtonTemp(withButtonValue || "");
+    setActiveSheet("withButton");
+  };
+
+  const closeWithButtonSheet = () => {
+    // 닫을 때는 temp를 롤백 (확정값 유지)
+    setWithButtonTemp(withButtonValue || "");
+    setActiveSheet(null);
+  };
+
+  // 오른쪽 버튼(확인): temp를 확정
+  const handleConfirmWithButton = () => {
+    setWithButtonValue(withButtonTemp || "");
+    setActiveSheet(null);
+  };
+
+  // 왼쪽 버튼(취소): 선택 초기화 + 닫기
+  const handleCancelWithButton = () => {
+    setWithButtonTemp("");
+    setWithButtonValue(""); // value도 비움 (요구사항)
+    setActiveSheet(null);
+  };
+
+
   return (
     <div className="p-4 space-y-3">
-      {/* Select 예시 */}
+      {/* Select & BottomSheet 예시 */}
       <div className="space-y-1 p-3 border border-spacing-2 border-[#5950FF] rounded-2xl bg-black">
         <h2 className="text-t3 font-bold text-white">Select 예시</h2>
         <SelectCard
           label="타이틀"
-          value={"selection1"}
-          onClick={() => console.log("true")}
+          value={bottomValue}
+          onClick={openBottom}
         />
 
         <SelectCardWithSub
           label="타이틀"
           subLabel="서브타이틀을 입력하세요"
-          value={"selection2"}
-          onClick={() => console.log("true")}
+          value={withButtonValue}
+          onClick={openWithButtonSheet}
         />
+
+
+        {/* --- BottomSheetSimple: 선택 즉시 반영 & 닫힘 --- */}
+        <Bottom
+          isOpen={activeSheet === "simple"}
+          onClose={closeBottom}
+          title="옵션 선택"
+        >
+          <div className="flex flex-col gap-[8px] pt-[8px]">
+            {OPTIONS_SIMPLE.map((opt) => (
+              <button
+                key={opt}
+                type="button"
+                onClick={() => handleSelect(opt)}
+                className="w-full px-[16px] py-[12px] rounded-[12px] bg-surface-light-white text-left text-b1 text-text-default border border-btn-disabled-fill"
+              >
+                {opt}
+              </button>
+            ))}
+          </div>
+        </Bottom>
+
+        {/* --- BottomSheetWithButton: SplitRowHalf 사용 --- */}
+        <BottomWithButton
+          isOpen={activeSheet === "withButton"}
+          onClose={closeWithButtonSheet}
+          title="옵션 선택"
+          subtitle="원하는 옵션을 선택한 후 확인을 눌러주세요"
+          onSubmit={handleConfirmWithButton}
+          renderButton={({ onClick }) => (
+            <SplitRowHalf
+              leftText="취소"
+              rightText="확인"
+              onLeft={handleCancelWithButton}
+              onRight={onClick} // onClick = onSubmit = handleConfirmWithButton
+            />
+          )}
+        >
+          <div className="flex flex-col gap-[8px] pt-[8px]">
+            {OPTIONS_WITH_BUTTON.map((opt) => {
+              const isSelected = withButtonTemp === opt;
+              return (
+                <button
+                  key={opt}
+                  type="button"
+                  onClick={() => setWithButtonTemp(opt)}
+                  className={
+                    "w-full px-[16px] py-[12px] rounded-[12px] text-left text-b1 border transition-all " +
+                    (isSelected
+                      ? "bg-surface-light-primary-light border-btn-secondary-border text-text-default"
+                      : "bg-surface-light-white border-btn-disabled-fill text-text-subtler")
+                  }
+                >
+                  {opt}
+                </button>
+              );
+            })}
+          </div>
+        </BottomWithButton>
       </div>
 
       <div className="space-y-1 p-3 border border-spacing-2 border-[#5950FF] rounded-2xl">
