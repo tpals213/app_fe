@@ -346,14 +346,6 @@ const MyTicket = () => {
             return;
         }
 
-        try {
-            const info = await requestIapInfoSimple(10000)
-            console.log("[IAPINFO]", info)
-            alert(JSON.stringify(info));
-        } catch (e) {
-            console.warn("IAPINFO timeout/error:", e)
-        }
-
         const item = allSelectedItems[0];
         const productId = mapPlanToProductId(item);
         const user_id = localStorage.getItem("user_id");
@@ -381,6 +373,14 @@ const MyTicket = () => {
         } else {
             sendToApp("START_SUBSCRIPTION", { product_id: productId });
             setStateMsg({ type: "START_SUBSCRIPTION", payload: { product_id: productId } });
+        }
+
+        try {
+            const info = await requestIapInfoSimple(10000)
+            console.log("[IAPINFO]", info)
+            alert(JSON.stringify(info));
+        } catch (e) {
+            console.warn("IAPINFO timeout/error:", e)
         }
     };
 
