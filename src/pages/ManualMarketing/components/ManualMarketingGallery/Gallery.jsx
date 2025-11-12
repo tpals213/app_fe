@@ -29,9 +29,9 @@ export default function Gallery() {
 
   // Step3: 옵션 값
   const [optionState, setOptionState] = useState({
-    customer: "",
+    age: "",
     channel: "",
-    topic: "",
+    title: "",
     style: "",
   });
 
@@ -56,9 +56,9 @@ export default function Gallery() {
         custom_menu: menuState.customMenu,
         category: baseState?.detail_category_name,
         // Step3 값
-        age: optionState.customer,
+        age: optionState.age,
         channel: optionState.channel,
-        title: optionState.topic,
+        title: optionState.title,
         style: optionState.style,
         // 매장 정보
         store_name: baseState?.store_name,

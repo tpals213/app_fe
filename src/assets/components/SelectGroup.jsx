@@ -1,7 +1,5 @@
 // src/assets/components/SelectGroup.jsx
 import React from "react";
-// 필요하면 lucide-react 대신 프로젝트 아이콘으로 교체
-import { ChevronDown } from "lucide-react";
 import chevron from "../icons/Arrow/chevron.svg"
 
 const cx = (...c) => c.filter(Boolean).join(" ");

@@ -71,18 +71,20 @@ export default function ManualMarketingGallery() {
         <SelectCard
           label="타이틀"
           value={bottomValue}
+          placeholder="선택1"
           onClick={openBottom}
         />
 
         <SelectCardWithSub
           label="타이틀"
+          placeholder="선택2"
           subLabel="서브타이틀을 입력하세요"
           value={withButtonValue}
           onClick={openWithButtonSheet}
         />
 
 
-        {/* --- BottomSheetSimple: 선택 즉시 반영 & 닫힘 --- */}
+        {/* --- Bottom: 선택 즉시 반영 & 닫힘 --- */}
         <Bottom
           isOpen={activeSheet === "simple"}
           onClose={closeBottom}
@@ -102,7 +104,7 @@ export default function ManualMarketingGallery() {
           </div>
         </Bottom>
 
-        {/* --- BottomSheetWithButton: SplitRowHalf 사용 --- */}
+        {/* --- BottomWithButton: SplitRowHalf 사용 --- */}
         <BottomWithButton
           isOpen={activeSheet === "withButton"}
           onClose={closeWithButtonSheet}
