@@ -15,7 +15,12 @@ import arrowleft from "../../../../assets/icons/Arrow/left.svg";
 const ageMap = { "1": "10대", "2": "20대", "3": "30대", "4": "40대", "5": "50대", "6": "60대 이상" };
 const channelMap = { "1": "카카오톡", "2": "인스타 스토리", "3": "인스타그램", "6": "네이버 밴드" };
 const themeMap = { "1": "매장홍보", "2": "상품소개", "3": "이벤트" };
-const styleMap = { "7": "원본 사용", "8": "배경만 제거", "9": "배경 AI변경", "10": "필터" };
+const styleMap = {
+  "7": "원본 사용",
+  "8": "배경 제거",
+  "9": "배경 AI 변경",
+  "10": "이미지 필터",
+};
 
 export default function Step3({
   data = {},
@@ -29,8 +34,9 @@ export default function Step3({
     theme = "",
     customText = "",
     style = "",
-    bg_prompt = "",
-    filter = "" } = data;
+    // bg_prompt = "",
+    // filter = "" 
+  } = data;
   const ex = data;
 
   const [activeSheet, setActiveSheet] = useState(null);
@@ -68,52 +74,44 @@ export default function Step3({
   };
 
 
-  const handleAIAutoSelect = () => {
-    //   const patch = {};
+const handleAIAutoSelect = () => {
+  const patch = {};
 
-    //   // 1) 연령 AI 적용
-    //   if (aiAge) {
-    //     if (aiAge) {
-    //       setAge(aiAge);
-    //       patch.age = aiAge;   // 백엔드에도 라벨 기준으로 저장
-    //       patch.aiAge = aiAge; // 필요하면 AI 코드도 같이 보관
-    //     }
-    //   }
+  const aiAgeCode = localStorage.getItem("aiAge");
+  const aiChannelCode = localStorage.getItem("aiChannel");
+  const aiTitleCode = localStorage.getItem("aiTitle");
+  const aiStyleCode = localStorage.getItem("aiStyle");
 
-    //   // 2) 채널 AI 적용 (aiChannelRaw 형태에 따라 분기)
-    //   if (aiChannelRaw) {
-    //     const selectedForSheet = mapAiChannelCodeToSheetValue(aiChannelRaw);
-    //     if (selectedForSheet) {
-    //       const { channel: nextChannel, subChannel: nextSub } =
-    //         fromSheetChannelValue(selectedForSheet);
+  // 1) 연령
+  if (aiAgeCode && ageMap[aiAgeCode]) {
+    patch.age = ageMap[aiAgeCode];
+  }
 
-    //       setChannel(nextChannel);
-    //       setSubChannel(nextSub);
+  // 2) 채널
+  if (aiChannelCode && channelMap[aiChannelCode]) {
+    patch.channel = channelMap[aiChannelCode];
+  }
 
-    //       patch.channel = nextChannel;
-    //       patch.subChannel = nextSub;
-    //       patch.aiChannel = String(aiChannelRaw);
-    //     }
-    //   }
+  // 3) 주제(테마)
+  if (aiTitleCode && themeMap[aiTitleCode]) {
+    patch.theme = themeMap[aiTitleCode];
+    // customText는 여기서는 자동으로 안 채움 (필요하면 따로 LS에서 읽어서 넣을 수 있음)
+  }
 
-    //   // 3) 주제 AI 적용 (localStorage → aiTitleLabelSafe)
-    //   if (aiTitleLabelSafe) {
-    //     patch.theme = aiTitleLabelSafe;
-    //     patch.aiTitle = String(aiTitleRaw);
-    //   }
+  // 4) 스타일
+  if (aiStyleCode && styleMap[aiStyleCode]) {
+    patch.style = styleMap[aiStyleCode];
+    // bg_prompt / filter는 AI 자동 선택에서는 일단 비워두고,
+    // 사용자가 스타일 BottomSheet에서 세부 선택하도록 유지
+    patch.bg_prompt = "";
+    patch.filter = "";
+  }
 
-    //   // 4) 스타일 AI 적용
-    //   if (aiStyleRaw) {
-    //     const s = String(aiStyleRaw);
-    //     setStyle(s);
-    //     patch.style = s;
-    //     patch.aiStyle = s;
-    //   }
+  if (Object.keys(patch).length > 0) {
+    updateData && updateData(patch);
+  }
+};
 
-    //   if (Object.keys(patch).length > 0) {
-    //     updateData(patch);
-    //   }
-  };
 
 
 
@@ -130,7 +128,12 @@ export default function Step3({
       <div className="flex-1 overflow-y-auto p-[16px]">
         <div className="flex items-center justify-between pb-[32px]">
           <h2 className="text-t2">옵션 설정</h2>
-          <Chip chip="d" label="AI 자동 선택" status="default" />
+          <Chip 
+          chip="d" 
+          label="AI 자동 선택" 
+          status="default"
+          onClick={handleAIAutoSelect}
+          />
         </div>
 
         <div className="flex flex-col gap-[16px]">
@@ -218,7 +221,7 @@ export default function Step3({
         isOpen={activeSheet === "style"}
         onClose={closeSheet}
         value={style}
-        onConfirm={(value, bg_prompt, filter)=>{
+        onConfirm={(value, bg_prompt, filter) => {
           setField("style", value);
           setField("bg_prompt", bg_prompt);
           setField("filter", filter);
