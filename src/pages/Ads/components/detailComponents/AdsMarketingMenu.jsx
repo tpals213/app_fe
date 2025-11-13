@@ -49,89 +49,89 @@ export default function AdsMarketingMenu({ data }) {
     };
 
     const handleManual = () => {
-        if (!isRN) {
+        // if (!isRN) {
             navigate("/manual/marketing/gallery", { state: data });
-            return;
-        }
+        //     return;
+        // }
 
-        if (isIOSRN) {
-            if (fileInputRef.current) {
-                const input = fileInputRef.current;
-                input.value = "";
-                setTimeout(() => {
-                    // 컴포넌트 살아있고 여전히 iOSRN인 경우에만 실행
-                    if (input) input.click();
-                }, 250); // 200~300ms 정도가 적당
-            }
-            return;
-        }
+        // if (isIOSRN || isAndroidRN) {
+        //     if (fileInputRef.current) {
+        //         const input = fileInputRef.current;
+        //         input.value = "";
+        //         setTimeout(() => {
+        //             // 컴포넌트 살아있고 여전히 iOSRN인 경우에만 실행
+        //             if (input) input.click();
+        //         }, 250); // 200~300ms 정도가 적당
+        //     }
+        //     return;
+        // }
 
-        // 🔹 레거시 방식 대비: 기존 RN이 window.receiveCameraImage(dataUrl)를 호출하는 경우
-        if (isAndroidRN) {
-            const originalReceive = window.receiveCameraImage;
-            window.receiveCameraImage = function (dataUri) {
-                window.receiveCameraImage = originalReceive || null; // 한 번만 처리하고 원복
+        // // 🔹 레거시 방식 대비: 기존 RN이 window.receiveCameraImage(dataUrl)를 호출하는 경우
+        // if (isAndroidRN) {
+        //     const originalReceive = window.Android.openGallery(); 
+        //     window.receiveCameraImage = function (dataUri) {
+        //         window.receiveCameraImage = originalReceive || null; // 한 번만 처리하고 원복
 
-                if (!dataUri) {
-                    alert("이미지 결과가 비어 있습니다.");
-                    return;
-                }
+        //         if (!dataUri) {
+        //             alert("이미지 결과가 비어 있습니다.");
+        //             return;
+        //         }
 
-                navigate("/manual/marketing/gallery", {
-                    state: {
-                        data,
-                        imageDataUrl: dataUri,
-                    },
-                });
-            };
+        //         navigate("/manual/marketing/gallery", {
+        //             state: {
+        //                 data,
+        //                 imageDataUrl: dataUri,
+        //             },
+        //         });
+        //     };
 
-            // 이 클릭에 대한 응답 한 번만 처리
-            const off = addAppMessageListener((msg) => {
-                const t = msg?.type;
-                const p = msg?.payload || {};
+        //     // 이 클릭에 대한 응답 한 번만 처리
+        //     const off = addAppMessageListener((msg) => {
+        //         const t = msg?.type;
+        //         const p = msg?.payload || {};
 
-                if (t === "PICK_IMAGE_RESULT") {
-                    off?.();
-                    window.receiveCameraImage = originalReceive || null;
+        //         if (t === "PICK_IMAGE_RESULT") {
+        //             off?.();
+        //             window.receiveCameraImage = originalReceive || null;
 
-                    // base64 dataUrl 결과
-                    if (p?.dataUrl) {
-                        navigate("/manual/marketing/gallery", {
-                            state: { data, imageDataUrl: p.dataUrl },
-                        });
-                        return;
-                    }
+        //             // base64 dataUrl 결과
+        //             if (p?.dataUrl) {
+        //                 navigate("/manual/marketing/gallery", {
+        //                     state: { data, imageDataUrl: p.dataUrl },
+        //                 });
+        //                 return;
+        //             }
 
-                    if (p?.uri) {
-                        navigate("/manual/marketing/gallery", {
-                            state: { data, imageUri: p.uri },
-                        });
-                        return;
-                    }
+        //             if (p?.uri) {
+        //                 navigate("/manual/marketing/gallery", {
+        //                     state: { data, imageUri: p.uri },
+        //                 });
+        //                 return;
+        //             }
 
-                    alert("이미지 결과가 비어 있습니다.");
-                }
+        //             alert("이미지 결과가 비어 있습니다.");
+        //         }
 
-                if (t === "PICK_IMAGE_CANCEL" || t === "PICK_IMAGE_ERROR") {
-                    off?.();
-                    alert(p?.message || "이미지 선택 중 오류가 발생했습니다.");
-                }
-            });
+        //         if (t === "PICK_IMAGE_CANCEL" || t === "PICK_IMAGE_ERROR") {
+        //             off?.();
+        //             alert(p?.message || "이미지 선택 중 오류가 발생했습니다.");
+        //         }
+        //     });
 
-            setTimeout(() => {
-                try {
-                    postToApp({
-                        type: "OPEN_IMAGE_PICKER",
-                        payload: { at: Date.now(), reason: "menu_manual" },
-                    });
-                } catch (_) {}
-                try {
-                    window.Android?.openGallery?.();
-                } catch (_) {}
-            }, 300);
+        //     setTimeout(() => {
+        //         try {
+        //             postToApp({
+        //                 type: "OPEN_IMAGE_PICKER",
+        //                 payload: { at: Date.now(), reason: "menu_manual" },
+        //             });
+        //         } catch (_) {}
+        //         try {
+        //             window.Android?.openGallery?.();
+        //         } catch (_) {}
+        //     }, 300);
 
-            return;
-        }
+        //     return;
+        // }
     };
 
     const go = (id) => {

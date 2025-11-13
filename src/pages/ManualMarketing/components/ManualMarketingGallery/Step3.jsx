@@ -21,7 +21,7 @@ export default function Step3({
   onBack,
   onSubmit,
 }) {
-  const { customer = "", channel = "", topic = "", style = "" } = data;
+  const { age = "", channel = "", title = "", style = "" } = data;
 
   const [activeSheet, setActiveSheet] = useState(null);
 
@@ -35,15 +35,15 @@ export default function Step3({
   const handleReset = () => {
     updateData &&
       updateData({
-        customer: "",
+        age: "",
         channel: "",
-        topic: "",
+        title: "",
         style: "",
       });
     setActiveSheet(null);
   };
 
-  const canGoNext = !!(customer && channel && style);
+  const canGoNext = !!(age && channel && style);
 
   const handleNext = () => {
     if (!canGoNext) return;
@@ -70,9 +70,9 @@ export default function Step3({
         <div className="flex flex-col gap-[16px]">
           <SelectCard
             label="홍보 고객"
-            value={customer}
+            value={age}
             placeholder="고객 선택"
-            onClick={() => openSheet("customer")}
+            onClick={() => openSheet("age")}
           />
 
           <SelectCard
@@ -84,11 +84,11 @@ export default function Step3({
 
           <SelectCardWithSub
             label="맞춤 주제"
-            subLabel={topic || ""}
+            subLabel={title || ""}
             subPlaceHolder="작성한 내용이 없습니다"
-            value={topic}
+            value={title}
             placeholder="주제 선택"
-            onClick={() => openSheet("topic")}
+            onClick={() => openSheet("title")}
           />
 
           <SelectCard
@@ -112,7 +112,7 @@ export default function Step3({
 
       {/* 고객 */}
       <BottomSheet
-        isOpen={activeSheet === "customer"}
+        isOpen={activeSheet === "age"}
         onClose={closeSheet}
         title="홍보 고객 선택"
       >
@@ -121,7 +121,7 @@ export default function Step3({
             key={opt}
             className="w-full text-left py-3 text-b1 text-ink-default"
             onClick={() => {
-              setField("customer", opt);
+              setField("age", opt);
               closeSheet();
             }}
           >
@@ -141,7 +141,7 @@ export default function Step3({
 
       {/* 주제 */}
       <BottomSheet
-        isOpen={activeSheet === "topic"}
+        isOpen={activeSheet === "title"}
         onClose={closeSheet}
         title="맞춤 주제 선택"
       >
@@ -150,7 +150,7 @@ export default function Step3({
             key={opt}
             className="w-full text-left py-3 text-b1 text-ink-default"
             onClick={() => {
-              setField("topic", opt);
+              setField("title", opt);
               closeSheet();
             }}
           >
