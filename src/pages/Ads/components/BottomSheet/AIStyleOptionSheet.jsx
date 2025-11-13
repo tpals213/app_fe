@@ -27,6 +27,7 @@ const styleOptions = [
 const AIStyleOptionSheet = ({
     exData,
     aiStyle,
+    value,
     updateData,
     isOpen,
     onClose,
