@@ -4,8 +4,10 @@ import { Pagination } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/pagination";
 import { toCanvas } from "html-to-image";
-import Save from "../../../../assets/image/icon/download.png"
-import Saved from "../../../../assets/image/icon/download_reverse.png"
+// import Save from "../../../../assets/image/icon/download.png"
+// import Saved from "../../../../assets/image/icon/download_reverse.png"
+import Save from "../../../../assets/icons/System/download_inversed.svg"
+import Saved from "../../../../assets/icons/System/download_inversed.svg"
 
 
 // title, useOption 값에 따라 폴더명을 변환하는 매핑 객체
@@ -359,10 +361,13 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
           const id = isOriginal ? 0 : templates[real]?.id;
           handleImageClick(id); // ✅ 자동 실행
         }} //onSlideChange 추가됨
+        slidesPerView={"auto"}
+        // centeredSlides={true}
+        // spaceBetween={30}
       >
         {/* 동적 템플릿 */}
         {templates.map(({ id, Component }) => (
-          <SwiperSlide key={id} data-kind="template" data-tplid={id}>
+          <SwiperSlide key={id} data-kind="template" data-tplid={id} className="flex justify-center">
             <div id={`template_${folderTitle}_${folderUseOption}_${id}`} className="flex justify-center items-center relative pt-4 pb-4" onClick={() => handleImageClick(id)}>
               <Component imageUrl={imageTemplateList[0]} text={content} storeName={storeName} roadName={roadName} weather={weather} tag={tag} weekday={weekday} />
               <div
@@ -372,13 +377,16 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
                   handleSaveClick(id); // ✅ 팝업 먼저 띄움
                 }}
               >
-                {saveLoading && pendingSaveId === id ? (
-                  <div className="w-5 h-5 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
-                ) : savedMap[id] ? (
-                  <img src={Saved} alt="saved" className="" />
-                ) : (
-                  <img src={Save} alt="save" className="" />
-                )}
+                <div className="flex items-center justify-center w-[24px] h-[24px] rounded-full bg-surface-light-primary">
+                  {saveLoading && pendingSaveId === id ? (
+                    // <div className="w-5 h-5 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
+                    <img src={Save} alt="save" className="w-[16px] h-[16px]" />
+                  ) : savedMap[id] ? (
+                    <img src={Saved} alt="saved" className="w-[16px] h-[16px]" />
+                  ) : (
+                    <img src={Save} alt="save" className="w-[16px] h-[16px]" />
+                  )}
+                </div>
               </div>
               {/* <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 flex justify-center items-center cursor-pointer w-16 h-16" >
                 <img src={checkImages.includes(id) ? require("../../../../assets/image/icon/check_icon.png") : require("../../../../assets/image/icon/non_check_icon.png")} alt={checkImages.includes(id) ? "Checked" : "Non-checked"} className="w-full h-full" />
@@ -399,7 +407,7 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
 
         {/* 원본 이미지 */}
         {/* <SwiperSlide key={0}> */}
-        <SwiperSlide  key="original" data-kind="original" data-tplid="0">
+        <SwiperSlide  key="original" data-kind="original" data-tplid="0" className="flex justify-center">
           {/* <div className="flex justify-center items-center relative pt-4 pb-4" onClick={() => handleImageClick(0)}> */}
           <div className="flex justify-center items-center relative pt-4 pb-4">
             <img src={imageTemplateList[0]} alt="원본" className="max-w-full object-cover" />
@@ -410,11 +418,13 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
                 handleSaveClick(0); // ✅ 팝업 먼저 띄움
               }}
             >
-              {savedMap[0] ? (
-                <img src={Saved} alt="saved" className="" />
-              ) : (
-                <img src={Save} alt="save" className="" />
-              )}
+              <div className="flex items-center justify-center w-[24px] h-[24px] rounded-full bg-surface-light-primary">
+                {savedMap[0] ? (
+                  <img src={Saved} alt="saved" className="" />
+                ) : (
+                  <img src={Save} alt="save" className="" />
+                )}
+              </div>
             </div>
 
             {/* <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 flex justify-center items-center cursor-pointer w-16 h-16">

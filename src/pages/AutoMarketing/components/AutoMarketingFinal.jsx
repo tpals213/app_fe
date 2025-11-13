@@ -1,16 +1,19 @@
 import React, { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import Bar from "../../../assets/image/auto/timelinebar.png";
-import Kakao from "../../../assets/image/sns/kakao.png";
-import Feed from "../../../assets/image/sns/feed.png";
-import blog from "../../../assets/image/sns/blog.png";
-import Story from "../../../assets/image/sns/story.png";
-import Band from "../../../assets/image/sns/band.png";
+// import Bar from "../../../assets/image/auto/timelinebar.png";
+// import Kakao from "../../../assets/image/sns/kakao.png";
+// import Feed from "../../../assets/image/sns/feed.png";
+// import blog from "../../../assets/image/sns/blog.png";
+// import Story from "../../../assets/image/sns/story.png";
+// import Band from "../../../assets/image/sns/band.png";
 // import Save from "../../../assets/image/auto/save.png";
 import BottomSheet from "./detailComponents/BottomSheet/BottomSheet";
 import ReserveOptionSheet from "./detailComponents/BottomSheet/ReserveOptionSheet";
 import useStrictBackBlock from "../../../bridges/useStrictBackBlock"
 import axios from "axios";
+import { HeaderIconL } from "../../../assets/components/HeaderGroup";
+import home from "../../../assets/icons/System/close.svg";
+import { FillButton } from "../../../assets/components/ButtonGroup";
 
 const AutoMarketingFinal = () => {
     const navigate = useNavigate();
@@ -25,13 +28,13 @@ const AutoMarketingFinal = () => {
         "6": "네이버 밴드"
     };
 
-    const channelIconMap = {
-        "1": Kakao,
-        "2": Story,
-        "3": Feed,
-        "4": blog,
-        "6": Band
-    };
+    // const channelIconMap = {
+    //     "1": Kakao,
+    //     "2": Story,
+    //     "3": Feed,
+    //     "4": blog,
+    //     "6": Band
+    // };
 
     const titleNameMap = {
         "1": "매장 홍보",
@@ -50,7 +53,7 @@ const AutoMarketingFinal = () => {
 
     const channelName = channelNameMap[selections?.channel] || "채널";
     const titleName = titleNameMap[selections?.title] || "주제";
-    const channelIcon = channelIconMap[selections?.channel];
+    // const channelIcon = channelIconMap[selections?.channel];
     // const isInstagram = selections?.channel === "3";
     const ageName = ageMap[selections?.age] || "20대"
 
@@ -66,7 +69,7 @@ const AutoMarketingFinal = () => {
         const yyyy = date.getFullYear();
         const mm = String(date.getMonth() + 1).padStart(2, "0");
         const dd = String(date.getDate()).padStart(2, "0");
-        return `${yyyy}-${mm}-${dd}`;
+        return `${yyyy}.${mm}.${dd}`;
     };
 
     const formatTime = (time) => {
@@ -78,7 +81,8 @@ const AutoMarketingFinal = () => {
     // 날짜, 시간 표시
     const formatDateTime = (date) => {
         if (!date) return "";
-        return `${formatDate(date)} ${formatTime(date)}`;
+        // return `${formatDate(date)} ${formatTime(date)}`;
+        return `${formatDate(date)}`;
     };
     const now = new Date();
 
@@ -157,45 +161,76 @@ const AutoMarketingFinal = () => {
 
     return (
         <div className="p-6 pt-4">
-            <div className="flex justify-between items-center">
+            {/* <div className="flex justify-between items-center">
                 <button onClick={returnHome}>✕</button>
                 <h2 className="text-lg font-semibold">AI 홍보 이미지 업로드</h2>
                 <span className="w-6" />
-            </div>
-            <h1 className="text-3xl font-bold pb-8 pt-4">
+            </div> */}
+            <HeaderIconL className="-ml-6 -mt-6"
+                title=""
+                icon={home}
+                onIconClick={returnHome}
+            />
+            {/* <h1 className="text-3xl font-bold pb-8 pt-4">
                 {channelName}에 {titleName}를 포스팅했습니다.
-            </h1>
+            </h1> */}
+            <div className="flex flex-col gap-[8px]">
+                <h2 className="text-t2 text-text-default">포스팅을 완료했어요✨</h2>
+                <p className="text-b2 text-text-subtler">다른 스타일의 이미지도 생성해보세요.</p>
+            </div>
 
-            <div className="flex flex-row items-start rounded-xl pb-6">
-                <img src={Bar} alt="Bar" className="pr-4" />
-                <div className="flex-1 bg-gray-100 rounded-xl">
-                    <div className="flex items-center  pt-4">
+            <div className="flex flex-row items-start rounded-xl">
+                {/* <img src={Bar} alt="Bar" className="pr-4" /> */}
+                <div className="flex-1 rounded-xl">
+                    {/* <div className="flex items-center  pt-4">
                         {channelIcon && <img src={channelIcon} alt="채널 아이콘" />}
                         <p className="text-xl font-bold text-left">{formatDateTime(now)}</p>
-                        {/* <button className="pr-4">
+                        <button className="pr-4">
                             <img src={Save} alt="저장" className="w-6 h-8" />
-                        </button> */}
+                        </button>
+                    </div> */}
+                    
+                    <div className="pt-[24px] py-4">
+                        {image && (
+                            <img
+                                src={image}
+                                alt="AI 생성 이미지"
+                                className="rounded-xl object-cover w-[80%] mx-auto"
+                            />
+                        )}
                     </div>
 
                     {instaText && (
                         <div className="p-4">
-                            <p className="text-base text-gray-600 whitespace-pre-line">
+                            <p className="text-c2 text-text-subtler whitespace-pre-line">
                                 {instaText}
                             </p>
                         </div>
                     )}
 
-                    <div className="px-2 py-4">
-                        {image && (
-                            <img
-                                src={image}
-                                alt="AI 생성 이미지"
-                                className="rounded-xl object-cover"
-                            />
-                        )}
-                    </div>
                 </div>
             </div>
+            
+            <div className="my-[24px] inline-grid w-full grid-cols-2 rounded-[12px] bg-surface-light-subtle text-[11px] text-text-subtle overflow-hidden border border-border-subtle">
+                    <div className="flex flex-col items-center justify-center py-[12px] border-b border-r border-border-subtle">
+                        <span className="pb-[4px] text-c3 text-text-subtler">포스팅 날짜</span>
+                        <span className="text-c1 text-text-subtle">{formatDateTime(now)}</span>
+                    </div>
+                    <div className="flex flex-col items-center justify-center py-[12px] border-b border-border-subtle">
+                        <span className="pb-[4px] text-c3 text-text-subtler">홍보 채널</span>
+                        <span className="text-c1 text-text-subtle">{channelName}</span>
+                    </div>
+
+                    {/* 2행 */}
+                    <div className="flex flex-col items-center justify-center py-[12px] border-r border-border-subtle">
+                        <span className="pb-[4px] text-c3 text-text-subtler">홍보 고객</span>
+                        <span className="text-c1 text-text-subtle">{ageName}</span>
+                    </div>
+                    <div className="flex flex-col items-center justify-center py-[12px]">
+                        <span className="pb-[4px] text-c3 text-text-subtler">맞춤 주제</span>
+                        <span className="text-c1 text-text-subtle">{titleName}</span>
+                    </div>
+                </div>
 
             {/* <button className="pb-2 w-full" onClick={() => setIsSheetOpen(true)}>
                 <div className="bg-[#55555580] py-4 px-4 rounded-xl flex items-center">
@@ -227,13 +262,14 @@ const AutoMarketingFinal = () => {
                 포스팅 빈도수를 조절하여 자동으로 홍보합니다.
             </p> */}
             
-            <div className="pb-4 text-sm">
+            {/* <div className="pb-4 text-sm">
                 <p>매번 홍보콘텐츠를 제작하고 업로드하시는게 번거로우시다면 최적의 AI마케팅 자동화(<span className="font-bold">JIMA</span>)를 이용하여 자동으로 광고를 노출해보세요.</p>
-            </div>
+            </div> */}
 
-            <button className="w-full bg-[#7864F9] text-white py-4 rounded-xl text-sm font-semibold" onClick={returnHome}>
+            {/* <button className="w-full bg-[#7864F9] text-white py-4 rounded-xl text-sm font-semibold" onClick={returnHome}>
                 홈으로 돌아가기
-            </button>
+            </button> */}
+            <FillButton onClick={returnHome}>홈화면으로</FillButton>
 
             {/* ✅ BottomSheet 안에 콘텐츠만 렌더링 */}
             <BottomSheet isOpen={isSheetOpen} onClose={() => setIsSheetOpen(false)} height="h-[75%]">

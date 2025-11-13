@@ -4,20 +4,23 @@ import { useLocation, useNavigate } from "react-router-dom";
 import AdsSwiper from "../../../Ads/components/detailComponents/AdsSwiper";
 import SelectOptionButton from "../../../AutoMarketing/components/detailComponents/SelectOptionButton";
 import InstaTextArea from "../../../AutoMarketing/components/detailComponents/InstaTextArea";
-import RetryColor from "../../../../assets/image/main/retry_color.png"
+// import RetryColor from "../../../../assets/image/main/retry_color.png"
 import BottomSheet from "../../../AutoMarketing/components/detailComponents/BottomSheet/BottomSheet";
 import AgeOptionSheet from "../../../AutoMarketing/components/detailComponents/BottomSheet/AgeOptinSheet";
 import TitleOptionSheet from "../../../AutoMarketing/components/detailComponents/BottomSheet/TitleOptionSheet";
 import ChannelOptionSheet from "../../../AutoMarketing/components/detailComponents/BottomSheet/ChannelOptionSheet";
 import StyleOptionSheet from "../../../AutoMarketing/components/detailComponents/BottomSheet/StyleOptionSheet";
 import { toCanvas } from "html-to-image";
-import { X } from "lucide-react";
 import couponImg from "../../../../assets/image/icon/coupon.png";
 import { addAppMessageListener, postToApp } from "../../../../bridges/appBridge";
 import useFormattedDateOnce from "../../../../hooks/useFormattedDate";
 import platformFromChannel from "../../../../hooks/getPlatform";
 import useStrictBackBlock from "../../../../bridges/useStrictBackBlock";
 import { useRecordsStore } from "../../../../stores/useReordsStore";
+import { HeaderIconL } from "../../../../assets/components/HeaderGroup";
+import home from "../../../../assets/icons/System/close.svg";
+import { SplitRowHalf } from "../../../../assets/components/ButtonGroup";
+import retry from "../../../../assets/icons/System/repeat_primary.svg";
 
 
 const styleOptions = {
@@ -83,7 +86,7 @@ const ManualMarketingAIResult = () => {
     const imageSrc = `data:image/png;base64,${origin_image?.[0]}`;
     const [weekday, setWeekday] = useState('');
     const { fullDate, onlyDate, onlyTime } = useFormattedDateOnce();
-    const [sharePending, setSharePending] = useState(false);
+    const [, setSharePending] = useState(false);
 
     useEffect(() => {
         const daysOfWeek = ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"];
@@ -185,7 +188,7 @@ const ManualMarketingAIResult = () => {
     // 생성된 이미지 처리
     const [checkImages, setCheckImages] = useState([]); // 선택된 이미지들의 인덱스
     // const [uploadImages, setUploadImages] = useState([]); // 선택된 이미지들
-    const [isLoading, setIsLoading] = useState(false)
+    const [, setIsLoading] = useState(false)
 
 
 
@@ -312,7 +315,7 @@ const ManualMarketingAIResult = () => {
             // 2) 대상 템플릿 찾기
             const index = checkImages?.[0];
             const key = `template_${titlePath}_${useOptionPath}_${index}`;
-            const templateElement = document.getElementById(key);
+            // const templateElement = document.getElementById(key);
 
             if (index === undefined || index === null) {
                 console.log({ index });
@@ -516,55 +519,35 @@ const ManualMarketingAIResult = () => {
 
     return (
         <div className="p-4 bg-white text-black min-h-screen">
-            <div className="flex justify-between items-center">
+            {/* <div className="flex justify-between items-center">
                 <button onClick={returnHome}>
                     <X className="w-6 h-6 text-gray-600" />
                 </button>
                 <h2 className="text-lg font-semibold">AI 홍보 이미지 생성</h2>
                 <span className="w-6" />
-            </div>
-
-            <AdsSwiper
-                imageTemplateList={[imageSrc]}
-                content={copyright.replace(/["']/g, "").trim()}
-                title={initTitle}
-                useOption={initChannel}
-                checkImages={checkImages}
-                handleImageClick={handleImageClick}
-                storeName={store_name}
-                roadName={road_name}
-                weather={main}
-                tag={menu}
-                weekday={weekday}
-                checkedBox={checkedBox}
+            </div> */}
+            <HeaderIconL className="-ml-4 -mt-4"
+                title="생성 완료"
+                icon={home}
+                onIconClick={returnHome}
             />
 
-            {instaText && (
-                <InstaTextArea
-                    value={instaText}
-                    onChange={handleTextChange}
-                />
-            )}
+            <div className="flex flex-col gap-[8px]">
+                <h2 className="text-t2 text-text-default">완성되었습니다✨</h2>
+                <p className="text-b2 text-text-subtler">원하는 이미지 1개를 포스팅해보세요</p>
+            </div>
 
-            {/* <div className="flex pt-1">
-                <label className="flex items-center px-1">
-                    <input
-                        type="checkbox"
-                        checked={checkedBox}
-                        onChange={(e) => setCheckedBox(e.target.checked)}
-                    />
-                    <p className="px-1">민생 회복 소비 쿠폰</p>
-                </label>
-            </div> */}
-
-            <div className="flex item-center text-l font-bold pt-3">
+            {/* <div className="flex item-center text-l font-bold pt-3">
                 홍보 컨텐츠 생성 설정
                 <div className="text-xs font-nomal text-gray-500 px-2 relative top-[5px]">
                     항목을 눌러 생성하실 수 있습니다.
                 </div>
-            </div>
+            </div> */}
 
-            <SelectOptionButton selectedTags={selectedTags} onEdit={handleEdit} />
+            <div className="mt-[24px] w-full bg-surface-light-subtle p-[12px] pl-[16px] rounded-[16px]">
+                <div className="text-t4 text-text-subtle">옵션 설정</div>
+                <SelectOptionButton selectedTags={selectedTags} onEdit={handleEdit} />
+            </div>
 
             {hasChanged && (
                 <p className="pt-2 text-sm text-red-500">
@@ -640,7 +623,50 @@ const ManualMarketingAIResult = () => {
                 )}
             </BottomSheet>
 
-            <div className="flex gap-2 w-full pt-4">
+            <AdsSwiper
+                imageTemplateList={[imageSrc]}
+                content={copyright.replace(/["']/g, "").trim()}
+                title={initTitle}
+                useOption={initChannel}
+                checkImages={checkImages}
+                handleImageClick={handleImageClick}
+                storeName={store_name}
+                roadName={road_name}
+                weather={main}
+                tag={menu}
+                weekday={weekday}
+                checkedBox={checkedBox}
+            />
+
+            {instaText && (
+                <InstaTextArea
+                    value={instaText}
+                    onChange={handleTextChange}
+                />
+            )}
+
+            {/* <div className="flex pt-1">
+                <label className="flex items-center px-1">
+                    <input
+                        type="checkbox"
+                        checked={checkedBox}
+                        onChange={(e) => setCheckedBox(e.target.checked)}
+                    />
+                    <p className="px-1">민생 회복 소비 쿠폰</p>
+                </label>
+            </div> */}
+
+            <SplitRowHalf
+                leftText="다시 생성하기"
+                rightText="포스팅하기"                
+                leftLeftIcon={retry}
+                onLeft={reGenerate}
+                onRight={onUpload}
+                leftType="border"
+                rightType={onUpload ? "fill" : "gray"}
+            />            
+
+            {/* <div className="flex gap-2 w-full pt-4">
                 <button
                     onClick={reGenerate}
                     className="flex items-center justify-center gap-2 border-2 border-[#7864F9] rounded-xl text-[#7864F9] text-base h-12 w-full"
@@ -662,7 +688,7 @@ const ManualMarketingAIResult = () => {
                         <span className="text-base">채널 업로드</span>
                     )}
                 </button>
-            </div>
+            </div> */}
         </div>
     );
 };

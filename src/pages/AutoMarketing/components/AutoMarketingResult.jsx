@@ -4,13 +4,13 @@ import { useLocation, useNavigate } from "react-router-dom";
 import AdsSwiper from "../../Ads/components/detailComponents/AdsSwiper";
 import SelectOptionButton from "../components/detailComponents/SelectOptionButton"
 import InstaTextArea from "../components/detailComponents/InstaTextArea"
-import RetryColor from "../../../assets/image/main/retry_color.png"
+// import RetryColor from "../../../assets/image/main/retry_color.png"
 import BottomSheet from "./detailComponents/BottomSheet/BottomSheet";
 import AgeOptionSheet from "./detailComponents/BottomSheet/AgeOptinSheet";
 import TitleOptionSheet from "./detailComponents/BottomSheet/TitleOptionSheet"
 import ChannelOptionSheet from "./detailComponents/BottomSheet/ChannelOptionSheet";
 import StyleOptionSheet from "./detailComponents/BottomSheet/StyleOptionSheet";
-import { X } from "lucide-react";
+// import { X } from "lucide-react";
 import couponImg from "../../../assets/image/icon/coupon.png";
 import { addAppMessageListener, postToApp } from "../../../bridges/appBridge";
 import useFormattedDateOnce from "../../../hooks/useFormattedDate";
@@ -18,6 +18,10 @@ import platformFromChannel from "../../../hooks/getPlatform";
 import useTemplateCapture from "../../../hooks/useTemplateCapture";
 import useStrictBackBlock from "../../../bridges/useStrictBackBlock";
 import { useRecordsStore } from "../../../stores/useReordsStore";
+import { HeaderIconL } from "../../../assets/components/HeaderGroup";
+import home from "../../../assets/icons/System/close.svg";
+import { SplitRowHalf } from "../../../assets/components/ButtonGroup";
+import retry from "../../../assets/icons/System/repeat_primary.svg";
 
 const styleOptions = {
     "1": "3D 감성", "2": "포토실사", "3": "캐릭터/만화",
@@ -409,7 +413,7 @@ const AutoMarketingResult = () => {
                 });
                 // DEV 환경(브라우저) 폴백
                 if (!window.ReactNativeWebView) {
-                    console.log("[DEV] START_SHARE", { platform, caption: instaText, imageUrl: imageUrl.slice(0, 64) + "..." });
+                    // console.log("[DEV] START_SHARE", { platform, caption: instaText, imageUrl: imageUrl.slice(0, 64) + "..." });
 
                     navigate("/auto/marketing/final", {
                         state: {
@@ -486,13 +490,41 @@ const AutoMarketingResult = () => {
 
     return (
         <div className="p-4 bg-white text-black min-h-screen">
-            <div className="flex justify-between items-center">
+            {/* <div className="flex justify-between items-center">
                 <button onClick={returnHome}>
                     <X className="w-6 h-6 text-gray-600" />
                 </button>
                 <h2 className="text-lg font-semibold">AI 홍보 이미지 생성</h2>
                 <span className="w-6" />
+            </div> */}
+            <HeaderIconL className="-ml-4 -mt-4"
+                title="생성 완료"
+                icon={home}
+                onIconClick={returnHome}
+            />
+
+            <div className="flex flex-col gap-[8px]">
+                <h2 className="text-t2 text-text-default">완성되었습니다✨</h2>
+                <p className="text-b2 text-text-subtler">원하는 이미지 1개를 포스팅해보세요</p>
             </div>
+                        
+            {/* <div className="flex item-center text-l font-bold pt-3">
+                홍보 컨텐츠 생성 설정
+                <div className="text-xs font-nomal text-gray-500 px-2 relative top-[5px]">
+                    항목을 눌러 생성하실 수 있습니다.
+                </div>
+            </div> */}
+
+            <div className="mt-[24px] w-full bg-surface-light-subtle p-[12px] pl-[16px] rounded-[16px]">
+                <div className="text-t4 text-text-subtle">옵션 설정</div>
+                <SelectOptionButton selectedTags={selectedTags} onEdit={handleEdit} />
+            </div>
+            
+            {hasChanged && (
+                <p className="pt-2 text-sm text-red-500">
+                    채널과 주제를 변경 시 이미지 재생성을 먼저 해주세요.
+                </p>
+            )}            
 
             <AdsSwiper
                 imageTemplateList={[imageSrc]}
@@ -515,31 +547,6 @@ const AutoMarketingResult = () => {
                     value={instaText}
                     onChange={handleTextChange}
                 />
-            )}
-
-            {/* <div className="flex pt-1">
-                <label className="flex items-center px-1">
-                    <input
-                        type="checkbox"
-                        checked={checkedBox}
-                        onChange={(e) => setCheckedBox(e.target.checked)}
-                    />
-                    <p className="px-1">민생 회복 소비 쿠폰</p>
-                </label>
-            </div> */}
-
-            <div className="flex item-center text-l font-bold pt-3">
-                홍보 컨텐츠 생성 설정
-                <div className="text-xs font-nomal text-gray-500 px-2 relative top-[5px]">
-                    항목을 눌러 생성하실 수 있습니다.
-                </div>
-            </div>
-
-            <SelectOptionButton selectedTags={selectedTags} onEdit={handleEdit} />
-            {hasChanged && (
-                <p className="pt-2 text-sm text-red-500">
-                    채널과 주제를 변경 시 이미지 재생성을 먼저 해주세요.
-                </p>
             )}
 
             <BottomSheet
@@ -604,9 +611,31 @@ const AutoMarketingResult = () => {
                     />
                 )}
             </BottomSheet>
+            
+            {/* <div className="flex pt-1">
+                <label className="flex items-center px-1">
+                    <input
+                        type="checkbox"
+                        checked={checkedBox}
+                        onChange={(e) => setCheckedBox(e.target.checked)}
+                    />
+                    <p className="px-1">민생 회복 소비 쿠폰</p>
+                </label>
+            </div> */}
 
-            <div className="flex gap-2 w-full pt-4">
-                {/* 왼쪽 버튼 통일 */}
+            <SplitRowHalf
+                leftText="다시 생성하기"
+                rightText="포스팅하기"
+                leftLeftIcon={retry}
+                onLeft={reGenerate}
+                onRight={onUpload}
+                leftType="border"
+                rightType={onUpload ? "fill" : "gray"}
+                disabled={isLoading || hasChanged || sharePending}
+            />
+
+            {/* <div className="flex gap-2 w-full pt-4">
+                {/* 왼쪽 버튼 통일 *
                 <button
                     onClick={reGenerate}
                     className="flex items-center justify-center gap-2 border-2 border-[#7864F9] rounded-xl text-[#7864F9] text-base h-12 w-full"
@@ -615,7 +644,7 @@ const AutoMarketingResult = () => {
                     <img src={RetryColor} className="w-5 h-5" alt="재생성 아이콘" />
                 </button>
 
-                {/* 오른쪽 업로드 버튼 */}
+                {/* 오른쪽 업로드 버튼 *
                 <button
                     onClick={onUpload}
                     disabled={isLoading || hasChanged || sharePending}
@@ -630,7 +659,7 @@ const AutoMarketingResult = () => {
                         <span className="text-base">채널 업로드</span>
                     )}
                 </button>
-            </div>
+            </div> */}
 
         </div>
     );
