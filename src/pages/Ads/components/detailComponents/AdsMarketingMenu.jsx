@@ -69,24 +69,41 @@ export default function AdsMarketingMenu({ data }) {
 
         // 🔹 레거시 방식 대비: 기존 RN이 window.receiveCameraImage(dataUrl)를 호출하는 경우
         if (isAndroidRN) {
-            const originalReceive = window.Android.openGallery();
+            const originalReceive = window.receiveCameraImage;
             window.receiveCameraImage = function (dataUri) {
-                window.receiveCameraImage = originalReceive || null; // 한 번만 처리하고 원복
+                window.receiveCameraImage = originalReceive || null;
 
                 if (!dataUri) {
                     alert("이미지 결과가 비어 있습니다.");
                     return;
                 }
 
-                navigate("/manual/marketing/gallery", {
-                    state: {
-                        data,
-                        imageDataUrl: dataUri,
-                    },
-                });
+                try {
+                    // base64 → File 변환
+                    const [h, b] = dataUri.split(",");
+                    const mime = h.match(/:(.*?);/)?.[1] || "image/jpeg";
+                    const bin = atob(b);
+                    const u8 = new Uint8Array(bin.length);
+                    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+
+                    const file = new File(
+                        [new Blob([u8], { type: mime })],
+                        "picked.jpg",
+                        { type: mime }
+                    );
+
+                    navigate("/manual/marketing/gallery", {
+                        state: {
+                            ...data,
+                            imageFile: file,
+                            imageDataUrl: dataUri,
+                        },
+                    });
+                } catch (e) {
+                    alert("이미지 처리에 실패했습니다.");
+                }
             };
 
-            // 이 클릭에 대한 응답 한 번만 처리
             const off = addAppMessageListener((msg) => {
                 const t = msg?.type;
                 const p = msg?.payload || {};
@@ -97,15 +114,40 @@ export default function AdsMarketingMenu({ data }) {
 
                     // base64 dataUrl 결과
                     if (p?.dataUrl) {
-                        navigate("/manual/marketing/gallery", {
-                            state: { data, imageDataUrl: p.dataUrl },
-                        });
+                        try {
+                            const dataUrl = p.dataUrl;
+                            const [h, b] = dataUrl.split(",");
+                            const mime = h.match(/:(.*?);/)?.[1] || "image/jpeg";
+                            const bin = atob(b);
+                            const u8 = new Uint8Array(bin.length);
+                            for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+
+                            const file = new File(
+                                [new Blob([u8], { type: mime })],
+                                "picked.jpg",
+                                { type: mime }
+                            );
+
+                            navigate("/manual/marketing/gallery", {
+                                state: {
+                                    ...data,
+                                    imageFile: file,
+                                    imageDataUrl: dataUrl,
+                                },
+                            });
+                        } catch (e) {
+                            alert("이미지 처리에 실패했습니다.");
+                        }
                         return;
                     }
 
+                    // uri만 주는 경우 – 이 경우는 뒤에서 uri 기반 처리하기로
                     if (p?.uri) {
                         navigate("/manual/marketing/gallery", {
-                            state: { data, imageUri: p.uri },
+                            state: {
+                                ...data,
+                                imageUri: p.uri,
+                            },
                         });
                         return;
                     }
@@ -133,6 +175,7 @@ export default function AdsMarketingMenu({ data }) {
 
             return;
         }
+
     };
 
     const go = (id) => {
