@@ -1,17 +1,37 @@
-// src/pages/ManualMarketing/ManualMarketingGallery/CameraStyleOptionSheet.jsx
-
 import React, { useEffect, useState, useMemo } from "react";
-// import BottomSheet from "../../../AutoMarketing/components/detailComponents/BottomSheet/BottomSheet";
 import { BottomWithButton } from "../../../../assets/components/BottomSheetGroup";
 import { SplitRowQuarter } from "../../../../assets/components/ButtonGroup";
-import { Badge } from "../../../../assets/components/Badge";
-import radio_checked from "../../../../assets/icons/Select/radio_checked.svg"
-import radio_unchecked from "../../../../assets/icons/Select/radio_unchecked.svg"
+import { Chip } from "../../../../assets/components/Chip";
+import org from "../../../../assets/image/myPic/org.png";
+import elim from "../../../../assets/image/myPic/elim.png";
+import Cafe from "../../../../assets/image/bgExImage/cafe.png";
+import Clothes from "../../../../assets/image/bgExImage/clothes.png";
+import Hair from "../../../../assets/image/bgExImage/hair.png";
+import Meat from "../../../../assets/image/bgExImage/meat.png";
+import BgPrompts from "../../../ManualMarketing/components/ManualMarketingCamera/components/detailComponents/bgPrompts";
+import vintage from "../../../../assets/image/filter/0.jpg";
+import two_d from "../../../../assets/image/filter/2.jpg";
+import refresh from "../../../../assets/image/filter/3.jpg";
 
-const AGE_OPTIONS = ["원본 사용", "배경 제거", "배경 AI 변경", "이미지 필터"];
+const STYLE_OPTIONS = ["원본 사용", "배경 제거", "배경 AI 변경", "이미지 필터"];
 
-function mapStyle(aiAge) {
-  if (!aiAge) return null;
+// 예시 이미지 + 프롬프트 매핑
+const bgOptions = [
+  { key: "cafe", label: "카페", image: Cafe },
+  { key: "clothes", label: "의류 매장", image: Clothes },
+  { key: "hair", label: "헤어샵", image: Hair },
+  { key: "meat", label: "고깃집", image: Meat },
+];
+
+// 예시 이미지 + 필터 인덱스 매핑
+const fiOptions = [
+  { key: 0, label: "레트로", image: vintage },
+  { key: 2, label: "2D", image: two_d },
+  { key: 3, label: "상쾌", image: refresh },
+];
+
+function mapStyle(aiStyle) {
+  if (!aiStyle) return null;
   const codeMap = {
     "1": "원본 사용",
     "2": "배경 제거",
@@ -19,63 +39,196 @@ function mapStyle(aiAge) {
     "4": "이미지 필터",
   };
 
-  if (codeMap[aiAge]) return codeMap[aiAge];
-  if (AGE_OPTIONS.includes(aiAge)) return aiAge;
+  if (codeMap[aiStyle]) return codeMap[aiStyle];
+  if (STYLE_OPTIONS.includes(aiStyle)) return aiStyle;
   return null;
 }
 
-/**
- * CameraStyleOptionSheet
- *
- * props:
- * - isOpen: 열림 여부
- * - onClose: 닫기 핸들러
- * - value: 현재 선택된 연령 (상위 state)
- * - aiAge: AI 추천 값 (코드 "1~6" 또는 "30대" 같은 문자열)
- * - onConfirm(selectedAge): 저장 시 호출 (상위에 최종 선택 전달)
- */
 export default function CameraStyleOptionSheet({
   isOpen,
   onClose,
   value,
-  aiAge,
+  aiStyle,
   onConfirm,
 }) {
-  const recommendedAge = useMemo(() => mapStyle(aiAge), [aiAge]);
+  const recommendedStyle = useMemo(() => mapStyle(aiStyle), [aiStyle]);
 
-  // Sheet 내부에서만 쓰는 선택 값
-  const [selectedAge, setSelectedAge] = useState("");
+  const [selectedStyle, setSelectedStyle] = useState("");
+  const [bgAiOption, setBgAiOption] = useState(null);
+  const [filterOption, setFilterOption] = useState(null);
 
-  // 시트가 열릴 때마다 기본 선택값 초기화
   useEffect(() => {
     if (!isOpen) return;
 
-    // 1순위: 기존 value
-    if (value && AGE_OPTIONS.includes(value)) {
-      setSelectedAge(value);
-      return;
+    if (value && STYLE_OPTIONS.includes(value)) {
+      setSelectedStyle(value);
+    } else if (recommendedStyle) {
+      setSelectedStyle(recommendedStyle);
+    } else {
+      setSelectedStyle("");
     }
 
-    // 2순위: AI 추천
-    if (recommendedAge) {
-      setSelectedAge(recommendedAge);
-      return;
-    }
+    // 시트 열릴 때마다 서브 옵션 초기화
+    setBgAiOption(null);
+    setFilterOption(null);
+  }, [isOpen, value, recommendedStyle]);
 
-    // 기본값 없음
-    setSelectedAge("");
-  }, [isOpen, value, recommendedAge]);
+  // 칩 클릭 핸들러
+  const handleSelectStyle = (option) => {
+    setSelectedStyle(option);
+
+    if (option !== "배경 AI 변경") {
+      setBgAiOption(null);
+    }
+    if (option !== "이미지 필터") {
+      setFilterOption(null);
+    }
+  };
+
+  // 배경 AI 변경에서 이미지 선택
+  const handleBgOptionClick = (key) => {
+    setSelectedStyle("배경 AI 변경");
+    setBgAiOption(key); // 나중에 BgPrompts[key]로 변환
+  };
+
+  // 이미지 필터에서 이미지 선택
+  const handleFilterClick = (key) => {
+    setSelectedStyle("이미지 필터");
+    setFilterOption(key); // 그대로 filter 값으로 전달
+  };
 
   const handleSave = () => {
-    if (!selectedAge) return;
-    onConfirm && onConfirm(selectedAge);
+    if (!selectedStyle) return;
+
+    let bg_prompt = null;
+    let filter = null;
+
+    if (selectedStyle === "배경 AI 변경" && bgAiOption) {
+      bg_prompt = BgPrompts[bgAiOption] ?? null;
+    }
+    if (selectedStyle === "이미지 필터" && filterOption !== null) {
+      filter = filterOption;
+    }
+
+    // style, bg_prompt, filter 순으로 반환
+    onConfirm && onConfirm(selectedStyle, bg_prompt, filter);
     onClose && onClose();
   };
 
   const handleClose = () => {
-    // 닫을 때는 선택 취소 or 유지 여부는 정책에 따라.
-    // 지금은 그냥 닫기만.
     onClose && onClose();
+  };
+
+  // 선택된 chip에 따라 아래 내용 바꾸기
+  const renderStyleContent = () => {
+    if (!selectedStyle) {
+      return (
+        <p className="text-[12px] text-text-secondary">
+          위에서 스타일을 선택하면 미리보기를 확인할 수 있어요.
+        </p>
+      );
+    }
+
+    if (selectedStyle === "원본 사용") {
+      return (
+        <div className="space-y-[8px]">
+          <div className="w-full rounded-[12px] overflow-hidden bg-[#F5F5F5]">
+            <img
+              src={org}
+              alt="원본 사용 예시"
+              className="w-full h-auto object-cover"
+            />
+          </div>
+        </div>
+      );
+    }
+
+    if (selectedStyle === "배경 제거") {
+      return (
+        <div className="space-y-[8px]">
+          <div className="w-full rounded-[12px] overflow-hidden bg-[#F5F5F5]">
+            <img
+              src={elim}
+              alt="배경 제거 예시"
+              className="w-full h-auto object-cover"
+            />
+          </div>
+          <p className="text-[13px] leading-[1.4] text-text-secondary">
+            피사체만 남기고 배경을 제거해, 다양한 템플릿에 쓰기 좋게 만들어줘요.
+          </p>
+        </div>
+      );
+    }
+
+    if (selectedStyle === "배경 AI 변경") {
+      return (
+        <div className="grid grid-cols-2 gap-x-3 gap-y-6">
+          {bgOptions.map((option) => {
+            const isSelected = bgAiOption === option.key;
+            return (
+              <div
+                key={option.key}
+                className="relative flex flex-col items-center w-full"
+              >
+                <button
+                  type="button"
+                  onClick={() => handleBgOptionClick(option.key)}
+                  className={
+                    "w-full rounded-[12px] overflow-hidden border-2 " +
+                    (isSelected ? "border-[#7864F9]" : "border-transparent")
+                  }
+                >
+                  <img
+                    src={option.image}
+                    alt={option.label}
+                    className="w-full h-32 object-cover"
+                  />
+                </button>
+                <span className="mt-2 text-[13px] text-gray-800">
+                  {option.label}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      );
+    }
+
+    if (selectedStyle === "이미지 필터") {
+      return (
+        <div className="grid grid-cols-2 gap-x-3 gap-y-6">
+          {fiOptions.map((option) => {
+            const isSelected = filterOption === option.key;
+            return (
+              <div
+                key={option.key}
+                className="relative flex flex-col items-center w-full"
+              >
+                <button
+                  type="button"
+                  onClick={() => handleFilterClick(option.key)}
+                  className={
+                    "w-full rounded-[12px] overflow-hidden border-2 " +
+                    (isSelected ? "border-[#7864F9]" : "border-transparent")
+                  }
+                >
+                  <img
+                    src={option.image}
+                    alt={option.label}
+                    className="w-full h-32 object-cover"
+                  />
+                </button>
+                <span className="mt-2 text-[13px] text-gray-800">
+                  {option.label}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      );
+    }
+
+    return null;
   };
 
   return (
@@ -83,62 +236,41 @@ export default function CameraStyleOptionSheet({
       isOpen={isOpen}
       onClose={handleClose}
       title="이미지 스타일"
-      subtitle="어떤 스타일로 변경하고 싶나요? (이미지 서택 1개)"
+      subtitle="어떤 스타일로 변경하고 싶나요? (이미지 선택 1개)"
       onSubmit={handleSave}
-      // 여기서 두 개 버튼 그룹 적용
       renderButton={({ onClick }) => (
         <SplitRowQuarter
           leftText="닫기"
           onLeft={handleClose}
           rightType="fill"
           rightText="저장"
-          onRight={onClick}   // onClick = onSubmit (handleSave)
+          onRight={onClick}
         />
       )}
     >
-      {/* 연령 옵션 리스트 */}
-      <div className="flex flex-col gap-[8px] pt-[24px]">
-        {AGE_OPTIONS.map((age) => {
-          const isSelected = selectedAge === age;
-          const isReco = recommendedAge === age;
+      {/* Chip 영역 */}
+      <div className="flex overflow-x-auto space-x-[8px] no-scrollbar cursor-grab active:cursor-grabbing py-[24px]">
+        {STYLE_OPTIONS.map((option) => {
+          const isSelected = selectedStyle === option;
+          const isReco = recommendedStyle === option;
 
           return (
-            <button
-              key={age}
-              type="button"
-              onClick={() => setSelectedAge(age)}
-              className={
-                "flex items-center justify-between w-full px-[16px] py-[12px] rounded-[12px] border transition-all gap-[8px] " +
-                (isSelected
-                  ? "border-btn-secondary-border bg-surface-light-primary-light"
-                  : "border-btn-disabled-fill bg-surface-light-white")
-              }
-            >
-              <div className="flex items-center gap-3">
-                <span>
-                  <img
-                    src={isSelected ? radio_checked : radio_unchecked}
-                    alt="radio"
-                  />
-                </span>
-                <span
-                  className={
-                    "text-b1 " +
-                    (isSelected ? "text-text-default" : "text-text-subtler")
-                  }
-                >
-                  {age}
-                </span>
-                {isReco && (
-                  <Badge className="flex">
-                    AI 추천
-                  </Badge>
-                )}
-              </div>
-            </button>
+            <div key={option} className="flex-shrink-0">
+              <Chip
+                onClick={() => handleSelectStyle(option)}
+                chip="a"
+                status={isSelected ? "selected" : "default"}
+                label={option}
+                allowBadge
+                badgeLabel={isReco ? "AI 추천" : undefined}
+              />
+            </div>
           );
         })}
       </div>
+
+      {/* Chip에 따라 바뀌는 내용 영역 */}
+      <div className="pb-[24px]">{renderStyleContent()}</div>
     </BottomWithButton>
   );
 }

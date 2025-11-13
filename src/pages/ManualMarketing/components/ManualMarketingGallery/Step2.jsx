@@ -20,7 +20,9 @@ const Step2 = ({
   const [hasInitialized, setHasInitialized] = useState(false);
 
   // 항상 "문자열"만 value로 사용
-  const rawCustom = data.customMenu;
+  const rawCustom = ["null", null, undefined].includes(data?.customMenu)
+    ? ""
+    : data.customMenu;
   const value =
     typeof rawCustom === "string"
       ? rawCustom === "null"
@@ -126,7 +128,7 @@ const Step2 = ({
       </main>
 
       {/* 하단 버튼 */}
-      <div className="px-6 pb-4">
+      <div>
         {isValid ? (
           <FillButton onClick={handleNext}>다음</FillButton>
         ) : (

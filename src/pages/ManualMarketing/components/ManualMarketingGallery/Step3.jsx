@@ -4,16 +4,18 @@ import {
   SelectCard,
   SelectCardWithSub,
 } from "../../../../assets/components/SelectGroup";
+import AgeSelectSheet from "../../../Ads/components/BottomSheet/AgeSelectSheet";
+import ChanneSelectSheet from "../../../Ads/components/BottomSheet/ChannelSelectSheet";
+import TitleSelectSheet from "../../../Ads/components/BottomSheet/TitleSelectSheet";
+import CameraStyleSelectSheet from "../../../Ads/components/BottomSheet/CameraStyleSelectSheet"
 import { HeaderIconLActionR } from "../../../../assets/components/HeaderGroup";
 import { Chip } from "../../../../assets/components/Chip";
-import BottomSheet from "../../../AutoMarketing/components/detailComponents/BottomSheet/BottomSheet";
 import arrowleft from "../../../../assets/icons/Arrow/left.svg";
-import ChannelOptionSheet from "../../../Ads/components/BottomSheet/ChannelSelectSheet";
 
-const CUSTOMER_OPTIONS = ["10대", "20대", "30대"];
-const CHANNEL_OPTIONS = ["카카오톡", "인스타 스토리", "인스타 게시물", "네이버 밴드"];
-const TOPIC_OPTIONS = ["매장홍보", "상품소개", "이벤트"];
-const STYLE_OPTIONS = ["원본 사용", "배경만 제거", "레트로", "감성 사진"];
+const ageMap = { "1": "10대", "2": "20대", "3": "30대", "4": "40대", "5": "50대", "6": "60대 이상" };
+const channelMap = { "1": "카카오톡", "2": "인스타 스토리", "3": "인스타그램", "6": "네이버 밴드" };
+const themeMap = { "1": "매장홍보", "2": "상품소개", "3": "이벤트" };
+const styleMap = { "7": "원본 사용", "8": "배경만 제거", "9": "배경 AI변경", "10": "필터" };
 
 export default function Step3({
   data = {},
@@ -21,9 +23,21 @@ export default function Step3({
   onBack,
   onSubmit,
 }) {
-  const { age = "", channel = "", title = "", style = "" } = data;
+  const {
+    age = "",
+    channel = "",
+    theme = "",
+    customText = "",
+    style = "",
+    bg_prompt = "",
+    filter = "" } = data;
+  const ex = data;
 
   const [activeSheet, setActiveSheet] = useState(null);
+  const aiAge = ageMap[localStorage.getItem("aiAge")] || "대상고객";
+  const aiChannel = channelMap[localStorage.getItem("aiChannel")] || "홍보채널";
+  const aiTitle = themeMap[localStorage.getItem("aiTitle")] || "맞춤주제";
+  const aiStyle = styleMap[localStorage.getItem("aiStyle")] || "스타일";
 
   const openSheet = (type) => setActiveSheet(type);
   const closeSheet = () => setActiveSheet(null);
@@ -37,8 +51,11 @@ export default function Step3({
       updateData({
         age: "",
         channel: "",
-        title: "",
+        theme: "",
+        customText: "",
         style: "",
+        bg_prompt: "",
+        filter: "",
       });
     setActiveSheet(null);
   };
@@ -51,10 +68,59 @@ export default function Step3({
   };
 
 
+  const handleAIAutoSelect = () => {
+    //   const patch = {};
+
+    //   // 1) 연령 AI 적용
+    //   if (aiAge) {
+    //     if (aiAge) {
+    //       setAge(aiAge);
+    //       patch.age = aiAge;   // 백엔드에도 라벨 기준으로 저장
+    //       patch.aiAge = aiAge; // 필요하면 AI 코드도 같이 보관
+    //     }
+    //   }
+
+    //   // 2) 채널 AI 적용 (aiChannelRaw 형태에 따라 분기)
+    //   if (aiChannelRaw) {
+    //     const selectedForSheet = mapAiChannelCodeToSheetValue(aiChannelRaw);
+    //     if (selectedForSheet) {
+    //       const { channel: nextChannel, subChannel: nextSub } =
+    //         fromSheetChannelValue(selectedForSheet);
+
+    //       setChannel(nextChannel);
+    //       setSubChannel(nextSub);
+
+    //       patch.channel = nextChannel;
+    //       patch.subChannel = nextSub;
+    //       patch.aiChannel = String(aiChannelRaw);
+    //     }
+    //   }
+
+    //   // 3) 주제 AI 적용 (localStorage → aiTitleLabelSafe)
+    //   if (aiTitleLabelSafe) {
+    //     patch.theme = aiTitleLabelSafe;
+    //     patch.aiTitle = String(aiTitleRaw);
+    //   }
+
+    //   // 4) 스타일 AI 적용
+    //   if (aiStyleRaw) {
+    //     const s = String(aiStyleRaw);
+    //     setStyle(s);
+    //     patch.style = s;
+    //     patch.aiStyle = s;
+    //   }
+
+    //   if (Object.keys(patch).length > 0) {
+    //     updateData(patch);
+    //   }
+  };
+
+
+
   return (
     <div className="relative flex flex-col min-h-dvh bg-surface-default">
       <HeaderIconLActionR
-        title=""
+        theme=""
         actionText="초기화"
         onAction={handleReset}
         icon={arrowleft}
@@ -84,11 +150,11 @@ export default function Step3({
 
           <SelectCardWithSub
             label="맞춤 주제"
-            subLabel={title || ""}
+            subLabel={customText || ""}
             subPlaceHolder="작성한 내용이 없습니다"
-            value={title}
+            value={theme}
             placeholder="주제 선택"
-            onClick={() => openSheet("title")}
+            onClick={() => openSheet("theme")}
           />
 
           <SelectCard
@@ -111,73 +177,53 @@ export default function Step3({
       </div>
 
       {/* 고객 */}
-      <BottomSheet
+      <AgeSelectSheet
         isOpen={activeSheet === "age"}
+        value={age}
+        aiAge={aiAge}
         onClose={closeSheet}
-        title="홍보 고객 선택"
-      >
-        {CUSTOMER_OPTIONS.map((opt) => (
-          <button
-            key={opt}
-            className="w-full text-left py-3 text-b1 text-ink-default"
-            onClick={() => {
-              setField("age", opt);
-              closeSheet();
-            }}
-          >
-            {opt}
-          </button>
-        ))}
-      </BottomSheet>
+        onConfirm={(value) => {
+          setField("age", value)
+        }}
+      />
+
 
       {/* 채널 */}
-      <ChannelOptionSheet
+      <ChanneSelectSheet
         isOpen={activeSheet === "channel"}
         onClose={closeSheet}
-        options={CHANNEL_OPTIONS}
         value={channel}
         onSelect={(opt) => setField("channel", opt)}
       />
 
       {/* 주제 */}
-      <BottomSheet
-        isOpen={activeSheet === "title"}
+      <TitleSelectSheet
+        isOpen={activeSheet === "theme"}
         onClose={closeSheet}
-        title="맞춤 주제 선택"
-      >
-        {TOPIC_OPTIONS.map((opt) => (
-          <button
-            key={opt}
-            className="w-full text-left py-3 text-b1 text-ink-default"
-            onClick={() => {
-              setField("title", opt);
-              closeSheet();
-            }}
-          >
-            {opt}
-          </button>
-        ))}
-      </BottomSheet>
+        value={theme}
+        aiTitle={aiTitle}
+        detailValue={customText}
+        data={data}
+        exData={ex}
+        updateData={updateData}
+        onConfirm={({ theme, customText }) => {
+          setField("theme", theme);
+          setField("customText", customText);
+        }}
+      />
+
 
       {/* 스타일 */}
-      <BottomSheet
+      <CameraStyleSelectSheet
         isOpen={activeSheet === "style"}
         onClose={closeSheet}
-        title="이미지 스타일 선택"
-      >
-        {STYLE_OPTIONS.map((opt) => (
-          <button
-            key={opt}
-            className="w-full text-left py-3 text-b1 text-ink-default"
-            onClick={() => {
-              setField("style", opt);
-              closeSheet();
-            }}
-          >
-            {opt}
-          </button>
-        ))}
-      </BottomSheet>
+        value={style}
+        onConfirm={(value, bg_prompt, filter)=>{
+          setField("style", value);
+          setField("bg_prompt", bg_prompt);
+          setField("filter", filter);
+        }}
+      />
     </div>
   );
 }

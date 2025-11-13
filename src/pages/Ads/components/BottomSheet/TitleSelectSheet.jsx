@@ -111,7 +111,10 @@ export default function TitleSelectSheet({
     setSelectedTheme(initial);
     setCustomText(detailValue ?? "");
     setIsLoading(false);
-  }, [isOpen, value, detailValue, recommendedTheme]);
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen]);
+
 
   const isValid =
     !!selectedTheme &&
@@ -125,7 +128,7 @@ export default function TitleSelectSheet({
 
   // AI 자동 생성 (data.theme 기반 + updateData로 반영)
   const genMarketingCopy = async () => {
-    const themeToUse = data?.theme || selectedTheme;
+    const themeToUse = selectedTheme || data?.theme;
     if (!themeToUse) {
       alert("주제를 선택해 주세요.");
       return;
@@ -151,7 +154,6 @@ export default function TitleSelectSheet({
       );
       const text = response?.data?.copyright ?? "";
       setCustomText(text);
-      updateData?.({ customText: text });
     } catch (error) {
       console.error("자동화 광고 생성 중 오류:", error);
       alert("광고 생성에 실패했습니다. 다시 시도해주세요.");
@@ -185,13 +187,16 @@ export default function TitleSelectSheet({
                   badgeLabel={isReco ? "AI 추천" : undefined}
                   allowBadge
                   onClick={() => {
-                    // 🔹 내부 state만 변경 (부모는 onConfirm에서 반영)
+                    // theme 변경
                     setSelectedTheme(th);
+                    // customText 초기화
+                    setCustomText("");
                   }}
                 />
               </div>
             );
           })}
+
         </div>
 
         {/* 안내 + 입력 + 작은 'AI 자동 생성' 버튼 */}
@@ -212,7 +217,6 @@ export default function TitleSelectSheet({
             value={customText}
             onChange={(e) => {
               setCustomText(e.target.value);
-              updateData?.({ customText: e.target.value });
             }}
           />
 
@@ -223,7 +227,6 @@ export default function TitleSelectSheet({
               className="inline-flex items-center gap-1 whitespace-nowrap disabled:opacity-50"
               onClick={() => {
                 setCustomText("");
-                updateData?.({ customText: "" });
               }}
               disabled={!customText}
             >

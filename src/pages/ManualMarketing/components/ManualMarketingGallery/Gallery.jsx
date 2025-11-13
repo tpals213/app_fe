@@ -20,25 +20,21 @@ export default function Gallery() {
     imageUri: baseState.imageUri || null,
   });
 
-  // Step2: Placeholder 입력 값
-  const [menuState, setMenuState] = useState({
-    customMenu: baseState.customMenu || "",
+  // Step2, 3: 옵션 값
+  const [optionState, setOptionState] = useState({
+    customMenu: baseState.custom_menu || "",
     category: baseState.category || "",
     userMenu: baseState.userMenu || "",
-  });
-
-  // Step3: 옵션 값
-  const [optionState, setOptionState] = useState({
     age: "",
     channel: "",
-    title: "",
+    theme: "",
+    customText: "",
     style: "",
+    bg_prompt: "",
+    filter: "",
   });
 
-
-  // Step2에서 사용하는 updateData
-  const updateMenuState = (patch) =>
-    setMenuState((prev) => ({ ...prev, ...patch }));
+  // console.log(optionState)
 
   // Step3에서 사용하는 updateData
   const updateOptionState = (patch) =>
@@ -53,13 +49,15 @@ export default function Gallery() {
         imageFile: imageState.imageFile,
         imageUri: imageState.imageUri,
         // Step2 값
-        custom_menu: menuState.customMenu,
+        custom_menu: optionState.customMenu,
         category: baseState?.detail_category_name,
         // Step3 값
         age: optionState.age,
         channel: optionState.channel,
-        title: optionState.title,
+        title: optionState.theme,
         style: optionState.style,
+        bg_prompt: optionState.bg_prompt,
+        filter: optionState.filter,
         // 매장 정보
         store_name: baseState?.store_name,
         road_name: baseState?.road_name,
@@ -88,9 +86,9 @@ export default function Gallery() {
   if (step === 2) {
     return (
       <Step2
-        data={menuState}
-        userMenu={menuState.userMenu}
-        updateData={updateMenuState}
+        data={optionState}
+        userMenu={optionState.userMenu}
+        updateData={updateOptionState}
         onNext={() => setStep(3)}
         onBack={() => setStep(1)}
       />
