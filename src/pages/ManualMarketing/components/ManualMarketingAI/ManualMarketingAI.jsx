@@ -1,9 +1,9 @@
 import React, { useState } from "react";
 import Step1 from "./Step1";
 import Step2 from "./Step2";
-import Step3 from "./Step3";
-import Step4 from "./Step4";
-import Step5 from "./Step5";
+// import Step3 from "./Step3";
+// import Step4 from "./Step4";
+// import Step5 from "./Step5";
 import { useLocation } from "react-router-dom";
 // import axios from "axios";
 import { useNavigate } from "react-router-dom";
@@ -68,20 +68,35 @@ const ManualMarketingAI = ({ onBack }) => {
     const aiAge = localStorage.getItem("aiAge") || "3";
     const aiStyle = localStorage.getItem("aiStyle") || "1";
 
-    const manualData = {
-        ...formData,
-        store_name : data.store_name,
-        road_name : data.road_name,
-        district_name: data.district_name,
-        detail_category_name : data.detail_category_name,
-        store_business_number: data.store_business_number,
-        main: data.main,
-        temp: data.temp,
-        // aiRec: aiRec
-    }
+    // const manualData = {
+    //     ...formData,
+        // store_name : data.store_name,
+        // road_name : data.road_name,
+        // district_name: data.district_name,
+        // detail_category_name : data.detail_category_name,
+        // store_business_number: data.store_business_number,
+        // main: data.main,
+        // temp: data.temp,
+        // // aiRec: aiRec
+    // }
 
-    // 최종 로딩창으로 넘기기
-    const handleNewAdCreation = () => {
+    // 최종 로딩창으로 넘기기 (Step2에서 넘겨준 patch를 반영)
+    const handleNewAdCreation = (patchFromStep2) => {
+        const mergedFormData = {
+            ...formData,
+            ...patchFromStep2,
+        }
+
+        const manualData = {
+            ...mergedFormData,
+            store_name : data.store_name,
+            road_name : data.road_name,
+            district_name: data.district_name,
+            detail_category_name : data.detail_category_name,
+            store_business_number: data.store_business_number,
+            main: data.main,
+            temp: data.temp,
+        }
         navigate(`/manual/marketing/ai/loading`, { state: manualData });
     };
 
@@ -106,12 +121,13 @@ const ManualMarketingAI = ({ onBack }) => {
                     data={formData}
                     updateData={updateFormData}
                     aiAge = {aiAge}
-                    onNext={goNext}
+                    // onNext={goNext}
                     onBack={goBack}
                     onHome={navHome}
+                    onNext={handleNewAdCreation} //이미지 생성하기
                 />
             )}
-            {step === 3 && (
+            {/* {step === 3 && (
                 <Step3
                     data={formData}
                     updateData={updateFormData}
@@ -144,7 +160,7 @@ const ManualMarketingAI = ({ onBack }) => {
                     }}
                     onHome={navHome}
                 />
-            )}
+            )} */}
         </div>
     );
 };

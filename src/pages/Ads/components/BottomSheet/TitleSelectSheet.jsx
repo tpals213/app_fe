@@ -168,23 +168,25 @@ export default function TitleSelectSheet({
         </div>
 
         {/* 칩 선택 */}
-        <div className="pt-[4px] flex flex-wrap gap-[8px]">
+        <div className="pt-[4px] flex overflow-x-auto gap-[8px]  no-scrollbar cursor-grab active:cursor-grabbing">
           {THEME_OPTIONS.map((th) => {
             const isSelected = norm(selectedTheme) === norm(th);
             const isReco = frozenReco && norm(frozenReco) === norm(th);
             return (
-              <Chip
-                key={th}
-                chip="a"
-                status={isSelected ? "selected" : "default"}
-                label={th}
-                badgeLabel={isReco ? "AI 추천" : undefined}
-                allowBadge
-                onClick={() => {
-                  setSelectedTheme(th);
-                  updateData?.({ theme: th }); // 부모와 즉시 동기화
-                }}
-              />
+              <div key={th} className="flex-shrink-0">
+                <Chip
+                  chip="a"
+                  status={isSelected ? "selected" : "default"}
+                  label={th}
+                  badgeLabel={isReco ? "AI 추천" : undefined}
+                  allowBadge
+                  onClick={() => {
+                    setSelectedTheme(th);
+                    updateData?.({ theme: th }); // 부모와 즉시 동기화
+                  }}
+                />
+              </div>
+              
             );
           })}
         </div>
