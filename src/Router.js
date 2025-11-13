@@ -68,6 +68,9 @@ function AppRoutes() {
             <Route path="/admin/list" element={<AdsModalPage type="adminList" />} />
             <Route path="/admin/list/create" element={<AdsModalPage type="adminCreate" />} />
             <Route path="/admin/:id" element={<AdsModalPage type="adminDetail" />} />
+
+
+            <Route path="/concierge/:id" element={<AdsModalPage type="conciergeDetail" />} />
           </Route>
         </Route>
 

@@ -4,7 +4,7 @@ import axios from "axios";
 
 import SortableTable from "../CommonComponents/SortableTable";
 import ConciergeSearchBar from "./components/ConciergeSearchBar";
-
+import { useNavigate } from "react-router-dom";   // 🔹 추가
 
 
 const Concierge = () => {
@@ -12,7 +12,7 @@ const Concierge = () => {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const [selectedIds, setSelectedIds] = useState([]); // 체크박스 선택용
-
+    const navigate = useNavigate(); 
 
     const lastFiltersRef = useRef({});
 
@@ -210,10 +210,9 @@ const Concierge = () => {
                     <button
                         type="button"
                         className="px-2 py-1 rounded border border-neutral-300 text-xs text-neutral-700 hover:bg-neutral-100"
-                        onClick={() => {
-                            // 상세 보기 로직
-                            console.log("detail click:", row.id);
-                            // 예: navigate(`/admin/concierge/${row.id}`);
+                        onClick={(e) => {
+                            e.stopPropagation(); // 🔹 행 onClick 막기
+                            navigate(`/concierge/${row.id}`);
                         }}
                     >
                         상세
