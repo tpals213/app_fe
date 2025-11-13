@@ -214,7 +214,7 @@ export default function ChannelOptionSheetWithImage({
               <img
                 src={previewSrc}
                 alt="preview"
-                className="block w-full h-full"
+                className="block w-full h-full rounded-xl"
                 style={{ objectFit: "cover", objectPosition: "center" }}
               />
             </div>
