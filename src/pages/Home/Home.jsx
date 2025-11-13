@@ -10,7 +10,7 @@ import homeBody3 from "../../assets/image/home/homeBody3.png"
 import homeBody4 from "../../assets/image/home/homeBody4.png"
 import homeOverlay from "../../assets/image/home/homeOverlay.png"
 import SandHome from "./components/SandHome.jsx";
-import Concerge from "./components/Concierge.jsx"
+import Price from "./components/Price.jsx"
 import Concierge from "./components/Concierge.jsx";
 // import PhoneShowcase from "./components/PhoneShowcase.jsx"
 
@@ -100,6 +100,8 @@ const Home = () => {
             {/* <PhoneShowcase showHeader={true} headerEyebrow="Function"/> */}
             <img src={homeBody3} alt="홈"/>
 
+            {/* 가격 */}
+            <Price/>
 
             {/* 컨시어지 컴포넌트 */}
             <Concierge/>

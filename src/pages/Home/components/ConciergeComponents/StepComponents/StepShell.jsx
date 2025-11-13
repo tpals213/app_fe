@@ -30,7 +30,7 @@ export default function StepShell({
     cardMinH,
 }) {
     const copy = LEFT_COPY[step] || LEFT_COPY[1];
-    const MIN_H = cardMinH ?? 800;
+    const MIN_H = cardMinH ?? 750;
 
     return (
         <section className="mx-auto w-full max-w-[1200px] px-6 md:px-8">

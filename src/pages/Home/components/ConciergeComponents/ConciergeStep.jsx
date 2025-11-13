@@ -1,4 +1,6 @@
+// src/pages/Concierge/ConciergeComponents/ConciergeStep.jsx
 import React, { useMemo, useState, useRef } from "react";
+import axios from "axios";
 import StepShell from "./StepComponents/StepShell";
 import Step1 from "./StepComponents/Step1";
 import Step2 from "./StepComponents/Step2";
@@ -8,10 +10,12 @@ import { useCategories } from "../../../../hooks/useCategories";
 
 export default function ConciergeStep() {
     const [step, setStep] = useState(1);
+    const [loadingNext, setLoadingNext] = useState(false);
+
     const [form, setForm] = useState({
         // Step1
         name: "", phone: "", pin: "",
-        // Step2 (주소/상세/메뉴만 보관)
+        // Step2
         storeName: "", roadAddress: "", addressDetail: "", zonecode: "",
         // Step3
         menus: ["", "", ""],
@@ -19,7 +23,6 @@ export default function ConciergeStep() {
     });
     const patch = (p) => setForm((prev) => ({ ...prev, ...p }));
 
-    // ✅ 카테고리 훅을 부모에서 직접 사용하고 그대로 Step2에 전달
     const {
         mainCategory, setMainCategory, mainCategories,
         subCategory, setSubCategory, subCategories,
@@ -32,7 +35,7 @@ export default function ConciergeStep() {
         if (step === 3) {
             const hasMenu = (form.menus || []).some(v => (v || "").trim().length > 0);
             const hasImage = (form.images || []).length > 0;
-            return hasMenu && hasImage; // 정책에 따라 조정 가능
+            return hasMenu && hasImage;
         }
         return false;
     }, [step, form, mainCategory]);
@@ -54,8 +57,48 @@ export default function ConciergeStep() {
         }).open();
     };
 
+    // ✅ “다음” 클릭 시: Step2면 서버 조회 → 성공 시 Step3
+    const handleNext = async () => {
+        if (!canNext || loadingNext) return;
+
+        if (step !== 2) {
+            goNext();
+            return;
+        }
+
+        try {
+            setLoadingNext(true);
+
+            const payload = {
+                store_name: String(form.storeName || "").trim(),
+                road_address: String(form.roadAddress || "").trim(),
+            };
+            const { data } = await axios.post(
+                `${process.env.REACT_APP_FASTAPI_ADS_URL}/is/concierge/store`,
+                payload
+            );
+            // success=false면 메시지 보여주고 중단
+            if (!data?.success) {
+                alert(data?.message || "이미 등록 된 컨시어지 매장입니다.");
+                return;
+            }
+            // 통과 → Step3
+            setStep(3);
+        } catch (err) {
+            // 서버가 상태코드로 에러를 준 경우(예: 409)
+            const msg =
+                err?.response?.data?.detail ||
+                err?.response?.data?.message ||
+                "가게 검색 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.";
+            console.error("[is/concierge] error:", err);
+            alert(msg);
+        } finally {
+            setLoadingNext(false);
+        }
+    };
+
+
     const handleSubmit = () => {
-        // 제출 시 카테고리 값은 훅에서 꺼내 합쳐서 사용
         const payload = {
             ...form,
             mainCategory,
@@ -67,15 +110,20 @@ export default function ConciergeStep() {
     };
 
     return (
-        <StepShell step={step} total={3} onPrev={goPrev} onNext={goNext}
-            canNext={canNext} onSubmit={handleSubmit}>
+        <StepShell
+            step={step}
+            total={3}
+            onPrev={goPrev}
+            onNext={handleNext}           // ⬅️ 여기만 교체
+            canNext={canNext && !loadingNext} // 로딩 시 비활성화
+            onSubmit={handleSubmit}
+        >
             {step === 1 && <Step1 data={form} update={patch} />}
 
             {step === 2 && (
                 <Step2
                     data={{ ...form, onSearchAddress: openPostcodePopup, detailRef }}
                     update={patch}
-                    // ✅ CategorySelect가 쓰는 props를 그대로 전달
                     categoryState={{
                         mainCategory, setMainCategory, mainCategories,
                         subCategory, setSubCategory, subCategories,
