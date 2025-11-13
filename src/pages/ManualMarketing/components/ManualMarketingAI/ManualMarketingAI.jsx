@@ -62,11 +62,10 @@ const ManualMarketingAI = ({ onBack }) => {
     // }, [data]);
 
     // local storage에서 추천값 가져오기
-
-    const aiChannel = localStorage.getItem("aiChannel") || "1";
-    const aiTitle = localStorage.getItem("aiTitle") || "1";
+    // const aiChannel = localStorage.getItem("aiChannel") || "1";
+    // const aiTitle = localStorage.getItem("aiTitle") || "1";
     const aiAge = localStorage.getItem("aiAge") || "3";
-    const aiStyle = localStorage.getItem("aiStyle") || "1";
+    // const aiStyle = localStorage.getItem("aiStyle") || "1";
 
     // const manualData = {
     //     ...formData,

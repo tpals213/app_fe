@@ -144,7 +144,7 @@ export default function TitleSelectSheet({
           main: exData?.main,
           road_name: localStorage.getItem("roadName") || "",
           category: data?.category || data?.customMenu,
-          temp: exData?.temp != null && exData?.temp != "" ? exData?.temp : data?.temp,
+          temp: exData?.temp,
           theme: themeToUse,
         },
         { headers: { "Content-Type": "application/json" } }

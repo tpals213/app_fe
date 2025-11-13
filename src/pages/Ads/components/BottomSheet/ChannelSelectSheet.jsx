@@ -61,7 +61,7 @@ export default function ChannelOptionSheetWithImage({
     } catch {
       return null;
     }
-  }, [isOpen]);
+  }, []);
 
   const aiRecommendedLabel = aiChannelCode
     ? AI_CODE_TO_LABEL[aiChannelCode]
@@ -93,7 +93,7 @@ export default function ChannelOptionSheetWithImage({
 
     // 3) 초기화
     setSelected("");
-  }, [isOpen, value, aiRecommendedLabel]);
+  }, [isOpen, options, value, aiRecommendedLabel]);
 
   // ★ 고정 프레임 크기
   const FRAME_W = 360;

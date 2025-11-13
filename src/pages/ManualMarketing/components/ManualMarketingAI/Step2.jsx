@@ -16,7 +16,17 @@ import ChannelOptionSheetWithImage from "../../../Ads/components/BottomSheet/Cha
 import TitleSelectSheet from "../../../Ads/components/BottomSheet/TitleSelectSheet";
 import AIStyleOptionSheet from "../../../Ads/components/BottomSheet/AIStyleOptionSheet";
 
-const CHANNEL_OPTIONS = ["인스타그램", "카카오톡 채널", "네이버 밴드"];
+// 로컬스토리지 기준으로만 aiTitle 사용
+const THEME_OPTIONS = ["매장홍보", "상품소개", "이벤트"];
+const norm = (s = "") => String(s).trim().replace(/\s+/g, "").toLowerCase();
+const mapAiToTheme = (val) => {
+  if (val == null) return null;
+  const s = String(val).trim();
+  const byCode = { "1": "매장홍보", "2": "상품소개", "3": "이벤트" };
+  if (byCode[s]) return byCode[s];
+  const hit = THEME_OPTIONS.find((t) => norm(t) === norm(s));
+  return hit || null;
+};
 
 export default function Step2({
   data,
@@ -138,12 +148,6 @@ export default function Step2({
   };
 
   const handleAIAutoSelect = () => {
-    console.log("AI AUTO >>>", {
-      aiAge,
-      aiChannel,
-      aiTitle,
-      aiStyle,
-    });
     const patch = {};
 
     // 1) 연령 AI 적용
@@ -240,17 +244,6 @@ export default function Step2({
     6: "예술",
   };
 
-  // 로컬스토리지 기준으로만 aiTitle 사용
-  const THEME_OPTIONS = ["매장홍보", "상품소개", "이벤트"];
-  const norm = (s = "") => String(s).trim().replace(/\s+/g, "").toLowerCase();
-  const mapAiToTheme = (val) => {
-    if (val == null) return null;
-    const s = String(val).trim();
-    const byCode = { "1": "매장홍보", "2": "상품소개", "3": "이벤트" };
-    if (byCode[s]) return byCode[s];
-    const hit = THEME_OPTIONS.find((t) => norm(t) === norm(s));
-    return hit || null;
-  };
   const aiTitleLabelSafe = mapAiToTheme(aiTitleRaw); // "매장홍보"|...
   const aiTitleCodeSafe = useMemo(() => {
     if (!aiTitleLabelSafe) return "";
@@ -258,12 +251,6 @@ export default function Step2({
     return idx >= 0 ? String(idx + 1) : "";
   }, [aiTitleLabelSafe]);
 
-  // 페이지 들어오자마자 주제 비어 있으면 로컬 추천값을 기본으로 세팅
-  // useEffect(() => {
-  //   if (!data?.theme && aiTitleLabelSafe) {
-  //     updateData?.({ theme: aiTitleLabelSafe });
-  //   }
-  // }, [aiTitleLabelSafe, data?.theme, updateData]);
 
   return (
     <div className="relative flex flex-col min-h-dvh bg-surface-default">
