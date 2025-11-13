@@ -198,7 +198,7 @@ export default function ChannelOptionSheetWithImage({
             style={{ height: 410 }}
           >
             {!!ratioText && (
-              <div className="absolute left-1/2 -translate-x-1/2 top-2 px-3 py-1 rounded-full bg-black/70 text-white text-caption border border-white-1 z-10">
+              <div className="absolute left-1/2 w-14 -translate-x-1/2 text-center top-8 px-3 py-1 rounded-full bg-black/70 text-white text-caption border border-white-1 z-10">
                 {ratioText}
               </div>
             )}

@@ -106,7 +106,36 @@ export default function ConciergeStep() {
             detailCategory,
         };
         console.log("SUBMIT", payload);
-        alert("신청이 접수되었습니다!");
+        
+
+        // try {
+        //     setLoadingNext(true);
+
+        //     const { data } = axios.post(
+        //         `${process.env.REACT_APP_FASTAPI_ADS_URL}/is/concierge/store`,
+        //         payload
+        //     );
+        //     // success=false면 메시지 보여주고 중단
+        //     if (!data?.success) {
+        //         alert(data?.message || "이미 등록 된 컨시어지 매장입니다.");
+        //         return;
+        //     }
+        //     // 통과 → Step3
+        //     setStep(3);
+        // } catch (err) {
+        //     // 서버가 상태코드로 에러를 준 경우(예: 409)
+        //     const msg =
+        //         err?.response?.data?.detail ||
+        //         err?.response?.data?.message ||
+        //         "가게 검색 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.";
+        //     console.error("[is/concierge] error:", err);
+        //     alert(msg);
+        // } finally {
+        //     setLoadingNext(false);
+        // }
+
+        alert("신청이 접수되었습니다! 이어서 결제를 부탁 드립니다");
+        const v = ("https://shopping.naver.com/ns/home")
     };
 
     return (
