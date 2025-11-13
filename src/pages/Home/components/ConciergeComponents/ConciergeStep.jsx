@@ -16,7 +16,7 @@ export default function ConciergeStep() {
         // Step1
         name: "", phone: "", pin: "",
         // Step2
-        storeName: "", roadAddress: "", addressDetail: "", zonecode: "",
+        storeName: "", roadAddress: "", addressDetail: "",
         // Step3
         menus: ["", "", ""],
         images: [], // [{id, url, file}]
@@ -50,7 +50,6 @@ export default function ConciergeStep() {
             oncomplete: (data) => {
                 patch({
                     roadAddress: data.roadAddress || "",
-                    zonecode: data.zonecode || "",
                 });
                 setTimeout(() => detailRef.current?.focus?.(), 0);
             },
@@ -98,45 +97,71 @@ export default function ConciergeStep() {
     };
 
 
-    const handleSubmit = () => {
-        const payload = {
-            ...form,
-            mainCategory,
-            subCategory,
-            detailCategory,
-        };
-        console.log("SUBMIT", payload);
-        
+    const handleSubmit = async () => {
+        try {
+            setLoadingNext(true);
 
-        // try {
-        //     setLoadingNext(true);
+            const formData = new FormData();
 
-        //     const { data } = axios.post(
-        //         `${process.env.REACT_APP_FASTAPI_ADS_URL}/is/concierge/store`,
-        //         payload
-        //     );
-        //     // success=false면 메시지 보여주고 중단
-        //     if (!data?.success) {
-        //         alert(data?.message || "이미 등록 된 컨시어지 매장입니다.");
-        //         return;
-        //     }
-        //     // 통과 → Step3
-        //     setStep(3);
-        // } catch (err) {
-        //     // 서버가 상태코드로 에러를 준 경우(예: 409)
-        //     const msg =
-        //         err?.response?.data?.detail ||
-        //         err?.response?.data?.message ||
-        //         "가게 검색 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.";
-        //     console.error("[is/concierge] error:", err);
-        //     alert(msg);
-        // } finally {
-        //     setLoadingNext(false);
-        // }
+            // 1) 기본 필드들
+            formData.append("mainCategory", mainCategory);
+            formData.append("subCategory", subCategory);
+            formData.append("detailCategory", detailCategory);
 
-        alert("신청이 접수되었습니다! 이어서 결제를 부탁 드립니다");
-        const v = ("https://shopping.naver.com/ns/home")
+            // 2) form 객체 내 나머지 필드 추가 (images 제외)
+            Object.entries(form).forEach(([key, value]) => {
+                if (key === "images") return; // 이미지 배열은 따로 처리
+                if (value === undefined || value === null) return;
+                formData.append(key, value);
+            });
+
+            // 3) 이미지 배열 처리 (최대 6장)
+            if (Array.isArray(form.images)) {
+                form.images.forEach((img) => {
+                    if (img?.file) {
+                        // 백엔드: images: List[UploadFile] = File(None)
+                        formData.append("images", img.file);
+                    }
+                });
+            }
+
+            // 4) axios 호출 (FormData 그대로 전송)
+            const { data } = await axios.post(
+                `${process.env.REACT_APP_FASTAPI_ADS_URL}/submit/concierge`,
+                formData,
+                {
+                    headers: {
+                        "Content-Type": "multipart/form-data",
+                    },
+                }
+            );
+
+            // 5) 응답 처리
+            if (!data?.success) {
+                // 백엔드에서 보내는 msg 사용
+                alert(data?.msg || "컨시어지 신청 중 오류가 발생했습니다.");
+                return;
+            }
+
+            // ✅ 성공 시: 안내 후 네이버 쇼핑으로 리다이렉트
+            alert("신청이 접수되었습니다! 이어서 결제를 부탁 드립니다.");
+            window.location.href = "https://shopping.naver.com/ns/home";
+
+        } catch (err) {
+            const msg =
+                err?.response?.data?.detail ||
+                err?.response?.data?.msg ||     // 백엔드 msg도 한 번 더 시도
+                err?.response?.data?.message ||
+                "컨시어지 신청 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.";
+
+            console.error("[submit/concierge] error:", err);
+            alert(msg);
+        } finally {
+            setLoadingNext(false);
+        }
     };
+
+
 
     return (
         <StepShell

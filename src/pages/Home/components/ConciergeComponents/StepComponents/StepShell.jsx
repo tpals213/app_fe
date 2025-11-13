@@ -33,7 +33,7 @@ export default function StepShell({
     const MIN_H = cardMinH ?? 750;
 
     return (
-        <section className="mx-auto w-full max-w-[1200px] px-6 md:px-8">
+        <section className="mx-auto w-full max-w-[1200px]  px-6 md:px-8 pt-48">
             <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-12 items-start">
                 {/* 좌측 설명 */}
                 <div className="md:col-span-6">
