@@ -2,12 +2,12 @@ import axios from "axios";
 import React, { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import AdsSwiper from "../../Ads/components/detailComponents/AdsSwiper";
-import SelectOptionButton from "../components/detailComponents/SelectOptionButton"
-import InstaTextArea from "../components/detailComponents/InstaTextArea"
+import SelectOptionButton from "../components/detailComponents/SelectOptionButton";
+import InstaTextArea from "../components/detailComponents/InstaTextArea";
 // import RetryColor from "../../../assets/image/main/retry_color.png"
 import BottomSheet from "./detailComponents/BottomSheet/BottomSheet";
 import AgeOptionSheet from "./detailComponents/BottomSheet/AgeOptinSheet";
-import TitleOptionSheet from "./detailComponents/BottomSheet/TitleOptionSheet"
+import TitleOptionSheet from "./detailComponents/BottomSheet/TitleOptionSheet";
 import ChannelOptionSheet from "./detailComponents/BottomSheet/ChannelOptionSheet";
 import StyleOptionSheet from "./detailComponents/BottomSheet/StyleOptionSheet";
 // import { X } from "lucide-react";
@@ -22,22 +22,39 @@ import { HeaderIconL } from "../../../assets/components/HeaderGroup";
 import home from "../../../assets/icons/System/close.svg";
 import { SplitRowHalf } from "../../../assets/components/ButtonGroup";
 import retry from "../../../assets/icons/System/repeat_primary.svg";
+import { Chip } from "../../../assets/components/Chip";
+import { TwinColumn } from "../../../assets/components/ButtonGroup";
 
 const styleOptions = {
-    "1": "3D 감성", "2": "포토실사", "3": "캐릭터/만화",
-    "4": "레트로", "5": "AI모델", "6": "예술",
+    1: "3D 감성",
+    2: "포토실사",
+    3: "캐릭터/만화",
+    4: "레트로",
+    5: "AI모델",
+    6: "예술",
 };
 
 const titleOptions = {
-    "1": "매장홍보", "2": "상품소개", "3": "이벤트", "4": "감사 인사",
+    1: "매장홍보",
+    2: "상품소개",
+    3: "이벤트",
+    4: "감사 인사",
 };
 
 const channelOptions = {
-    "1": "카카오톡", "2": "인스타스토리", "3": "인스타그램", "6": "네이버밴드"
+    1: "카카오톡",
+    2: "인스타스토리",
+    3: "인스타그램",
+    6: "네이버밴드",
 };
 
 const ageOptions = {
-    "1": "10대", "2": "20대", "3": "30대", "4": "40대", "5": "50대", "6": "60대 이상",
+    1: "10대",
+    2: "20대",
+    3: "30대",
+    4: "40대",
+    5: "50대",
+    6: "60대 이상",
 };
 
 const AutoMarketingResult = () => {
@@ -67,14 +84,12 @@ const AutoMarketingResult = () => {
         prompt,
         ad_text,
         event_title,
-        route
+        route,
     } = state || {};
 
     if (initTitle === "3" && event_title?.trim() && !route) {
         copyright = `제목 : ${event_title} 내용 : ${copyright ?? ""}`;
     }
-
-
 
     const effectiveTag =
         register_tag ??
@@ -82,8 +97,8 @@ const AutoMarketingResult = () => {
         detail_category_name;
 
     const imageSrc = `data:image/png;base64,${origin_image?.[0]}`;
-    const [weekday, setWeekday] = useState('');
-    const [isLoading, setIsLoading] = useState(false)
+    const [weekday, setWeekday] = useState("");
+    const [isLoading, setIsLoading] = useState(false);
     const [checkedBox] = useState(false);
     const [sharePending, setSharePending] = useState(false);
     const { fullDate, onlyDate, onlyTime } = useFormattedDateOnce();
@@ -98,7 +113,7 @@ const AutoMarketingResult = () => {
                 const data = JSON.parse(event.data);
                 if (data.type === "SHARE_INSTAGRAM") {
                     const url = data.payload.url;
-                    window.Android?.shareInstagram(url);  // ✅ 안드로이드 native 함수 호출
+                    window.Android?.shareInstagram(url); // ✅ 안드로이드 native 함수 호출
                 }
             } catch (e) {
                 console.error("메시지 처리 오류", e);
@@ -112,23 +127,30 @@ const AutoMarketingResult = () => {
         };
     }, []);
 
-
     useEffect(() => {
-        const daysOfWeek = ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"];
+        const daysOfWeek = [
+            "일요일",
+            "월요일",
+            "화요일",
+            "수요일",
+            "목요일",
+            "금요일",
+            "토요일",
+        ];
         const today = new Date().getDay();
         setWeekday(daysOfWeek[today]);
     }, []);
 
     // 바텀 시트 설정 값
-    const [activeOption, setActiveOption] = useState(null);
+    // const [activeOption, setActiveOption] = useState(null);
 
-    const openOption = (key) => {
-        setActiveOption(key);
-    };
+    // const openOption = (key) => {
+    //     setActiveOption(key);
+    // };
 
-    const closeSheet = () => {
-        setActiveOption(null);
-    };
+    // const closeSheet = () => {
+    //     setActiveOption(null);
+    // };
 
     const sheetHeights = {
         channel: "h-[50%]",
@@ -150,11 +172,11 @@ const AutoMarketingResult = () => {
 
     // 채널
     const recommendedChannel = localStorage.getItem("aiChannel") || "1";
-    const [selectedChannel, setSelectedChannel] = useState(initChannel || "1")
+    const [selectedChannel, setSelectedChannel] = useState(initChannel || "1");
 
     // 스타일
     const recommendedStyle = localStorage.getItem("aiStyle") || "1";
-    const [selectedStyle, setSelectedStyle] = useState(initStyle || "1")
+    const [selectedStyle, setSelectedStyle] = useState(initStyle || "1");
 
     const [selections, setSelections] = useState({
         style: initStyle || "1",
@@ -163,27 +185,57 @@ const AutoMarketingResult = () => {
         age: core_f || "3",
     });
 
+    // 팝업창
+    const [showRegenPopup, setShowRegenPopup] = useState(false);
+
     const [editingKey, setEditingKey] = useState(null);
 
     // 시트 열기
-    const handleEdit = (key) => {
-        setEditingKey(editingKey === key ? null : key);
-        openOption(key); // ✅ 바텀시트 열기
+    // const handleEdit = (key) => {
+    //     setEditingKey(editingKey === key ? null : key);
+    //     openOption(key); // ✅ 바텀시트 열기
+    // };
+    const handleEdit = () => {
+        navigate("/auto/marketing/regen", {
+            state: {
+                data: {
+                    store_business_number: storeBusinessNumber,
+                    style: String(selectedStyle),
+                    title: String(selectedTitle),
+                    channel: String(selectedChannel),
+                    age: String(selectedAge),
+                    prompt: initPrompt || "기본 프롬프트",
+                    main,
+                    temp,
+                    store_name,
+                    detail_category_name,
+                    road_name,
+                    district_name,
+                    register_tag: localStorage.getItem("registerTag"),
+                    ad_text: adText,
+                },
+            },
+        });
     };
 
     const selectedTags = [
-        { key: "channel", label: channelOptions[selections.channel] },
-        { key: "title", label: titleOptions[selections.title] },
-        { key: "age", label: ageOptions[selections.age] },
-        { key: "style", label: styleOptions[selections.style] },
+        { key: "age", prefix: "고객", label: ageOptions[selections.age] },
+        {
+            key: "channel",
+            prefix: "채널",
+            label: channelOptions[selections.channel],
+        },
+        {
+            key: "title",
+            prefix: "맞춤주제",
+            label: titleOptions[selections.title],
+        },
+        // { key: "style", prefix: "스타일", label: styleOptions[selections.style] },
     ];
-
-
 
     // 생성된 이미지 처리
     const [checkImages, setCheckImages] = useState([]); // 선택된 이미지들의 인덱스
     // const [uploadImages, setUploadImages] = useState([]); // 선택된 이미지들
-
 
     // 이미지 선택 되게끔
     const handleImageClick = (index) => {
@@ -218,20 +270,21 @@ const AutoMarketingResult = () => {
 
     const returnHome = () => {
         navigate("/ads/main", { state: { storeBusinessNumber } });
-    }
+    };
 
     // 인스타 텍스트 처리
-    const [instaText, setInstaText] = useState(insta_copyright || "")
+    const [instaText, setInstaText] = useState(insta_copyright || "");
 
     const handleTextChange = (e) => {
         setInstaText(e.target.value);
     };
 
-
     // 재생성하기
-    const [initPrompt, setInitPrompt] = useState(prompt)
+    const [initPrompt, setInitPrompt] = useState(prompt);
 
     const reGenerate = () => {
+        setShowRegenPopup(false);
+
         navigate(`/auto/marketing/regen/loading`, {
             state: {
                 style: String(selectedStyle),
@@ -248,13 +301,21 @@ const AutoMarketingResult = () => {
                 road_name: road_name,
                 district_name: district_name,
                 store_business_number: storeBusinessNumber,
-                ad_text: adText
+                ad_text: adText,
             },
         });
-    }
+    };
 
+    // 🔹 “다시 생성하기” 버튼 클릭 시 → 팝업만 열기
+    const handleRegenClick = () => {
+        setShowRegenPopup(true);
+    };
 
-
+    // 🔹 팝업 > 옵션 변경하기
+    const handleRegenChangeOption = () => {
+        setShowRegenPopup(false);
+        handleEdit();
+    };
 
     // 업로드
     const onUpload = async () => {
@@ -271,7 +332,11 @@ const AutoMarketingResult = () => {
 
         if (selections.channel === "1" || selections.channel === "2") {
             useOptionPath = "4to7";
-        } else if (selections.channel === "3" || selections.channel === "4" || selections.channel === "6") {
+        } else if (
+            selections.channel === "3" ||
+            selections.channel === "4" ||
+            selections.channel === "6"
+        ) {
             useOptionPath = "1to1";
         }
 
@@ -292,8 +357,6 @@ const AutoMarketingResult = () => {
         //     return;
         // }
 
-
-
         // 3) 이미지 생성: exporter 우선, 없으면 기존 캡처 함수 폴백
         let imageData;
         const exporter = window.__templateExports?.[key];
@@ -305,19 +368,25 @@ const AutoMarketingResult = () => {
                 imageData = await exporter();
             } else {
                 // 기존 방식 유지
-                imageData = await captureImageFromTemplate(index, titlePath, useOptionPath);
+                imageData = await captureImageFromTemplate(
+                    index,
+                    titlePath,
+                    useOptionPath
+                );
             }
         } catch (e) {
             console.error("exporter/capture 실패:", e);
             // 최종 폴백 한 번 더 시도
-            imageData = await captureImageFromTemplate(index, titlePath, useOptionPath);
+            imageData = await captureImageFromTemplate(
+                index,
+                titlePath,
+                useOptionPath
+            );
         }
 
         if (index === 0) {
             imageData = imageSrc; // 이미 data:image/png;base64, ... 형식
         }
-
-
 
         // const fd = new FormData();
         // fd.append("image", imageData);
@@ -346,7 +415,6 @@ const AutoMarketingResult = () => {
             type: "auto",
         };
 
-
         try {
             const response = await axios.post(
                 `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/auto/app/save`,
@@ -355,15 +423,14 @@ const AutoMarketingResult = () => {
             );
             const { success, imageUrl } = response.data || {};
 
-
             if (success && imageUrl) {
                 // console.log("저장된 경로:", imageUrl);
                 // 기록 저장
                 const newRecord = {
-                    image_path: imageUrl,                         // 썸네일/원본 URL
-                    title: String(initTitle),                  // "1" | "2" | "3"
+                    image_path: imageUrl, // 썸네일/원본 URL
+                    title: String(initTitle), // "1" | "2" | "3"
                     age: typeof core_f === "string" ? Number(core_f) : core_f,
-                    style: initStyle,                       // 숫자 or 문자열: Records에서 쓰는 타입에 맞추기
+                    style: initStyle, // 숫자 or 문자열: Records에서 쓰는 타입에 맞추기
                     channel: Number(initChannel),
                     repeat_time: "없음",
                     start_date: onlyDate,
@@ -380,19 +447,29 @@ const AutoMarketingResult = () => {
                 // const makeNaverSearchUrl = (name, region) =>
                 //     `https://map.naver.com/p/search/${encodeURIComponent(`${region} ${name}`)}`;
                 const platform = platformFromChannel(initChannel);
-                let link = ""
+                let link = "";
                 // if (platform === 'KAKAO') {
                 //     link = makeNaverSearchUrl((localStorage.getItem("storeName")), (localStorage.getItem("roadName")));
                 // }
                 if (platform === "KAKAO") {
-                    const name   = (localStorage.getItem("storeName") || "").trim();
-                    const region = (localStorage.getItem("roadName")  || "").trim();
+                    const name = (
+                        localStorage.getItem("storeName") || ""
+                    ).trim();
+                    const region = (
+                        localStorage.getItem("roadName") || ""
+                    ).trim();
                     if (name && region) {
                         const label = `${region} ${name}`.trim();
-                        const long  = `https://map.naver.com/p/search/${encodeURIComponent(label)}`;
+                        const long = `https://map.naver.com/p/search/${encodeURIComponent(
+                            label
+                        )}`;
                         // 👇 성공시에만 link 세팅, 실패하면 빈 문자열 유지
-                        link = await axios.post(`${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/g`, { url: long })
-                            .then(r => r.data?.short || "")
+                        link = await axios
+                            .post(
+                                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/g`,
+                                { url: long }
+                            )
+                            .then((r) => r.data?.short || "")
                             .catch(() => "");
                     }
                 }
@@ -436,7 +513,11 @@ const AutoMarketingResult = () => {
                 const off = addAppMessageListener((msg) => {
                     if (msg?.type !== "SHARE_RESULT") return;
                     // (선택) 플랫폼 매칭: 동시에 여러 공유가 있을 때 안전
-                    if (msg?.payload?.platform && msg.payload.platform !== platform) return;
+                    if (
+                        msg?.payload?.platform &&
+                        msg.payload.platform !== platform
+                    )
+                        return;
 
                     off?.();
                     setSharePending(false);
@@ -444,7 +525,9 @@ const AutoMarketingResult = () => {
                     const ok = msg?.payload?.success === true;
                     if (!ok) {
                         // 실패/취소면 이동하지 않음 (필요 시 안내만)
-                        alert("해당 앱이 존재하지 않습니다. 앱 설치 후 다시 시도해주세요.");
+                        alert(
+                            "해당 앱이 존재하지 않습니다. 앱 설치 후 다시 시도해주세요."
+                        );
                         return;
                     }
 
@@ -466,25 +549,24 @@ const AutoMarketingResult = () => {
                 });
 
                 // 응답 없으면 아무것도 하지 않기 — 타임아웃 콜백만 정리
-                setTimeout(() => { off?.(); setSharePending(false); }, 150000);
-
+                setTimeout(() => {
+                    off?.();
+                    setSharePending(false);
+                }, 150000);
             } else {
                 alert("저장 실패");
             }
         } catch (error) {
             console.error("백엔드 요청 실패:", error);
-            alert("저장 오류")
+            alert("저장 오류");
         } finally {
             setIsLoading(false);
         }
-
     };
 
     // 초기값과 현재 selections 비교
     const hasChanged =
-        selections.title !== initTitle ||
-        selections.channel !== initChannel
-
+        selections.title !== initTitle || selections.channel !== initChannel;
 
     useStrictBackBlock(true);
 
@@ -497,7 +579,8 @@ const AutoMarketingResult = () => {
                 <h2 className="text-lg font-semibold">AI 홍보 이미지 생성</h2>
                 <span className="w-6" />
             </div> */}
-            <HeaderIconL className="-ml-4 -mt-4"
+            <HeaderIconL
+                className="-ml-4 -mt-4"
                 title="생성 완료"
                 icon={home}
                 onIconClick={returnHome}
@@ -505,9 +588,11 @@ const AutoMarketingResult = () => {
 
             <div className="flex flex-col gap-[8px]">
                 <h2 className="text-t2 text-text-default">완성되었습니다✨</h2>
-                <p className="text-b2 text-text-subtler">원하는 이미지 1개를 포스팅해보세요</p>
+                <p className="text-b2 text-text-subtler">
+                    원하는 이미지 1개를 포스팅해보세요
+                </p>
             </div>
-                        
+
             {/* <div className="flex item-center text-l font-bold pt-3">
                 홍보 컨텐츠 생성 설정
                 <div className="text-xs font-nomal text-gray-500 px-2 relative top-[5px]">
@@ -516,15 +601,26 @@ const AutoMarketingResult = () => {
             </div> */}
 
             <div className="mt-[24px] w-full bg-surface-light-subtle p-[12px] pl-[16px] rounded-[16px]">
-                <div className="text-t4 text-text-subtle">옵션 설정</div>
-                <SelectOptionButton selectedTags={selectedTags} onEdit={handleEdit} />
+                <div className="flex items-center justify-between gap-[8px]">
+                    <div className="text-t4 text-text-subtle">옵션 설정</div>
+                    <Chip
+                        chip="d"
+                        status="selected"
+                        label="변경하기"
+                        onClick={handleEdit}
+                    />
+                </div>
+                <SelectOptionButton
+                    selectedTags={selectedTags}
+                    // onEdit={handleEdit}
+                />
             </div>
-            
+
             {hasChanged && (
                 <p className="pt-2 text-sm text-red-500">
                     채널과 주제를 변경 시 이미지 재생성을 먼저 해주세요.
                 </p>
-            )}            
+            )}
 
             <AdsSwiper
                 imageTemplateList={[imageSrc]}
@@ -543,13 +639,10 @@ const AutoMarketingResult = () => {
             />
 
             {instaText && (
-                <InstaTextArea
-                    value={instaText}
-                    onChange={handleTextChange}
-                />
+                <InstaTextArea value={instaText} onChange={handleTextChange} />
             )}
 
-            <BottomSheet
+            {/* <BottomSheet
                 isOpen={!!activeOption}
                 onClose={closeSheet}
                 height={sheetHeights[activeOption] || "h-[50%]"}
@@ -610,8 +703,8 @@ const AutoMarketingResult = () => {
                         }}
                     />
                 )}
-            </BottomSheet>
-            
+            </BottomSheet> */}
+
             {/* <div className="flex pt-1">
                 <label className="flex items-center px-1">
                     <input
@@ -627,7 +720,7 @@ const AutoMarketingResult = () => {
                 leftText="다시 생성하기"
                 rightText="포스팅하기"
                 leftLeftIcon={retry}
-                onLeft={reGenerate}
+                onLeft={handleRegenClick}
                 onRight={onUpload}
                 leftType="border"
                 rightType={onUpload ? "fill" : "gray"}
@@ -661,6 +754,42 @@ const AutoMarketingResult = () => {
                 </button>
             </div> */}
 
+            {showRegenPopup && (
+                <div
+                    className="fixed inset-0 z-10 flex items-center justify-center bg-surface-dark-absolute-dimmed_60"
+                    onClick={() => setShowRegenPopup(false)}
+                >
+                    <div
+                        className="w-[312px] px-[24px] pt-[24px] rounded-[24px] bg-surface-light-white-layered"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        {/* 타이틀 & 설명 */}
+                        <h2 className="text-t3 text-text-default pb-[8px]">
+                            다시 생성하기
+                        </h2>
+                        <p className="text-b2 text-text-subtler">
+                            AI가 추천한 옵션 그대로 생성하시겠어요? 옵션
+                            설정으로 변경할 수 있어요.
+                        </p>
+                        <p className="text-b2 text-text-danger">
+                            * AI 이미지를 새롭게 생성할 경우 토큰이 차감될 수
+                            있습니다.
+                        </p>
+
+                        {/* 버튼 2개 */}
+                        <div className="pt-[24px] flex flex-col gap-[8px] -mx-[12px] pb-[16px]">
+                            <TwinColumn
+                                topType="fill"
+                                topText="옵션 변경하기"
+                                onTop={handleRegenChangeOption}
+                                bottomType="border"
+                                bottomText="옵션 그대로 생성하기"
+                                onBottom={reGenerate}
+                            />
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 };

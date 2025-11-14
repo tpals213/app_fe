@@ -1,0 +1,502 @@
+// src/pages/AutoMarketing/components/MarketingRegen.jsx
+
+import React, { useState, useMemo } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
+import { SingleButton } from "../../../assets/components/ButtonGroup";
+import {
+  SelectCard,
+  SelectCardWithSub,
+} from "../../../assets/components/SelectGroup";
+import { HeaderIconLActionR } from "../../../assets/components/HeaderGroup";
+import arrowleft from "../..//../assets/icons/Arrow/left.svg";
+import { Chip } from "../../../assets/components/Chip";
+import AgeSelectSheet from "../../Ads/components/BottomSheet/AgeSelectSheet";
+import ChannelOptionSheetWithImage from "../../Ads/components/BottomSheet/ChannelSelectSheet";
+import TitleSelectSheet from "../../Ads/components/BottomSheet/TitleSelectSheet";
+import AIStyleOptionSheet from "../../Ads/components/BottomSheet/AIStyleOptionSheet";
+import useImageListStore from "../../../stores/imageList";
+
+// ───────── 코드 ↔ 라벨 매핑 ─────────
+const THEME_OPTIONS = ["매장홍보", "상품소개", "이벤트", "감사 인사"];
+
+const TITLE_LABEL_MAP = {
+  "1": "매장홍보",
+  "2": "상품소개",
+  "3": "이벤트",
+  "4": "감사 인사",
+};
+
+const AGE_LABEL_MAP = {
+  "1": "10대",
+  "2": "20대",
+  "3": "30대",
+  "4": "40대",
+  "5": "50대",
+  "6": "60대 이상",
+};
+
+const AGE_CODE_BY_LABEL = Object.fromEntries(
+  Object.entries(AGE_LABEL_MAP).map(([code, label]) => [label, code])
+);
+
+const STYLE_LABEL = {
+  1: "3D 이미지",
+  2: "실사 이미지",
+  3: "캐릭터/만화",
+  4: "레트로",
+  5: "AI모델",
+  6: "예술",
+};
+
+const norm = (s = "") => String(s).trim().replace(/\s+/g, "").toLowerCase();
+const mapAiToTheme = (val) => {
+  if (val == null) return null;
+  const s = String(val).trim();
+  const byCode = { "1": "매장홍보", "2": "상품소개", "3": "이벤트", "4": "감사 인사" };
+  if (byCode[s]) return byCode[s];
+  const hit = THEME_OPTIONS.find((t) => norm(t) === norm(s));
+  return hit || null;
+};
+
+const mapAiAgeCodeToLabel = (aiAge) => {
+  if (!aiAge) return "";
+  const code = String(aiAge);
+  return AGE_LABEL_MAP[code] || "";
+};
+
+// 채널 코드 → 시트 value
+const mapAiChannelCodeToSheetValue = (code) => {
+  const c = String(code);
+  switch (c) {
+    case "1":
+      return "카카오톡";
+    case "2":
+      return "인스타 스토리";
+    case "3":
+      return "인스타 게시물";
+    case "6":
+      return "네이버 밴드";
+    default:
+      return "";
+  }
+};
+
+// 시트 value → (channel, subChannel)
+const fromSheetChannelValue = (selected) => {
+  if (selected === "카카오톡") {
+    return { channel: "카카오톡", subChannel: "" };
+  }
+  if (selected === "네이버 밴드" || selected === "네이버밴드") {
+    return { channel: "네이버밴드", subChannel: "" };
+  }
+
+  if (selected.startsWith("인스타")) {
+    return {
+      channel: "인스타그램",
+      subChannel: selected.includes("스토리") ? "스토리" : "게시물",
+    };
+  }
+
+  return { channel: selected, subChannel: "" };
+};
+
+// 현재 channel/subChannel → 시트 value
+const toSheetChannelValue = (channel, subChannel) => {
+  if (!channel) return "";
+
+  if (channel === "카카오톡") return "카카오톡";
+  if (channel === "네이버밴드" || channel === "네이버 밴드") return "네이버 밴드";
+
+  if (channel === "인스타그램") {
+    if (subChannel === "스토리") return "인스타 스토리";
+    if (subChannel === "게시물") return "인스타 게시물";
+  }
+  return "";
+};
+
+// (channel, subChannel) → 코드
+const channelToCode = (channel, subChannel, fallback) => {
+  if (channel === "카카오톡") return "1";
+  if (channel === "인스타그램") {
+    if (subChannel === "스토리") return "2";
+    if (subChannel === "게시물") return "3";
+  }
+  if (channel === "네이버밴드" || channel === "네이버 밴드") return "6";
+  return fallback || "";
+};
+
+const MarketingRegen = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const rawState = location.state || {};
+  const data = rawState.data || rawState;
+
+  const {
+    store_business_number,
+    style: initStyle,
+    title: initTitle,
+    channel: initChannel,
+    age: initAge,
+    prompt,
+    main,
+    temp,
+    store_name,
+    detail_category_name,
+    road_name,
+    district_name,
+    register_tag,
+    ad_text,
+  } = data || {};
+
+  // 🔹 AI 추천값 (로컬스토리지 기준)
+  const readLS = (key) => {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  };
+
+  const aiAgeLS = useMemo(() => readLS("aiAge"), []);
+  const aiChannelLS = useMemo(() => readLS("aiChannel"), []);
+  const aiStyleLS = useMemo(() => readLS("aiStyle"), []);
+  const aiTitleLS = useMemo(() => readLS("aiTitle"), []);
+
+  const aiAgeRaw = data?.aiAge ?? aiAgeLS ?? null;
+  const aiChannelRaw = data?.aiChannel ?? aiChannelLS ?? null;
+  const aiStyleRaw = data?.aiStyle ?? aiStyleLS ?? null;
+  const aiTitleRaw = data?.aiTitle ?? aiTitleLS ?? null;
+
+  const aiTitleLabelSafe = mapAiToTheme(aiTitleRaw);
+  const aiTitleCodeSafe = useMemo(() => {
+    if (!aiTitleLabelSafe) return "";
+    const idx = THEME_OPTIONS.indexOf(aiTitleLabelSafe);
+    return idx >= 0 ? String(idx + 1) : "";
+  }, [aiTitleLabelSafe]);
+
+  // 🔹 이미지 리스트 (스타일/썸네일용)
+  const { getImageList } = useImageListStore();
+  const storeBusinessNumber =
+    data?.store_business_number ||
+    (typeof localStorage !== "undefined"
+      ? localStorage.store_business_number
+      : null);
+
+  const imageManualList = storeBusinessNumber
+    ? getImageList(storeBusinessNumber) || []
+    : [];
+
+  // ── 상태 초기값 세팅 ──────────────────────────────
+  // 연령: 코드 → 라벨로 바꿔서 표시
+  const [age, setAge] = useState(mapAiAgeCodeToLabel(initAge) || "");
+
+  // 채널/서브채널: 코드 → 시트 value → (channel, subChannel)
+  const initialSheetChannel = mapAiChannelCodeToSheetValue(initChannel);
+  const initChannelObj = fromSheetChannelValue(initialSheetChannel);
+  const [channel, setChannel] = useState(initChannelObj.channel || "");
+  const [subChannel, setSubChannel] = useState(initChannelObj.subChannel || "");
+
+  // 주제(테마) + 상세 텍스트
+  const initialThemeLabel = TITLE_LABEL_MAP[String(initTitle)] || "";
+  const [theme, setTheme] = useState(initialThemeLabel);
+  const [customText, setCustomText] = useState("");
+
+  // 스타일(코드), 프롬프트, 썸네일
+  const [style, setStyle] = useState(initStyle || "");
+  const [localPrompt, setLocalPrompt] = useState(prompt || "");
+  const [aiThumnail, setAiThumnail] = useState(data?.aiThumnail || null);
+
+  // 어떤 시트 열려있는지
+  const [activeSheet, setActiveSheet] = useState(null);
+  const openSheet = (key) => setActiveSheet(key);
+  const closeSheet = () => setActiveSheet(null);
+
+  // data 형태로도 넘겨야 하는 부분 (TitleSelectSheet, AIStyleOptionSheet용)
+  const mergedData = {
+    ...data,
+    theme,
+    customText,
+    aiTitleText: customText,
+    aiThumnail,
+    category: data?.customMenu ?? register_tag ?? data?.category,
+  };
+
+  const updateData = (patch) => {
+    if (patch.theme !== undefined) setTheme(patch.theme);
+    if (patch.customText !== undefined)
+      setCustomText(patch.customText || "");
+    if (patch.prompt !== undefined)
+      setLocalPrompt(patch.prompt || "");
+    if (patch.aiThumnail !== undefined)
+      setAiThumnail(patch.aiThumnail);
+    if (patch.style !== undefined)
+      setStyle(String(patch.style));
+  };
+
+  // AI 자동 선택
+  const handleAIAutoSelect = () => {
+    // 1) 연령
+    if (aiAgeRaw) {
+      const ageLabel = mapAiAgeCodeToLabel(aiAgeRaw);
+      if (ageLabel) {
+        setAge(ageLabel);
+      }
+    }
+
+    // 2) 채널
+    if (aiChannelRaw) {
+      const selectedForSheet = mapAiChannelCodeToSheetValue(aiChannelRaw);
+      if (selectedForSheet) {
+        const { channel: nextChannel, subChannel: nextSub } =
+          fromSheetChannelValue(selectedForSheet);
+        setChannel(nextChannel);
+        setSubChannel(nextSub);
+      }
+    }
+
+    // 3) 주제
+    if (aiTitleLabelSafe) {
+      setTheme(aiTitleLabelSafe);
+    }
+
+    // 4) 스타일 + 썸네일
+    if (aiStyleRaw) {
+      const s = String(aiStyleRaw);
+      setStyle(s);
+
+      try {
+        localStorage.setItem("aiStyle", s);
+      } catch (e) {
+        console.warn("aiStyle localStorage set 실패", e);
+      }
+
+      const candidates = imageManualList.filter(
+        (img) => String(img.design_id) === s
+      );
+      if (candidates.length > 0) {
+        const randomImg =
+          candidates[Math.floor(Math.random() * candidates.length)];
+        setAiThumnail(randomImg.path);
+      }
+    }
+  };
+
+  // AI 값과 동일한지 여부(칩 상태)
+  const aiAgeLabel = mapAiAgeCodeToLabel(aiAgeRaw);
+  const aiChannelSheetVal = mapAiChannelCodeToSheetValue(aiChannelRaw);
+  const aiChannelObj = fromSheetChannelValue(aiChannelSheetVal);
+
+  const isAiSelected =
+    (age && age === aiAgeLabel) ||
+    (channel &&
+      channel === aiChannelObj.channel &&
+      subChannel === aiChannelObj.subChannel) ||
+    (style && String(style) === String(aiStyleRaw || "")) ||
+    (theme && theme === aiTitleLabelSafe);
+
+  const chipStatus = isAiSelected ? "selected" : "default";
+
+  // 버튼 활성 조건
+  const isChannelValid =
+    !!channel && (channel !== "인스타그램" || !!subChannel);
+  const canGoNext = !!(age && isChannelValid && style);
+
+  const handleReset = () => {
+    setAge("");
+    setChannel("");
+    setSubChannel("");
+    setStyle("");
+    setTheme("");
+    setCustomText("");
+    setActiveSheet(null);
+  };
+
+  const handleBack = () => navigate(-1);
+
+  // “이미지 생성하기” → regen/loading
+  const handleNext = () => {
+    if (!canGoNext) return;
+
+    // 연령 코드 변환
+    const ageCode =
+      AGE_CODE_BY_LABEL[age] || String(initAge || "") || "";
+
+    // 타이틀 코드 변환 (테마 기준)
+    let titleCode = String(initTitle || "");
+    if (theme) {
+      const idx = THEME_OPTIONS.indexOf(theme);
+      if (idx >= 0) titleCode = String(idx + 1);
+    }
+
+    // 채널 코드 변환
+    const channelCode = channelToCode(
+      channel,
+      subChannel,
+      String(initChannel || "")
+    );
+
+    // 스타일 코드는 이미 code string
+    const styleCode = String(style || initStyle || "");
+
+    navigate("/auto/marketing/regen/loading", {
+      state: {
+        store_business_number,
+        style: styleCode,
+        title: titleCode,
+        channel: channelCode,
+        age: ageCode,
+        prompt: localPrompt || prompt || "기본 프롬프트",
+        main,
+        temp,
+        store_name,
+        detail_category_name,
+        road_name,
+        district_name,
+        register_tag,
+        ad_text,
+        ad_text_theme: theme || null,
+        ad_text_override: customText || ad_text || "",
+      },
+    });
+  };
+
+  return (
+    <div className="relative flex flex-col min-h-dvh bg-surface-default">
+      {/* 헤더 */}
+      <HeaderIconLActionR
+        title="옵션 설정"
+        actionText="초기화"
+        onAction={handleReset}
+        icon={arrowleft}
+        onIconClick={handleBack}
+      />
+
+      {/* 내용 영역 */}
+      <div className="flex-1 overflow-y-auto p-[16px]">
+        <div className="flex items-center justify-between pb-[32px]">
+          <h2 className="text-t2 font-semibold text-ink-default">
+            옵션 설정
+          </h2>
+          <Chip
+            chip="d"
+            label="AI 자동 선택"
+            status={chipStatus}
+            onClick={handleAIAutoSelect}
+          />
+        </div>
+
+        <div className="flex flex-col gap-[16px]">
+          {/* 홍보 고객(연령) */}
+          <SelectCard
+            label="홍보 고객"
+            value={age}
+            placeholder="연령대 선택"
+            onClick={() => setActiveSheet("age")}
+          />
+
+          {/* 홍보 채널 */}
+          <SelectCard
+            label="홍보 채널"
+            value={
+              channel === "인스타그램"
+                ? subChannel
+                  ? `인스타 ${subChannel}`
+                  : "인스타그램"
+                : channel
+            }
+            placeholder="채널 선택"
+            onClick={() => setActiveSheet("channel")}
+          />
+
+          {/* 맞춤 주제 */}
+          <SelectCardWithSub
+            label="맞춤 주제"
+            value={theme}
+            subLabel={customText || ""}
+            subPlaceHolder="작성한 내용이 없습니다"
+            placeholder="주제 선택"
+            onClick={() => setActiveSheet("topic")}
+          />
+
+          {/* 이미지 스타일 */}
+          <SelectCard
+            label="이미지 스타일"
+            value={STYLE_LABEL[String(style)] || ""}
+            placeholder="스타일 선택"
+            onClick={() => setActiveSheet("style")}
+          />
+        </div>
+      </div>
+
+      {/* 하단 버튼 */}
+      <div className="fixed bottom-0 left-0 right-0 bg-surface-default">
+        <SingleButton type="fill" disabled={!canGoNext} onClick={handleNext}>
+          이미지 재생성하기
+        </SingleButton>
+      </div>
+
+      {/* ───── 시트들 ───── */}
+
+      {/* 연령 시트 */}
+      <AgeSelectSheet
+        isOpen={activeSheet === "age"}
+        onClose={closeSheet}
+        value={age}
+        aiAge={aiAgeRaw}
+        onConfirm={(nextAge) => {
+          setAge(nextAge);
+        }}
+      />
+
+      {/* 채널 시트 */}
+      <ChannelOptionSheetWithImage
+        isOpen={activeSheet === "channel"}
+        onClose={closeSheet}
+        value={toSheetChannelValue(channel, subChannel)}
+        onConfirm={(selected) => {
+          const { channel: nextChannel, subChannel: nextSub } =
+            fromSheetChannelValue(selected);
+          setChannel(nextChannel);
+          setSubChannel(nextSub);
+        }}
+      />
+
+      {/* 맞춤 주제 시트 */}
+      <TitleSelectSheet
+        isOpen={activeSheet === "topic"}
+        onClose={closeSheet}
+        value={theme}
+        aiTitle={aiTitleLabelSafe}
+        aiReco={aiTitleCodeSafe}
+        detailValue={customText}
+        data={mergedData}
+        exData={mergedData}
+        updateData={updateData}
+        onConfirm={({ theme: nextTheme, customText: nextText }) => {
+          setTheme(nextTheme);
+          setCustomText(nextText || "");
+          closeSheet();
+        }}
+      />
+
+      {/* 스타일 시트 */}
+      <AIStyleOptionSheet
+        isOpen={activeSheet === "style"}
+        onClose={closeSheet}
+        exData={mergedData}
+        value={style}
+        aiStyle={aiStyleRaw}
+        updateData={updateData}
+        onConfirm={({ style: pickedStyle, prompt: nextPrompt, aiThumnail }) => {
+          const s = String(pickedStyle);
+          setStyle(s);
+          if (nextPrompt) setLocalPrompt(nextPrompt);
+          if (aiThumnail) setAiThumnail(aiThumnail);
+          closeSheet();
+        }}
+      />
+    </div>
+  );
+};
+
+export default MarketingRegen;

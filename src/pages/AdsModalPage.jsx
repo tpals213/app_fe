@@ -28,6 +28,7 @@ import AutoMarketingResult from "./AutoMarketing/components/AutoMarketingResult"
 import AutoMarketingRegenLoading from "./AutoMarketing/components/detailComponents/AutoMarketingRegenLoading";
 import AutoMarketingFinal from "./AutoMarketing/components/AutoMarketingFinal";
 import AutoMarketingUpdate from "./AutoMarketing/components/AutoMarketingUpdate";
+import MarketignRegen from "./AutoMarketing/components/MarketingRegen";
 
 import ManualMarketing from "./ManualMarketing/ManualMarketing";
 import ManualMarketingAI from "./ManualMarketing/components/ManualMarketingAI/ManualMarketingAI";
@@ -102,7 +103,6 @@ import AddressInApp from "./Ads/components/AddressInApp"
 
 import ComponentTestView from "../assets/components/ComponentTestView";
 
-
 const AdsModalPage = ({ type }) => {
   const { storeBusinessNumber, notice_no } = useParams();
 
@@ -142,6 +142,7 @@ const AdsModalPage = ({ type }) => {
     autoRegenLoading: <AutoMarketingRegenLoading />,
     autoUpdate: <AutoMarketingUpdate />,
     autoFinal: <AutoMarketingFinal />,
+    marketingRegen: <MarketignRegen />,
 
     manual: <ManualMarketing />,
     manualAI: <ManualMarketingAI />,

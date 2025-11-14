@@ -99,6 +99,7 @@ function AppRoutes() {
         <Route path="/auto/marketing/regen/loading" element={<AdsModalPage type="autoRegenLoading" />} />
         <Route path="/auto/marketing/final" element={<AdsModalPage type="autoFinal" />} />
         <Route path="/auto/marketing/update" element={<AdsModalPage type="autoUpdate" />} />
+        <Route path="/auto/marketing/regen" element={<AdsModalPage type="marketingRegen" />} />
         <Route path="/manual/marketing" element={<AdsModalPage type="manual" />} />
         <Route path="/manual/marketing/ai" element={<AdsModalPage type="manualAI" />} />
         <Route path="/manual/marketing/ai/loading" element={<AdsModalPage type="manualAILoading" />} />
