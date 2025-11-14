@@ -31,20 +31,20 @@
 .custom-bullet {
     background-color: #d1d5db;
     /* Tailwind의 gray-300과 비슷 */
-    width: 30px;
-    height: 6px;
+    width: 8px;
+    height: 8px;
     border-radius: 15px;
-    margin: 0 6px;
-    transition: all 0.3s ease;
+    margin: 0 4px;
+    transition: all 0.5s ease;
 }
 
 /* 활성 막대 (#7864F9) */
 .custom-bullet-active {
     background-color: #7864F9;
-    width: 30px;
-    height: 6px;
+    width: 8px;
+    height: 8px;
     border-radius: 15px;
-    transition: all 0.3s ease;
+    transition: all 0.5s ease;
 }
 /* 비활성 막대 (연한 회색) */
 .short-bullet {

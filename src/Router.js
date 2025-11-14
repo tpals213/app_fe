@@ -111,9 +111,8 @@ function AppRoutes() {
         <Route path="/manual/marketing/camera/regen/loading" element={<AdsModalPage type="cameraRegenLoading" />} />
         <Route path="/manual/marketing/camera/upload" element={<AdsModalPage type="cameraUpload" />} />
         <Route path="/manual/marketing/camera/final" element={<AdsModalPage type="cameraFinal" />} />
-        <Route path="/manual/marketing/gallery/copy" element={<AdsModalPage type="gallery" />} />
-        <Route path="/manual/marketing/gallery" element={<AdsModalPage type="gallerySteps" />} />
-        <Route path="/manual/marketing/gallery/steps" element={<AdsModalPage type="gallerySteps" />} />
+        <Route path="/manual/marketing/gallery" element={<AdsModalPage type="gallery" />} />
+        <Route path="/manual/marketing/gallery/result" element={<AdsModalPage type="galleryResult" />} />
 
         <Route path="/event/marketing" element={<AdsModalPage type="eventMarketing" />} />
         <Route path="/event/marketing/ai" element={<AdsModalPage type="eventAI" />} />
