@@ -136,19 +136,19 @@ export default function Step1({
 
   // 수동 픽커 열기
   const openPickerManually = () => {
-    // if (isAndroidRN) {
-    //   try {
-    //     postToApp({
-    //       type: "OPEN_IMAGE_PICKER",
-    //       payload: { at: Date.now(), reason: "manual_button" },
-    //     });
-    //   } catch { }
-    //   try {
-    //     window.Android?.openGallery?.();
-    //   } catch { }
-    // } else {
+    if (isAndroidRN) {
+      try {
+        postToApp({
+          type: "OPEN_IMAGE_PICKER",
+          payload: { at: Date.now(), reason: "manual_button" },
+        });
+      } catch { }
+      try {
+        window.Android?.openGallery?.();
+      } catch { }
+    } else {
       fileInputRef.current?.click();
-    // }
+    }
   };
 
   // 다음 스텝

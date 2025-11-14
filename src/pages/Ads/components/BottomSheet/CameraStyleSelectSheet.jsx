@@ -53,7 +53,7 @@ export default function CameraStyleOptionSheet({
 }) {
   const recommendedStyle = useMemo(() => mapStyle(aiStyle), [aiStyle]);
 
-  const [selectedStyle, setSelectedStyle] = useState("");
+  const [selectedStyle, setSelectedStyle] = useState("원본 사용");
   const [bgAiOption, setBgAiOption] = useState(null);
   const [filterOption, setFilterOption] = useState(null);
 
@@ -65,7 +65,7 @@ export default function CameraStyleOptionSheet({
     } else if (recommendedStyle) {
       setSelectedStyle(recommendedStyle);
     } else {
-      setSelectedStyle("");
+      setSelectedStyle("원본 사용");
     }
 
     // 시트 열릴 때마다 서브 옵션 초기화
@@ -130,13 +130,17 @@ export default function CameraStyleOptionSheet({
     }
 
     if (selectedStyle === "원본 사용") {
+      const isActive = selectedStyle === "원본 사용";
       return (
         <div className="space-y-[8px]">
-          <div className="w-full rounded-[12px] overflow-hidden bg-[#F5F5F5]">
+          <div className={
+            "rounded-[12px] overflow-hidden bg-[#F5F5F5] border-2 " +
+            (isActive ? "border-border-primary" : "border-transparent")
+          }>
             <img
               src={org}
               alt="원본 사용 예시"
-              className="w-full h-auto object-cover"
+              className="h-auto object-cover"
             />
           </div>
         </div>
@@ -144,18 +148,19 @@ export default function CameraStyleOptionSheet({
     }
 
     if (selectedStyle === "배경 제거") {
+      const isActive = selectedStyle === "배경 제거";
       return (
         <div className="space-y-[8px]">
-          <div className="w-full rounded-[12px] overflow-hidden bg-[#F5F5F5]">
+          <div className={
+            "rounded-[12px] overflow-hidden bg-[#F5F5F5] border-2 " +
+            (isActive ? "border-border-primary" : "border-transparent")
+          }>
             <img
               src={elim}
               alt="배경 제거 예시"
               className="w-full h-auto object-cover"
             />
           </div>
-          <p className="text-[13px] leading-[1.4] text-text-secondary">
-            피사체만 남기고 배경을 제거해, 다양한 템플릿에 쓰기 좋게 만들어줘요.
-          </p>
         </div>
       );
     }
@@ -175,7 +180,7 @@ export default function CameraStyleOptionSheet({
                   onClick={() => handleBgOptionClick(option.key)}
                   className={
                     "w-full rounded-[12px] overflow-hidden border-2 " +
-                    (isSelected ? "border-[#7864F9]" : "border-transparent")
+                    (isSelected ? "border-border-primary" : "border-transparent")
                   }
                 >
                   <img
@@ -209,7 +214,7 @@ export default function CameraStyleOptionSheet({
                   onClick={() => handleFilterClick(option.key)}
                   className={
                     "w-full rounded-[12px] overflow-hidden border-2 " +
-                    (isSelected ? "border-[#7864F9]" : "border-transparent")
+                    (isSelected ? "border-border-primary" : "border-transparent")
                   }
                 >
                   <img
