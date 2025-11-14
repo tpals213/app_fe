@@ -32,7 +32,7 @@ export default function ConciergeUpper() {
 
             {/* 상단 타이틀 영역 */}
             <div className="mx-auto w-full max-w-[1080px] px-6 pt-10 md:pt-16">
-                <h2 className="text-[26px] md:text-[32px] font-extrabold leading-tight text-[var(--ink-strong, #101828)]">
+                <h2 className="text-[26px] md:text-[32px] font-extrabold leading-tight text-black">
                     컨시어지가 무엇인가요?
                 </h2>
                 <p className="mt-3 text-[15px] md:text-[16px] leading-[1.7] text-[var(--coolgrey-600,#47526B)]">

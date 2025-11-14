@@ -30,10 +30,10 @@ export default function StepShell({
     cardMinH,
 }) {
     const copy = LEFT_COPY[step] || LEFT_COPY[1];
-    const MIN_H = cardMinH ?? 750;
+    const MIN_H = cardMinH ?? 1000;
 
     return (
-        <section className="mx-auto w-full max-w-[1200px]  px-6 md:px-8 pt-48">
+        <section className="mx-auto w-full max-w-[1200px]  px-6 md:px-8 py-48">
             <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-12 items-start">
                 {/* 좌측 설명 */}
                 <div className="md:col-span-6">

@@ -28,7 +28,7 @@ const drop = {
 };
 
 const fade = {
-    hidden: { opacity: 0},
+    hidden: { opacity: 0 },
     show: { opacity: 1, transition: { duration: 1.4 } }
 };
 
@@ -45,16 +45,16 @@ const group = {
 
 const Home = () => {
     return (
-    
+
         <div className="min-h-screen bg-[#1B1A1B] text-white">
             <header className="top-0 z-50 bg-[#1B1A1B]">
                 <div className="h-15 px-5 py-3 flex items-center justify-between text-white">
                     <a href="/" className="flex items-center gap-2 pl-6">
                         <img src={wizMarket} alt="wizMarket" className="h-8 w-auto" />
-                        <p style={{fontFamily: "SonsieOne"}}>wiz Market</p>
+                        <p style={{ fontFamily: "SonsieOne" }}>wiz Market</p>
                     </a>
                     <div className="flex items-center gap-2">
-                        <a href="/help"className="px-4 py-2 inline-flex items-center rounded-md bg-[#2A2A2B] text-lg text-gray-200 hover:bg-[#323234]">
+                        <a href="/help" className="px-4 py-2 inline-flex items-center rounded-md bg-[#2A2A2B] text-lg text-gray-200 hover:bg-[#323234]">
                             고객센터
                         </a>
                         {/* <div className="px-4 py-2 inline-flex items-center rounded-md bg-[#7864F9] text-lg font-medium hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#7864F9]/60">
@@ -84,48 +84,50 @@ const Home = () => {
 
                     <motion.div variants={group} className="relative pd-12 flex justify-center transform-gpu overflow-hidden">
                         <motion.img variants={drop} src={adsEx} alt="광고 예시" />
-                        <motion.div variants={fade}  className="absolute top-6 z-10 flex justify-center gap-3">
+                        <motion.div variants={fade} className="absolute top-6 z-10 flex justify-center gap-3">
                             <button className="px-4 py-2 rounded-xl bg-[#000000]/70 text-m flex items-center gap-2">
-                                <img src={playStore} alt="플레이스토어" />안드로이드                                
+                                <img src={playStore} alt="플레이스토어" />안드로이드
                             </button>
                             <button className="px-4 py-2 rounded-xl bg-[#000000]/70 text-m flex items-center gap-2">
                                 <img src={appStore} alt="앱스토어" />아이폰
                             </button>
                         </motion.div>
-                    </motion.div>                 
+                    </motion.div>
                 </div>
             </motion.section>
-            <SandHome/>
-            <img src={homeBody2} alt="홈"/>
+            <SandHome />
+            <img src={homeBody2} alt="홈" />
             {/* <PhoneShowcase showHeader={true} headerEyebrow="Function"/> */}
-            <img src={homeBody3} alt="홈"/>
+            <img src={homeBody3} alt="홈" />
 
             {/* 가격 */}
-            <Price/>
+            <Price />
 
             {/* 컨시어지 컴포넌트 */}
-            <Concierge/>
+            <Concierge />
 
 
 
+            <section className="relative min-h-[75vh] md:min-h-[85vh] isolate overflow-hidden flex items-center">
+                <img
+                    src={homeBody4}
+                    alt="홈"
+                    className="absolute inset-0 w-full h-full object-cover block"
+                />
+                <img
+                    src={homeOverlay}
+                    alt="필터"
+                    className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none block"
+                />
 
-
-
-
-
-
-
-            <section className="relative min-h-[75vh] md:min-h-[85vh] isolate overflow-hidden">
-                <img src={homeBody4} alt="홈" className="absolute inset-0 w-full h-full object-cover block"/>
-                <img src={homeOverlay} alt="필터" className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none block" />
-                <div className="relative z-10 max-w-5xl mx-auto px-6 py-20 md:py-28 text-center text-white">
-                    <h1 className="font-extrabold leading-tight tracking-tight text-5xl ">
+                <div className="relative z-10 max-w-5xl mx-auto px-6 text-center text-white">
+                    <h1 className="font-extrabold leading-tight tracking-tight text-5xl">
                         ‘wizMarket’을 다운로드 하고,<br />
-                        <span className="block pt-3">더 스마트한 마케팅을 시작하세요!</span>                        
+                        <span className="block pt-3">더 스마트한 마케팅을 시작하세요!</span>
                     </h1>
 
                     <p className="pt-6 text-gray-300 text-base md:text-lg">
-                        지금 ‘wizMarket’을 다운로드하고, 내 가게에 맞는 AI 이미지를 생성해보세요. <br/>
+                        지금 ‘wizMarket’을 다운로드하고, 내 가게에 맞는 AI 이미지를 생성해보세요. <br />
                         새로운 마케팅을 바로 시작할 수 있습니다!
                     </p>
 
@@ -134,8 +136,8 @@ const Home = () => {
                         <a
                             href="#android"
                             className="inline-flex items-center gap-2 rounded-full bg-white/70 text-gray-900
-                                    px-5 md:px-6 py-2.5 shadow-md hover:bg-white focus:outline-none
-                                    focus:ring-2 focus:ring-white/40"
+                            px-5 md:px-6 py-2.5 shadow-md hover:bg-white focus:outline-none
+                            focus:ring-2 focus:ring-white/40"
                         >
                             <img src={playStore} alt="플레이스토어" className="w-5 h-5" />
                             <span className="text-sm md:text-base">안드로이드</span>
@@ -143,15 +145,16 @@ const Home = () => {
                         <a
                             href="#ios"
                             className="inline-flex items-center gap-2 rounded-full bg-white/70 text-gray-900
-                                    px-5 md:px-6 py-2.5 shadow-md hover:bg-white focus:outline-none
-                                    focus:ring-2 focus:ring-white/40"
+                            px-5 md:px-6 py-2.5 shadow-md hover:bg-white focus:outline-none
+                            focus:ring-2 focus:ring-white/40"
                         >
                             <img src={appStore} alt="앱스토어" className="w-5 h-5" />
                             <span className="text-sm md:text-base">아이폰</span>
                         </a>
                     </div>
                 </div>
-            </section>            
+            </section>
+
             <footer className="bg-[#1B1A1B] text-white">
                 <div className="max-w-7xl mx-auto px-6 py-10">
                     <div className="flex items-start justify-between gap-8">
@@ -190,7 +193,7 @@ const Home = () => {
                 </div>
             </footer>
         </div>
-        
+
     );
 };
 
