@@ -34,7 +34,7 @@ export default function Gallery() {
     filter: "",
   });
 
-  console.log(optionState)
+  // console.log(optionState)
 
   // Step3에서 사용하는 updateData
   const updateOptionState = (patch) =>
