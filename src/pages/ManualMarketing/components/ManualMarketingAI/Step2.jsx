@@ -15,6 +15,7 @@ import AgeSelectSheet from "../../../Ads/components/BottomSheet/AgeSelectSheet";
 import ChannelOptionSheetWithImage from "../../../Ads/components/BottomSheet/ChannelSelectSheet";
 import TitleSelectSheet from "../../../Ads/components/BottomSheet/TitleSelectSheet";
 import AIStyleOptionSheet from "../../../Ads/components/BottomSheet/AIStyleOptionSheet";
+import useImageListStore from "../../../../stores/imageList"; // 🔹 추가
 
 // 로컬스토리지 기준으로만 aiTitle 사용
 const THEME_OPTIONS = ["매장홍보", "상품소개", "이벤트"];
@@ -41,6 +42,7 @@ export default function Step2({
   exData,
 }) {
   const { registerPageBackHandler } = useUIState();
+  const { getImageList } = useImageListStore(); // 🔹 이미지 리스트 훅
 
   // 하드웨어 뒤로가기 → step back
   useEffect(() => {
@@ -49,7 +51,8 @@ export default function Step2({
     return () => unregister();
   }, [onBack, registerPageBackHandler]);
 
-  const ex = exData ?? data; // ← exData 없으면 data로 대체
+  const ex = exData ?? data;
+
   // 🔹 localStorage + props 통합 읽기 (로컬 우선)
   const readLS = (key) => {
     try {
@@ -69,7 +72,18 @@ export default function Step2({
   const aiTitleRaw = aiTitle ?? data?.aiTitle ?? aiTitleLS ?? null;
   const aiStyleRaw = aiStyle ?? data?.aiStyle ?? aiStyleLS ?? null;
 
-  // ★ customer → age 로 변경 (폼도 age 사용)
+  // 🔹 이 매장의 이미지 리스트 (스타일/썸네일 선택에 사용)
+  const storeBusinessNumber =
+    ex?.store_business_number ||
+    (typeof localStorage !== "undefined"
+      ? localStorage.store_business_number
+      : null);
+
+  const imageManualList = storeBusinessNumber
+    ? getImageList(storeBusinessNumber) || []
+    : [];
+
+  // ★ age / channel / style 상태
   const [age, setAge] = useState(data.age || "");
   const [channel, setChannel] = useState(data.channel || "");
   const [subChannel, setSubChannel] = useState(data.subChannel || "");
@@ -78,7 +92,7 @@ export default function Step2({
   const openSheet = (key) => setActiveSheet(key);
   const closeSheet = () => setActiveSheet(null);
 
-  // 현재 상태(channel, subChannel) -> 시트에서 쓸 값
+  // 채널 → 시트 value
   const toSheetChannelValue = (channel, subChannel) => {
     if (!channel) return "";
 
@@ -92,7 +106,7 @@ export default function Step2({
     return "";
   };
 
-  // 시트에서 고른 값 -> { channel, subChannel } (백엔드 규격에 맞게)
+  // 시트 value → 채널
   const fromSheetChannelValue = (selected) => {
     if (selected === "카카오톡") {
       return { channel: "카카오톡", subChannel: "" };
@@ -108,16 +122,15 @@ export default function Step2({
       };
     }
 
-    // 혹시 모를 예외용
     return { channel: selected, subChannel: "" };
   };
 
-  // 🔹 aiChannel 코드 → 채널 BottomSheet에서 쓰는 문자열로 변환
+  // aiChannel 코드 → 시트 value
   const mapAiChannelCodeToSheetValue = (code) => {
     const c = String(code);
     switch (c) {
       case "1":
-        return "카카오톡"; // 인스타 피드
+        return "카카오톡";
       case "2":
         return "인스타 스토리";
       case "3":
@@ -144,80 +157,9 @@ export default function Step2({
       style: "",
       theme: "",
       customText: "",
+      aiStyle: null,
+      aiThumnail: null,
     });
-  };
-
-  const handleAIAutoSelect = () => {
-    const patch = {};
-
-    // 1) 연령 AI 적용
-    if (aiAgeRaw) {
-      const ageLabel = mapAiAgeCodeToLabel(aiAgeRaw);
-      if (ageLabel) {
-        setAge(ageLabel);
-        patch.age = ageLabel;   // 백엔드에도 라벨 기준으로 저장
-        patch.aiAge = aiAgeRaw; // 필요하면 AI 코드도 같이 보관
-      }
-    }
-
-    // 2) 채널 AI 적용 (aiChannelRaw 형태에 따라 분기)
-    if (aiChannelRaw) {
-      const selectedForSheet = mapAiChannelCodeToSheetValue(aiChannelRaw);
-      if (selectedForSheet) {
-        const { channel: nextChannel, subChannel: nextSub } =
-          fromSheetChannelValue(selectedForSheet);
-
-        setChannel(nextChannel);
-        setSubChannel(nextSub);
-
-        patch.channel = nextChannel;
-        patch.subChannel = nextSub;
-        patch.aiChannel = String(aiChannelRaw);
-      }
-    }
-
-    // 3) 주제 AI 적용 (localStorage → aiTitleLabelSafe)
-    if (aiTitleLabelSafe) {
-      patch.theme = aiTitleLabelSafe;
-      patch.aiTitle = String(aiTitleRaw);
-    }
-
-    // 4) 스타일 AI 적용
-    if (aiStyleRaw) {
-      const s = String(aiStyleRaw);
-      setStyle(s);
-      patch.style = s;
-      patch.aiStyle = s;
-    }
-
-    if (Object.keys(patch).length > 0) {
-      updateData(patch);
-    }
-  };
-
-  // 채널 유효성 (인스타일 경우 subChannel 필수)
-  const isChannelValid =
-    !!channel && (channel !== "인스타그램" || !!subChannel);
-
-  // 다음 활성 조건: 연령 + 채널 + 스타일
-  const canGoNext = !!(age && isChannelValid && style);
-
-  const handleNext = () => {
-    if (!canGoNext) return;
-
-    const patch = {
-      age, // ★ customer 대신 age로 저장
-      channel,
-      subChannel: channel === "인스타그램" ? subChannel : "",
-      style,
-      aiAge: aiAgeRaw ?? null,
-      aiChannel: aiChannelRaw ?? null,
-    };
-
-    // 부모 state 갱신 (formData.age 포함)
-    updateData(patch);
-    // 부모에서 이미지 생성 / 페이지 이동 처리
-    onNext?.(patch);
   };
 
   const AGE_LABEL_MAP = {
@@ -244,13 +186,102 @@ export default function Step2({
     6: "예술",
   };
 
-  const aiTitleLabelSafe = mapAiToTheme(aiTitleRaw); // "매장홍보"|...
+  const aiTitleLabelSafe = mapAiToTheme(aiTitleRaw);
   const aiTitleCodeSafe = useMemo(() => {
     if (!aiTitleLabelSafe) return "";
     const idx = THEME_OPTIONS.indexOf(aiTitleLabelSafe);
     return idx >= 0 ? String(idx + 1) : "";
   }, [aiTitleLabelSafe]);
 
+  // 🔹 AI 자동 선택 (여기서 aiThumnail까지 선택)
+  const handleAIAutoSelect = () => {
+    const patch = {};
+
+    // 1) 연령 AI
+    if (aiAgeRaw) {
+      const ageLabel = mapAiAgeCodeToLabel(aiAgeRaw);
+      if (ageLabel) {
+        setAge(ageLabel);
+        patch.age = ageLabel;
+        patch.aiAge = aiAgeRaw;
+      }
+    }
+
+    // 2) 채널 AI
+    if (aiChannelRaw) {
+      const selectedForSheet = mapAiChannelCodeToSheetValue(aiChannelRaw);
+      if (selectedForSheet) {
+        const { channel: nextChannel, subChannel: nextSub } =
+          fromSheetChannelValue(selectedForSheet);
+
+        setChannel(nextChannel);
+        setSubChannel(nextSub);
+
+        patch.channel = nextChannel;
+        patch.subChannel = nextSub;
+        patch.aiChannel = String(aiChannelRaw);
+      }
+    }
+
+    // 3) 주제 AI
+    if (aiTitleLabelSafe) {
+      patch.theme = aiTitleLabelSafe;
+      patch.aiTitle = String(aiTitleRaw);
+    }
+
+    // 4) 스타일 + 썸네일 AI
+    if (aiStyleRaw) {
+      const s = String(aiStyleRaw);
+      setStyle(s);
+      patch.style = s;
+      patch.aiStyle = s;
+
+      try {
+        localStorage.setItem("aiStyle", s);
+      } catch (e) {
+        console.warn("aiStyle localStorage set 실패", e);
+      }
+
+      // 🔹 이 스타일에 해당하는 이미지들 중 랜덤 1개 → aiThumnail
+      const candidates = imageManualList.filter(
+        (img) => String(img.design_id) === s
+      );
+      if (candidates.length > 0) {
+        const randomImg =
+          candidates[Math.floor(Math.random() * candidates.length)];
+
+        patch.aiThumnail = randomImg.path; // ✅ 썸네일 경로 저장
+        // 원하면 selectedImage 같은 것도 같이 저장 가능
+        // patch.selectedImage = randomImg;
+      }
+    }
+
+    if (Object.keys(patch).length > 0) {
+      updateData(patch);
+    }
+  };
+
+  const isChannelValid =
+    !!channel && (channel !== "인스타그램" || !!subChannel);
+
+  const canGoNext = !!(age && isChannelValid && style);
+
+  const handleNext = () => {
+    if (!canGoNext) return;
+
+    const patch = {
+      age,
+      channel,
+      subChannel: channel === "인스타그램" ? subChannel : "",
+      style,
+      aiAge: aiAgeRaw ?? null,
+      aiChannel: aiChannelRaw ?? null,
+      // aiStyle / aiThumnail 은 이미 updateData 에 반영돼 있음
+    };
+
+    updateData(patch);
+    onNext?.(patch);
+  };
 
   return (
     <div className="relative flex flex-col min-h-dvh bg-surface-default">
@@ -269,7 +300,6 @@ export default function Step2({
             chip="d"
             label="AI 자동 선택"
             status={
-              // 대충이라도 "AI 값이 어느 정도 들어간 상태"면 selected 로 보여주기
               age === mapAiAgeCodeToLabel(aiAgeRaw) ||
               style === String(aiStyleRaw || "") ||
               data.theme === aiTitleLabelSafe
@@ -281,15 +311,13 @@ export default function Step2({
         </div>
 
         <div className="flex flex-col gap-[16px]">
-          {/* 홍보 고객 (연령) */}
           <SelectCard
             label="홍보 고객"
-            value={age} // ★ 연령 값
+            value={age}
             placeholder="연령대 선택"
             onClick={() => openSheet("age")}
           />
 
-          {/* 홍보 채널 */}
           <SelectCard
             label="홍보 채널"
             value={channel}
@@ -297,7 +325,6 @@ export default function Step2({
             onClick={() => openSheet("channel")}
           />
 
-          {/* 맞춤 주제 */}
           <SelectCardWithSub
             label="맞춤 주제"
             value={data.theme || ""}
@@ -307,7 +334,6 @@ export default function Step2({
             onClick={() => openSheet("topic")}
           />
 
-          {/* 이미지 스타일 */}
           <SelectCard
             label="이미지 스타일"
             value={STYLE_LABEL[String(style)] || ""}
@@ -317,7 +343,6 @@ export default function Step2({
         </div>
       </div>
 
-      {/* 🔻 연령 선택 BottomSheet */}
       <AgeSelectSheet
         isOpen={activeSheet === "age"}
         onClose={closeSheet}
@@ -325,11 +350,10 @@ export default function Step2({
         aiAge={aiAgeRaw}
         onConfirm={(nextAge) => {
           setAge(nextAge);
-          updateData({ age: nextAge }); // ★ formData.age 갱신
+          updateData({ age: nextAge });
         }}
       />
 
-      {/* 홍보 채널 */}
       <ChannelOptionSheetWithImage
         isOpen={activeSheet === "channel"}
         onClose={closeSheet}
@@ -343,7 +367,6 @@ export default function Step2({
         }}
       />
 
-      {/* 🔻 맞춤 주제 */}
       <TitleSelectSheet
         isOpen={activeSheet === "topic"}
         onClose={closeSheet}
@@ -360,21 +383,25 @@ export default function Step2({
         }}
       />
 
-      {/* 🔻 이미지 스타일 */}
+      {/* 🔻 이미지 스타일 (aiThumnail 포함) */}
       <AIStyleOptionSheet
         isOpen={activeSheet === "style"}
         onClose={closeSheet}
-        exData={data}
+        exData={data} // ✅ 여기 안에 aiThumnail 들어 있음
         value={style}
         aiStyle={aiStyleRaw}
         updateData={(patch) => {
           updateData(patch);
           if (patch?.style != null) setStyle(String(patch.style));
         }}
-        onConfirm={({ style: pickedStyle, prompt }) => {
+        onConfirm={({ style: pickedStyle, prompt, aiThumnail }) => {
           const s = String(pickedStyle);
           setStyle(s);
-          updateData({ style: s, ...(prompt ? { prompt } : {}) });
+          updateData({
+            style: s,
+            ...(prompt ? { prompt } : {}),
+            ...(aiThumnail ? { aiThumnail } : {}),
+          });
           closeSheet();
         }}
       />
