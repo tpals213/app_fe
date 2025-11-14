@@ -17,42 +17,19 @@ const Step2 = ({
   onBack,
   onHome,
 }) => {
-  const [hasInitialized, setHasInitialized] = useState(false);
+  const normalizeUserMenu = (value) => {
+    if (value === null || value === undefined || value === "null") return "";
+    return String(value);
+  };
 
-  // 항상 "문자열"만 value로 사용
-  const rawCustom = ["null", null, undefined].includes(data?.customMenu)
-    ? ""
-    : data.customMenu;
-  const value =
-    typeof rawCustom === "string"
-      ? rawCustom === "null"
-        ? ""
-        : rawCustom
-      : "";
+  const [value, setValue] = useState(normalizeUserMenu(userMenu));
+
+  useEffect(() => {
+    setValue(normalizeUserMenu(userMenu));
+  }, [userMenu]);
 
   const trimmed = value.trim();
   const isValid = trimmed.length > 0;
-
-  // 초기 1회: userMenu 있고 customMenu 비어있으면 기본값 세팅
-  useEffect(() => {
-    if (hasInitialized) return;
-
-    const hasCustom =
-      typeof rawCustom === "string" &&
-      rawCustom.trim().length > 0 &&
-      rawCustom !== "null";
-
-    if (!hasCustom && userMenu) {
-      updateData?.({
-        customMenu: userMenu,
-        category: "",
-      });
-    }
-
-    setHasInitialized(true);
-    // rawCustom, userMenu는 초기 세팅용으로만
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hasInitialized]);
 
   // Placeholder onChange 대응: string / event / { value } 다 처리
   const handleChange = (next) => {
@@ -61,23 +38,20 @@ const Step2 = ({
     if (typeof next === "string") {
       nextValue = next;
     } else if (next && typeof next === "object") {
-      // onChange(e) 형태
       if (typeof next.target?.value === "string") {
         nextValue = next.target.value;
-      }
-      // onChange({ value }) 형태
-      else if (typeof next.value === "string") {
+      } else if (typeof next.value === "string") {
         nextValue = next.value;
       }
     }
 
+    setValue(nextValue);
     updateData?.({
       customMenu: nextValue,
       category: "",
     });
   };
 
-  // 다음 단계
   const handleNext = () => {
     if (!isValid) return;
 
@@ -89,7 +63,6 @@ const Step2 = ({
     onNext?.();
   };
 
-  // 뒤로가기: 우선 onBack → 없으면 onHome
   const handleBack = () => {
     if (onBack) return onBack();
     if (onHome) return onHome();

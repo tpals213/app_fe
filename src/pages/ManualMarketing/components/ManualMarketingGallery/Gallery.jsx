@@ -21,10 +21,10 @@ export default function Gallery() {
   });
 
   // Step2, 3: 옵션 값
+  const userMenu = localStorage.getItem("customMenu")
   const [optionState, setOptionState] = useState({
     customMenu: baseState.custom_menu || "",
     category: baseState.category || "",
-    userMenu: baseState.userMenu || "",
     age: "",
     channel: "",
     theme: "",
@@ -34,7 +34,7 @@ export default function Gallery() {
     filter: "",
   });
 
-  // console.log(optionState)
+  console.log(optionState)
 
   // Step3에서 사용하는 updateData
   const updateOptionState = (patch) =>
@@ -87,7 +87,7 @@ export default function Gallery() {
     return (
       <Step2
         data={optionState}
-        userMenu={optionState.userMenu}
+        userMenu={userMenu}
         updateData={updateOptionState}
         onNext={() => setStep(3)}
         onBack={() => setStep(1)}
