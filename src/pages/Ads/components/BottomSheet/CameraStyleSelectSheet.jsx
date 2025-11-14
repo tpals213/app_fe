@@ -2,7 +2,6 @@ import React, { useEffect, useState, useMemo } from "react";
 import { BottomWithButton } from "../../../../assets/components/BottomSheetGroup";
 import { SplitRowQuarter } from "../../../../assets/components/ButtonGroup";
 import { Chip } from "../../../../assets/components/Chip";
-import org from "../../../../assets/image/myPic/org.png";
 import elim from "../../../../assets/image/myPic/elim.png";
 import Cafe from "../../../../assets/image/bgExImage/cafe.png";
 import Clothes from "../../../../assets/image/bgExImage/clothes.png";
@@ -50,6 +49,8 @@ export default function CameraStyleOptionSheet({
   value,
   aiStyle,
   onConfirm,
+  image,
+  AIBgKey,
 }) {
   const recommendedStyle = useMemo(() => mapStyle(aiStyle), [aiStyle]);
 
@@ -60,6 +61,7 @@ export default function CameraStyleOptionSheet({
   useEffect(() => {
     if (!isOpen) return;
 
+    // 스타일 초기값
     if (value && STYLE_OPTIONS.includes(value)) {
       setSelectedStyle(value);
     } else if (recommendedStyle) {
@@ -68,10 +70,15 @@ export default function CameraStyleOptionSheet({
       setSelectedStyle("원본 사용");
     }
 
-    // 시트 열릴 때마다 서브 옵션 초기화
-    setBgAiOption(null);
+    // 배경 AI 변경일 때만 AIBgKey로 초기화
+    if (value === "배경 AI 변경" && AIBgKey) {
+      setBgAiOption(AIBgKey);
+    } else {
+      setBgAiOption(null);
+    }
+
     setFilterOption(null);
-  }, [isOpen, value, recommendedStyle]);
+  }, [isOpen, value, recommendedStyle, AIBgKey]);
 
   // 칩 클릭 핸들러
   const handleSelectStyle = (option) => {
@@ -110,7 +117,6 @@ export default function CameraStyleOptionSheet({
       filter = filterOption;
     }
 
-    // style, bg_prompt, filter 순으로 반환
     onConfirm && onConfirm(selectedStyle, bg_prompt, filter);
     onClose && onClose();
   };
@@ -121,26 +127,20 @@ export default function CameraStyleOptionSheet({
 
   // 선택된 chip에 따라 아래 내용 바꾸기
   const renderStyleContent = () => {
-    if (!selectedStyle) {
-      return (
-        <p className="text-[12px] text-text-secondary">
-          위에서 스타일을 선택하면 미리보기를 확인할 수 있어요.
-        </p>
-      );
-    }
-
     if (selectedStyle === "원본 사용") {
       const isActive = selectedStyle === "원본 사용";
       return (
         <div className="space-y-[8px]">
-          <div className={
-            "rounded-[12px] overflow-hidden bg-[#F5F5F5] border-2 " +
-            (isActive ? "border-border-primary" : "border-transparent")
-          }>
+          <div
+            className={
+              "h-[410px] flex items-center justify-center rounded-[12px] bg-surface-light-subtle border-[2px] " +
+              (isActive ? "border-border-primary" : "border-transparent")
+            }
+          >
             <img
-              src={org}
+              src={image}
               alt="원본 사용 예시"
-              className="h-auto object-cover"
+              className="max-w-full max-h-full object-contain rounded-[12px]"
             />
           </div>
         </div>
@@ -151,14 +151,16 @@ export default function CameraStyleOptionSheet({
       const isActive = selectedStyle === "배경 제거";
       return (
         <div className="space-y-[8px]">
-          <div className={
-            "rounded-[12px] overflow-hidden bg-[#F5F5F5] border-2 " +
-            (isActive ? "border-border-primary" : "border-transparent")
-          }>
+          <div
+            className={
+              "h-[410px] flex items-center justify-center rounded-[12px] bg-surface-light-subtle border-[2px] " +
+              (isActive ? "border-border-primary" : "border-transparent")
+            }
+          >
             <img
               src={elim}
               alt="배경 제거 예시"
-              className="w-full h-auto object-cover"
+              className="max-w-full max-h-full object-contain rounded-[12px]"
             />
           </div>
         </div>
@@ -179,14 +181,16 @@ export default function CameraStyleOptionSheet({
                   type="button"
                   onClick={() => handleBgOptionClick(option.key)}
                   className={
-                    "w-full rounded-[12px] overflow-hidden border-2 " +
-                    (isSelected ? "border-border-primary" : "border-transparent")
+                    "w-full aspect-square rounded-[12px] overflow-hidden border-[2px] " +
+                    (isSelected
+                      ? "border-border-primary"
+                      : "border-transparent")
                   }
                 >
                   <img
                     src={option.image}
                     alt={option.label}
-                    className="w-full h-32 object-cover"
+                    className="w-full h-full object-cover"
                   />
                 </button>
                 <span className="mt-2 text-[13px] text-gray-800">
@@ -213,14 +217,16 @@ export default function CameraStyleOptionSheet({
                   type="button"
                   onClick={() => handleFilterClick(option.key)}
                   className={
-                    "w-full rounded-[12px] overflow-hidden border-2 " +
-                    (isSelected ? "border-border-primary" : "border-transparent")
+                    "w-full aspect-square rounded-[12px] overflow-hidden border-[2px] " +
+                    (isSelected
+                      ? "border-border-primary"
+                      : "border-transparent")
                   }
                 >
                   <img
                     src={option.image}
                     alt={option.label}
-                    className="w-full h-32 object-cover"
+                    className="w-full h-full object-cover"
                   />
                 </button>
                 <span className="mt-2 text-[13px] text-gray-800">
@@ -238,6 +244,7 @@ export default function CameraStyleOptionSheet({
 
   return (
     <BottomWithButton
+      height={"h-[702px]"}
       isOpen={isOpen}
       onClose={handleClose}
       title="이미지 스타일"
@@ -253,29 +260,31 @@ export default function CameraStyleOptionSheet({
         />
       )}
     >
-      {/* Chip 영역 */}
-      <div className="flex overflow-x-auto space-x-[8px] no-scrollbar cursor-grab active:cursor-grabbing py-[24px]">
-        {STYLE_OPTIONS.map((option) => {
-          const isSelected = selectedStyle === option;
-          const isReco = recommendedStyle === option;
+      <div className="flex flex-col h-full">
+        {/* Chip 영역 */}
+        <div className="flex overflow-x-auto space-x-[8px] pb-[16px] no-scrollbar cursor-grab active:cursor-grabbing">
+          {STYLE_OPTIONS.map((option) => {
+            const isSelected = selectedStyle === option;
+            const isReco = recommendedStyle === option;
 
-          return (
-            <div key={option} className="flex-shrink-0">
-              <Chip
-                onClick={() => handleSelectStyle(option)}
-                chip="a"
-                status={isSelected ? "selected" : "default"}
-                label={option}
-                allowBadge
-                badgeLabel={isReco ? "AI 추천" : undefined}
-              />
-            </div>
-          );
-        })}
+            return (
+              <div key={option} className="flex-shrink-0">
+                <Chip
+                  onClick={() => handleSelectStyle(option)}
+                  chip="a"
+                  status={isSelected ? "selected" : "default"}
+                  label={option}
+                  allowBadge
+                  badgeLabel={isReco ? "AI 추천" : undefined}
+                />
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Chip에 따라 바뀌는 내용 영역 */}
+        <div className="flex-1">{renderStyleContent()}</div>
       </div>
-
-      {/* Chip에 따라 바뀌는 내용 영역 */}
-      <div className="pb-[24px]">{renderStyleContent()}</div>
     </BottomWithButton>
   );
 }

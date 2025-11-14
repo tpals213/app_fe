@@ -52,7 +52,7 @@ const BaseBottomSheet = ({
             exit={{ y: "100%" }}
             transition={{ duration: 0.3 }}
           >
-            <div className="p-6 h-full overflow-auto">{children}</div>
+            <div className="h-full overflow-auto pt-[20px]">{children}</div>
           </motion.div>
         </>
       )}
@@ -84,8 +84,8 @@ export const Bottom = ({
   height,
 }) => (
   <BaseBottomSheet isOpen={isOpen} onClose={onClose} height={height}>
-    <div className="flex flex-col h-full">
-      <h2 className="text-t2 font-semibold text-ink-default mb-4">
+    <div className="flex flex-col h-full px-[20px]">
+      <h2 className="text-t2 text-text-default pb-[24px]">
         {title}
       </h2>
 
@@ -123,16 +123,16 @@ export const BottomWithButton = ({
     return (
       <BaseBottomSheet isOpen={isOpen} onClose={onClose} height={height}>
         <div className="flex flex-col h-full">
-          <div className="mb-3">
-            <h2 className="text-t2 font-semibold text-ink-default">
+          <div>
+            <h2 className="text-t2 text-text-default px-[20px] pb-[8px]">
               {title}
             </h2>
-            <p className="mt-1 text-b3 text-ink-sub">{subtitle}</p>
+            <p className="text-b3 text-text-subtler px-[20px] pb-[24px]">{subtitle}</p>
           </div>
 
-          <div className="flex-1 mt-4">{children}</div>
+          <div className="flex-1 px-[20px]">{children}</div>
 
-          <div className="mt-6">
+          <div>
             {renderButton({ onClick: handleClick, disabled: buttonDisabled })}
           </div>
         </div>
@@ -146,16 +146,16 @@ export const BottomWithButton = ({
   return (
     <BaseBottomSheet isOpen={isOpen} onClose={onClose} height={height}>
       <div className="flex flex-col h-full">
-        <div className="mb-3">
-          <h2 className="text-t2 font-semibold text-ink-default">
+        <div>
+          <h2 className="text-t2 text-text-default px-[20px] pb-[8px]">
             {title}
           </h2>
-          <p className="mt-1 text-b3 text-ink-sub">{subtitle}</p>
+          <p className="text-b3 text-text-subtler px-[20px] pb-[24px]">{subtitle}</p>
         </div>
 
-        <div className="flex-1 mt-4">{children}</div>
+        <div className="flex-1 px-[20px]">{children}</div>
 
-        <div className="mt-6">
+        <div>
           <ButtonComp
             label={buttonLabel}
             onClick={handleClick}

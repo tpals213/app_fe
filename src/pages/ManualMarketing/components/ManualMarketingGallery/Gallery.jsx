@@ -98,6 +98,7 @@ export default function Gallery() {
   return (
     <Step3
       data={optionState}
+      image={imageState}
       updateData={updateOptionState}
       onBack={() => setStep(2)}
       onSubmit={goResult}

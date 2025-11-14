@@ -27,6 +27,7 @@ export default function Step3({
   updateData,
   onBack,
   onSubmit,
+  image,
 }) {
   const {
     age = "",
@@ -41,9 +42,9 @@ export default function Step3({
 
   const [activeSheet, setActiveSheet] = useState(null);
   const aiAge = ageMap[localStorage.getItem("aiAge")] || "대상고객";
-  const aiChannel = channelMap[localStorage.getItem("aiChannel")] || "홍보채널";
   const aiTitle = themeMap[localStorage.getItem("aiTitle")] || "맞춤주제";
-  const aiStyle = styleMap[localStorage.getItem("aiStyle")] || "스타일";
+  const aiChannel = channelMap[localStorage.getItem("aiChannel")] || "채널 선택";
+  const imagePreview = image?.imagePreview;
 
   const openSheet = (type) => setActiveSheet(type);
   const closeSheet = () => setActiveSheet(null);
@@ -74,43 +75,33 @@ export default function Step3({
   };
 
 
-const handleAIAutoSelect = () => {
-  const patch = {};
+  const handleAIAutoSelect = () => {
+    const patch = {};
 
-  const aiAgeCode = localStorage.getItem("aiAge");
-  const aiChannelCode = localStorage.getItem("aiChannel");
-  const aiTitleCode = localStorage.getItem("aiTitle");
-  const aiStyleCode = localStorage.getItem("aiStyle");
+    // 1) 연령
+    if (aiAge) {
+      patch.age = aiAge
+    }
 
-  // 1) 연령
-  if (aiAgeCode && ageMap[aiAgeCode]) {
-    patch.age = ageMap[aiAgeCode];
-  }
+    // 2) 채널
+    if (aiChannel) {
+      patch.channel = aiChannel;
+    }
 
-  // 2) 채널
-  if (aiChannelCode && channelMap[aiChannelCode]) {
-    patch.channel = channelMap[aiChannelCode];
-  }
+    // 3) 주제(테마)
+    if (aiTitle) {
+      patch.theme = aiTitle;
+    }
 
-  // 3) 주제(테마)
-  if (aiTitleCode && themeMap[aiTitleCode]) {
-    patch.theme = themeMap[aiTitleCode];
-    // customText는 여기서는 자동으로 안 채움 (필요하면 따로 LS에서 읽어서 넣을 수 있음)
-  }
-
-  // 4) 스타일
-  if (aiStyleCode && styleMap[aiStyleCode]) {
-    patch.style = styleMap[aiStyleCode];
-    // bg_prompt / filter는 AI 자동 선택에서는 일단 비워두고,
-    // 사용자가 스타일 BottomSheet에서 세부 선택하도록 유지
-    patch.bg_prompt = "";
+    // 4) 스타일
+    patch.style = styleMap["9"];
+    patch.bg_prompt = ""
     patch.filter = "";
-  }
 
-  if (Object.keys(patch).length > 0) {
-    updateData && updateData(patch);
-  }
-};
+    if (Object.keys(patch).length > 0) {
+      updateData && updateData(patch);
+    }
+  };
 
 
 
@@ -128,11 +119,11 @@ const handleAIAutoSelect = () => {
       <div className="flex-1 overflow-y-auto p-[16px]">
         <div className="flex items-center justify-between pb-[32px]">
           <h2 className="text-t2">옵션 설정</h2>
-          <Chip 
-          chip="d" 
-          label="AI 자동 선택" 
-          status="default"
-          onClick={handleAIAutoSelect}
+          <Chip
+            chip="d"
+            label="AI 자동 선택"
+            status="default"
+            onClick={handleAIAutoSelect}
           />
         </div>
 
@@ -154,7 +145,7 @@ const handleAIAutoSelect = () => {
           <SelectCardWithSub
             label="맞춤 주제"
             subLabel={customText || ""}
-            subPlaceHolder="작성한 내용이 없습니다"
+            subPlaceholder="작성한 내용이 없습니다"
             value={theme}
             placeholder="주제 선택"
             onClick={() => openSheet("theme")}
@@ -221,11 +212,14 @@ const handleAIAutoSelect = () => {
         isOpen={activeSheet === "style"}
         onClose={closeSheet}
         value={style}
+        aiStyle={"배경 AI 변경"}
+        AIBgKey={style === "배경 AI 변경" && !data.bg_prompt ? "cafe" : null}
         onConfirm={(value, bg_prompt, filter) => {
           setField("style", value);
           setField("bg_prompt", bg_prompt);
           setField("filter", filter);
         }}
+        image={imagePreview}
       />
     </div>
   );
