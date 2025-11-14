@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
 
-const FILE_BASE_URL = process.env.REACT_APP_FILE_BASE_URL || "";
+const FILE_BASE_URL = "http://www.wizmarket.ai:8000/uploads/" || "";
 // 예: https://static.wizmarket.com 같은거
 
 const ConciergeDetail = () => {
