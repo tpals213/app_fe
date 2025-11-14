@@ -95,8 +95,9 @@ export default function Step3({
     }
 
     // 4) 스타일
-    patch.style = styleMap["9"];
-    patch.bg_prompt = bgPrompts["cafe"] ?? ""
+    patch.style = styleMap["7"];
+    patch.bg_prompt = ""
+    // patch.bg_prompt = bgPrompts["cafe"] ?? ""
     patch.filter = "";
 
     if (Object.keys(patch).length > 0) {
@@ -213,8 +214,7 @@ export default function Step3({
         isOpen={activeSheet === "style"}
         onClose={closeSheet}
         value={style}
-        aiStyle={"배경 AI 변경"}
-        AIBgKey={style === "배경 AI 변경" && data.bg_prompt ? "cafe" : null}
+        aiStyle={"원본 사용"}
         onConfirm={(value, bg_prompt, filter) => {
           setField("style", value);
           setField("bg_prompt", bg_prompt);

@@ -50,7 +50,6 @@ export default function CameraStyleOptionSheet({
   aiStyle,
   onConfirm,
   image,
-  AIBgKey,
 }) {
   const recommendedStyle = useMemo(() => mapStyle(aiStyle), [aiStyle]);
 
@@ -70,15 +69,8 @@ export default function CameraStyleOptionSheet({
       setSelectedStyle("원본 사용");
     }
 
-    // 배경 AI 변경일 때만 AIBgKey로 초기화
-    if (value === "배경 AI 변경" && AIBgKey) {
-      setBgAiOption(AIBgKey);
-    } else {
-      setBgAiOption(null);
-    }
-
     setFilterOption(null);
-  }, [isOpen, value, recommendedStyle, AIBgKey]);
+  }, [isOpen, value, recommendedStyle]);
 
   // 칩 클릭 핸들러
   const handleSelectStyle = (option) => {
@@ -95,13 +87,13 @@ export default function CameraStyleOptionSheet({
   // 배경 AI 변경에서 이미지 선택
   const handleBgOptionClick = (key) => {
     setSelectedStyle("배경 AI 변경");
-    setBgAiOption(key); // 나중에 BgPrompts[key]로 변환
+    setBgAiOption(key);
   };
 
   // 이미지 필터에서 이미지 선택
   const handleFilterClick = (key) => {
     setSelectedStyle("이미지 필터");
-    setFilterOption(key); // 그대로 filter 값으로 전달
+    setFilterOption(key);
   };
 
   const handleSave = () => {

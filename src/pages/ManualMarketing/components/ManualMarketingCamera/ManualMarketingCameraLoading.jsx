@@ -91,7 +91,7 @@ const ManualMarketingCameraLoading = () => {
           res.copyright = `제목 : ${res.event_title ?? ""} 내용 : ${res.copyright ?? ""}`;
         }
         timers.push(setTimeout(() => {
-          navigate("/manual/marketing/camera/result", {
+          navigate("/manual/marketing/gallery/result", {
             state: {
               state: res,
               data: data.data,

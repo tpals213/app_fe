@@ -45,6 +45,19 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
 
   const swiperRef = useRef(null);
 
+  // 템플릿 박스 크기 기록
+  const templateBoxRef = useRef(null);
+  const [templateBoxSize, setTemplateBoxSize] = useState(null);
+
+  useEffect(() => {
+    if (!templateBoxRef.current) return;
+    const rect = templateBoxRef.current.getBoundingClientRect();
+    setTemplateBoxSize({
+      width: rect.width,
+      height: rect.height,
+    });
+  }, [templates.length]);
+
   // 체크박스
   // const fileInputRef = useRef(null);
   // const [selectedIcon, setSelectedIcon] = useState(null);
@@ -72,7 +85,7 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
         const templateModules = [];
         for (let i = 1; i <= 10; i++) {
           if (folderTitle === "intro" && folderUseOption === "4to7" && (i === 1 || i === 3)) continue; // template_intro_4to7_1, 3 템플릿은 제외
-          if (folderTitle === "event" && folderUseOption === "1to1" && (i === 1 )) continue;
+          if (folderTitle === "event" && folderUseOption === "1to1" && (i === 1)) continue;
           try {
             const module = await import(`../../../../pages/Ads/template/${folderTitle}/${folderUseOption}/Template${i}.jsx`);
             templateModules.push({ id: i, Component: module.default });
@@ -99,7 +112,7 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
     const s = swiperRef.current;
     const total = templates.length + 1;      // 템플릿 N + 원본 1
     const real = s.realIndex % total;        // loop와 무관한 실제 인덱스
-    const isOriginal = real === templates.length; 
+    const isOriginal = real === templates.length;
     const id = isOriginal ? 0 : templates[real]?.id;
     handleImageClick(id);
   }, [templates]); // templates 로드 완료 시 1회 보정
@@ -269,12 +282,12 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
           // ✅ 기존 방식 유지: html-to-image → toCanvas
           // (필요하면 transform scale(2) 같은 옵션은 제거하고 pixelRatio 사용)
           const canvas = await toCanvas(templateElement, {
-            width: templateElement.offsetWidth * 2, 
-            height: templateElement.offsetHeight * 2, 
-            style: { 
-              transform: "scale(2)", 
-              transformOrigin: "top left", 
-            }, 
+            width: templateElement.offsetWidth * 2,
+            height: templateElement.offsetHeight * 2,
+            style: {
+              transform: "scale(2)",
+              transformOrigin: "top left",
+            },
             cacheBust: true,
             // style: { /* transform 제거 권장 */ },
           });
@@ -340,7 +353,7 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
         onAfterInit={(s) => {
           const total = templates.length + 1;      // 템플릿 N + 원본 1
           const real = s.realIndex % total;        // loop와 무관한 실제 인덱스
-          const isOriginal = real === templates.length; 
+          const isOriginal = real === templates.length;
           const id = isOriginal ? 0 : templates[real]?.id;
           handleImageClick(id);
         }}
@@ -362,19 +375,37 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
           handleImageClick(id); // ✅ 자동 실행
         }} //onSlideChange 추가됨
         slidesPerView={"auto"}
-        // centeredSlides={true}
-        // spaceBetween={30}
+      // centeredSlides={true}
+      // spaceBetween={30}
       >
         {/* 동적 템플릿 */}
-        {templates.map(({ id, Component }) => (
-          <SwiperSlide key={id} data-kind="template" data-tplid={id} className="flex justify-center">
-            <div id={`template_${folderTitle}_${folderUseOption}_${id}`} className="flex justify-center items-center relative pt-4 pb-4" onClick={() => handleImageClick(id)}>
-              <Component imageUrl={imageTemplateList[0]} text={content} storeName={storeName} roadName={roadName} weather={weather} tag={tag} weekday={weekday} />
+        {templates.map(({ id, Component }, idx) => (
+          <SwiperSlide
+            key={id}
+            data-kind="template"
+            data-tplid={id}
+            className="flex justify-center"
+          >
+            <div
+              ref={idx === 0 ? templateBoxRef : null}   // 첫 템플릿 박스에 ref
+              id={`template_${folderTitle}_${folderUseOption}_${id}`}
+              className="flex justify-center items-center relative pt-4 pb-4"
+              onClick={() => handleImageClick(id)}
+            >
+              <Component
+                imageUrl={imageTemplateList[0]}
+                text={content}
+                storeName={storeName}
+                roadName={roadName}
+                weather={weather}
+                tag={tag}
+                weekday={weekday}
+              />
               <div
                 className="absolute top-8 right-3 flex justify-center items-center cursor-pointer z-10"
                 onClick={(e) => {
                   e.stopPropagation();
-                  handleSaveClick(id); // ✅ 팝업 먼저 띄움
+                  handleSaveClick(id); // 팝업 먼저 띄움
                 }}
               >
                 <div className="flex items-center justify-center w-[24px] h-[24px] rounded-full bg-surface-light-primary">
@@ -407,15 +438,37 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
 
         {/* 원본 이미지 */}
         {/* <SwiperSlide key={0}> */}
-        <SwiperSlide  key="original" data-kind="original" data-tplid="0" className="flex justify-center">
-          {/* <div className="flex justify-center items-center relative pt-4 pb-4" onClick={() => handleImageClick(0)}> */}
-          <div className="flex justify-center items-center relative pt-4 pb-4">
-            <img src={imageTemplateList[0]} alt="원본" className="max-w-full object-cover" />
+        <SwiperSlide
+          key="original"
+          data-kind="original"
+          data-tplid="0"
+          className="flex justify-center"
+        >
+          <div
+            className="flex justify-center items-center relative pt-4 pb-4"
+            // 템플릿 박스와 동일한 크기로 고정
+            style={
+              templateBoxSize
+                ? {
+                  width: templateBoxSize.width,
+                  height: templateBoxSize.height,
+                }
+                : undefined
+            }
+          >
+            <div className="relative w-full h-full overflow-hidden flex items-center justify-center bg-surface-light-subtle rounded-[12px]">
+              <img
+                src={imageTemplateList[0]}
+                alt="원본"
+                className="max-w-full max-h-full object-contain"
+              />
+            </div>
+
             <div
               className="absolute top-8 right-3 flex justify-center items-center cursor-pointer z-10"
               onClick={(e) => {
                 e.stopPropagation();
-                handleSaveClick(0); // ✅ 팝업 먼저 띄움
+                handleSaveClick(0);
               }}
             >
               <div className="flex items-center justify-center w-[24px] h-[24px] rounded-full bg-surface-light-primary">
@@ -426,22 +479,9 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
                 )}
               </div>
             </div>
-
-            {/* <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 flex justify-center items-center cursor-pointer w-16 h-16">
-              <img src={checkImages.includes(0) ? require("../../../../assets/image/icon/check_icon.png") : require("../../../../assets/image/icon/non_check_icon.png")} alt={checkImages.includes(0) ? "Checked" : "Non-checked"} className="w-full h-full" />
-            </div> */}
-
-            {/* 외부 체크박스에 의해 LuTicketPlus 표시 */}
-            {/* {checkedBox && (
-              <div className="absolute bottom-11 right-5 flex items-center justify-center">
-                <img src={require("../../../../assets/image/icon/coupon.png")}
-                  alt="쿠폰"
-                  className="w-16 h-16"
-                />
-            </div>
-            )} */}
           </div>
         </SwiperSlide>
+
       </Swiper>
 
       {/* 페이지네이션 */}
