@@ -162,6 +162,7 @@ export default function ManualMarketingGallery() {
         <Chip chip="a" status="disabled" badgeLabel="AI 추천" label="a (status = disabled, badgeLabel=AI 추천)" />
         <Chip chip="d" status="selected" label="d (status = selected)" />
         <Chip chip="d" status="disabled" label="d (status = disabled)" />
+        <Chip chip="e" label="입력" />
       </div>
 
       {/* 색상 사용 예시 */}

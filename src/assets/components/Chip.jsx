@@ -43,8 +43,18 @@ const CHIP_PRESET = {
         "bg-surface-light-primary-light border-border-primary text-text-primary text-c1",
       selected:
         "bg-surface-light-primary-light border-border-primary text-text-primary text-c1", //default
-      disabled:        
+      disabled:
         "bg-surface-light-white border-border-default text-text-disabled text-c2",
+    },
+    badgeMode: "none",
+  },
+
+  // 검정 칩 (배지 없음)
+  e: {
+    base: "inline-flex items-center gap-1 h-8 px-3 rounded-full border",
+    status: {
+      default:
+        "bg-surface-dark-absolute-dimmed_80 border-wite_absolute text-text-white-absolute text-c3",
     },
     badgeMode: "none",
   },
@@ -73,31 +83,31 @@ export function Chip({
   status = "default",
   label,
   badgeLabel,
-  allowBadge = true, // 칩이 optional인 경우에만 의미 있음
+  allowBadge = true,
   className = "",
   onClick,
+  style,
   ...props
 }) {
-  // const preset = CHIP_PRESET[chip] || CHIP_PRESET.a;
   const isDisabled = status === "disabled";
   const { baseClass, statusClass, badgeMode } = resolvePreset(chip, status);
 
   const showBadge =
-    badgeMode === "optional" && (allowBadge ?? true) && !!badgeLabel && !isDisabled; // ← && 사용
-    // badgeMode === "optional" && allowBadge && !!badgeLabel && !isDisabled;
-    // badgeMode !== "none" && !!badgeLabel && (allowBadge ?? true) & !isDisabled;
+    badgeMode === "optional" && (allowBadge ?? true) && !!badgeLabel && !isDisabled;
+
+  // chip 타입이 'e'일 때만 배경에 80% opacity 적용
+  const eBgStyle =
+    chip === "e"
+      ? { backgroundColor: "rgba(0, 0, 0, 0.8)" } // #000000, 80%
+      : {};
 
   return (
     <button
       type="button"
       disabled={isDisabled}
-      onClick={isDisabled ? undefined : onClick}  // ✅ 클릭 연결
-      className={cx(
-        baseClass,
-        statusClass,
-        // isDisabled ? "cursor-not-allowed" : "cursor-pointer",
-        className
-      )}
+      onClick={isDisabled ? undefined : onClick}
+      className={cx(baseClass, statusClass, className)}
+      style={{ ...style, ...eBgStyle }}
       {...props}
     >
       {showBadge && (

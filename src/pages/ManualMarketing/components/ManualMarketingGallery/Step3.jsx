@@ -11,6 +11,7 @@ import CameraStyleSelectSheet from "../../../Ads/components/BottomSheet/CameraSt
 import { HeaderIconLActionR } from "../../../../assets/components/HeaderGroup";
 import { Chip } from "../../../../assets/components/Chip";
 import arrowleft from "../../../../assets/icons/Arrow/left.svg";
+import bgPrompts from "../ManualMarketingCamera/components/detailComponents/bgPrompts";
 
 const ageMap = { "1": "10대", "2": "20대", "3": "30대", "4": "40대", "5": "50대", "6": "60대 이상" };
 const channelMap = { "1": "카카오톡", "2": "인스타 스토리", "3": "인스타그램", "6": "네이버 밴드" };
@@ -95,7 +96,7 @@ export default function Step3({
 
     // 4) 스타일
     patch.style = styleMap["9"];
-    patch.bg_prompt = ""
+    patch.bg_prompt = bgPrompts["cafe"] ?? ""
     patch.filter = "";
 
     if (Object.keys(patch).length > 0) {
@@ -213,7 +214,7 @@ export default function Step3({
         onClose={closeSheet}
         value={style}
         aiStyle={"배경 AI 변경"}
-        AIBgKey={style === "배경 AI 변경" && !data.bg_prompt ? "cafe" : null}
+        AIBgKey={style === "배경 AI 변경" && data.bg_prompt ? "cafe" : null}
         onConfirm={(value, bg_prompt, filter) => {
           setField("style", value);
           setField("bg_prompt", bg_prompt);

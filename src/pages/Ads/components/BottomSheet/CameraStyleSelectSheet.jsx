@@ -2,7 +2,7 @@ import React, { useEffect, useState, useMemo } from "react";
 import { BottomWithButton } from "../../../../assets/components/BottomSheetGroup";
 import { SplitRowQuarter } from "../../../../assets/components/ButtonGroup";
 import { Chip } from "../../../../assets/components/Chip";
-import elim from "../../../../assets/image/myPic/elim.png";
+import bgElim from "../../../../assets/image/myPic/bgElim.png";
 import Cafe from "../../../../assets/image/bgExImage/cafe.png";
 import Clothes from "../../../../assets/image/bgExImage/clothes.png";
 import Hair from "../../../../assets/image/bgExImage/hair.png";
@@ -133,10 +133,15 @@ export default function CameraStyleOptionSheet({
         <div className="space-y-[8px]">
           <div
             className={
-              "h-[410px] flex items-center justify-center rounded-[12px] bg-surface-light-subtle border-[2px] " +
+              "relative h-[410px] rounded-[12px] bg-surface-light-subtle border-[2px] flex items-center justify-center " +
               (isActive ? "border-border-primary" : "border-transparent")
             }
           >
+            {/* 상단 중앙 칩 */}
+            <div className="absolute top-3 left-1/2 -translate-x-1/2 z-10">
+              <Chip chip="e" label="원본 예시" />
+            </div>
+
             <img
               src={image}
               alt="원본 사용 예시"
@@ -153,12 +158,13 @@ export default function CameraStyleOptionSheet({
         <div className="space-y-[8px]">
           <div
             className={
-              "h-[410px] flex items-center justify-center rounded-[12px] bg-surface-light-subtle border-[2px] " +
+              "relative h-[410px] rounded-[12px] bg-surface-light-subtle border-[2px] flex items-center justify-center " +
               (isActive ? "border-border-primary" : "border-transparent")
             }
           >
+
             <img
-              src={elim}
+              src={bgElim}
               alt="배경 제거 예시"
               className="max-w-full max-h-full object-contain rounded-[12px]"
             />
@@ -166,6 +172,7 @@ export default function CameraStyleOptionSheet({
         </div>
       );
     }
+
 
     if (selectedStyle === "배경 AI 변경") {
       return (
@@ -262,7 +269,10 @@ export default function CameraStyleOptionSheet({
     >
       <div className="flex flex-col h-full">
         {/* Chip 영역 */}
-        <div className="flex overflow-x-auto space-x-[8px] pb-[16px] no-scrollbar cursor-grab active:cursor-grabbing">
+        <div
+          className="flex overflow-x-auto space-x-[8px] pb-[16px] no-scrollbar cursor-grab active:cursor-grabbing"
+          style={{ WebkitOverflowScrolling: "touch" }}
+        >
           {STYLE_OPTIONS.map((option) => {
             const isSelected = selectedStyle === option;
             const isReco = recommendedStyle === option;

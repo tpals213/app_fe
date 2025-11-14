@@ -6,6 +6,8 @@ import FlipNumbers from "react-flip-numbers";
 // import { loadKakaoSdk } from "../../../../hooks/loadKakaoSdk";
 import useStrictBackBlock from "../../../../bridges/useStrictBackBlock";
 
+const NEED_TOKEN_STYLES = ["배경 AI변경", "배경 AI 변경", "이미지 필터", "필터"];
+
 const ManualMarketingCameraLoading = () => {
   const location = useLocation();
   const data = location.state;
@@ -46,18 +48,13 @@ const ManualMarketingCameraLoading = () => {
       formData.append("bg_prompt", data.bg_prompt || ""); // 프롬프트가 있을 경우 저장
       formData.append("filter", data.filter || "") // 필터 index
       formData.append("category", data.category);
-      // formData.append("custom_menu", localStorage.getItem("customMenu"))
       formData.append("custom_menu", data.custom_menu);
       formData.append("register_tag", localStorage.getItem("registerTag"))
-      // 선택(있을 때만)
-      // 백엔드가 category를 필수로 받음: navigate 단계에서 넣어둔 data.category 우선, 없으면 detail_category_name
-      // formData.append("category", data.category ?? data.detail_category_name);
       formData.append("store_name", data.store_name);
       formData.append("road_name", data.road_name);
       formData.append("district_name", data.district_name);
       formData.append("main", data.main);
       formData.append("temp", data.temp);
-      // formData.append("custom_text", data.customText || "");
 
       const userCopy = typeof data.customText === "string" ? data.customText : "";
       formData.append("custom_text", userCopy);
@@ -75,7 +72,7 @@ const ManualMarketingCameraLoading = () => {
         const MIN_DISPLAY_TIME = 3000;
         const remaining = elapsed < MIN_DISPLAY_TIME ? MIN_DISPLAY_TIME - elapsed : 0;
 
-        if ((style === "배경 AI변경" || style === "필터") && response.status === 200) {
+        if (NEED_TOKEN_STYLES.includes(style) && response.status === 200) {
           try {
             await deductToken(token);
           } catch (err) {
@@ -111,7 +108,7 @@ const ManualMarketingCameraLoading = () => {
     };
 
     const tokenRun = async () => {
-      if (style === "배경 AI변경" || style === "필터") {
+      if (NEED_TOKEN_STYLES.includes(style)) {
         try {
           const total = await fetchTokenInfo();
           if (!Number.isFinite(total) || total <= 0) {
@@ -169,7 +166,7 @@ const ManualMarketingCameraLoading = () => {
 
   useStrictBackBlock(true);
 
-  // ✅ 정상적인 return JSX
+  // 정상적인 return JSX
   return (
     <div className="fixed inset-0 bg-white z-50 flex flex-col justify-center items-center">
       <div className="text-5xl text-purple-500 pb-8 animate-bounce">
@@ -177,14 +174,14 @@ const ManualMarketingCameraLoading = () => {
           <path d="M10 0C4.5 0 0 4.5 0 10s4.5 10 10 10 10-4.5 10-10S15.5 0 10 0z" />
         </svg>
       </div>
-      {(style === "배경 AI변경" || style === "필터") ? (
+      {NEED_TOKEN_STYLES.includes(style) ? (
         <p className="text-center font-bold text-lg pb-2">토큰 1개가 소모됩니다.</p>
       ) : (
         <p className="text-center font-bold text-lg pb-2">{style}에는 토큰이 소모되지 않습니다.</p>
 
       )}
       <div className="text-center text-sm text-gray-500 pb-4">
-        {(style === "배경 AI변경" || style === "필터") && (
+        {NEED_TOKEN_STYLES.includes(style) && (
           <>
             잔여 토큰
             <div className="pt-2">

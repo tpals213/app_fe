@@ -46,6 +46,7 @@ const ageMap = {
 const platformFromChannel = (ch) => {
     switch ((ch || "").trim()) {
         case "인스타그램": return "INSTAGRAM";
+        case "인스타 게시물": return "INSTAGRAM";
         case "인스타 스토리": return "INSTAGRAM_STORIES";
         case "카카오톡": return "KAKAO";
         case "네이버밴드": return "BAND"
@@ -70,6 +71,7 @@ const ManualMarketingCameraResult = () => {
         카카오톡: 1,
         "인스타 스토리": 2,
         인스타그램: 3,
+        "인스타 게시물": 3,
         블로그: 4,
         네이버밴드 : 6,
         "X(트위터)": 7
