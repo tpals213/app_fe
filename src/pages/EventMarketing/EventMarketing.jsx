@@ -1,124 +1,70 @@
 import React, { useState } from "react";
-import Event1 from "./components/Event1";
-import Event2 from "./components/Event2";
-import Event3 from "./components/Event3";
-import Event4 from "./components/Event4";
-import Event5 from "./components/Event5";
-import { useLocation } from "react-router-dom";
-// import axios from "axios";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+import event from "../../assets/image/evnet/evnet.svg";
+import shine from "../../assets/image/evnet/Shines.svg";
+import calender from "../../assets/image/evnet/calendar.svg";
+import arrowleft from "../../assets/icons/Arrow/left.svg";
+import { HeaderIconL } from "../../assets/components/HeaderGroup";
+
 
 const EventMarketing = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const data = location.state;
+  const storeBusinessNumber = data.store_business_number;
 
-    const navigate = useNavigate();
-    const [step, setStep] = useState(1);
-    const [formData, setFormData] = useState({
-        category: "",
-        age: "",
-        channel: "",
-        subChannel: "",
-        theme: "이벤트",
-        customMenu: "",
-        customText: "",
-        prompt : "",
-        style : ""
-    });
-
-    const updateFormData = (newData) => {
-        setFormData((prev) => ({ ...prev, ...newData }));
+  const redirectGallery = () => {
+    navigate(`/event/marketing/gallery`, { state: data });
     };
 
-    const goNext = () => setStep((prev) => Math.min(prev + 1, 5));
-    const goBack = () => setStep((prev) => Math.max(prev - 1, 1));
+  const redirectAI = () => {
+    navigate(`/event/marketing/ai`, { state: { data } });
+  };
 
-    const location = useLocation();
-    const data = location.state;
-    
-    const aiChannel = localStorage.getItem("aiChannel") || "1";
-    const aiAge = localStorage.getItem("aiAge") || "3";
-    // const aiStyle = localStorage.getItem("aiStyle") || "1";
-    const userMenu = localStorage.getItem("customMenu")
-
-    const storeBusinessNumber = data.store_business_number;
-
-    const navHome = () => {
+  const onHome = () => {
         navigate("/ads/main", { state: { storeBusinessNumber } });
-    };
-
-    const manualData = {
-        ...formData,
-        store_name : data.store_name,
-        road_name : data.road_name,
-        district_name: data.district_name,
-        detail_category_name : data.detail_category_name,
-        store_business_number: data.store_business_number,
-        main: data.main,
-        temp: data.temp,
-        theme: "이벤트",
-        // aiRec: aiRec
     }
 
-    // // 최종 로딩창으로 넘기기
-    // const handleNewAdCreation = () => {
-    //     navigate(`/manual/marketing/ai/loading`, { state: manualData });
-    // };
+  return (
+    <div className="min-h-screen">
+      <HeaderIconL
+        title="이벤트 만들기"
+        icon={arrowleft}
+        onIconClick={onHome}
+      />
 
-
-    return (
-        <div className="w-full h-screen bg-white">
-            {step === 1 && (
-                <Event1
-                    data={formData}
-                    updateData={updateFormData}
-                    userMenu={userMenu}
-                    onNext={goNext}
-                    onHome={navHome}
-                />
-            )}
-
-            {step === 2 && (
-                <Event2
-                    data={formData}
-                    exData={data}
-                    updateData={updateFormData}
-                    onBack={goBack}
-                    onNext={goNext}
-                    onHome={navHome}
-                />
-            )}
-
-            {step === 3 && (
-                <Event3
-                    data={formData}
-                    updateData={updateFormData}
-                    aiAge = {aiAge}
-                    onNext={goNext}
-                    onBack={goBack}
-                    onHome={navHome}
-                />
-            )}
-            {step === 4 && (
-                <Event4
-                    data={formData}
-                    updateData={updateFormData}
-                    aiChannel={aiChannel}
-                    onNext={goNext}
-                    onBack={goBack}
-                    onHome={navHome}
-                />
-            )}
-
-            {step === 5 && (
-                <Event5
-                    data={manualData}
-                    // data={formData}
-                    // exData={data}
-                    // updateData={updateFormData}
-                    onHome={navHome}
-                />
-            )}
+      <div className="pt-[40px] items-center flex flex-col">
+        <img src={event} alt="이벤트" className="pb-[20px]"/>
+        <div className="pt-[8px] text-center">
+          <p className="text-b1 text-text-subtler">홍보용, 포스트용</p>
+          <p className="text-t2 text-text-default"><span className="text-text-primary">가게 홍보 이벤트</span>를 만들어봐요</p>
         </div>
-    );
+      </div>
+
+      <div className="grid grid-cols-2 pt-[40px] justify-center gap-[12px] px-[12px]">
+        <button className="bg-surface-light-subtle rounded-[16px] px-[12px] flex flex-col items-center" onClick={redirectGallery}>
+            <img src={calender} alt="캘린더" className="pt-[16px]" />
+            <div className="py-[16px] text-center text-t4 text-text-subtle">내 사진 사용하기</div>
+        </button>
+        <button className="bg-surface-light-subtle rounded-[16px] px-[12px] flex flex-col items-center" onClick={redirectAI}>
+            <img src={shine} alt="shine" className="pt-[16px]" />
+            <div className="py-[16px] text-center text-t4 text-text-subtle">AI로 만들기</div>
+        </button>
+          
+          <div className="pt-[32px] text-c2 text-text-subtler text-center">
+            <span className="text-c1">내가 가지고 있는 사진</span><br />또는<br />
+            <span className="text-c1">지금 촬영한 사진</span>으로<br />
+            홍보용 이미지 만들기
+          </div>
+          <div className="pt-[32px] text-c2 text-text-subtler text-center">
+            <span className="text-c1">AI 자동 추천</span><br />또는<br />
+            <span className="text-c1">내가 선택한 옵션</span>으로<br />
+            홍보용 이미지 만들기
+          </div>
+      </div>
+      
+    </div>
+  );
 };
 
 export default EventMarketing;

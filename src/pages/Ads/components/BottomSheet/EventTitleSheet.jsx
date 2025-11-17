@@ -1,0 +1,218 @@
+import React, { useEffect, useMemo, useState } from "react";
+import axios from "axios";
+import BottomSheet from "../../../AutoMarketing/components/detailComponents/BottomSheet/BottomSheet";
+import { SplitRowQuarter } from "../../../../assets/components/ButtonGroup";
+import { Chip } from "../../../../assets/components/Chip";
+import ClearTextArea from "../../../CommonComponents/ClearTextArea";
+import trash from "../../../../assets/icons/System/delete.svg";
+
+const THEME_OPTIONS = ["매장홍보", "상품소개", "이벤트"];
+
+// ── helpers ─────────────────────────────────────────────
+const norm = (s = "") => String(s).trim().replace(/\s+/g, "").toLowerCase();
+const sanitize = (x) => {
+  const s = String(x ?? "").trim();
+  return s === "" || s === "null" || s === "undefined" ? "" : s;
+};
+// "1|2|3" 또는 라벨 → 정확 라벨
+function mapAiToTheme(val) {
+  if (val == null) return null;
+  const s = String(val).trim();
+  const byCode = { "1": "매장홍보", "2": "상품소개", "3": "이벤트" };
+  if (byCode[s]) return byCode[s];
+  const hit = THEME_OPTIONS.find((t) => norm(t) === norm(s));
+  return hit || null;
+}
+
+// 안내문
+function GuidanceByTheme({ theme }) {
+  const COPY = {
+    이벤트: {
+      title: "이벤트 내용(선택 작성)",
+      required: false,
+      hint: "진행중인 이벤트를 작성해주세요.",
+    },
+    default: {
+      title: "광고 내용",
+      required: false,
+      hint: "위치/편의/특징을 작성해주세요.",
+    },
+  };
+  const item = COPY[theme] ?? COPY.default;
+  return (
+    <div className="flex flex-col gap-[8px]">
+      <p className="text-t4 text-text-default">
+        {item.title}
+        {item.required && (
+          <span className="text-text-danger"> (필수 작성)</span>
+        )}
+      </p>
+      <p className="text-b1 text-text-subtler">{item.hint}</p>
+    </div>
+  );
+}
+
+/**
+ * props
+ * - isOpen, onClose
+ * - value, detailValue
+ * - aiTitle, aiReco
+ * - data, exData, updateData
+ * - onConfirm({ theme, customText })
+ */
+export default function EventTitleSheet({
+  isOpen,
+  onClose,
+  value,
+  detailValue,
+  aiTitle,
+  aiReco,
+  data,
+  exData,
+  updateData,
+  onConfirm,
+}) {
+  // 🔹 AgeSelectSheet처럼: AI 추천값 계산 (props 기반)
+  const recommendedTheme = useMemo(
+    () => mapAiToTheme(sanitize(aiTitle)) || mapAiToTheme(sanitize(aiReco)),
+    [aiTitle, aiReco]
+  );
+
+  // 시트 내부에서만 쓰는 선택값 / 텍스트
+  const [selectedTheme, setSelectedTheme] = useState("");
+  const [customText, setCustomText] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+
+  // 🔹 시트가 열릴 때: value 우선 → 없으면 AI 추천 → 없으면 ""
+  //   (AgeSelectSheet와 동일한 우선순위)
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const raw = sanitize(value);
+    const explicit = mapAiToTheme(raw) || raw; // 숫자/라벨 모두 허용
+    const exists =
+      !!explicit && THEME_OPTIONS.some((t) => norm(t) === norm(explicit));
+
+    const initial = exists
+      ? THEME_OPTIONS.find((t) => norm(t) === norm(explicit)) || ""
+      : recommendedTheme || "";
+
+    setSelectedTheme(initial);
+    setCustomText(detailValue ?? "");
+    setIsLoading(false);
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen]);
+
+
+  // const isValid =
+  //   !!selectedTheme &&
+  //   (selectedTheme !== "상품소개" || (customText && customText.trim() !== ""));
+
+  const handleSave = () => {
+    // if (!isValid) return;
+    onConfirm?.({ theme: selectedTheme, customText });
+    onClose?.();
+  };
+
+  // AI 자동 생성 (data.theme 기반 + updateData로 반영)
+  const genMarketingCopy = async () => {
+    const themeToUse = selectedTheme || data?.theme;
+    if (!themeToUse) {
+      alert("주제를 선택해 주세요.");
+      return;
+    }
+    // 부모에 theme이 없다면 먼저 동기화 (복사 생성 편의를 위해 유지)
+    if (!data?.theme) {
+      updateData?.({ theme: themeToUse });
+    }
+
+    setIsLoading(true);
+    try {
+      const response = await axios.post(
+        `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/event/gen/copy`,
+        {
+          store_name: localStorage.getItem("storeName") || "",
+          main: exData?.main,
+          road_name: localStorage.getItem("roadName") || "",
+          category: data?.category || data?.customMenu,
+          temp: exData?.temp,
+          theme: themeToUse,
+        },
+        { headers: { "Content-Type": "application/json" } }
+      );
+      const text = response?.data?.copyright ?? "";
+      setCustomText(text);
+    } catch (error) {
+      console.error("자동화 광고 생성 중 오류:", error);
+      alert("광고 생성에 실패했습니다. 다시 시도해주세요.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <BottomSheet isOpen={isOpen} onClose={onClose} height="h-[92%]">
+      <div className="pb-[96px]">
+        {/* 헤더 */}
+        <div className="pb-[12px] flex flex-col gap-[8px]">
+          <h2 className="text-t2 text-text-default">이벤트 내용</h2>
+          <div className="text-b1 text-text-subtler">이벤트 내용을 작성해주세요.</div>
+        </div>
+
+
+        {/* 안내 + 입력 + 작은 'AI 자동 생성' 버튼 */}
+        <div className="mt-[20px] flex flex-col gap-[12px]">
+          <div className="flex items-center justify-between">
+            <GuidanceByTheme theme={selectedTheme || "default"} />
+            <Chip
+              chip="d"
+              label="AI 자동 생성"
+              onClick={isLoading ? undefined : genMarketingCopy}
+            />
+          </div>
+
+          <ClearTextArea
+            maxLength={100}
+            rows={5}
+            placeholder="텍스트를 입력해주세요"
+            value={customText}
+            onChange={(e) => {
+              setCustomText(e.target.value);
+            }}
+          />
+
+          {/* 전체 삭제 + 카운트 */}
+          <div className="flex items-center justify-between pt-[6px]">
+            <button
+              type="button"
+              className="inline-flex items-center gap-1 whitespace-nowrap disabled:opacity-50"
+              onClick={() => {
+                setCustomText("");
+              }}
+              disabled={!customText}
+            >
+              <img src={trash} alt="삭제" />
+              <span className="text-b2 text-text-danger">전체 삭제</span>
+            </button>
+            <div className="text-b2 text-text-subtler">
+              {(customText || "").length} / 100자 이내
+            </div>
+          </div>
+        </div>
+
+        {/* 하단 버튼 */}
+        <div className="fixed bottom-0 left-0 right-0">
+          <SplitRowQuarter
+            leftText="닫기"
+            onLeft={onClose}
+            rightType="fill"
+            rightText="저장"
+            onRight={handleSave}
+            // rightDisabled={!isValid}
+          />
+        </div>
+      </div>
+    </BottomSheet>
+  );
+}

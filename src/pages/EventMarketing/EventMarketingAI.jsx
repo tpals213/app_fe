@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
-import EventMarketingAIStyle from "./components/EventMarketingAIStyle";
+import EventAI1 from "./components/EventAI1";
+import EventAI2 from "./components/EventAI2";
 import { useLocation } from "react-router-dom";
 // import axios from "axios";
 import { useNavigate } from "react-router-dom";
@@ -8,12 +9,14 @@ import { useNavigate } from "react-router-dom";
 const EventMarketingAI = () => {
 
     const navigate = useNavigate();
+    const [step, setStep] = useState(1);
     const [formData, setFormData] = useState({
         category: "",
+        district_name: "",
         age: "",
         channel: "",
         subChannel: "",
-        theme: "",
+        theme: "이벤트",
         customMenu: "",
         customText: "",
         prompt : "",
@@ -24,10 +27,18 @@ const EventMarketingAI = () => {
         setFormData((prev) => ({ ...prev, ...newData }));
     };
 
+    const goNext = () => setStep((prev) => Math.min(prev + 1, 5));
+    const goBack = () => setStep((prev) => Math.max(prev - 1, 1));
 
     const location = useLocation();
     const data = location.state.data;
-    const aiStyle = localStorage.getItem("aiStyle") || "1";
+    
+    // const aiChannel = localStorage.getItem("aiChannel") || "1";
+    // const aiAge = localStorage.getItem("aiAge") || "3";
+    // const aiStyle = localStorage.getItem("aiStyle") || "1";
+    const userMenu = localStorage.getItem("customMenu")
+
+    // const storeBusinessNumber = data.store_business_number;
 
     useEffect(() => {
         if (data) {
@@ -47,6 +58,7 @@ const EventMarketingAI = () => {
         store_business_number: data.store_business_number,
         main: data.main,
         temp: data.temp,
+        theme: "이벤트",
         // aiRec: data.aiRec
     }
 
@@ -63,16 +75,26 @@ const EventMarketingAI = () => {
     return (
         <div className="w-full h-screen bg-white">
 
-            <EventMarketingAIStyle
-                data={formData}
-                exData={data}
-                updateData={updateFormData}
-                aiStyle={aiStyle}
-                onSubmit={() => {
-                    handleNewAdCreation()
-                }}
-                onHome={navHome}
-            />
+            {step === 1 && (
+                <EventAI1
+                    data={formData}
+                    updateData={updateFormData}
+                    userMenu={userMenu}
+                    onNext={goNext}
+                    onHome={navHome}
+                />
+            )}
+
+            {step === 2 && (
+                <EventAI2
+                    data={formData}
+                    exData={data}
+                    updateData={updateFormData}
+                    onBack={goBack}
+                    onHome={navHome}
+                    onNext={handleNewAdCreation}
+                />
+            )}
         </div>
     );
 };
