@@ -12,7 +12,7 @@ const Concierge = () => {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const [selectedIds, setSelectedIds] = useState([]); // 체크박스 선택용
-    const navigate = useNavigate(); 
+    const navigate = useNavigate();
 
     const lastFiltersRef = useRef({});
 
@@ -138,7 +138,21 @@ const Concierge = () => {
                 header: "신청일",
                 type: "date",
                 cellClassName: "text-xs text-neutral-500 align-top",
-                render: (v) => v || "-",
+                render: (v) => {
+                    if (!v) return "-";
+
+                    // "2025-11-14T07:23:16" 형태면 T 앞까지만 자르기
+                    if (typeof v === "string" && v.includes("T")) {
+                        return v.split("T")[0]; // 👉 "2025-11-14"
+                    }
+
+                    // 혹시 Date 객체나 다른 형식일 때 대비
+                    try {
+                        return new Date(v).toISOString().slice(0, 10);
+                    } catch {
+                        return v;
+                    }
+                },
             },
 
             // 2. 이름

@@ -120,37 +120,6 @@ const AdsHeader = ({ imageList, data }) => {
         navigate(`/manual/marketing/ai`, { state: data })
     };
 
-    const handleTabChange = async () => {
-        try {
-            const payload = {
-                store_business_id: data.store_business_number,
-            };
-
-            const response = await axios.post(
-                `${process.env.REACT_APP_FASTAPI_REPORT_URL}/report/get/store/uuid`,
-                payload,
-                {
-                    headers: { "Content-Type": "application/json" },
-                }
-            );
-
-            const { uuid } = response.data
-            const REPORT_PATH = `/wizmarket/report/${encodeURIComponent(uuid)}`;
-            const REPORT_URL = `${process.env.REACT_APP_REPORT}${REPORT_PATH}?uuid=${encodeURIComponent(uuid)}`;
-            // // ✅ Android WebView 환경이면 native로 열기 요청
-            // if (window.Android?.openExternalLink) {
-            //     window.Android.openExternalLink(REPORT_URL);
-            // } else {
-            //     // ✅ 일반 브라우저 환경
-            //     window.open(REPORT_URL, '_blank', 'noopener,noreferrer');
-            // }
-            navigate(`/inapp?url=${encodeURIComponent(REPORT_URL)}`);
-        } catch (error) {
-            console.error("리포트 열기 실패:", error);
-            alert("리포트 조회 중 오류가 발생했습니다.");
-        }
-    };
-
     return (
         <div className="relative w-full px-4">
             {/* Swiper 영역 */}
