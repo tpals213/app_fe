@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, useMemo } from "react";
 import BottomSheet from "../../../AutoMarketing/components/detailComponents/BottomSheet/BottomSheet";
+import { BottomWithButton } from "../../../../assets/components/BottomSheetGroup";
 import { SplitRowQuarter } from "../../../../assets/components/ButtonGroup";
 import { Badge } from "../../../../assets/components/Badge";
 import radio_checked from "../../../../assets/icons/Select/radio_checked.svg"
@@ -80,24 +81,32 @@ export default function AgeSelectSheet({
   };
 
   return (
-    <BottomSheet
+    <BottomWithButton
       isOpen={isOpen}
       onClose={handleClose}
-      // BottomSheet 자체 title은 비워두고 안쪽 커스텀 헤더 사용해도 되고,
-      // 일단 명시적으로 설정
       title="홍보 고객"
+      subtitle="어떤 고객에게 홍보하고 싶나요?"
+      height={"h-[532px]"}
+      onSubmit={handleSave}
+      buttonLabel="저장"
+      buttonDisabled={!selectedAge}
+      // 하단 버튼을 SplitRowQuarter로 커스터마이즈
+      renderButton={({ onClick, disabled }) => (
+        <SplitRowQuarter
+          leftText="닫기"
+          onLeft={handleClose}
+          rightType="fill"
+          rightText="저장"
+          onRight={onClick}
+          rightDisabled={disabled}
+        />
+      )}
     >
-      <div className="p-[8px]">
-        {/* 상단 설명 */}
-        <div className="flex flex-col gap-[8px]">
-          <p className="text-t2 text-text-default">홍보 고객</p>
-          <p className="text-b1 text-text-subtler">
-            어떤 고객에게 홍보하고 싶나요?
-          </p>
-        </div>
+      {/* 본문 내용 */}
+      <div className="flex flex-col pb-[8px]">
 
         {/* 연령 옵션 리스트 */}
-        <div className="flex flex-col gap-[8px] pt-[24px]">
+        <div className="flex flex-col gap-[8px]">
           {AGE_OPTIONS.map((age) => {
             const isSelected = selectedAge === age;
             const isReco = recommendedAge === age;
@@ -117,7 +126,10 @@ export default function AgeSelectSheet({
                 {/* 라디오 + 라벨 */}
                 <div className="flex items-center gap-3">
                   <span>
-                    <img src={isSelected ? radio_checked : radio_unchecked} alt="radio" />
+                    <img
+                      src={isSelected ? radio_checked : radio_unchecked}
+                      alt="radio"
+                    />
                   </span>
                   <span
                     className={
@@ -131,24 +143,13 @@ export default function AgeSelectSheet({
                     <Badge className="flex">
                       AI 추천
                     </Badge>
-                  )}                
+                  )}
                 </div>
               </button>
             );
           })}
         </div>
-
-        {/* 하단 버튼 영역 */}
-        <div className="fixed bottom-0 left-0 right-0">          
-          <SplitRowQuarter
-            leftText="닫기"
-            onLeft={handleClose}
-            rightType="fill"
-            rightText="저장"
-            onRight={handleSave}
-          />
-        </div>
       </div>
-    </BottomSheet>
+    </BottomWithButton>
   );
 }
