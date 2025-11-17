@@ -200,6 +200,7 @@ export default function Step1({
         onRight={handleNext}
         leftType="border"
         rightType={canGoNext ? "fill" : "gray"}
+        rightDisabled={!canGoNext}
       />
     </div>
   );

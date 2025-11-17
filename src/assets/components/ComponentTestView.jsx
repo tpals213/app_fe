@@ -299,12 +299,15 @@ export default function ManualMarketingGallery() {
           bottomType="border"
           bottomText="down"
           bottomLeftIcon={band_mini}
+          bottomDisabled={true}
         />
         <hr />
         <SplitRowHalf
           leftText="HalfSplit"
           onLeft={() => { alert("false") }}
-          rightText="otherHalf" />
+          rightText="otherHalf"
+          leftDisabled={true}
+        />
         <hr />
         <SplitRowQuarter
           leftType="border"
@@ -314,6 +317,7 @@ export default function ManualMarketingGallery() {
           rightType="fill"
           rightText="SplitRowQuarter"
           rightRightIcon={band_mini}
+          rightDisabled={true}
         />
       </div>
 

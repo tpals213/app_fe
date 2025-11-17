@@ -194,6 +194,8 @@ export function TwinColumn({
   topRightIcon,
   bottomLeftIcon,
   bottomRightIcon,
+  topDisabled,
+  bottomDisabled,
 }) {
   const bottomIsEmpty = bottomType === "empty";
 
@@ -205,6 +207,7 @@ export function TwinColumn({
           onClick={onTop}
           left={topLeftIcon}
           right={topRightIcon}
+          disabled={topDisabled}
         >
           {topText}
         </Button>
@@ -214,6 +217,7 @@ export function TwinColumn({
           onClick={onBottom}
           left={bottomLeftIcon}
           right={bottomRightIcon}
+          disabled={bottomDisabled}
         >
           {bottomText}
         </Button>
@@ -234,6 +238,8 @@ export function SplitRowHalf({
   leftRightIcon,
   rightLeftIcon,
   rightRightIcon,
+  leftDisabled,
+  rightDisabled,
 }) {
   return (
     <ButtonFrame>
@@ -243,6 +249,7 @@ export function SplitRowHalf({
           onClick={onLeft}
           left={leftLeftIcon}
           right={leftRightIcon}
+          disabled={leftDisabled}
         >
           {leftText}
         </Button>
@@ -251,6 +258,7 @@ export function SplitRowHalf({
           onClick={onRight}
           left={rightLeftIcon}
           right={rightRightIcon}
+          disabled={rightDisabled}
         >
           {rightText}
         </Button>
@@ -274,6 +282,8 @@ export function SplitRowQuarter({
   leftRightIcon,
   rightLeftIcon,
   rightRightIcon,
+  leftDisabled,
+  rightDisabled,
 }) {
   return (
     <ButtonFrame>
@@ -284,6 +294,7 @@ export function SplitRowQuarter({
           onClick={onLeft}
           left={leftLeftIcon}
           right={leftRightIcon}
+          disabled={leftDisabled}
         >
           {leftText}
         </Button>
@@ -293,6 +304,7 @@ export function SplitRowQuarter({
           onClick={onRight}
           left={rightLeftIcon}
           right={rightRightIcon}
+          disabled={rightDisabled}
         >
           {rightText}
         </Button>
