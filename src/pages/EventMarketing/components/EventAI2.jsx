@@ -327,10 +327,10 @@ export default function EventAI2({
 
           <SelectCardWithSub
             label="이벤트 내용"
-            value={data.theme || ""}
+            value={data.theme === "이벤트" ? "" : data.theme || ""} 
             subLabel={data.customText || ""}
             subPlaceHolder="작성한 내용이 없습니다"
-            placeholder="주제 선택"
+            placeholder=" "
             onClick={() => openSheet("topic")}
           />
 

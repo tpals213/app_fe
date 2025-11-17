@@ -6,7 +6,7 @@ import {
 } from "../../../../assets/components/SelectGroup";
 import AgeSelectSheet from "../../../Ads/components/BottomSheet/AgeSelectSheet";
 import ChanneSelectSheet from "../../../Ads/components/BottomSheet/ChannelSelectSheet";
-import TitleSelectSheet from "../../../Ads/components/BottomSheet/TitleSelectSheet";
+import EventTitleSheet from "../../../Ads/components/BottomSheet/EventTitleSheet";
 import CameraStyleSelectSheet from "../../../Ads/components/BottomSheet/CameraStyleSelectSheet"
 import { HeaderIconLActionR } from "../../../../assets/components/HeaderGroup";
 import { Chip } from "../../../../assets/components/Chip";
@@ -15,7 +15,7 @@ import arrowleft from "../../../../assets/icons/Arrow/left.svg";
 
 const ageMap = { "1": "10대", "2": "20대", "3": "30대", "4": "40대", "5": "50대", "6": "60대 이상" };
 const channelMap = { "1": "카카오톡", "2": "인스타 스토리", "3": "인스타그램", "6": "네이버 밴드" };
-const themeMap = { "1": "매장홍보", "2": "상품소개", "3": "이벤트" };
+// const themeMap = {"3": "이벤트" };
 const styleMap = {
   "7": "원본 사용",
   "8": "배경 제거",
@@ -43,7 +43,7 @@ export default function Step3({
 
   const [activeSheet, setActiveSheet] = useState(null);
   const aiAge = ageMap[localStorage.getItem("aiAge")] || "대상고객";
-  const aiTitle = themeMap[localStorage.getItem("aiTitle")] || "맞춤주제";
+  const aiTitle = "이벤트";
   const aiChannel = channelMap[localStorage.getItem("aiChannel")] || "채널 선택";
   const imagePreview = image?.imagePreview;
 
@@ -59,7 +59,7 @@ export default function Step3({
       updateData({
         age: "",
         channel: "",
-        theme: "",
+        // theme: "",
         customText: "",
         style: "",
         bg_prompt: "",
@@ -145,11 +145,11 @@ export default function Step3({
           />
 
           <SelectCardWithSub
-            label="맞춤 주제"
+            label="이벤트 내용"
             subLabel={customText || ""}
             subPlaceholder="작성한 내용이 없습니다"
             value={theme}
-            placeholder="주제 선택"
+            placeholder=" "
             onClick={() => openSheet("theme")}
           />
 
@@ -193,7 +193,7 @@ export default function Step3({
       />
 
       {/* 주제 */}
-      <TitleSelectSheet
+      <EventTitleSheet
         isOpen={activeSheet === "theme"}
         onClose={closeSheet}
         value={theme}
