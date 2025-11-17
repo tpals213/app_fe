@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { SingleButton } from "../../../../assets/components/ButtonGroup";
 import {
   SelectCard,
@@ -11,7 +11,7 @@ import CameraStyleSelectSheet from "../../../Ads/components/BottomSheet/CameraSt
 import { HeaderIconLActionR } from "../../../../assets/components/HeaderGroup";
 import { Chip } from "../../../../assets/components/Chip";
 import arrowleft from "../../../../assets/icons/Arrow/left.svg";
-import bgPrompts from "../ManualMarketingCamera/components/detailComponents/bgPrompts";
+// import bgPrompts from "../ManualMarketingCamera/components/detailComponents/bgPrompts";
 
 const ageMap = { "1": "10대", "2": "20대", "3": "30대", "4": "40대", "5": "50대", "6": "60대 이상" };
 const channelMap = { "1": "카카오톡", "2": "인스타 스토리", "3": "인스타그램", "6": "네이버 밴드" };
@@ -42,6 +42,7 @@ export default function Step3({
   const ex = data;
 
   const [activeSheet, setActiveSheet] = useState(null);
+  const [initializedByAI, setInitializedByAI] = useState(false); // AI 기본 적용
   const aiAge = ageMap[localStorage.getItem("aiAge")] || "대상고객";
   const aiTitle = themeMap[localStorage.getItem("aiTitle")] || "맞춤주제";
   const aiChannel = channelMap[localStorage.getItem("aiChannel")] || "채널 선택";
@@ -49,6 +50,12 @@ export default function Step3({
 
   const openSheet = (type) => setActiveSheet(type);
   const closeSheet = () => setActiveSheet(null);
+
+  // AI 선택값으로 기본값 설정
+  const isAiApplied =
+    (!!aiAge && age === aiAge) ||
+    (!!aiChannel && channel === aiChannel) ||
+    (style === styleMap["7"]);
 
   const setField = (field, value) => {
     updateData && updateData({ [field]: value });
@@ -66,6 +73,7 @@ export default function Step3({
         filter: "",
       });
     setActiveSheet(null);
+    setInitializedByAI(true); // 초기화 후에는 AI 자동 적용 막기
   };
 
   const canGoNext = !!(age && channel && style);
@@ -76,7 +84,7 @@ export default function Step3({
   };
 
 
-  const handleAIAutoSelect = () => {
+  const handleAIAutoSelect = useCallback(() => {
     const patch = {};
 
     // 1) 연령
@@ -103,8 +111,23 @@ export default function Step3({
     if (Object.keys(patch).length > 0) {
       updateData && updateData(patch);
     }
-  };
+  }, [aiAge, aiChannel, aiTitle, updateData]);
 
+  // 🔹 처음 진입 시, 유저 선택이 없고 AI 값이 있으면 자동 적용
+  useEffect(() => {
+    if (initializedByAI) return;
+
+    const hasUserSelection = !!age || !!channel || !!style || !!theme;
+    const hasAI =
+      (aiAge && aiAge !== "대상고객") ||
+      (aiChannel && aiChannel !== "채널 선택") ||
+      (aiTitle && aiTitle !== "맞춤주제");
+
+    if (!hasUserSelection && hasAI) {
+      handleAIAutoSelect();
+      setInitializedByAI(true);
+    }
+  }, [initializedByAI, age, channel, style, theme, aiAge, aiChannel, aiTitle, handleAIAutoSelect]);
 
 
 
@@ -124,7 +147,8 @@ export default function Step3({
           <Chip
             chip="d"
             label="AI 자동 선택"
-            status="default"
+            // status="default"
+            status={isAiApplied ? "selected" : "default"}
             onClick={handleAIAutoSelect}
           />
         </div>
@@ -207,6 +231,7 @@ export default function Step3({
           setField("theme", theme);
           setField("customText", customText);
         }}
+        height="h-[702px]"
       />
 
 

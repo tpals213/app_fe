@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { SingleButton } from "../../../../assets/components/ButtonGroup";
 import {
   SelectCard,
@@ -42,6 +42,7 @@ export default function Step3({
   const ex = data;
 
   const [activeSheet, setActiveSheet] = useState(null);
+  const [initializedByAI, setInitializedByAI] = useState(false); // AI 기본 적용
   const aiAge = ageMap[localStorage.getItem("aiAge")] || "대상고객";
   const aiTitle = "이벤트";
   const aiChannel = channelMap[localStorage.getItem("aiChannel")] || "채널 선택";
@@ -49,6 +50,12 @@ export default function Step3({
 
   const openSheet = (type) => setActiveSheet(type);
   const closeSheet = () => setActiveSheet(null);
+
+  // AI 선택값으로 기본값 설정
+  const isAiApplied =
+    (!!aiAge && age === aiAge) ||
+    (!!aiChannel && channel === aiChannel) ||
+    (style === styleMap["7"]);
 
   const setField = (field, value) => {
     updateData && updateData({ [field]: value });
@@ -80,17 +87,17 @@ export default function Step3({
     const patch = {};
 
     // 1) 연령
-    if (aiAge) {
+    if (aiAge && aiAge !== "대상고객") {
       patch.age = aiAge
     }
 
     // 2) 채널
-    if (aiChannel) {
+    if (aiChannel && aiChannel !== "채널 선택") {
       patch.channel = aiChannel;
     }
 
     // 3) 주제(테마)
-    if (aiTitle) {
+    if (aiTitle && aiTitle !== "맞춤주제") {
       patch.theme = aiTitle;
     }
 
@@ -104,6 +111,19 @@ export default function Step3({
       updateData && updateData(patch);
     }
   };
+  
+  // 🔹 처음 진입 시, 유저 선택이 없고 AI 값이 있으면 자동 적용
+  useEffect(() => {
+    if (initializedByAI) return;
+
+    const hasUserSelection = !!age || !!channel || !!style;
+    const hasAI = !!aiAge || !!aiChannel || !!aiTitle;
+
+    if (!hasUserSelection && hasAI) {
+      handleAIAutoSelect();
+      setInitializedByAI(true);
+    }
+  }, [initializedByAI, age, channel, style, aiAge, aiChannel, aiTitle]);
 
 
 
@@ -124,7 +144,8 @@ export default function Step3({
           <Chip
             chip="d"
             label="AI 자동 선택"
-            status="default"
+            // status="default"
+            status={isAiApplied ? "selected" : "default"}
             onClick={handleAIAutoSelect}
           />
         </div>
@@ -148,7 +169,8 @@ export default function Step3({
             label="이벤트 내용"
             subLabel={customText || ""}
             subPlaceholder="작성한 내용이 없습니다"
-            value={theme}
+            // value={theme}
+            value={theme === "이벤트" ? "" : theme || ""}
             placeholder=" "
             onClick={() => openSheet("theme")}
           />

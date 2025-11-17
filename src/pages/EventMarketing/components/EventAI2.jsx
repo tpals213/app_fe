@@ -43,6 +43,7 @@ export default function EventAI2({
 }) {
   const { registerPageBackHandler } = useUIState();
   const { getImageList } = useImageListStore(); // 🔹 이미지 리스트 훅
+  const [initializedByAI, setInitializedByAI] = useState(false); // "기본값을 ai 선택값으로 설정" 기능
 
   // 하드웨어 뒤로가기 → step back
   useEffect(() => {
@@ -260,6 +261,35 @@ export default function EventAI2({
       updateData(patch);
     }
   };
+
+  // "기본값을 ai 선택값으로 설정" 기능
+  useEffect(() => {
+    if (initializedByAI) return;
+
+    const hasUserSelection =
+      !!data?.age || !!data?.channel || !!data?.style;
+
+    const hasAI =
+      aiAgeRaw != null ||
+      aiChannelRaw != null ||
+      aiTitleRaw != null ||
+      aiStyleRaw != null;
+
+    if (!hasUserSelection && hasAI) {
+      handleAIAutoSelect();
+      setInitializedByAI(true);
+    }
+  }, [
+    initializedByAI,
+    data?.age,
+    data?.channel,
+    data?.style,
+    aiAgeRaw,
+    aiChannelRaw,
+    aiTitleRaw,
+    aiStyleRaw,
+  ]);
+  
 
   const isChannelValid =
     !!channel && (channel !== "인스타그램" || !!subChannel);
