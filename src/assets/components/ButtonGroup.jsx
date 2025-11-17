@@ -45,11 +45,11 @@ export const ButtonBase = forwardRef(function ButtonBase(
       ref={ref}
       disabled={isOff}
       className={cx(
-        "inline-flex w-full items-center justify-center rounded-2xl transition-colors gap-1",
+        "inline-flex w-full items-center justify-center rounded-[16px] transition-colors gap-1",
         sizeMap[size],
         isOff ? "cursor-not-allowed" : "cursor-pointer",
         className,
-        isOff && "!bg-[var(--btn-disabled-fill)] !text-text-disabled !border-0"
+        isOff && "!bg-btn-disabled-fill !text-text-disabled !border-0"
       )}
       {...rest}
     >
@@ -313,3 +313,35 @@ export function SplitRowQuarter({
   );
 }
 
+
+/* ---------- 9) 패딩영역 없는 심플 버튼 ---------- */
+export const SimpleButton = forwardRef(function SimpleButton(
+  { className, left, right, disabled = false, children, ...rest },
+  ref
+) {
+  const isOff = disabled;
+
+  return (
+    <button
+      ref={ref}
+      disabled={isOff}
+      className={cx(
+        "inline-flex items-center justify-center gap-[4px]",
+        "h-[48px] px-[16px] py-[12px]",
+        "rounded-[12px] w-full",
+        "bg-surface-light-white",
+        isOff
+          ? "border border-border-subtle text-text-disabled text-b1 cursor-not-allowed"
+          : "border border-border-primary text-text-primary text-t4 cursor-pointer",
+        className
+      )}
+      {...rest}
+    >
+      {left && <span className="shrink-0">{renderAdornment(left)}</span>}
+      <span className="truncate">
+        {children}
+      </span>
+      {right && <span className="shrink-0">{renderAdornment(right)}</span>}
+    </button>
+  );
+});

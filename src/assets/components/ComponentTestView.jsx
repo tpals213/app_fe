@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import {
-  SingleButton, Button, FillButton, BorderButton, GrayButton,
+  SingleButton, SimpleButton, Button, FillButton, BorderButton, GrayButton,
   EmptyButton, ThinButton, TwinColumn, SplitRowHalf, SplitRowQuarter
 } from "./ButtonGroup";
 import {
@@ -264,7 +264,7 @@ export default function ManualMarketingGallery() {
       </div>
 
       {/* 버튼 예시 */}
-      <div className="space-y-1 p-3 border border-spacing-2 border-[#5950FF] rounded-2xl">
+      <div className="space-y-1 p-3 border border-spacing-2 border-btn-secondary-border rounded-2xl">
         <h2 className="text-t2">Button Group</h2>
         <Button
           type="fill"
@@ -278,6 +278,24 @@ export default function ManualMarketingGallery() {
         >
           SingleButton (type: fill, border, gray, empty)
         </SingleButton>
+        <div className="gap-3 flex">
+          <SimpleButton
+            disabled
+            onClick={() => alert("true")}
+          >
+            disabled simple
+          </SimpleButton>
+          <SimpleButton
+            onClick={() => alert("true")}
+          >
+            입력하세요
+          </SimpleButton>
+          <SimpleButton
+            onClick={() => alert("true")}
+          >
+            simple3
+          </SimpleButton>
+        </div>
         <FillButton>FillButton / Button type="fill"</FillButton>
         <hr />
         <BorderButton>BorderButton / Button type="border"</BorderButton>
