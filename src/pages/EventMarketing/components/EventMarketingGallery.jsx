@@ -1,285 +1,108 @@
-import React, { useRef, useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import clsx from "classnames";
-import ManualMarketingOptions from "../../ManualMarketing/components/ManualMarketingCamera/components/ManualMarketingCameraOptions";
-// import CameraChannelOptionSheet from "../../ManualMarketing/components/ManualMarketingCamera/components/CameraChannelOptionSheet"; // ✅ 추가
-// import CameraTitleOptionSheet from "../../ManualMarketing/components/ManualMarketingCamera/components/CameraTitleOptionSheet";
-// import CameraAgeOptionSheet from "../../ManualMarketing/components/ManualMarketingCamera/components/CameraAgeOptionSheet";
-import CameraStyleOptionSheet from "../../ManualMarketing/components/ManualMarketingCamera/components/CameraStyleOptionSheet";
-import BottomSheet from "../../AutoMarketing/components/detailComponents/BottomSheet/BottomSheet";
-// import axios from "axios";
-import { useLocation } from "react-router-dom";
-import { X } from "lucide-react";
+import React, { useState } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
+import Step1 from "./EventMarketingGallery/Step1";
+import Step2 from "./EventMarketingGallery/Step2";
+import Step3 from "./EventMarketingGallery/Step3";
 
-const EventMarketingGallery = () => {
+export default function Gallery() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const baseState = location.state || {};
 
-    useEffect(() => {
-        if (typeof window !== "undefined") {
-            if (window.Android?.openGallery) {
-                window.Android.openGallery(); // ✅ 안드로이드에서 갤러리 열기
-            } else if (fileInputRef.current) {
-                fileInputRef.current.click(); // ✅ 일반 브라우저용
-            }
-        }
-    }, []);
+  // 현재 스텝
+  const [step, setStep] = useState(1);
 
-    useEffect(() => {
-        if (typeof window !== "undefined") {
-            window.receiveCameraImage = function (dataUri) {
-                setImagePreview(dataUri);  // ✅ <img src={...} />
-                try {
-                    // ✅ base64 → Blob 변환
-                    const arr = dataUri.split(',');
-                    if (!arr[1]) throw new Error("base64 데이터 없음");
+  // Step1: 이미지 정보
+  const [imageState, setImageState] = useState({
+    imageFile: baseState.imageFile || null,
+    imagePreview:
+      baseState.imageDataUrl || baseState.imagePreview || null,
+    imageUri: baseState.imageUri || null,
+  });
 
-                    const mime = arr[0].match(/:(.*?);/)[1];
-                    const bstr = atob(arr[1]);  // ← 여기서 자주 실패함
+  // Step2, 3: 옵션 값
+  const userMenu = localStorage.getItem("customMenu")
+  const [optionState, setOptionState] = useState({
+    customMenu: baseState.custom_menu || "",
+    category: baseState.category || "",
+    age: "",
+    channel: "",
+    theme: "",
+    customText: "",
+    style: "",
+    bg_prompt: "",
+    filter: "",
+  });
 
-                    let n = bstr.length;
-                    const u8arr = new Uint8Array(n);
-                    while (n--) {
-                        u8arr[n] = bstr.charCodeAt(n);
-                    }
+  // console.log(optionState)
 
-                    const blob = new Blob([u8arr], { type: mime });
-                    const file = new File([blob], "captured.jpg", { type: mime });
-                    setImageFile(file);  // ✅ 다음 단계로 전달
+  // Step3에서 사용하는 updateData
+  const updateOptionState = (patch) =>
+    setOptionState((prev) => ({ ...prev, ...patch }));
 
-                } catch (err) {
-                    alert("❌ base64 처리 실패\n" + (err?.message || JSON.stringify(err)));
-                }
-            };
-        }
-    }, []);
+  // 최종 이동 (Step3 → 결과 페이지)
+  const goResult = () => {
+    navigate("/manual/marketing/camera/loading", {
+      replace: true,
+      state: {
+        // 이미지
+        imageFile: imageState.imageFile,
+        imageUri: imageState.imageUri,
+        // Step2 값
+        custom_menu: optionState.customMenu,
+        category: baseState?.detail_category_name,
+        // Step3 값
+        age: optionState.age,
+        channel: optionState.channel,
+        title: optionState.theme,
+        customText: optionState.customText,
+        style: optionState.style,
+        bg_prompt: optionState.bg_prompt,
+        filter: optionState.filter,
+        // 매장 정보
+        store_name: baseState?.store_name,
+        road_name: baseState?.road_name,
+        district_name: baseState?.district_name,
+        main: baseState?.main,
+        temp: baseState?.temp,
+        data: baseState,
 
+      },
+    });
+  };
 
-
-    const navigate = useNavigate();
-    const location = useLocation();
-    const data = location.state;
-    const fileInputRef = useRef();
-    const [imageFile, setImageFile] = useState(null); // ← 추가
-
-    // const [imagePreview, setImagePreview] = useState(SujiImage);
-    const [imagePreview, setImagePreview] = useState();
-    const [selectedChannel, setSelectedChannel] = useState("홍보채널");
-    const [selectedTitle, setSelectedTitle] = useState("맞춤주제")
-    const [selectedAge, setSelectedAge] = useState("대상고객")
-    const [selectedStyle, setSelectedStyle] = useState("스타일")
-    // const [aiStyle, setAiStyle] = useState("")
-    const [selectedBgPrompt, setSelectedBgPrompt] = useState("");
-    const [selectedFilter, setSelectedFilter] = useState("");
-
-    const [activeSheet, setActiveSheet] = useState(null); // ✅ "channel" | "age" | "title" 등
-
-    const [isLoading, setIsLoading] = useState(false)
-
-
-    const handleFileChange = (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-
-        setImageFile(file); // ← 파일 저장
-
-        const reader = new FileReader();
-        reader.onload = () => setImagePreview(reader.result);
-        reader.readAsDataURL(file);
-    };
-
-    const returnHome = () => {
-        navigate(`/ads/main`, { state: { storeBusinessNumber: data.store_business_number } });
-    }
-
-
-    useEffect(() => {
-        if (data) {
-            // 기본값 설정
-            if (data.age) setSelectedAge(data.age);
-            if (data.channel === "카카오톡") setSelectedChannel(data.channel);
-            else if (data.channel === "블로그") setSelectedChannel(data.channel)
-            else if (data.channel === "네이버밴드") setSelectedChannel(data.channel)
-            else if (data.subChannel === "스토리") setSelectedChannel("인스타 스토리");
-            else setSelectedChannel("인스타그램");
-
-            setSelectedTitle(data.theme);
-
-            // const styleMap = {
-            //     "7": "원본 사용",
-            //     "8": "배경만 제거",
-            //     "9": "배경 AI변경",
-            // };
-
-            // // 스타일
-            // const aiStyle = localStorage.getItem("aiStyle") || "1";
-            // const mappedStyle = styleMap[aiStyle] || "스타일";
-            // setSelectedStyle(mappedStyle);
-            // setAiStyle(mappedStyle);
-        }
-    }, [data]);
-
-    const isAllSelected = ![
-        selectedChannel === "홍보채널",
-        selectedTitle === "맞춤주제",
-        selectedAge === "대상고객",
-        selectedStyle === "스타일"
-    ].some(Boolean);
-
-
-    // 선택된 값들로 템플릿 생성
-    // 분기 나누기
-    const onGenerate = () => {
-        if (!!selectedStyle) {
-            handleImage();
-        } else {
-            alert("스타일을 선택해주세요.");
-        }
-    };
-
-    // loading으로 전송
-    const handleImage = async () => {
-        setIsLoading(true);
-
-        try {
-            // ✅ 0.5초 대기
-            await new Promise((res) => setTimeout(res, 500));
-            navigate("/event/marketing/camera/loading", {
-                state: {
-                    imageFile,
-                    channel: selectedChannel,
-                    title: selectedTitle,
-                    age: selectedAge,
-                    style: selectedStyle,
-                    bg_prompt: selectedBgPrompt,
-                    filter: selectedFilter,
-                    customMenu: data.customMenu,
-                    customText: data.customText,
-                    category: data.detail_category_name,
-                    store_name: data.store_name,
-                    store_business_number: data.store_business_number,
-                    road_name: data.road_name,
-                    district_name: data.district_name,
-                    main: data.main,
-                    temp: data.temp,
-                    // data: data
-                }
-            });
-        } finally {
-            setIsLoading(false);
-        }
-    };
-
-
-    useEffect(() => {
-        if (typeof window === "undefined") return;
-
-        const handleFocus = () => {
-            // focus 발생 후 일정 시간 후 imageFile 상태 확인
-            setTimeout(() => {
-                const input = fileInputRef.current;
-                if (input?.files?.length === 0) {
-                    navigate(-1); // 실제 선택 안 했을 때만 뒤로 감
-                }
-            }, 300);
-        };
-
-        window.addEventListener("focus", handleFocus);
-        return () => window.removeEventListener("focus", handleFocus);
-    }, [navigate]);
-
-    useEffect(() => {
-        // ✅ 네이티브에서 실패 알림 받을 함수 등록
-        window.onCameraCancelled = () => {
-            navigate(-1);  // 또는 returnHome();
-        };
-    }, [navigate]);
-
+  // 스텝 렌더링
+  if (step === 1) {
     return (
-        <div className="min-h-screen flex flex-col bg-white">
-            <div className="flex flex-col p-4">
-                <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    style={{ display: "none" }}
-                    onChange={handleFileChange}
-                />
-
-                {/* 헤더 */}
-                <div className="flex justify-between items-center pb-4 pt-2">
-                    <button onClick={returnHome}>
-                        <X className="w-6 h-6 text-gray-600" />
-                    </button>
-                    <h2 className="text-lg font-semibold">AI 홍보 이미지 생성</h2>
-                    <span className="w-6" />
-                </div>
-
-                {/* 이미지 미리보기 */}
-                <div className="justify-center items-center flex">
-                    <img
-                        src={imagePreview}
-                        alt="촬영 이미지"
-                        className="object-cover max-h-[80vh]"
-                    />
-                </div>
-            </div>
-            <div className="px-6 pt-2 text-center">스타일 버튼을 눌러 스타일을 선택해주세요</div>
-
-
-            {/* 옵션 버튼들 */}
-            <ManualMarketingOptions
-                selectedChannel={selectedChannel}
-                selectedTitle={selectedTitle}
-                selectedAge={selectedAge}
-                selectedStyle={selectedStyle}
-                onOpenSheet={(key) => setActiveSheet(key)}
-            />
-
-            {/* 바텀 버튼 */}
-            <div className="sticky bottom-0 bg-white px-6 pt-4 pb-6  z-10">
-                <div className="flex gap-4">
-                    <button
-                        className={clsx(
-                            "rounded-xl w-full py-3 text-white",
-                            "flex justify-center items-center",
-                            isAllSelected ? "bg-[#7864F9]" : "bg-gray-200 cursor-not-allowed"
-                        )}
-                        disabled={!isAllSelected}
-                        onClick={onGenerate}
-                    >
-                        {isLoading ? (
-                            <div className="w-5 h-5 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
-                        ) : (
-                            <>
-                                이미지 생성
-                            </>
-                        )}
-                    </button>
-                </div>
-            </div>
-
-
-            <BottomSheet
-                isOpen={activeSheet === "style"}
-                onClose={() => setActiveSheet(null)}
-                height={
-                    activeSheet === "style" ? "h-[25%]" :
-                        "h-[43%]"
-                }
-            >
-                <CameraStyleOptionSheet
-                    selected={selectedStyle}
-                    // aiRecommended={aiStyle}
-                    onSelect={(val, prompt, filter) => {
-                        setSelectedStyle(val);
-                        setSelectedBgPrompt(prompt || "");
-                        setSelectedFilter(filter)
-                        setActiveSheet(null);
-                    }}
-                />
-            </BottomSheet>
-
-        </div>
+      <Step1
+        data={baseState}
+        image={imageState}
+        setImage={setImageState}
+        onNext={() => setStep(2)}
+        onBack={() => navigate(-1)}
+      />
     );
-};
+  }
 
-export default EventMarketingGallery;
+  if (step === 2) {
+    return (
+      <Step2
+        data={optionState}
+        userMenu={userMenu}
+        updateData={updateOptionState}
+        onNext={() => setStep(3)}
+        onBack={() => setStep(1)}
+      />
+    );
+  }
+
+  return (
+    <Step3
+      data={optionState}
+      image={imageState}
+      updateData={updateOptionState}
+      onBack={() => setStep(2)}
+      onSubmit={goResult}
+    />
+  );
+}
