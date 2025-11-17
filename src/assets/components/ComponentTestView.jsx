@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import {
   SingleButton, SimpleButton, Button, FillButton, BorderButton, GrayButton,
-  EmptyButton, ThinButton, TwinColumn, SplitRowHalf, SplitRowQuarter
+  EmptyButton, ThinButton, TwinColumn, SplitRowHalf, SplitRowQuarter,
+  CopyButton,
 } from "./ButtonGroup";
 import {
   HeaderIconLR,
@@ -16,10 +17,42 @@ import { SelectCard, SelectCardWithSub } from "./SelectGroup";
 import { Bottom, BottomWithButton } from "./BottomSheetGroup"
 import band_mini from "../icons/Channel/band_mini.svg"
 import arrowleft from "../icons/Arrow/left.svg"
+import { useToast } from "./ToastGroup";
 
 // bottom 컴포넌트 예시용
 const OPTIONS_SIMPLE = ["옵션 A", "옵션 B", "옵션 C"];
 const OPTIONS_WITH_BUTTON = ["선택 1", "선택 2", "선택 3"];
+
+// 복붙
+async function copyTextSafe(text) {
+  try {
+    if (
+      typeof navigator !== "undefined" &&
+      navigator.clipboard &&
+      typeof navigator.clipboard.writeText === "function"
+    ) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+
+    const textarea = document.createElement("textarea");
+    textarea.value = text;
+    textarea.style.position = "fixed";
+    textarea.style.left = "-9999px";
+    textarea.style.top = "-9999px";
+    document.body.appendChild(textarea);
+    textarea.focus();
+    textarea.select();
+
+    const ok = document.execCommand("copy");
+    document.body.removeChild(textarea);
+    return ok;
+  } catch (e) {
+    console.error("copyTextSafe error:", e);
+    return false;
+  }
+}
+
 
 export default function ManualMarketingGallery() {
   const [activeSheet, setActiveSheet] = useState(null);
@@ -62,6 +95,19 @@ export default function ManualMarketingGallery() {
     setActiveSheet(null);
   };
 
+  const { showToast } = useToast();
+
+  const handleCopy = async () => {
+    const text = "복사할 텍스트"; // 실제 복사할 내용
+
+    const success = await copyTextSafe(text);
+
+    if (success) {
+      showToast("텍스트를 입력해주세요.");
+    } else {
+      showToast("복사에 실패했습니다. 직접 복사해주세요.");
+    }
+  };
 
   return (
     <div className="p-4 space-y-3">
@@ -265,7 +311,7 @@ export default function ManualMarketingGallery() {
 
       {/* 버튼 예시 */}
       <div className="space-y-1 p-3 border border-spacing-2 border-btn-secondary-border rounded-2xl">
-        <h2 className="text-t2">Button Group</h2>
+        <h2 className="text-t2">Button Group & Toast</h2>
         <Button
           type="fill"
           left={band_mini}
@@ -286,12 +332,12 @@ export default function ManualMarketingGallery() {
             disabled simple
           </SimpleButton>
           <SimpleButton
-            onClick={() => alert("true")}
+            onClick={() => showToast("텍스트를 복사했습니다")}
           >
-            입력하세요
+            Click to See Toast
           </SimpleButton>
           <SimpleButton
-            onClick={() => alert("true")}
+            onClick={handleCopy}
           >
             simple3
           </SimpleButton>
@@ -337,6 +383,9 @@ export default function ManualMarketingGallery() {
           rightRightIcon={band_mini}
           rightDisabled={true}
         />
+        <hr />
+        <CopyButton
+          value="1" />
       </div>
 
       <hr />

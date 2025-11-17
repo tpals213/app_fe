@@ -6,13 +6,16 @@ import Router from './Router';
 import { Provider } from 'react-redux';
 import store from './stores';
 import LifecycleGuard from './features/LifecycleGuard';
+import { ToastProvider } from './assets/components/ToastGroup';
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
-    <Provider store={store}>
+  <Provider store={store}>
+    <ToastProvider>
       <LifecycleGuard />
       <Router />
-    </Provider>
+    </ToastProvider>
+  </Provider>
 );
 
 // ✅ WebView에서 evaluateJavascript로 호출할 전역 함수 등록

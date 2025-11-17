@@ -1,5 +1,8 @@
 import React, { forwardRef, isValidElement } from "react";
 import "../../styles/colorSystem.css"
+import { useCopy } from "../../hooks/useCopy";
+import { useToast } from "./ToastGroup";
+import copyIcon from "../icons/copyIcon.svg"
 
 /* ----------------------------- 내부 유틸 ----------------------------- */
 const sizeMap = {
@@ -345,3 +348,44 @@ export const SimpleButton = forwardRef(function SimpleButton(
     </button>
   );
 });
+
+
+/* ---------- 10) 복사 버튼 ---------- */
+export const CopyButton = ({
+  value,
+  className = "",
+  disabled: disabledProp = false,
+}) => {
+  const { copy, isCopying } = useCopy();
+  const { showToast } = useToast();
+
+  const handleClick = async () => {
+    if (!value) return;
+
+    const ok = await copy(value);
+
+    if (ok) {
+      showToast("텍스트를 복사했습니다.");
+    } else {
+      showToast("복사에 실패했습니다. 직접 길게 눌러 복사해주세요.");
+    }
+  };
+
+  const disabled = disabledProp || isCopying;
+
+  return (
+    <button
+      type="button"
+      onClick={handleClick}
+      disabled={disabled}
+      className={`inline-flex items-center justify-center text-c2 text-text-subtler gap-[4px] ${className}`}
+    >
+      <img
+        src={copyIcon}
+        alt="복사하기"
+        className="w-[20px] h-[20px]"
+      /> 
+      복사하기
+    </button>
+  );
+};
