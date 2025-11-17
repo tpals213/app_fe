@@ -8,31 +8,33 @@ const GalleryRegen = () => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const { state } = location || {};
+  const navState = location.state || {};
   const {
-    originImage,
+    prev,                    // { age, channel, theme, style, bg_prompt, filter, customText }
     data,
-    prev, // { age, channel, theme, style, bg_prompt, filter, customText }
-  } = state || {};
+    state: originalState,
+    origin,
+    userCopy = "",
+  } = navState;
 
   const [formData, setFormData] = useState({
     age: prev?.age || "",
     channel: prev?.channel || "",
     theme: prev?.theme || "",
-    customText: prev?.customText || "",
+    customText: userCopy || "",
     style: prev?.style || "",
     bg_prompt: prev?.bg_prompt || "",
     filter: prev?.filter || "",
   });
 
   useEffect(() => {
-    if (!originImage || !data) {
+    if (!origin || !data) {
       // 잘못 들어온 경우: 이전 페이지로 돌려보내기
       navigate(-1);
     }
-  }, [originImage, data, navigate]);
+  }, [origin, data, navigate]);
 
-  if (!originImage || !data) {
+  if (!origin || !data) {
     return null;
   }
 
@@ -44,7 +46,14 @@ const GalleryRegen = () => {
   };
 
   const handleBack = () => {
-    navigate(-1);
+    navigate("/manual/marketing/gallery/result", {
+      state: {
+        state: originalState,
+        data,
+        origin,
+        userCopy,
+      },
+    });
   };
 
   const handleSubmit = () => {
@@ -65,8 +74,7 @@ const GalleryRegen = () => {
 
     navigate("/manual/marketing/camera/loading", {
       state: {
-        imageFile: originImage,
-        originImage,
+        imageFile: origin,
         channel,
         title: theme,
         age,
@@ -92,7 +100,7 @@ const GalleryRegen = () => {
       updateData={updateData}
       onBack={handleBack}
       onSubmit={handleSubmit}
-      image={{ imagePreview: originImage }}
+      image={{ imagePreview: origin }}
     />
   );
 };

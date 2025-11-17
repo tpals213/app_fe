@@ -66,7 +66,6 @@ const ManualMarketingCameraResult = () => {
     const navigate = useNavigate();
     const [isLoading, setIsLoading] = useState(false);
     const [checkedBox] = useState(false);
-    const originImage = origin;
 
     // 상하단 고정
     const headerRef = useRef(null);
@@ -503,17 +502,18 @@ const ManualMarketingCameraResult = () => {
             style,
             bg_prompt: prompt,
             filter: filter_idx,
-            customText: String(userCopy || "").trim(),
         };
 
 
         navigate(`/manual/marketing/gallery/regen`, {
             state: {
-                originImage,
-                data,
                 prev,
+                data,
+                state,
+                origin,
+                userCopy,
             },
-        })
+        });
     }
 
     // 옵션 태그 표시용
