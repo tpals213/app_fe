@@ -1,10 +1,7 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import AdsSwiper from "../../../Ads/components/detailComponents/AdsSwiper";
-import RetryColor from "../../../../assets/image/main/retry_color.png";
 import { toCanvas } from "html-to-image";
-import { X } from "lucide-react";
-import CameraRegenBottomSheet from "../ManualMarketingCamera/components/CameraRegenBottomSheet";
 import couponImg from "../../../../assets/image/icon/coupon.png";
 import { addAppMessageListener, postToApp } from "../../../../bridges/appBridge";
 import axios from "axios";
@@ -70,6 +67,25 @@ const ManualMarketingCameraResult = () => {
     const [isLoading, setIsLoading] = useState(false);
     const [checkedBox] = useState(false);
     const originImage = origin;
+
+    // 상하단 고정
+    const headerRef = useRef(null);
+    const footerRef = useRef(null);
+    const [headerSpace, setHeaderSpace] = useState(0);
+    const [bottomSpace, setBottomSpace] = useState(0);
+
+    useEffect(() => {
+        const updateSpace = () => {
+            if (headerRef.current && footerRef.current) {
+                setHeaderSpace(headerRef.current.offsetHeight)
+                setBottomSpace(footerRef.current.offsetHeight);
+            }
+        };
+
+        updateSpace();
+        window.addEventListener("resize", updateSpace);
+        return () => window.removeEventListener("resize", updateSpace);
+    }, []);
 
     // 글로벌 기록 스토어 저장용
     const addRecord = useRecordsStore((s) => s.addRecord);
@@ -139,7 +155,8 @@ const ManualMarketingCameraResult = () => {
     useEffect(() => {
         const off = addAppMessageListener((msg) => {
             if (!msg || typeof msg !== "object") return;
-            const { type, payload = {} } = msg;
+            const { type = {} } = msg;
+            // const { type, payload = {} } = msg;
             if (type === "SHARE_RESULT") {
                 setSharePending(false);
                 // if (payload.success) {
@@ -518,14 +535,22 @@ const ManualMarketingCameraResult = () => {
     useStrictBackBlock(true);
 
     return (
-        <div className="bg-white text-black min-h-screen">
-            <HeaderIconL
-                title="생성 완료"
-                icon={close}
-                onIconClick={returnHome}
-            />
+        <div className="min-h-screen">
+            <div
+                ref={headerRef}
+                className="fixed top-0 left-0 right-0 z-10"
+            >
+                <HeaderIconL
+                    title="생성 완료"
+                    icon={close}
+                    onIconClick={returnHome}
+                />
+            </div>
 
-            <div className="px-[16px]">
+            <div
+                className="px-[16px]"
+                style={{ paddingTop: headerSpace, paddingBottom: bottomSpace }}
+            >
                 <div className="pt-[16px]">
                     <h2 className="text-t2 text-text-default">완성되었습니다✨</h2>
                     <p className="text-b2 text-text-subtler pt-[8px]">
@@ -573,16 +598,18 @@ const ManualMarketingCameraResult = () => {
 
             </div>
 
-            <SplitRowHalf
-                leftText="다시 생성하기"
-                rightText="포스팅하기"
-                leftLeftIcon={retry}
-                onLeft={onRegen}
-                onRight={onUpload}
-                leftType="border"
-                rightType={isLoading ? "gray" : "fill"}
-            />
-        </div>
+            <div ref={footerRef} className="fixed bottom-0 left-0 right-0 z-10">
+                <SplitRowHalf
+                    leftText="다시 생성하기"
+                    rightText="포스팅하기"
+                    leftLeftIcon={retry}
+                    onLeft={onRegen}
+                    onRight={onUpload}
+                    leftType="border"
+                    rightType={isLoading || sharePending ? "gray" : "fill"}
+                />
+            </div>
+        </div >
     );
 };
 
