@@ -55,6 +55,7 @@ export default function Gallery() {
         age: optionState.age,
         channel: optionState.channel,
         title: optionState.theme,
+        customText: optionState.customText,
         style: optionState.style,
         bg_prompt: optionState.bg_prompt,
         filter: optionState.filter,

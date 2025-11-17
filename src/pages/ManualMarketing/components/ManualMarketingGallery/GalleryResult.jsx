@@ -10,38 +10,45 @@ import { addAppMessageListener, postToApp } from "../../../../bridges/appBridge"
 import axios from "axios";
 import useStrictBackBlock from "../../../../bridges/useStrictBackBlock";
 import { useRecordsStore } from "../../../../stores/useReordsStore";
+import { HeaderIconL } from "../../../../assets/components/HeaderGroup";
+import close from "../../../../assets/icons/System/close.svg"
+import { Chip } from "../../../../assets/components/Chip";
+import SelectOptionButton from "../../../AutoMarketing/components/detailComponents/SelectOptionButton"
+import InstaTextArea from "../../../AutoMarketing/components/detailComponents/InstaTextArea";
+import { SplitRowHalf } from "../../../../assets/components/ButtonGroup";
+import retry from "../../../../assets/icons/System/repeat_primary.svg"
 
-const channelMap = {
-    "1": "카카오톡",
-    "2": "인스타 스토리",
-    "3": "인스타그램",
-    "4": "블로그",
-    "5": "문자메시지",
-    "6": "네이버밴드",
-    "7": "X(트위터)",
-};
+// const channelMap = {
+//     "1": "카카오톡",
+//     "2": "인스타 스토리",
+//     "3": "인스타그램",
+//     "4": "블로그",
+//     "5": "문자메시지",
+//     "6": "네이버밴드",
+//     "7": "X(트위터)",
+// };
 
-const titleMap = {
-    "1": "매장홍보",
-    "2": "상품소개",
-    "3": "이벤트",
-};
+// const titleMap = {
+//     "1": "매장홍보",
+//     "2": "상품소개",
+//     "3": "이벤트",
+// };
 
-const styleMap = {
-    "7": "원본 사용",
-    "8": "배경만 제거",
-    "9": "배경 AI변경",
-    "10": "필터"
-};
+// const styleMap = {
+//     "7": "원본 사용",
+//     "8": "배경만 제거",
+//     "9": "배경 AI변경",
+//     "10": "필터"
+// };
 
-const ageMap = {
-    "1": "10대",
-    "2": "20대",
-    "3": "30대",
-    "4": "40대",
-    "5": "50대",
-    "6": "60대 이상",
-};
+// const ageMap = {
+//     "1": "10대",
+//     "2": "20대",
+//     "3": "30대",
+//     "4": "40대",
+//     "5": "50대",
+//     "6": "60대 이상",
+// };
 
 const platformFromChannel = (ch) => {
     switch ((ch || "").trim()) {
@@ -62,6 +69,7 @@ const ManualMarketingCameraResult = () => {
     const navigate = useNavigate();
     const [isLoading, setIsLoading] = useState(false);
     const [checkedBox] = useState(false);
+    const originImage = origin;
 
     // 글로벌 기록 스토어 저장용
     const addRecord = useRecordsStore((s) => s.addRecord);
@@ -73,7 +81,7 @@ const ManualMarketingCameraResult = () => {
         인스타그램: 3,
         "인스타 게시물": 3,
         블로그: 4,
-        네이버밴드 : 6,
+        네이버밴드: 6,
         "X(트위터)": 7
     };
 
@@ -88,6 +96,7 @@ const ManualMarketingCameraResult = () => {
         title,
         channel,
         copyright,
+        custom_menu,
         core_f,
         store_name,
         road_name,
@@ -104,22 +113,6 @@ const ManualMarketingCameraResult = () => {
         copyright = `제목 : ${event_title ?? ""} 내용 : ${copyright ?? ""}`;
     }
 
-    const [customTextByTitle, setCustomTextByTitle] = useState({
-        "매장홍보": "",
-        "상품소개": "",
-        "이벤트": "",
-    });
-
-    // 첫 진입 시, 현재 결과의 주제(title)에 사용자 입력 시드(있을 때만)
-    useEffect(() => {
-        const seed = String(userCopy || "").trim();
-        if (seed) {
-            setCustomTextByTitle(prev => ({ ...prev, [title]: seed }));
-        }
-    }, [title, userCopy]);
-
-    const originImage = origin;
-    // 매칭된 숫자 값 추출
     const defaultChannel = channelToIdMap[channel] || "1";
     const defaultTitle = titleToIdMap[title] || "1";
 
@@ -187,21 +180,8 @@ const ManualMarketingCameraResult = () => {
 
     // 생성된 이미지 처리
     const [checkImages, setCheckImages] = useState([]); // 선택된 이미지들의 인덱스
-    // const [uploadImages, setUploadImages] = useState([]); // 선택된 이미지들
 
     // 바텀 시트 설정
-    const [open, setOpen] = useState(false);
-    const [regenChannel, setRegenChannel] = useState(channel);
-    const aiChannel = channelMap[localStorage.getItem("aiChannel") || "1"];
-    const [regenTitle, setRegenTitle] = useState(title);
-    const aiTitle = titleMap[localStorage.getItem("aiTitle") || "1"];
-    const [regenAge, setRegenAge] = useState(core_f);
-    const aiAge = ageMap[localStorage.getItem("aiAge") || "3"];
-    const [regenStyle, setRegenStyle] = useState(style);
-    const aiStyle = styleMap[localStorage.getItem("aiStyle") || "1"];
-    const [bgPrompt, setBgPrompt] = useState(prompt);
-    const [filter, setFilter] = useState(filter_idx);
-
     // 이미지 선택 되게끔
     const handleImageClick = (index) => {
         setCheckImages([index]);
@@ -241,11 +221,11 @@ const ManualMarketingCameraResult = () => {
             alert("템플릿이 적용된 이미지를 선택해 주세요.");
             setIsLoading(false);
             return;
-        // } else if (!templateElement) {
-        //     console.log(key);
-        //     alert("템플릿 요소를 찾을 수 없습니다.");
-        //     setIsLoading(false);
-        //     return;
+            // } else if (!templateElement) {
+            //     console.log(key);
+            //     alert("템플릿 요소를 찾을 수 없습니다.");
+            //     setIsLoading(false);
+            //     return;
         }
 
         let templateElement = null;
@@ -393,11 +373,11 @@ const ManualMarketingCameraResult = () => {
                     //     link = makeNaverSearchUrl((localStorage.getItem("storeName")), (localStorage.getItem("roadName")));
                     // }
                     if (platform === "KAKAO") {
-                        const name   = (localStorage.getItem("storeName") || "").trim();
-                        const region = (localStorage.getItem("roadName")  || "").trim();
+                        const name = (localStorage.getItem("storeName") || "").trim();
+                        const region = (localStorage.getItem("roadName") || "").trim();
                         if (name && region) {
                             const label = `${region} ${name}`.trim();
-                            const long  = `https://map.naver.com/p/search/${encodeURIComponent(label)}`;
+                            const long = `https://map.naver.com/p/search/${encodeURIComponent(label)}`;
                             // 👇 성공시에만 link 세팅, 실패하면 빈 문자열 유지
                             link = await axios.post(`${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/g`, { url: long })
                                 .then(r => r.data?.short || "")
@@ -497,140 +477,111 @@ const ManualMarketingCameraResult = () => {
         }
     };
 
+    const onRegen = () => {
+        const prev = {
+            custom_menu,
+            age: core_f,
+            channel,
+            theme: title,
+            style,
+            bg_prompt: prompt,
+            filter: filter_idx,
+            customText: String(userCopy || "").trim(),
+        };
 
 
-    // 초기값과 현재 selections 비교
-    const hasChanged =
-        regenTitle !== title ||
-        regenChannel !== channel
+        navigate(`/manual/marketing/gallery/regen`, {
+            state: {
+                originImage,
+                data,
+                prev,
+            },
+        })
+    }
 
+    // 옵션 태그 표시용
+    const selectedTags = [
+        { key: "age", prefix: "고객", label: core_f },
+        {
+            key: "channel",
+            prefix: "채널",
+            label: channel,
+        },
+        {
+            key: "title",
+            prefix: "맞춤주제",
+            label: title,
+        },
+        // { key: "style", prefix: "스타일", label: styleOptions[selections.style] },
+    ];
 
     useStrictBackBlock(true);
 
     return (
-        <div className="p-4 bg-white text-black min-h-screen">
-            <div className="flex justify-between items-center pb-4">
-                <button onClick={returnHome}>
-                    <X className="w-6 h-6 text-gray-600" />
-                </button>
-            </div>
-            <div>
-                <p className="text-xl">
-                    홍보이미지가 완성됐어요!
-                </p>
-                <p className="text-2xl font-extrabold">원하시는 이미지1개를 선택해주세요.</p>
-            </div>
-            <div className="pl-2 pt-1 text-gray-500 text-xs">
-                <p>· 업로드 채널 : {channel}</p>
-                <p>
-                    · 홍보내용 : {title}, {core_f}고객
-                </p>
-                <p>· 이미지가 마음에 안드시면 ‘다시 생성하기'로 재생성해주세요. 경우에 따라서 안어울리는 이미지가 생성될 수 있습니다. </p>
-            </div>
-
-            <AdsSwiper
-                imageTemplateList={[imageSrc]}
-                content={copyright.replace(/["']/g, "").trim()}
-                title={defaultTitle}
-                useOption={defaultChannel}
-                checkImages={checkImages}
-                handleImageClick={handleImageClick}
-                storeName={store_name}
-                roadName={road_name}
-                weather={main}
-                tag={detail_category_name}
-                weekday={weekday}
-                checkedBox={checkedBox}
+        <div className="bg-white text-black min-h-screen">
+            <HeaderIconL
+                title="생성 완료"
+                icon={close}
+                onIconClick={returnHome}
             />
-            {instaText && (
-                <div>
-                    <textarea
-                        className="w-full pt-4 p-2 border border-gray-300 rounded-md resize-none"
-                        rows={10}
-                        value={instaText}
-                        onChange={handleTextChange}
-                    // placeholder="인스타그램 문구를 입력하세요"
-                    />
+
+            <div className="px-[16px]">
+                <div className="pt-[16px]">
+                    <h2 className="text-t2 text-text-default">완성되었습니다✨</h2>
+                    <p className="text-b2 text-text-subtler pt-[8px]">
+                        원하는 이미지 1개를 포스팅해보세요
+                    </p>
                 </div>
-            )}
 
-            {/* <div className="flex pt-4">
-                <label className="flex items-center px-1">
-                    <input
-                        type="checkbox"
-                        checked={checkedBox}
-                        onChange={(e) => setCheckedBox(e.target.checked)}
-                    />
-                    <p className="px-1">민생 회복 소비 쿠폰</p>
-                </label>
-            </div> */}
-
-            <div className="w-full px-6 flex gap-4 pt-4">
-                {/* 왼쪽 버튼 + 문구 영역 */}
-                <div className="relative w-full pt-6 group">
-                    {/* 안내 문구 (hover 시에만 노출) */}
-                    <div className="absolute bottom-full left-1 bg-black text-white text-2xs px-3 py-2 rounded-lg z-10 w-48 text-left hidden group-hover:block">
-                        “다시 생성하기”를 하실 경우 현재 생성된 이미지는
-                        삭제되며 복구하실 수 없습니다. AI 이미지를 새롭게 생성할
-                        경우 토큰이 차감될 수 있습니다.
-                        {/* 아래 화살표 꼬리 */}
-                        <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-black rotate-45" />
+                <div className="pt-[24px]">
+                    <div className="w-full bg-surface-light-subtle p-[12px] pl-[16px] rounded-[16px]">
+                        <div className="flex items-center justify-between gap-[8px]">
+                            <div className="text-t4 text-text-subtle">옵션 설정</div>
+                            <Chip
+                                chip="d"
+                                status="selected"
+                                label="변경하기"
+                                onClick={onRegen}
+                            />
+                        </div>
+                        <SelectOptionButton
+                            selectedTags={selectedTags}
+                        // onEdit={handleEdit} // 칩 개별 클릭해도 같은 옵션 페이지로 이동
+                        />
                     </div>
-
-                    {/* 버튼 */}
-                    <button
-                        onClick={() => setOpen(true)}
-                        className="bg-white text-[#7864F9] border border-[#7864F9] rounded-xl py-3 whitespace-nowrap w-full flex justify-center items-center"
-                    >
-                        <span className="text-base">다시 생성하기</span>
-                        <img src={RetryColor} className="pl-2" alt="재생성" />
-                    </button>
-                    <CameraRegenBottomSheet
-                        open={open}
-                        onOpenChange={setOpen}
-                        regenChannel={regenChannel}
-                        setRegenChannel={setRegenChannel}
-                        aiChannel={aiChannel}
-                        regenTitle={regenTitle}
-                        setRegenTitle={setRegenTitle}
-                        aiTitle={aiTitle}
-                        regenAge={regenAge}
-                        setRegenAge={setRegenAge}
-                        aiAge={aiAge}
-                        regenStyle={regenStyle}
-                        setRegenStyle={setRegenStyle}
-                        aiStyle={aiStyle}
-                        originImage={originImage}
-                        data={data}
-                        hasChanged={hasChanged}
-                        bgPrompt={bgPrompt}
-                        setBgPrompt={setBgPrompt}
-                        filter={filter}
-                        setFilter={setFilter}
-                        customTextByTitle={customTextByTitle}
-                        setCustomTextByTitle={setCustomTextByTitle}
-                    />
                 </div>
 
-                {/* 오른쪽 버튼 */}
-                <div className="w-full pt-6">
-                    <button
-                        // className="bg-[#7864F9] rounded-xl w-full py-3 whitespace-nowrap text-white flex justify-center items-center h-12"
-                        className={`flex-grow py-3 rounded-xl text-base flex justify-center items-center h-12 w-full ${isLoading || hasChanged
-                            ? "bg-gray-300 text-gray-500 cursor-not-allowed"
-                            : "bg-[#7864F9] text-white"
-                            }`}
-                        onClick={onUpload}
-                        disabled={isLoading || hasChanged || sharePending}
-                    >
-                        {isLoading ? (
-                            <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                        ) : (
-                            <span className="text-base">채널 업로드</span>
-                        )}
-                    </button>
-                </div>
+
+                <AdsSwiper
+                    imageTemplateList={[imageSrc]}
+                    content={copyright.replace(/["']/g, "").trim()}
+                    title={defaultTitle}
+                    useOption={defaultChannel}
+                    checkImages={checkImages}
+                    handleImageClick={handleImageClick}
+                    storeName={store_name}
+                    roadName={road_name}
+                    weather={main}
+                    tag={detail_category_name}
+                    weekday={weekday}
+                    checkedBox={checkedBox}
+                />
+
+                {instaText && (
+                    <InstaTextArea value={instaText} onChange={handleTextChange} />
+                )}
+
             </div>
+
+            <SplitRowHalf
+                leftText="다시 생성하기"
+                rightText="포스팅하기"
+                leftLeftIcon={retry}
+                onLeft={onRegen}
+                onRight={onUpload}
+                leftType="border"
+                rightType={isLoading ? "gray" : "fill"}
+            />
         </div>
     );
 };

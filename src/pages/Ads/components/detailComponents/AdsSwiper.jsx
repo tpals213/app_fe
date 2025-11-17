@@ -346,7 +346,7 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
   }
 
   return (
-    <div className="flex flex-col justify-center items-center rounded-[16px] text-white pb-4">
+    <div className="flex flex-col justify-center items-center rounded-[16px] text-white pt-[8px]">
       <Swiper
         modules={[Pagination]}
         onSwiper={(s) => (swiperRef.current = s)} // 인스턴스 보관
@@ -485,7 +485,7 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
       </Swiper>
 
       {/* 페이지네이션 */}
-      <div className="custom-pagination pt-4 flex justify-center items-center"></div>
+      <div className="custom-pagination flex justify-center items-center"></div>
 
       {/* 팝업창 */}
       {showSavePopup && (

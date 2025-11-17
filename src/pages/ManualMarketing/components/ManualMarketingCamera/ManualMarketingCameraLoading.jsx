@@ -24,7 +24,9 @@ const ManualMarketingCameraLoading = () => {
   } = useTokenInfo();
 
   useEffect(() => {
-    localStorage.setItem("customMenu", data.custom_menu);
+    if (data.custom_menu) {
+      localStorage.setItem("customMenu", data.custom_menu);
+    }
     const timers = [];
 
     const fetchData = async (timers, token) => {
