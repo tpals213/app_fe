@@ -190,6 +190,7 @@ export default function Step3({
         onClose={closeSheet}
         value={channel}
         onSelect={(opt) => setField("channel", opt)}
+        height="h-[702px]"
       />
 
       {/* 주제 */}

@@ -1,6 +1,6 @@
 // src/pages/ManualMarketing/ManualMarketingGallery/ChannelOptionSheetWithImage.jsx
 import React, { useMemo, useRef, useState, useEffect } from "react";
-import BottomSheet from "../../../AutoMarketing/components/detailComponents/BottomSheet/BottomSheet";
+import { BottomWithButton } from "../../../../assets/components/BottomSheetGroup";
 import { SplitRowQuarter } from "../../../../assets/components/ButtonGroup";
 import { Chip } from "../../../../assets/components/Chip";
 import HardCodeImage from "../../../../assets/icons/ChannelSelectImage/HardCodeImage.png";
@@ -37,10 +37,10 @@ const getCropAspect = (label) =>
   !label
     ? null
     : sameLabel(label, "카카오톡") || sameLabel(label, "인스타 스토리")
-    ? 9 / 16
-    : sameLabel(label, "인스타 게시물") || sameLabel(label, "네이버 밴드")
-    ? 1
-    : null;
+      ? 9 / 16
+      : sameLabel(label, "인스타 게시물") || sameLabel(label, "네이버 밴드")
+        ? 1
+        : null;
 
 export default function ChannelOptionSheetWithImage({
   isOpen,
@@ -48,6 +48,7 @@ export default function ChannelOptionSheetWithImage({
   value,
   onSelect,
   onConfirm,
+  height,
 }) {
   const previewSrc = HardCodeImage;
   const options = CHANNEL_SHEET_OPTIONS;
@@ -146,20 +147,33 @@ export default function ChannelOptionSheetWithImage({
   };
 
   return (
-    <BottomSheet isOpen={isOpen} onClose={handleClose} height="h-[92%]">
-      <div className="flex flex-col gap-6">
-        <div className="flex flex-col gap-[8px]">
-          <p className="text-t2 text-text-default">홍보 채널</p>
-          <p className="text-b1 text-text-subtler">
-            어떤 채널에 홍보하고 싶나요?
-          </p>
-        </div>
-
+    <BottomWithButton
+      isOpen={isOpen}
+      onClose={handleClose}
+      title="홍보 채널"
+      subtitle="어떤 스타일싶나요?"
+      height={height}
+      onSubmit={handleSave}
+      buttonLabel="저장"
+      buttonDisabled={!selected}
+      renderButton={({ onClick, disabled }) => (
+        <SplitRowQuarter
+          leftText="닫기"
+          onLeft={handleClose}
+          rightType="fill"
+          rightText="저장"
+          onRight={onClick}
+          rightDisabled={disabled}
+        />
+      )}
+    >
+      {/* 시트 내용 */}
+      <div className="flex flex-col h-full">
         {/* 채널 칩 리스트 */}
-        <div className="">
+        <div>
           <div
             ref={containerRef}
-            className="flex overflow-x-auto gap-3 pb-2 no-scrollbar cursor-grab active:cursor-grabbing pt-1"
+            className="flex overflow-x-auto gap-3 no-scrollbar cursor-grab active:cursor-grabbing pb-[16px]"
             onMouseDown={onDown}
             onMouseLeave={onLeave}
             onMouseUp={onUp}
@@ -174,23 +188,23 @@ export default function ChannelOptionSheetWithImage({
 
               return (
                 <div key={opt} className="flex-shrink-0">
-                    <Chip
-                        chip="a"
-                        status={isSelected ? "selected" : "default"}
-                        label={opt}
-                        badgeLabel={isReco ? "AI 추천" : undefined}
-                        allowBadge
-                        onClick={() => setSelected(opt)}
-                    />
+                  <Chip
+                    chip="a"
+                    status={isSelected ? "selected" : "default"}
+                    label={opt}
+                    badgeLabel={isReco ? "AI 추천" : undefined}
+                    allowBadge
+                    onClick={() => setSelected(opt)}
+                  />
                 </div>
               );
             })}
           </div>
         </div>
 
-        {/* ▼ 프리뷰 전체를 320x410으로 고정 */}
+        {/* 프리뷰 */}
         <div
-          className="w-full rounded-[24px] mx-auto bg-[var(--coolgrey-25)]"
+          className="w-full rounded-[24px] mx-auto bg-surface-light-subtle"
           style={{ height: 410 }}
         >
           <div
@@ -198,9 +212,14 @@ export default function ChannelOptionSheetWithImage({
             style={{ height: 410 }}
           >
             {!!ratioText && (
-              <div className="absolute left-1/2 w-14 -translate-x-1/2 text-center top-8 px-3 py-1 rounded-full bg-black/70 text-white text-caption border border-white-1 z-10">
-                {ratioText}
-              </div>
+              <Chip
+                chip="e"
+                className="absolute left-1/2 -translate-x-1/2 top-8 z-10"
+                label={ratioText}
+              />
+              // <div className="absolute left-1/2 w-14 -translate-x-1/2 text-center top-8 px-3 py-1 rounded-full bg-black/70 text-white text-caption border border-white-1 z-10">
+              //   {ratioText}
+              // </div>
             )}
 
             <div
@@ -220,22 +239,11 @@ export default function ChannelOptionSheetWithImage({
             </div>
           </div>
         </div>
-
-        <div className="flex items-center gap-[4px] text-b2 text-text-subtler">
+        <div className="pt-[16px] flex items-center text-b1 text-text-subtler">
           <img src={info} alt="" />
           <span>보이는 비율로 이미지가 생성됩니다.</span>
         </div>
       </div>
-
-      <div className="fixed bottom-0 left-0 right-0">
-        <SplitRowQuarter
-          leftText="닫기"
-          onLeft={handleClose}
-          rightType="fill"
-          rightText="저장"
-          onRight={handleSave}
-        />
-      </div>
-    </BottomSheet>
+    </BottomWithButton>
   );
 }
