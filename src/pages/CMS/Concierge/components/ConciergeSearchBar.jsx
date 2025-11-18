@@ -171,22 +171,40 @@ const ConciergeSearchBar = ({ onSearch }) => {
                 </div>
 
                 {/* 버튼 영역 */}
-                <div className="flex justify-center gap-2 py-2">
+                {/* 버튼 영역 */}
+                <div className="flex items-center justify-between py-2">
+                    {/* 왼쪽 비워두기 (필요하면 다른 버튼 나중에 추가 가능) */}
+                    <div />
+
+                    {/* 가운데: 초기화 + 검색 */}
+                    <div className="flex gap-2">
+                        <button
+                            type="button"
+                            onClick={handleResetClick}
+                            className="h-9 px-6 rounded-md border border-neutral-300 text-white bg-neutral-500 hover:bg-neutral-400"
+                        >
+                            초기화
+                        </button>
+                        <button
+                            type="button"
+                            onClick={handleSearchClick}
+                            className="h-9 px-9 rounded-md text-white shadow-sm bg-[#7864F9] hover:bg-violet-600"
+                        >
+                            검색
+                        </button>
+                    </div>
+
+                    {/* 오른쪽: DB 등록 버튼 */}
                     <button
                         type="button"
-                        onClick={handleResetClick}
-                        className="h-9 px-6 rounded-md border border-neutral-300 text-white bg-neutral-500 hover:bg-neutral-400"
+                        // TODO: 여기에 DB 등록 핸들러 연결
+                        onClick={() => alert("DB 등록 기능 연결 예정")}
+                        className="h-9 px-6 rounded-md border border-neutral-300 bg-neutral-200 text-neutral-700 hover:bg-neutral-300 text-sm"
                     >
-                        초기화
-                    </button>
-                    <button
-                        type="button"
-                        onClick={handleSearchClick}
-                        className="h-9 px-9 rounded-md text-white shadow-sm bg-[#7864F9] hover:bg-violet-600"
-                    >
-                        검색
+                        DB 등록
                     </button>
                 </div>
+
             </div>
         </section>
     );

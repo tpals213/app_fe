@@ -24,11 +24,12 @@ export default function Step2({ data = {}, update, categoryState }) {
             <Field label="가게 주소">
                 <div className="flex items-center gap-2">
                     <input
-                        className="flex-1 bg-transparent outline-none py-2 placeholder:opacity-60"
+                        className="flex-1 bg-transparent outline-none py-2 placeholder:opacity-60 cursor-pointer"
                         style={baseInputStyle}
                         placeholder="도로명 주소"
                         value={data.roadAddress ?? ""}
-                        onChange={(e) => update({ roadAddress: e.target.value })}
+                        readOnly                              // 직접 타이핑 불가
+                        onClick={data.onSearchAddress}        // 인풋 클릭 시 주소 검색 실행
                     />
                     <button
                         type="button"
@@ -39,6 +40,7 @@ export default function Step2({ data = {}, update, categoryState }) {
                     </button>
                 </div>
             </Field>
+
 
             {/* 상세 주소 */}
             <Field label="상세 주소">
