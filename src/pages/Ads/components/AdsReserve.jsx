@@ -10,6 +10,10 @@ import AdsReserveContent from "./detailComponents/AdsReserveContent";
 import { HeaderIconL } from "../../../assets/components/HeaderGroup";
 import { useFixedLayout } from "../../../hooks/useFixedLayout";
 import { SingleButton } from "../../../assets/components/ButtonGroup";
+import left from "../../../assets/icons/Chevron/left_black.svg"
+import right from "../../../assets/icons/Chevron/right_black.svg"
+import swap from "../../../assets/icons/Arrow/swap.svg"
+import ReserveCard from "../../../assets/components/ReserveGroup";
 
 const TAB_CONFIG = [
     { key: "running", label: "예약 실행 중" },
@@ -39,6 +43,20 @@ const isInSameMonth = (isoString, baseMonth) => {
         d.getFullYear() === baseMonth.getFullYear() &&
         d.getMonth() === baseMonth.getMonth()
     );
+};
+
+// YYYY-MM-DD / ISO → YYYY.MM.DD
+const formatYmdToDot = (dateStr) => {
+    if (!dateStr) return "";
+    if (dateStr.includes(".")) return dateStr; // 이미 포맷돼 있으면 그대로
+
+    const d = new Date(dateStr.includes("T") ? dateStr : `${dateStr}T00:00:00`);
+    if (Number.isNaN(d.getTime())) return dateStr;
+
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, "0");
+    const dd = String(d.getDate()).padStart(2, "0");
+    return `${yyyy}.${mm}.${dd}`;
 };
 
 const AdsReserve = (data) => {
@@ -359,7 +377,7 @@ const AdsReserve = (data) => {
                 {/* 예약 알림 목록 타이틀 */}
                 <h2 className="text-t2 p-[16px]">예약 알림 목록</h2>
 
-                {/* 탭 영역 (패딩 유지: py-[8px]) */}
+                {/* 탭 영역 */}
                 <div className="py-[8px] flex bg-surface-light-white w-full">
                     {TAB_CONFIG.map((t) => {
                         const selected = activeTab === t.key;
@@ -379,19 +397,18 @@ const AdsReserve = (data) => {
                     })}
                 </div>
 
-                {/* 리스트 & 월/정렬 컨트롤 (기존 p-[16px] 유지) */}
-                <div className="p-[16px]">
+                {/* 리스트 & 월/정렬 컨트롤 */}
+                <div className="p-[16px] space-y-[24px]">
                     {/* 월 이동 + 정렬 토글 */}
-                    <div className="flex items-center justify-between mb-[12px]">
-                        <div className="flex items-center gap-[8px]">
+                    <div className="flex items-center justify-between">
+                        <div className="flex items-center text-t3 text-text-subtle gap-[8px]">
                             <button
                                 type="button"
                                 onClick={handlePrevMonth}
-                                className="text-b2 text-text-subtler"
                             >
-                                {"<"}
+                                <img src={left} alt="" className="w-[24px] h-[24px]" />
                             </button>
-                            <span className="text-b2 text-text-default">
+                            <span>
                                 {currentMonthLabel}
                             </span>
                             <button
@@ -399,264 +416,80 @@ const AdsReserve = (data) => {
                                 onClick={handleNextMonth}
                                 className="text-b2 text-text-subtler"
                             >
-                                {">"}
+                                <img src={right} alt="" className="w-[24px] h-[24px]" />
                             </button>
                         </div>
 
                         <button
                             type="button"
                             onClick={toggleSortOrder}
-                            className="text-b2 text-text-subtler"
+                            className="text-b1 text-text-subtle flex"
                         >
+                            {/* <div className="flex text-b1 "> */}
                             {sortOrder === "desc" ? "최신순" : "오래된순"}
+                            <img src={swap} alt="" className="w-[24px] h-[24px]" />
+                            {/* </div> */}
                         </button>
                     </div>
 
                     {/* 월/탭/정렬 적용된 목록 */}
                     <div className="space-y-4">
                         {groupedEntries.length === 0 ? (
-                            <p className="text-b2 text-text-subtler">
-                                해당 조건의 예약 알림이 없습니다.
+                            <p className="text-b2 text-text-subtler flex justify-center items-center">
+                                예약 실행 중인 목록이 없어요
                             </p>
                         ) : (
                             groupedEntries.map(([dateLabel, items]) => (
-                                <div key={dateLabel} className="space-y-2">
+                                <div key={dateLabel} className="space-y-[12px]">
                                     {/* 날짜 헤더 (예: 2025.11.17) */}
-                                    <p className="text-b2 text-text-subtler">{dateLabel}</p>
+                                    <p className="text-b1 text-text-subtle">{dateLabel}</p>
 
                                     {items.map((item) => (
-                                        <div
+                                        <ReserveCard
                                             key={item.reserve_id}
-                                            className="flex border justify-between items-center rounded-lg"
-                                        >
-                                            <div className="p-2 pb-4 rounded-lg flex flex-col gap-3 bg-white">
-                                                {/* 등록일 */}
-                                                <div className="text-black px-2 py-1 rounded w-fit">
-                                                    <p>{formatDate(item.created_at)} 등록</p>
-                                                </div>
-
-                                                {/* 기간 */}
-                                                <div className="text-[#0095FE] bg-[#E6F4FF] text-sm font-medium  px-2.5 py-1 rounded w-fit">
-                                                    {item.start_date} ~ {item.end_date}
-                                                </div>
-
-                                                {/* 반복 정보 & 시간 태그 */}
-                                                <div className="flex flex-wrap gap-2">
-                                                    <span className="text-[#0095FE] bg-[#E6F4FF] text-sm font-medium px-2.5 py-1 rounded">
-                                                        {item.repeat_type === "daily"
-                                                            ? `매일 ${item.repeat_count}회`
-                                                            : item.repeat_type === "weekly"
-                                                                ? `주 ${item.repeat_count}회`
-                                                                : `월 ${item.repeat_count}회`}
-                                                    </span>
-
-                                                    {/* daily: 각각 다른 시간 표시 */}
-                                                    {item.repeat_type === "daily" &&
-                                                        item.upload_times.map((time, i) => {
-                                                            const [hour, minute] = time
-                                                                .split(":")
-                                                                .map(Number);
-                                                            const ampm = hour < 12 ? "오전" : "오후";
-                                                            const hour12 =
-                                                                hour % 12 === 0 ? 12 : hour % 12;
-                                                            const formattedTime = `${ampm} ${hour12}:${minute
-                                                                .toString()
-                                                                .padStart(2, "0")}`;
-
-                                                            return (
-                                                                <span
-                                                                    key={i}
-                                                                    className="text-[#0095FE] bg-[#E6F4FF] text-sm font-medium px-2.5 py-1 rounded"
-                                                                >
-                                                                    {formattedTime}
-                                                                </span>
-                                                            );
-                                                        })}
-
-                                                    {/* weekly: 요일 + 시간 한 번 */}
-                                                    {item.repeat_type === "weekly" &&
-                                                        item.weekly_days?.map((day, i) => {
-                                                            const dayKoreanMap = {
-                                                                Mon: "월",
-                                                                Tue: "화",
-                                                                Wed: "수",
-                                                                Thu: "목",
-                                                                Fri: "금",
-                                                                Sat: "토",
-                                                                Sun: "일",
-                                                            };
-                                                            const koreanDay =
-                                                                dayKoreanMap[day] || day;
-
-                                                            const time = item.upload_times?.[0] ?? "";
-                                                            const [hStr = "0", mStr = "0"] = (
-                                                                typeof time === "string" ? time : ""
-                                                            ).split(":");
-                                                            const hour = Number(hStr) || 0;
-                                                            const minute = Number(mStr) || 0;
-                                                            const ampm = hour < 12 ? "오전" : "오후";
-                                                            const hour12 =
-                                                                hour % 12 === 0 ? 12 : hour % 12;
-                                                            const formattedTime = `${ampm} ${hour12}:${String(
-                                                                minute
-                                                            ).padStart(2, "0")}`;
-
-                                                            return (
-                                                                <span
-                                                                    key={i}
-                                                                    className="text-[#0095FE] bg-[#E6F4FF] text-sm font-medium px-2.5 py-1 rounded"
-                                                                >
-                                                                    {koreanDay} {formattedTime}
-                                                                </span>
-                                                            );
-                                                        })}
-
-                                                    {/* monthly: 날짜 + 시간 */}
-                                                    {item.repeat_type === "monthly" &&
-                                                        Array.isArray(item.monthly_days) &&
-                                                        item.monthly_days.map((day, i) => {
-                                                            const time = item.upload_times?.[0] || "";
-                                                            const [hour = 0, minute = 0] = time
-                                                                .split(":")
-                                                                .map((n) => Number(n));
-                                                            const ampm = hour < 12 ? "오전" : "오후";
-                                                            const hour12 =
-                                                                hour % 12 === 0 ? 12 : hour % 12;
-                                                            const formattedTime = `${ampm} ${hour12}:${String(
-                                                                minute
-                                                            ).padStart(2, "0")}`;
-
-                                                            const getDayNumber = (d) => {
-                                                                if (typeof d === "number") return d;
-                                                                if (typeof d === "string") {
-                                                                    if (/^\d{1,2}$/.test(d))
-                                                                        return Number(d);
-                                                                    const dt = new Date(
-                                                                        d.includes("T")
-                                                                            ? d
-                                                                            : `${d}T00:00:00`
-                                                                    );
-                                                                    if (!Number.isNaN(dt))
-                                                                        return dt.getDate();
-                                                                }
-                                                                return d;
-                                                            };
-
-                                                            const dayNum = getDayNumber(day);
-
-                                                            return (
-                                                                <span
-                                                                    key={i}
-                                                                    className="text-[#0095FE] bg-[#E6F4FF] text-sm font-medium px-2.5 py-1 rounded"
-                                                                >
-                                                                    {dayNum}일 {formattedTime}
-                                                                </span>
-                                                            );
-                                                        })}
-                                                </div>
-
-                                                {/* 상태 버튼 */}
-                                                {(() => {
-                                                    const futureStart = isFutureStartDate(
-                                                        item.start_date
-                                                    );
-                                                    const expired = isExpiredEndDate(
-                                                        item.end_date
-                                                    );
-
-                                                    const effectiveActive = futureStart
-                                                        ? 0
-                                                        : item.is_active;
-
-                                                    const statusLabel = expired
-                                                        ? "기간 만료"
-                                                        : effectiveActive === 1
-                                                            ? "실행 중"
-                                                            : "대기 중";
-
-                                                    const btnClass = expired
-                                                        ? "bg-gray-200 text-gray-400 cursor-not-allowed"
-                                                        : effectiveActive === 1
-                                                            ? "bg-[#7864F9] text-white"
-                                                            : "bg-gray-300 text-gray-700";
-
-                                                    return (
-                                                        <>
-                                                            <div className="pt-1">
-                                                                <button
-                                                                    onClick={() =>
-                                                                        handleStatusClick(item)
-                                                                    }
-                                                                    className={`text-lg font-semibold px-4 py-1 rounded-xl flex items-center gap-2 w-fit ${btnClass}`}
-                                                                >
-                                                                    {statusLabel}
-                                                                    <span className="text-lg pl-4">
-                                                                        {expired ? (
-                                                                            "🔒"
-                                                                        ) : effectiveActive === 1 ? (
-                                                                            "⏸"
-                                                                        ) : (
-                                                                            <img
-                                                                                src={Reserve}
-                                                                                alt="재생"
-                                                                            />
-                                                                        )}
-                                                                    </span>
-                                                                </button>
-                                                            </div>
-
-                                                            {messages[item.reserve_id] && (
-                                                                <p className="mt-2 text-sm text-[#7864F9]">
-                                                                    {messages[item.reserve_id]}
-                                                                </p>
-                                                            )}
-                                                        </>
-                                                    );
-                                                })()}
-                                            </div>
-
-                                            <div>
-                                                <img
-                                                    src={Next}
-                                                    className="w-6 h-6 cursor-pointer"
-                                                    alt="수정하기"
-                                                    onClick={() => openEditSheet(item)}
-                                                />
-                                            </div>
-                                        </div>
+                                            title={item.title}
+                                            startDate={formatYmdToDot(item.start_date)}
+                                            endDate={formatYmdToDot(item.end_date)}
+                                            weeklyDays={item.weekly_days || []}
+                                            monthlyDays={item.monthly_days || []}
+                                            uploadTimes={item.upload_times || []}
+                                            straight={item.straight}
+                                            onDelete={() => openEditSheet(item)}
+                                            onEdit={() => openEditSheet(item)}
+                                        />
                                     ))}
                                 </div>
                             ))
                         )}
                     </div>
-
-                    {/* 바텀시트들 */}
-                    <BottomSheet
-                        isOpen={isSheetOpen}
-                        onClose={closeSheet}
-                        height="h-[90vh]"
-                    >
-                        <AdsReserveContent
-                            onClose={closeSheet}
-                            onCreated={handleReserveCreated}
-                        />
-                    </BottomSheet>
-
-                    <BottomSheet
-                        isOpen={isEditSheetOpen}
-                        onClose={closeEditSheet}
-                        height="h-[90vh]"
-                    >
-                        <AdsReserveContent
-                            onClose={closeEditSheet}
-                            mode="edit"
-                            initialData={editItem}
-                            onDeleted={handleReserveDeleted}
-                            onUpdated={handleReserveUpdated}
-                        />
-                    </BottomSheet>
                 </div>
             </div>
+
+            {/* 바텀시트들 */}
+            <BottomSheet
+                isOpen={isSheetOpen}
+                onClose={closeSheet}
+                height="h-[90vh]"
+            >
+                <AdsReserveContent
+                    onClose={closeSheet}
+                    onCreated={handleReserveCreated}
+                />
+            </BottomSheet>
+
+            <BottomSheet
+                isOpen={isEditSheetOpen}
+                onClose={closeEditSheet}
+                height="h-[90vh]"
+            >
+                <AdsReserveContent
+                    onClose={closeEditSheet}
+                    mode="edit"
+                    initialData={editItem}
+                    onDeleted={handleReserveDeleted}
+                    onUpdated={handleReserveUpdated}
+                />
+            </BottomSheet>
         </div>
     );
 };

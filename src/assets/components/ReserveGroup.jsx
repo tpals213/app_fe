@@ -52,6 +52,41 @@ const isExpiredEndDate = (dateStr) => {
   return d.getTime() < startOfToday.getTime();
 };
 
+// 날짜 형식
+const formatMonthlyDay = (value) => {
+  // 숫자
+  if (typeof value === "number") {
+    if (value === 0) return "d";       // 0 → d
+    return `${value}일`;
+  }
+
+  if (typeof value === "string") {
+    const v = value.trim();
+
+    // 0d / 0D → d
+    if (v.toLowerCase() === "0d") return "d";
+
+    // yyyy-mm-dd 또는 yyyy-mm-ddT...
+    const ymdMatch = v.match(/^(\d{4}-\d{2}-\d{2})/i);
+    if (ymdMatch) {
+      const d = new Date(ymdMatch[1] + "T00:00:00");
+      if (!Number.isNaN(d.getTime())) {
+        return `${d.getDate()}일`;
+      }
+    }
+
+    // "1" ~ "31"
+    if (/^\d{1,2}$/.test(v)) {
+      return `${Number(v)}일`;
+    }
+
+    // 그 외: 그냥 원본 + "일"
+    return `${v}일`;
+  }
+
+  // 타입 예외: 그냥 문자열로
+  return String(value);
+};
 
 /**
  * 예약 카드
@@ -121,7 +156,7 @@ const ReserveCard = ({
             <span className="w-[50px] text-c1">날짜</span>
             <div className="flex flex-wrap gap-x-[8px] text-c2">
               {monthlyDays.map((d, idx) => (
-                <span key={idx}>{d}일</span>
+                <span key={idx}>{formatMonthlyDay(d)}</span>
               ))}
             </div>
           </div>
