@@ -10,12 +10,11 @@ import { useLocation, useNavigate } from "react-router-dom";
 import BottomSheet from "./detailComponents/BottomSheet/BottomSheet";
 import ReserveOptionSheet from "./detailComponents/BottomSheet/ReserveOptionSheet";
 import useStrictBackBlock from "../../../bridges/useStrictBackBlock"
-import axios from "axios";
+// import axios from "axios";
 import { HeaderIconL } from "../../../assets/components/HeaderGroup";
 import home from "../../../assets/icons/System/close.svg";
 import { FillButton } from "../../../assets/components/ButtonGroup";
 import { useFixedLayout } from "../../../hooks/useFixedLayout";
-import { useToastOffset } from "../../../hooks/useToastOffset";
 
 const AutoMarketingFinal = () => {
     const navigate = useNavigate();
@@ -74,25 +73,12 @@ const AutoMarketingFinal = () => {
         bottomSpace,
     } = useFixedLayout();
 
-    // 2) 토스트 위치 훅 (footer 기준 + 키보드 대응)
-    const toastOffset = useToastOffset({
-        footerRef,
-        bottomSpace,
-        gap: 8,
-    });
-
     const formatDate = (date) => {
         if (!date) return "";
         const yyyy = date.getFullYear();
         const mm = String(date.getMonth() + 1).padStart(2, "0");
         const dd = String(date.getDate()).padStart(2, "0");
         return `${yyyy}.${mm}.${dd}`;
-    };
-
-    const formatTime = (time) => {
-        if (!time) return "";
-        if (typeof time === "string") return time; // input type="time" 일 경우
-        return time.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     };
 
     // 날짜, 시간 표시
@@ -103,71 +89,6 @@ const AutoMarketingFinal = () => {
     };
     const now = new Date();
 
-
-    // 저장 처리
-    // const StrDate = (date) => date?.toISOString().split("T")[0];
-    // function StrDate(date) {
-    //     return date.toLocaleDateString('sv-SE');
-    // }
-    // const formattedDateRange = dateRange
-    //     .filter(Boolean)        // null 값 제거
-    //     .map(StrDate);
-
-    //메뉴얼용
-    const getFormattedDate = () => {
-        const now = new Date();
-
-        const year = now.getFullYear();
-        const month = String(now.getMonth() + 1).padStart(2, '0');
-        const date = String(now.getDate()).padStart(2, '0');
-        const hours = String(now.getHours()).padStart(2, '0');
-        const minutes = String(now.getMinutes()).padStart(2, '0');
-
-        return {
-            // fullDate: `${year}-${month}-${date} ${hours}:${minutes}`, // 전체 문자열
-            onlyDate: `${year}-${month}-${date}`, // 날짜만
-            onlyTime: `${hours}:${minutes}`      // 시간만
-        };
-    };
-
-    const { onlyDate, onlyTime: ManualTime } = getFormattedDate();
-    const manualDateRange = [onlyDate, onlyDate]
-
-    const onSave = async () => {
-        const userId = localStorage.getItem("user_id")
-
-        const data = {
-            title: selections.title,
-            age: selections.age,
-            style: selections.style + "",
-            channel: selections.channel,
-            repeat: "없음",
-            date_range: manualDateRange,
-            upload_time: ManualTime,
-            alert_check: alertCheck,
-            user_id: userId,
-            image: image,
-            type: "auto",
-        }
-
-        try {
-            const response = await axios.post(
-                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/auto/app/save`,
-                data,
-                {
-                    headers: {
-                        "Content-Type": "application/json",
-                    },
-                }
-            );
-            if (response.data.success) {
-                navigate(`/ads/main`, { state: { storeBusinessNumber } });
-            }
-        } catch (error) {
-            console.error("요청 실패:", error);
-            alert("저장 오류")
-        }
-    }
 
     const returnHome = () => {
         navigate("/ads/main", { state: { storeBusinessNumber } });

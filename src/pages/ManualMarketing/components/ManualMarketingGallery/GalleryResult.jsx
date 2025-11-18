@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import AdsSwiper from "../../../Ads/components/detailComponents/AdsSwiper";
 import { toCanvas } from "html-to-image";
