@@ -4,6 +4,7 @@ import AdsAlarm from "./AdsAlarm";
 import AdsSideBar from "./AdsSideBar";
 import { useNavigate } from "react-router-dom";
 import Calender from "../../assets/icons/Header/calendar.svg";
+import { HeaderIconL } from "./HeaderGroup";
 
 const AdsHeader = ({ data, token, tokenValid, tab }) => {
   const navigate = useNavigate();
@@ -11,12 +12,23 @@ const AdsHeader = ({ data, token, tokenValid, tab }) => {
 
   const titleByTab = {
     home: data?.store_name || "",
-    reserve: "광고 예약",
+    reserve: "업로드 예약",
     report: "AI 리포트",
     mypage: "마이페이지",
   };
   const title = titleByTab[tab] ?? "";
 
+  // reserve 탭일 때는 HeaderIconL 사용
+  if (tab === "reserve") {
+    return (
+      <></>
+      // <HeaderIconL
+      //   title="업로드 예약"
+      // />
+    );
+  }
+
+  // 나머지 탭은 기존 헤더 유지
   return (
     <div
       className="
@@ -24,7 +36,6 @@ const AdsHeader = ({ data, token, tokenValid, tab }) => {
         px-[16px] py-[12px]
         select-none
       "
-      // 브라우저/OS 자동 글자확대 방지
       style={{ WebkitTextSizeAdjust: "100%", textSizeAdjust: "100%" }}
     >
       <div
@@ -37,17 +48,7 @@ const AdsHeader = ({ data, token, tokenValid, tab }) => {
       >
         {/* 왼쪽: (메뉴버튼 자리) + 타이틀 */}
         <div className="flex items-center gap-[12px] min-w-0">
-          {/* 메뉴 버튼 필요 시 복구
-          <button
-            onClick={() => setSidebarOpen(!isSidebarOpen)}
-            className="z-10"
-            type="button"
-          >
-            <FiMenu className="w-[24px] h-[24px] text-black" />
-          </button>
-          */}
           <div className="flex flex-col justify-center min-w-0">
-            {/* 제목: px 고정 + 한 줄 고정 + 말줄임 + 자동확대 방지 */}
             <p
               className="
                 text-[20px] leading-[24px] font-semibold text-black
@@ -59,10 +60,6 @@ const AdsHeader = ({ data, token, tokenValid, tab }) => {
             >
               {title}
             </p>
-            {/* 보조텍스트 필요 시 */}
-            {/* <p className="text-[12px] leading-[16px] text-[#94A3B8]">
-              {data?.road_name}
-            </p> */}
           </div>
         </div>
 
@@ -71,7 +68,7 @@ const AdsHeader = ({ data, token, tokenValid, tab }) => {
           <button
             className="flex items-center z-10"
             onClick={() => {
-              navigate(`/mycalendar`, { state: { data : data, tab: tab } });
+              navigate(`/mycalendar`, { state: { data: data, tab: tab } });
             }}
             type="button"
           >
@@ -88,19 +85,6 @@ const AdsHeader = ({ data, token, tokenValid, tab }) => {
         </div>
       </div>
 
-      {/* 토큰 영역(숨김 유지)
-      {tab === "home" && (
-        <div className="pt-[8px]">
-          <p className="text-[13px] leading-[18px]">
-            이번달 잔여 토큰 :&nbsp;
-            <span className="text-[#634EE8]">{token || 0}개 </span>
-            <span className="text-[#634EE8]"> {tokenValid || "기한 없음"} </span>
-          </p>
-        </div>
-      )}
-      */}
-
-      {/* 사이드바 & 오버레이 */}
       <AdsSideBar
         isOpen={isSidebarOpen}
         onClose={() => setSidebarOpen(false)}
