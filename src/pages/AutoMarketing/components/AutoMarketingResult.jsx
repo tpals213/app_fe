@@ -24,6 +24,8 @@ import { SplitRowHalf } from "../../../assets/components/ButtonGroup";
 import retry from "../../../assets/icons/System/repeat_primary.svg";
 import { Chip } from "../../../assets/components/Chip";
 import { TwinColumn } from "../../../assets/components/ButtonGroup";
+import { useFixedLayout } from "../../../hooks/useFixedLayout";
+import { useToastOffset } from "../../../hooks/useToastOffset";
 
 const styleOptions = {
     1: "3D 감성",
@@ -106,6 +108,22 @@ const AutoMarketingResult = () => {
         checked: checkedBox,
         couponImg,
     });
+
+    // 1) 상하단 고정 훅
+    const {
+        headerRef,
+        footerRef,
+        headerSpace,
+        bottomSpace,
+    } = useFixedLayout();
+
+    // 2) 토스트 위치 훅 (footer 기준 + 키보드 대응)
+    const toastOffset = useToastOffset({
+        footerRef,
+        bottomSpace,
+        gap: 8,
+    });
+
 
     useEffect(() => {
         const handleMessage = (event) => {
@@ -571,7 +589,7 @@ const AutoMarketingResult = () => {
     useStrictBackBlock(true);
 
     return (
-        <div className="p-4 bg-white text-black min-h-screen">
+        <div className="min-h-screen">
             {/* <div className="flex justify-between items-center">
                 <button onClick={returnHome}>
                     <X className="w-6 h-6 text-gray-600" />
@@ -579,69 +597,83 @@ const AutoMarketingResult = () => {
                 <h2 className="text-lg font-semibold">AI 홍보 이미지 생성</h2>
                 <span className="w-6" />
             </div> */}
-            <HeaderIconL
-                className="-ml-4 -mt-4"
-                title="생성 완료"
-                icon={home}
-                onIconClick={returnHome}
-            />
-
-            <div className="flex flex-col gap-[8px]">
-                <h2 className="text-t2 text-text-default">완성되었습니다✨</h2>
-                <p className="text-b2 text-text-subtler">
-                    원하는 이미지 1개를 포스팅해보세요
-                </p>
+            <div
+                ref={headerRef}
+                className="fixed top-0 left-0 right-0 z-10"
+            >
+                <HeaderIconL
+                    className=""
+                    title="생성 완료"
+                    icon={home}
+                    onIconClick={returnHome}
+                />
             </div>
 
-            {/* <div className="flex item-center text-l font-bold pt-3">
+            <div
+                className="px-[16px]"
+                style={{ paddingTop: headerSpace, paddingBottom: bottomSpace }}
+            >
+                <div className="flex flex-col pt-[16px] gap-[8px]">
+                    <h2 className="text-t2 text-text-default">완성되었습니다✨</h2>
+                    <p className="text-b2 text-text-subtler">
+                        원하는 이미지 1개를 포스팅해보세요
+                    </p>
+                </div>
+
+                {/* <div className="flex item-center text-l font-bold pt-3">
                 홍보 컨텐츠 생성 설정
                 <div className="text-xs font-nomal text-gray-500 px-2 relative top-[5px]">
                     항목을 눌러 생성하실 수 있습니다.
                 </div>
             </div> */}
 
-            <div className="mt-[24px] w-full bg-surface-light-subtle p-[12px] pl-[16px] rounded-[16px]">
-                <div className="flex items-center justify-between gap-[8px]">
-                    <div className="text-t4 text-text-subtle">옵션 설정</div>
-                    <Chip
-                        chip="d"
-                        status="selected"
-                        label="변경하기"
-                        onClick={handleEdit}
+                <div className="mt-[24px] w-full bg-surface-light-subtle p-[12px] pl-[16px] rounded-[16px]">
+                    <div className="flex items-center justify-between gap-[8px]">
+                        <div className="text-t4 text-text-subtle">옵션 설정</div>
+                        <Chip
+                            chip="d"
+                            status="selected"
+                            label="변경하기"
+                            onClick={handleEdit}
+                        />
+                    </div>
+                    <SelectOptionButton
+                        selectedTags={selectedTags}
+                    // onEdit={handleEdit}
                     />
                 </div>
-                <SelectOptionButton
-                    selectedTags={selectedTags}
-                    // onEdit={handleEdit}
+
+                {hasChanged && (
+                    <p className="pt-2 text-sm text-red-500">
+                        채널과 주제를 변경 시 이미지 재생성을 먼저 해주세요.
+                    </p>
+                )}
+
+                <AdsSwiper
+                    imageTemplateList={[imageSrc]}
+                    content={copyright.replace(/["']/g, "").trim()}
+                    title={initTitle || "1"}
+                    useOption={initChannel || "1"}
+                    checkImages={checkImages}
+                    handleImageClick={handleImageClick}
+                    storeName={store_name}
+                    roadName={road_name}
+                    weather={main}
+                    // tag={detail_category_name}
+                    tag={effectiveTag}
+                    weekday={weekday}
+                    checkedBox={checkedBox}
                 />
+
+                {instaText && (
+                    <InstaTextArea
+                        channel={channelOptions[selections.channel]}
+                        value={instaText}
+                        onChange={handleTextChange}
+                        toastBottomOffset={toastOffset}
+                    />
+                )}
             </div>
-
-            {hasChanged && (
-                <p className="pt-2 text-sm text-red-500">
-                    채널과 주제를 변경 시 이미지 재생성을 먼저 해주세요.
-                </p>
-            )}
-
-            <AdsSwiper
-                imageTemplateList={[imageSrc]}
-                content={copyright.replace(/["']/g, "").trim()}
-                title={initTitle || "1"}
-                useOption={initChannel || "1"}
-                checkImages={checkImages}
-                handleImageClick={handleImageClick}
-                storeName={store_name}
-                roadName={road_name}
-                weather={main}
-                // tag={detail_category_name}
-                tag={effectiveTag}
-                weekday={weekday}
-                checkedBox={checkedBox}
-            />
-
-            {instaText && (
-                <InstaTextArea value={instaText} onChange={handleTextChange} />
-            )}
-
             {/* <BottomSheet
                 isOpen={!!activeOption}
                 onClose={closeSheet}
@@ -715,17 +747,18 @@ const AutoMarketingResult = () => {
                     <p className="px-1">민생 회복 소비 쿠폰</p>
                 </label>
             </div> */}
-
-            <SplitRowHalf
-                leftText="다시 생성하기"
-                rightText="포스팅하기"
-                leftLeftIcon={retry}
-                onLeft={handleRegenClick}
-                onRight={onUpload}
-                leftType="border"
-                rightType={onUpload ? "fill" : "gray"}
-                disabled={isLoading || hasChanged || sharePending}
-            />
+            <div ref={footerRef} className="fixed bottom-0 left-0 right-0 z-10">
+                <SplitRowHalf
+                    leftText="다시 생성하기"
+                    rightText="포스팅하기"
+                    leftLeftIcon={retry}
+                    onLeft={handleRegenClick}
+                    onRight={onUpload}
+                    leftType="border"
+                    rightType={onUpload ? "fill" : "gray"}
+                    disabled={isLoading || hasChanged || sharePending}
+                />
+            </div>
 
             {/* <div className="flex gap-2 w-full pt-4">
                 {/* 왼쪽 버튼 통일 *
@@ -754,43 +787,45 @@ const AutoMarketingResult = () => {
                 </button>
             </div> */}
 
-            {showRegenPopup && (
-                <div
-                    className="fixed inset-0 z-10 flex items-center justify-center bg-surface-dark-absolute-dimmed_60"
-                    onClick={() => setShowRegenPopup(false)}
-                >
+            {
+                showRegenPopup && (
                     <div
-                        className="w-[312px] px-[24px] pt-[24px] rounded-[24px] bg-surface-light-white-layered"
-                        onClick={(e) => e.stopPropagation()}
+                        className="fixed inset-0 z-10 flex items-center justify-center bg-surface-dark-absolute-dimmed_60"
+                        onClick={() => setShowRegenPopup(false)}
                     >
-                        {/* 타이틀 & 설명 */}
-                        <h2 className="text-t3 text-text-default pb-[8px]">
-                            다시 생성하기
-                        </h2>
-                        <p className="text-b2 text-text-subtler">
-                            AI가 추천한 옵션 그대로 생성하시겠어요? 옵션
-                            설정으로 변경할 수 있어요.
-                        </p>
-                        <p className="text-b2 text-text-danger">
-                            * AI 이미지를 새롭게 생성할 경우 토큰이 차감될 수
-                            있습니다.
-                        </p>
+                        <div
+                            className="w-[312px] px-[24px] pt-[24px] rounded-[24px] bg-surface-light-white-layered"
+                            onClick={(e) => e.stopPropagation()}
+                        >
+                            {/* 타이틀 & 설명 */}
+                            <h2 className="text-t3 text-text-default pb-[8px]">
+                                다시 생성하기
+                            </h2>
+                            <p className="text-b2 text-text-subtler">
+                                AI가 추천한 옵션 그대로 생성하시겠어요? 옵션
+                                설정으로 변경할 수 있어요.
+                            </p>
+                            <p className="text-b2 text-text-danger">
+                                * AI 이미지를 새롭게 생성할 경우 토큰이 차감될 수
+                                있습니다.
+                            </p>
 
-                        {/* 버튼 2개 */}
-                        <div className="pt-[24px] flex flex-col gap-[8px] -mx-[12px] pb-[16px]">
-                            <TwinColumn
-                                topType="fill"
-                                topText="옵션 변경하기"
-                                onTop={handleRegenChangeOption}
-                                bottomType="border"
-                                bottomText="옵션 그대로 생성하기"
-                                onBottom={reGenerate}
-                            />
+                            {/* 버튼 2개 */}
+                            <div className="pt-[24px] flex flex-col gap-[8px] -mx-[12px] pb-[16px]">
+                                <TwinColumn
+                                    topType="fill"
+                                    topText="옵션 변경하기"
+                                    onTop={handleRegenChangeOption}
+                                    bottomType="border"
+                                    bottomText="옵션 그대로 생성하기"
+                                    onBottom={reGenerate}
+                                />
+                            </div>
                         </div>
                     </div>
-                </div>
-            )}
-        </div>
+                )
+            }
+        </div >
     );
 };
 

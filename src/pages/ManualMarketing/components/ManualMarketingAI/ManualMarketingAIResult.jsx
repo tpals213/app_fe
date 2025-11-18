@@ -25,6 +25,8 @@ import { SplitRowHalf } from "../../../../assets/components/ButtonGroup";
 import retry from "../../../../assets/icons/System/repeat_primary.svg";
 import { Chip } from "../../../../assets/components/Chip";
 import { TwinColumn } from "../../../../assets/components/ButtonGroup";
+import { useFixedLayout } from "../../../../hooks/useFixedLayout";
+import { useToastOffset } from "../../../../hooks/useToastOffset";
 
 const titleOptions = {
     1: "매장홍보",
@@ -93,6 +95,22 @@ const ManualMarketingAIResult = () => {
     const [weekday, setWeekday] = useState("");
     const { fullDate, onlyDate, onlyTime } = useFormattedDateOnce();
     const [, setSharePending] = useState(false);
+
+    // 1) 상하단 고정 훅
+    const {
+        headerRef,
+        footerRef,
+        headerSpace,
+        bottomSpace,
+    } = useFixedLayout();
+
+    // 2) 토스트 위치 훅 (footer 기준 + 키보드 대응)
+    const toastOffset = useToastOffset({
+        footerRef,
+        bottomSpace,
+        gap: 8,
+    });
+
 
     useEffect(() => {
         const daysOfWeek = [
@@ -257,7 +275,7 @@ const ManualMarketingAIResult = () => {
             },
         });
     };
-    
+
     // 🔹 “다시 생성하기” 버튼 클릭 시 → 팝업만 열기
     const handleRegenClick = () => {
         setShowRegenPopup(true);
@@ -556,72 +574,89 @@ const ManualMarketingAIResult = () => {
     useStrictBackBlock(true);
 
     return (
-        <div className="p-4 bg-white text-black min-h-screen">
-            <HeaderIconL
-                className="-ml-4 -mt-4"
-                title="생성 완료"
-                icon={home}
-                onIconClick={returnHome}
-            />
-
-            <div className="flex flex-col gap-[8px]">
-                <h2 className="text-t2 text-text-default">완성되었습니다✨</h2>
-                <p className="text-b2 text-text-subtler">
-                    원하는 이미지 1개를 포스팅해보세요
-                </p>
-            </div>
-
-            <div className="mt-[24px] w-full bg-surface-light-subtle p-[12px] pl-[16px] rounded-[16px]">
-                <div className="flex items-center justify-between gap-[8px]">
-                    <div className="text-t4 text-text-subtle">옵션 설정</div>
-                    {/* 🔹 AutoMarketingResult와 동일하게 옵션 변경은 페이지로 이동 */}
-                    <Chip
-                        chip="d"
-                        status="selected"
-                        label="변경하기"
-                        onClick={handleEdit}
-                    />
-                </div>
-                <SelectOptionButton
-                    selectedTags={selectedTags}
-                    // onEdit={handleEdit} // 칩 개별 클릭해도 같은 옵션 페이지로 이동
+        <div className="min-h-screen">
+            <div
+                ref={headerRef}
+                className="fixed top-0 left-0 right-0 z-10"
+            >
+                <HeaderIconL
+                    className=""
+                    title="생성 완료"
+                    icon={home}
+                    onIconClick={returnHome}
                 />
             </div>
 
-            {hasChanged && (
-                <p className="pt-2 text-sm text-red-500">
-                    채널과 주제를 변경 시 이미지 재생성을 먼저 해주세요.
-                </p>
-            )}
+            <div
+                className="px-[16px]"
+                style={{ paddingTop: headerSpace, paddingBottom: bottomSpace }}
+            >
+                <div className="flex flex-col pt-[16px] gap-[8px]">
+                    <h2 className="text-t2 text-text-default">완성되었습니다✨</h2>
+                    <p className="text-b2 text-text-subtler">
+                        원하는 이미지 1개를 포스팅해보세요
+                    </p>
+                </div>
 
-            <AdsSwiper
-                imageTemplateList={[imageSrc]}
-                content={copyright.replace(/["']/g, "").trim()}
-                title={initTitle}
-                useOption={initChannel}
-                checkImages={checkImages}
-                handleImageClick={handleImageClick}
-                storeName={store_name}
-                roadName={road_name}
-                weather={main}
-                tag={menu}
-                weekday={weekday}
-                checkedBox={checkedBox}
-            />
+                <div className="mt-[24px] w-full bg-surface-light-subtle p-[12px] pl-[16px] rounded-[16px]">
+                    <div className="flex items-center justify-between gap-[8px]">
+                        <div className="text-t4 text-text-subtle">옵션 설정</div>
+                        {/* 🔹 AutoMarketingResult와 동일하게 옵션 변경은 페이지로 이동 */}
+                        <Chip
+                            chip="d"
+                            status="selected"
+                            label="변경하기"
+                            onClick={handleEdit}
+                        />
+                    </div>
+                    <SelectOptionButton
+                        selectedTags={selectedTags}
+                    // onEdit={handleEdit} // 칩 개별 클릭해도 같은 옵션 페이지로 이동
+                    />
+                </div>
 
-            {instaText && (
-                <InstaTextArea value={instaText} onChange={handleTextChange} />
-            )}
+                {hasChanged && (
+                    <p className="pt-2 text-sm text-red-500">
+                        채널과 주제를 변경 시 이미지 재생성을 먼저 해주세요.
+                    </p>
+                )}
 
-            <SplitRowHalf
-                leftText="다시 생성하기"
-                rightText="포스팅하기"
-                leftLeftIcon={retry}
-                onLeft={handleRegenClick} // 🔹 기존 재생성 로직 유지
-                onRight={onUpload}
-                leftType="border"
-                rightType={onUpload ? "fill" : "gray"}
-            />
+                <AdsSwiper
+                    imageTemplateList={[imageSrc]}
+                    content={copyright.replace(/["']/g, "").trim()}
+                    title={initTitle}
+                    useOption={initChannel}
+                    checkImages={checkImages}
+                    handleImageClick={handleImageClick}
+                    storeName={store_name}
+                    roadName={road_name}
+                    weather={main}
+                    tag={menu}
+                    weekday={weekday}
+                    checkedBox={checkedBox}
+                />
+
+                {instaText && (
+                    <InstaTextArea
+                        channel={channelOptions[selections.channel]}
+                        value={instaText}
+                        onChange={handleTextChange}
+                        toastBottomOffset={toastOffset}
+                    />
+                )}
+            </div>
+
+            <div ref={footerRef} className="fixed bottom-0 left-0 right-0 z-10">
+                <SplitRowHalf
+                    leftText="다시 생성하기"
+                    rightText="포스팅하기"
+                    leftLeftIcon={retry}
+                    onLeft={handleRegenClick}
+                    onRight={onUpload}
+                    leftType="border"
+                    rightType={onUpload ? "fill" : "gray"}
+                />
+            </div>
 
             {showRegenPopup && (
                 <div

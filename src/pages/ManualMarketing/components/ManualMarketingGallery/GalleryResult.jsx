@@ -14,6 +14,8 @@ import SelectOptionButton from "../../../AutoMarketing/components/detailComponen
 import InstaTextArea from "../../../AutoMarketing/components/detailComponents/InstaTextArea";
 import { SplitRowHalf } from "../../../../assets/components/ButtonGroup";
 import retry from "../../../../assets/icons/System/repeat_primary.svg"
+import { useFixedLayout } from "../../../../hooks/useFixedLayout"
+import { useToastOffset } from "../../../../hooks/useToastOffset"
 
 // const channelMap = {
 //     "1": "카카오톡",
@@ -66,80 +68,21 @@ const ManualMarketingCameraResult = () => {
     const navigate = useNavigate();
     const [isLoading, setIsLoading] = useState(false);
     const [checkedBox] = useState(false);
-    const [toastBottomOffset, setToastBottomOffset] = useState(0);
 
-    // 상하단 고정
-    const headerRef = useRef(null);
-    const footerRef = useRef(null);
-    const [headerSpace, setHeaderSpace] = useState(0);
-    const [bottomSpace, setBottomSpace] = useState(0);
+    // 1) 상하단 고정 훅
+    const {
+        headerRef,
+        footerRef,
+        headerSpace,
+        bottomSpace,
+    } = useFixedLayout();
 
-    useEffect(() => {
-        const updateSpace = () => {
-            if (headerRef.current && footerRef.current) {
-                setHeaderSpace(headerRef.current.offsetHeight)
-                setBottomSpace(footerRef.current.offsetHeight);
-            }
-        };
-
-        updateSpace();
-        window.addEventListener("resize", updateSpace);
-        return () => window.removeEventListener("resize", updateSpace);
-    }, []);
-
-    useEffect(() => {
-        const updateSpace = () => {
-            if (headerRef.current && footerRef.current) {
-                const headerH = headerRef.current.offsetHeight;
-                const footerH = footerRef.current.offsetHeight;
-
-                setHeaderSpace(headerH);
-                setBottomSpace(footerH);
-
-                setToastBottomOffset(footerH + 8);
-            }
-        };
-
-        updateSpace();
-        window.addEventListener("resize", updateSpace);
-        return () => window.removeEventListener("resize", updateSpace);
-    }, []);
-
-
-    useEffect(() => {
-        // 일부 브라우저에서는 visualViewport가 없을 수 있음
-        if (!window.visualViewport) return;
-
-        const baseHeight = window.innerHeight; // 키보드 없는 기준 높이
-
-        const handleViewportChange = () => {
-            const vv = window.visualViewport;
-            if (!vv) return;
-
-            // 키보드 높이 근사값
-            const keyboardHeight = baseHeight - (vv.height + vv.offsetTop);
-
-            if (keyboardHeight > 80) {
-                // 🔹 키보드가 충분히 올라온 상황이라고 판단 → 키보드 위 8px
-                setToastBottomOffset(keyboardHeight + 8);
-            } else {
-                // 🔹 키보드가 거의 없다고 판단 → footer 기준으로 복귀
-                const footerH = footerRef.current?.offsetHeight || bottomSpace || 0;
-                setToastBottomOffset(footerH + 8);
-            }
-        };
-
-        window.visualViewport.addEventListener("resize", handleViewportChange);
-        window.visualViewport.addEventListener("scroll", handleViewportChange);
-        handleViewportChange();
-
-        return () => {
-            window.visualViewport.removeEventListener("resize", handleViewportChange);
-            window.visualViewport.removeEventListener("scroll", handleViewportChange);
-        };
-    }, [bottomSpace]);
-
-
+    // 2) 토스트 위치 훅 (footer 기준 + 키보드 대응)
+    const toastOffset = useToastOffset({
+        footerRef,
+        bottomSpace,
+        gap: 8,
+    });
 
     // 글로벌 기록 스토어 저장용
     const addRecord = useRecordsStore((s) => s.addRecord);
@@ -650,9 +593,10 @@ const ManualMarketingCameraResult = () => {
 
                 {instaText && (
                     <InstaTextArea
+                        channel={channel}
                         value={instaText}
                         onChange={handleTextChange}
-                        toastBottomOffset={toastBottomOffset}
+                        toastBottomOffset={toastOffset}
                     />
                 )}
 
