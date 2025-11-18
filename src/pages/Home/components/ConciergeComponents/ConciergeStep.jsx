@@ -29,16 +29,30 @@ export default function ConciergeStep() {
         detailCategory, setDetailCategory, detailCategories
     } = useCategories();
 
+    // src/pages/Concierge/ConciergeComponents/ConciergeStep.jsx
+
     const canNext = useMemo(() => {
-        if (step === 1) return form.name && form.phone && /^\d{6}$/.test(form.pin);
-        if (step === 2) return form.storeName && form.roadAddress && mainCategory !== "0";
+        if (step === 1) {
+            const name = String(form.name || "").trim();
+            const phoneDigits = String(form.phone || "").replace(/\D/g, "");
+            const validName = name.length >= 2;                  // 이름 2글자 이상
+            const validPhone = /^01[0-9]{8,9}$/.test(phoneDigits); // 010~ / 10~11자리
+            const validPin = /^\d{6}$/.test(form.pin);           // 6자리 숫자 PIN
+            return validName && validPhone && validPin;
+        }
+        if (step === 2)
+            return form.storeName && form.roadAddress && mainCategory !== "0";
+
         if (step === 3) {
-            const hasMenu = (form.menus || []).some(v => (v || "").trim().length > 0);
+            const hasMenu = (form.menus || []).some(
+                (v) => (v || "").trim().length > 0
+            );
             const hasImage = (form.images || []).length > 0;
             return hasMenu && hasImage;
         }
         return false;
     }, [step, form, mainCategory]);
+
 
     const goNext = () => setStep((s) => Math.min(3, s + 1));
     const goPrev = () => setStep((s) => Math.max(1, s - 1));
