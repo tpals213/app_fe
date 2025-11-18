@@ -18,6 +18,7 @@ import { Bottom, BottomWithButton } from "./BottomSheetGroup"
 import band_mini from "../icons/Channel/band_mini.svg"
 import arrowleft from "../icons/Arrow/left.svg"
 import { useToast } from "./ToastGroup";
+import ReserveCard from "./ReserveGroup"
 
 // bottom 컴포넌트 예시용
 const OPTIONS_SIMPLE = ["옵션 A", "옵션 B", "옵션 C"];
@@ -111,6 +112,37 @@ export default function ManualMarketingGallery() {
 
   return (
     <div className="p-4 space-y-3">
+      {/* 예약 카드 예시 */}
+      <div className="space-y-2">
+        <ReserveCard
+          title="이벤트명을 입력하세요"
+          startDate="2025.09.19"
+          endDate="2025.12.30"
+          uploadTimes={["12:00", "12:00", "12:00", "12:00", "12:00"]}
+          onDelete={() => alert(1)}
+          onEdit={() => alert(2)}
+          straight={"바로가기 없이 알림만 받기"}
+        />
+        <ReserveCard
+          title="이벤트명을 입력하세요"
+          startDate="2025.09.19"
+          endDate="2025.09.30"
+          weeklyDays={["월", "화", "수", "목", "금", "토", "일"]}
+          uploadTimes={["12:00", "12:00", "12:00", "12:00", "12:00"]}
+          onDelete={() => alert(1)}
+          onEdit={() => alert(2)}
+        />
+        <ReserveCard
+          title="이벤트명을 입력하세요"
+          startDate="2025.09.19"
+          endDate="2025.09.30"
+          monthlyDays={["24", "26", "27", "28", "29", "30", "31"]}
+          uploadTimes={["12:00", "12:00", "12:00", "12:00", "12:00"]}
+          onDelete={() => alert(1)}
+          onEdit={() => alert(2)}
+        />
+      </div>
+
       {/* Select & BottomSheet 예시 */}
       <div className="space-y-1 p-3 border border-spacing-2 border-[#5950FF] rounded-2xl bg-black">
         <h2 className="text-t3 font-bold text-white">Select & BottomSheet 예시</h2>
