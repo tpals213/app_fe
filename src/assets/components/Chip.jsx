@@ -35,6 +35,18 @@ const CHIP_PRESET = {
     badgeMode: "optional",
   },
 
+  // 일반 칩 (배지 없음, 기본 패턴)
+  c: {
+    base: "inline-flex items-center gap-2 px-[8px] h-[24px] rounded-full border border-[1px] text-b2",
+    status: {
+      default:
+        "bg-surface-light-primary-light text-text-primary border-border-primary", //detault
+      disabled:
+      "text-text-disabled border-border-subtle",
+    },
+    badgeMode: "none",
+  },
+
   // 일반 칩 (배지 없음)
   d: {
     base: "inline-flex items-center gap-1 h-8 px-3 rounded-[12px] border",
