@@ -169,7 +169,7 @@ const Concierge = () => {
             {
                 key: "phone",
                 header: "전화",
-                cellClassName: "text-xs text-neutral-700 align-top",
+                cellClassName: "text-sm text-neutral-700 align-top",
             },
 
             // 4. 매장명
@@ -183,14 +183,14 @@ const Concierge = () => {
             {
                 key: "road_name",
                 header: "도로명 주소",
-                cellClassName: "text-xs text-neutral-700 align-top",
+                cellClassName: "text-sm text-neutral-700 align-top",
             },
 
             // 6. 메뉴
             {
                 key: "menus",
                 header: "메뉴",
-                cellClassName: "text-xs text-neutral-700 align-top",
+                cellClassName: "text-sm text-neutral-700 align-top",
                 sortable: false,
                 render: (_v, row) =>
                     [row.menu_1, row.menu_2, row.menu_3].filter(Boolean).join(" / ") ||
@@ -202,7 +202,7 @@ const Concierge = () => {
                 key: "image_count",
                 header: "이미지",
                 type: "number",
-                cellClassName: "text-xs text-neutral-700 align-top",
+                cellClassName: "text-sm text-neutral-700 align-top",
                 render: (v) => v ?? "-",
             },
 

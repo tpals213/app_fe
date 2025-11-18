@@ -21,7 +21,10 @@ const ConciergeDetail = () => {
 
     // 생성 값들
     const [originImage, setOriginImage] = useState([])
-    const imageSrc = `data:image/png;base64,${originImage?.[0]}`;
+    const imageSrc = originImage?.[0]
+        ? `data:image/png;base64,${originImage[0]}`
+        : null; // 이미지 없을 때는 null
+
 
     const [copyright, setCopyRight] = useState("")
     const [initTitle, setInitTitle] = useState("")
@@ -182,7 +185,7 @@ const ConciergeDetail = () => {
         } else if (
             initChannel === 3 ||
             initChannel === 4 ||
-            initChannel=== 6
+            initChannel === 6
         ) {
             useOptionPath = "1to1";
         }
@@ -208,7 +211,7 @@ const ConciergeDetail = () => {
                 // 템플릿 내부에서 캔버스로 직접 합성 (화면=저장 1:1)
                 // 보통 dataURL(jpeg/png) 반환
                 imageData = await exporter();
-            } 
+            }
         } catch (e) {
             console.error("exporter/capture 실패:", e);
             // 최종 폴백 한 번 더 시도
@@ -346,34 +349,32 @@ const ConciergeDetail = () => {
                     </div>
                 </div>
 
-                <div>
-                    <p>{initChannel}</p>
-                    <p>{initTitle}</p>
-                    <p>{initChannel}</p>
-                    <p>{initChannel}</p>
-                </div>
 
-                <div className="p-4 bg-white text-black min-h-screen">
-                    {/* 가운데 정렬 + 최대 너비 제한 */}
-                    <div className="flex justify-center">
-                        <div className="w-[360px] md:w-[420px]"> {/* 👉 여기서 크기 조절 */}
-                            <AdsSwiper
-                                imageTemplateList={[imageSrc]}
-                                content={copyright.replace(/["']/g, "").trim()}
-                                title={initTitle || "1"}
-                                useOption={initChannel || "1"}
-                                checkImages={checkImages}
-                                handleImageClick={handleImageClick}
-                                storeName={detail.store_name}
-                                roadName={detail.road_name}
-                                weather={main}
-                                tag={detailCategoryName}
-                                weekday={weekday}
-                                checkedBox={checkedBox}
-                            />
+
+                {imageSrc && (
+                    <div className="p-4 bg-white text-black min-h-screen">
+                        {/* 가운데 정렬 + 최대 너비 제한 */}
+                        <div className="flex justify-center">
+                            <div className="w-[360px] md:w-[420px]">
+                                <AdsSwiper
+                                    imageTemplateList={[imageSrc]}
+                                    content={copyright.replace(/["']/g, "").trim()}
+                                    title={initTitle || "1"}
+                                    useOption={initChannel || "1"}
+                                    checkImages={checkImages}
+                                    handleImageClick={handleImageClick}
+                                    storeName={detail.store_name}
+                                    roadName={detail.road_name}
+                                    weather={main}
+                                    tag={detailCategoryName}
+                                    weekday={weekday}
+                                    checkedBox={checkedBox}
+                                />
+                            </div>
                         </div>
                     </div>
-                </div>
+                )}
+
 
 
 

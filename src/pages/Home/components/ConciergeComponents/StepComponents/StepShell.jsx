@@ -13,9 +13,9 @@ const LEFT_COPY = {
             "상호와 업종, 주소(도로명) 기본 정보를 알려 주세요. 이 정보는 AI가 업종과 타깃을 파악해 콘텐츠의 톤, 키워드를 설계하는 데 활용됩니다. 입력은 언제든 수정 가능합니다.",
     },
     3: {
-        title: "최종 확인",
+        title: "이미지 업로드",
         desc:
-            "입력하신 정보를 확인하고 신청을 완료해 주세요. 제출 후 담당자가 순차적으로 안내드립니다.",
+            "대표 메뉴 사진, 가격표, 매장 전경, 행사 이미지 등 홍보에 쓰고 싶은 자료를 올려주세요, 업로드된 자룔를 AI가 자동 분석하여 문구, 이미지, 해시태그를 생성하고, 필요한 경우 디자인 템플릿에 맞춰 리사이즈와 보정까지 수행합니다.(JPG/PNG 구너장, 원본 해상도 유지)",
     },
 };
 
@@ -30,7 +30,7 @@ export default function StepShell({
     cardMinH,
 }) {
     const copy = LEFT_COPY[step] || LEFT_COPY[1];
-    const MIN_H = cardMinH ?? 1000;
+    const MIN_H = cardMinH ?? 800;
 
     return (
         <section className="mx-auto w-full max-w-[1200px]  px-6 md:px-8 py-48">
