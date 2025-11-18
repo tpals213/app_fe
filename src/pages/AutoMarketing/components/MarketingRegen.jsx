@@ -145,6 +145,7 @@ const MarketingRegen = () => {
     road_name,
     district_name,
     register_tag,
+    custom_menu,    
     ad_text,
   } = data || {};
 
@@ -218,7 +219,7 @@ const MarketingRegen = () => {
     customText,
     aiTitleText: customText,
     aiThumnail,
-    category: data?.customMenu ?? register_tag ?? data?.category,
+    category: data?.custom_menu ?? register_tag ?? data?.category,
   };
 
   const updateData = (patch) => {
@@ -353,6 +354,7 @@ const MarketingRegen = () => {
         road_name,
         district_name,
         register_tag,
+        custom_menu,
         ad_text,
         ad_text_theme: theme || null,
         ad_text_override: customText || ad_text || "",
