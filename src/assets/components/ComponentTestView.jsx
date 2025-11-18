@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import {
   SingleButton, SimpleButton, Button, FillButton, BorderButton, GrayButton,
   EmptyButton, ThinButton, TwinColumn, SplitRowHalf, SplitRowQuarter,
-  CopyButton,
+  CopyButton, ReserveButton,
 } from "./ButtonGroup";
 import {
   HeaderIconLR,
@@ -319,10 +319,10 @@ export default function ManualMarketingGallery() {
         >Button (no padding box) </Button>
         <hr />
         <SingleButton
-          type="border"
+          type="alert"
           onClick={() => alert("true")}
         >
-          SingleButton (type: fill, border, gray, empty)
+          SingleButton (type: alert, fill, border, gray, empty)
         </SingleButton>
         <div className="gap-3 flex">
           <SimpleButton
@@ -386,6 +386,15 @@ export default function ManualMarketingGallery() {
         <hr />
         <CopyButton
           value="1" />
+        <hr />
+        <div className="flex gap-[8px]">
+          <ReserveButton>
+            수정
+          </ReserveButton>
+          <ReserveButton type="blue">
+            수정
+          </ReserveButton>
+        </div>
       </div>
 
       <hr />

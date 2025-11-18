@@ -70,6 +70,7 @@ const styles = {
   border: "bg-surface-light-white text-text-primary border border-btn-secondary-border",
   gray: "bg-btn-disabled-fill text-text-disabled",
   empty: "bg-bg-transparent text-text-tertiary",
+  alert: "bg-btn-alert-fill text-text-danger"
 };
 
 // 버튼 그룹을 감싸는 공통 래퍼
@@ -390,6 +391,34 @@ export const CopyButton = ({
     >
       <img src={copyIcon} alt="복사하기" className="w-5 h-5" />
       복사하기
+    </button>
+  );
+};
+
+
+/* ---------- 11) 예약 수정/삭제 버튼 ---------- */
+const VARIANT_CLASS = {
+  blue: "bg-btn-minor-fill text-text-primary",
+  red: "bg-btn-alert-fill text-text-danger",
+};
+
+export const ReserveButton = ({
+  type = "red",
+  label = "수정",
+  className = "",
+  ...props
+}) => {
+  const base =
+    "inline-flex items-center justify-center text-c1 rounded-[16px] px-[12px] py-[7px] h-[32px] w-full";
+  const color = VARIANT_CLASS[type] ?? VARIANT_CLASS.blue;
+
+  return (
+    <button
+      type="button"
+      className={`${base} ${color} ${className}`}
+      {...props}
+    >
+      {label}
     </button>
   );
 };

@@ -55,6 +55,8 @@ module.exports = {
           "secondary-fill": "var(--btn-secondary-fill)",
           "secondary-border": "var(--btn-secondary-border)",
           "disabled-fill": "var(--btn-disabled-fill)",
+          "alert-fill": "var(--btn-alert-fill)",
+          "minor-fill": "var(--btn-minor-fill)"
         },
 
         /* text */

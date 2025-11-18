@@ -77,6 +77,8 @@
   --btn-secondary-fill:   var(--alpha-white-100);
   --btn-secondary-border: var(--blue-500);
   --btn-disabled-fill:    var(--coolgrey-50);
+  --btn-alert-fill:       var(--red-100);
+  --btn-minor-fill:       var(--blue-50);
 
   /* text */
   --text-default:        var(--coolgrey-950);
