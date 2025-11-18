@@ -18,16 +18,22 @@ export function ToastProvider({ children }) {
     open: false,
     message: "",
     animMs: ENTER_MS_DEFAULT,
+    placement: "bottom",     // "top" | "bottom"
+    topOffset: "450px",       // px
+    bottomOffset: "88px",
   });
 
-  const stayTimerRef = useRef(null); // hold 후 퇴장 시작 타이머
+  const stayTimerRef = useRef(null);
   const exitTimerRef = useRef(null);
 
   const showToast = useCallback((message, options = {}) => {
-    // 필요하면 옵션으로도 덮어쓸 수 있게 해둠 (기본은 가이드 값)
     const enterMs = options.enterMs ?? ENTER_MS_DEFAULT;
     const holdMs = options.holdMs ?? HOLD_MS_DEFAULT;
     const exitMs = options.exitMs ?? EXIT_MS_DEFAULT;
+
+    const placement = options.placement ?? "bottom";
+    const topOffset = options.topOffset ?? "450px";
+    const bottomOffset = options.bottomOffset ?? "88px";
 
     // 기존 타이머 정리
     if (stayTimerRef.current) clearTimeout(stayTimerRef.current);
@@ -39,6 +45,9 @@ export function ToastProvider({ children }) {
       open: true,
       message,
       animMs: enterMs,
+      placement,
+      topOffset,
+      bottomOffset,
     });
 
     // 2) (등장 시간 0.5초 + 유지 시간 1초) 지난 뒤 퇴장 시작
@@ -83,6 +92,12 @@ export function ToastProvider({ children }) {
     }, exitMs);
   }, []);
 
+  const positionStyle =
+    toast.placement === "bottom"
+      ? { bottom: toast.bottomOffset }
+      : { top: toast.topOffset };
+
+
   return (
     <ToastContext.Provider value={{ showToast, hideToast }}>
       {children}
@@ -94,10 +109,10 @@ export function ToastProvider({ children }) {
             w-full
             fixed
             left-1/2 -translate-x-1/2
-            top-[450px]
             z-[9999]
             p-[20px]
           "
+          style={positionStyle}
         >
           <div
             className={`

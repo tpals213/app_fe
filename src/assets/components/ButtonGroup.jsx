@@ -355,6 +355,9 @@ export const CopyButton = ({
   value,
   className = "",
   disabled: disabledProp = false,
+  toastPlacement = "bottom",
+  toastTopOffset,
+  toastBottomOffset,
 }) => {
   const { copy, isCopying } = useCopy();
   const { showToast } = useToast();
@@ -364,10 +367,15 @@ export const CopyButton = ({
 
     const ok = await copy(value);
 
+    const toastOptions =
+      toastPlacement === "bottom"
+        ? { placement: "bottom", bottomOffset: toastBottomOffset }
+        : { placement: "top", topOffset: toastTopOffset };
+
     if (ok) {
-      showToast("텍스트를 복사했습니다.");
+      showToast("텍스트를 복사했습니다.", toastOptions);
     } else {
-      showToast("복사에 실패했습니다. 직접 길게 눌러 복사해주세요.");
+      showToast("복사에 실패했습니다. 직접 길게 눌러 복사해주세요.", toastOptions);
     }
   };
 
@@ -380,11 +388,7 @@ export const CopyButton = ({
       disabled={disabled}
       className={`inline-flex items-center justify-center text-c2 text-text-subtler gap-[4px] ${className}`}
     >
-      <img
-        src={copyIcon}
-        alt="복사하기"
-        className="w-[20px] h-[20px]"
-      /> 
+      <img src={copyIcon} alt="복사하기" className="w-5 h-5" />
       복사하기
     </button>
   );
