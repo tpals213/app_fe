@@ -141,17 +141,45 @@ const Concierge = () => {
                 render: (v) => {
                     if (!v) return "-";
 
-                    // "2025-11-14T07:23:16" 형태면 T 앞까지만 자르기
-                    if (typeof v === "string" && v.includes("T")) {
-                        return v.split("T")[0]; // 👉 "2025-11-14"
+                    // 1) "YYYY-MM-DDTHH:mm:ss" / "YYYY-MM-DD HH:mm:ss" 형태를 직접 파싱 (UTC 기준)
+                    let kstDate = null;
+
+                    if (typeof v === "string") {
+                        const m = v.match(
+                            /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?/
+                        );
+                        if (m) {
+                            const [, year, month, day, hour, minute, second] = m;
+                            // 여기서는 "DB 값이 UTC"라고 보고 UTC 기준 Date 생성
+                            const utcMs = Date.UTC(
+                                Number(year),
+                                Number(month) - 1,
+                                Number(day),
+                                Number(hour),
+                                Number(minute),
+                                Number(second || 0)
+                            );
+
+                            // ✅ UTC + 9시간 → KST
+                            kstDate = new Date(utcMs + 9 * 60 * 60 * 1000);
+                        }
                     }
 
-                    // 혹시 Date 객체나 다른 형식일 때 대비
-                    try {
-                        return new Date(v).toISOString().slice(0, 10);
-                    } catch {
-                        return v;
+                    // 파싱 실패하면 마지막으로 fallback
+                    if (!kstDate) {
+                        const d = new Date(v);
+                        if (Number.isNaN(d.getTime())) return v;
+                        kstDate = new Date(d.getTime() + 9 * 60 * 60 * 1000);
                     }
+
+                    const yyyy = kstDate.getUTCFullYear();
+                    const mm = String(kstDate.getUTCMonth() + 1).padStart(2, "0");
+                    const dd = String(kstDate.getUTCDate()).padStart(2, "0");
+                    const hh = String(kstDate.getUTCHours()).padStart(2, "0");
+                    const mi = String(kstDate.getUTCMinutes()).padStart(2, "0");
+
+                    // 👉 "2025-11-18 09:05" 이런 형식
+                    return `${yyyy}-${mm}-${dd} ${hh}:${mi}`;
                 },
             },
 
