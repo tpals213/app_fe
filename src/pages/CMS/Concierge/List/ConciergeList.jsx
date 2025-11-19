@@ -2,12 +2,12 @@
 import React, { useEffect, useState, useRef, useMemo } from "react";
 import axios from "axios";
 
-import SortableTable from "../CommonComponents/SortableTable";
+import SortableTable from "../../CommonComponents/SortableTable";
 import ConciergeSearchBar from "./components/ConciergeSearchBar";
 import { useNavigate } from "react-router-dom";   // 🔹 추가
 
 
-const Concierge = () => {
+const ConciergeList = () => {
     const [items, setItems] = useState([]);          // 리스트 데이터
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
@@ -211,6 +211,7 @@ const Concierge = () => {
             {
                 key: "road_name",
                 header: "도로명 주소",
+                sortable: false,
                 cellClassName: "text-sm text-neutral-700 align-top",
             },
 
@@ -230,6 +231,7 @@ const Concierge = () => {
                 key: "image_count",
                 header: "이미지",
                 type: "number",
+                sortable: false,
                 cellClassName: "text-sm text-neutral-700 align-top",
                 render: (v) => v ?? "-",
             },
@@ -238,6 +240,7 @@ const Concierge = () => {
             {
                 key: "status",
                 header: "상태",
+                sortable: false,
                 cellClassName: "align-top",
                 render: (v) => renderStatusBadge(v),
             },
@@ -330,4 +333,4 @@ const Concierge = () => {
     );
 };
 
-export default Concierge;
+export default ConciergeList;

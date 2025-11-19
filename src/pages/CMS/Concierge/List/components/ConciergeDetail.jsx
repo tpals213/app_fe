@@ -2,8 +2,8 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
-import AdsSwiper from "../../../Ads/components/detailComponents/AdsSwiper";
-import useFormattedDateOnce from "../../../../hooks/useFormattedDate";
+import AdsSwiper from "../../../../Ads/components/detailComponents/AdsSwiper";
+import useFormattedDateOnce from "../../../../../hooks/useFormattedDate";
 
 const FILE_BASE_URL = "http://www.wizmarket.ai:8000/uploads" || "";
 // 예: https://static.wizmarket.com 같은거

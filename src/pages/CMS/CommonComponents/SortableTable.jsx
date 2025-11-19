@@ -45,15 +45,15 @@ const SortableTable = ({
     });
 
     const totalPx = useMemo(() => {
-    if (!Array.isArray(columnWidths) || columnWidths.length === 0) return null;
-    // 모든 값이 'Npx' 인 경우에만 합산
-    const nums = columnWidths.map((w) => {
-        const n = parseInt(String(w), 10);
-        return Number.isFinite(n) ? n : NaN;
-    });
-    return nums.every((n) => Number.isFinite(n))
-        ? nums.reduce((a, b) => a + b, 0)
-        : null;
+        if (!Array.isArray(columnWidths) || columnWidths.length === 0) return null;
+        // 모든 값이 'Npx' 인 경우에만 합산
+        const nums = columnWidths.map((w) => {
+            const n = parseInt(String(w), 10);
+            return Number.isFinite(n) ? n : NaN;
+        });
+        return nums.every((n) => Number.isFinite(n))
+            ? nums.reduce((a, b) => a + b, 0)
+            : null;
     }, [columnWidths]);
 
     // 오름/내림 2-단계 토글
@@ -138,7 +138,7 @@ const SortableTable = ({
 
     return (
         <div className="w-full overflow-x-auto">
-            <table className={tableClassName} style={ totalPx ? { width: totalPx } : undefined }>
+            <table className={tableClassName} style={totalPx ? { width: totalPx } : undefined}>
                 {Array.isArray(columnWidths) && columnWidths.length > 0 && (
                     <colgroup>
                         {columnWidths.map((w, i) => (
@@ -155,23 +155,52 @@ const SortableTable = ({
                             const clickable = isSortable && !hasHeaderRender;
                             const isActive = clickable && sort.key === col.key;
                             const ico = icon(col.key, isSortable);
-                            // 정렬 클래스: align 또는 headerClassName로 제어
-                            const headerAlign = col.align === "center" ? "text-center"
-                                                : col.align === "right" ? "text-right"
-                                                : "text-left";
-                            const thClass = ["px-2 py-2 border-b select-none whitespace-nowrap",
-                                            clickable ? "cursor-pointer" : "cursor-default",
-                                            headerCellClassName,
-                                            col.headerClassName || headerAlign
-                                            ].join(" ");
+
+                            const headerAlign =
+                                col.align === "center"
+                                    ? "text-center"
+                                    : col.align === "right"
+                                        ? "text-right"
+                                        : "text-left";
+
+                            const thClass = [
+                                "px-2 py-2 border-b select-none whitespace-nowrap",
+                                clickable ? "cursor-pointer" : "cursor-default",
+                                headerCellClassName,
+                                col.headerClassName || headerAlign,
+                            ].join(" ");
+
+                            // ✅ 아이콘 색상만 정렬 상태에 따라 변경
+                            const iconColorClass = !isSortable
+                                ? "text-transparent"              // 정렬 불가 컬럼 → 아이콘 숨김
+                                : isActive
+                                    ? "text-[#7174FF]"               // 정렬 중인 컬럼 → 보라색
+                                    : "text-neutral-300";            // 나머지 → 연한 회색
 
                             return (
                                 <th
                                     key={col.key}
-                                    onClick={clickable ? () => handleHeaderClick(col.key, isSortable) : undefined}
-                                    onKeyDown={clickable ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); handleHeaderClick(col.key, isSortable); } } : undefined}
+                                    onClick={
+                                        clickable ? () => handleHeaderClick(col.key, isSortable) : undefined
+                                    }
+                                    onKeyDown={
+                                        clickable
+                                            ? (e) => {
+                                                if (e.key === "Enter" || e.key === " ") {
+                                                    e.preventDefault();
+                                                    handleHeaderClick(col.key, isSortable);
+                                                }
+                                            }
+                                            : undefined
+                                    }
                                     tabIndex={clickable ? 0 : -1}
-                                    aria-sort={isActive ? (sort.dir === "asc" ? "ascending" : "descending") : "none"}
+                                    aria-sort={
+                                        isActive
+                                            ? sort.dir === "asc"
+                                                ? "ascending"
+                                                : "descending"
+                                            : "none"
+                                    }
                                     className={thClass}
                                     title={clickable ? "정렬 토글 (오름/내림)" : undefined}
                                 >
@@ -180,17 +209,14 @@ const SortableTable = ({
                                     ) : headerIsElement ? (
                                         col.header
                                     ) : (
-                                        // <span style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
-                                        //     {col.header}
-                                        //     <span style={{ opacity: isActive ? 0.9 : 0.35 }}>{ico}</span>
                                         <span className="inline-flex items-center gap-2 max-w-full">
+                                            {/* 🔹 헤더 텍스트는 기존 색 유지 (별도 class 안 줌) */}
                                             <span className="truncate">{col.header}</span>
+
+                                            {/* 🔹 화살표 아이콘만 상태에 따라 색상 변경 */}
                                             <span
                                                 className={
-                                                // 아이콘 자리는 항상 존재 (정렬 불가/중립이면 투명 처리)
-                                                "inline-block w-4 text-center " +
-                                                // (isSortable ? (isActive ? "opacity-90" : "opacity-40") : "opacity-0")
-                                                (isActive ? "opacity-90" : "opacity-40")
+                                                    "inline-block w-4 text-center " + iconColorClass
                                                 }
                                                 aria-hidden="true"
                                             >
@@ -203,6 +229,8 @@ const SortableTable = ({
                         })}
                     </tr>
                 </thead>
+
+
                 <tbody className={bodyClassName}>
                     {sorted.map((row, i) => {
                         const k = rowKey ? (row[rowKey] ?? i) : i;
@@ -221,16 +249,16 @@ const SortableTable = ({
                                 onKeyDown={
                                     onRowClick
                                         ? (e) => {
-                                              if (e.key === "Enter" || e.key === " ") onRowClick(row);
-                                          }
+                                            if (e.key === "Enter" || e.key === " ") onRowClick(row);
+                                        }
                                         : undefined
                                 }
                             >
                                 {columns.map((col) => {
                                     const raw = row[col.key];
                                     const cellAlign = col.align === "center" ? "text-center"
-                                                    : col.align === "right" ? "text-right"
-                                                    : "text-left";
+                                        : col.align === "right" ? "text-right"
+                                            : "text-left";
                                     const tdClass = ["px-2 py-2 border-b", bodyCellClassName, col.cellClassName || cellAlign].join(" ");
                                     return (
                                         <td key={col.key} className={tdClass}>

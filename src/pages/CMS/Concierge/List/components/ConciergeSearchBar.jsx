@@ -1,6 +1,6 @@
 // src/pages/Admin/ConciergeSearchBar.jsx
 import React, { useState, useCallback, useRef } from "react";
-import PeriodPicker, { toKstIsoRange } from "../../CommonComponents/PeriodPicker";
+import PeriodPicker, { toKstIsoRange } from "../../../CommonComponents/PeriodPicker";
 import { Calendar } from "lucide-react";
 
 const STATUS_OPTIONS = [
@@ -62,6 +62,12 @@ const ConciergeSearchBar = ({ onSearch }) => {
         setApplyRange({ from: null, to: null });
         // 🔹 리스트는 유지하고, 입력값만 초기화
     };
+
+    const openNewUrl = () => {
+  const url = window.location.href; // 현재 페이지 주소
+  window.open(url, "_blank", "noopener,noreferrer");
+};
+
 
 
     // 파일 첨부
@@ -219,7 +225,13 @@ const ConciergeSearchBar = ({ onSearch }) => {
                 {/* 버튼 영역 */}
                 <div className="flex items-center justify-between py-2">
                     {/* 왼쪽 비워두기 (필요하면 다른 버튼 나중에 추가 가능) */}
-                    <div />
+                    <button
+                        type="button"
+                        onClick={openNewUrl}   // 🔹 모달 열기
+                        className="h-9 px-6 rounded-md border border-neutral-300 bg-neutral-200 text-neutral-700 hover:bg-neutral-300 text-sm"
+                    >
+                        새창 열기
+                    </button>
 
                     {/* 가운데: 초기화 + 검색 */}
                     <div className="flex gap-2">
