@@ -3,14 +3,14 @@ import { useCallback, useState } from "react";
 async function copyTextSafe(text) {
   try {
     // 1) 최신 Clipboard API
-    if (
-      typeof navigator !== "undefined" &&
-      navigator.clipboard &&
-      typeof navigator.clipboard.writeText === "function"
-    ) {
-      await navigator.clipboard.writeText(text);
-      return true;
-    }
+    // if (
+    //   typeof navigator !== "undefined" &&
+    //   navigator.clipboard &&
+    //   typeof navigator.clipboard.writeText === "function"
+    // ) {
+    //   await navigator.clipboard.writeText(text);
+    //   return true;
+    // }
 
     // 2) 폴백: textarea + execCommand("copy")
     const textarea = document.createElement("textarea");
