@@ -135,6 +135,7 @@ function AppRoutes() {
         <Route path="/myplan/cancel" element={<AdsModalPage type="myplanCancel" />} />
         <Route path="/myinfo" element={<AdsModalPage type="myinfo" />} />
         <Route path="/mycalendar" element={<AdsModalPage type="mycalendar" />} />
+        <Route path="/mycalendar/detail" element={<AdsModalPage type="mycalendarDetail" />} />
         <Route path="/testView" element={<AdsModalPage type="componentTestView" />} />
       </Routes>
 

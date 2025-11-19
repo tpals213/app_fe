@@ -433,6 +433,7 @@ const AutoMarketingResult = () => {
             user_id: localStorage.getItem("user_id"),
             image: imageData,
             type: "auto",
+            insta_copyright: instaText || "",
         };
 
         try {
@@ -455,6 +456,7 @@ const AutoMarketingResult = () => {
                     repeat_time: "없음",
                     start_date: onlyDate,
                     end_date: onlyDate,
+                    insta_copyright: instaText,
                 };
 
                 // ✅ 전역 즉시 반영 (네트워크 재조회 없이 홈/Records가 바로 갱신됨)

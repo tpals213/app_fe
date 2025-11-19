@@ -433,6 +433,7 @@ const ManualMarketingAIResult = () => {
                 user_id: userId,
                 image: imageData,
                 type: "manual",
+                insta_copyright: instaText || "",
             };
 
             const response = await axios.post(
@@ -460,6 +461,7 @@ const ManualMarketingAIResult = () => {
                 end_date: Array.isArray(manualDateRange)
                     ? manualDateRange[1]
                     : undefined,
+                insta_copyright: instaText,
             };
 
             addRecord(newRecord);

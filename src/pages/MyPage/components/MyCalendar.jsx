@@ -12,6 +12,7 @@ import { Chip } from "../../../assets/components/Chip";
 // import { X } from "lucide-react";
 import close from "../../../assets/icons/System/close.svg";
 import { HeaderIconL } from "../../../assets/components/HeaderGroup";
+import { useFixedLayout } from "../../../hooks/useFixedLayout";
 import left from "../../../assets/icons/Chevron/left_black.svg";
 import right from "../../../assets/icons/Chevron/right_black.svg";
 import gridOn from "../../../assets/icons/Calendar/show_grid_default.svg";
@@ -75,22 +76,22 @@ const MyCalendar = () => {
     const storeBusinessNumber = location.state.store_business_number;
     const tab = location.state.tab;
 
-    const headerRef = useRef(null);
-    const [headerSpace, setHeaderSpace] = useState(0);
-
     const [channelFilter, setChannelFilter] = useState("all"); // "all" | "인스타그램" | "블로그" | "카카오톡" | "밴드"
+    
+    // 상당고정
+    const { headerRef, headerSpace } = useFixedLayout();
 
-    useEffect(() => {
-        const updateSpace = () => {
-            if (headerRef.current) {
-                setHeaderSpace(headerRef.current.offsetHeight);
-            }
-        };
+    // useEffect(() => {
+    //     const updateSpace = () => {
+    //         if (headerRef.current) {
+    //             setHeaderSpace(headerRef.current.offsetHeight);
+    //         }
+    //     };
 
-        updateSpace();
-        window.addEventListener("resize", updateSpace);
-        return () => window.removeEventListener("resize", updateSpace);
-    }, []);
+    //     updateSpace();
+    //     window.addEventListener("resize", updateSpace);
+    //     return () => window.removeEventListener("resize", updateSpace);
+    // }, []);
 
     const [records, setRecords] = useState([]);
     const [channelCounts, setChannelCounts] = useState({
@@ -134,6 +135,37 @@ const MyCalendar = () => {
         };
         sendGenerateRequest();
     }, [userId]);
+
+    // 날짜 파싱 유틸 (최신순 정렬)
+    const parseDate = (v) => {
+    if (!v) return null;
+    const d = new Date(v);
+    return Number.isNaN(d.getTime()) ? null : d;
+    };
+
+    const dateFromImagePath = (path) => {
+    if (!path) return null;
+    const m = path.match(/_(\d{14})\./); // e.g. ..._20251120073232.png
+    if (!m) return null;
+    const s = m[1];
+    const d = new Date(
+        Number(s.slice(0, 4)),
+        Number(s.slice(4, 6)) - 1,
+        Number(s.slice(6, 8)),
+        Number(s.slice(8, 10)),
+        Number(s.slice(10, 12)),
+        Number(s.slice(12, 14))
+    );
+    return Number.isNaN(d.getTime()) ? null : d;
+    };
+
+    const pickDate = (r) =>
+    parseDate(r.created_at) ||
+    parseDate(r.updated_at) ||
+    dateFromImagePath(r.image_path) ||
+    parseDate(r.end_date) ||
+    parseDate(r.start_date) ||
+    new Date(0);
 
     // 🔹 현재 달에 해당하는 기록으로 채널 카운트 계산
     useEffect(() => {
@@ -285,7 +317,8 @@ const MyCalendar = () => {
                         return selectedDay.isSame(start, "day");
                 }
             })
-            .filter((rec) => rec.image_path);
+            .filter((rec) => rec.image_path)
+            .sort((a, b) => pickDate(b) - pickDate(a));
     };
 
     // 🔹 월별 모드에서 현재 월에 해당하는 모든 기록
@@ -310,11 +343,7 @@ const MyCalendar = () => {
 
                 return !!rec.image_path;
             })
-            .sort(
-                (a, b) =>
-                    dayjs(a.start_date).valueOf() -
-                    dayjs(b.start_date).valueOf()
-            );
+            .sort((a, b) => pickDate(b) - pickDate(a));
     };
 
     useEffect(() => {
@@ -408,8 +437,13 @@ const MyCalendar = () => {
                     />
                 </div>
 
+                <div
+                className="w-full overflow-auto scrollbar-none"
+                style={{ paddingTop: headerSpace }}
+            >
+
                 {/* 🔹 상단 채널 카운트 */}
-                <div className="flex justify-around pb-6 text-center text-xs text-gray-500">
+                {/* <div className="flex justify-around pb-6 text-center text-xs text-gray-500">
                     <div
                         className="cursor-pointer"
                         onClick={() =>
@@ -466,7 +500,7 @@ const MyCalendar = () => {
                         </p>
                         카카오톡
                     </div>
-                </div>
+                </div> */}
 
                 {/* 🔹 일 / 월 토글 */}
                 <div className="flex items-center justify-center">
@@ -627,8 +661,8 @@ const MyCalendar = () => {
                 </div>
 
                 {/* 🔹 선택된 날짜 / 월별 이미지 영역 */}
-                <div className="bg-surface-light-white">
-                    <div className="flex gap-2 pb-[20px] overflow-x-auto px-[16px] pt-[16px]">
+                <div className="bg-surface-light-white px-[16px] py-[16px]">
+                    <div className="flex gap-2 pb-[20px] overflow-x-auto">
                         {/* 전체 버튼 */}
                         <button
                             type="button"
@@ -745,7 +779,7 @@ const MyCalendar = () => {
                     {viewMode === "day" ? (
                         selectedDay && (
                             <>
-                                <div className="flex items-center justify-between px-[16px] pb-[20px]">
+                                <div className="flex items-center justify-between pb-[16px]">
                                     <p className="text-t3 pb-[4px]">
                                         {selectedDay.format("YYYY년 M월 D일")}
                                         {/* 게시물 {filteredDayRecords.length}개 */}
@@ -788,11 +822,16 @@ const MyCalendar = () => {
                                 </div>
                                 {layoutMode === "grid" ? (
                                     // 🔹 기존 그리드 3열
-                                    <div className="grid grid-cols-3 px-[16px] gap-[8px]">
+                                    <div className="grid grid-cols-3 gap-[8px]">
                                         {filteredDayRecords.map((rec, idx) => (
                                             <div
                                                 key={`${rec.id || idx}`}
                                                 className="w-full aspect-square relative overflow-hidden rounded-[12px]"
+                                                onClick={() =>
+                                                    navigate("/mycalendar/detail", {
+                                                        state: { record: rec, from: "calendar", tab, storeBusinessNumber },
+                                                    })
+                                                }
                                             >
                                                 <img
                                                     src={rec.image_path}
@@ -820,17 +859,22 @@ const MyCalendar = () => {
                                     </div>
                                 ) : (
                                     // 🔹 리스트 카드 형태
-                                    <div className="flex flex-col gap-[12px] px-[16px]">
+                                    <div className="flex flex-col gap-[12px]">
                                         {filteredDayRecords.map((rec, idx) => (
                                             <div
                                                 key={`${rec.id || idx}`}
-                                                className="rounded-[16px] bg-surface-light-white border border-border-subtle p-[12px] flex gap-[12px]"
+                                                className="rounded-[16px] bg-surface-light-white border border-border-subtle p-[16px] text-center"
+                                                onClick={() =>
+                                                    navigate("/mycalendar/detail", {
+                                                        state: { record: rec, from: "calendar", tab, storeBusinessNumber },
+                                                    })
+                                                }
                                             >
-                                                <div className="w-[96px] h-[96px] rounded-[12px] overflow-hidden shrink-0">
+                                                <div className="w-full h-full rounded-[12px] overflow-hidden text-center flex items-center justify-center">
                                                     <img
                                                         src={rec.image_path}
                                                         alt="기록 이미지"
-                                                        className="w-full h-full object-cover"
+                                                        className="w-full h-full"
                                                     />
                                                 </div>
 
@@ -863,7 +907,7 @@ const MyCalendar = () => {
                                                     </div>
 
                                                     {/* 카피 텍스트 (임시로 rec.text 라고 가정) */}
-                                                    <p className="text-b2 text-text-default line-clamp-3">
+                                                    <p className="text-c2 text-text-subtler pt-[32px] text-left">
                                                         {rec.text ||
                                                             "생성된 문구가 여기에 들어갑니다."}
                                                     </p>
@@ -877,7 +921,7 @@ const MyCalendar = () => {
                     ) : (
                         <>
                             {/* 월 헤더 + grid / list 아이콘 */}
-                            <div className="flex items-center justify-between px-[16px] pb-[8px]">
+                            <div className="flex items-center justify-between pb-[8px]">
                                 <p className="text-t3">
                                     {currentDate.format("YYYY년 M월")}
                                     {/* - 게시물{" "} */}
@@ -921,11 +965,16 @@ const MyCalendar = () => {
                             </div>
                             {layoutMode === "grid" ? (
                                 /* 🔹 월 전체 그리드 3열 */
-                                <div className="grid grid-cols-3 px-[16px] gap-[8px] pb-[24px]">
+                                <div className="grid grid-cols-3 gap-[8px] pb-[16px]">
                                     {filteredMonthRecords.map((rec, idx) => (
                                         <div
                                             key={`${rec.id || idx}`}
                                             className="w-full aspect-square relative overflow-hidden rounded-[12px]"
+                                            onClick={() =>
+                                                navigate("/mycalendar/detail", {
+                                                    state: { record: rec, from: "calendar", tab, storeBusinessNumber },
+                                                })
+                                            }
                                         >
                                             <img
                                                 src={rec.image_path}
@@ -953,11 +1002,16 @@ const MyCalendar = () => {
                                 </div>
                             ) : (
                                 /* 🔹 월 전체 리스트 카드 */
-                                <div className="flex flex-col gap-[12px] px-[16px] pb-[24px]">
+                                <div className="flex flex-col gap-[12px] pb-[16px]">
                                     {filteredMonthRecords.map((rec, idx) => (
                                         <div
                                             key={`${rec.id || idx}`}
                                             className="rounded-[16px] bg-surface-light-white border border-border-subtle p-[12px] flex gap-[12px]"
+                                            onClick={() =>
+                                                navigate("/mycalendar/detail", {
+                                                    state: { record: rec, from: "calendar", tab, storeBusinessNumber },
+                                                })
+                                            }
                                         >
                                             <div className="w-[96px] h-[96px] rounded-[12px] overflow-hidden shrink-0">
                                                 <img
@@ -1004,6 +1058,7 @@ const MyCalendar = () => {
                         </>
                     )}
                 </div>
+            </div>
             </div>
         </div>
     );
