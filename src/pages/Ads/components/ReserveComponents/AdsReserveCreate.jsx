@@ -265,7 +265,7 @@ const AdsReserveCreate = () => {
         alert("예약이 저장되었습니다.");
       }
 
-      navigate(-1); // 리스트로 복귀
+      navigate("/ads/main", { state: { tab: "reserve" } });
     } catch (err) {
       console.error("예약 저장/수정 실패:", err);
       alert("예약 저장에 실패했습니다.");
@@ -273,7 +273,7 @@ const AdsReserveCreate = () => {
   };
 
   const handleBack = () => {
-    if (step === 1) navigate(-1);
+    if (step === 1) navigate("/ads/main", { state: { tab: "reserve" } });
     else setStep((s) => s - 1);
   };
 

@@ -4,7 +4,6 @@ import AdsAlarm from "./AdsAlarm";
 import AdsSideBar from "./AdsSideBar";
 import { useNavigate } from "react-router-dom";
 import Calender from "../../assets/icons/Header/calendar.svg";
-import { HeaderIconL } from "./HeaderGroup";
 
 const AdsHeader = ({ data, token, tokenValid, tab }) => {
   const navigate = useNavigate();
@@ -22,9 +21,6 @@ const AdsHeader = ({ data, token, tokenValid, tab }) => {
   if (tab === "reserve") {
     return (
       <></>
-      // <HeaderIconL
-      //   title="업로드 예약"
-      // />
     );
   }
 
