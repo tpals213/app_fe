@@ -69,7 +69,7 @@ const MyCalendarDetail = () => {
   const titleLabel = titleMap[rec.title] || "";
   const ageLabel = ageMap[rec.age] || rec.age || "-";
   const styleLabel = styleMap[rec.style] || "-";
-  const instaText = rec.insta_copyright || rec.instaText || "";
+  const instaText = rec.insta_copyright || rec.insta_copyright || "";
   const dateLabel = dayjs(rec.start_date).isValid()
     ? dayjs(rec.start_date).format("YYYY.MM.DD")
     : "";
@@ -109,7 +109,7 @@ const MyCalendarDetail = () => {
           </div>
 
           {/* 가운데 정렬 이미지 */}
-          <div className="w-full flex justify-center pt-[24px]">
+          <div className="w-full flex flex-col items-center pt-[24px]">
             <div className={`
               overflow-hidden bg-surface-light-subtler
               ${[1, 2].includes(rec.channel)
@@ -121,12 +121,12 @@ const MyCalendarDetail = () => {
                 alt={titleLabel}
                 className="w-full h-full object-contain block"
               />
-              {instaText && (
-                  <p className="pt-[16px] text-c2 text-text-subtler">
-                    {instaText}
-                  </p>
-              )}
             </div>
+            {instaText && (
+                <p className="pb-[16px] text-c2 text-text-subtler">
+                  {instaText}
+                </p>
+            )}
           </div>
         </section>
 

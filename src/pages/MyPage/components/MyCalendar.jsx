@@ -869,47 +869,43 @@ const MyCalendar = () => {
                                                         state: { record: rec, from: "calendar", tab, storeBusinessNumber },
                                                     })
                                                 }
-                                            >
-                                                <div className="w-full h-full rounded-[12px] overflow-hidden text-center flex items-center justify-center">
+                                            >                                                
+                                                {/* 채널 + 제목 라인 */}
+                                                <div className="flex items-center justify-between">
+                                                    <div className="flex items-center gap-[4px]">
+                                                        <img
+                                                            src={
+                                                                channelIconMap[
+                                                                    channelMap[
+                                                                        rec
+                                                                            .channel
+                                                                    ]
+                                                                ]
+                                                            }
+                                                            alt=""
+                                                            className="w-[24px] h-[24px]"
+                                                        />
+                                                        <span className="text-t4 text-text-subtler">
+                                                            {
+                                                                titleMap[
+                                                                    rec
+                                                                        .title
+                                                                ]
+                                                            }
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                                <div className="pt-[24px] pb-[16px] overflow-hidden text-center flex items-center justify-center">
                                                     <img
                                                         src={rec.image_path}
                                                         alt="기록 이미지"
-                                                        className="w-full h-full"
+                                                        className={`object-cover ${[1, 2].includes(rec.channel) ? "w-[180px] rounded-[12px]"
+                                                                    : [3, 6].includes(rec.channel) ? "w-[200px] rounded-[16px]" : ""}`}
                                                     />
                                                 </div>
-
                                                 <div className="flex-1 flex flex-col gap-[4px]">
-                                                    {/* 채널 + 제목 라인 */}
-                                                    <div className="flex items-center justify-between">
-                                                        <div className="flex items-center gap-[4px]">
-                                                            <img
-                                                                src={
-                                                                    channelIconMap[
-                                                                        channelMap[
-                                                                            rec
-                                                                                .channel
-                                                                        ]
-                                                                    ]
-                                                                }
-                                                                alt=""
-                                                                className="w-[16px] h-[16px]"
-                                                            />
-                                                            <span className="text-c1 text-text-subtler">
-                                                                {
-                                                                    titleMap[
-                                                                        rec
-                                                                            .title
-                                                                    ]
-                                                                }
-                                                            </span>
-                                                        </div>
-                                                        {/* 필요하면 우측에 ··· 아이콘 등 추가 */}
-                                                    </div>
-
-                                                    {/* 카피 텍스트 (임시로 rec.text 라고 가정) */}
-                                                    <p className="text-c2 text-text-subtler pt-[32px] text-left">
-                                                        {rec.text ||
-                                                            "생성된 문구가 여기에 들어갑니다."}
+                                                    <p className="text-c2 text-text-subtler pt-[16px] text-left">
+                                                        {rec.insta_copyright}
                                                     </p>
                                                 </div>
                                             </div>
@@ -1002,53 +998,53 @@ const MyCalendar = () => {
                                 </div>
                             ) : (
                                 /* 🔹 월 전체 리스트 카드 */
-                                <div className="flex flex-col gap-[12px] pb-[16px]">
+                                <div className="flex flex-col gap-[12px]">
                                     {filteredMonthRecords.map((rec, idx) => (
                                         <div
                                             key={`${rec.id || idx}`}
-                                            className="rounded-[16px] bg-surface-light-white border border-border-subtle p-[12px] flex gap-[12px]"
+                                            className="rounded-[16px] bg-surface-light-white border border-border-subtle p-[16px] text-center"
                                             onClick={() =>
                                                 navigate("/mycalendar/detail", {
                                                     state: { record: rec, from: "calendar", tab, storeBusinessNumber },
                                                 })
                                             }
                                         >
-                                            <div className="w-[96px] h-[96px] rounded-[12px] overflow-hidden shrink-0">
+                                            {/* 채널 + 제목 라인 */}
+                                            <div className="flex items-center justify-between">
+                                                <div className="flex items-center gap-[4px]">
+                                                    <img
+                                                        src={
+                                                            channelIconMap[
+                                                                channelMap[
+                                                                    rec
+                                                                        .channel
+                                                                ]
+                                                            ]
+                                                        }
+                                                        alt=""
+                                                        className="w-[24px] h-[24px]"
+                                                    />
+                                                    <span className="text-t4 text-text-subtler">
+                                                        {
+                                                            titleMap[
+                                                                rec
+                                                                    .title
+                                                            ]
+                                                        }
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <div className="pt-[24px] pb-[16px] overflow-hidden text-center flex items-center justify-center">
                                                 <img
                                                     src={rec.image_path}
                                                     alt="기록 이미지"
-                                                    className="w-full h-full object-cover"
+                                                    className={`object-cover ${[1, 2].includes(rec.channel) ? "w-[180px] rounded-[12px]"
+                                                                : [3, 6].includes(rec.channel) ? "w-[200px] rounded-[16px]" : ""}`}
                                                 />
                                             </div>
-
                                             <div className="flex-1 flex flex-col gap-[4px]">
-                                                <div className="flex items-center justify-between">
-                                                    <div className="flex items-center gap-[4px]">
-                                                        <img
-                                                            src={
-                                                                channelIconMap[
-                                                                    channelMap[
-                                                                        rec
-                                                                            .channel
-                                                                    ]
-                                                                ]
-                                                            }
-                                                            alt=""
-                                                            className="w-[16px] h-[16px]"
-                                                        />
-                                                        <span className="text-c1 text-text-subtler">
-                                                            {
-                                                                titleMap[
-                                                                    rec.title
-                                                                ]
-                                                            }
-                                                        </span>
-                                                    </div>
-                                                </div>
-
-                                                <p className="text-b2 text-text-default line-clamp-3">
-                                                    {rec.text ||
-                                                        "생성된 문구가 여기에 들어갑니다."}
+                                                <p className="text-c2 text-text-subtler pt-[16px] text-left">
+                                                    {rec.insta_copyright}
                                                 </p>
                                             </div>
                                         </div>
