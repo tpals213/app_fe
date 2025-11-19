@@ -99,7 +99,7 @@ const MyCalendarDetail = () => {
                 />
               )}
               <div className="flex items-center gap-[4px]">
-                <span className="text-t4 text-text-default">{channelName}</span>
+                <span className="text-t4 text-text-subtle">{channelName}</span>
                 <span className="text-b2 text-text-subtler">・</span>
                 {dateLabel && (
                   <span className="text-b2 text-text-subtle">{dateLabel}</span>
@@ -132,7 +132,7 @@ const MyCalendarDetail = () => {
 
         {/* 카드 2: 옵션 정보 */}
         <section className="w-full bg-surface-light-white pt-[32px]">
-            <h2 className="text-t4 pb-[8px]">옵션 정보</h2>
+            <h2 className="text-t4 text-text-subtle pb-[8px]">옵션 정보</h2>
 
             {/* 옵션 내용 박스 */}
             <div className="rounded-[12px] border border-border-subtle overflow-hidden">
