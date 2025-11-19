@@ -70,6 +70,8 @@ const MyCalendarDetail = () => {
   const ageLabel = ageMap[rec.age] || rec.age || "-";
   const styleLabel = styleMap[rec.style] || "-";
   const instaText = rec.insta_copyright || rec.insta_copyright || "";
+  const copyright = rec.copyright;
+  const cleanCopyright = (copyright || "").replace(/^["']+|["']+$/g, "");
   const dateLabel = dayjs(rec.start_date).isValid()
     ? dayjs(rec.start_date).format("YYYY.MM.DD")
     : "";
@@ -157,9 +159,10 @@ const MyCalendarDetail = () => {
                   <div className="flex items-center justify-between">
                       <span className="text-c2 text-text-subtler">맞춤 주제</span>
                       <span className="text-c1 text-text-subtle">
-                      {titleLabel}
+                        {titleLabel}
                       </span>
                   </div>
+                  <div className="text-c1 text-text-subtle pt-[4px]">{cleanCopyright}</div>
                 </div>
 
                 {/* 행 4: 이미지 스타일 */}
