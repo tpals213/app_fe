@@ -110,7 +110,7 @@ export function ToastProvider({ children }) {
             fixed
             left-1/2 -translate-x-1/2
             z-[9999]
-            p-[20px]
+            px-[20px]
           "
           style={positionStyle}
         >
