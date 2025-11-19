@@ -1,8 +1,5 @@
 // src/pages/Ads/Reserve/AdsReserve.jsx
 import React, { useEffect, useState } from "react";
-// import Back from "../../assets/image/login/back_icon.svg";
-import Next from "../../../assets/image/main/next.png";
-import Reserve from "../../../assets/image/main/reserve.png";
 import axios from "axios";
 import "../../../styles/scroll.css";
 import BottomSheet from "../../AutoMarketing/components/detailComponents/BottomSheet/BottomSheet";
@@ -62,11 +59,11 @@ const formatYmdToDot = (dateStr) => {
 const AdsReserve = (data) => {
     const [reserveList, setReserveList] = useState([]);
     const userId = localStorage.getItem("user_id");
-    const deviceToken = localStorage.getItem("device_token");
-    const deviceData = {
-        user_id: Number(userId),
-        device_token: deviceToken,
-    };
+    // const deviceToken = localStorage.getItem("device_token");
+    // const deviceData = {
+    //     user_id: Number(userId),
+    //     device_token: deviceToken,
+    // };
 
     const [isSheetOpen, setIsSheetOpen] = useState(false);
     const openSheet = () => setIsSheetOpen(true);
@@ -84,8 +81,6 @@ const AdsReserve = (data) => {
         setIsEditSheetOpen(false);
         setEditItem(null);
     };
-
-    const [messages, setMessages] = useState({}); // { [reserve_id]: "메시지" }
 
     // 탭 / 정렬 / 월 상태
     const [activeTab, setActiveTab] = useState("running"); // running | waiting | expired
@@ -133,17 +128,6 @@ const AdsReserve = (data) => {
         if (expired) return "expired"; // end_date 지난 것 → 예약 만료
         if (futureStart) return "waiting"; // start_date 아직 안 온 것 → 예약 대기 중
         return "running"; // 그 외 → 예약 실행 중
-    };
-
-    const showMsg = (id, text) => {
-        setMessages((m) => ({ ...m, [id]: text }));
-        setTimeout(() => {
-            setMessages((m) => {
-                const copy = { ...m };
-                delete copy[id];
-                return copy;
-            });
-        }, 2500);
     };
 
     // 목록 가져오기
@@ -237,69 +221,6 @@ const AdsReserve = (data) => {
                 item.reserve_id === parsedItem.reserve_id ? parsedItem : item
             )
         );
-    };
-
-    // 푸시 알람 예약 활성/비활성
-    const requestToggleReserveStatus = async (reserveId) => {
-        const response = await axios.post(
-            `${process.env.REACT_APP_FASTAPI_ADS_URL}/reserve/update/status`,
-            { reserve_id: reserveId }
-        );
-        return response?.data?.success === true;
-    };
-
-    const handleStatusClick = async (item) => {
-        const futureStart = isFutureStartDate(item.start_date);
-        const expired = isExpiredEndDate(item.end_date);
-
-        if (futureStart) {
-            showMsg(
-                item.reserve_id,
-                "시작일이 아직 도래하지 않아 상태를 변경할 수 없습니다."
-            );
-            return;
-        }
-        if (expired) {
-            showMsg(
-                item.reserve_id,
-                "기간이 만료된 예약은 상태를 변경할 수 없습니다."
-            );
-            return;
-        }
-
-        try {
-            const ok = await requestToggleReserveStatus(item.reserve_id);
-            if (ok) {
-                setReserveList((prevList) =>
-                    prevList.map((row) =>
-                        row.reserve_id === item.reserve_id
-                            ? { ...row, is_active: row.is_active === 1 ? 0 : 1 }
-                            : row
-                    )
-                );
-            } else {
-                showMsg(
-                    item.reserve_id,
-                    "상태 변경에 실패했습니다. 잠시 후 다시 시도해주세요."
-                );
-            }
-        } catch (err) {
-            console.error("상태 업데이트 실패:", err);
-            showMsg(item.reserve_id, "상태 변경에 실패했습니다.");
-        }
-    };
-
-    // created_at KST 기준 표현
-    const formatDate = (isoString) => {
-        const date = new Date(isoString);
-        const kst = new Date(date.getTime() + 9 * 60 * 60 * 1000);
-        const yyyy = kst.getFullYear();
-        const mm = String(kst.getMonth() + 1).padStart(2, "0");
-        const dd = String(kst.getDate()).padStart(2, "0");
-        const hh = String(kst.getHours()).padStart(2, "0");
-        const mi = String(kst.getMinutes()).padStart(2, "0");
-
-        return `${yyyy}-${mm}-${dd} ${hh}:${mi}`;
     };
 
     // 월 이동 / 정렬 토글
