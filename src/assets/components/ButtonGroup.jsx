@@ -319,36 +319,64 @@ export function SplitRowQuarter({
 
 
 /* ---------- 9) 패딩영역 없는 심플 버튼 ---------- */
-export const SimpleButton = forwardRef(function SimpleButton(
-  { className, left, right, disabled = false, children, ...rest },
-  ref
-) {
-  const isOff = disabled;
+const SIMPLE_CLASS = {
+  select: "border border-border-primary text-text-primary text-t4",
+  unselect: "border border-border-subtle text-text-disabled text-b1",
+};
+
+export const SimpleButton = ({
+  type = "unselect",
+  label = "label",
+  className = "",
+  ...props
+}) => {
+  const base =
+    "inline-flex items-center justify-center h-[48px] px-[16px] py-[12px] rounded-[12px] w-full bg-surface-light-white"
+  const color = SIMPLE_CLASS[type] ?? SIMPLE_CLASS.unselect;
 
   return (
     <button
-      ref={ref}
-      disabled={isOff}
-      className={cx(
-        "inline-flex items-center justify-center gap-[4px]",
-        "h-[48px] px-[16px] py-[12px]",
-        "rounded-[12px] w-full",
-        "bg-surface-light-white",
-        isOff
-          ? "border border-border-subtle text-text-disabled text-b1 cursor-not-allowed"
-          : "border border-border-primary text-text-primary text-t4 cursor-pointer",
-        className
-      )}
-      {...rest}
+      type="button"
+      className={`${base} ${color} ${className}`}
+      {...props}
     >
-      {left && <span className="shrink-0">{renderAdornment(left)}</span>}
-      <span className="truncate">
-        {children}
-      </span>
-      {right && <span className="shrink-0">{renderAdornment(right)}</span>}
+      {label}
     </button>
   );
-});
+};
+// export const SimpleButton = forwardRef(function SimpleButton(
+//   { className, left, right, disabled = false, children, ...rest },
+//   ref
+// ) {
+//   const isOff = disabled;
+
+//   return (
+//     <button
+//       ref={ref}
+//       disabled={isOff}
+//       className={cx(
+//         "inline-flex items-center justify-center gap-[4px]",
+//         "h-[48px] px-[16px] py-[12px]",
+//         "rounded-[12px] w-full",
+//         "bg-surface-light-white",
+//         isOff
+//           ? "border border-border-subtle text-text-disabled text-b1 cursor-not-allowed"
+//           : "border border-border-primary text-text-primary text-t4 cursor-pointer",
+//         className
+//       )}
+//       {...rest}
+//     >
+//       {left && <span className="shrink-0">{renderAdornment(left)}</span>}
+//       <span className="truncate">
+//         {children}
+//       </span>
+//       {right && <span className="shrink-0">{renderAdornment(right)}</span>}
+//     </button>
+//   );
+// });
+
+
+
 
 
 /* ---------- 10) 복사 버튼 ---------- */

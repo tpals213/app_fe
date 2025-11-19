@@ -5,7 +5,6 @@ import Placeholder from "../../../../assets/components/Placeholder"
 // ──────────────────────────────────────────────
 const Reserve1 = ({ title, setTitle, hasStep1 }) => {
   const maxLen = 20;
-  const len = title.trim().length;
 
   return (
     <div className="p-[16px]">

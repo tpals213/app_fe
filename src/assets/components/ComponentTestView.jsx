@@ -358,20 +358,25 @@ export default function ManualMarketingGallery() {
         </SingleButton>
         <div className="gap-3 flex">
           <SimpleButton
-            disabled
+            label="시간"
+            type="select"
             onClick={() => alert("true")}
-          >
-            disabled simple
-          </SimpleButton>
+          />
           <SimpleButton
+            label="simple button"
+            onClick={() => alert("true")}
+          />
+          <SimpleButton type="unselect">선택 안 됨</SimpleButton>
+          <SimpleButton
+            label="unselect"
+            type="unselect"
             onClick={() => showToast("텍스트를 복사했습니다")}
-          >
-            Click to See Toast
-          </SimpleButton>
+          />
           <SimpleButton
+            label="simple3"
+            type="select"
             onClick={handleCopy}
           >
-            simple3
           </SimpleButton>
         </div>
         <FillButton>FillButton / Button type="fill"</FillButton>

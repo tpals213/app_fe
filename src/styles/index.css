@@ -77,10 +77,3 @@ body {
   }
 }
 
-
-/* 공통 스타일 */
-.rdp.reserve-calendar {
-  --rdp-accent-color: #ff4b4b;
-  --rdp-accent-color-dark: #ff4b4b;
-  --rdp-accent-color-light: rgba(255, 75, 75, 0.2);
-}
