@@ -26,6 +26,8 @@ import { Chip } from "../../../assets/components/Chip";
 import { TwinColumn } from "../../../assets/components/ButtonGroup";
 import { useFixedLayout } from "../../../hooks/useFixedLayout";
 import { useToastOffset } from "../../../hooks/useToastOffset";
+import checkOn from "../../../assets/icons/Select/check_checked.svg"
+import checkOff from "../../../assets/icons/Select/check_unchecked.svg"
 
 const styleOptions = {
     1: "3D 감성",
@@ -207,6 +209,9 @@ const AutoMarketingResult = () => {
     // 팝업창
     const [showRegenPopup, setShowRegenPopup] = useState(false);
 
+    // 체크박스
+    const [regenWithSameOption, setRegenWithSameOption] = useState(true);    
+
     const [editingKey, setEditingKey] = useState(null);
 
     // 시트 열기
@@ -328,14 +333,19 @@ const AutoMarketingResult = () => {
 
     // 🔹 “다시 생성하기” 버튼 클릭 시 → 팝업만 열기
     const handleRegenClick = () => {
-        setShowRegenPopup(true);
+        // setShowRegenPopup(true);
+        if (regenWithSameOption) {
+            reGenerate();
+        } else {
+            handleEdit();
+        }
     };
 
     // 🔹 팝업 > 옵션 변경하기
-    const handleRegenChangeOption = () => {
-        setShowRegenPopup(false);
-        handleEdit();
-    };
+    // const handleRegenChangeOption = () => {
+    //     setShowRegenPopup(false);
+    //     handleEdit();
+    // };
 
     // 업로드
     const onUpload = async () => {
@@ -434,6 +444,7 @@ const AutoMarketingResult = () => {
             image: imageData,
             type: "auto",
             insta_copyright: instaText || "",
+            copyright: copyright,
         };
 
         try {
@@ -457,6 +468,7 @@ const AutoMarketingResult = () => {
                     start_date: onlyDate,
                     end_date: onlyDate,
                     insta_copyright: instaText,
+                    copyright: copyright,
                 };
 
                 // ✅ 전역 즉시 반영 (네트워크 재조회 없이 홈/Records가 바로 갱신됨)
@@ -751,7 +763,24 @@ const AutoMarketingResult = () => {
                     <p className="px-1">민생 회복 소비 쿠폰</p>
                 </label>
             </div> */}
-            <div ref={footerRef} className="fixed bottom-0 left-0 right-0 z-10">
+            <div ref={footerRef} className="fixed bottom-0 left-0 right-0 z-10">                                
+                <div className="px-[16px] pt-[12px] bg-surface-light-white">
+                    <label className="inline-flex items-center">
+                        <input
+                            type="checkbox"
+                            checked={regenWithSameOption}
+                            onChange={(e) => setRegenWithSameOption(e.target.checked)}
+                            className="sr-only"
+                        />
+                        <img
+                            src={regenWithSameOption ? checkOn : checkOff}
+                            alt={regenWithSameOption ? "옵션 그대로 다시 생성: 켜짐" : "옵션 그대로 다시 생성: 꺼짐"}
+                        />
+                        <span className="pl-[4px] text-b1 text-text-subtle">
+                            옵션 그대로 다시 생성
+                        </span>
+                    </label>
+                </div>
                 <SplitRowHalf
                     leftText="다시 생성하기"
                     rightText="포스팅하기"
@@ -790,7 +819,7 @@ const AutoMarketingResult = () => {
                     )}
                 </button>
             </div> */}
-
+{/* 
             {
                 showRegenPopup && (
                     <div
@@ -801,7 +830,6 @@ const AutoMarketingResult = () => {
                             className="w-[312px] px-[24px] pt-[24px] rounded-[24px] bg-surface-light-white-layered"
                             onClick={(e) => e.stopPropagation()}
                         >
-                            {/* 타이틀 & 설명 */}
                             <h2 className="text-t3 text-text-default pb-[8px]">
                                 다시 생성하기
                             </h2>
@@ -814,7 +842,6 @@ const AutoMarketingResult = () => {
                                 있습니다.
                             </p>
 
-                            {/* 버튼 2개 */}
                             <div className="pt-[24px] flex flex-col gap-[8px] -mx-[12px] pb-[16px]">
                                 <TwinColumn
                                     topType="fill"
@@ -828,7 +855,7 @@ const AutoMarketingResult = () => {
                         </div>
                     </div>
                 )
-            }
+            } */}
         </div >
     );
 };

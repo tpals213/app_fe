@@ -205,7 +205,7 @@ const MarketingRegen = () => {
   // 스타일(코드), 프롬프트, 썸네일
   const [style, setStyle] = useState(initStyle || "");
   const [localPrompt, setLocalPrompt] = useState(prompt || "");
-  const [aiThumnail, setAiThumnail] = useState(data?.aiThumnail || null);
+  // const [aiThumnail, setAiThumnail] = useState(data?.aiThumnail || null);
 
   // 어떤 시트 열려있는지
   const [activeSheet, setActiveSheet] = useState(null);
@@ -218,7 +218,8 @@ const MarketingRegen = () => {
     theme,
     customText,
     aiTitleText: customText,
-    aiThumnail,
+    prompt: localPrompt,
+    // aiThumnail,
     category: data?.custom_menu ?? register_tag ?? data?.category,
   };
 
@@ -228,8 +229,8 @@ const MarketingRegen = () => {
       setCustomText(patch.customText || "");
     if (patch.prompt !== undefined)
       setLocalPrompt(patch.prompt || "");
-    if (patch.aiThumnail !== undefined)
-      setAiThumnail(patch.aiThumnail);
+    // if (patch.aiThumnail !== undefined)
+    //   setAiThumnail(patch.aiThumnail);
     if (patch.style !== undefined)
       setStyle(String(patch.style));
   };
@@ -271,14 +272,14 @@ const MarketingRegen = () => {
         console.warn("aiStyle localStorage set 실패", e);
       }
 
-      const candidates = imageManualList.filter(
-        (img) => String(img.design_id) === s
-      );
-      if (candidates.length > 0) {
-        const randomImg =
-          candidates[Math.floor(Math.random() * candidates.length)];
-        setAiThumnail(randomImg.path);
-      }
+      // const candidates = imageManualList.filter(
+      //   (img) => String(img.design_id) === s
+      // );
+      // if (candidates.length > 0) {
+      //   const randomImg =
+      //     candidates[Math.floor(Math.random() * candidates.length)];
+      //   setAiThumnail(randomImg.path);
+      // }
     }
   };
 
@@ -309,6 +310,7 @@ const MarketingRegen = () => {
     setStyle("");
     setTheme("");
     setCustomText("");
+    setLocalPrompt(prompt || "");
     setActiveSheet(null);
   };
 
@@ -425,7 +427,7 @@ const MarketingRegen = () => {
             label="이미지 스타일"
             value={STYLE_LABEL[String(style)] || ""}
             placeholder="스타일 선택"
-            onClick={() => setActiveSheet("style")}
+            onClick={() => setActiveSheet("style")} 
           />
         </div>
       </div>
@@ -493,7 +495,7 @@ const MarketingRegen = () => {
           const s = String(pickedStyle);
           setStyle(s);
           if (nextPrompt) setLocalPrompt(nextPrompt);
-          if (aiThumnail) setAiThumnail(aiThumnail);
+          // if (aiThumnail) setAiThumnail(aiThumnail);
           closeSheet();
         }}
       />
