@@ -21,7 +21,8 @@ const ConciergeExcelUploadModal = ({
     open,
     onClose,
     itemsCount = 0,
-    onFilesSelected, // (FileList | File[]) => void (옵션)
+    onFilesSelected, // (FileList | File[]) => void (옵션),
+    onSubmit, 
 }) => {
     const fileInputRef = useRef(null);
     const [dragOver, setDragOver] = useState(false);
@@ -29,6 +30,9 @@ const ConciergeExcelUploadModal = ({
     // 업로드된 파일 + 각 파일에서 파싱된 행들
     const [uploadedFiles, setUploadedFiles] = useState([]); // {id,file,name,size,rows: any[]}
     const [activeFileId, setActiveFileId] = useState(null); // 왼쪽 리스트에서 선택한 파일
+
+    // 🔹 새로 추가: "열려 있는 탭" 목록
+    const [openFileIds, setOpenFileIds] = useState([]); // string[] (file.id 리스트)
 
     // 선택된 행 (fileId:rowIndex 형태의 key 배열)
     const [selectedRowKeys, setSelectedRowKeys] = useState([]);
@@ -48,6 +52,7 @@ const ConciergeExcelUploadModal = ({
         setSortState({ key: null, dir: "asc" });
         setSearchTerm("");
         onClose?.();
+        setOpenFileIds([]);
     };
 
     /** 엑셀/CSV 한 개 파싱 */
@@ -98,6 +103,16 @@ const ConciergeExcelUploadModal = ({
             );
 
             setUploadedFiles((prev) => [...prev, ...parsedList]);
+
+            // 🔹 새 파일들 탭에 등록
+            setOpenFileIds((prev) => {
+                const next = [...prev];
+                parsedList.forEach((f) => {
+                    if (!next.includes(f.id)) next.push(f.id);
+                });
+                return next;
+            });
+
             setActiveFileId((prevId) => prevId ?? parsedList[0]?.id ?? null);
             setSelectedRowKeys([]);
 
@@ -110,14 +125,29 @@ const ConciergeExcelUploadModal = ({
 
     /** 파일 제거 */
     const handleRemoveFile = (id) => {
-        setUploadedFiles((prev) => prev.filter((f) => f.id !== id));
-        setSelectedRowKeys([]);
-        setActiveFileId((prevId) => {
-            if (prevId !== id) return prevId;
-            const remain = uploadedFiles.filter((f) => f.id !== id);
-            return remain[0]?.id ?? null;
+        // 파일 목록에서 제거
+        setUploadedFiles((prev) => {
+            const remain = prev.filter((f) => f.id !== id);
+
+            // active 탭이 이 파일이면, 남아 있는 탭 또는 파일 중 하나로 포커스 이동
+            setActiveFileId((current) => {
+                if (current !== id) return current;
+
+                // 먼저 열린 탭 중에서 선택
+                const nextFromOpen = openFileIds.filter((fid) => fid !== id)[0];
+                return nextFromOpen ?? remain[0]?.id ?? null;
+            });
+
+            return remain;
         });
+
+        // 🔹 열린 탭 목록에서도 제거
+        setOpenFileIds((prev) => prev.filter((fid) => fid !== id));
+
+        // 선택 행 초기화
+        setSelectedRowKeys([]);
     };
+
 
     /** 드래그/드롭 핸들러들 */
     const handleDragOver = (e) => {
@@ -279,6 +309,39 @@ const ConciergeExcelUploadModal = ({
     /** 파일 용량 표시 (KB) */
     const formatSize = (bytes) => `${Math.round(bytes / 1024)}KB`;
 
+
+    // 서버 제출
+    const handleSubmit = async () => {
+        // 1) 업로드된 전체/선택된 행을 payload로 만들어서
+        const payload = [];
+
+        uploadedFiles.forEach((file) => {
+            (file.rows || []).forEach((raw, idx) => {
+                const mapped = mapRow(raw);
+                payload.push({
+                    fileId: file.id,
+                    rowIndex: idx,
+                    ...mapped,
+                });
+            });
+        });
+
+        if (!payload.length) {
+            alert("등록할 데이터가 없습니다.");
+            return;
+        }
+
+        // 2) 부모에서 내려준 onSubmit 호출
+        try {
+            await onSubmit?.(payload); // 부모가 axios로 서버 전송
+            handleClose();             // 성공 시 모달 닫기 + 초기화
+        } catch (e) {
+            console.error(e);
+            alert("컨시어지 등록 중 오류가 발생했습니다.");
+        }
+    };
+
+
     if (!open) return null;
 
     return (
@@ -364,8 +427,11 @@ const ConciergeExcelUploadModal = ({
                                                         onClick={() => {
                                                             setActiveFileId(f.id);
                                                             setSelectedRowKeys([]);
+                                                            setOpenFileIds((prev) =>
+                                                                prev.includes(f.id) ? prev : [...prev, f.id]
+                                                            );
                                                         }}
-                                                        className={`w-full flex items-center justify-between rounded-xl px-3 py-2 border text-left transition
+                                                        className={`w-full flex items-center justify-between rounded-xl px-3 py-2 border text-left transition -ml-px first:ml-0
                               ${isActive
                                                                 ? "bg-[#ECEBFF] border-[#7864F9]"
                                                                 : "bg-white border-[#E2E4F0] hover:bg-[#F5F6FF]"
@@ -440,6 +506,70 @@ const ConciergeExcelUploadModal = ({
                                     />
                                 </div>
                             </div>
+                            {/* 🔹 새로 추가: 파일별 탭 영역 */}
+                            {openFileIds.length > 0 && (
+                                <div className="mb-1 -mt-1 px-1 border-b border-[#E2E4F0] flex items-end overflow-x-auto">
+                                    {openFileIds.map((fileId) => {
+                                        const f = uploadedFiles.find((uf) => uf.id === fileId);
+                                        if (!f) return null; // 혹시 파일이 삭제됐으면 스킵
+
+                                        const isActive = f.id === activeFileId;
+                                        const rowCount = (f.rows || []).length;
+
+                                        return (
+                                            <button
+                                                key={f.id}
+                                                type="button"
+                                                onClick={() => {
+                                                    setActiveFileId(f.id);
+                                                    setSelectedRowKeys([]);
+                                                }}
+                                                className={`
+            relative flex items-center max-w-[220px] min-w-[140px]
+            px-3 py-1.5 text-[11px] whitespace-nowrap
+            rounded-t-2xl border border-b-0
+            transition-colors
+            ${isActive
+                                                        ? "bg-white text-neutral-800 border-[#D0D3E2] z-10"
+                                                        : "bg-[#F5F7FB] text-neutral-500 border-transparent hover:bg-[#ECEFF9]"
+                                                    }
+          `}
+                                            >
+                                                {/* 파일명 (크롬 탭처럼 좌측 정렬 + 말줄임) */}
+                                                <span className="truncate">
+                                                    {f.name}
+                                                </span>
+
+                                                {/* (15) 부분 – 파일명과 살짝 붙여서 */}
+                                                <span className="ml-1 text-[10px] text-neutral-400">
+                                                    ({rowCount})
+                                                </span>
+
+                                                {/* X 버튼 – 아주 작게, 우측 끝 */}
+                                                <span
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        setOpenFileIds((prev) => {
+                                                            const next = prev.filter((id) => id !== f.id);
+
+                                                            // 닫는 탭이 active였다면, 다음 탭으로 포커스 이동
+                                                            if (activeFileId === f.id) {
+                                                                setActiveFileId(next[0] ?? null);
+                                                            }
+
+                                                            return next;
+                                                        });
+                                                    }}
+                                                    className="ml-2 text-[11px] text-neutral-300 hover:text-neutral-500 cursor-pointer"
+                                                >
+                                                    ×
+                                                </span>
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            )}
+
 
                             <div className="flex-1 rounded-2xl border border-[#E2E4F0] bg-[#F9FAFF] overflow-hidden">
                                 <div className="h-full overflow-auto bg-white rounded-2xl">

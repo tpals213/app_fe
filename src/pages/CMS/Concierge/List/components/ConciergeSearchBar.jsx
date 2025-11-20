@@ -3,6 +3,7 @@ import React, { useState, useCallback, useRef } from "react";
 import PeriodPicker, { toKstIsoRange } from "../../../CommonComponents/PeriodPicker";
 import { Calendar } from "lucide-react";
 import ConciergeExcelUploadModal from "./ConciergeExcelUploadModal";
+import axios from "axios";
 
 const STATUS_OPTIONS = [
     { value: "", label: "전체" },
@@ -23,7 +24,7 @@ const ConciergeSearchBar = ({ onSearch }) => {
 
 
     // 🔹 DB 업로드 모달
-    const [items, setItems] = useState([]);
+    const items = useState([]);
     const [showDbUpload, setShowDbUpload] = useState(false);
 
 
@@ -67,6 +68,13 @@ const ConciergeSearchBar = ({ onSearch }) => {
         setApplySingle(null);
         setApplyRange({ from: null, to: null });
         // 🔹 리스트는 유지하고, 입력값만 초기화
+    };
+
+    const handleSubmitConcierge = async (rows) => {
+        // rows: 모달에서 만들어준 payload
+        await axios.post("/admin/concierge/bulk-upload", { rows });
+        // 필요하면 다시 조회 등
+        // await fetchConciergeList();
     };
 
 
@@ -185,7 +193,7 @@ const ConciergeSearchBar = ({ onSearch }) => {
                 {/* 버튼 영역 */}
                 <div className="flex items-center justify-between py-2">
                     {/* 왼쪽 비워두기 (필요하면 다른 버튼 나중에 추가 가능) */}
-                    <div/>
+                    <div />
 
                     {/* 가운데: 초기화 + 검색 */}
                     <div className="flex gap-2">
@@ -219,9 +227,8 @@ const ConciergeSearchBar = ({ onSearch }) => {
                     onClose={() => setShowDbUpload(false)}
                     itemsCount={items.length}
                     onFilesSelected={handleFilesSelected}
+                    onSubmit={handleSubmitConcierge}
                 />
-
-
             </div>
         </section>
     );
