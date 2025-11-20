@@ -20,6 +20,7 @@
     "dayjs": "^1.11.13",
     "exif-js": "^2.3.0",
     "framer-motion": "^12.19.2",
+    "hangul-js": "^0.2.6",
     "html-to-image": "^1.11.13",
     "html2canvas": "^1.4.1",
     "i": "^0.3.7",

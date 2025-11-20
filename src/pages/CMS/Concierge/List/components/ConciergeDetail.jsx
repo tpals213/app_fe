@@ -5,7 +5,7 @@ import axios from "axios";
 import CategorySelect from "../../../../../assets/components/CategorySelect";
 import { useCategories } from "../../../../../hooks/useCategories";
 
-const FILE_BASE_URL = "http://www.wizmarket.ai:8000/uploads" || "";
+const FILE_BASE_URL = "https://www.wizmarket.ai:8000/uploads" || "";
 
 const MAX_IMAGES = 6;
 

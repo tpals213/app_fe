@@ -2,6 +2,7 @@
 import React, { useState, useCallback, useRef } from "react";
 import PeriodPicker, { toKstIsoRange } from "../../../CommonComponents/PeriodPicker";
 import { Calendar } from "lucide-react";
+import ConciergeExcelUploadModal from "./ConciergeExcelUploadModal";
 
 const STATUS_OPTIONS = [
     { value: "", label: "전체" },
@@ -22,9 +23,14 @@ const ConciergeSearchBar = ({ onSearch }) => {
 
 
     // 🔹 DB 업로드 모달
+    const [items, setItems] = useState([]);
     const [showDbUpload, setShowDbUpload] = useState(false);
-    const [dragOver, setDragOver] = useState(false);          // 🔹 드래그 상태
-    const fileInputRef = useRef(null);
+
+
+    const handleFilesSelected = (files) => {
+        // TODO: 업로드 로직
+        console.log("선택된 파일들:", files);
+    };
 
     // 신청일 범위를 KST ISO로 변환해서 가져오기
     const getCurrentApplyParams = useCallback(() => {
@@ -62,52 +68,6 @@ const ConciergeSearchBar = ({ onSearch }) => {
         setApplyRange({ from: null, to: null });
         // 🔹 리스트는 유지하고, 입력값만 초기화
     };
-
-    const openNewUrl = () => {
-  const url = window.location.href; // 현재 페이지 주소
-  window.open(url, "_blank", "noopener,noreferrer");
-};
-
-
-
-    // 파일 첨부
-    const handleFileSelect = (file) => {
-        if (!file) return;
-
-        // TODO: 여기서 실제 업로드/파싱 로직 연결
-        // 예: onUploadExcel(file) 또는 axios 업로드
-        console.log("선택된 파일:", file);
-
-        // 업로드 후 모달 닫기 (원하면 주석)
-        // setShowDbUpload(false);
-    };
-
-    const handleFileInputChange = (e) => {
-        const file = e.target.files?.[0];
-        handleFileSelect(file);
-    };
-
-    const handleDrop = (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        setDragOver(false);
-
-        const file = e.dataTransfer.files?.[0];
-        handleFileSelect(file);
-    };
-
-    const handleDragOver = (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        setDragOver(true);
-    };
-
-    const handleDragLeave = (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        setDragOver(false);
-    };
-
 
 
     return (
@@ -225,7 +185,7 @@ const ConciergeSearchBar = ({ onSearch }) => {
                 {/* 버튼 영역 */}
                 <div className="flex items-center justify-between py-2">
                     {/* 왼쪽 비워두기 (필요하면 다른 버튼 나중에 추가 가능) */}
-
+                    <div/>
 
                     {/* 가운데: 초기화 + 검색 */}
                     <div className="flex gap-2">
@@ -254,77 +214,13 @@ const ConciergeSearchBar = ({ onSearch }) => {
                         DB 등록
                     </button>
                 </div>
-                {showDbUpload && (
-                    <>
-                        {/* dimmed */}
-                        <div
-                            className="fixed inset-0 z-[60] bg-black/40"
-                            onClick={() => setShowDbUpload(false)}
-                        />
+                <ConciergeExcelUploadModal
+                    open={showDbUpload}
+                    onClose={() => setShowDbUpload(false)}
+                    itemsCount={items.length}
+                    onFilesSelected={handleFilesSelected}
+                />
 
-                        {/* modal */}
-                        <div className="fixed inset-0 z-[70] flex items-center justify-center px-4">
-                            <div className="w-full max-w-md rounded-2xl bg-white shadow-xl p-5">
-                                <h3 className="text-base font-semibold mb-1">
-                                    엑셀 파일로 매장 정보 등록
-                                </h3>
-                                <p className="text-xs text-neutral-500 mb-4">
-                                    *.xlsx, *.xls, *.csv 파일을 업로드해 컨시어지 DB에 대량 등록할 수 있습니다.
-                                </p>
-                                <p className="text-xs text-neutral-500 mb-4">
-                                    *.xlsx, *.xls, *.csv 파일을 업로드해 컨시어지 DB에 대량 등록할 수 있습니다.
-                                </p>
-
-                                {/* 드래그 앤 드롭 영역 */}
-                                <div
-                                    onDrop={handleDrop}
-                                    onDragOver={handleDragOver}
-                                    onDragLeave={handleDragLeave}
-                                    className={`flex flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 py-8 text-center cursor-pointer transition
-                                    ${dragOver
-                                            ? "border-violet-500 bg-violet-50"
-                                            : "border-neutral-300 bg-neutral-50"
-                                        }`}
-                                    onClick={() => fileInputRef.current?.click()}
-                                >
-                                    <div className="text-sm font-medium mb-1">
-                                        파일을 이곳에 드래그하거나 클릭하여 선택하세요
-                                    </div>
-                                    <div className="text-xs text-neutral-500">
-                                        지원 형식: .xlsx, .xls, .csv
-                                    </div>
-                                </div>
-
-                                {/* 숨겨진 파일 input */}
-                                <input
-                                    ref={fileInputRef}
-                                    type="file"
-                                    accept=".xlsx,.xls,.csv"
-                                    className="hidden"
-                                    onChange={handleFileInputChange}
-                                />
-
-                                {/* 버튼 영역 */}
-                                <div className="mt-4 flex justify-end gap-2">
-                                    <button
-                                        type="button"
-                                        onClick={() => setShowDbUpload(false)}
-                                        className="h-8 px-3 rounded-md border border-neutral-300 text-xs text-neutral-700 bg-white hover:bg-neutral-100"
-                                    >
-                                        취소
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => fileInputRef.current?.click()}
-                                        className="h-8 px-4 rounded-md text-xs text-white bg-[#7864F9] hover:bg-violet-600"
-                                    >
-                                        파일 선택
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </>
-                )}
 
             </div>
         </section>
