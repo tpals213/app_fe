@@ -77,12 +77,12 @@ const ConciergeSearchBar = ({ onSearch }) => {
         rows: rows.map((r) => r.mapped), // 🔹 mapped 안의 값만 추출
     };
 
-    console.log("payload", payload);
+    // console.log("payload", payload);
 
-    // const { data } = await axios.post(
-    //     `${process.env.REACT_APP_FASTAPI_ADS_URL}/concierge/submit/excel`,
-    //     payload
-    // );
+    const { data } = await axios.post(
+        `${process.env.REACT_APP_FASTAPI_ADS_URL}/concierge/submit/excel`,
+        payload
+    );
 
     // TODO: 성공 후 토스트 / 목록 리로드 등
     };
