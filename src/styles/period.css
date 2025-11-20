@@ -1,34 +1,84 @@
-/* 선택 구간 전체 */
+/* ───────── DayPicker 기본 선택 스타일 제거 ───────── */
+.rdp-day_selected,
+.rdp-day_selected:hover,
+.rdp-day_selected:focus-visible {
+    background-color: transparent;
+    color: inherit;
+}
+
+/* 🔹 모든 날짜 버튼의 기본 폰트 굵기 통일 (마지막 선택 bold 제거) */
+.rdp .rdp-day {
+    font-weight: 400 !important;
+    /* 원하는 굵기로 */
+}
+
+/* ───────── 공통: 기간 직사각형 (#ECF0FF) ───────── */
 .rdp-selected-range {
+  background-color: #ecf0ff;
+  border-radius: 0;
   position: relative;
-  background-color: transparent; /* 네모 박스 제거 */
+
+  /* 🔻 요거 추가: 위/아래 여백으로 주 사이 간격 만들기 */
+  margin-top: 2px;
+  margin-bottom: 2px;
 }
 
-/* 선택 구간 하이라이트 (얇은 바) */
-.rdp-selected-range::before {
-  content: "";
-  position: absolute;
-  top: 8px;        /* 위 여백 */
-  bottom: 8px;     /* 아래 여백 */
-  left: -2px;      /* 좌우 살짝 넘치게 */
-  right: -2px;
-  background-color: rgba(120, 100, 249, 0.12); /* 연보라 */
-  border-radius: 999px;
-  /* z-index: -1;  <-- 이거 때문에 안 보였던 거! */
-  z-index: 0;      /* 또는 아예 z-index 제거 */
+/* ───────── 주(행) 양 끝 & 시작/종료일 라운드 처리 ───────── */
+.rdp-range-sunday,
+.rdp-range-start {
+    border-top-left-radius: 999px;
+    border-bottom-left-radius: 999px;
 }
 
-/* 시작/종료일 동그라미는 위에 오게 */
+.rdp-range-saturday,
+.rdp-range-end {
+    border-top-right-radius: 999px;
+    border-bottom-right-radius: 999px;
+}
+/* 🔹 월 초(1일) / 월 말일 라운드 처리 */
+.rdp-range-month-first {
+  border-top-left-radius: 999px;
+  border-bottom-left-radius: 999px;
+}
+
+.rdp-range-month-last {
+  border-top-right-radius: 999px;
+  border-bottom-right-radius: 999px;
+}
+
+/* ───────── 시작/종료일 동그라미 칩 (#5950FF) ───────── */
 .rdp-range-start,
 .rdp-range-end {
-  position: relative;
-  background-color: #7864f9;
-  color: #fff;
-  border-radius: 999px;
-  z-index: 1;
+    position: relative;
+    z-index: 2;
+    color: #ffffff;
 }
 
-/* 호버 시 과한 배경 제거 (선택 안 된 날) */
-.rdp-day:hover:not(.rdp-range-start):not(.rdp-range-end) {
-  background-color: transparent;
+.rdp-range-start::before,
+.rdp-range-end::before {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border-radius: 999px;
+    background-color: #5950ff;
+    z-index: -1;
+}
+
+/* 🔹 기간 안이 아닌 일반 hover → 동그라미 */
+.rdp-day:hover:not(.rdp-range-start):not(.rdp-range-end):not(.rdp-selected-range),
+.rdp-day:focus-visible:not(.rdp-range-start):not(.rdp-range-end):not(.rdp-selected-range) {
+    background-color: #ecf0ff;
+    border-radius: 999px;
+}
+
+/* 🔹 여러 주 선택 시, 주와 주 사이 간격 띄우기 */
+.rdp .rdp-cell {
+    padding-top: 2px;
+    padding-bottom: 2px;
+    /* 행 사이에 4px 정도 간격 생김 */
+}
+/* ───────── 달력 줄 간격(주와 주 사이 띄우기) ───────── */
+.rdp-table {
+  border-collapse: separate !important;  /* DayPicker 기본값 덮어쓰기 */
+  border-spacing: 0 6px;                 /* 가로 0, 세로 6px 간격 */
 }
