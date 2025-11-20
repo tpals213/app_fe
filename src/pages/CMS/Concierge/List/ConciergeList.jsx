@@ -242,7 +242,7 @@ const ConciergeList = () => {
                     <div className="flex-1 min-w-0 bg-neutral-50/70">
                         <main className="pt-6 flex flex-col p-4  w-full">
                             {/* 검색 폼 영역 */}
-                            <ConciergeSearchBar onSearch={handleSearchFilters} />
+                            <ConciergeSearchBar onSearch={handleSearchFilters} fetchList={fetchList} />
 
 
                             <section className="px-4 py-3 w-full overflow-x-hidden flex justify-between items-center">

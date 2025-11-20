@@ -1,5 +1,5 @@
 // src/pages/Admin/ConciergeDetail.jsx
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
 import CategorySelect from "../../../../../assets/components/CategorySelect";
@@ -40,6 +40,22 @@ const ConciergeDetail = () => {
     const [updateLoading, setUpdateLoading] = useState(false);
     const [updateError, setUpdateError] = useState("");
 
+    // 🔹 이미지 관리용 state
+    const [serverImages, setServerImages] = useState([]);   // DB에서 온 이미지들
+    const [newImages, setNewImages] = useState([]);         // 새로 업로드한 이미지들 { tempId, file, previewUrl }
+    const [removedFileIds, setRemovedFileIds] = useState([]); // 삭제할 기존 파일 id 리스트
+
+    // 🔹 기본 정보/메뉴 편집용 state
+    const [userName, setUserName] = useState("");
+    const [userPhone, setUserPhone] = useState("");
+    const [menu1, setMenu1] = useState("");
+    const [menu2, setMenu2] = useState("");
+    const [menu3, setMenu3] = useState("");
+    const [memo, setMemo] = useState("");
+
+    // 업로드 input
+    const fileInputRef = useRef(null);
+
     const {
         mainCategory, setMainCategory, mainCategories,
         subCategory, setSubCategory, subCategories,
@@ -56,6 +72,7 @@ const ConciergeDetail = () => {
                     `${process.env.REACT_APP_FASTAPI_ADS_URL}/select/concierge/detail/${id}`
                 );
                 setDetail(data);
+                setServerImages(data.images || []);
                 console.log(data)
             } catch (err) {
                 console.error("[admin/concierge/detail] error:", err);
@@ -82,6 +99,14 @@ const ConciergeDetail = () => {
             sub_category_code,
             detail_category_code,
         } = detail;
+
+        // 🔹 기본 정보/메뉴 초기값
+        setUserName(detail.user_name || "");
+        setUserPhone(detail.phone || "");
+        setMenu1(detail.menu_1 || "");
+        setMenu2(detail.menu_2 || "");
+        setMenu3(detail.menu_3 || "");
+        setMemo(detail.memo || "");
 
         // 값이 있을 때만 세팅 (없으면 그대로 '대분류/중분류/소분류')
         if (main_category_code) {
@@ -128,16 +153,49 @@ const ConciergeDetail = () => {
 
 
 
-    // 이미지 삭제 (UI용 더미)
-    const handleRemoveImage = (fileId) => {
-        // 실제 삭제 API 붙이면 여기서 처리
-        alert(`이미지 삭제 기능은 아직 연결되지 않았어요. (file_id: ${fileId})`);
+    // ✅ 이미지 삭제 - 기존 서버 이미지
+    const handleRemoveServerImage = (fileId) => {
+        if (!window.confirm("해당 이미지를 삭제하시겠습니까?")) return;
+
+        setRemovedFileIds((prev) =>
+            prev.includes(fileId) ? prev : [...prev, fileId]
+        );
     };
 
-    // 이미지 추가 (UI용 더미)
-    const handleAddImage = () => {
-        alert("이미지 추가 기능은 아직 연결되지 않았어요.");
+    // ✅ 이미지 삭제 - 새로 업로드된 이미지
+    const handleRemoveNewImage = (tempId) => {
+        setNewImages((prev) => prev.filter((img) => img.tempId !== tempId));
     };
+
+    // ✅ 업로드 input 열기
+    const handleAddImage = () => {
+        if (totalImageCount >= MAX_IMAGES) {
+            alert(`이미지는 최대 ${MAX_IMAGES}장까지 등록할 수 있습니다.`);
+            return;
+        }
+        fileInputRef.current?.click();
+    };
+
+    // ✅ 파일 선택 처리
+    const handleFileInputChange = (e) => {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+
+        const remain = MAX_IMAGES - totalImageCount;
+        const slice = files.slice(0, remain);
+
+        const appended = slice.map((file, idx) => ({
+            tempId: `${Date.now()}-${idx}`,
+            file,
+            previewUrl: URL.createObjectURL(file),
+        }));
+
+        setNewImages((prev) => [...prev, ...appended]);
+
+        // input 초기화
+        e.target.value = "";
+    };
+
 
     if (loading) {
         return (
@@ -164,8 +222,11 @@ const ConciergeDetail = () => {
 
     if (!detail) return null;
 
-    const images = detail.images || [];
-    const emptySlots = Math.max(0, MAX_IMAGES - images.length);
+    const visibleServerImages = serverImages.filter(
+        (img) => !removedFileIds.includes(img.file_id)
+    );
+    const totalImageCount = visibleServerImages.length + newImages.length;
+    const emptySlots = Math.max(0, MAX_IMAGES - totalImageCount);
 
     const memberStatus = "컨시어지 회원";
     const approveStatus = (() => {
@@ -177,7 +238,7 @@ const ConciergeDetail = () => {
         // 혹시 모르는 다른 값이 올 때는 원본 그대로 or 기본값
         return "대기";
     })();
-    const memo = detail.memo || "";
+
     const applyDate = formatDateTime(detail.created_at);
 
     // 🔹 업종 3가지 선택 여부
@@ -230,7 +291,6 @@ const ConciergeDetail = () => {
                         기본 정보
                     </h2>
 
-
                     <div className="bg-white  shadow-sm border border-neutral-100 p-6 space-y-8">
                         <section>
                             <div className="border border-neutral-200  bg-neutral-50/60 px-5 py-4 text-sm">
@@ -264,8 +324,14 @@ const ConciergeDetail = () => {
                                             <div className="w-32 h-9 flex items-center px-3 bg-[#F9FAFB] text-xs text-[#8B8B8B]">
                                                 이름
                                             </div>
-                                            <div className="flex-1 h-9 flex items-center px-3 bg-white text-sm text-black">
-                                                {detail.user_name || "-"}
+                                            <div className="flex-1 h-9 flex items-center bg-white border border-neutral-200 rounded-md">
+                                                <input
+                                                    type="text"
+                                                    value={userName}
+                                                    onChange={(e) => setUserName(e.target.value)}
+                                                    placeholder="-"
+                                                    className="w-full h-full px-3 text-sm text-black bg-transparent outline-none"
+                                                />
                                             </div>
                                         </div>
                                         {/* 우측: 휴대폰 번호 */}
@@ -273,11 +339,18 @@ const ConciergeDetail = () => {
                                             <div className="w-32 h-9 flex items-center px-3 bg-[#F9FAFB] text-xs text-[#8B8B8B]">
                                                 휴대폰 번호
                                             </div>
-                                            <div className="flex-1 h-9 flex items-center px-3 bg-white text-sm text-black">
-                                                {detail.phone || "-"}
+                                            <div className="flex-1 h-9 flex items-center bg-white border border-neutral-200 rounded-md">
+                                                <input
+                                                    type="text"
+                                                    value={userPhone}
+                                                    onChange={(e) => setUserPhone(e.target.value)}
+                                                    placeholder="-"
+                                                    className="w-full h-full px-3 text-sm text-black bg-transparent outline-none"
+                                                />
                                             </div>
                                         </div>
                                     </div>
+
 
                                     {/* 3행: 신청 일시 (좌측만 사용, 우측은 비워둠) */}
                                     <div className="flex w-full py-2">
@@ -295,11 +368,17 @@ const ConciergeDetail = () => {
                                     {/* 4행: 메모 (전체 사용) */}
                                     <div className="flex w-full py-2 items-center">
                                         <div className="w-32 h-9 flex items-center px-3 bg-[#F9FAFB] text-xs text-[#8B8B8B]">
-                                            메모
-                                        </div>
-                                        <div className="flex-1 min-w-[240px] h-9 md:h-10 flex items-center px-3 bg-white border border-neutral-200 rounded-md text-sm text-black">
-                                            {memo || "메모 없음"}
-                                        </div>
+                                                메모
+                                            </div>
+                                            <div className="flex-1 h-9 flex items-center bg-white border border-neutral-200 rounded-md">
+                                                <input
+                                                    type="text"
+                                                    value={memo}
+                                                    onChange={(e) => setMemo(e.target.value)}
+                                                    placeholder="-"
+                                                    className="w-full h-full px-3 text-sm text-black bg-transparent outline-none"
+                                                />
+                                            </div>
                                     </div>
                                 </div>
                             </div>
@@ -368,6 +447,7 @@ const ConciergeDetail = () => {
                                     </div>
 
                                     {/* 주요 메뉴 1, 2, 3 */}
+                                    {/* 주요 메뉴 1, 2, 3 */}
                                     <div className="flex w-full py-2">
                                         {/* 왼쪽 큰 라벨 */}
                                         <div className="w-32 flex items-start pt-2 text-sm text-[#8B8B8B]">
@@ -379,29 +459,46 @@ const ConciergeDetail = () => {
                                             {/* 메뉴 1 */}
                                             <div className="flex flex-col gap-1">
                                                 <div className="text-xs text-[#4B5563]">주요 메뉴 1.</div>
-                                                <div className="h-9 flex items-center px-3 bg-white border border-neutral-200 rounded-md text-sm text-black">
-                                                    {detail.menu_1 || "-"}
+                                                <div className="h-9 flex items-center bg-white border border-neutral-200 rounded-md">
+                                                    <input
+                                                        type="text"
+                                                        value={menu1}
+                                                        onChange={(e) => setMenu1(e.target.value)}
+                                                        placeholder="-"
+                                                        className="w-full h-full px-3 text-sm text-black bg-transparent outline-none"
+                                                    />
                                                 </div>
                                             </div>
 
                                             {/* 메뉴 2 */}
                                             <div className="flex flex-col gap-1">
                                                 <div className="text-xs text-[#4B5563]">주요 메뉴 2.</div>
-                                                <div className="h-9 flex items-center px-3 bg-white border border-neutral-200 rounded-md text-sm text-black">
-                                                    {detail.menu_2 || "-"}
+                                                <div className="h-9 flex items-center bg-white border border-neutral-200 rounded-md">
+                                                    <input
+                                                        type="text"
+                                                        value={menu2}
+                                                        onChange={(e) => setMenu2(e.target.value)}
+                                                        placeholder="-"
+                                                        className="w-full h-full px-3 text-sm text-black bg-transparent outline-none"
+                                                    />
                                                 </div>
                                             </div>
 
                                             {/* 메뉴 3 */}
                                             <div className="flex flex-col gap-1">
                                                 <div className="text-xs text-[#4B5563]">주요 메뉴 3.</div>
-                                                <div className="h-9 flex items-center px-3 bg-white border border-neutral-200 rounded-md text-sm text-black">
-                                                    {detail.menu_3 || "-"}
+                                                <div className="h-9 flex items-center bg-white border border-neutral-200 rounded-md">
+                                                    <input
+                                                        type="text"
+                                                        value={menu3}
+                                                        onChange={(e) => setMenu3(e.target.value)}
+                                                        placeholder="-"
+                                                        className="w-full h-full px-3 text-sm text-black bg-transparent outline-none"
+                                                    />
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
-
 
                                 </div>
                             </div>
@@ -427,14 +524,14 @@ const ConciergeDetail = () => {
                             </div>
 
                             <div className="border border-neutral-200 rounded-xl bg-neutral-50/60 px-5 py-4">
-                                {images.length === 0 && emptySlots === 0 ? (
+                                {visibleServerImages.length === 0 && newImages.length === 0 && emptySlots === 0 ? (
                                     <div className="text-sm text-neutral-500">
                                         등록된 이미지가 없습니다.
                                     </div>
                                 ) : (
                                     <div className="grid grid-cols-2 md:grid-cols-6 gap-4">
-                                        {/* 실제 이미지 */}
-                                        {images.map((img) => {
+                                        {/* ✅ 기존(서버) 이미지 */}
+                                        {visibleServerImages.map((img) => {
                                             const url = FILE_BASE_URL
                                                 ? `${FILE_BASE_URL}/${img.storage_path}`
                                                 : img.storage_path;
@@ -452,7 +549,7 @@ const ConciergeDetail = () => {
                                                     {/* 삭제 버튼 (오른쪽 상단 X) */}
                                                     <button
                                                         type="button"
-                                                        onClick={() => handleRemoveImage(img.file_id)}
+                                                        onClick={() => handleRemoveServerImage(img.file_id)}
                                                         className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/60 text-white text-xs flex items-center justify-center"
                                                     >
                                                         ✕
@@ -461,7 +558,28 @@ const ConciergeDetail = () => {
                                             );
                                         })}
 
-                                        {/* 빈 슬롯 */}
+                                        {/* ✅ 새로 업로드된 이미지(미리보기) */}
+                                        {newImages.map((img) => (
+                                            <div
+                                                key={img.tempId}
+                                                className="relative aspect-square rounded-xl overflow-hidden bg-neutral-100"
+                                            >
+                                                <img
+                                                    src={img.previewUrl}
+                                                    alt={img.file.name}
+                                                    className="w-full h-full object-cover"
+                                                />
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleRemoveNewImage(img.tempId)}
+                                                    className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/60 text-white text-xs flex items-center justify-center"
+                                                >
+                                                    ✕
+                                                </button>
+                                            </div>
+                                        ))}
+
+                                        {/* ✅ 빈 슬롯 */}
                                         {Array.from({ length: emptySlots }).map((_, idx) => (
                                             <button
                                                 key={`empty-${idx}`}
@@ -475,6 +593,7 @@ const ConciergeDetail = () => {
                                         ))}
                                     </div>
                                 )}
+
                             </div>
                         </section>
                     </div>
@@ -519,6 +638,16 @@ const ConciergeDetail = () => {
                             </button>
                         </div>
                     </section>
+
+                    {/* 🔹 숨겨진 파일 input */}
+                    <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="image/*"
+                        multiple
+                        className="hidden"
+                        onChange={handleFileInputChange}
+                    />
                 </main>
             </div>
 

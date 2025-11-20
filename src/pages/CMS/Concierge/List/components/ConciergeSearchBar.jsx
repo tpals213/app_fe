@@ -12,7 +12,7 @@ const STATUS_OPTIONS = [
     { value: "REJECTED", label: "반려" },
 ];
 
-const ConciergeSearchBar = ({ onSearch }) => {
+const ConciergeSearchBar = ({ onSearch, fetchList }) => {
     const [searchField, setSearchField] = useState("name"); // name | store_name
     const [keyword, setKeyword] = useState("");
     const [status, setStatus] = useState("");
@@ -81,6 +81,7 @@ const ConciergeSearchBar = ({ onSearch }) => {
             `${process.env.REACT_APP_FASTAPI_ADS_URL}/concierge/submit/excel`,
             payload
         );
+        fetchList();  // 제출 후 목록 리로드
 
         // TODO: 성공 후 토스트 / 목록 리로드 등
     };

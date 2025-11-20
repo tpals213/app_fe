@@ -667,19 +667,13 @@ const ConciergeExcelUploadModal = ({
 
                     {/* 하단 버튼 */}
                     <div className="mt-6 flex justify-end gap-2">
-                        <button
-                            type="button"
-                            onClick={handleClose}
-                            className="h-10 px-6 rounded-xl bg-neutral-200 text-neutral-500 text-sm font-medium"
-                        >
-                            취소
-                        </button>
+
                         <button
                             type="button"
                             className="h-10 px-6 rounded-xl bg-[#7864F9] text-white text-sm font-medium hover:bg-violet-600"
                             onClick={handleSubmit}
                         >
-                            컨시어지 등록
+                            저장
                         </button>
                     </div>
                 </div>
