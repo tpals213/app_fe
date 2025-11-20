@@ -318,11 +318,12 @@ const ConciergeExcelUploadModal = ({
         uploadedFiles.forEach((file) => {
             (file.rows || []).forEach((raw) => {
                 const mapped = mapRow(raw); // { name, phone, storeName, roadName, menu1, ... }
+                const normalizedPhone = (mapped.phone || "").toString().replace(/\D/g, "");
 
                 // 🔹 여기서 snake_case로 변환
                 rows.push({
                     name: mapped.name ?? "",
-                    phone: mapped.phone ?? "",
+                    phone: normalizedPhone ?? "",
                     store_name: mapped.storeName ?? "",
                     road_name: mapped.roadName ?? "",
                     menu_1: mapped.menu1 ?? "",

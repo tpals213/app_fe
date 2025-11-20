@@ -71,20 +71,18 @@ const ConciergeSearchBar = ({ onSearch }) => {
     };
 
     const handleSubmitConcierge = async (rows) => {
-    // rows: [{ mapped: {...}}, ...]
+        // rows: [{ mapped: {...}}, ...]
 
-    const payload = {
-        rows: rows.map((r) => r.mapped), // 🔹 mapped 안의 값만 추출
-    };
+        const payload = { rows }; // 🔹 그대로 감싸서 보내기
 
-    // console.log("payload", payload);
+        console.log("payload", payload);
 
-    const { data } = await axios.post(
-        `${process.env.REACT_APP_FASTAPI_ADS_URL}/concierge/submit/excel`,
-        payload
-    );
+        const { data } = await axios.post(
+            `${process.env.REACT_APP_FASTAPI_ADS_URL}/concierge/submit/excel`,
+            payload
+        );
 
-    // TODO: 성공 후 토스트 / 목록 리로드 등
+        // TODO: 성공 후 토스트 / 목록 리로드 등
     };
 
 
