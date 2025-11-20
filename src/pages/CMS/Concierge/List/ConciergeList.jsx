@@ -82,9 +82,40 @@ const ConciergeList = () => {
     };
 
     // 삭제
-    const handleApproveSelected = async () => {
+    // 삭제
+    const handleDeleteSelected = async () => {
+        if (selectedIds.length === 0) {
+            alert("삭제할 신청을 선택해 주세요.");
+            return;
+        }
 
+        if (!window.confirm(`선택한 ${selectedIds.length}건을 삭제하시겠습니까?`)) {
+            return;
+        }
+
+        try {
+            setLoading(true);
+
+            await axios.post(
+                `${process.env.REACT_APP_FASTAPI_ADS_URL}/concierge/delete`, // ← 실제 API에 맞게 수정
+                { ids: selectedIds }
+            );
+
+            // 삭제 후 선택 초기화 + 리스트 다시 조회
+            setSelectedIds([]);
+            await fetchList();
+        } catch (err) {
+            console.error("[admin/concierge/delete] error:", err);
+            setError(
+                err?.response?.data?.detail ||
+                err?.response?.data?.message ||
+                "컨시어지 신청 삭제 중 오류가 발생했습니다."
+            );
+        } finally {
+            setLoading(false);
+        }
     };
+
 
     const renderStatusBadge = (v) => {
         const base = "inline-flex items-center px-2 py-1 rounded-full text-xs";
@@ -221,7 +252,7 @@ const ConciergeList = () => {
                                 <div className="flex gap-2">
                                     <button
                                         type="button"
-                                        onClick={handleApproveSelected}
+                                        onClick={handleDeleteSelected }
                                         className="px-3 py-2 rounded-lg bg-emerald-600 text-white text-xs font-medium hover:bg-emerald-700"
                                     >
                                         선택 삭제

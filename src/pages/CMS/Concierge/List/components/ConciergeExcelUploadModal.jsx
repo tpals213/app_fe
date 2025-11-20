@@ -22,7 +22,7 @@ const ConciergeExcelUploadModal = ({
     onClose,
     itemsCount = 0,
     onFilesSelected, // (FileList | File[]) => void (옵션),
-    onSubmit, 
+    onSubmit,
 }) => {
     const fileInputRef = useRef(null);
     const [dragOver, setDragOver] = useState(false);
@@ -313,33 +313,40 @@ const ConciergeExcelUploadModal = ({
     // 서버 제출
     const handleSubmit = async () => {
         // 1) 업로드된 전체/선택된 행을 payload로 만들어서
-        const payload = [];
+        const rows = [];
 
         uploadedFiles.forEach((file) => {
-            (file.rows || []).forEach((raw, idx) => {
-                const mapped = mapRow(raw);
-                payload.push({
-                    fileId: file.id,
-                    rowIndex: idx,
-                    ...mapped,
+            (file.rows || []).forEach((raw) => {
+                const mapped = mapRow(raw); // { name, phone, storeName, roadName, menu1, ... }
+
+                // 🔹 여기서 snake_case로 변환
+                rows.push({
+                    name: mapped.name ?? "",
+                    phone: mapped.phone ?? "",
+                    store_name: mapped.storeName ?? "",
+                    road_name: mapped.roadName ?? "",
+                    menu_1: mapped.menu1 ?? "",
+                    menu_2: mapped.menu2 ?? "",
+                    menu_3: mapped.menu3 ?? "",
                 });
             });
         });
 
-        if (!payload.length) {
+        if (!rows.length) {
             alert("등록할 데이터가 없습니다.");
             return;
         }
 
-        // 2) 부모에서 내려준 onSubmit 호출
         try {
-            await onSubmit?.(payload); // 부모가 axios로 서버 전송
-            handleClose();             // 성공 시 모달 닫기 + 초기화
+            // 🔹 부모로는 snake_case로 변환된 rows만 넘김
+            await onSubmit?.(rows);
+            handleClose(); // 성공 시 모달 닫기 + 초기화
         } catch (e) {
             console.error(e);
             alert("컨시어지 등록 중 오류가 발생했습니다.");
         }
     };
+
 
 
     if (!open) return null;
@@ -669,6 +676,7 @@ const ConciergeExcelUploadModal = ({
                         <button
                             type="button"
                             className="h-10 px-6 rounded-xl bg-[#7864F9] text-white text-sm font-medium hover:bg-violet-600"
+                            onClick={handleSubmit}
                         >
                             컨시어지 등록
                         </button>
