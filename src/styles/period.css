@@ -82,3 +82,22 @@
   border-collapse: separate !important;  /* DayPicker 기본값 덮어쓰기 */
   border-spacing: 0 6px;                 /* 가로 0, 세로 6px 간격 */
 }
+
+/* ───────── 오늘 이전: disabled 상태 ───────── */
+.rdp-day_disabled {
+  color: #D1D5DB;             /* 연한 회색 텍스트 */
+  background-color: transparent !important;
+  cursor: default;            /* 손가락 커서 안 뜨게 */
+}
+
+/* hover / focus 시에도 배경 변화 없도록 */
+.rdp-day_disabled:hover,
+.rdp-day_disabled:focus-visible {
+  background-color: transparent !important;
+}
+.rdp-day:hover:not(.rdp-range-start):not(.rdp-range-end):not(.rdp-selected-range):not(.rdp-day_disabled),
+.rdp-day:focus-visible:not(.rdp-range-start):not(.rdp-range-end):not(.rdp-selected-range):not(.rdp-day_disabled) {
+  background-color: #ECF0FF;
+  border-radius: 999px;
+}
+

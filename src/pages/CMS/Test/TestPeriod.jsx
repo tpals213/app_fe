@@ -41,6 +41,7 @@ const TestPeriod = () => {
 
     // ✅ 한 번이라도 from & to 를 모두 선택했는지 여부
     const [hasRangeEverCompleted, setHasRangeEverCompleted] = useState(false);
+    const today = stripTime(new Date());
 
     // from + to 가 모두 채워지는 순간 true 로 고정
     useEffect(() => {
@@ -54,7 +55,6 @@ const TestPeriod = () => {
     const handleDayClick = useCallback(
         (day) => {
             const clicked = stripTime(day);           // 시간 제거
-            const today = stripTime(new Date());
             const { from, to } = range;
             const fromDate = from ? stripTime(from) : undefined;
 
@@ -178,6 +178,7 @@ const TestPeriod = () => {
                         month={month}              // ✅ month 상태 사용
                         onMonthChange={setMonth}   // ✅ 화살표로 month 변경
                         selected={undefined}
+                        disabled={{ before: today }} 
                         onDayClick={handleDayClick}
                         numberOfMonths={1}
                         weekStartsOn={0}
