@@ -12,8 +12,8 @@ const ConciergeList = () => {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const [selectedIds, setSelectedIds] = useState([]); // 체크박스 선택용
-    const navigate = useNavigate();
 
+    const navigate = useNavigate();
     const lastFiltersRef = useRef({});
 
     // 공통 요청 함수
@@ -62,35 +62,28 @@ const ConciergeList = () => {
         );
     };
 
-    const handleApproveSelected = async () => {
-        if (selectedIds.length === 0) {
-            alert("승인할 신청을 선택해 주세요.");
-            return;
-        }
-
-        if (!window.confirm(`${selectedIds.length}건을 승인 처리하시겠습니까?`)) return;
-
+    const formatDateTime = (iso) => {
+        if (!iso) return "-";
         try {
-            setLoading(true);
-            await axios.post(
-                `${process.env.REACT_APP_FASTAPI_ADS_URL}/admin/concierge/approve`,
-                { ids: selectedIds }
-            );
-            alert("승인 처리가 완료되었습니다.");
-            setSelectedIds([]);
+            const d = new Date(iso); // UTC 기준으로 온다고 가정
+            const kst = new Date(d.getTime() + 9 * 60 * 60 * 1000); // 🔹 +9시간
 
-            // ✅ 마지막 검색 조건 유지한 채로 재조회
-            fetchList();
-        } catch (err) {
-            console.error("[admin/concierge/approve] error:", err);
-            alert(
-                err?.response?.data?.detail ||
-                err?.response?.data?.message ||
-                "승인 처리 중 오류가 발생했습니다."
-            );
-        } finally {
-            setLoading(false);
+            const yyyy = kst.getFullYear();
+            const mm = String(kst.getMonth() + 1).padStart(2, "0");
+            const dd = String(kst.getDate()).padStart(2, "0");
+            const hh = String(kst.getHours()).padStart(2, "0");
+            const mi = String(kst.getMinutes()).padStart(2, "0");
+            const ss = String(kst.getSeconds()).padStart(2, "0");
+
+            return `${yyyy}.${mm}.${dd} ${hh}:${mi}:${ss}`;
+        } catch (e) {
+            return iso;
         }
+    };
+
+    // 삭제
+    const handleApproveSelected = async () => {
+
     };
 
     const renderStatusBadge = (v) => {
@@ -111,6 +104,7 @@ const ConciergeList = () => {
                 headerRender: () => (
                     <input
                         type="checkbox"
+                        onClick={(e) => e.stopPropagation()}  // 🔹 행 클릭 막기
                         onChange={(e) => {
                             if (e.target.checked) {
                                 setSelectedIds(items.map((item) => item.id));
@@ -127,6 +121,7 @@ const ConciergeList = () => {
                     <input
                         type="checkbox"
                         checked={selectedIds.includes(row.id)}
+                        onClick={(e) => e.stopPropagation()}  // 🔹 행 클릭 막기
                         onChange={() => toggleSelect(row.id)}
                     />
                 ),
@@ -138,49 +133,7 @@ const ConciergeList = () => {
                 header: "신청일",
                 type: "date",
                 cellClassName: "text-xs text-neutral-500 align-top",
-                render: (v) => {
-                    if (!v) return "-";
-
-                    // 1) "YYYY-MM-DDTHH:mm:ss" / "YYYY-MM-DD HH:mm:ss" 형태를 직접 파싱 (UTC 기준)
-                    let kstDate = null;
-
-                    if (typeof v === "string") {
-                        const m = v.match(
-                            /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?/
-                        );
-                        if (m) {
-                            const [, year, month, day, hour, minute, second] = m;
-                            // 여기서는 "DB 값이 UTC"라고 보고 UTC 기준 Date 생성
-                            const utcMs = Date.UTC(
-                                Number(year),
-                                Number(month) - 1,
-                                Number(day),
-                                Number(hour),
-                                Number(minute),
-                                Number(second || 0)
-                            );
-
-                            // ✅ UTC + 9시간 → KST
-                            kstDate = new Date(utcMs + 9 * 60 * 60 * 1000);
-                        }
-                    }
-
-                    // 파싱 실패하면 마지막으로 fallback
-                    if (!kstDate) {
-                        const d = new Date(v);
-                        if (Number.isNaN(d.getTime())) return v;
-                        kstDate = new Date(d.getTime() + 9 * 60 * 60 * 1000);
-                    }
-
-                    const yyyy = kstDate.getUTCFullYear();
-                    const mm = String(kstDate.getUTCMonth() + 1).padStart(2, "0");
-                    const dd = String(kstDate.getUTCDate()).padStart(2, "0");
-                    const hh = String(kstDate.getUTCHours()).padStart(2, "0");
-                    const mi = String(kstDate.getUTCMinutes()).padStart(2, "0");
-
-                    // 👉 "2025-11-18 09:05" 이런 형식
-                    return `${yyyy}-${mm}-${dd} ${hh}:${mi}`;
-                },
+                render: (v) => formatDateTime(v),
             },
 
             // 2. 이름
@@ -222,8 +175,7 @@ const ConciergeList = () => {
                 cellClassName: "text-sm text-neutral-700 align-top",
                 sortable: false,
                 render: (_v, row) =>
-                    [row.menu_1, row.menu_2, row.menu_3].filter(Boolean).join(" / ") ||
-                    "-",
+                    [row.menu_1, row.menu_2, row.menu_3].filter(Boolean).join(" / ") || "-",
             },
 
             // 7. 이미지 수
@@ -245,28 +197,11 @@ const ConciergeList = () => {
                 render: (v) => renderStatusBadge(v),
             },
 
-            // 9. 액션
-            {
-                key: "_actions",
-                header: "액션",
-                sortable: false,
-                cellClassName: "align-top",
-                render: (_v, row) => (
-                    <button
-                        type="button"
-                        className="px-2 py-1 rounded border border-neutral-300 text-xs text-neutral-700 hover:bg-neutral-100"
-                        onClick={(e) => {
-                            e.stopPropagation(); // 🔹 행 onClick 막기
-                            navigate(`/concierge/${row.id}`);
-                        }}
-                    >
-                        상세
-                    </button>
-                ),
-            },
+            // ❌ 👉 _actions 컬럼 전체 삭제
         ],
-        [items, selectedIds, toggleSelect] // ✅ 의존성
+        [items, selectedIds, toggleSelect]
     );
+
 
 
     return (
@@ -289,14 +224,14 @@ const ConciergeList = () => {
                                         onClick={handleApproveSelected}
                                         className="px-3 py-2 rounded-lg bg-emerald-600 text-white text-xs font-medium hover:bg-emerald-700"
                                     >
-                                        선택 승인
+                                        선택 삭제
                                     </button>
                                 </div>
                             </section>
 
 
                             {/* 리스트 영역 */}
-                            <section className="px-4 pb-4 w-full overflow-x-auto">
+                            <section className="px-4 pb-4 w-full overflow-x-auto bg-white">
                                 {error && (
                                     <div className="mb-3 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
                                         {error}
@@ -320,7 +255,8 @@ const ConciergeList = () => {
                                         headClassName="bg-neutral-50"
                                         bodyClassName="divide-y divide-neutral-100"
                                         bodyCellClassName="whitespace-nowrap" // 이미 기본값이지만 명시해둬도 OK
-                                        striped
+                                        // striped
+                                        onRowClick={(row) => navigate(`/concierge/${row.id}`)}
                                     />
                                 )}
                             </section>

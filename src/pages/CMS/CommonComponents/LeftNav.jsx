@@ -101,6 +101,10 @@ const LeftNav = ({
     navigate("/cms/concierge")
   }
 
+  const moveTestPeriod = () => {
+    navigate("/test/period")
+  }
+
   // (2) Item: disable이면 div로, active 판단은 activeTo로
   const Item = ({ it }) => {
     const disabled = !!it.disable;
@@ -203,6 +207,7 @@ const LeftNav = ({
           로그 통계
         </Link>
         <div className="text-sm font-semibold text-gray-900 cursor-pointer" onClick={moveConcierge}>컨시어지 시스템</div>
+        <div className="text-sm font-semibold text-gray-900 cursor-pointer" onClick={moveTestPeriod}>기간 설정 테스트</div>
       </div>
 
       <div className="border-t" />

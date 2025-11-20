@@ -86,9 +86,12 @@ import CmsUsers from "./CMS/CmsUsers/CmsUsers";
 import CmsUsersDetail from "./CMS/CmsUsers/CmsUsersDetail";
 import CmsUsersDeleted from "./CMS/CmsUsers/CmsUsersDeleted";
 
-
+// 컨시어지 영역
 import ConciergeList from "./CMS/Concierge/List/ConciergeList";
 import ConciergeDetail from "./CMS/Concierge/List/components/ConciergeDetail";
+import ConciergeSyetemList from "./CMS/Concierge/System/ConciergeSyetemList";
+import TestPeriod from "./CMS/Test/TestPeriod";
+
 
 import AdminList from "./CMS/Admin/AdminList/AdminList";
 import AdminCreate from "./CMS/Admin/AdminList/AdminCreate";
@@ -207,9 +210,11 @@ const AdsModalPage = ({ type }) => {
     adminDetail: <AdminDetail />,
 
 
-
+    // 컨시어지 영역
     conciergeList: <ConciergeList />,
     conciergeDetail : <ConciergeDetail/>,
+    conciergeSyetemList : <ConciergeSyetemList />,
+    testPeriod : <TestPeriod/>,
 
 
     home: <Home />,

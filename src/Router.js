@@ -70,7 +70,11 @@ function AppRoutes() {
             <Route path="/admin/:id" element={<AdsModalPage type="adminDetail" />} />
 
 
+
+
             <Route path="/concierge/:id" element={<AdsModalPage type="conciergeDetail" />} />
+            <Route path="/concierge/system/list" element={<AdsModalPage type="conciergeSystemList" />} />
+            <Route path="/test/period" element={<AdsModalPage type="testPeriod" />} />
           </Route>
         </Route>
 
