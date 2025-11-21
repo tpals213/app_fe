@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { DayPicker } from "react-day-picker";
 import { ko } from "date-fns/locale";
 
@@ -24,6 +24,16 @@ const parseIsoDate = (iso) => {
   return new Date(Number(y), Number(m) - 1, Number(d));
 };
 
+// 같은 날인지 비교
+const isSameDay = (a, b) =>
+  a &&
+  b &&
+  a.getFullYear() === b.getFullYear() &&
+  a.getMonth() === b.getMonth() &&
+  a.getDate() === b.getDate();
+
+// 시간 제거(00:00:00으로 맞추기)
+const stripTime = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 
 // ──────────────────────────────────────────────
 // Step2 : 기간 + 반복 + 시간
@@ -48,7 +58,7 @@ const Reserve2 = ({
   openRepeatOptionSheet,
   setOpenRepeatOptionSheet,
   openMonthlyCalendar,
-  setOpenMonthlyCalendar
+  setOpenMonthlyCalendar,
 }) => {
   // 기간 표시용
   const formatDot = (d) => {
@@ -59,32 +69,124 @@ const Reserve2 = ({
     return `${y}.${m}.${day}`;
   };
 
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  // 오늘(시간 제거)
+  const today = stripTime(new Date());
 
   const weeklyCount = selectedWeekdays.length;
   const monthlyCount = selectedDates.length;
 
-  // DayPicker가 쓰는 range 상태 (from/to)
+  // DayPicker가 쓸 range 상태 (from/to)
   const [range, setRange] = useState(() => {
-    if (!start && !end) return undefined;
     return {
-      from: start ?? end ?? undefined,
-      to: end ?? start ?? undefined,
+      from: start ?? undefined,
+      to: end ?? undefined,
     };
   });
 
-  // DayPicker selected 값에 맞춰서 start/end 동기화
+  // DayPicker month 상태 (화살표 이동용)
+  const [month, setMonth] = useState(() => start ?? new Date());
+
+  // DayPicker 클릭 규칙 (TestPeriod와 동일)
+  const handleDayClick = useCallback(
+    (day) => {
+      const clicked = stripTime(day);
+      const { from, to } = range;
+      const fromDate = from ? stripTime(from) : undefined;
+
+      // 오늘 이전 날짜는 전체 선택 불가
+      if (clicked < today) return;
+
+      // 1) 아무것도 선택 안 된 상태 → 첫 클릭 = 시작일
+      if (!from && !to) {
+        setRange({ from: clicked, to: undefined });
+        return;
+      }
+
+      // 2) 시작일만 있고 종료일 없는 상태 (두 번째 클릭)
+      if (from && !to) {
+        // 같은 날짜 재클릭 → 당일 1일 기간
+        if (fromDate && isSameDay(clicked, fromDate)) {
+          setRange({ from: fromDate, to: clicked });
+          return;
+        }
+
+        if (fromDate) {
+          if (clicked >= fromDate) {
+            // 시작일보다 같거나 이후 → 그대로 종료일
+            setRange({ from: fromDate, to: clicked });
+          } else {
+            // 시작일보다 이전 → 서로 바꿔서 from/to 구성
+            setRange({ from: clicked, to: fromDate });
+          }
+        }
+        return;
+      }
+
+      // 3) 시작/종료가 모두 있는 상태 → 항상 새 시작일로 리셋
+      setRange({ from: clicked, to: undefined });
+    },
+    [range, today]
+  );
+
+  // range가 바뀔 때마다 상위 start/end 동기화
   useEffect(() => {
-    if (!range?.from) {
+    if (!range.from) {
       setStart(null);
       setEnd(null);
       return;
     }
-    // to가 없으면 from만 선택된 상태 → start = from, end = null
     setStart(range.from);
     setEnd(range.to ?? null);
-  }, [range, setStart, setEnd]);
+  }, [range.from, range.to, setStart, setEnd]);
+
+  // DayPicker 하이라이트용 modifiers (TestPeriod와 동일 패턴)
+  const modifiers = {
+    selectedRange:
+      range.from && range.to ? { from: range.from, to: range.to } : undefined,
+    rangeStart: range.from,
+    rangeEnd: range.to,
+
+    // 기간 안 + 일요일
+    rangeSunday: (day) => {
+      if (!range.from || !range.to) return false;
+      const s = stripTime(range.from);
+      const e = stripTime(range.to);
+      const d = stripTime(day);
+      return d >= s && d <= e && d.getDay() === 0;
+    },
+
+    // 기간 안 + 토요일
+    rangeSaturday: (day) => {
+      if (!range.from || !range.to) return false;
+      const s = stripTime(range.from);
+      const e = stripTime(range.to);
+      const d = stripTime(day);
+      return d >= s && d <= e && d.getDay() === 6;
+    },
+
+    // 기간 안 + 해당 월의 1일
+    rangeMonthFirst: (day) => {
+      if (!range.from || !range.to) return false;
+      const s = stripTime(range.from);
+      const e = stripTime(range.to);
+      const d = stripTime(day);
+      return d >= s && d <= e && d.getDate() === 1;
+    },
+
+    // 기간 안 + 해당 월의 말일
+    rangeMonthLast: (day) => {
+      if (!range.from || !range.to) return false;
+      const s = stripTime(range.from);
+      const e = stripTime(range.to);
+      const d = stripTime(day);
+      const lastDateOfMonth = new Date(
+        d.getFullYear(),
+        d.getMonth() + 1,
+        0
+      ).getDate();
+      return d >= s && d <= e && d.getDate() === lastDateOfMonth;
+    },
+  };
 
   return (
     <div className="">
@@ -98,16 +200,25 @@ const Reserve2 = ({
         {/* 캘린더 */}
         <div className="w-full rounded-[20px] border border-border-default p-[8px] flex justify-center">
           <DayPicker
-            required
-            mode="range"
+            mode="default"
             locale={ko}
+            month={month}
+            onMonthChange={setMonth}
+            selected={undefined}
+            disabled={{ before: today }}
+            onDayClick={handleDayClick}
             numberOfMonths={1}
-            selected={range}              // DayPicker가 보여주는 그대로
-            onSelect={(nextRange) => {    // DayPicker가 주는 selected를 그대로 반영
-              if (!nextRange?.from) return;
-              setRange(nextRange);
+            weekStartsOn={0}
+            modifiers={modifiers}
+            modifiersClassNames={{
+              selectedRange: "rdp-selected-range",
+              rangeStart: "rdp-range-start",
+              rangeEnd: "rdp-range-end",
+              rangeSunday: "rdp-range-sunday",
+              rangeSaturday: "rdp-range-saturday",
+              rangeMonthFirst: "rdp-range-month-first",
+              rangeMonthLast: "rdp-range-month-last",
             }}
-            disabled={(date) => date < today}
             navLayout="around"
           />
         </div>
@@ -140,7 +251,6 @@ const Reserve2 = ({
         </div>
       </section>
 
-      {/* start & end 둘 다 선택되기 전까진 알림 반복 전체를 숨김 */}
       {start && (
         <>
           <div className="py-[16px]">
@@ -181,9 +291,11 @@ const Reserve2 = ({
 
                         setRepeatCycle(tab.key); // 다른 탭 선택
 
-                        if (tab.key === "daily") { // daily 선택 시 기본 1
+                        if (tab.key === "daily") {
+                          // daily 선택 시 기본 1
                           setRepeatCount((prev) => (prev > 0 ? prev : 1));
-                        } else { // weekly / monthly 선택 시 0
+                        } else {
+                          // weekly / monthly 선택 시 0
                           setRepeatCount(0);
                         }
                       }}
@@ -194,14 +306,13 @@ const Reserve2 = ({
               </div>
             </div>
 
-            {/* 아무 탭도 선택 안 했을 때는 아래 상세 영역(반복 횟수/시간/요일/날짜) 숨김 */}
+            {/* weekly/monthly/daily */}
             {repeatCycle && (
               <>
-
-                {/* 시간 탭 선택 시 (반복 횟수만큼 시간 리스트) */}
+                {/* 시간 탭 선택 시 */}
                 {repeatCycle === "daily" && (
                   <>
-                    {/* 반복 횟수 : 세 모드 공통 사용 */}
+                    {/* 반복 횟수 */}
                     <div className="p-[16px] pt-[8px]">
                       <div className="flex items-center justify-between p-[16px] rounded-[16px] bg-bg-white-subtle">
                         <div className="text-text-default text-b1 flex gap-1">
@@ -275,7 +386,7 @@ const Reserve2 = ({
                   </>
                 )}
 
-                {/* 요일 탭 선택 시 (반복 요일 + 시간 1개) */}
+                {/* 요일 탭 선택 시 */}
                 {repeatCycle === "weekly" && (
                   <>
                     {/* 반복 요일 */}
@@ -286,25 +397,27 @@ const Reserve2 = ({
                         </p>
                         <div className="flex justify-between gap-[8px] flex-wrap">
                           {WEEK_LABELS.map((label) => {
-                            const selected = selectedWeekdays.includes(label);
+                            const selected =
+                              selectedWeekdays.includes(label);
                             return (
                               <button
                                 key={label}
                                 type="button"
                                 onClick={() => {
                                   if (selected) {
-                                    setSelectedWeekdays((prev) => prev.filter((v) => v !== label));
+                                    setSelectedWeekdays((prev) =>
+                                      prev.filter((v) => v !== label)
+                                    );
                                   } else {
-                                    // 선택 개수 = 반복 횟수 (원하면 7개 정도로 상한만 둠)
                                     setSelectedWeekdays((prev) => {
-                                      if (prev.length >= 7) return prev; // 상한 없애려면 이 줄 삭제
+                                      if (prev.length >= 7) return prev;
                                       return [...prev, label];
                                     });
                                   }
                                 }}
                                 className={`w-[36px] h-[36px] rounded-full border text-c2 ${selected
-                                  ? "border-border-primary bg-surface-light-primary-light text-text-primary"
-                                  : "border-border-subtle bg-surface-light-white text-text-subtler"
+                                    ? "border-border-primary bg-surface-light-primary-light text-text-primary"
+                                    : "border-border-subtle bg-surface-light-white text-text-subtler"
                                   }`}
                               >
                                 {label}
@@ -341,7 +454,7 @@ const Reserve2 = ({
                   </>
                 )}
 
-                {/* 날짜 탭 선택 시 (반복 날짜 선택 버튼 + 시간 1개) */}
+                {/* 날짜 탭 선택 시 */}
                 {repeatCycle === "monthly" && (
                   <>
                     {/* 반복 날짜 */}
@@ -353,7 +466,7 @@ const Reserve2 = ({
                         <button
                           type="button"
                           className="w-full h-[44px] border border-border-default rounded-[12px] px-[12px] flex items-center justify-between text-b2 text-text-default"
-                          onClick={() => setOpenMonthlyCalendar(true)} // 날짜 선택 후 select 누르면 바텀시트 열림
+                          onClick={() => setOpenMonthlyCalendar(true)}
                         >
                           <span className="truncate">
                             {selectedDates.length > 0
@@ -367,7 +480,9 @@ const Reserve2 = ({
                                 .join(", ")
                               : "날짜를 선택해주세요"}
                           </span>
-                          <span className="text-c2 text-text-subtler">선택</span>
+                          <span className="text-c2 text-text-subtler">
+                            선택
+                          </span>
                         </button>
                       </div>
                     </div>
@@ -401,8 +516,7 @@ const Reserve2 = ({
             )}
           </section>
 
-          {/* 날짜 탭에서 사용하는 반복 날짜 선택 바텀시트
-              - start/end 선택된 상태 + repeatCycle === "monthly" 일 때만 의미 있음 */}
+          {/* 날짜 탭에서 사용하는 반복 날짜 선택 바텀시트 */}
           {repeatCycle === "monthly" && (
             <BottomSheet
               isOpen={openMonthlyCalendar}
@@ -416,7 +530,6 @@ const Reserve2 = ({
                   selected={selectedDates.map(parseIsoDate)}
                   onSelect={(dates) => {
                     let isoList = (dates ?? []).map(toIsoDate);
-                    // 설정한 반복 횟수만큼만 날짜 선택 가능
                     if (repeatCount > 0 && isoList.length > repeatCount) {
                       isoList = isoList.slice(0, repeatCount);
                     }
@@ -439,13 +552,9 @@ const Reserve2 = ({
             </BottomSheet>
           )}
         </>
-      )
-      }
-    </div >
+      )}
+    </div>
   );
 };
-
-
-
 
 export default Reserve2;
