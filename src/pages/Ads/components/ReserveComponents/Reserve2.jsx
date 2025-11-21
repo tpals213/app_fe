@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useMemo } from "react";
 import { DayPicker } from "react-day-picker";
 import { ko } from "date-fns/locale";
 
@@ -7,7 +7,8 @@ import SectionTitle from "../../../../assets/components/TitleGroup";
 import add from "../../../../assets/icons/add.svg";
 import remove from "../../../../assets/icons/remove.svg";
 import down from "../../../../assets/icons/Arrow/down_tri.svg"
-import { SimpleButton } from "../../../../assets/components/ButtonGroup";
+import { SimpleButton, SplitRowQuarter } from "../../../../assets/components/ButtonGroup";
+import { BottomWithButton } from "../../../../assets/components/BottomSheetGroup";
 
 const WEEK_LABELS = ["일", "월", "화", "수", "목", "금", "토"];
 
@@ -35,6 +36,18 @@ const isSameDay = (a, b) =>
 
 // 시간 제거(00:00:00으로 맞추기)
 const stripTime = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+
+// 1~31일 버튼용
+const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
+
+// 기간 표시용 포맷터 (2025.11.12)
+const formatDotDate = (date) => {
+  if (!date) return "-";
+  const y = date.getFullYear();
+  const m = `${date.getMonth() + 1}`.padStart(2, "0");
+  const d = `${date.getDate()}`.padStart(2, "0");
+  return `${y}.${m}.${d}`;
+};
 
 // ──────────────────────────────────────────────
 // Step2 : 기간 + 반복 + 시간
@@ -189,6 +202,56 @@ const Reserve2 = ({
     },
   };
 
+  const maxMonthlyCount = repeatCount > 0 ? repeatCount : 7;
+
+  const allowedDays = useMemo(() => {
+    if (!start || !end) return null;
+
+    let s = stripTime(start);
+    let e = stripTime(end);
+    if (s > e) {
+      const tmp = s;
+      s = e;
+      e = tmp;
+    }
+
+    const result = new Set();
+
+    let year = s.getFullYear();
+    let month = s.getMonth();
+    const endYear = e.getFullYear();
+    const endMonth = e.getMonth();
+
+    while (year < endYear || (year === endYear && month <= endMonth)) {
+      const isStartMonth = year === s.getFullYear() && month === s.getMonth();
+      const isEndMonth = year === e.getFullYear() && month === e.getMonth();
+
+      const firstDay = isStartMonth ? s.getDate() : 1;
+      const lastDay = isEndMonth
+        ? e.getDate()
+        : new Date(year, month + 1, 0).getDate(); // 그 달의 말일
+
+      for (let d = firstDay; d <= lastDay; d += 1) {
+        result.add(d);
+      }
+
+      // 다음 달로 이동
+      month += 1;
+      if (month > 11) {
+        month = 0;
+        year += 1;
+      }
+    }
+
+    return result;
+  }, [start, end]);
+
+  const isDayEnabled = (day) => {
+    // start/end 없으면 일단 모두 허용
+    if (!allowedDays) return true;
+    return allowedDays.has(day);
+  };
+
   return (
     <div className="">
       {/* 알림 기간 */}
@@ -221,6 +284,7 @@ const Reserve2 = ({
               rangeMonthLast: "rdp-range-month-last",
             }}
             navLayout="around"
+            initialFocus={false}
           />
         </div>
 
@@ -417,8 +481,8 @@ const Reserve2 = ({
                                   }
                                 }}
                                 className={`w-[36px] h-[36px] rounded-full border text-c2 ${selected
-                                    ? "border-border-primary bg-surface-light-primary-light text-text-primary"
-                                    : "border-border-subtle bg-surface-light-white text-text-subtler"
+                                  ? "border-border-primary bg-surface-light-primary-light text-text-primary"
+                                  : "border-border-subtle bg-surface-light-white text-text-subtler"
                                   }`}
                               >
                                 {label}
@@ -472,12 +536,7 @@ const Reserve2 = ({
                           <span className="truncate">
                             {selectedDates.length > 0
                               ? selectedDates
-                                .slice()
-                                .sort()
-                                .map((iso) => {
-                                  const d = parseIsoDate(iso);
-                                  return `${d.getDate()}일`;
-                                })
+                                .map((dayStr) => `${dayStr}일`)
                                 .join(", ")
                               : "날짜를 선택해주세요"}
                           </span>
@@ -519,38 +578,99 @@ const Reserve2 = ({
 
           {/* 날짜 탭에서 사용하는 반복 날짜 선택 바텀시트 */}
           {repeatCycle === "monthly" && (
-            <BottomSheet
+            <BottomWithButton
               isOpen={openMonthlyCalendar}
               onClose={() => setOpenMonthlyCalendar(false)}
+              height="h-[70%]"
               title="반복 날짜 선택"
+              subtitle={
+                <>
+                  {`설정기간: ${formatDotDate(start)} ~ ${formatDotDate(end)}`}
+                  <br />
+                  설정한 기간 동안의 날짜만 선택할 수 있어요.
+                  <br />
+                  <span className="text-text-danger">
+                    (최대 7개 선택 가능)
+                  </span>
+                </>
+              }
+              // 날짜 하나도 선택 안 했으면 저장 비활성화
+              buttonDisabled={selectedDates.length === 0}
+              onSubmit={() => {
+                // 여기서 selectedDates는 ["2","13","21"] 처럼 저장되어 있음
+                // 필요하면 서버 전송용 상태로 옮기고 닫기
+                setOpenMonthlyCalendar(false);
+              }}
+              // SplitRowQuarter로 '닫기 / 저장' 버튼 구성
+              renderButton={({ onClick, disabled }) => (
+                <SplitRowQuarter
+                  leftText="닫기"
+                  leftType="empty"
+                  onLeft={() => setOpenMonthlyCalendar(false)}
+                  rightText="저장"
+                  onRight={onClick}      // BottomWithButton의 onSubmit 호출
+                  rightDisabled={disabled}
+                />
+              )}
             >
               <div className="pt-[8px] pb-[16px]">
-                <DayPicker
-                  mode="multiple"
-                  locale={ko}
-                  selected={selectedDates.map(parseIsoDate)}
-                  onSelect={(dates) => {
-                    let isoList = (dates ?? []).map(toIsoDate);
-                    if (repeatCount > 0 && isoList.length > repeatCount) {
-                      isoList = isoList.slice(0, repeatCount);
-                    }
-                    setSelectedDates(isoList);
-                  }}
-                  disabled={(date) =>
-                    (start && date < start) || (end && date > end)
-                  }
-                  className="w-full"
-                />
-              </div>
+                <div className="rounded-[24px] border border-border-subtle px-[16px] py-[16px]">
 
-              <button
-                type="button"
-                className="w-full h-[48px] rounded-[16px] bg-[#7864F9] text-white text-b2"
-                onClick={() => setOpenMonthlyCalendar(false)}
-              >
-                완료
-              </button>
-            </BottomSheet>
+                  {/* 1~31일 버튼 */}
+                  <div className="grid grid-cols-7 gap-y-[12px]">
+                    {DAYS.map((day) => {
+                      const dayStr = String(day);         // "21" 같은 형태
+                      const selected = selectedDates.includes(dayStr);
+                      const enabled = isDayEnabled(day);
+
+                      const handleClick = () => {
+                        if (!enabled) return;
+                        setSelectedDates((prev) => {
+                          // 이미 선택 → 해제
+                          if (prev.includes(dayStr)) {
+                            return prev.filter((d) => d !== dayStr);
+                          }
+
+                          // 새로 선택 → 최대 개수 체크
+                          if (maxMonthlyCount && prev.length >= maxMonthlyCount) {
+                            // 여기서 토스트 띄워도 됨.
+                            return prev;
+                          }
+
+                          const next = [...prev, dayStr];
+                          // 숫자 기준 정렬
+                          return next.sort((a, b) => Number(a) - Number(b));
+                        });
+                      };
+
+                      return (
+                        <button
+                          key={day}
+                          type="button"
+                          onClick={handleClick}
+                          className={[
+                            "mx-auto flex items-center justify-center",
+                            "w-[32px] h-[32px] rounded-full text-c2",
+                            selected
+                              ? "bg-surface-light-primary-light text-text-primary"
+                              : "text-text-default",
+                            "w-[32px] h-[32px] rounded-full text-c2",
+                            !enabled
+                              ? "text-text-subtlest opacity-40 cursor-not-allowed"
+                              : selected
+                                ? "bg-surface-light-primary-light text-text-primary"
+                                : "text-text-default",
+                          ].join(" ")}
+                          disabled={!enabled}
+                        >
+                          {day}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            </BottomWithButton>
           )}
         </>
       )}
