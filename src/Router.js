@@ -97,6 +97,7 @@ function AppRoutes() {
         <Route path="/ads/main" element={<AdsModalPage type="main" />} />
         <Route path="/ads/reserve" element={<AdsModalPage type="reserve" />} />
         <Route path="/ads/reserve/create" element={<AdsModalPage type="reserveCreate" />} />
+        <Route path="/ads/reserve/update" element={<AdsModalPage type="reserveUpdate" />} />
         
         <Route path="/auto/marketing/prompt/loading" element={<AdsModalPage type="autoPrompt" />} />
         <Route path="/auto/marketing" element={<AdsModalPage type="auto" />} />

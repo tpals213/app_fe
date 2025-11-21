@@ -13,6 +13,7 @@ import AdsPermission from "./AdsLogin/AdsPermission";
 import AdsMain from "./Ads/AdsMain";
 import AdsReserve from "./Ads/components/AdsReserve"
 import AdsReserveCreate from "./Ads/components/ReserveComponents/AdsReserveCreate"
+import AdsReserveUpdate from "./Ads/components/ReserveComponents/AdsReserveUpdate"
 
 import AdsNotice from "./Notice/AdsNotice";
 import AdsNoticeCreate from "./Notice/components/AdsNoticeCreate";
@@ -130,6 +131,7 @@ const AdsModalPage = ({ type }) => {
     main: <AdsMain />,
     reserve: <AdsReserve />,
     reserveCreate: <AdsReserveCreate />,
+    reserveUpdate: <AdsReserveUpdate />,
 
     notice: <AdsNotice />,
     create: <AdsNoticeCreate />,
