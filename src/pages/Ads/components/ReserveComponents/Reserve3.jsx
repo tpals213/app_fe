@@ -1,27 +1,6 @@
-
-// 바로가기 옵션
-const STRAIGHT_OPTIONS = [
-  {
-    key: "gallery",
-    title: "내 사진으로 이미지 생성",
-    desc: "내 사진을 업로드에서 이미지를 만드는 화면으로 이동",
-  },
-  {
-    key: "ai_manual",
-    title: "AI 마케팅 생성",
-    desc: "AI가 만들어주는 마케팅 이미지를 생성하는 화면으로 이동",
-  },
-  {
-    key: "ai_auto",
-    title: "즉시 생성",
-    desc: "추천 설정으로 이미지를 바로 생성하는 화면으로 이동",
-  },
-  {
-    key: "none",
-    title: "바로가기 없이 알림만 받기",
-    desc: "",
-  },
-];
+// Reserve3.jsx
+import React from "react";
+import { STRAIGHT_OPTIONS } from "./straightOptions"; // 경로는 폴더 구조에 맞게 수정
 
 // ──────────────────────────────────────────────
 // Step3 : 바로가기 선택
@@ -70,6 +49,5 @@ const Reserve3 = ({ straightKey, setStraightKey }) => {
     </div>
   );
 };
-
 
 export default Reserve3;

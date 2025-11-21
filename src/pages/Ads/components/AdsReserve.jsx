@@ -1,5 +1,6 @@
 // src/pages/Ads/Reserve/AdsReserve.jsx
 import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import "../../../styles/scroll.css";
 import BottomSheet from "../../AutoMarketing/components/detailComponents/BottomSheet/BottomSheet";
@@ -66,8 +67,13 @@ const AdsReserve = (data) => {
     // };
 
     const [isSheetOpen, setIsSheetOpen] = useState(false);
-    const openSheet = () => setIsSheetOpen(true);
+    // const openSheet = () => setIsSheetOpen(true);
     const closeSheet = () => setIsSheetOpen(false);
+
+    const Navigate = useNavigate()
+    const onCreate = () => {
+        Navigate(`/ads/reserve/create`)
+    }
 
     const [editItem, setEditItem] = useState(null);
     const [isEditSheetOpen, setIsEditSheetOpen] = useState(false);
@@ -289,7 +295,7 @@ const AdsReserve = (data) => {
                     </div>
                 </div>
 
-                <SingleButton onClick={openSheet}>예약 알림 만들기</SingleButton>
+                <SingleButton onClick={onCreate}>예약 알림 만들기</SingleButton>
 
                 <div className="py-[16px]">
                     <div className="bg-surface-light-subtle h-[16px]" />

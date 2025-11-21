@@ -1,6 +1,7 @@
 // src/pages/Ads/Reserve/components/ReserveGroup.jsx
 import React from "react";
 import { ReserveButton } from "./ButtonGroup";
+import { STRAIGHT_OPTIONS } from "../../pages/Ads/components/ReserveComponents/straightOptions"
 
 const dayMap = {
   Mon: "월",
@@ -88,6 +89,12 @@ const formatMonthlyDay = (value) => {
   return String(value);
 };
 
+const STRAIGHT_TITLE_MAP = STRAIGHT_OPTIONS.reduce((acc, opt) => {
+  acc[opt.key] = opt.title;
+  return acc;
+}, {});
+
+
 /**
  * 예약 카드
  *
@@ -123,6 +130,8 @@ const ReserveCard = ({
   const labelClass = expired
     ? "text-text-disabled"
     : "text-text-subtle";
+
+  const straightTitle = STRAIGHT_TITLE_MAP[straight] || "바로가기 없음";
 
   return (
     <div className={labelClass + " text-text-disabled rounded-[20px] bg-surface-light-white border border-border-default p-[12px] flex flex-col gap-[12px]"}>
@@ -181,7 +190,7 @@ const ReserveCard = ({
         {straight && (
           <div className="flex gap-[8px]">
             <span className="w-[50px] text-c1">바로가기&nbsp;</span>
-            <span className="text-c2">{straight}</span>
+            <span className="text-c2">{straightTitle}</span>
           </div>
         )}
       </div>

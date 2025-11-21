@@ -10,6 +10,7 @@ import Reserve1 from "./Reserve1"
 import Reserve2 from "./Reserve2"
 import Reserve3 from "./Reserve3"
 import { useFixedLayout } from "../../../../hooks/useFixedLayout";
+import { STRAIGHT_OPTIONS } from "./straightOptions";
 
 // ──────────────────────────────────────────────
 // 공통 유틸
@@ -31,29 +32,6 @@ const koreanToEnglishDayMap = {
   일: "Sun",
 };
 
-// 바로가기 옵션
-const STRAIGHT_OPTIONS = [
-  {
-    key: "gallery",
-    title: "내 사진으로 이미지 생성",
-    desc: "내 사진을 업로드에서 이미지를 만드는 화면으로 이동",
-  },
-  {
-    key: "ai_manual",
-    title: "AI 마케팅 생성",
-    desc: "AI가 만들어주는 마케팅 이미지를 생성하는 화면으로 이동",
-  },
-  {
-    key: "ai_auto",
-    title: "즉시 생성",
-    desc: "추천 설정으로 이미지를 바로 생성하는 화면으로 이동",
-  },
-  {
-    key: "none",
-    title: "바로가기 없이 알림만 받기",
-    desc: "",
-  },
-];
 
 // ──────────────────────────────────────────────
 // 메인 컨테이너
