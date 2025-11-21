@@ -6,6 +6,7 @@ import BottomSheet from "../../../AutoMarketing/components/detailComponents/Bott
 import SectionTitle from "../../../../assets/components/TitleGroup";
 import add from "../../../../assets/icons/add.svg";
 import remove from "../../../../assets/icons/remove.svg";
+import down from "../../../../assets/icons/Arrow/down_tri.svg"
 import { SimpleButton } from "../../../../assets/components/ButtonGroup";
 
 const WEEK_LABELS = ["일", "월", "화", "수", "목", "금", "토"];
@@ -465,7 +466,7 @@ const Reserve2 = ({
                         </p>
                         <button
                           type="button"
-                          className="w-full h-[44px] border border-border-default rounded-[12px] px-[12px] flex items-center justify-between text-b2 text-text-default"
+                          className="w-full h-[48px] bg-surface-light-white rounded-[12px] p-[12px] pl-[16px] flex items-center justify-between text-b1 text-text-subtle"
                           onClick={() => setOpenMonthlyCalendar(true)}
                         >
                           <span className="truncate">
@@ -481,7 +482,7 @@ const Reserve2 = ({
                               : "날짜를 선택해주세요"}
                           </span>
                           <span className="text-c2 text-text-subtler">
-                            선택
+                            <img src={down} alt="선택" />
                           </span>
                         </button>
                       </div>

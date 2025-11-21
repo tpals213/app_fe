@@ -5,12 +5,17 @@ import axios from "axios";
 
 import { HeaderIconL } from "../../../../assets/components/HeaderGroup";
 import left from "../../../../assets/icons/Arrow/left.svg";
-import { SplitRowHalf } from "../../../../assets/components/ButtonGroup";
+import { SplitRowHalf, SplitRowQuarter } from "../../../../assets/components/ButtonGroup";
 import { useFixedLayout } from "../../../../hooks/useFixedLayout";
+import { STRAIGHT_OPTIONS } from "./straightOptions";
+import down from "../../../../assets/icons/Arrow/down_tri.svg"
+import { BottomWithButton } from "../../../../assets/components/BottomSheetGroup"
+import SectionTitle from "../../../../assets/components/TitleGroup";
+import checked from "../../../../assets/icons/Button/radio_checked.svg"
+import unchecked from "../../../../assets/icons/Button/radio_unchecked.svg"
 
 import Reserve1 from "./Reserve1";
 import Reserve2 from "./Reserve2";
-import Reserve3 from "./Reserve3";
 
 // 공통 유틸
 const formatDateLocal = (date) => {
@@ -30,28 +35,32 @@ const koreanToEnglishDayMap = {
   일: "Sun",
 };
 
-const STRAIGHT_OPTIONS = [
-  {
-    key: "gallery",
-    title: "내 사진으로 이미지 생성",
-    desc: "내 사진을 업로드에서 이미지를 만드는 화면으로 이동",
-  },
-  {
-    key: "ai_manual",
-    title: "AI 마케팅 생성",
-    desc: "AI가 만들어주는 마케팅 이미지를 생성하는 화면으로 이동",
-  },
-  {
-    key: "ai_auto",
-    title: "즉시 생성",
-    desc: "추천 설정으로 이미지를 바로 생성하는 화면으로 이동",
-  },
-  {
-    key: "none",
-    title: "바로가기 없이 알림만 받기",
-    desc: "",
-  },
-];
+// 바로가기 Select 전용 (Update에서만 사용)
+const StraightSelect = ({ straightKey, onOpenSheet }) => {
+  const selected = STRAIGHT_OPTIONS.find((o) => o.key === straightKey);
+  return (
+    <div className="p-[16px]">
+      <SectionTitle
+        title="바로가기"
+        subTitle="선택한 생성 화면으로 바로 이동합니다."
+        className="pb-[24px]"
+      />
+
+      {/* 바텀시트 여는 버튼 */}
+      <button
+        type="button"
+        className="w-full h-[44px] border border-border-default rounded-[12px] p-[12px] pl-[16px] flex items-center justify-between text-b2 text-text-default bg-surface-light-white"
+        onClick={onOpenSheet}
+      >
+        <span className="truncate">
+          {selected ? selected.title : "생성 화면을 선택해주세요"}
+        </span>
+        <img src={down} alt="선택" className="w-[16px] h-[16px]" />
+      </button>
+    </div>
+  );
+};
+
 
 const AdsReserveUpdate = () => {
   const navigate = useNavigate();
@@ -127,6 +136,7 @@ const AdsReserveUpdate = () => {
   });
 
   const [openMonthlyCalendar, setOpenMonthlyCalendar] = useState(false);
+  const [isStraightSheetOpen, setIsStraightSheetOpen] = useState(false);
 
   // daily일 때 timeSelections 길이 맞추기
   useEffect(() => {
@@ -312,7 +322,7 @@ const AdsReserveUpdate = () => {
           repeatTime={repeatTime}
           setRepeatTime={setRepeatTime}
           openRepeatOptionSheet={false}
-          setOpenRepeatOptionSheet={() => {}}
+          setOpenRepeatOptionSheet={() => { }}
           openMonthlyCalendar={openMonthlyCalendar}
           setOpenMonthlyCalendar={setOpenMonthlyCalendar}
         />
@@ -321,19 +331,80 @@ const AdsReserveUpdate = () => {
           <div className="bg-bg-white-subtle h-[16px]" />
         </div>
 
-        <Reserve3 straightKey={straightKey} setStraightKey={setStraightKey} />
+        <StraightSelect
+          straightKey={straightKey}
+          onOpenSheet={() => setIsStraightSheetOpen(true)}
+        />
       </div>
 
       <div ref={footerRef} className="fixed left-0 right-0 bottom-0 bg-white">
         <SplitRowHalf
           leftText="삭제"
-          leftType="border"
+          leftType="alert"
           onLeft={handleDelete}
           rightText="수정"
           onRight={handleUpdate}
           rightDisabled={!hasStep1() || !hasStep2() || !hasStep3()}
         />
       </div>
+
+      {/* 바로가기 선택 바텀시트 */}
+      <BottomWithButton
+        height="h-[490px]"
+        isOpen={isStraightSheetOpen}
+        onClose={() => setIsStraightSheetOpen(false)}
+        title="바로가기"
+        subtitle={"예약한 시간에 알림을 누르면,\n선택한 화면으로 바로 이동해요."}
+        // straightKey 없으면 저장 비활성화
+        buttonDisabled={!straightKey}
+        // 저장 버튼 동작(여기선 선택만 확정하고 닫기)
+        onSubmit={() => {
+          setIsStraightSheetOpen(false);
+        }}
+        // 버튼 레이아웃을 커스텀해서 '닫기 / 저장' 두 개로 만들기
+        renderButton={({ onClick, disabled }) => (
+          <SplitRowQuarter
+            leftText="닫기"
+            leftType="empty"
+            onLeft={() => setIsStraightSheetOpen(false)}
+            rightText="저장"
+            onRight={onClick}          // BottomWithButton의 onSubmit 호출
+            rightDisabled={disabled}
+          />
+        )}
+      >
+        <div className="space-y-[12px] pb-[8px]">
+          {STRAIGHT_OPTIONS.map((opt) => {
+            const selected = straightKey === opt.key;
+            return (
+              <button
+                key={opt.key}
+                type="button"
+                onClick={() => setStraightKey(opt.key)}
+                className={`w-full text-left rounded-[16px] border p-[16px] flex gap-[16px] ${selected
+                  ? "border-border-primary bg-surface-light-primary-light"
+                  : "border-border-default bg-surface-light-white-layered"
+                  }`}
+              >
+                <div className="w-[24px] h-[24px] flex items-center justify-center">
+                  <img
+                    src={selected ? checked : unchecked}
+                    alt="체크"
+                  />
+                </div>
+                <div className="flex-1">
+                  <div 
+                  className={`text-text-default ${selected
+                    ? "text-t4"
+                    : "text-b1"
+                  }`}
+                  >{opt.title}</div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </BottomWithButton>
     </div>
   );
 };

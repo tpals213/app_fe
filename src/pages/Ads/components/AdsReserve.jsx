@@ -3,14 +3,12 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import "../../../styles/scroll.css";
-import BottomSheet from "../../AutoMarketing/components/detailComponents/BottomSheet/BottomSheet";
-import AdsReserveContent from "./detailComponents/AdsReserveContent";
 import { HeaderIconL } from "../../../assets/components/HeaderGroup";
 import { useFixedLayout } from "../../../hooks/useFixedLayout";
 import { SingleButton } from "../../../assets/components/ButtonGroup";
-import left from "../../../assets/icons/Chevron/left_black.svg"
-import right from "../../../assets/icons/Chevron/right_black.svg"
-import swap from "../../../assets/icons/Arrow/swap.svg"
+import left from "../../../assets/icons/Chevron/left_black.svg";
+import right from "../../../assets/icons/Chevron/right_black.svg";
+import swap from "../../../assets/icons/Arrow/swap.svg";
 import ReserveCard from "../../../assets/components/ReserveGroup";
 
 const TAB_CONFIG = [
@@ -57,35 +55,43 @@ const formatYmdToDot = (dateStr) => {
     return `${yyyy}.${mm}.${dd}`;
 };
 
-const AdsReserve = (data) => {
+const AdsReserve = () => {
     const [reserveList, setReserveList] = useState([]);
     const userId = localStorage.getItem("user_id");
-    // const deviceToken = localStorage.getItem("device_token");
-    // const deviceData = {
-    //     user_id: Number(userId),
-    //     device_token: deviceToken,
-    // };
 
-    const [isSheetOpen, setIsSheetOpen] = useState(false);
-    // const openSheet = () => setIsSheetOpen(true);
-    const closeSheet = () => setIsSheetOpen(false);
+    const navigate = useNavigate();
 
-    const Navigate = useNavigate()
     const onCreate = () => {
-        Navigate(`/ads/reserve/create`)
-    }
-
-    const [editItem, setEditItem] = useState(null);
-    const [isEditSheetOpen, setIsEditSheetOpen] = useState(false);
-
-    const openEditSheet = (item) => {
-        setEditItem(item);
-        setIsEditSheetOpen(true);
+        navigate("/ads/reserve/create");
     };
 
-    const closeEditSheet = () => {
-        setIsEditSheetOpen(false);
-        setEditItem(null);
+    const handleEdit = (item) => {
+        // ✅ AdsReserveUpdate 페이지로 이동 + initialData 전달
+        navigate("/ads/reserve/update", {
+            state: { initialData: item },
+        });
+    };
+
+    const handleDelete = async (reserveId) => {
+        const payload = { reserve_id: reserveId };
+
+        try {
+            await axios.post(
+                `${process.env.REACT_APP_FASTAPI_ADS_URL}/reserve/delete`,
+                payload,
+                { headers: { "Content-Type": "application/json" } }
+            );
+
+            alert("예약이 삭제되었습니다.");
+
+            // 로컬 리스트에서 삭제
+            setReserveList((prev) =>
+                prev.filter((item) => item.reserve_id !== reserveId)
+            );
+        } catch (err) {
+            console.error("예약 삭제 실패:", err);
+            alert("예약 삭제에 실패했습니다.");
+        }
     };
 
     // 탭 / 정렬 / 월 상태
@@ -179,56 +185,6 @@ const AdsReserve = (data) => {
         sendGenerateRequest();
     }, [userId]);
 
-    const handleReserveCreated = (newItem) => {
-        const parsedItem = {
-            ...newItem,
-            upload_times:
-                typeof newItem.upload_times === "string"
-                    ? JSON.parse(newItem.upload_times)
-                    : newItem.upload_times,
-            weekly_days:
-                typeof newItem.weekly_days === "string"
-                    ? JSON.parse(newItem.weekly_days)
-                    : newItem.weekly_days,
-            monthly_days:
-                typeof newItem.monthly_days === "string"
-                    ? JSON.parse(newItem.monthly_days)
-                    : newItem.monthly_days,
-        };
-
-        setReserveList((prev) => [parsedItem, ...prev]);
-    };
-
-    const handleReserveDeleted = (deletedId) => {
-        setReserveList((prev) =>
-            prev.filter((item) => item.reserve_id !== deletedId)
-        );
-    };
-
-    const handleReserveUpdated = (updatedItem) => {
-        const parsedItem = {
-            ...updatedItem,
-            upload_times:
-                typeof updatedItem.upload_times === "string"
-                    ? JSON.parse(updatedItem.upload_times)
-                    : updatedItem.upload_times,
-            weekly_days:
-                typeof updatedItem.weekly_days === "string"
-                    ? JSON.parse(updatedItem.weekly_days)
-                    : updatedItem.weekly_days,
-            monthly_days:
-                typeof updatedItem.monthly_days === "string"
-                    ? JSON.parse(updatedItem.monthly_days)
-                    : updatedItem.monthly_days,
-        };
-
-        setReserveList((prevList) =>
-            prevList.map((item) =>
-                item.reserve_id === parsedItem.reserve_id ? parsedItem : item
-            )
-        );
-    };
-
     // 월 이동 / 정렬 토글
     const handlePrevMonth = () => {
         setCurrentMonth(
@@ -314,8 +270,8 @@ const AdsReserve = (data) => {
                                 type="button"
                                 onClick={() => setActiveTab(t.key)}
                                 className={`pb-[8px] border-b-2 flex-1 ${selected
-                                    ? "text-t4 text-text-primary border-border-primary font-semibold"
-                                    : "text-b1 text-text-subtler border-transparent"
+                                        ? "text-t4 text-text-primary border-border-primary font-semibold"
+                                        : "text-b1 text-text-subtler border-transparent"
                                     }`}
                             >
                                 {t.label}
@@ -329,15 +285,10 @@ const AdsReserve = (data) => {
                     {/* 월 이동 + 정렬 토글 */}
                     <div className="flex items-center justify-between">
                         <div className="flex items-center text-t3 text-text-subtle gap-[8px]">
-                            <button
-                                type="button"
-                                onClick={handlePrevMonth}
-                            >
+                            <button type="button" onClick={handlePrevMonth}>
                                 <img src={left} alt="" className="w-[24px] h-[24px]" />
                             </button>
-                            <span>
-                                {currentMonthLabel}
-                            </span>
+                            <span>{currentMonthLabel}</span>
                             <button
                                 type="button"
                                 onClick={handleNextMonth}
@@ -352,10 +303,8 @@ const AdsReserve = (data) => {
                             onClick={toggleSortOrder}
                             className="text-b1 text-text-subtle flex"
                         >
-                            {/* <div className="flex text-b1 "> */}
                             {sortOrder === "desc" ? "최신순" : "오래된순"}
                             <img src={swap} alt="" className="w-[24px] h-[24px]" />
-                            {/* </div> */}
                         </button>
                     </div>
 
@@ -381,8 +330,8 @@ const AdsReserve = (data) => {
                                             monthlyDays={item.monthly_days || []}
                                             uploadTimes={item.upload_times || []}
                                             straight={item.straight}
-                                            onDelete={() => openEditSheet(item)}
-                                            onEdit={() => openEditSheet(item)}
+                                            onDelete={() => handleDelete(item.reserve_id)}
+                                            onEdit={() => handleEdit(item)} // ✅ 여기서 Update 페이지로 이동
                                         />
                                     ))}
                                 </div>
@@ -391,32 +340,6 @@ const AdsReserve = (data) => {
                     </div>
                 </div>
             </div>
-
-            {/* 바텀시트들 */}
-            <BottomSheet
-                isOpen={isSheetOpen}
-                onClose={closeSheet}
-                height="h-[90vh]"
-            >
-                <AdsReserveContent
-                    onClose={closeSheet}
-                    onCreated={handleReserveCreated}
-                />
-            </BottomSheet>
-
-            <BottomSheet
-                isOpen={isEditSheetOpen}
-                onClose={closeEditSheet}
-                height="h-[90vh]"
-            >
-                <AdsReserveContent
-                    onClose={closeEditSheet}
-                    mode="edit"
-                    initialData={editItem}
-                    onDeleted={handleReserveDeleted}
-                    onUpdated={handleReserveUpdated}
-                />
-            </BottomSheet>
         </div>
     );
 };

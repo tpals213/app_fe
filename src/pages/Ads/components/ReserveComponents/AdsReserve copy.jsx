@@ -4,8 +4,8 @@ import Next from "../../../assets/image/main/next.png";
 import Reserve from "../../../assets/image/main/reserve.png"
 import axios from "axios";
 import "../../../styles/scroll.css"; // 오타 없이 정확하게!
-import BottomSheet from "../../AutoMarketing/components/detailComponents/BottomSheet/BottomSheet"
-import AdsReserveContent from "./detailComponents/AdsReserveContent"
+import BottomSheet from "../../../AutoMarketing/components/detailComponents/BottomSheet/BottomSheet"
+import AdsReserveContent from "../detailComponents/AdsReserveContent"
 
 
 const AdsReserve = (data) => {

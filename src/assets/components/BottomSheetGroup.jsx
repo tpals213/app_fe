@@ -127,7 +127,7 @@ export const BottomWithButton = ({
             <h2 className="text-t2 text-text-default px-[20px] pb-[8px]">
               {title}
             </h2>
-            <p className="text-b3 text-text-subtler px-[20px] pb-[24px]">{subtitle}</p>
+            <p className="text-b3 text-text-subtler px-[20px] pb-[24px] whitespace-pre-line">{subtitle}</p>
           </div>
 
           <div className="flex-1 px-[20px]">{children}</div>
