@@ -12,10 +12,9 @@ import close from "../../../../assets/icons/System/close.svg"
 import { Chip } from "../../../../assets/components/Chip";
 import SelectOptionButton from "../../../AutoMarketing/components/detailComponents/SelectOptionButton"
 import InstaTextArea from "../../../AutoMarketing/components/detailComponents/InstaTextArea";
-import { SplitRowHalf } from "../../../../assets/components/ButtonGroup";
-import retry from "../../../../assets/icons/System/repeat_primary.svg"
 import { useFixedLayout } from "../../../../hooks/useFixedLayout"
 import { useToastOffset } from "../../../../hooks/useToastOffset"
+import ResultFooter from "../ResultFooter"
 
 // const channelMap = {
 //     "1": "카카오톡",
@@ -68,6 +67,7 @@ const ManualMarketingCameraResult = () => {
     const navigate = useNavigate();
     const [isLoading, setIsLoading] = useState(false);
     const [checkedBox] = useState(false);
+    const [regenWithSameOption, setRegenWithSameOption] = useState(true);
 
     // 1) 상하단 고정 훅
     const {
@@ -495,7 +495,30 @@ const ManualMarketingCameraResult = () => {
         }
     };
 
-    const onRegen = () => {
+    const onRegenStraight = () => {
+        navigate("/manual/marketing/camera/loading", {
+            state: {
+                imageFile: origin,
+                channel,
+                title,
+                age: core_f,
+                style,
+                bg_prompt: prompt,
+                filter: filter_idx,
+                custom_menu,
+                category: data.detail_category_name || data.category,
+                store_name: data.store_name,
+                road_name: data.road_name,
+                district_name: data.district_name,
+                main: data.main,
+                temp: data.temp,
+                data,
+                customText: userCopy,
+            },
+        });
+    }
+
+    const onRegenOption = () => {
         const prev = {
             custom_menu,
             age: core_f,
@@ -517,6 +540,14 @@ const ManualMarketingCameraResult = () => {
             },
         });
     }
+
+    const handleRegenClick = () => {
+        if (regenWithSameOption) {
+            onRegenStraight();
+        } else {
+            onRegenOption();
+        }
+    };
 
     // 옵션 태그 표시용
     const selectedTags = [
@@ -569,7 +600,7 @@ const ManualMarketingCameraResult = () => {
                                 chip="d"
                                 status="selected"
                                 label="변경하기"
-                                onClick={onRegen}
+                                onClick={onRegenOption}
                             />
                         </div>
                         <SelectOptionButton
@@ -606,12 +637,14 @@ const ManualMarketingCameraResult = () => {
 
             </div>
 
-            <div ref={footerRef} className="fixed bottom-0 left-0 right-0 z-10">
-                <SplitRowHalf
+            <div className="fixed bottom-0 left-0 right-0 z-10">
+                <ResultFooter
+                    ref={footerRef}
+                    checked={regenWithSameOption}
+                    onChangeChecked={setRegenWithSameOption}
                     leftText="다시 생성하기"
                     rightText="포스팅하기"
-                    leftLeftIcon={retry}
-                    onLeft={onRegen}
+                    onLeft={handleRegenClick}
                     onRight={onUpload}
                     leftType="border"
                     rightType={isLoading || sharePending ? "gray" : "fill"}
