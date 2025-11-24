@@ -9,7 +9,6 @@ import {
   SplitRowHalf,
   SplitRowQuarter,
 } from "./ButtonGroup";
-import SectionTitle from "./TitleGroup";
 
 // BottomSheet와 동일한 키로 매핑
 const BUTTON_COMPONENTS = {

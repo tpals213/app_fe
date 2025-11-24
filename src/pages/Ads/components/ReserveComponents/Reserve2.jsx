@@ -8,6 +8,7 @@ import remove from "../../../../assets/icons/remove.svg";
 import down from "../../../../assets/icons/Arrow/down_tri.svg"
 import { SimpleButton, SplitRowQuarter } from "../../../../assets/components/ButtonGroup";
 import { BottomWithButton } from "../../../../assets/components/BottomSheetGroup";
+import info from "../../../../assets/icons/warning/info_red.svg"
 
 const WEEK_LABELS = ["일", "월", "화", "수", "목", "금", "토"];
 
@@ -80,6 +81,18 @@ const Reserve2 = ({
     };
   });
 
+  // 최소 한 번이라도 start/end를 모두 선택했는지 여부
+  const [hasRangeEverCompleted, setHasRangeEverCompleted] = useState(
+    () => !!(start && end)
+  );
+
+  // 현재 "새로 구간 고르는 중인지" (시작일만 찍고 종료일은 아직 없는 상태)
+  const isRangeSelecting =
+    hasRangeEverCompleted && range.from && !range.to;
+
+  // 새 알림 기간 때문에 반복 요일이 초기화됐는지 여부
+  const [weeklyResetByRange, setWeeklyResetByRange] = useState(false);
+
   // DayPicker month 상태 (화살표 이동용)
   const [month, setMonth] = useState(() => start ?? new Date());
 
@@ -135,6 +148,13 @@ const Reserve2 = ({
     setStart(range.from);
     setEnd(range.to ?? null);
   }, [range.from, range.to, setStart, setEnd]);
+
+  // from/to가 둘 다 들어온 순간, "한번이라도 완료한 적 있다" 표시
+  useEffect(() => {
+    if (range.from && range.to) {
+      setHasRangeEverCompleted(true);
+    }
+  }, [range.from, range.to]);
 
   // DayPicker 하이라이트용 modifiers (TestPeriod와 동일 패턴)
   const modifiers = {
@@ -219,16 +239,37 @@ const Reserve2 = ({
   }, [start, end]);
 
   useEffect(() => {
-    if (!allowedWeekdays) return;
+    // 7일 초과 구간이면 요일 제한 없음 → 경고도 초기화
+    if (!allowedWeekdays) {
+      setWeeklyResetByRange(false);
+      return;
+    }
 
-    setSelectedWeekdays((prev) =>
-      prev.filter((label) => allowedWeekdays.has(label))
-    );
+    setSelectedWeekdays((prev) => {
+      if (prev.length === 0) {
+        setWeeklyResetByRange(false);
+        return prev;
+      }
+
+      // 새로 계산된 allowedWeekdays 기준으로 충돌이 있는지 확인
+      const hasConflict = prev.some((label) => !allowedWeekdays.has(label));
+
+      // 충돌 없으면 그대로 유지
+      if (!hasConflict) {
+        setWeeklyResetByRange(false);
+        return prev;
+      }
+
+      // 충돌 있으면 요일 전체 초기화 + 경고 플래그 ON
+      setWeeklyResetByRange(true);
+      return [];
+    });
   }, [allowedWeekdays, setSelectedWeekdays]);
 
 
 
-  const maxMonthlyCount = repeatCount > 0 ? repeatCount : 7;
+  const MAX_MONTHLY_SELECTION = 7;
+  const maxMonthlyCount = MAX_MONTHLY_SELECTION;
 
   const allowedDays = useMemo(() => {
     if (!start || !end) return null;
@@ -277,6 +318,35 @@ const Reserve2 = ({
     if (!allowedDays) return true;
     return allowedDays.has(day);
   };
+
+  // 새로 설정한 기간(start~end) 밖의 날짜가 선택돼 있는지 체크
+  const invalidMonthlySelection = useMemo(() => {
+    if (!selectedDates || selectedDates.length === 0) return false;
+    if (!allowedDays) return false; // 아직 기간이 없으면 경고 안 띄움
+
+    return selectedDates.some((dayStr) => {
+      const dayNum = Number(dayStr);
+      return !allowedDays.has(dayNum); // 허용되지 않는 dayNum 이 있으면 true
+    });
+  }, [selectedDates, allowedDays]);
+
+
+  // 탭 변경 시 반복 관련 상태 초기화
+  const resetRepeatFields = useCallback(() => {
+    setRepeatCount(0);        // daily 회차
+    setSelectedWeekdays([]);  // weekly 요일
+    setSelectedDates([]);     // monthly 날짜
+    setTimeSelections([]);    // daily 시간 배열
+    setRepeatTime("");        // weekly/monthly 시간
+    setWeeklyResetByRange(false); // 요일 경고도 초기화(이미 추가해놨다면)
+  }, [
+    setRepeatCount,
+    setSelectedWeekdays,
+    setSelectedDates,
+    setTimeSelections,
+    setRepeatTime,
+  ]);
+
 
   return (
     <div className="">
@@ -342,388 +412,428 @@ const Reserve2 = ({
         </div>
       </section>
 
-      {(start && end) && (
+      {hasRangeEverCompleted && (
         <>
           <div className="py-[16px]">
             <div className="bg-bg-white-subtle h-[16px]" />
           </div>
 
-          {/* 알림 반복 */}
-          <section className="">
-            <div className="p-[16px]">
-              <h2 className="text-t2 text-text-default pb-[8px]">알림 반복</h2>
-              <p className="text-b1 text-text-subtler pb-[24px]">
-                선택한 항목으로 알림이 반복됩니다.
-              </p>
+          {/* 여기부터가 dimmed 대상: 알림 반복 ~ 가장 아래 내용까지 */}
+          <div className="relative">
+            {/* 실제 내용: 선택 중에는 클릭 막기 */}
+            <div className={isRangeSelecting ? "pointer-events-none" : ""}>
+              {/* 알림 반복 */}
+              <section className="">
+                <div className="p-[16px]">
+                  <h2 className="text-t2 text-text-default pb-[8px]">알림 반복</h2>
+                  <p className="text-b1 text-text-subtler pb-[24px]">
+                    선택한 항목으로 알림이 반복됩니다.
+                  </p>
 
-              {/* 시간 / 요일 / 날짜 탭 - SimpleButton 사용 */}
-              <div className="flex gap-[8px]">
-                {[
-                  { key: "daily", label: "시간" },
-                  { key: "weekly", label: "요일" },
-                  { key: "monthly", label: "날짜" },
-                ].map((tab) => {
-                  const isSelected = repeatCycle === tab.key;
-                  return (
-                    <SimpleButton
-                      label={tab.label}
-                      key={tab.key}
-                      type={isSelected ? "select" : "unselect"}
-                      onClick={() => {
-                        // 같은 버튼 다시 누르면 해제
-                        if (repeatCycle === tab.key) {
-                          setRepeatCycle("");
-                          // daily 해제 시 count도 0으로 정리
-                          if (tab.key === "daily") {
-                            setRepeatCount(0);
-                          }
-                          return;
-                        }
-
-                        setRepeatCycle(tab.key); // 다른 탭 선택
-
-                        if (tab.key === "daily") {
-                          // daily 선택 시 기본 1
-                          setRepeatCount((prev) => (prev > 0 ? prev : 1));
-                        } else {
-                          // weekly / monthly 선택 시 0
-                          setRepeatCount(0);
-                        }
-                      }}
-                      className="flex-1"
-                    />
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* weekly/monthly/daily */}
-            {repeatCycle && (
-              <>
-                {/* 시간 탭 선택 시 */}
-                {repeatCycle === "daily" && (
-                  <>
-                    {/* 반복 횟수 */}
-                    <div className="p-[16px] pt-[8px]">
-                      <div className="flex items-center justify-between p-[16px] rounded-[16px] bg-bg-white-subtle">
-                        <div className="text-text-default text-b1 flex gap-1">
-                          반복 횟수
-                          <span className="text-text-subtler">(최대 7개)</span>
-                        </div>
-                        <div className="flex items-center gap-[8px]">
-                          <button
-                            type="button"
-                            className="w-[28px] h-[28px] rounded-full flex items-center justify-center text-b2 bg-btn-secondary-fill"
-                            onClick={() =>
-                              setRepeatCount((c) =>
-                                c > 1 ? Math.max(0, c - 1) : 1
-                              )
-                            }
-                          >
-                            <img src={remove} alt="remove" />
-                          </button>
-                          <span className="w-[16px] text-center text-b2">
-                            {repeatCount}
-                          </span>
-                          <button
-                            type="button"
-                            className="w-[28px] h-[28px] rounded-full bg-btn-secondary-fill text-b2 text-text-primary flex items-center justify-center"
-                            onClick={() =>
-                              setRepeatCount((c) => (c < 7 ? c + 1 : c))
-                            }
-                          >
-                            <img src={add} alt="add" />
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* 구분선 */}
-                    <div className="py-[16px]">
-                      <div className="bg-bg-white-subtle h-[16px]" />
-                    </div>
-
-                    <div>
-                      {repeatCount > 0 && (
-                        <div className="p-[16px] space-y-[20px]">
-                          <SectionTitle
-                            title="알림 시간"
-                            subTitle="선택한 항목으로 알림이 반복됩니다."
-                            className="pb-[4px]"
-                          />
-                          {Array.from({ length: repeatCount }, (_, idx) => (
-                            <div
-                              key={idx}
-                              className="flex items-center gap-[16px]"
-                            >
-                              <span className="w-[40px] text-b1 text-text-subtle text-center">
-                                {idx + 1}회
-                              </span>
-                              <input
-                                type="time"
-                                className="flex-1 h-[44px] border border-border-default rounded-[12px] px-[12px] text-b2 text-text-default"
-                                value={timeSelections[idx] || ""}
-                                onChange={(e) => {
-                                  const newTimes = [...timeSelections];
-                                  newTimes[idx] = e.target.value;
-                                  setTimeSelections(newTimes);
-                                }}
-                              />
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  </>
-                )}
-
-                {/* 요일 탭 선택 시 */}
-                {repeatCycle === "weekly" && (
-                  <>
-                    {/* 반복 요일 */}
-                    <div className="p-[16px] pt-[8px]">
-                      <div className="items-center  p-[16px] rounded-[16px] bg-bg-white-subtle">
-                        <p className="text-b1 text-text-default pb-[12px]">
-                          반복 요일
-                        </p>
-                        <div className="flex justify-between gap-[8px] flex-wrap">
-                          {WEEK_LABELS.map((label) => {
-                            const selected = selectedWeekdays.includes(label);
-                            const isDisabled =
-                              allowedWeekdays && !allowedWeekdays.has(label); // 허용되지 않는 요일이면 disabled
-
-                            const handleClick = () => {
-                              if (isDisabled) return; // 클릭 무시
-
-                              if (selected) {
-                                setSelectedWeekdays((prev) => prev.filter((v) => v !== label));
-                              } else {
-                                setSelectedWeekdays((prev) => {
-                                  if (prev.length >= 7) return prev;
-                                  return [...prev, label];
-                                });
-                              }
-                            };
-
-                            return (
-                              <button
-                                key={label}
-                                type="button"
-                                onClick={handleClick}
-                                disabled={isDisabled}
-                                className={[
-                                  "w-[36px] h-[36px] rounded-full border text-c2",
-                                  isDisabled
-                                    ? "border-border-subtle bg-surface-light-white text-text-subtlest opacity-40 cursor-not-allowed"
-                                    : selected
-                                      ? "border-border-primary bg-surface-light-primary-light text-text-primary"
-                                      : "border-border-subtle bg-surface-light-white text-text-subtler",
-                                ].join(" ")}
-                              >
-                                {label}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    </div>
-
-                    {weeklyCount > 0 && (
-                      <>
-                        {/* 구분선 */}
-                        <div className="py-[16px]">
-                          <div className="bg-bg-white-subtle h-[16px]" />
-                        </div>
-
-                        {/* 알림 시간 (1개) */}
-                        <div className="p-[16px]">
-                          <SectionTitle
-                            title="알림 시간"
-                            subTitle="선택한 항목으로 알림이 반복됩니다."
-                            className="pb-[24px]"
-                          />
-                          <input
-                            type="time"
-                            className="w-full h-[44px] border border-border-default rounded-[12px] px-[12px] text-b2 text-text-default"
-                            value={repeatTime}
-                            onChange={(e) => setRepeatTime(e.target.value)}
-                          />
-                        </div>
-                      </>
-                    )}
-                  </>
-                )}
-
-                {/* 날짜 탭 선택 시 */}
-                {repeatCycle === "monthly" && (
-                  <>
-                    {/* 반복 날짜 */}
-                    <div className="p-[16px] pt-[8px]">
-                      <div className="items-center  p-[16px] rounded-[16px] bg-bg-white-subtle">
-                        <p className="text-b1 text-text-default pb-[12px]">
-                          반복 날짜
-                        </p>
-                        <button
-                          type="button"
-                          className="w-full bg-surface-light-white rounded-[12px] p-[12px] pl-[16px] flex items-center justify-between text-b1 text-text-subtle"
-                          onClick={() => setOpenMonthlyCalendar(true)}
-                        >
-                          <div className="text-left">
-                            {selectedDates.length > 0 ? (
-                              <div className="flex flex-wrap gap-x-[4px]">
-                                {selectedDates.map((dayStr, idx) => {
-                                  const isLast = idx === selectedDates.length - 1;
-                                  const label = isLast ? `${dayStr}일` : `${dayStr}일,`;
-                                  return (
-                                    <span
-                                      key={dayStr}
-                                      className="inline-block"
-                                    >
-                                      {label}
-                                    </span>
-                                  );
-                                })}
-                              </div>
-                            ) : (
-                              <span className="text-b1 text-text-subtle">
-                                날짜를 선택해주세요
-                              </span>
-                            )}
-                          </div>
-
-                          <span className="ml-[8px] text-c2 text-text-subtler shrink-0">
-                            <img src={down} alt="선택" />
-                          </span>
-                        </button>
-                      </div>
-                    </div>
-
-                    {monthlyCount > 0 && (
-                      <>
-                        {/* 구분선 */}
-                        <div className="py-[16px]">
-                          <div className="bg-bg-white-subtle h-[16px]" />
-                        </div>
-
-                        {/* 알림 시간 (1개) */}
-                        <div className="p-[16px]">
-                          <SectionTitle
-                            title="알림 시간"
-                            subTitle="선택한 항목으로 알림이 반복됩니다."
-                            className="pb-[24px]"
-                          />
-                          <input
-                            type="time"
-                            className="w-full h-[44px] border border-border-default rounded-[12px] px-[12px] text-b2 text-text-default"
-                            value={repeatTime}
-                            onChange={(e) => setRepeatTime(e.target.value)}
-                          />
-                        </div>
-                      </>
-                    )}
-                  </>
-                )}
-              </>
-            )}
-          </section>
-
-          {/* 날짜 탭에서 사용하는 반복 날짜 선택 바텀시트 */}
-          {repeatCycle === "monthly" && (
-            <BottomWithButton
-              isOpen={openMonthlyCalendar}
-              onClose={() => setOpenMonthlyCalendar(false)}
-              height="h-[70%]"
-              title="반복 날짜 선택"
-              subtitle={
-                <>
-                  {`설정기간: ${formatDotDate(start)} ~ ${formatDotDate(end)}`}
-                  <br />
-                  설정한 기간 동안의 날짜만 선택할 수 있어요.
-                  <br />
-                  <span className="text-text-danger">
-                    (최대 7개 선택 가능)
-                  </span>
-                </>
-              }
-              // 날짜 하나도 선택 안 했으면 저장 비활성화
-              buttonDisabled={selectedDates.length === 0}
-              onSubmit={() => {
-                // 여기서 selectedDates는 ["2","13","21"] 처럼 저장되어 있음
-                // 필요하면 서버 전송용 상태로 옮기고 닫기
-                setOpenMonthlyCalendar(false);
-              }}
-              // SplitRowQuarter로 '닫기 / 저장' 버튼 구성
-              renderButton={({ onClick, disabled }) => (
-                <SplitRowQuarter
-                  leftText="닫기"
-                  leftType="empty"
-                  onLeft={() => setOpenMonthlyCalendar(false)}
-                  rightText="저장"
-                  onRight={onClick}      // BottomWithButton의 onSubmit 호출
-                  rightDisabled={disabled}
-                />
-              )}
-            >
-              <div className="pt-[8px] pb-[16px]">
-                <div className="rounded-[24px] border border-border-subtle px-[16px] py-[16px]">
-
-                  {/* 1~31일 버튼 */}
-                  <div className="grid grid-cols-7 gap-y-[12px]">
-                    {DAYS.map((day) => {
-                      const dayStr = String(day);         // "21" 같은 형태
-                      const selected = selectedDates.includes(dayStr);
-                      const enabled = isDayEnabled(day);
-
-                      const handleClick = () => {
-                        if (!enabled) return;
-                        setSelectedDates((prev) => {
-                          // 이미 선택 → 해제
-                          if (prev.includes(dayStr)) {
-                            return prev.filter((d) => d !== dayStr);
-                          }
-
-                          // 새로 선택 → 최대 개수 체크
-                          if (maxMonthlyCount && prev.length >= maxMonthlyCount) {
-                            // 여기서 토스트 띄워도 됨.
-                            return prev;
-                          }
-
-                          const next = [...prev, dayStr];
-                          // 숫자 기준 정렬
-                          return next.sort((a, b) => Number(a) - Number(b));
-                        });
-                      };
-
+                  {/* 시간 / 요일 / 날짜 탭 - SimpleButton 사용 */}
+                  <div className="flex gap-[8px]">
+                    {[
+                      { key: "daily", label: "시간" },
+                      { key: "weekly", label: "요일" },
+                      { key: "monthly", label: "날짜" },
+                    ].map((tab) => {
+                      const isSelected = repeatCycle === tab.key;
                       return (
-                        <button
-                          key={day}
-                          type="button"
-                          onClick={handleClick}
-                          className={[
-                            "mx-auto flex items-center justify-center",
-                            "w-[32px] h-[32px] rounded-full text-c2",
-                            selected
-                              ? "bg-surface-light-primary-light text-text-primary"
-                              : "text-text-default",
-                            "w-[32px] h-[32px] rounded-full text-c2",
-                            !enabled
-                              ? "text-text-subtlest opacity-40 cursor-not-allowed"
-                              : selected
-                                ? "bg-surface-light-primary-light text-text-primary"
-                                : "text-text-default",
-                          ].join(" ")}
-                          disabled={!enabled}
-                        >
-                          {day}
-                        </button>
+                        <SimpleButton
+                          label={tab.label}
+                          key={tab.key}
+                          type={isSelected ? "select" : "unselect"}
+                          onClick={() => {
+                            // 같은 탭을 다시 누른 경우 → 전체 초기화 + 탭 해제
+                            if (repeatCycle === tab.key) {
+                              setRepeatCycle("");
+                              resetRepeatFields();
+                              return;
+                            }
+
+                            // 다른 탭으로 변경하는 경우 → 모든 반복/시간 값 초기화 후 탭 변경
+                            resetRepeatFields();
+                            setRepeatCycle(tab.key);
+
+                            // daily만 기본 1회 세팅 (최대 7회는 그대로 유지)
+                            if (tab.key === "daily") {
+                              setRepeatCount(1);
+                            }
+                          }}
+                          className="flex-1"
+                        />
                       );
                     })}
                   </div>
                 </div>
-              </div>
-            </BottomWithButton>
-          )}
+
+                {/* weekly/monthly/daily */}
+                {repeatCycle && (
+                  <>
+                    {/* 시간 탭 선택 시 */}
+                    {repeatCycle === "daily" && (
+                      <>
+                        {/* 반복 횟수 */}
+                        <div className="p-[16px] pt-[8px]">
+                          <div className="flex items-center justify-between p-[16px] rounded-[16px] bg-bg-white-subtle">
+                            <div className="text-text-default text-b1 flex gap-1">
+                              반복 횟수
+                              <span className="text-text-subtler">(최대 7개)</span>
+                            </div>
+                            <div className="flex items-center gap-[8px]">
+                              <button
+                                type="button"
+                                className="w-[28px] h-[28px] rounded-full flex items-center justify-center text-b2 bg-btn-secondary-fill"
+                                onClick={() =>
+                                  setRepeatCount((c) =>
+                                    c > 1 ? Math.max(0, c - 1) : 1
+                                  )
+                                }
+                              >
+                                <img src={remove} alt="remove" />
+                              </button>
+                              <span className="w-[16px] text-center text-b2">
+                                {repeatCount}
+                              </span>
+                              <button
+                                type="button"
+                                className="w-[28px] h-[28px] rounded-full bg-btn-secondary-fill text-b2 text-text-primary flex items-center justify-center"
+                                onClick={() =>
+                                  setRepeatCount((c) => (c < 7 ? c + 1 : c))
+                                }
+                              >
+                                <img src={add} alt="add" />
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* 구분선 */}
+                        <div className="py-[16px]">
+                          <div className="bg-bg-white-subtle h-[16px]" />
+                        </div>
+
+                        <div>
+                          {repeatCount > 0 && (
+                            <div className="p-[16px] space-y-[20px]">
+                              <SectionTitle
+                                title="알림 시간"
+                                subTitle="선택한 항목으로 알림이 반복됩니다."
+                                className="pb-[4px]"
+                              />
+                              {Array.from({ length: repeatCount }, (_, idx) => (
+                                <div
+                                  key={idx}
+                                  className="flex items-center gap-[16px]"
+                                >
+                                  <span className="w-[40px] text-b1 text-text-subtle text-center">
+                                    {idx + 1}회
+                                  </span>
+                                  <input
+                                    type="time"
+                                    className="flex-1 h-[44px] border border-border-default rounded-[12px] px-[12px] text-b2 text-text-default"
+                                    value={timeSelections[idx] || ""}
+                                    onChange={(e) => {
+                                      const newTimes = [...timeSelections];
+                                      newTimes[idx] = e.target.value;
+                                      setTimeSelections(newTimes);
+                                    }}
+                                  />
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </>
+                    )}
+
+                    {/* 요일 탭 선택 시 */}
+                    {repeatCycle === "weekly" && (
+                      <>
+                        {/* 반복 요일 */}
+                        <div className="p-[16px] pt-[8px]">
+                          <div className="items-center  p-[16px] rounded-[16px] bg-bg-white-subtle">
+                            <p className="text-b1 text-text-default pb-[12px]">
+                              반복 요일
+                            </p>
+                            <div className="flex justify-between gap-[8px] flex-wrap">
+                              {WEEK_LABELS.map((label) => {
+                                const selected = selectedWeekdays.includes(label);
+                                const isDisabled =
+                                  allowedWeekdays && !allowedWeekdays.has(label); // 허용되지 않는 요일이면 disabled
+
+                                const handleClick = () => {
+                                  if (isDisabled) return;
+
+                                  // 사용자가 다시 요일을 선택하기 시작했으니 경고 플래그는 내려줌
+                                  setWeeklyResetByRange(false);
+
+                                  if (selected) {
+                                    setSelectedWeekdays((prev) => prev.filter((v) => v !== label));
+                                  } else {
+                                    setSelectedWeekdays((prev) => {
+                                      if (prev.length >= 7) return prev;
+                                      return [...prev, label];
+                                    });
+                                  }
+                                };
+
+                                return (
+                                  <button
+                                    key={label}
+                                    type="button"
+                                    onClick={handleClick}
+                                    disabled={isDisabled}
+                                    className={[
+                                      "w-[36px] h-[36px] rounded-full border text-c2",
+                                      isDisabled
+                                        ? "border-border-subtle bg-surface-light-white text-text-subtlest opacity-40 cursor-not-allowed"
+                                        : selected
+                                          ? "border-border-primary bg-surface-light-primary-light text-text-primary"
+                                          : "border-border-subtle bg-surface-light-white text-text-subtler",
+                                    ].join(" ")}
+                                  >
+                                    {label}
+                                  </button>
+                                );
+                              })}
+                            </div>
+
+                            {weeklyResetByRange && (
+                              <div className="flex pt-[8px] gap-[4px]">
+                                <img src={info} alt="warning" className="h-[16px]" />
+                                <p className="text-c2 text-text-danger">
+                                  알림 기간과 일치하지 않습니다. 다시 선택해주세요.
+                                </p>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+
+                        {weeklyCount > 0 && (
+                          <>
+                            {/* 구분선 */}
+                            <div className="py-[16px]">
+                              <div className="bg-bg-white-subtle h-[16px]" />
+                            </div>
+
+                            {/* 알림 시간 (1개) */}
+                            <div className="p-[16px]">
+                              <SectionTitle
+                                title="알림 시간"
+                                subTitle="선택한 항목으로 알림이 반복됩니다."
+                                className="pb-[24px]"
+                              />
+                              <input
+                                type="time"
+                                className="w-full h-[44px] border border-border-default rounded-[12px] px-[12px] text-b2 text-text-default"
+                                value={repeatTime}
+                                onChange={(e) => setRepeatTime(e.target.value)}
+                              />
+                            </div>
+                          </>
+                        )}
+                      </>
+                    )}
+
+                    {/* 날짜 탭 선택 시 */}
+                    {repeatCycle === "monthly" && (
+                      <>
+                        {/* 반복 날짜 */}
+                        <div className="p-[16px] pt-[8px]">
+                          <div className="items-center  p-[16px] rounded-[16px] bg-bg-white-subtle">
+                            <p className="text-b1 text-text-default pb-[12px]">
+                              반복 날짜
+                            </p>
+                            <button
+                              type="button"
+                              className="w-full bg-surface-light-white rounded-[12px] p-[12px] pl-[16px] flex items-center justify-between text-b1 text-text-subtle"
+                              onClick={() => {
+                                if (invalidMonthlySelection) {
+                                  setSelectedDates([]);
+                                }
+                                setOpenMonthlyCalendar(true);
+                              }}
+                            >
+                              <div className="text-left">
+                                {selectedDates.length > 0 ? (
+                                  <div className={[
+                                    "flex flex-wrap gap-x-[4px]",
+                                    invalidMonthlySelection
+                                      ? "text-text-danger"
+                                      : "text-text-subtle",
+                                  ].join(" ")}
+                                  >
+                                    {selectedDates.map((dayStr, idx) => {
+                                      const isLast = idx === selectedDates.length - 1;
+                                      const label = isLast ? `${dayStr}일` : `${dayStr}일,`;
+                                      return (
+                                        <span
+                                          key={dayStr}
+                                          className="inline-block"
+                                        >
+                                          {label}
+                                        </span>
+                                      );
+                                    })}
+                                  </div>
+                                ) : (
+                                  <span className="text-b1 text-text-subtle">
+                                    날짜를 선택해주세요
+                                  </span>
+                                )}
+                              </div>
+
+                              <span className="text-c2 text-text-subtler">
+                                <img src={down} alt="선택" />
+                              </span>
+                            </button>
+                            {invalidMonthlySelection && (
+                              <div className="flex pt-[8px] gap-[4px]">
+                                <img src={info} alt="warning" className="h-[16px]" />
+                                <p className="text-c2 text-text-danger">
+                                  알림 기간과 일치하지 않습니다. 다시 선택해주세요.
+                                </p>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+
+                        {monthlyCount > 0 && (
+                          <>
+                            {/* 구분선 */}
+                            <div className="py-[16px]">
+                              <div className="bg-bg-white-subtle h-[16px]" />
+                            </div>
+
+                            {/* 알림 시간 (1개) */}
+                            <div className="p-[16px]">
+                              <SectionTitle
+                                title="알림 시간"
+                                subTitle="선택한 항목으로 알림이 반복됩니다."
+                                className="pb-[24px]"
+                              />
+                              <input
+                                type="time"
+                                className="w-full h-[44px] border border-border-default rounded-[12px] px-[12px] text-b2 text-text-default"
+                                value={repeatTime}
+                                onChange={(e) => setRepeatTime(e.target.value)}
+                              />
+                            </div>
+                          </>
+                        )}
+                      </>
+                    )}
+                  </>
+                )}
+              </section>
+
+              {/* 날짜 탭에서 사용하는 반복 날짜 선택 바텀시트 */}
+              {repeatCycle === "monthly" && (
+                <BottomWithButton
+                  isOpen={openMonthlyCalendar}
+                  onClose={() => setOpenMonthlyCalendar(false)}
+                  height="h-[520px]"
+                  title="반복 날짜 선택"
+                  subtitle={
+                    <>
+                      {`설정기간: ${formatDotDate(start)} ~ ${formatDotDate(end)}`}
+                      <br />
+                      설정한 기간 동안의 날짜만 선택할 수 있어요.
+                      <br />
+                      <span className="text-text-danger">
+                        (최대 7개 선택 가능)
+                      </span>
+                    </>
+                  }
+                  // 날짜 하나도 선택 안 했으면 저장 비활성화
+                  buttonDisabled={selectedDates.length === 0}
+                  onSubmit={() => {
+                    // 여기서 selectedDates는 ["2","13","21"] 처럼 저장되어 있음
+                    setOpenMonthlyCalendar(false);
+                  }}
+                  // SplitRowQuarter로 '닫기 / 저장' 버튼 구성
+                  renderButton={({ onClick, disabled }) => (
+                    <SplitRowQuarter
+                      leftText="닫기"
+                      leftType="empty"
+                      onLeft={() => setOpenMonthlyCalendar(false)}
+                      rightText="저장"
+                      onRight={onClick}      // BottomWithButton의 onSubmit 호출
+                      rightDisabled={disabled}
+                    />
+                  )}
+                >
+                  <div className="pb-[8px]">
+                    <div className="rounded-[20px] border border-border-default">
+
+                      {/* 1~31일 버튼 */}
+                      <div className="grid grid-cols-7">
+                        {DAYS.map((day) => {
+                          const dayStr = String(day);
+                          const selected = selectedDates.includes(dayStr);
+                          const inRange = isDayEnabled(day);
+                          const hasReachedMax =
+                            maxMonthlyCount && selectedDates.length >= maxMonthlyCount;
+                          const enabled =
+                            inRange && (!hasReachedMax || selected);
+
+                          const handleClick = () => {
+                            if (!enabled) return;
+
+                            setSelectedDates((prev) => {
+                              // 이미 선택 → 해제
+                              if (prev.includes(dayStr)) {
+                                return prev.filter((d) => d !== dayStr);
+                              }
+
+                              // 새로 선택
+                              if (maxMonthlyCount && prev.length >= maxMonthlyCount) {
+                                return prev; // 여기까지 오면 사실상 안 들어오지만 안전하게
+                              }
+
+                              const next = [...prev, dayStr];
+                              return next.sort((a, b) => Number(a) - Number(b));
+                            });
+                          };
+
+                          return (
+                            <div className="h-[52px] justify-center items-center flex">
+                              <button
+                                key={day}
+                                type="button"
+                                onClick={handleClick}
+                                disabled={!enabled}
+                                className={[
+                                  "mx-auto flex items-center justify-center",
+                                  "w-[32px] h-[32px] rounded-full text-c3",
+                                  !enabled
+                                    ? "text-text-disabled cursor-not-allowed"
+                                    : selected
+                                      ? "bg-surface-light-primary-light text-text-primary"
+                                      : "text-text-default",
+                                ].join(" ")}
+                              >
+                                {day}
+                              </button>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                </BottomWithButton>
+              )}
+            </div>
+
+            {/* dimmed layer: 알림 반복 ~ 아래 내용만 가림 (footer는 X) */}
+            {isRangeSelecting && (
+              <div className="absolute inset-0 bg-bg-white opacity-80 z-5" />
+            )}
+          </div>
         </>
+
+
       )}
     </div>
   );
