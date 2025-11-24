@@ -19,6 +19,7 @@ import band_mini from "../icons/Channel/band_mini.svg"
 import arrowleft from "../icons/Arrow/left.svg"
 import { useToast } from "./ToastGroup";
 import ReserveCard from "./ReserveGroup"
+import Popup from "./PopupGroup";
 
 // bottom 컴포넌트 예시용
 const OPTIONS_SIMPLE = ["옵션 A", "옵션 B", "옵션 C"];
@@ -110,6 +111,8 @@ export default function ManualMarketingGallery() {
     }
   };
 
+  const [open, setOpen] = React.useState(false);
+
   return (
     <div className="p-4 space-y-3">
       {/* 예약 카드 예시 */}
@@ -119,7 +122,7 @@ export default function ManualMarketingGallery() {
           startDate="2025.09.19"
           endDate="2025.12.30"
           uploadTimes={["12:00", "12:00", "12:00", "12:00", "12:00"]}
-          onDelete={() => alert(1)}
+          onDelete={() => setOpen(true)}
           onEdit={() => alert(2)}
           straight={"바로가기 없이 알림만 받기"}
         />
@@ -140,6 +143,27 @@ export default function ManualMarketingGallery() {
           uploadTimes={["12:00", "12:00", "12:00", "12:00", "12:00"]}
           onDelete={() => alert(1)}
           onEdit={() => alert(2)}
+        />
+
+        <Popup
+          isOpen={open}
+          onClose={() => setOpen(false)}
+          title="예약 알림을 삭제하시겠습니까?"
+          subtitle={
+            "서브텍스트를 입력해주세요\n서브텍스트를 입력해주세요서브텍스트를 입력해주세요"
+          }
+     
+          // 아래 버튼은 직접 구성 (ButtonGroup 아무거나 사용 가능)
+          renderButtons={
+            <>
+            <TwinColumn 
+              topType={"alert"}
+              topText={"네, 삭제할래요"}
+              bottomType={"empty"}
+              bottomText={"아니요"}
+            />
+            </>
+          }
         />
       </div>
 
