@@ -193,10 +193,10 @@ const AdsReserveCreate = () => {
     return selectedDates;
   };
 
-  const selectedStraightObj = STRAIGHT_OPTIONS.find(
-    (o) => o.key === straightKey
-  );
-  const straightValue = selectedStraightObj?.straight ?? null;
+  // const selectedStraightObj = STRAIGHT_OPTIONS.find(
+  //   (o) => o.key === straightKey
+  // );
+  // const straightValue = selectedStraightObj?.straight ?? null;
 
   const handleSubmit = async () => {
     if (!hasStep1() || !hasStep2() || !hasStep3()) {

@@ -12,7 +12,7 @@ import swap from "../../../assets/icons/Arrow/swap.svg";
 import ReserveCard from "../../../assets/components/ReserveGroup";
 import Popup from "../../../assets/components/PopupGroup";
 import { useToast } from "../../../assets/components/ToastGroup";
-import error from "../../../assets/icons/error.svg";
+import error from "../../../assets/icons/warning/error_gray.svg";
 
 const TAB_CONFIG = [
     { key: "running", label: "예약 실행 중" },
@@ -415,7 +415,7 @@ const AdsReserve = () => {
                                 }`}
                         >
                             {sortOrder === "desc" ? "최신순" : "오래된순"}
-                            <img src={swap} alt="" className="w-[24px] h-[24px]" />
+                            <img src={swap} alt="" className="h-[32px]" />
                         </button>
                     </div>
 
