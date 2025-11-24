@@ -351,6 +351,7 @@ const ManualMarketingCameraResult = () => {
                 image: imageData,
                 type: "manual",
                 insta_copyright: instaText || "",
+                copyright: copyright,
             };
             const requestId = Math.random().toString(36).slice(2);
 
@@ -375,6 +376,7 @@ const ManualMarketingCameraResult = () => {
                         start_date: Array.isArray(manualDateRange) ? manualDateRange[0] : undefined,
                         end_date: Array.isArray(manualDateRange) ? manualDateRange[1] : undefined,
                         insta_copyright: instaText,
+                        copyright: copyright,
                     };
 
                     // ✅ 전역 즉시 반영 (네트워크 재조회 없이 홈/Records가 바로 갱신됨)

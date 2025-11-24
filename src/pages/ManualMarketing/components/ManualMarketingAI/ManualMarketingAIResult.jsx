@@ -27,6 +27,8 @@ import { Chip } from "../../../../assets/components/Chip";
 import { TwinColumn } from "../../../../assets/components/ButtonGroup";
 import { useFixedLayout } from "../../../../hooks/useFixedLayout";
 import { useToastOffset } from "../../../../hooks/useToastOffset";
+import checkOn from "../../../../assets/icons/Select/check_checked.svg"
+import checkOff from "../../../../assets/icons/Select/check_unchecked.svg"
 
 const titleOptions = {
     1: "매장홍보",
@@ -189,6 +191,10 @@ const ManualMarketingAIResult = () => {
 
     // 팝업창
     const [showRegenPopup, setShowRegenPopup] = useState(false);
+    
+    // 체크박스
+    const [regenWithSameOption, setRegenWithSameOption] = useState(true);    
+    
 
     // 옵션 태그 표시용
     const selectedTags = [
@@ -278,14 +284,19 @@ const ManualMarketingAIResult = () => {
 
     // 🔹 “다시 생성하기” 버튼 클릭 시 → 팝업만 열기
     const handleRegenClick = () => {
-        setShowRegenPopup(true);
+        // setShowRegenPopup(true);
+        if (regenWithSameOption) {
+            reGenerate();
+        } else {
+            handleEdit();
+        }
     };
 
     // 🔹 팝업 > 옵션 변경하기
-    const handleRegenChangeOption = () => {
-        setShowRegenPopup(false);
-        handleEdit();
-    };
+    // const handleRegenChangeOption = () => {
+    //     setShowRegenPopup(false);
+    //     handleEdit();
+    // };
 
     // 이미지 선택
     const handleImageClick = (index) => {
@@ -434,6 +445,7 @@ const ManualMarketingAIResult = () => {
                 image: imageData,
                 type: "manual",
                 insta_copyright: instaText || "",
+                copyright: copyright,
             };
 
             const response = await axios.post(
@@ -462,6 +474,7 @@ const ManualMarketingAIResult = () => {
                     ? manualDateRange[1]
                     : undefined,
                 insta_copyright: instaText,
+                copyright: copyright,
             };
 
             addRecord(newRecord);
@@ -649,6 +662,23 @@ const ManualMarketingAIResult = () => {
             </div>
 
             <div ref={footerRef} className="fixed bottom-0 left-0 right-0 z-10">
+                <div className="px-[16px] pt-[12px] bg-surface-light-white">
+                    <label className="inline-flex items-center">
+                        <input
+                            type="checkbox"
+                            checked={regenWithSameOption}
+                            onChange={(e) => setRegenWithSameOption(e.target.checked)}
+                            className="sr-only"
+                        />
+                        <img
+                            src={regenWithSameOption ? checkOn : checkOff}
+                            alt={regenWithSameOption ? "옵션 그대로 다시 생성: 켜짐" : "옵션 그대로 다시 생성: 꺼짐"}
+                        />
+                        <span className="pl-[4px] text-b1 text-text-subtle">
+                            옵션 그대로 다시 생성
+                        </span>
+                    </label>
+                </div>
                 <SplitRowHalf
                     leftText="다시 생성하기"
                     rightText="포스팅하기"
@@ -660,7 +690,7 @@ const ManualMarketingAIResult = () => {
                 />
             </div>
 
-            {showRegenPopup && (
+            {/* {showRegenPopup && (
                 <div
                     className="fixed inset-0 z-10 flex items-center justify-center bg-surface-dark-absolute-dimmed_60"
                     onClick={() => setShowRegenPopup(false)}
@@ -669,7 +699,6 @@ const ManualMarketingAIResult = () => {
                         className="w-[312px] px-[24px] pt-[24px] rounded-[24px] bg-surface-light-white-layered"
                         onClick={(e) => e.stopPropagation()}
                     >
-                        {/* 타이틀 & 설명 */}
                         <h2 className="text-t3 text-text-default pb-[8px]">
                             다시 생성하기
                         </h2>
@@ -682,7 +711,6 @@ const ManualMarketingAIResult = () => {
                             있습니다.
                         </p>
 
-                        {/* 버튼 2개 */}
                         <div className="pt-[24px] flex flex-col gap-[8px] -mx-[12px] pb-[16px]">
                             <TwinColumn
                                 topType="fill"
@@ -695,7 +723,7 @@ const ManualMarketingAIResult = () => {
                         </div>
                     </div>
                 </div>
-            )}
+            )} */}
         </div>
     );
 };
