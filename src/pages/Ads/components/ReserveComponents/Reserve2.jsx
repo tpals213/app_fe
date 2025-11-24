@@ -1,8 +1,7 @@
-import React, { useEffect, useState, useCallback, useMemo } from "react";
+import React, { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import { DayPicker } from "react-day-picker";
 import { ko } from "date-fns/locale";
 
-import BottomSheet from "../../../AutoMarketing/components/detailComponents/BottomSheet/BottomSheet";
 import SectionTitle from "../../../../assets/components/TitleGroup";
 import add from "../../../../assets/icons/add.svg";
 import remove from "../../../../assets/icons/remove.svg";
@@ -11,20 +10,6 @@ import { SimpleButton, SplitRowQuarter } from "../../../../assets/components/But
 import { BottomWithButton } from "../../../../assets/components/BottomSheetGroup";
 
 const WEEK_LABELS = ["일", "월", "화", "수", "목", "금", "토"];
-
-/** Date -> YYYY-MM-DD */
-const toIsoDate = (d) => {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
-};
-
-/** YYYY-MM-DD -> Date */
-const parseIsoDate = (iso) => {
-  const [y, m, d] = iso.split("-");
-  return new Date(Number(y), Number(m) - 1, Number(d));
-};
 
 // 같은 날인지 비교
 const isSameDay = (a, b) =>
@@ -69,8 +54,6 @@ const Reserve2 = ({
   setTimeSelections,
   repeatTime,
   setRepeatTime,
-  openRepeatOptionSheet,
-  setOpenRepeatOptionSheet,
   openMonthlyCalendar,
   setOpenMonthlyCalendar,
 }) => {
@@ -202,6 +185,49 @@ const Reserve2 = ({
     },
   };
 
+
+  // start~end 사이 7일 이내라면, 그 구간에 포함되는 요일만 허용
+  const allowedWeekdays = useMemo(() => {
+    if (!start || !end) return null;
+
+    let s = stripTime(start);
+    let e = stripTime(end);
+    if (s > e) {
+      const tmp = s;
+      s = e;
+      e = tmp;
+    }
+
+    const diffDays = Math.round(
+      (e.getTime() - s.getTime()) / (1000 * 60 * 60 * 24)
+    );
+
+    // 7일 초과면 요일 제한 X
+    if (diffDays > 6) return null;
+
+    const set = new Set();
+    const cur = new Date(s);
+
+    // s~e 구간에 포함되는 요일만 Set에 추가
+    while (cur <= e) {
+      const weekdayIndex = cur.getDay(); // 0(일)~6(토)
+      set.add(WEEK_LABELS[weekdayIndex]); // "일","월",...,"토"
+      cur.setDate(cur.getDate() + 1);
+    }
+
+    return set; // 예: {"화","수"}
+  }, [start, end]);
+
+  useEffect(() => {
+    if (!allowedWeekdays) return;
+
+    setSelectedWeekdays((prev) =>
+      prev.filter((label) => allowedWeekdays.has(label))
+    );
+  }, [allowedWeekdays, setSelectedWeekdays]);
+
+
+
   const maxMonthlyCount = repeatCount > 0 ? repeatCount : 7;
 
   const allowedDays = useMemo(() => {
@@ -316,7 +342,7 @@ const Reserve2 = ({
         </div>
       </section>
 
-      {start && (
+      {(start && end) && (
         <>
           <div className="py-[16px]">
             <div className="bg-bg-white-subtle h-[16px]" />
@@ -462,28 +488,37 @@ const Reserve2 = ({
                         </p>
                         <div className="flex justify-between gap-[8px] flex-wrap">
                           {WEEK_LABELS.map((label) => {
-                            const selected =
-                              selectedWeekdays.includes(label);
+                            const selected = selectedWeekdays.includes(label);
+                            const isDisabled =
+                              allowedWeekdays && !allowedWeekdays.has(label); // 허용되지 않는 요일이면 disabled
+
+                            const handleClick = () => {
+                              if (isDisabled) return; // 클릭 무시
+
+                              if (selected) {
+                                setSelectedWeekdays((prev) => prev.filter((v) => v !== label));
+                              } else {
+                                setSelectedWeekdays((prev) => {
+                                  if (prev.length >= 7) return prev;
+                                  return [...prev, label];
+                                });
+                              }
+                            };
+
                             return (
                               <button
                                 key={label}
                                 type="button"
-                                onClick={() => {
-                                  if (selected) {
-                                    setSelectedWeekdays((prev) =>
-                                      prev.filter((v) => v !== label)
-                                    );
-                                  } else {
-                                    setSelectedWeekdays((prev) => {
-                                      if (prev.length >= 7) return prev;
-                                      return [...prev, label];
-                                    });
-                                  }
-                                }}
-                                className={`w-[36px] h-[36px] rounded-full border text-c2 ${selected
-                                  ? "border-border-primary bg-surface-light-primary-light text-text-primary"
-                                  : "border-border-subtle bg-surface-light-white text-text-subtler"
-                                  }`}
+                                onClick={handleClick}
+                                disabled={isDisabled}
+                                className={[
+                                  "w-[36px] h-[36px] rounded-full border text-c2",
+                                  isDisabled
+                                    ? "border-border-subtle bg-surface-light-white text-text-subtlest opacity-40 cursor-not-allowed"
+                                    : selected
+                                      ? "border-border-primary bg-surface-light-primary-light text-text-primary"
+                                      : "border-border-subtle bg-surface-light-white text-text-subtler",
+                                ].join(" ")}
                               >
                                 {label}
                               </button>
@@ -530,17 +565,33 @@ const Reserve2 = ({
                         </p>
                         <button
                           type="button"
-                          className="w-full h-[48px] bg-surface-light-white rounded-[12px] p-[12px] pl-[16px] flex items-center justify-between text-b1 text-text-subtle"
+                          className="w-full bg-surface-light-white rounded-[12px] p-[12px] pl-[16px] flex items-center justify-between text-b1 text-text-subtle"
                           onClick={() => setOpenMonthlyCalendar(true)}
                         >
-                          <span className="truncate">
-                            {selectedDates.length > 0
-                              ? selectedDates
-                                .map((dayStr) => `${dayStr}일`)
-                                .join(", ")
-                              : "날짜를 선택해주세요"}
-                          </span>
-                          <span className="text-c2 text-text-subtler">
+                          <div className="text-left">
+                            {selectedDates.length > 0 ? (
+                              <div className="flex flex-wrap gap-x-[4px]">
+                                {selectedDates.map((dayStr, idx) => {
+                                  const isLast = idx === selectedDates.length - 1;
+                                  const label = isLast ? `${dayStr}일` : `${dayStr}일,`;
+                                  return (
+                                    <span
+                                      key={dayStr}
+                                      className="inline-block"
+                                    >
+                                      {label}
+                                    </span>
+                                  );
+                                })}
+                              </div>
+                            ) : (
+                              <span className="text-b1 text-text-subtle">
+                                날짜를 선택해주세요
+                              </span>
+                            )}
+                          </div>
+
+                          <span className="ml-[8px] text-c2 text-text-subtler shrink-0">
                             <img src={down} alt="선택" />
                           </span>
                         </button>

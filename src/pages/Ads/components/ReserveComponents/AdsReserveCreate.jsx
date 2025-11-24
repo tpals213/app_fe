@@ -240,10 +240,9 @@ const AdsReserveCreate = () => {
             headers: { "Content-Type": "application/json" },
           }
         );
-        alert("예약이 저장되었습니다.");
       }
 
-      navigate("/ads/main", { state: { tab: "reserve" } });
+      navigate("/ads/main", { state: { tab: "reserve", toast: "생성되었습니다." } });
     } catch (err) {
       console.error("예약 저장/수정 실패:", err);
       alert("예약 저장에 실패했습니다.");
