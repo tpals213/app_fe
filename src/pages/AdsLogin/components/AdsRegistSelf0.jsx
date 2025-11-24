@@ -48,31 +48,63 @@ export default function AdsRegistSelf0({ onBack, onNext }) {
                     setLoading(true);
                     setError("");
 
-                    const { data } = await axios.post(
-                        DECRYPT_API,
-                        {
-                            svc_tkn: svcTkn,
-                            enc_key: enc.enc_key,
-                            enc_algo_cd: enc.enc_algo_cd, // 1331(AES)
-                            enc_iv: enc.enc_iv,
-                        },
-                        { headers: { "Content-Type": "application/json" }, withCredentials: true }
-                    );
+                    (async () => {
+                        try {
+                            setPhase("decrypting");
+                            setLoading(true);
+                            setError("");
 
-                    // data.user 등 복호화 평문 정보 사용해서 회원 처리/세션 처리 등 필요한 후속 로직 수행
-                    // 예) await axios.post('/api/signup-or-login', { user: data.user })
+                            const { data } = await axios.post(
+                                DECRYPT_API,
+                                {
+                                    svc_tkn: svcTkn,
+                                    enc_key: enc.enc_key,
+                                    enc_algo_cd: enc.enc_algo_cd, // 1331(AES)
+                                    enc_iv: enc.enc_iv,
+                                },
+                                { headers: { "Content-Type": "application/json" }, withCredentials: true }
+                            );
 
-                    // ✅ 한 번만 처리
+                            // ✅ 1) rsp_cd 체크 (프론트 방어)
+                            if (data.rsp_cd !== "B000") {
+                                setPhase("init");
+                                setError(data.rsp_msg || "본인인증에 실패했습니다. 다시 시도해 주세요.");
+                                setLoading(false);
+                                return; // 🔥 여기서 끝 → step=4로 가지 않음
+                            }
 
-                    // ✅ svc_tkn 제거 + step=4로 이동(부모 라우터가 해당 스텝 렌더)
-                    const next = new URL(window.location.href);
-                    next.searchParams.delete('svc_tkn');
-                    next.searchParams.delete('SVC_TKN');
-                    next.searchParams.set('step', '4');
-                    // 한 번만 처리 플래그
-                    sessionStorage.setItem("kcb_done", "1");
-                    // 이동(하드 네비게이션로 부모 단계도 정확히 갱신)
-                    window.location.replace(next.toString());
+                            // ✅ 2) 여기까지 왔으면 진짜 성공
+                            // data.user 등으로 회원 처리 / 세션 처리
+                            // await axios.post('/api/signup-or-login', { user: data.user });
+
+                            setPhase("done");
+
+                            // ✅ svc_tkn 제거 + step=4로 이동
+                            const next = new URL(window.location.href);
+                            next.searchParams.delete("svc_tkn");
+                            next.searchParams.delete("SVC_TKN");
+                            next.searchParams.set("step", "4");
+
+                            sessionStorage.setItem("kcb_done", "1");
+                            window.location.replace(next.toString());
+                        } catch (e) {
+                            // ✅ 3) 백엔드에서 400 던지면 여기로 떨어짐
+                            const detail = e?.response?.data?.detail;
+                            const msg =
+                                (typeof detail === "string"
+                                    ? detail
+                                    : detail?.rsp_msg) ||
+                                e?.message ||
+                                "복호화 중 오류가 발생했습니다.";
+
+                            setError(msg);
+                            setLoading(false);
+                        } finally {
+                            // ✅ 사용한 키는 제거
+                            sessionStorage.removeItem("kcb_enc");
+                        }
+                    })();
+
                 } catch (e) {
                     const msg = e?.response?.data?.detail || e?.message || "복호화 중 오류가 발생했습니다.";
                     setError(msg);
