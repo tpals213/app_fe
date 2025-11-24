@@ -178,7 +178,7 @@ const AdsRegistStep1 = ({ isOK, onNext, session, isAuthed, loading, error }) => 
             <div className="sticky bottom-0 left-0 right-0 bg-white/90 backdrop-blur px-6 py-4 border-t">
                 <button
                     onClick={onNext}
-                    // disabled={!isOK}
+                    disabled={!isOK}
                     className={`w-full py-3 rounded-lg text-[clamp(14px,4.2vw,16px)] font-semibold
          ${isOK ? "bg-[#7864F9] text-white hover:bg-[#6750e0]" : "bg-gray-300 text-white cursor-not-allowed"}`}
                 >
