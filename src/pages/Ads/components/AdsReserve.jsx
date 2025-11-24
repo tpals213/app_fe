@@ -1,6 +1,6 @@
 // src/pages/Ads/Reserve/AdsReserve.jsx
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
 import "../../../styles/scroll.css";
 import { HeaderIconL } from "../../../assets/components/HeaderGroup";
@@ -12,12 +12,20 @@ import swap from "../../../assets/icons/Arrow/swap.svg";
 import ReserveCard from "../../../assets/components/ReserveGroup";
 import Popup from "../../../assets/components/PopupGroup";
 import { useToast } from "../../../assets/components/ToastGroup";
+import error from "../../../assets/icons/error.svg";
 
 const TAB_CONFIG = [
     { key: "running", label: "예약 실행 중" },
     { key: "waiting", label: "예약 대기 중" },
     { key: "expired", label: "예약 만료" },
 ];
+
+// 탭별 빈 상태 문구
+const EMPTY_TEXT = {
+    running: "예약 실행 중인 목록이 없어요",
+    waiting: "예약 대기 중인 목록이 없어요",
+    expired: "예약 만료된 목록이 없어요",
+};
 
 // KST 기준으로 Date 만들기
 const toKstDate = (value) => {
@@ -59,26 +67,32 @@ const formatYmdToDot = (dateStr) => {
 
 const AdsReserve = () => {
     const [reserveList, setReserveList] = useState([]);
-    const [openDelete, setOpenDelete] = React.useState(false);
+
+    // 삭제 팝업 상태
+    const [openDelete, setOpenDelete] = useState(false);
     const [deleteTarget, setDeleteTarget] = useState(null);
+
+    // 월 범위 상태 (최초/마지막)
+    const [minMonth, setMinMonth] = useState(null);
+    const [maxMonth, setMaxMonth] = useState(null);
 
     const userId = localStorage.getItem("user_id");
 
     const navigate = useNavigate();
-    const { showToast } = useToast?.() || {};
+    const location = useLocation();
+    const { showToast } = useToast();
 
     const onCreate = () => {
         navigate("/ads/reserve/create");
     };
 
     const handleEdit = (item) => {
-        // ✅ AdsReserveUpdate 페이지로 이동 + initialData 전달
         navigate("/ads/reserve/update", {
             state: { initialData: item },
         });
     };
 
-
+    // 삭제
     const handleOpenDeletePopup = (item) => {
         setDeleteTarget(item);
         setOpenDelete(true);
@@ -108,7 +122,10 @@ const AdsReserve = () => {
             );
 
             // 삭제 성공 토스트
-            showToast("삭제되었습니다.", { placement: "bottom", bottomOffset: "68px" });
+            showToast("삭제되었습니다.", {
+                placement: "bottom",
+                bottomOffset: "68px",
+            });
         } catch (err) {
             console.error("예약 삭제 실패:", err);
             alert("예약 삭제에 실패했습니다.");
@@ -116,6 +133,18 @@ const AdsReserve = () => {
             handleCloseDeletePopup();
         }
     };
+
+    // 생성/수정 완료 후 리다이렉트되었을 때 토스트 처리
+    useEffect(() => {
+        if (location.state && location.state.toast) {
+            showToast(location.state.toast, {
+                placement: "bottom",
+                bottomOffset: "68px",
+            });
+
+            navigate(location.pathname, { replace: true, state: {} });
+        }
+    }, [location, navigate, showToast]);
 
     // 탭 / 정렬 / 월 상태
     const [activeTab, setActiveTab] = useState("running"); // running | waiting | expired
@@ -200,6 +229,30 @@ const AdsReserve = () => {
                 }));
 
                 setReserveList(parsedList);
+
+                // ✅ minMonth / maxMonth 계산 (created_at 기준)
+                if (parsedList.length > 0) {
+                    const monthList = parsedList.map((item) => {
+                        const d = new Date(item.created_at);
+                        return new Date(d.getFullYear(), d.getMonth(), 1);
+                    });
+                    const times = monthList.map((m) => m.getTime());
+                    const min = new Date(Math.min(...times));
+                    const max = new Date(Math.max(...times));
+
+                    setMinMonth(min);
+                    setMaxMonth(max);
+
+                    // 현재 월이 범위를 벗어나 있으면 안쪽으로 보정
+                    setCurrentMonth((prev) => {
+                        if (prev.getTime() < min.getTime()) return min;
+                        if (prev.getTime() > max.getTime()) return max;
+                        return prev;
+                    });
+                } else {
+                    setMinMonth(null);
+                    setMaxMonth(null);
+                }
             } catch (error) {
                 console.error("예약 리스트 조회 중 오류:", error);
             }
@@ -210,15 +263,29 @@ const AdsReserve = () => {
 
     // 월 이동 / 정렬 토글
     const handlePrevMonth = () => {
+        if (!minMonth) return;
+        const isAtMin =
+            currentMonth.getFullYear() === minMonth.getFullYear() &&
+            currentMonth.getMonth() === minMonth.getMonth();
+        if (isAtMin) return;
+
         setCurrentMonth(
             (prev) => new Date(prev.getFullYear(), prev.getMonth() - 1, 1)
         );
     };
+
     const handleNextMonth = () => {
+        if (!maxMonth) return;
+        const isAtMax =
+            currentMonth.getFullYear() === maxMonth.getFullYear() &&
+            currentMonth.getMonth() === maxMonth.getMonth();
+        if (isAtMax) return;
+
         setCurrentMonth(
             (prev) => new Date(prev.getFullYear(), prev.getMonth() + 1, 1)
         );
     };
+
     const toggleSortOrder = () => {
         setSortOrder((prev) => (prev === "desc" ? "asc" : "desc"));
     };
@@ -226,6 +293,17 @@ const AdsReserve = () => {
     const currentMonthLabel = `${currentMonth.getFullYear()}년 ${String(
         currentMonth.getMonth() + 1
     ).padStart(2, "0")}월`;
+
+    // ✅ 월 이동 가능 여부
+    let canGoPrevMonth = false;
+    let canGoNextMonth = false;
+    if (minMonth && maxMonth) {
+        const curKey = currentMonth.getFullYear() * 12 + currentMonth.getMonth();
+        const minKey = minMonth.getFullYear() * 12 + minMonth.getMonth();
+        const maxKey = maxMonth.getFullYear() * 12 + maxMonth.getMonth();
+        canGoPrevMonth = curKey > minKey;
+        canGoNextMonth = curKey < maxKey;
+    }
 
     // 탭 + 월 + 정렬 적용한 리스트
     const filteredList = (() => {
@@ -254,17 +332,14 @@ const AdsReserve = () => {
     }, {});
 
     const groupedEntries = Object.entries(groupedByDay); // [ [dateLabel, items[]], ... ]
+    const hasData = groupedEntries.length > 0; // ✅ 리스트 데이터 존재 여부
 
     return (
         <div>
-            <div ref={headerRef} className="fixed top-0 left-0 right-0 z-10">
+            <div ref={headerRef} className="fixed top-0 left-0 right-0 z-10 bg-bg-white">
                 <HeaderIconL title="업로드 예약" />
-            </div>
 
-            <div
-                className="w-full overflow-auto scrollbar-none"
-                style={{ paddingTop: headerSpace }}
-            >
+
                 {/* 상단 안내 */}
                 <div className="p-[16px] text-text-default">
                     <h2 className="text-t2 pb-[8px]">업로드를 잊지 않도록 도와드려요.</h2>
@@ -302,20 +377,31 @@ const AdsReserve = () => {
                         );
                     })}
                 </div>
+            </div>
 
+            <div
+                className="w-full overflow-auto scrollbar-none"
+                style={{ paddingTop: headerSpace }}
+            >
                 {/* 리스트 & 월/정렬 컨트롤 */}
                 <div className="p-[16px] space-y-[24px]">
                     {/* 월 이동 + 정렬 토글 */}
                     <div className="flex items-center justify-between">
                         <div className="flex items-center text-t3 text-text-subtle gap-[8px]">
-                            <button type="button" onClick={handlePrevMonth}>
+                            <button
+                                type="button"
+                                onClick={canGoPrevMonth ? handlePrevMonth : undefined}
+                                disabled={!canGoPrevMonth}
+                                className={!canGoPrevMonth ? "opacity-30 cursor-default" : ""}
+                            >
                                 <img src={left} alt="" className="w-[24px] h-[24px]" />
                             </button>
                             <span>{currentMonthLabel}</span>
                             <button
                                 type="button"
-                                onClick={handleNextMonth}
-                                className="text-b2 text-text-subtler"
+                                onClick={canGoNextMonth ? handleNextMonth : undefined}
+                                disabled={!canGoNextMonth}
+                                className={!canGoNextMonth ? "opacity-30 cursor-default" : ""}
                             >
                                 <img src={right} alt="" className="w-[24px] h-[24px]" />
                             </button>
@@ -323,8 +409,10 @@ const AdsReserve = () => {
 
                         <button
                             type="button"
-                            onClick={toggleSortOrder}
-                            className="text-b1 text-text-subtle flex"
+                            onClick={hasData ? toggleSortOrder : undefined}
+                            disabled={!hasData}
+                            className={`text-b1 flex items-center ${hasData ? "text-text-subtle" : "text-text-disabled"
+                                }`}
                         >
                             {sortOrder === "desc" ? "최신순" : "오래된순"}
                             <img src={swap} alt="" className="w-[24px] h-[24px]" />
@@ -332,16 +420,26 @@ const AdsReserve = () => {
                     </div>
 
                     {/* 월/탭/정렬 적용된 목록 */}
-                    <div className="space-y-4">
-                        {groupedEntries.length === 0 ? (
-                            <p className="text-b2 text-text-subtler flex justify-center items-center">
-                                예약 실행 중인 목록이 없어요
-                            </p>
+                    <div className="space-y-[24px]">
+                        {!hasData ? (
+                            // 데이터 없을 때: 가운데 정렬
+                            <div className="flex flex-col items-center justify-center py-[24px] gap-[16px]">
+                                <img
+                                    src={error}
+                                    alt="데이터 없음"
+                                    className="h-[48px]"
+                                />
+                                <p className="text-b2 text-text-subtler">
+                                    {EMPTY_TEXT[activeTab] || "목록이 없어요"}
+                                </p>
+                            </div>
                         ) : (
                             groupedEntries.map(([dateLabel, items]) => (
                                 <div key={dateLabel} className="space-y-[12px]">
                                     {/* 날짜 헤더 (예: 2025.11.17) */}
-                                    <p className="text-b1 text-text-subtle">{dateLabel}</p>
+                                    <p className="text-b1 text-text-subtle pb-[4px]">
+                                        {dateLabel}
+                                    </p>
 
                                     {items.map((item) => (
                                         <ReserveCard
@@ -369,17 +467,14 @@ const AdsReserve = () => {
                 onClose={handleCloseDeletePopup}
                 title="예약 알림을 삭제하시겠습니까?"
                 subtitle={
-                    deleteTarget
-                        ? `${deleteTarget.title} 알림을 삭제합니다.`
-                        : ""
+                    deleteTarget ? `${deleteTarget.title} 알림을 삭제합니다.` : ""
                 }
-
                 renderButtons={
                     <TwinColumn
-                        topType={"alert"}
-                        topText={"네, 삭제할래요"}
-                        bottomType={"empty"}
-                        bottomText={"아니요"}
+                        topType="alert"
+                        topText="네, 삭제할래요"
+                        bottomType="empty"
+                        bottomText="아니요"
                         onTop={handleConfirmDelete}
                         onBottom={handleCloseDeletePopup}
                     />

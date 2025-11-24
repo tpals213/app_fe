@@ -233,8 +233,8 @@ const AdsReserveUpdate = () => {
         payload,
         { headers: { "Content-Type": "application/json" } }
       );
-      alert("예약이 수정되었습니다.");
-      navigate("/ads/main", { state: { tab: "reserve" } });
+
+      navigate("/ads/main", { state: { tab: "reserve", toast: "수정되었습니다." } });
     } catch (err) {
       console.error("예약 수정 실패:", err);
       alert("예약 수정에 실패했습니다.");
@@ -393,11 +393,11 @@ const AdsReserveUpdate = () => {
                   />
                 </div>
                 <div className="flex-1">
-                  <div 
-                  className={`text-text-default ${selected
-                    ? "text-t4"
-                    : "text-b1"
-                  }`}
+                  <div
+                    className={`text-text-default ${selected
+                      ? "text-t4"
+                      : "text-b1"
+                      }`}
                   >{opt.title}</div>
                 </div>
               </button>
