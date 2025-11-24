@@ -1,5 +1,5 @@
 // src/pages/Admin/TestPeriod.jsx
-import React, { useState, useCallback, useEffect } from "react";  // ✅ useEffect 추가
+import React, { useState, useCallback, useEffect, useRef } from "react";
 import { DayPicker } from "react-day-picker";
 import { ko } from "date-fns/locale";
 import "react-day-picker/dist/style.css";
@@ -42,6 +42,8 @@ const TestPeriod = () => {
     // ✅ 한 번이라도 from & to 를 모두 선택했는지 여부
     const [hasRangeEverCompleted, setHasRangeEverCompleted] = useState(false);
     const today = stripTime(new Date());
+
+    const bottomPanelRef = useRef(null);
 
     // from + to 가 모두 채워지는 순간 true 로 고정
     useEffect(() => {
@@ -163,6 +165,16 @@ const TestPeriod = () => {
     const hasFullRange = !!(range.from && range.to);
     const showBottomPanel = hasRangeEverCompleted || hasFullRange;
 
+    // ✅ 시작+종료일이 모두 선택된 순간 알림 반복 영역으로 스크롤
+useEffect(() => {
+    if (hasFullRange && bottomPanelRef.current) {
+        bottomPanelRef.current.scrollIntoView({
+            behavior: "smooth",
+            block: "start",
+        });
+    }
+}, [hasFullRange]);  // from/to가 둘 다 채워진 시점에만
+
     return (
         <div className="min-h-screen bg-neutral-50 flex items-center justify-center">
             <div className="bg-white shadow-lg rounded-2xl p-6 w-full max-w-md">
@@ -224,7 +236,7 @@ const TestPeriod = () => {
 
                 {/* 🔹 알림 반복 영역만 showBottomPanel으로 제어 */}
                 {showBottomPanel && (
-                    <div className={`mt-6 ${!hasFullRange ? "opacity-60" : ""}`}>
+                    <div ref={bottomPanelRef} className={`mt-6 ${!hasFullRange ? "opacity-60" : ""}`}>
                         <div className="mb-1 text-sm font-semibold text-neutral-900">
                             알림 반복
                         </div>
