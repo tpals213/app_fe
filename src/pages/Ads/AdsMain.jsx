@@ -171,15 +171,23 @@ const AdsMain = () => {
                     alert("사업자 번호가 없습니다. 다시 로그인 해주세요.");
                     return;
                 }
+
                 const payload = { store_business_id: store_business_number };
                 const response = await axios.post(
                     `${process.env.REACT_APP_FASTAPI_REPORT_URL}/report/get/store/uuid`,
                     payload,
-                    { headers: { 'Content-Type': 'application/json' } }
+                    { headers: { "Content-Type": "application/json" } }
                 );
+
                 const { uuid } = response.data;
-                const REPORT_PATH = `/wizmarket/report/${encodeURIComponent(uuid)}`;
+
+                // 🔹 여기만 내가 말한 대로 수정
+                const REPORT_PATH = `/report/${encodeURIComponent(uuid)}`;
                 const REPORT_URL = `${process.env.REACT_APP_REPORT}${REPORT_PATH}?uuid=${encodeURIComponent(uuid)}`;
+                // 결과 예:
+                // https://wizmarket.ai/report-view/report/afb1fe84-...?uuid=...
+
+                // 🔹 이 navigate는 그대로 둬야 인앱 페이지(AdsInApp)로 감
                 navigate(`/inapp?url=${encodeURIComponent(REPORT_URL)}`);
             } catch (error) {
                 console.error("리포트 열기 실패:", error);
@@ -189,6 +197,7 @@ const AdsMain = () => {
             setTab(newTab);
         }
     };
+
 
     const renderPage = () => {
         switch (tab) {
