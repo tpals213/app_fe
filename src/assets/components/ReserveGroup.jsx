@@ -110,12 +110,13 @@ const STRAIGHT_TITLE_MAP = STRAIGHT_OPTIONS.reduce((acc, opt) => {
  */
 const ReserveCard = ({
   title = "빈 제목",
-  startDate,
+  // startDate,
   endDate,
   weeklyDays = [],
   monthlyDays = [],
   uploadTimes = [],
   straight,
+  updatedAt,
   onDelete,
   onEdit,
 }) => {
@@ -138,14 +139,14 @@ const ReserveCard = ({
       {/* 제목 */}
       <p className="text-t4">{title}</p>
 
-      {/* 기간 */}
       <div className="space-y-[8px]">
-        <div className="flex gap-[8px]">
+        {/* 기간 */}
+        {/* <div className="flex gap-[8px]">
           <span className="w-[50px] text-c1">기간</span>
           <span className="text-c2">
             {startDate} ~ {endDate}
           </span>
-        </div>
+        </div> */}
 
         {/* 요일 (옵션) */}
         {hasWeekly && (
@@ -189,11 +190,21 @@ const ReserveCard = ({
         {/* 바로가기 텍스트 */}
         {straight && (
           <div className="flex gap-[8px]">
-            <span className="w-[50px] text-c1">바로가기&nbsp;</span>
+            <span className="w-[50px] text-c1">바로가기</span>
             <span className="text-c2">{straightTitle}</span>
           </div>
         )}
+
+        {/* 생성일 */}
+        {updatedAt && (
+          <div className="flex gap-[8px]">
+            <span className="w-[50px] text-c1">생성일</span>
+            <span className="text-c2">{updatedAt}</span>
+          </div>
+        )}
+
       </div>
+
 
       {/* 버튼 영역 */}
       {expired ? (

@@ -6,8 +6,6 @@ import "../../../styles/scroll.css";
 import { HeaderIconL } from "../../../assets/components/HeaderGroup";
 import { useFixedLayout } from "../../../hooks/useFixedLayout";
 import { SingleButton, TwinColumn } from "../../../assets/components/ButtonGroup";
-import left from "../../../assets/icons/Chevron/left_black.svg";
-import right from "../../../assets/icons/Chevron/right_black.svg";
 import swap from "../../../assets/icons/Arrow/swap.svg";
 import ReserveCard from "../../../assets/components/ReserveGroup";
 import Popup from "../../../assets/components/PopupGroup";
@@ -34,21 +32,13 @@ const toKstDate = (value) => {
     return new Date(d.getTime() + 9 * 60 * 60 * 1000);
 };
 
+// ISO / DATETIME → YYYY.MM.DD
 const formatDateOnlyDot = (isoString) => {
     const d = toKstDate(isoString) || new Date();
     const yyyy = d.getFullYear();
     const mm = String(d.getMonth() + 1).padStart(2, "0");
     const dd = String(d.getDate()).padStart(2, "0");
     return `${yyyy}.${mm}.${dd}`;
-};
-
-const isInSameMonth = (isoString, baseMonth) => {
-    const d = toKstDate(isoString);
-    if (!d) return false;
-    return (
-        d.getFullYear() === baseMonth.getFullYear() &&
-        d.getMonth() === baseMonth.getMonth()
-    );
 };
 
 // YYYY-MM-DD / ISO → YYYY.MM.DD
@@ -65,16 +55,52 @@ const formatYmdToDot = (dateStr) => {
     return `${yyyy}.${mm}.${dd}`;
 };
 
+// 시작/종료일을 한 줄 텍스트로
+const formatPeriodLabel = (start, end) => {
+    const startLabel = formatYmdToDot(start);
+    const endLabel = formatYmdToDot(end);
+    if (startLabel === endLabel) return startLabel;
+    return `${startLabel} ~ ${endLabel}`;
+};
+
+// 탭 + 정렬방향에 따른 라벨 (둘 다 표시하되, 하나만 강조)
+const getSortLabels = (tab, sortOrder) => {
+    // 공통 기본값
+    let first = "";
+    let second = "";
+    let activeIsFirst = true;
+
+    if (tab === "running") {
+        // 예약 실행 중 : 최근 실행일 | 이전 실행일
+        first = "최근 실행일";
+        second = "이전 실행일";
+        activeIsFirst = sortOrder === "desc"; // desc = 최근 실행일
+    } else if (tab === "waiting") {
+        // 예약 대기 중 : 빠른 예정일 | 늦은 예정일
+        first = "빠른 예정일";
+        second = "늦은 예정일";
+        activeIsFirst = sortOrder === "asc"; // asc = 빠른 예정일
+    } else if (tab === "expired") {
+        // 예약 만료 : 최근 만료일 | 이전 만료일
+        first = "최근 만료일";
+        second = "이전 만료일";
+        activeIsFirst = sortOrder === "desc"; // desc = 최근 만료일
+    } else {
+        first = "최근";
+        second = "이전";
+        activeIsFirst = sortOrder === "desc";
+    }
+
+    return { first, second, activeIsFirst };
+};
+
+
 const AdsReserve = () => {
     const [reserveList, setReserveList] = useState([]);
 
     // 삭제 팝업 상태
     const [openDelete, setOpenDelete] = useState(false);
     const [deleteTarget, setDeleteTarget] = useState(null);
-
-    // 월 범위 상태 (최초/마지막)
-    const [minMonth, setMinMonth] = useState(null);
-    const [maxMonth, setMaxMonth] = useState(null);
 
     const userId = localStorage.getItem("user_id");
 
@@ -146,13 +172,21 @@ const AdsReserve = () => {
         }
     }, [location, navigate, showToast]);
 
-    // 탭 / 정렬 / 월 상태
+    // 탭 / 정렬 상태
     const [activeTab, setActiveTab] = useState("running"); // running | waiting | expired
-    const [sortOrder, setSortOrder] = useState("desc"); // desc=최신순, asc=오래된순
-    const [currentMonth, setCurrentMonth] = useState(() => {
-        const now = new Date();
-        return new Date(now.getFullYear(), now.getMonth(), 1);
-    });
+    const [sortOrder, setSortOrder] = useState("desc"); // desc=시작일 최근순, asc=시작일 오래된순
+
+    // 탭 바뀔 때 기본 정렬 방향 세팅
+    useEffect(() => {
+        // 요구사항:
+        // - 실행 중, 만료 : 시작일 최근순
+        // - 대기 중 : 시작일 빠른순
+        if (activeTab === "waiting") {
+            setSortOrder("asc");
+        } else {
+            setSortOrder("desc");
+        }
+    }, [activeTab]);
 
     // 상단 고정
     const { headerRef, headerSpace } = useFixedLayout();
@@ -229,30 +263,6 @@ const AdsReserve = () => {
                 }));
 
                 setReserveList(parsedList);
-
-                // ✅ minMonth / maxMonth 계산 (created_at 기준)
-                if (parsedList.length > 0) {
-                    const monthList = parsedList.map((item) => {
-                        const d = new Date(item.created_at);
-                        return new Date(d.getFullYear(), d.getMonth(), 1);
-                    });
-                    const times = monthList.map((m) => m.getTime());
-                    const min = new Date(Math.min(...times));
-                    const max = new Date(Math.max(...times));
-
-                    setMinMonth(min);
-                    setMaxMonth(max);
-
-                    // 현재 월이 범위를 벗어나 있으면 안쪽으로 보정
-                    setCurrentMonth((prev) => {
-                        if (prev.getTime() < min.getTime()) return min;
-                        if (prev.getTime() > max.getTime()) return max;
-                        return prev;
-                    });
-                } else {
-                    setMinMonth(null);
-                    setMaxMonth(null);
-                }
             } catch (error) {
                 console.error("예약 리스트 조회 중 오류:", error);
             }
@@ -261,84 +271,50 @@ const AdsReserve = () => {
         sendGenerateRequest();
     }, [userId]);
 
-    // 월 이동 / 정렬 토글
-    const handlePrevMonth = () => {
-        if (!minMonth) return;
-        const isAtMin =
-            currentMonth.getFullYear() === minMonth.getFullYear() &&
-            currentMonth.getMonth() === minMonth.getMonth();
-        if (isAtMin) return;
-
-        setCurrentMonth(
-            (prev) => new Date(prev.getFullYear(), prev.getMonth() - 1, 1)
-        );
-    };
-
-    const handleNextMonth = () => {
-        if (!maxMonth) return;
-        const isAtMax =
-            currentMonth.getFullYear() === maxMonth.getFullYear() &&
-            currentMonth.getMonth() === maxMonth.getMonth();
-        if (isAtMax) return;
-
-        setCurrentMonth(
-            (prev) => new Date(prev.getFullYear(), prev.getMonth() + 1, 1)
-        );
-    };
-
     const toggleSortOrder = () => {
         setSortOrder((prev) => (prev === "desc" ? "asc" : "desc"));
     };
 
-    const currentMonthLabel = `${currentMonth.getFullYear()}년 ${String(
-        currentMonth.getMonth() + 1
-    ).padStart(2, "0")}월`;
-
-    // ✅ 월 이동 가능 여부
-    let canGoPrevMonth = false;
-    let canGoNextMonth = false;
-    if (minMonth && maxMonth) {
-        const curKey = currentMonth.getFullYear() * 12 + currentMonth.getMonth();
-        const minKey = minMonth.getFullYear() * 12 + minMonth.getMonth();
-        const maxKey = maxMonth.getFullYear() * 12 + maxMonth.getMonth();
-        canGoPrevMonth = curKey > minKey;
-        canGoNextMonth = curKey < maxKey;
-    }
-
-    // 탭 + 월 + 정렬 적용한 리스트
+    // 탭 + 정렬 적용한 리스트 (start_date 기준)
     const filteredList = (() => {
         const copied = [...reserveList];
-        const byTabAndMonth = copied.filter(
-            (item) =>
-                classifyReserve(item) === activeTab &&
-                isInSameMonth(item.created_at, currentMonth)
+        const byTab = copied.filter(
+            (item) => classifyReserve(item) === activeTab
         );
 
-        byTabAndMonth.sort((a, b) => {
-            const da = new Date(a.created_at).getTime();
-            const db = new Date(b.created_at).getTime();
+        byTab.sort((a, b) => {
+            const da = new Date(
+                a.start_date.includes("T") ? a.start_date : `${a.start_date}T00:00:00`
+            ).getTime();
+            const db = new Date(
+                b.start_date.includes("T") ? b.start_date : `${b.start_date}T00:00:00`
+            ).getTime();
             return sortOrder === "desc" ? db - da : da - db;
         });
 
-        return byTabAndMonth;
+        return byTab;
     })();
 
-    // 날짜별(YYYY.MM.DD) 그룹
-    const groupedByDay = filteredList.reduce((acc, item) => {
-        const key = formatDateOnlyDot(item.created_at);
-        if (!acc[key]) acc[key] = [];
-        acc[key].push(item);
+    // 반복 기간(start_date + end_date) 기준 그룹핑
+    const groupedByPeriod = filteredList.reduce((acc, item) => {
+        const key = `${item.start_date}__${item.end_date}`;
+        if (!acc[key]) {
+            acc[key] = {
+                periodLabel: formatPeriodLabel(item.start_date, item.end_date),
+                items: [],
+            };
+        }
+        acc[key].items.push(item);
         return acc;
     }, {});
 
-    const groupedEntries = Object.entries(groupedByDay); // [ [dateLabel, items[]], ... ]
-    const hasData = groupedEntries.length > 0; // ✅ 리스트 데이터 존재 여부
+    const groupedEntries = Object.entries(groupedByPeriod);
+    const hasData = groupedEntries.length > 0;
 
     return (
         <div>
             <div ref={headerRef} className="fixed top-0 left-0 right-0 z-10 bg-bg-white">
                 <HeaderIconL title="업로드 예약" />
-
 
                 {/* 상단 안내 */}
                 <div className="p-[16px] text-text-default">
@@ -383,65 +359,65 @@ const AdsReserve = () => {
                 className="w-full overflow-auto scrollbar-none"
                 style={{ paddingTop: headerSpace }}
             >
-                {/* 리스트 & 월/정렬 컨트롤 */}
+                {/* 리스트 & 정렬 컨트롤 */}
                 <div className="p-[16px] space-y-[24px]">
-                    {/* 월 이동 + 정렬 토글 */}
-                    <div className="flex items-center justify-between">
-                        <div className="flex items-center text-t3 text-text-subtle gap-[8px]">
-                            <button
-                                type="button"
-                                onClick={canGoPrevMonth ? handlePrevMonth : undefined}
-                                disabled={!canGoPrevMonth}
-                                className={!canGoPrevMonth ? "opacity-30 cursor-default" : ""}
-                            >
-                                <img src={left} alt="" className="w-[24px] h-[24px]" />
-                            </button>
-                            <span>{currentMonthLabel}</span>
-                            <button
-                                type="button"
-                                onClick={canGoNextMonth ? handleNextMonth : undefined}
-                                disabled={!canGoNextMonth}
-                                className={!canGoNextMonth ? "opacity-30 cursor-default" : ""}
-                            >
-                                <img src={right} alt="" className="w-[24px] h-[24px]" />
-                            </button>
-                        </div>
+                    {/* 정렬 토글 (탭별 라벨) */}
+                    <div className="flex items-center justify-end">
+                        {(() => {
+                            const { first, second, activeIsFirst } = getSortLabels(activeTab, sortOrder);
+                            const baseClass = hasData ? "text-b1 flex items-center gap-[4px]" : "text-b1 flex items-center gap-[4px] text-text-disabled";
 
-                        <button
-                            type="button"
-                            onClick={hasData ? toggleSortOrder : undefined}
-                            disabled={!hasData}
-                            className={`text-b1 flex items-center ${hasData ? "text-text-subtle" : "text-text-disabled"
-                                }`}
-                        >
-                            {sortOrder === "desc" ? "최신순" : "오래된순"}
-                            <img src={swap} alt="" className="h-[32px]" />
-                        </button>
+                            return (
+                                <button
+                                    type="button"
+                                    onClick={hasData ? toggleSortOrder : undefined}
+                                    disabled={!hasData}
+                                    className={baseClass}
+                                >
+                                    <span
+                                        className={
+                                            activeIsFirst
+                                                ? "font-semibold text-text-primary"
+                                                : "text-text-subtler"
+                                        }
+                                    >
+                                        {first}
+                                    </span>
+                                    <span className="text-c2 text-text-subtle">|</span>
+                                    <span
+                                        className={
+                                            !activeIsFirst
+                                                ? "font-semibold text-text-primary"
+                                                : "text-text-subtler"
+                                        }
+                                    >
+                                        {second}
+                                    </span>
+                                </button>
+                            );
+                        })()}
                     </div>
 
-                    {/* 월/탭/정렬 적용된 목록 */}
+
+                    {/* 탭/정렬 적용된 목록 */}
                     <div className="space-y-[24px]">
                         {!hasData ? (
                             // 데이터 없을 때: 가운데 정렬
                             <div className="flex flex-col items-center justify-center py-[24px] gap-[16px]">
-                                <img
-                                    src={error}
-                                    alt="데이터 없음"
-                                    className="h-[48px]"
-                                />
+                                <img src={error} alt="데이터 없음" className="h-[48px]" />
                                 <p className="text-b2 text-text-subtler">
                                     {EMPTY_TEXT[activeTab] || "목록이 없어요"}
                                 </p>
                             </div>
                         ) : (
-                            groupedEntries.map(([dateLabel, items]) => (
-                                <div key={dateLabel} className="space-y-[12px]">
-                                    {/* 날짜 헤더 (예: 2025.11.17) */}
+                            groupedEntries.map(([periodKey, group]) => (
+                                <div key={periodKey} className="space-y-[12px]">
+                                    {/* 기간 헤더 (예: 2025.11.24 또는 2025.11.24 ~ 2025.11.27) */}
                                     <p className="text-b1 text-text-subtle pb-[4px]">
-                                        {dateLabel}
+                                        {group.periodLabel}
                                     </p>
 
-                                    {items.map((item) => (
+                                    {group.items.map((item) => (
                                         <ReserveCard
                                             key={item.reserve_id}
                                             title={item.title}
@@ -451,6 +427,10 @@ const AdsReserve = () => {
                                             monthlyDays={item.monthly_days || []}
                                             uploadTimes={item.upload_times || []}
                                             straight={item.straight}
+                                            // ✅ updated_at(없으면 created_at) 날짜만 잘라서 전달
+                                            updatedAt={formatDateOnlyDot(
+                                                item.updated_at || item.created_at
+                                            )}
                                             onDelete={() => handleOpenDeletePopup(item)}
                                             onEdit={() => handleEdit(item)}
                                         />
