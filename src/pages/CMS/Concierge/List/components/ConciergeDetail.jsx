@@ -123,33 +123,90 @@ const ConciergeDetail = () => {
 
 
 
-    // 승인
+    // 승인 or 수정
     const handleApproveSelected = async () => {
         if (!detail) return;
 
-        // 🔹 업종 3가지 모두 선택 안 되어 있으면 막기 (플레이스홀더 포함)
-        if (!hasAllCategoriesSelected) {
+        // 아직 미승인 상태인데 업종 3개 안 고른 경우만 막기
+        if (!isApprovedStatus && !hasAllCategoriesSelected) {
             setUpdateError("업종(대분류, 중분류, 소분류)을 모두 선택해야 회원 승인할 수 있습니다.");
             return;
         }
-        console.log(mainCategory)
 
         try {
             setUpdateLoading(true);
             setUpdateError("");
-            // TODO: 승인 / 수정 API 호출
-            alert("회원 승인/수정 API 연결 필요");
+
+            const formData = new FormData();
+
+            const statusValue = !isApprovedStatus
+                ? "APPROVED"
+                : (detail.status || "APPROVED");
+
+            formData.append("status", statusValue);
+
+            // 공통 기본 정보
+            formData.append("store_name", detail.store_name || "");
+            formData.append("road_name", detail.road_name || "");
+            formData.append("user_name", userName || "");
+            formData.append("phone", userPhone || "");
+            formData.append("memo", memo || "");
+            formData.append("menu_1", menu1 || "");
+            formData.append("menu_2", menu2 || "");
+            formData.append("menu_3", menu3 || "");
+
+            // 🔹 업종 코드
+            if (!isApprovedStatus) {
+                // 승인 전 → 지금 화면에서 선택한 값 전송
+                formData.append("main_category_code", mainCategory || "");
+                formData.append("sub_category_code", subCategory || "");
+                formData.append("detail_category_code", detailCategory || "");
+            } else {
+                // 승인 후 → detail 에 있던 값 유지 (백엔드에서 업종 수정 금지 컨셉)
+                formData.append("main_category_code", detail.main_category_code || "");
+                formData.append("sub_category_code", detail.sub_category_code || "");
+                formData.append("detail_category_code", detail.detail_category_code || "");
+            }
+
+            // 삭제할 기존 파일 ID
+            removedFileIds.forEach((fid) => {
+                formData.append("removed_file_ids", String(fid));
+            });
+
+            // 새로 업로드한 이미지들
+            newImages.forEach((img) => {
+                formData.append("new_files", img.file);
+            });
+
+            // 🔹 엔드포인트 분기
+            const base = process.env.REACT_APP_FASTAPI_ADS_URL;
+            const url = !isApprovedStatus
+                ? `${base}/concierge/approve/${id}` // 최초 승인
+                : `${base}/concierge/update/${id}`; // 이후 수정
+
+            await axios.post(url, formData, {
+                headers: { "Content-Type": "multipart/form-data" },
+            });
+
+            alert(
+                isApprovedStatus
+                    ? "수정이 완료되었습니다."
+                    : "회원 승인 및 정보 저장이 완료되었습니다."
+            );
+            navigate(-1);
         } catch (err) {
             console.error("[approve concierge] error:", err);
             setUpdateError(
                 err?.response?.data?.detail ||
                 err?.response?.data?.message ||
-                "승인 처리 중 오류가 발생했습니다."
+                "승인/수정 처리 중 오류가 발생했습니다."
             );
         } finally {
             setUpdateLoading(false);
         }
     };
+
+
 
 
 
@@ -368,17 +425,17 @@ const ConciergeDetail = () => {
                                     {/* 4행: 메모 (전체 사용) */}
                                     <div className="flex w-full py-2 items-center">
                                         <div className="w-32 h-9 flex items-center px-3 bg-[#F9FAFB] text-xs text-[#8B8B8B]">
-                                                메모
-                                            </div>
-                                            <div className="flex-1 h-9 flex items-center bg-white border border-neutral-200 rounded-md">
-                                                <input
-                                                    type="text"
-                                                    value={memo}
-                                                    onChange={(e) => setMemo(e.target.value)}
-                                                    placeholder="-"
-                                                    className="w-full h-full px-3 text-sm text-black bg-transparent outline-none"
-                                                />
-                                            </div>
+                                            메모
+                                        </div>
+                                        <div className="flex-1 h-9 flex items-center bg-white border border-neutral-200 rounded-md">
+                                            <input
+                                                type="text"
+                                                value={memo}
+                                                onChange={(e) => setMemo(e.target.value)}
+                                                placeholder="-"
+                                                className="w-full h-full px-3 text-sm text-black bg-transparent outline-none"
+                                            />
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -445,8 +502,6 @@ const ConciergeDetail = () => {
                                         </div>
                                         <div className="w-1/2" />
                                     </div>
-
-                                    {/* 주요 메뉴 1, 2, 3 */}
                                     {/* 주요 메뉴 1, 2, 3 */}
                                     <div className="flex w-full py-2">
                                         {/* 왼쪽 큰 라벨 */}
