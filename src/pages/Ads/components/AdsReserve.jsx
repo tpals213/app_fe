@@ -5,11 +5,13 @@ import axios from "axios";
 import "../../../styles/scroll.css";
 import { HeaderIconL } from "../../../assets/components/HeaderGroup";
 import { useFixedLayout } from "../../../hooks/useFixedLayout";
-import { SingleButton } from "../../../assets/components/ButtonGroup";
+import { SingleButton, TwinColumn } from "../../../assets/components/ButtonGroup";
 import left from "../../../assets/icons/Chevron/left_black.svg";
 import right from "../../../assets/icons/Chevron/right_black.svg";
 import swap from "../../../assets/icons/Arrow/swap.svg";
 import ReserveCard from "../../../assets/components/ReserveGroup";
+import Popup from "../../../assets/components/PopupGroup";
+import { useToast } from "../../../assets/components/ToastGroup";
 
 const TAB_CONFIG = [
     { key: "running", label: "예약 실행 중" },
@@ -57,9 +59,13 @@ const formatYmdToDot = (dateStr) => {
 
 const AdsReserve = () => {
     const [reserveList, setReserveList] = useState([]);
+    const [openDelete, setOpenDelete] = React.useState(false);
+    const [deleteTarget, setDeleteTarget] = useState(null);
+
     const userId = localStorage.getItem("user_id");
 
     const navigate = useNavigate();
+    const { showToast } = useToast?.() || {};
 
     const onCreate = () => {
         navigate("/ads/reserve/create");
@@ -72,7 +78,21 @@ const AdsReserve = () => {
         });
     };
 
-    const handleDelete = async (reserveId) => {
+
+    const handleOpenDeletePopup = (item) => {
+        setDeleteTarget(item);
+        setOpenDelete(true);
+    };
+
+    const handleCloseDeletePopup = () => {
+        setOpenDelete(false);
+        setDeleteTarget(null);
+    };
+
+    const handleConfirmDelete = async () => {
+        if (!deleteTarget) return;
+
+        const reserveId = deleteTarget.reserve_id;
         const payload = { reserve_id: reserveId };
 
         try {
@@ -82,15 +102,18 @@ const AdsReserve = () => {
                 { headers: { "Content-Type": "application/json" } }
             );
 
-            alert("예약이 삭제되었습니다.");
-
             // 로컬 리스트에서 삭제
             setReserveList((prev) =>
                 prev.filter((item) => item.reserve_id !== reserveId)
             );
+
+            // 삭제 성공 토스트
+            showToast("삭제되었습니다.", { placement: "bottom", bottomOffset: "68px" });
         } catch (err) {
             console.error("예약 삭제 실패:", err);
             alert("예약 삭제에 실패했습니다.");
+        } finally {
+            handleCloseDeletePopup();
         }
     };
 
@@ -270,8 +293,8 @@ const AdsReserve = () => {
                                 type="button"
                                 onClick={() => setActiveTab(t.key)}
                                 className={`pb-[8px] border-b-2 flex-1 ${selected
-                                        ? "text-t4 text-text-primary border-border-primary font-semibold"
-                                        : "text-b1 text-text-subtler border-transparent"
+                                    ? "text-t4 text-text-primary border-border-primary font-semibold"
+                                    : "text-b1 text-text-subtler border-transparent"
                                     }`}
                             >
                                 {t.label}
@@ -330,8 +353,8 @@ const AdsReserve = () => {
                                             monthlyDays={item.monthly_days || []}
                                             uploadTimes={item.upload_times || []}
                                             straight={item.straight}
-                                            onDelete={() => handleDelete(item.reserve_id)}
-                                            onEdit={() => handleEdit(item)} // ✅ 여기서 Update 페이지로 이동
+                                            onDelete={() => handleOpenDeletePopup(item)}
+                                            onEdit={() => handleEdit(item)}
                                         />
                                     ))}
                                 </div>
@@ -340,6 +363,28 @@ const AdsReserve = () => {
                     </div>
                 </div>
             </div>
+
+            <Popup
+                isOpen={openDelete}
+                onClose={handleCloseDeletePopup}
+                title="예약 알림을 삭제하시겠습니까?"
+                subtitle={
+                    deleteTarget
+                        ? `${deleteTarget.title} 알림을 삭제합니다.`
+                        : ""
+                }
+
+                renderButtons={
+                    <TwinColumn
+                        topType={"alert"}
+                        topText={"네, 삭제할래요"}
+                        bottomType={"empty"}
+                        bottomText={"아니요"}
+                        onTop={handleConfirmDelete}
+                        onBottom={handleCloseDeletePopup}
+                    />
+                }
+            />
         </div>
     );
 };
