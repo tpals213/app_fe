@@ -209,17 +209,7 @@ const ConciergeList = () => {
                     [row.menu_1, row.menu_2, row.menu_3].filter(Boolean).join(" / ") || "-",
             },
 
-            // 7. 이미지 수
-            {
-                key: "image_count",
-                header: "이미지",
-                type: "number",
-                sortable: false,
-                cellClassName: "text-sm text-neutral-700 align-top",
-                render: (v) => v ?? "-",
-            },
-
-            // 8. 상태
+            // 7. 상태
             {
                 key: "status",
                 header: "상태",
