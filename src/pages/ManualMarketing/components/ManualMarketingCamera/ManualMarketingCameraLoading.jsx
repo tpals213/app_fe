@@ -75,13 +75,13 @@ const ManualMarketingCameraLoading = () => {
         const MIN_DISPLAY_TIME = 3000;
         const remaining = elapsed < MIN_DISPLAY_TIME ? MIN_DISPLAY_TIME - elapsed : 0;
 
-        if (NEED_TOKEN_STYLES.includes(style) && response.status === 200) {
-          try {
-            await deductToken(token);
-          } catch (err) {
-            console.error("토큰 차감 실패: ", err);
-          }
+        // if (NEED_TOKEN_STYLES.includes(style) && response.status === 200) {
+        try {
+          await deductToken(token);
+        } catch (err) {
+          console.error("토큰 차감 실패: ", err);
         }
+        // }
 
         // ✅ 스타일 완료 표시
         timers.push(setTimeout(() => {
@@ -111,28 +111,28 @@ const ManualMarketingCameraLoading = () => {
     };
 
     const tokenRun = async () => {
-      if (NEED_TOKEN_STYLES.includes(style)) {
-        try {
-          const total = await fetchTokenInfo();
-          if (!Number.isFinite(total) || total <= 0) {
-            alert("이용 가능한 토큰이 없습니다. 결제 페이지로 이동합니다.");
-            return navigate("/myticket", { state: { storeBusinessNumber } });
-          }
-
-          await fetchData(timers, fetchData);
-        } catch (err) {
-          console.error("토큰 검사 중 오류:", err);
-          alert("토큰 정보를 불러오는 중 오류가 발생했습니다.");
-          navigate("/myticket", { state: { storeBusinessNumber } });
+      // if (NEED_TOKEN_STYLES.includes(style)) {
+      try {
+        const total = await fetchTokenInfo();
+        if (!Number.isFinite(total) || total <= 0) {
+          alert("이용 가능한 토큰이 없습니다. 결제 페이지로 이동합니다.");
+          return navigate("/myticket", { state: { storeBusinessNumber } });
         }
-      } else {
-        // setIsTokenLoading(true);
-        fetchTokenInfo()
-          .catch(() => { })     // 실패해도 UI는 유지
-        // .finally(() => setIsTokenLoading(false));
 
-        await fetchData(timers, null);
+        await fetchData(timers, fetchData);
+      } catch (err) {
+        console.error("토큰 검사 중 오류:", err);
+        alert("토큰 정보를 불러오는 중 오류가 발생했습니다.");
+        navigate("/myticket", { state: { storeBusinessNumber } });
       }
+      // } else {
+      //   // setIsTokenLoading(true);
+      //   fetchTokenInfo()
+      //     .catch(() => { })     // 실패해도 UI는 유지
+      //   // .finally(() => setIsTokenLoading(false));
+
+      //   await fetchData(timers, null);
+      // }
     };
 
     void tokenRun()
@@ -177,30 +177,30 @@ const ManualMarketingCameraLoading = () => {
           <path d="M10 0C4.5 0 0 4.5 0 10s4.5 10 10 10 10-4.5 10-10S15.5 0 10 0z" />
         </svg>
       </div>
-      {NEED_TOKEN_STYLES.includes(style) ? (
-        <p className="text-center font-bold text-lg pb-2">토큰 1개가 소모됩니다.</p>
-      ) : (
+      {/* {NEED_TOKEN_STYLES.includes(style) ? ( */}
+      <p className="text-center font-bold text-lg pb-2">토큰 1개가 소모됩니다.</p>
+      {/* ) : (
         <p className="text-center font-bold text-lg pb-2">{style}에는 토큰이 소모되지 않습니다.</p>
 
-      )}
+      )} */}
       <div className="text-center text-sm text-gray-500 pb-4">
-        {NEED_TOKEN_STYLES.includes(style) && (
-          <>
-            잔여 토큰
-            <div className="pt-2">
-              <FlipNumbers
-                height={16}
-                width={12}
-                color="#6B21A8"
-                background="transparent"
-                numbers={String(tokenInfo.total)}
-                play
-                duration={1.3}
-                perspective={80}
-              />
-            </div>
-          </>
-        )}
+        {/* {NEED_TOKEN_STYLES.includes(style) && (
+          <> */}
+        잔여 토큰
+        <div className="pt-2">
+          <FlipNumbers
+            height={16}
+            width={12}
+            color="#6B21A8"
+            background="transparent"
+            numbers={String(tokenInfo.total)}
+            play
+            duration={1.3}
+            perspective={80}
+          />
+        </div>
+        {/* </>
+        )} */}
       </div>
       <p className="text-center font-semibold pb-4">조금만 기다려주세요...</p>
       <p className="text-center font-bold text-lg pb-2">내 가게에 딱! 맞는</p>
