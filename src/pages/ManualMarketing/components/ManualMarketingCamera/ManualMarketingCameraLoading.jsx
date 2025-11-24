@@ -6,7 +6,7 @@ import FlipNumbers from "react-flip-numbers";
 // import { loadKakaoSdk } from "../../../../hooks/loadKakaoSdk";
 import useStrictBackBlock from "../../../../bridges/useStrictBackBlock";
 
-const NEED_TOKEN_STYLES = ["배경 AI변경", "배경 AI 변경", "이미지 필터", "필터"];
+// const NEED_TOKEN_STYLES = ["배경 AI변경", "배경 AI 변경", "이미지 필터", "필터"];
 
 const ManualMarketingCameraLoading = () => {
   const location = useLocation();

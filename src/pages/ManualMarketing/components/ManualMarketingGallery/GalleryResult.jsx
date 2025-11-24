@@ -12,8 +12,6 @@ import close from "../../../../assets/icons/System/close.svg"
 import { Chip } from "../../../../assets/components/Chip";
 import SelectOptionButton from "../../../AutoMarketing/components/detailComponents/SelectOptionButton"
 import InstaTextArea from "../../../AutoMarketing/components/detailComponents/InstaTextArea";
-import { SplitRowHalf } from "../../../../assets/components/ButtonGroup";
-import retry from "../../../../assets/icons/System/repeat_primary.svg"
 import { useFixedLayout } from "../../../../hooks/useFixedLayout"
 import { useToastOffset } from "../../../../hooks/useToastOffset"
 import ResultFooter from "../ResultFooter"
@@ -646,7 +644,6 @@ const ManualMarketingCameraResult = () => {
                     onChangeChecked={setRegenWithSameOption}
                     leftText="다시 생성하기"
                     rightText="포스팅하기"
-                    leftLeftIcon={retry}
                     onLeft={handleRegenClick}
                     onRight={onUpload}
                     leftType="border"
