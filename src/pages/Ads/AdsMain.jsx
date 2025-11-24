@@ -182,12 +182,9 @@ const AdsMain = () => {
                 const { uuid } = response.data;
 
                 // 🔹 여기만 내가 말한 대로 수정
-                const REPORT_PATH = `/report/${encodeURIComponent(uuid)}`;
-                const REPORT_URL = `${process.env.REACT_APP_REPORT}${REPORT_PATH}?uuid=${encodeURIComponent(uuid)}`;
-                // 결과 예:
-                // https://wizmarket.ai/report-view/report/afb1fe84-...?uuid=...
+                // const REPORT_PATH = `/report/${encodeURIComponent(uuid)}`;
+                const REPORT_URL = `${process.env.REACT_APP_REPORT}/#/report/${encodeURIComponent(uuid)}`;
 
-                // 🔹 이 navigate는 그대로 둬야 인앱 페이지(AdsInApp)로 감
                 navigate(`/inapp?url=${encodeURIComponent(REPORT_URL)}`);
             } catch (error) {
                 console.error("리포트 열기 실패:", error);
