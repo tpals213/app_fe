@@ -196,11 +196,22 @@ export default function CmsInquiryDetail({ type = "admin" }) {
                           <td className="px-4 py-3" colSpan={3}>
                             {item.attachments?.length ? (
                               <div className="flex flex-wrap gap-x-4 gap-y-1">
-                                {item.attachments.map((a, i) => (
-                                  <a key={i} href={a.url} target="_blank" rel="noreferrer noopener" className="text-blue-600 hover:underline break-all">
-                                    {a.filename}
-                                  </a>
-                                ))}
+                                {item.attachments.map((a, i) => {
+                                  const fixedUrl = a.url.replace("/app/uploads", "/uploads");
+
+                                  return (
+                                    <a
+                                      key={i}
+                                      href={fixedUrl}
+                                      target="_blank"
+                                      rel="noreferrer noopener"
+                                      className="text-blue-600 hover:underline break-all"
+                                    >
+                                      {a.filename}
+                                    </a>
+                                  );
+                                })}
+
                               </div>
                             ) : (
                               <span className="text-gray-400">첨부 없음</span>
@@ -213,7 +224,7 @@ export default function CmsInquiryDetail({ type = "admin" }) {
                     {isAdmin ? (
                       <div className="border-t">
                         <div className="text-xl text-black font-extrabold py-4">1:1 문의 답변</div>
-                        
+
                         {/* <div className="grid grid-cols-12 gap-4 pt-3">
                           <div className="col-span-12 md:col-span-4">
                             <label className="block text-m text-gray-500 pt-1">등록(수정)자</label>
@@ -236,37 +247,37 @@ export default function CmsInquiryDetail({ type = "admin" }) {
                         /> */}
 
                         <div className="space-y-4">
-                            <div className="border rounded-lg overflow-hidden">
-                                <table className="w-full table-fixed text-sm border-collapse">
-                                    <colgroup>
-                                    <col className="w-28 md:w-32" />
-                                    <col />
-                                    <col className="w-28 md:w-32" />
-                                    <col />
-                                    </colgroup>
-                                    <tbody className="divide-y divide-gray-200">
-                                    <tr>
-                                        <th className="bg-gray-50 text-gray-500 font-medium text-left px-4 py-2">답변등록자</th>
-                                        <td className="px-4 py-2 border-l bg-white border-gray-200">Admin</td>
-                                        <th className="bg-gray-50 text-gray-500 font-medium text-left px-4 py-2 border-l border-gray-200">답변 등록일시</th>
-                                        <td className="px-4 py-2 border-l bg-white border-gray-200 break-all">
-                                            {item.answered_at ? formatDate(item.answered_at) : "-"}
-                                        </td>
-                                    </tr>
-                                    <tr className="border-gray-200">
-                                        <th className="bg-gray-50 text-gray-500 font-medium text-left px-4 py-2">답변 내용</th>
-                                        <td className="px-4 py-2 bg-white border-l border-gray-200" colSpan={3}>
-                                            <textarea
-                                                className="w-full h-40 px-3 py-2 border rounded-lg min-h-[12rem]"
-                                                value={answerText}
-                                                onChange={(e) => setAnswerText(e.target.value)}
-                                                placeholder="고객에게 전달될 답변을 작성하세요."
-                                            />
-                                        </td>
-                                    </tr>
-                                    </tbody>
-                                </table>
-                            </div>
+                          <div className="border rounded-lg overflow-hidden">
+                            <table className="w-full table-fixed text-sm border-collapse">
+                              <colgroup>
+                                <col className="w-28 md:w-32" />
+                                <col />
+                                <col className="w-28 md:w-32" />
+                                <col />
+                              </colgroup>
+                              <tbody className="divide-y divide-gray-200">
+                                <tr>
+                                  <th className="bg-gray-50 text-gray-500 font-medium text-left px-4 py-2">답변등록자</th>
+                                  <td className="px-4 py-2 border-l bg-white border-gray-200">Admin</td>
+                                  <th className="bg-gray-50 text-gray-500 font-medium text-left px-4 py-2 border-l border-gray-200">답변 등록일시</th>
+                                  <td className="px-4 py-2 border-l bg-white border-gray-200 break-all">
+                                    {item.answered_at ? formatDate(item.answered_at) : "-"}
+                                  </td>
+                                </tr>
+                                <tr className="border-gray-200">
+                                  <th className="bg-gray-50 text-gray-500 font-medium text-left px-4 py-2">답변 내용</th>
+                                  <td className="px-4 py-2 bg-white border-l border-gray-200" colSpan={3}>
+                                    <textarea
+                                      className="w-full h-40 px-3 py-2 border rounded-lg min-h-[12rem]"
+                                      value={answerText}
+                                      onChange={(e) => setAnswerText(e.target.value)}
+                                      placeholder="고객에게 전달될 답변을 작성하세요."
+                                    />
+                                  </td>
+                                </tr>
+                              </tbody>
+                            </table>
+                          </div>
                         </div>
 
 
