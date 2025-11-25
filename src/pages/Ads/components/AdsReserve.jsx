@@ -335,7 +335,7 @@ const AdsReserve = () => {
                 <h2 className="text-t2 p-[16px]">예약 알림 목록</h2>
 
                 {/* 탭 영역 */}
-                <div className="py-[8px] flex bg-surface-light-white w-full">
+                <div className="pt-[8px] flex bg-surface-light-white w-full">
                     {TAB_CONFIG.map((t) => {
                         const selected = activeTab === t.key;
                         return (
@@ -343,9 +343,9 @@ const AdsReserve = () => {
                                 key={t.key}
                                 type="button"
                                 onClick={() => setActiveTab(t.key)}
-                                className={`pb-[8px] border-b-2 flex-1 ${selected
-                                    ? "text-t4 text-text-primary border-border-primary font-semibold"
-                                    : "text-b1 text-text-subtler border-transparent"
+                                className={`pb-[8px] flex-1 ${selected
+                                    ? "text-t4 text-text-primary border-border-primary border-b-2"
+                                    : "text-b1 text-text-subtler border-border-subtle border-b"
                                     }`}
                             >
                                 {t.label}
@@ -413,7 +413,7 @@ const AdsReserve = () => {
                             groupedEntries.map(([periodKey, group]) => (
                                 <div key={periodKey} className="space-y-[12px]">
                                     {/* 기간 헤더 (예: 2025.11.24 또는 2025.11.24 ~ 2025.11.27) */}
-                                    <p className="text-b1 text-text-subtle pb-[4px]">
+                                    <p className="text-t4 text-text-subtle pb-[4px]">
                                         {group.periodLabel}
                                     </p>
 
