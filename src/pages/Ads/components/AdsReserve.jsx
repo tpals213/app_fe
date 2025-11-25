@@ -13,9 +13,9 @@ import { useToast } from "../../../assets/components/ToastGroup";
 import error from "../../../assets/icons/warning/error_gray.svg";
 
 const TAB_CONFIG = [
-    { key: "running", label: "예약 실행 중" },
-    { key: "waiting", label: "예약 대기 중" },
-    { key: "expired", label: "예약 만료" },
+    { key: "running", label: "예약 실행 중", title: "실행 중인 예약" },
+    { key: "waiting", label: "예약 대기 중", title: "대기 중인 예약" },
+    { key: "expired", label: "예약 만료", title: "만료된 예약" },
 ];
 
 // 탭별 빈 상태 문구
@@ -108,6 +108,44 @@ const AdsReserve = () => {
     const location = useLocation();
     const { showToast } = useToast();
 
+    // 상단 고정
+    const { headerRef, headerSpace } = useFixedLayout();
+
+    // 탭 / 정렬 상태
+    const [activeTab, setActiveTab] = useState("running"); // running | waiting | expired
+    const [sortOrder, setSortOrder] = useState("desc"); // desc=시작일 최근순, asc=시작일 오래된순
+
+    // 현재 탭에 해당하는 제목
+    const activeTabConfig = TAB_CONFIG.find((t) => t.key === activeTab);
+    const activeTitle = activeTabConfig?.title || "";
+
+
+
+    // 생성/수정 완료 후 리다이렉트되었을 때 토스트 처리
+    useEffect(() => {
+        if (location.state && location.state.toast) {
+            showToast(location.state.toast, {
+                placement: "bottom",
+                bottomOffset: "68px",
+            });
+
+            navigate(location.pathname, { replace: true, state: {} });
+        }
+    }, [location, navigate, showToast]);
+
+    // 탭 바뀔 때 기본 정렬 방향 세팅
+    useEffect(() => {
+        // 요구사항:
+        // - 실행 중, 만료 : 시작일 최근순
+        // - 대기 중 : 시작일 빠른순
+        if (activeTab === "waiting") {
+            setSortOrder("asc");
+        } else {
+            setSortOrder("desc");
+        }
+    }, [activeTab]);
+
+
     const onCreate = () => {
         navigate("/ads/reserve/create");
     };
@@ -118,17 +156,7 @@ const AdsReserve = () => {
         });
     };
 
-    // 삭제
-    const handleOpenDeletePopup = (item) => {
-        setDeleteTarget(item);
-        setOpenDelete(true);
-    };
-
-    const handleCloseDeletePopup = () => {
-        setOpenDelete(false);
-        setDeleteTarget(null);
-    };
-
+    //삭제 (be 통신)
     const handleConfirmDelete = async () => {
         if (!deleteTarget) return;
 
@@ -160,36 +188,17 @@ const AdsReserve = () => {
         }
     };
 
-    // 생성/수정 완료 후 리다이렉트되었을 때 토스트 처리
-    useEffect(() => {
-        if (location.state && location.state.toast) {
-            showToast(location.state.toast, {
-                placement: "bottom",
-                bottomOffset: "68px",
-            });
+    // 삭제 팝업 열기
+    const handleOpenDeletePopup = (item) => {
+        setDeleteTarget(item);
+        setOpenDelete(true);
+    };
 
-            navigate(location.pathname, { replace: true, state: {} });
-        }
-    }, [location, navigate, showToast]);
-
-    // 탭 / 정렬 상태
-    const [activeTab, setActiveTab] = useState("running"); // running | waiting | expired
-    const [sortOrder, setSortOrder] = useState("desc"); // desc=시작일 최근순, asc=시작일 오래된순
-
-    // 탭 바뀔 때 기본 정렬 방향 세팅
-    useEffect(() => {
-        // 요구사항:
-        // - 실행 중, 만료 : 시작일 최근순
-        // - 대기 중 : 시작일 빠른순
-        if (activeTab === "waiting") {
-            setSortOrder("asc");
-        } else {
-            setSortOrder("desc");
-        }
-    }, [activeTab]);
-
-    // 상단 고정
-    const { headerRef, headerSpace } = useFixedLayout();
+    // 삭제 팝업 닫기
+    const handleCloseDeletePopup = () => {
+        setOpenDelete(false);
+        setDeleteTarget(null);
+    };
 
     const isFutureStartDate = (dateStr) => {
         if (!dateStr) return false;
@@ -313,9 +322,17 @@ const AdsReserve = () => {
 
     return (
         <div>
-            <div ref={headerRef} className="fixed top-0 left-0 right-0 z-10 bg-bg-white">
+            <div
+                className="fixed top-0 left-0 right-0 z-20"
+                ref={headerRef}
+            >
                 <HeaderIconL title="업로드 예약" />
+            </div>
 
+            <div
+                className="w-full scrollbar-none"
+                style={{ paddingTop: headerSpace }}
+            >
                 {/* 상단 안내 */}
                 <div className="p-[16px] text-text-default">
                     <h2 className="text-t2 pb-[8px]">업로드를 잊지 않도록 도와드려요.</h2>
@@ -335,110 +352,113 @@ const AdsReserve = () => {
                 <h2 className="text-t2 p-[16px]">예약 알림 목록</h2>
 
                 {/* 탭 영역 */}
-                <div className="pt-[8px] flex bg-surface-light-white w-full">
-                    {TAB_CONFIG.map((t) => {
-                        const selected = activeTab === t.key;
-                        return (
-                            <button
-                                key={t.key}
-                                type="button"
-                                onClick={() => setActiveTab(t.key)}
-                                className={`pb-[8px] flex-1 ${selected
-                                    ? "text-t4 text-text-primary border-border-primary border-b-2"
-                                    : "text-b1 text-text-subtler border-border-subtle border-b"
-                                    }`}
-                            >
-                                {t.label}
-                            </button>
-                        );
-                    })}
-                </div>
-            </div>
-
-            <div
-                className="w-full overflow-auto scrollbar-none"
-                style={{ paddingTop: headerSpace }}
-            >
-                {/* 리스트 & 정렬 컨트롤 */}
-                <div className="p-[16px] space-y-[24px]">
-                    {/* 정렬 토글 (탭별 라벨) */}
-                    <div className="flex items-center justify-end">
-                        {(() => {
-                            const { first, second, activeIsFirst } = getSortLabels(activeTab, sortOrder);
-                            const baseClass = hasData ? "text-b1 flex items-center gap-[4px]" : "text-b1 flex items-center gap-[4px] text-text-disabled";
-
+                <div
+                    style={{ top: headerSpace }}
+                    className="sticky top-0 z-10 bg-surface-light-white"
+                >
+                    <div className="pt-[8px] flex w-full">
+                        {TAB_CONFIG.map((t) => {
+                            const selected = activeTab === t.key;
                             return (
                                 <button
+                                    key={t.key}
                                     type="button"
-                                    onClick={hasData ? toggleSortOrder : undefined}
-                                    disabled={!hasData}
-                                    className={baseClass}
+                                    onClick={() => setActiveTab(t.key)}
+                                    className={`pb-[8px] flex-1 ${selected
+                                        ? "text-t4 text-text-primary border-border-primary border-b-2"
+                                        : "text-b1 text-text-subtler border-border-subtle border-b"
+                                        }`}
                                 >
-                                    <span
-                                        className={
-                                            activeIsFirst
-                                                ? "font-semibold text-text-primary"
-                                                : "text-text-subtler"
-                                        }
-                                    >
-                                        {first}
-                                    </span>
-                                    <span className="text-c2 text-text-subtle">|</span>
-                                    <span
-                                        className={
-                                            !activeIsFirst
-                                                ? "font-semibold text-text-primary"
-                                                : "text-text-subtler"
-                                        }
-                                    >
-                                        {second}
-                                    </span>
+                                    {t.label}
                                 </button>
                             );
-                        })()}
+                        })}
                     </div>
+                </div>
 
 
-                    {/* 탭/정렬 적용된 목록 */}
-                    <div className="space-y-[24px]">
-                        {!hasData ? (
-                            // 데이터 없을 때: 가운데 정렬
-                            <div className="flex flex-col items-center justify-center py-[24px] gap-[16px]">
-                                <img src={error} alt="데이터 없음" className="h-[48px]" />
-                                <p className="text-b2 text-text-subtler">
-                                    {EMPTY_TEXT[activeTab] || "목록이 없어요"}
-                                </p>
+                {/* 리스트 & 정렬 컨트롤 */}
+                {!hasData ||
+                    <>
+                        <div className="pt-[16px] px-[16px] flex justify-between">
+                            {/* 왼쪽: 탭별 제목 */}
+                            <div className="text-t3 text-text-subtle">
+                                {activeTitle}
                             </div>
-                        ) : (
-                            groupedEntries.map(([periodKey, group]) => (
-                                <div key={periodKey} className="space-y-[12px]">
-                                    {/* 기간 헤더 (예: 2025.11.24 또는 2025.11.24 ~ 2025.11.27) */}
-                                    <p className="text-t4 text-text-subtle pb-[4px]">
-                                        {group.periodLabel}
-                                    </p>
 
-                                    {group.items.map((item) => (
-                                        <ReserveCard
-                                            key={item.reserve_id}
-                                            title={item.title}
-                                            startDate={formatYmdToDot(item.start_date)}
-                                            endDate={formatYmdToDot(item.end_date)}
-                                            weeklyDays={item.weekly_days || []}
-                                            monthlyDays={item.monthly_days || []}
-                                            uploadTimes={item.upload_times || []}
-                                            straight={item.straight}
-                                            // ✅ updated_at(없으면 created_at) 날짜만 잘라서 전달
-                                            updatedAt={formatDateOnlyDot(
-                                                item.updated_at || item.created_at
-                                            )}
-                                            onDelete={() => handleOpenDeletePopup(item)}
-                                            onEdit={() => handleEdit(item)}
-                                        />
-                                    ))}
-                                </div>
-                            ))
-                        )}
-                    </div>
+                            {/* 정렬 토글 (탭별 라벨) */}
+                            <div className="flex items-center justify-end">
+                                {(() => {
+                                    const { first, second, activeIsFirst } = getSortLabels(activeTab, sortOrder);
+                                    const activeLabel = activeIsFirst ? first : second;
+
+                                    return (
+                                        <button
+                                            type="button"
+                                            onClick={toggleSortOrder}
+                                            className={"flex items-center"}
+                                        >
+                                            <span
+                                                className={"text-b1 text-subtle flex"}
+                                            >
+                                                {activeLabel}
+                                            </span>
+                                            <img src={swap} className="w-[24px]" />
+
+                                        </button>
+                                    );
+                                })()
+                                }
+                            </div>
+                        </div>
+
+                        {/* 구분선 */}
+                        <div className="py-[16px]">
+                            <div className="bg-bg-white-subtle h-[12px]" />
+                        </div>
+                    </>
+                }
+
+
+                {/* 탭/정렬 적용된 목록 */}
+                <div className="pt-[8px] px-[16px] space-y-[24px]">
+                    {!hasData ? (
+                        // 데이터 없을 때: 가운데 정렬
+                        <div className="flex flex-col items-center justify-center py-[24px] gap-[16px]">
+                            <img src={error} alt="데이터 없음" className="h-[48px]" />
+                            <p className="text-b2 text-text-subtler">
+                                {EMPTY_TEXT[activeTab] || "목록이 없어요"}
+                            </p>
+                        </div>
+                    ) : (
+                        groupedEntries.map(([periodKey, group]) => (
+                            <div key={periodKey} className="space-y-[12px]">
+                                {/* 기간 헤더 (예: 2025.11.24 또는 2025.11.24 ~ 2025.11.27) */}
+                                <p className="text-t4 text-text-subtle pb-[4px]">
+                                    {group.periodLabel}
+                                </p>
+
+                                {group.items.map((item) => (
+                                    <ReserveCard
+                                        key={item.reserve_id}
+                                        title={item.title}
+                                        startDate={formatYmdToDot(item.start_date)}
+                                        endDate={formatYmdToDot(item.end_date)}
+                                        weeklyDays={item.weekly_days || []}
+                                        monthlyDays={item.monthly_days || []}
+                                        uploadTimes={item.upload_times || []}
+                                        straight={item.straight}
+                                        // ✅ updated_at(없으면 created_at) 날짜만 잘라서 전달
+                                        updatedAt={formatDateOnlyDot(
+                                            item.updated_at || item.created_at
+                                        )}
+                                        onDelete={() => handleOpenDeletePopup(item)}
+                                        onEdit={() => handleEdit(item)}
+                                    />
+                                ))}
+                            </div>
+                        ))
+                    )}
                 </div>
             </div>
 
