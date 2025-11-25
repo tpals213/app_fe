@@ -203,9 +203,9 @@ const LeftNav = ({
 
       {/* 섹션 타이틀 */}
       <div className="px-6 py-5 space-y-2">
-        <Link to="/cms/statistics" className="text-sm font-semibold">
+        {/* <Link to="/cms/statistics" className="text-sm font-semibold">
           로그 통계
-        </Link>
+        </Link> */}
         <div className="text-sm font-semibold text-gray-900 cursor-pointer" onClick={moveConcierge}>컨시어지 시스템</div>
         <div className="text-sm font-semibold text-gray-900 cursor-pointer" onClick={moveTestPeriod}>기간 설정 테스트</div>
       </div>
