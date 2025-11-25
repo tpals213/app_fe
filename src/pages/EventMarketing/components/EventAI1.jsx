@@ -43,7 +43,7 @@ const EventAI1 = ({ data, updateData, userMenu, onNext, onHome }) => {
         <Placeholder 
           label="상품명"
           placeholder="예) 삼겹살/아메리카노/송편"
-          value={data?.customMenu || ""}
+          value={data?.customMenu && data.customMenu !== "null" ? data.customMenu : ""}
           onChange={handleCustomInput}
           maxLength={20}
         />        
