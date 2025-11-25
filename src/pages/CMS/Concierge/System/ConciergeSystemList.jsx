@@ -33,11 +33,8 @@ const ConciergeSystemList = () => {
             setLoading(true);
             setError("");
 
-            const params = {};
-
             const { data } = await axios.get(
-                `${process.env.REACT_APP_FASTAPI_ADS_URL}/select/concierge/list`,
-                { params }
+                `${process.env.REACT_APP_FASTAPI_ADS_URL}/select/concierge/system/list`
             );
             setItems(data.items || []);
         } catch (err) {
@@ -114,7 +111,7 @@ const ConciergeSystemList = () => {
                                 <section className="px-4 pb-4 w-full overflow-x-auto">
                                     {items.length === 0 ? (
                                         <div className="py-10 text-center text-sm text-neutral-500">
-                                            조회된 컨시어지 신청이 없습니다.
+                                            승인된 컨시어지 매장이 존재하지 않습니다.
                                         </div>
                                     ) : (
                                         <table className="min-w-full text-sm border-t border-neutral-200">
