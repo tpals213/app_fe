@@ -1,6 +1,6 @@
 import React, { useMemo, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import event from "../../assets/image/evnet/evnet.svg";
+import event from "../../assets/image/evnet/event.png";
 import shine from "../../assets/image/evnet/Shines.svg";
 import calender from "../../assets/image/evnet/calendar.svg";
 import arrowleft from "../../assets/icons/Arrow/left.svg";
@@ -192,7 +192,7 @@ const EventMarketing = () => {
             />
 
             <div className="pt-[40px] items-center flex flex-col">
-                <img src={event} alt="이벤트" className="pb-[20px]" />
+                <img src={event} alt="이벤트" className="pb-[20px] h-[180px]" />
                 <div className="pt-[8px] text-center">
                     <p className="text-b1 text-text-subtler">
                         홍보용, 포스트용
