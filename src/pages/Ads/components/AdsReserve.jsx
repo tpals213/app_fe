@@ -413,7 +413,7 @@ const AdsReserve = () => {
                             groupedEntries.map(([periodKey, group]) => (
                                 <div key={periodKey} className="space-y-[12px]">
                                     {/* 기간 헤더 (예: 2025.11.24 또는 2025.11.24 ~ 2025.11.27) */}
-                                    <p className="text-b1 text-text-subtle pb-[4px]">
+                                    <p className="text-t4 text-text-subtle pb-[4px]">
                                         {group.periodLabel}
                                     </p>
 

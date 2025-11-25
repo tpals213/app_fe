@@ -58,6 +58,7 @@ const Reserve2 = ({
   openMonthlyCalendar,
   setOpenMonthlyCalendar,
   autoScroll = true,
+  useBlank = true,
 }) => {
 
   // 스크롤 자동화 : 알림 기간 / 알림 반복 / 반복 상세 영역 DOM 참조
@@ -116,7 +117,7 @@ const Reserve2 = ({
         block: "start",
       });
     }
-  }, [hasFullRange]);
+  }, [hasFullRange, autoScroll]);
 
   // 반복 탭(daily/weekly/monthly) 선택 시 아래 반복 영역으로 스크롤
   useEffect(() => {
@@ -130,7 +131,7 @@ const Reserve2 = ({
         block: "start",
       });
     }
-  }, [repeatCycle, hasFullRange]);
+  }, [repeatCycle, hasFullRange, autoScroll]);
 
   // 반복 주기 선택이 끝났을 때(선택된 탭이 해제될 때) 알림 기간으로 스크롤
   useEffect(() => {
@@ -145,14 +146,14 @@ const Reserve2 = ({
     }
 
     prevRepeatCycleRef.current = repeatCycle;
-  }, [repeatCycle, hasFullRange]);
+  }, [repeatCycle, hasFullRange, autoScroll]);
 
 
   // 새 알림 기간 때문에 반복 요일이 초기화됐는지 여부
   const [weeklyResetByRange, setWeeklyResetByRange] = useState(false);
 
   // 기준이 되는 "사용자가 마지막으로 유효하게 선택한 요일들"
-  const [baseWeekdays, setBaseWeekdays] = useState(
+  const [baseWeekdays] = useState(
     selectedWeekdays && selectedWeekdays.length > 0 ? selectedWeekdays : []
   );
 
@@ -578,7 +579,10 @@ const Reserve2 = ({
 
                         <div>
                           {repeatCount > 0 && (
-                            <div className="p-[16px] space-y-[20px] min-h-[278px]">
+                            <div className={
+                              `p-[16px] space-y-[20px] ` +
+                              (useBlank ? "min-h-[278px]" : "")
+                            }>
                               <SectionTitle
                                 title="알림 시간"
                                 subTitle="선택한 항목으로 알림이 반복됩니다."
@@ -674,7 +678,7 @@ const Reserve2 = ({
                         </div>
 
                         {weeklyCount > 0 ? (
-                          <div className="h-[282px]">
+                          <div className={useBlank ? "h-[282px]" : ""}>
                             {/* 구분선 */}
                             <div className="py-[16px]">
                               <div className="bg-bg-white-subtle h-[16px]" />
@@ -695,7 +699,7 @@ const Reserve2 = ({
                               />
                             </div>
                           </div>
-                        ) : (<div className="p-[141px]" />)}
+                        ) : (<div className={useBlank ? "p-[141px]" : ""} />)}
                       </>
                     )}
 
@@ -763,7 +767,7 @@ const Reserve2 = ({
                         </div>
 
                         {monthlyCount > 0 ? (
-                          <div className="h-[270px]">
+                          <div className={useBlank && "h-[270px]"}>
                             {/* 구분선 */}
                             <div className="py-[16px]">
                               <div className="bg-bg-white-subtle h-[16px]" />
@@ -784,12 +788,12 @@ const Reserve2 = ({
                               />
                             </div>
                           </div>
-                        ) : (<div className="p-[135px]" />)}
+                        ) : (<div className={useBlank ? "p-[135px]" : ""} />)}
                       </>
                     )}
                   </>
                 ) : (
-                  <div className="p-[150px]" />
+                  <div className={useBlank && "p-[150px]"} />
                 )}
               </section>
 

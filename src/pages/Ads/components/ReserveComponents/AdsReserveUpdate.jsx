@@ -326,6 +326,7 @@ const AdsReserveUpdate = () => {
           openMonthlyCalendar={openMonthlyCalendar}
           setOpenMonthlyCalendar={setOpenMonthlyCalendar}
           autoScroll={false}
+          useBlank={false}
         />
 
         <div className="py-[16px]">
