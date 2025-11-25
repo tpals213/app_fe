@@ -1,8 +1,17 @@
 // src/components/TimeSelect.jsx
 import React, { useMemo, useState } from "react";
-import down from "../icons/Arrow/down_tri.svg"
+import Picker from "react-mobile-picker";
+
+import down from "../icons/Arrow/down_tri.svg";
 import { BottomWithButton } from "./BottomSheetGroup";
 import { SplitRowQuarter } from "./ButtonGroup";
+
+// 휠에 들어갈 값들
+const HOUR_OPTIONS = Array.from({ length: 12 }, (_, i) => String(i + 1)); // "1" ~ "12"
+const MINUTE_OPTIONS = Array.from({ length: 60 }, (_, i) =>
+  String(i).padStart(2, "0")
+);
+const PERIOD_OPTIONS = ["AM", "PM"];
 
 // "HH:MM"(24시간) -> { hour12, minute, period("AM"/"PM") }
 const parseValueToState = (value) => {
@@ -55,11 +64,10 @@ const formatKoreanTimeLabel = (value) => {
   return `${period} ${hour12}:${String(mm).padStart(2, "0")}`;
 };
 
-
 const TimeSelect = ({ value, onChange, placeholder = "시간을 선택해주세요" }) => {
   const [open, setOpen] = useState(false);
-  const [{ hour, minute, period }, setLocalTime] = useState(
-    () => parseValueToState(value)
+  const [{ hour, minute, period }, setLocalTime] = useState(() =>
+    parseValueToState(value)
   );
 
   const selectedLabel = useMemo(
@@ -67,42 +75,31 @@ const TimeSelect = ({ value, onChange, placeholder = "시간을 선택해주세�
     [value]
   );
 
+  // 바텀시트 열 때, 외부 value 기준으로 로컬 상태 리셋
   const openSheet = () => {
-    // 현재 값 기준으로 로컬 상태 초기화 후 바텀시트 오픈
     setLocalTime(parseValueToState(value));
     setOpen(true);
   };
 
   const handleConfirm = () => {
     const finalValue = buildValueFromState({ hour, minute, period });
-    onChange?.(finalValue);
+    onChange?.(finalValue); // "HH:MM"으로 부모에게 전달
     setOpen(false);
   };
 
-  const clampHour = (val) => {
-    if (!val) return 1;
-    let n = Number(val);
-    if (Number.isNaN(n)) n = 1;
-    if (n < 1) n = 1;
-    if (n > 12) n = 12;
-    return n;
-  };
-
-  const clampMinute = (val) => {
-    if (val === "" || val === null) return 0;
-    let n = Number(val);
-    if (Number.isNaN(n)) n = 0;
-    if (n < 0) n = 0;
-    if (n > 59) n = 59;
-    return n;
+  // react-mobile-picker에 넘길 현재 선택값
+  const pickerValue = {
+    hour: String(hour),
+    minute: String(minute).padStart(2, "0"),
+    period,
   };
 
   return (
     <>
-      {/* 셀렉트 박스처럼 보이는 버튼 */}
+      {/* 셀렉트 버튼 */}
       <button
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={openSheet}
         className="
           w-full h-[48px]
           rounded-[12px]
@@ -113,17 +110,13 @@ const TimeSelect = ({ value, onChange, placeholder = "시간을 선택해주세�
           text-b1
         "
       >
-        <span
-          className={
-            value ? "text-text-subtle" : "text-text-disabled"
-          }
-        >
+        <span className={value ? "text-text-subtle" : "text-text-disabled"}>
           {value ? selectedLabel : placeholder}
         </span>
         <img src={down} alt="시간 선택" className="h-[24px]" />
       </button>
 
-      {/* 바텀시트: 안드로이드 타임피커 스타일 */}
+      {/* 바텀시트 + 휠 */}
       <BottomWithButton
         isOpen={open}
         onClose={() => setOpen(false)}
@@ -144,93 +137,97 @@ const TimeSelect = ({ value, onChange, placeholder = "시간을 선택해주세�
         )}
       >
         <div className="pt-[16px] px-[24px]">
-          {/* ENTER TIME 같은 상단 라벨 */}
           <div className="text-c2 text-text-subtler mb-[12px]">
             ENTER TIME
           </div>
 
-          {/* Hour : Minute + AM/PM */}
-          <div className="flex items-center justify-center gap-[16px]">
-            {/* Hour */}
-            <div className="flex flex-col items-center">
-              <input
-                type="number"
-                inputMode="numeric"
-                min={1}
-                max={12}
-                value={hour}
-                onChange={(e) =>
-                  setLocalTime((prev) => ({
-                    ...prev,
-                    hour: clampHour(e.target.value),
-                  }))
-                }
-                className="
-                  w-[80px] h-[80px]
-                  rounded-[16px]
-                  border border-border-primary
-                  text-[32px] leading-none
-                  text-text-primary
-                  text-center
-                  focus:outline-none
-                "
-              />
-              <span className="mt-[8px] text-c2 text-text-subtle">Hour</span>
-            </div>
+          <div className="flex items-center justify-center">
+            <Picker
+              value={pickerValue}
+              onChange={(nextValue) => {
+                // nextValue: { hour: "1", minute: "05", period: "AM" }
+                setLocalTime((prev) => ({
+                  ...prev,
+                  hour: Number(nextValue.hour) || prev.hour,
+                  minute: Number(nextValue.minute) || prev.minute,
+                  period: nextValue.period || prev.period,
+                }));
+              }}
+              height={160}
+              itemHeight={36}
+              wheelMode="natural"
+            >
+              {/* Hour 컬럼 */}
+              <Picker.Column name="hour">
+                {HOUR_OPTIONS.map((h) => (
+                  <Picker.Item key={h} value={h}>
+                    {({ selected }) => (
+                      <div
+                        className={[
+                          "w-[64px] text-[24px] leading-[36px] text-center",
+                          selected
+                            ? "text-text-primary font-semibold"
+                            : "text-text-subtler",
+                        ].join(" ")}
+                      >
+                        {h}
+                      </div>
+                    )}
+                  </Picker.Item>
+                ))}
+              </Picker.Column>
 
-            {/* : */}
-            <span className="text-[32px] text-text-default">:</span>
+              {/* 구분용 콜론 */}
+              <Picker.Column name="colon" disabled>
+                <Picker.Item value=":">
+                  {() => (
+                    <div className="w-[16px] text-[24px] leading-[36px] text-center text-text-default">
+                      :
+                    </div>
+                  )}
+                </Picker.Item>
+              </Picker.Column>
 
-            {/* Minute */}
-            <div className="flex flex-col items-center">
-              <input
-                type="number"
-                inputMode="numeric"
-                min={0}
-                max={59}
-                value={String(minute).padStart(2, "0")}
-                onChange={(e) =>
-                  setLocalTime((prev) => ({
-                    ...prev,
-                    minute: clampMinute(e.target.value),
-                  }))
-                }
-                className="
-                  w-[80px] h-[80px]
-                  rounded-[16px]
-                  border border-border-default
-                  text-[32px] leading-none
-                  text-text-default
-                  text-center
-                  focus:outline-none
-                "
-              />
-              <span className="mt-[8px] text-c2 text-text-subtle">Minute</span>
-            </div>
+              {/* Minute 컬럼 */}
+              <Picker.Column name="minute">
+                {MINUTE_OPTIONS.map((m) => (
+                  <Picker.Item key={m} value={m}>
+                    {({ selected }) => (
+                      <div
+                        className={[
+                          "w-[64px] text-[24px] leading-[36px] text-center",
+                          selected
+                            ? "text-text-primary font-semibold"
+                            : "text-text-subtler",
+                        ].join(" ")}
+                      >
+                        {m}
+                      </div>
+                    )}
+                  </Picker.Item>
+                ))}
+              </Picker.Column>
 
-            {/* AM / PM 토글 */}
-            <div className="flex flex-col ml-[8px]">
-              {["AM", "PM"].map((p) => {
-                const selected = period === p;
-                return (
-                  <button
-                    key={p}
-                    type="button"
-                    onClick={() =>
-                      setLocalTime((prev) => ({ ...prev, period: p }))
-                    }
-                    className={[
-                      "w-[56px] h-[32px] rounded-[12px] text-c2 mb-[8px]",
-                      selected
-                        ? "bg-surface-light-primary-light text-text-primary"
-                        : "bg-surface-light-white text-text-default border border-border-default",
-                    ].join(" ")}
-                  >
-                    {p}
-                  </button>
-                );
-              })}
-            </div>
+              {/* AM / PM 컬럼 */}
+              <Picker.Column name="period">
+                {PERIOD_OPTIONS.map((p) => (
+                  <Picker.Item key={p} value={p}>
+                    {({ selected }) => (
+                      <div
+                        className={[
+                          "w-[64px] text-[20px] leading-[36px] text-center",
+                          selected
+                            ? "text-text-primary font-semibold"
+                            : "text-text-subtler",
+                        ].join(" ")}
+                      >
+                        {p}
+                      </div>
+                    )}
+                  </Picker.Item>
+                ))}
+              </Picker.Column>
+            </Picker>
           </div>
         </div>
       </BottomWithButton>
