@@ -403,7 +403,7 @@ const AdsReserve = () => {
                                             >
                                                 {activeLabel}
                                             </span>
-                                            <img src={swap} className="w-[24px]" />
+                                            <img src={swap} alt="" className="w-[24px]" />
 
                                         </button>
                                     );
@@ -448,7 +448,6 @@ const AdsReserve = () => {
                                         monthlyDays={item.monthly_days || []}
                                         uploadTimes={item.upload_times || []}
                                         straight={item.straight}
-                                        // ✅ updated_at(없으면 created_at) 날짜만 잘라서 전달
                                         updatedAt={formatDateOnlyDot(
                                             item.updated_at || item.created_at
                                         )}
