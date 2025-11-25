@@ -444,6 +444,7 @@ const ManualMarketingAIResult = () => {
                 user_id: userId,
                 image: imageData,
                 type: "manual",
+                prompt: rePrompt,
                 insta_copyright: instaText || "",
                 copyright: copyright,
             };
@@ -473,6 +474,7 @@ const ManualMarketingAIResult = () => {
                 end_date: Array.isArray(manualDateRange)
                     ? manualDateRange[1]
                     : undefined,
+                prompt: rePrompt,
                 insta_copyright: instaText,
                 copyright: copyright,
             };
