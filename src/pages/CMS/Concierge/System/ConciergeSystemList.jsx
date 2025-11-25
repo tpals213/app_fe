@@ -217,8 +217,8 @@ const ConciergeSystemList = () => {
                                                                                                 user_id: result.user_id,
                                                                                                 channel: result.channel,            // 같이 보내기
                                                                                                 register_tag: result.register_tag,  // 같이 보내기
-                                                                                                copyright: copyrightText,          // AdsSwiper에서 넘어온 텍스트
-                                                                                                image: imageDataUrl,               // 캡처된 최종 이미지 dataURL
+                                                                                                caption: copyrightText,          // AdsSwiper에서 넘어온 텍스트
+                                                                                                image_base64: imageDataUrl,               // 캡처된 최종 이미지 dataURL
                                                                                             }
                                                                                         );
                                                                                     } catch (err) {
