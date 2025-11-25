@@ -154,6 +154,7 @@ const ConciergeDetail = () => {
             formData.append("menu_1", menu1 || "");
             formData.append("menu_2", menu2 || "");
             formData.append("menu_3", menu3 || "");
+            formData.append("store_business_number", detail.store_business_number || "");
 
             // 🔹 업종 코드
             if (!isApprovedStatus) {
