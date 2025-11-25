@@ -59,6 +59,7 @@ const Reserve2 = ({
   setOpenMonthlyCalendar,
   autoScroll = true,
   useBlank = true,
+  onMonthlyRangeValidChange,
 }) => {
 
   // 스크롤 자동화 : 알림 기간 / 알림 반복 / 반복 상세 영역 DOM 참조
@@ -79,6 +80,7 @@ const Reserve2 = ({
 
   // 오늘(시간 제거)
   const today = stripTime(new Date());
+  const minMonth = new Date(today.getFullYear(), today.getMonth(), 1);
 
   const weeklyCount = selectedWeekdays.length;
   const monthlyCount = selectedDates.length;
@@ -158,7 +160,11 @@ const Reserve2 = ({
   );
 
   // DayPicker month 상태 (화살표 이동용)
-  const [month, setMonth] = useState(() => start ?? new Date());
+  const [month, setMonth] = useState(() => {
+    const base = start ?? today;
+    // base가 이번 달보다 이전이면 무조건 이번 달로
+    return base < minMonth ? minMonth : base;
+  });
 
   // DayPicker 클릭 규칙 (TestPeriod와 동일)
   const handleDayClick = useCallback(
@@ -302,38 +308,6 @@ const Reserve2 = ({
     return set; // 예: {"화","수"}
   }, [start, end]);
 
-  // 기간 변경될 때, "기준 요일(baseWeekdays)"과 새 기간의 allowedWeekdays를 비교해서 경고 제어
-  useEffect(() => {
-    // 아직 기간이 없거나(또는 7일 초과라 제한 없음) / 기준 요일이 없다면 → 경고 없음
-    if (!allowedWeekdays || baseWeekdays.length === 0) {
-      setWeeklyResetByRange(false);
-      return;
-    }
-
-    // 기준 요일 중, 이번 기간에 포함되지 않는 요일이 하나라도 있으면 충돌
-    const hasConflict = baseWeekdays.some((label) => !allowedWeekdays.has(label));
-
-    if (hasConflict) {
-      //   충돌 발생:
-      // - UI 상 요일은 비워서 "다시 선택해야 함"을 보여주고
-      // - 경고는 켜둔다
-      setSelectedWeekdays((prev) => {
-        if (prev.length === 0) return prev; // 이미 비어 있으면 그대로
-        return [];
-      });
-      setWeeklyResetByRange(true);
-    } else {
-      // 새로 선택한 기간이 기준 요일들과 모두 일치함 → 경고 끔
-      setWeeklyResetByRange(false);
-      // (selectedWeekdays는 자동으로 복구하지 않고, 그냥 경고만 사라지게 둔다)
-    }
-  }, [allowedWeekdays, baseWeekdays, setSelectedWeekdays]);
-
-
-
-
-  const MAX_MONTHLY_SELECTION = 7;
-  const maxMonthlyCount = MAX_MONTHLY_SELECTION;
 
   const allowedDays = useMemo(() => {
     if (!start || !end) return null;
@@ -395,6 +369,60 @@ const Reserve2 = ({
   }, [selectedDates, allowedDays]);
 
 
+  // 기간 변경될 때, "기준 요일(baseWeekdays)"과 새 기간의 allowedWeekdays를 비교해서 경고 제어
+  useEffect(() => {
+    // 아직 기간이 없거나(또는 7일 초과라 제한 없음) / 기준 요일이 없다면 → 경고 없음
+    if (!allowedWeekdays || baseWeekdays.length === 0) {
+      setWeeklyResetByRange(false);
+      return;
+    }
+
+    // 기준 요일 중, 이번 기간에 포함되지 않는 요일이 하나라도 있으면 충돌
+    const hasConflict = baseWeekdays.some((label) => !allowedWeekdays.has(label));
+
+    if (hasConflict) {
+      //   충돌 발생:
+      // - UI 상 요일은 비워서 "다시 선택해야 함"을 보여주고
+      // - 경고는 켜둔다
+      setSelectedWeekdays((prev) => {
+        if (prev.length === 0) return prev; // 이미 비어 있으면 그대로
+        return [];
+      });
+      setWeeklyResetByRange(true);
+    } else {
+      // 새로 선택한 기간이 기준 요일들과 모두 일치함 → 경고 끔
+      setWeeklyResetByRange(false);
+      // (selectedWeekdays는 자동으로 복구하지 않고, 그냥 경고만 사라지게 둔다)
+    }
+  }, [allowedWeekdays, baseWeekdays, setSelectedWeekdays]);
+
+  // monthly: 현재 선택된 날짜들이 "알림 기간"과 일치하는지 여부를 부모에게 전달
+  useEffect(() => {
+    if (!onMonthlyRangeValidChange) return;
+
+    // 기간이 없거나, monthly 탭이 아니면 → true로 보고, 최종 판단은 hasStep2가 함
+    if (!start || !end || repeatCycle !== "monthly") {
+      onMonthlyRangeValidChange(true);
+      return;
+    }
+
+    // Reserve2 내부에서 invalidMonthlySelection으로 잡힌 상태면 false
+    onMonthlyRangeValidChange(!invalidMonthlySelection);
+  }, [
+    onMonthlyRangeValidChange,
+    start,
+    end,
+    repeatCycle,
+    invalidMonthlySelection,
+  ]);
+
+
+  const MAX_MONTHLY_SELECTION = 7;
+  const maxMonthlyCount = MAX_MONTHLY_SELECTION;
+
+
+
+
   // 탭 변경 시 반복 관련 상태 초기화
   const resetRepeatFields = useCallback(() => {
     setRepeatCount(0);        // daily 회차
@@ -427,7 +455,14 @@ const Reserve2 = ({
             mode="default"
             locale={ko}
             month={month}
-            onMonthChange={setMonth}
+            onMonthChange={(m) => {
+              if (m < minMonth) {
+                setMonth(minMonth);
+              } else {
+                setMonth(m);
+              }
+            }}
+            fromMonth={minMonth}
             selected={undefined}
             disabled={{ before: today }}
             onDayClick={handleDayClick}
@@ -598,7 +633,7 @@ const Reserve2 = ({
                                   </span>
                                   <input
                                     type="time"
-                                    className="flex-1 h-[44px] border border-border-default rounded-[12px] px-[12px] text-b2 text-text-default"
+                                    className="flex-1 h-[48px] border border-border-default rounded-[12px] p-[12px] pl-[16px] text-b1 text-text-subtle"
                                     value={timeSelections[idx] || ""}
                                     onChange={(e) => {
                                       const newTimes = [...timeSelections];

@@ -79,6 +79,7 @@ const AdsReserveUpdate = () => {
 
   // ───────── state (항상 훅 먼저!) ─────────
   const [title, setTitle] = useState(() => initialData?.title ?? "");
+  const [monthlyRangeValid, setMonthlyRangeValid] = useState(true);
 
   const [repeatCycle, setRepeatCycle] = useState(
     initialData?.repeat_type ?? ""
@@ -181,6 +182,7 @@ const AdsReserveUpdate = () => {
     if (repeatCycle === "monthly") {
       if (selectedDates.length < 1) return false;
       if (!repeatTime) return false;
+      if (!monthlyRangeValid) return false;
       return true;
     }
 
@@ -327,6 +329,7 @@ const AdsReserveUpdate = () => {
           setOpenMonthlyCalendar={setOpenMonthlyCalendar}
           autoScroll={false}
           useBlank={false}
+          onMonthlyRangeValidChange={setMonthlyRangeValid}
         />
 
         <div className="py-[16px]">

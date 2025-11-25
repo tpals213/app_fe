@@ -188,7 +188,7 @@ const ReserveCard = ({
 
 
         {/* 바로가기 텍스트 */}
-        {straight && (
+        {(straight && (straight !== "none")) && (
           <div className="flex gap-[8px]">
             <span className="w-[50px] text-c1">바로가기</span>
             <span className="text-c2">{straightTitle}</span>

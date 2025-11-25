@@ -45,6 +45,7 @@ const AdsReserveCreate = () => {
   const { headerRef, footerRef, headerSpace, bottomSpace } = useFixedLayout();
 
   const [step, setStep] = useState(1);
+  const [monthlyRangeValid, setMonthlyRangeValid] = useState(true);
 
   // step1
   const [title, setTitle] = useState(initialData?.title ?? "");
@@ -168,6 +169,7 @@ const AdsReserveCreate = () => {
     if (repeatCycle === "monthly") {
       if (selectedDates.length < 1) return false;
       if (!repeatTime) return false;
+      if (!monthlyRangeValid) return false;
       return true;
     }
 
@@ -302,6 +304,7 @@ const AdsReserveCreate = () => {
             setOpenRepeatOptionSheet={setOpenRepeatOptionSheet}
             openMonthlyCalendar={openMonthlyCalendar}
             setOpenMonthlyCalendar={setOpenMonthlyCalendar}
+            onMonthlyRangeValidChange={setMonthlyRangeValid}
           />
         )}
 
