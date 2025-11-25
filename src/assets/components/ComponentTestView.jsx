@@ -13,6 +13,7 @@ import {
 } from "./HeaderGroup";
 import { Chip } from "./Chip"
 import Placeholder from "./Placeholder";
+import PlaceholderB from "./PlaceholderB"
 import { SelectCard, SelectCardWithSub } from "./SelectGroup";
 import { Bottom, BottomWithButton } from "./BottomSheetGroup"
 import band_mini from "../icons/Channel/band_mini.svg"
@@ -20,6 +21,7 @@ import arrowleft from "../icons/Arrow/left.svg"
 import { useToast } from "./ToastGroup";
 import ReserveCard from "./ReserveGroup"
 import Popup from "./PopupGroup";
+import info from "../icons/System/info.svg"
 
 // bottom 컴포넌트 예시용
 const OPTIONS_SIMPLE = ["옵션 A", "옵션 B", "옵션 C"];
@@ -54,6 +56,7 @@ async function copyTextSafe(text) {
     return false;
   }
 }
+
 
 
 export default function ManualMarketingGallery() {
@@ -112,6 +115,19 @@ export default function ManualMarketingGallery() {
   };
 
   const [open, setOpen] = React.useState(false);
+
+  
+  // PlaceholderB의 캡션 예시
+  const [storeName, setStoreName] = useState("");
+  const validateStoreName = (value) => {
+    if (!value) {
+      return { status: "error", message: "가게 이름을 입력해주세요" };
+    }
+    if (/[0-9]/.test(value)) {
+      return { status: "error", message: "숫자는 사용할 수 없어요" };
+    }
+    return { status: "default", message: "" }; // 캡션 없음
+  };
 
   return (
     <div className="p-4 space-y-3">
@@ -253,6 +269,30 @@ export default function ManualMarketingGallery() {
             label="타이틀"
             placeholder="텍스트를 입력해주세요"
             maxLength={20}
+          />
+          <hr/>
+          <PlaceholderB            
+            placeholder="텍스트를 입력해주세요"
+            rightIconMode="static"
+            rightIcon={<img src={info} />}
+          />
+          <PlaceholderB
+            labelIcon={<img src={info} />}   // 예: 작은 물음표 아이콘
+            label="가게 이름"
+            placeholder="테스트 글자 적기"
+            // value={storeName}
+            // onChange={(e) => setStoreName(e.target.value)}
+            maxLength={20}
+            showCounter={true}
+          />
+          <PlaceholderB
+            // labelIcon={<img src={info} />}   // 예: 작은 물음표 아이콘
+            label="가게 이름"
+            placeholder="테스트 글자 적기"
+            value={storeName}
+            onChange={(e) => setStoreName(e.target.value)}
+            showCounter={true}
+            validation={validateStoreName}
           />
         </section>
       </div>
