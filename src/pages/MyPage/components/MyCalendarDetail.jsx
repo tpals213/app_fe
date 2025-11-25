@@ -1,6 +1,7 @@
 // src/pages/Ads/RecordDetail.jsx
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import axios from "axios";
 import dayjs from "dayjs";
 import { HeaderIconL } from "../../../assets/components/HeaderGroup";
 import left from "../../../assets/icons/Arrow/left.svg";
@@ -8,6 +9,13 @@ import Kakao from "../../../assets/icons/Channel/kakao_mini.svg";
 import Feed from "../../../assets/icons/Channel/feed_mini.svg";
 import Story from "../../../assets/icons/Channel/story_mini.svg";
 import Band from "../../../assets/image/sns/band_mini.png";
+import useTextExtraction from "../../../hooks/useTextExtraction";
+import { SplitRowHalf, FillButton } from "../../../assets/components/ButtonGroup";
+import { useFixedLayout } from "../../../hooks/useFixedLayout";
+import retry from "../../../assets/icons/System/repeat_inversed.svg";
+import { addAppMessageListener, postToApp } from "../../../bridges/appBridge";
+import platformFromChannel from "../../../hooks/getPlatform";
+import useFormattedDateOnce from "../../../hooks/useFormattedDate";
 
 const channelMap = {
   1: "카카오톡",
@@ -52,10 +60,25 @@ const styleMap = {
   10: "필터"
 };
 
+const isTwoButtonStyle = (style) => style >= 1 && style <= 6;
+
 const MyCalendarDetail = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const rec = location.state?.record;
+
+  const { headerRef, footerRef, headerSpace, bottomSpace } = useFixedLayout();
+  const { fullDate, onlyDate, onlyTime } = useFormattedDateOnce();
+  const [sharePending, setSharePending] = useState(false);
+  const [, setIsLoading] = useState(false);
+
+  // rec 없어도 안전하게 텍스트 준비
+  const rawCopyright = rec?.copyright ?? "";
+  const cleanCopyright = rawCopyright.replace(/^["']+|["']+$/g, "");
+  const instaText = rec?.insta_copyright || "";
+
+  // 제목/내용 분리 훅 (이벤트일 때 내용만 쓰려고)
+  const { editBotText } = useTextExtraction(cleanCopyright);
 
   // 직접 URL로 들어오면 뒤로 보내기
   useEffect(() => {
@@ -69,17 +92,201 @@ const MyCalendarDetail = () => {
   const titleLabel = titleMap[rec.title] || "";
   const ageLabel = ageMap[rec.age] || rec.age || "-";
   const styleLabel = styleMap[rec.style] || "-";
-  const instaText = rec.insta_copyright || rec.insta_copyright || "";
-  const copyright = rec.copyright;
-  const cleanCopyright = (copyright || "").replace(/^["']+|["']+$/g, "");
+  const displayCopyright = titleLabel === "이벤트" ? editBotText : cleanCopyright;
   const dateLabel = dayjs(rec.start_date).isValid()
     ? dayjs(rec.start_date).format("YYYY.MM.DD")
     : "";
+  
+  // 채널 → 플랫폼 (KAKAO / INSTAGRAM_STORY / INSTAGRAM_FEED ...)
+  const platform = platformFromChannel(rec.channel);
+  
+  // 업로드
+  const onUpload = async () => {
+    setIsLoading(true);
+
+    const imageUrlFromRecord = rec.image_path;
+    if (!imageUrlFromRecord) {
+      alert("이미지 경로가 없습니다.");
+      setIsLoading(false);
+      return;
+    }
+
+    // 1) 기존 이미지 URL → dataURL로 변환 (헬퍼 함수 안 만들고 여기서 바로 처리)
+    let imageData;
+    try {
+      const res = await fetch(imageUrlFromRecord);
+      const blob = await res.blob();
+      imageData = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result); // data:image/png;base64,...
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    } catch (e) {
+      console.error("이미지 로딩/변환 실패:", e);
+      alert("이미지 로딩 중 오류가 발생했습니다.");
+      setIsLoading(false);
+      return;
+    }
+
+    if (!imageData) {
+      alert("이미지 생성 중 오류가 발생했습니다.");
+      setIsLoading(false);
+      return;
+    }
+
+    // 2) /ads/auto/app/save 로 새 기록 저장 (ManualMarketingAIResult 패턴 그대로)
+    const manualDateRange = [onlyDate, onlyDate];
+    const userId = localStorage.getItem("user_id");
+
+    // age 포맷 맞추기: 3 -> "30"
+    let ageForSave;
+    if (rec.age >= 1 && rec.age <= 6) {
+      ageForSave = String(rec.age) + "0";
+    } else {
+      ageForSave = String(rec.age ?? "");
+    }
+
+    const data = {
+      title: String(rec.title),
+      age: ageForSave,
+      style: String(rec.style),
+      channel: String(rec.channel),
+      repeat: "없음",
+      date_range: manualDateRange,
+      upload_time: onlyTime,
+      alert_check: false,
+      user_id: userId,
+      image: imageData,                    // 🔥 새로 만든 dataURL
+      type: rec.type || "manual",
+      prompt: rec.prompt || "",
+      insta_copyright: instaText || "",
+      copyright: rec.copyright || "",
+    };
+
+    const response = await axios.post(
+      `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/auto/app/save`,
+      data,
+      { headers: { "Content-Type": "application/json" } }
+    );
+
+    const { success, imageUrl } = response.data || {};
+    if (!success || !imageUrl) {
+      alert("저장 실패");
+      setIsLoading(false);
+      return;
+    }
+
+    // 3) 저장된 새 imageUrl 기준으로 다시 포스팅
+    const requestId = Math.random().toString(36).slice(2);
+    const platform = platformFromChannel(rec.channel);
+    let link = "";
+
+    if (platform === "KAKAO") {
+      const name = (localStorage.getItem("storeName") || "").trim();
+      const region = (localStorage.getItem("roadName") || "").trim();
+      if (name && region) {
+        const label = `${region} ${name}`.trim();
+        const long = `https://map.naver.com/p/search/${encodeURIComponent(
+          label
+        )}`;
+        try {
+          const res = await axios.post(
+            `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/g`,
+            { url: long }
+          );
+          link = res.data?.short || "";
+        } catch (e) {
+          console.error("단축 링크 생성 실패:", e);
+        }
+      }
+    }
+
+    setSharePending(true);
+    postToApp({
+      type: "share.toChannel",
+      requestId,
+      social: platform,
+      data: {
+        imageUrl,
+        caption: instaText || "",
+        couponEnabled: false,
+        ...(platform === "KAKAO" && link && { link }),
+      },
+    });
+
+    // 4) 웹(dev) 환경이면 여기서 바로 끝
+    if (!window.ReactNativeWebView) {
+      // console.log("[DEV] START_SHARE", {
+      //   platform,
+      //   caption: instaText,
+      //   imageUrl: imageUrl.slice(0, 64) + "...",
+      //   time: fullDate,
+      // });
+
+      navigate("/manual/marketing/final", {
+        state: {
+          image: imageUrl,
+          selections: {
+            title: rec.title,
+            age: rec.age,
+            channel: rec.channel,
+            style: rec.style,
+          },
+          instaText: instaText || "",
+          storeBusinessNumber: rec.store_business_number,
+          type: "manual",
+          time: fullDate,
+        },
+      });
+    }
+
+    // 5) 앱에서 SHARE_RESULT 수신
+    const off = addAppMessageListener((msg) => {
+      if (msg?.type !== "SHARE_RESULT") return;
+      if (msg?.payload?.platform && msg.payload.platform !== platform)
+        return;
+
+      off?.();
+      setSharePending(false);
+      setIsLoading(false);
+
+      const ok = msg?.payload?.success === true;
+      if (!ok) {
+        alert(
+          "해당 앱이 존재하지 않습니다. 앱 설치 후 다시 시도해주세요."
+        );
+        return;
+      }
+
+      navigate("/manual/marketing/final", {
+        state: {
+          image: imageUrl,
+          selections: {
+            title: rec.title,
+            age: rec.age,
+            channel: rec.channel,
+            style: rec.style,
+          },
+          instaText: instaText || "",
+          storeBusinessNumber: rec.store_business_number,
+          type: rec.type || "manual",
+          time: fullDate,
+        },
+      });
+    });
+
+    setTimeout(() => {
+      off?.();
+      setSharePending(false);
+      setIsLoading(false);
+    }, 150000);
+  };
 
   return (
     <div className="min-h-screen">
       {/* 상단 헤더 */}
-      <div className="sticky top-0 z-10">
+      <div ref={headerRef} className="fixed top-0 left-0 right-0 z-10">
         <HeaderIconL
           title=""
           icon={left}
@@ -87,7 +294,8 @@ const MyCalendarDetail = () => {
         />
       </div>
 
-      <main className="px-[16px] pb-[24px] flex flex-col gap-[16px]">
+      <main className="px-[16px] pb-[24px] flex flex-col gap-[16px]"
+        style={{ paddingTop: headerSpace, paddingBottom: bottomSpace }}>
         {/* 카드 1: 채널 + 이미지 */}
         <section className="w-full rounded-[12px] bg-surface-light-subtle border border-border-subtle px-[16px] pt-[12px] justify-center">
           {/* 상단 채널 정보 */}
@@ -162,7 +370,7 @@ const MyCalendarDetail = () => {
                         {titleLabel}
                       </span>
                   </div>
-                  <div className="text-c1 text-text-subtle pt-[4px]">{cleanCopyright}</div>
+                  <div className="text-c1 text-text-subtle pt-[4px]">{displayCopyright}</div>
                 </div>
 
                 {/* 행 4: 이미지 스타일 */}
@@ -175,6 +383,25 @@ const MyCalendarDetail = () => {
             </div>
         </section>
       </main>
+
+      <div ref={footerRef} className="fixed left-0 right-0 bottom-0 bg-white">
+        {isTwoButtonStyle(rec.style) ? (
+          <SplitRowHalf
+            leftText="다시 포스팅하기"
+            leftType="border"
+            onLeft={onUpload}
+            rightText="다시 생성하기"
+            // onRight={handleNewAdCreation}
+            rightRightIcon={retry}
+          />
+        ) : (
+          <FillButton
+            onClick={onUpload}
+          >
+            다시 포스팅하기
+          </FillButton>
+        )}
+      </div>
     </div>
   );
 };
