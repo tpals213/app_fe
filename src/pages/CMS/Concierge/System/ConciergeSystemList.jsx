@@ -72,8 +72,8 @@ const ConciergeSystemList = () => {
         // ✅ 페이지 로드 시 즉시 한 번 호출 (원하면 주석 처리해도 됨)
         callIntervalApi();
 
-        // ✅ 1분(60,000ms)마다 반복 호출
-        const timerId = setInterval(callIntervalApi, 60 * 1000);
+        // ✅ 10분(60,000ms)마다 반복 호출
+        const timerId = setInterval(callIntervalApi, 60 * 1000 * 10);
 
         // 언마운트 시 인터벌 정리
         return () => clearInterval(timerId);
