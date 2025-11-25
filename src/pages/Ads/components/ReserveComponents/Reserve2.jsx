@@ -57,6 +57,7 @@ const Reserve2 = ({
   setRepeatTime,
   openMonthlyCalendar,
   setOpenMonthlyCalendar,
+  autoScroll = true,
 }) => {
 
   // 스크롤 자동화 : 알림 기간 / 알림 반복 / 반복 상세 영역 DOM 참조
@@ -108,6 +109,7 @@ const Reserve2 = ({
 
   // 시작+종료일이 모두 선택된 순간 알림 반복 영역으로 스크롤
   useEffect(() => {
+    if (!autoScroll) return;
     if (hasFullRange && bottomPanelRef.current) {
       bottomPanelRef.current.scrollIntoView({
         behavior: "smooth",
@@ -118,6 +120,7 @@ const Reserve2 = ({
 
   // 반복 탭(daily/weekly/monthly) 선택 시 아래 반복 영역으로 스크롤
   useEffect(() => {
+    if (!autoScroll) return;
     if (!hasFullRange) return;      // 기간이 완성되어 있어야 함
     if (!repeatCycle) return;       // 탭이 선택된 상태만
 
@@ -134,7 +137,7 @@ const Reserve2 = ({
     const prev = prevRepeatCycleRef.current;
 
     // 이전에는 탭이 하나라도 선택되어 있었는데, 지금은 해제된 상태
-    if (hasFullRange && prev && !repeatCycle && bottomPanelRef.current) {
+    if (autoScroll && hasFullRange && prev && !repeatCycle && bottomPanelRef.current) {
       bottomPanelRef.current.scrollIntoView({
         behavior: "smooth",
         block: "start",

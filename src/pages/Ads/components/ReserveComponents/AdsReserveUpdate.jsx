@@ -325,6 +325,7 @@ const AdsReserveUpdate = () => {
           setOpenRepeatOptionSheet={() => { }}
           openMonthlyCalendar={openMonthlyCalendar}
           setOpenMonthlyCalendar={setOpenMonthlyCalendar}
+          autoScroll={false}
         />
 
         <div className="py-[16px]">
@@ -337,7 +338,7 @@ const AdsReserveUpdate = () => {
         />
       </div>
 
-      <div ref={footerRef} className="fixed left-0 right-0 bottom-0 bg-white">
+      <div ref={footerRef} className="fixed left-0 right-0 bottom-0 z-10">
         <SplitRowHalf
           leftText="삭제"
           leftType="alert"
