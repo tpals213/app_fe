@@ -93,6 +93,11 @@ const Reserve2 = ({
   // 새 알림 기간 때문에 반복 요일이 초기화됐는지 여부
   const [weeklyResetByRange, setWeeklyResetByRange] = useState(false);
 
+  // 기준이 되는 "사용자가 마지막으로 유효하게 선택한 요일들"
+  const [baseWeekdays, setBaseWeekdays] = useState(
+    selectedWeekdays && selectedWeekdays.length > 0 ? selectedWeekdays : []
+  );
+
   // DayPicker month 상태 (화살표 이동용)
   const [month, setMonth] = useState(() => start ?? new Date());
 
@@ -238,33 +243,33 @@ const Reserve2 = ({
     return set; // 예: {"화","수"}
   }, [start, end]);
 
+  // 기간 변경될 때, "기준 요일(baseWeekdays)"과 새 기간의 allowedWeekdays를 비교해서 경고 제어
   useEffect(() => {
-    // 7일 초과 구간이면 요일 제한 없음 → 경고도 초기화
-    if (!allowedWeekdays) {
+    // 아직 기간이 없거나(또는 7일 초과라 제한 없음) / 기준 요일이 없다면 → 경고 없음
+    if (!allowedWeekdays || baseWeekdays.length === 0) {
       setWeeklyResetByRange(false);
       return;
     }
 
-    setSelectedWeekdays((prev) => {
-      if (prev.length === 0) {
-        setWeeklyResetByRange(false);
-        return prev;
-      }
+    // 기준 요일 중, 이번 기간에 포함되지 않는 요일이 하나라도 있으면 충돌
+    const hasConflict = baseWeekdays.some((label) => !allowedWeekdays.has(label));
 
-      // 새로 계산된 allowedWeekdays 기준으로 충돌이 있는지 확인
-      const hasConflict = prev.some((label) => !allowedWeekdays.has(label));
-
-      // 충돌 없으면 그대로 유지
-      if (!hasConflict) {
-        setWeeklyResetByRange(false);
-        return prev;
-      }
-
-      // 충돌 있으면 요일 전체 초기화 + 경고 플래그 ON
+    if (hasConflict) {
+      //   충돌 발생:
+      // - UI 상 요일은 비워서 "다시 선택해야 함"을 보여주고
+      // - 경고는 켜둔다
+      setSelectedWeekdays((prev) => {
+        if (prev.length === 0) return prev; // 이미 비어 있으면 그대로
+        return [];
+      });
       setWeeklyResetByRange(true);
-      return [];
-    });
-  }, [allowedWeekdays, setSelectedWeekdays]);
+    } else {
+      // 새로 선택한 기간이 기준 요일들과 모두 일치함 → 경고 끔
+      setWeeklyResetByRange(false);
+      // (selectedWeekdays는 자동으로 복구하지 않고, 그냥 경고만 사라지게 둔다)
+    }
+  }, [allowedWeekdays, baseWeekdays, setSelectedWeekdays]);
+
 
 
 
