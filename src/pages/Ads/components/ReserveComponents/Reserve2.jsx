@@ -9,6 +9,7 @@ import down from "../../../../assets/icons/Arrow/down_tri.svg"
 import { SimpleButton, SplitRowQuarter } from "../../../../assets/components/ButtonGroup";
 import { BottomWithButton } from "../../../../assets/components/BottomSheetGroup";
 import info from "../../../../assets/icons/warning/info_red.svg"
+import TimeSelect from "../../../../assets/components/TimeSelect";
 
 const WEEK_LABELS = ["일", "월", "화", "수", "목", "금", "토"];
 
@@ -631,13 +632,11 @@ const Reserve2 = ({
                                   <span className="w-[40px] text-b1 text-text-subtle text-center">
                                     {idx + 1}회
                                   </span>
-                                  <input
-                                    type="time"
-                                    className="flex-1 h-[48px] border border-border-default rounded-[12px] p-[12px] pl-[16px] text-b1 text-text-subtle"
+                                  <TimeSelect
                                     value={timeSelections[idx] || ""}
-                                    onChange={(e) => {
+                                    onChange={(newValue) => {
                                       const newTimes = [...timeSelections];
-                                      newTimes[idx] = e.target.value;
+                                      newTimes[idx] = newValue;
                                       setTimeSelections(newTimes);
                                     }}
                                   />
