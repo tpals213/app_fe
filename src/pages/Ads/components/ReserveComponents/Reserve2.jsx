@@ -58,6 +58,14 @@ const Reserve2 = ({
   openMonthlyCalendar,
   setOpenMonthlyCalendar,
 }) => {
+
+  // 스크롤 자동화 : 알림 기간 / 알림 반복 / 반복 상세 영역 DOM 참조
+  const periodRef = useRef(null);
+  const bottomPanelRef = useRef(null);
+  const repeatContentRef = useRef(null);
+  const prevRepeatCycleRef = useRef(repeatCycle);
+
+
   // 기간 표시용
   const formatDot = (d) => {
     if (!d) return "";
@@ -81,6 +89,7 @@ const Reserve2 = ({
     };
   });
 
+
   // 최소 한 번이라도 start/end를 모두 선택했는지 여부
   const [hasRangeEverCompleted, setHasRangeEverCompleted] = useState(
     () => !!(start && end)
@@ -89,6 +98,52 @@ const Reserve2 = ({
   // 현재 "새로 구간 고르는 중인지" (시작일만 찍고 종료일은 아직 없는 상태)
   const isRangeSelecting =
     hasRangeEverCompleted && range.from && !range.to;
+
+
+
+  // from/to가 둘 다 있는지
+  const hasFullRange = !!(range.from && range.to);
+  // 알림 반복 블록을 보여줄지 여부
+  const showBottomPanel = hasRangeEverCompleted || hasFullRange;
+
+  // 시작+종료일이 모두 선택된 순간 알림 반복 영역으로 스크롤
+  useEffect(() => {
+    if (hasFullRange && bottomPanelRef.current) {
+      bottomPanelRef.current.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }
+  }, [hasFullRange]);
+
+  // 반복 탭(daily/weekly/monthly) 선택 시 아래 반복 영역으로 스크롤
+  useEffect(() => {
+    if (!hasFullRange) return;      // 기간이 완성되어 있어야 함
+    if (!repeatCycle) return;       // 탭이 선택된 상태만
+
+    if (repeatContentRef.current) {
+      repeatContentRef.current.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }
+  }, [repeatCycle, hasFullRange]);
+
+  // 반복 주기 선택이 끝났을 때(선택된 탭이 해제될 때) 알림 기간으로 스크롤
+  useEffect(() => {
+    const prev = prevRepeatCycleRef.current;
+
+    // 이전에는 탭이 하나라도 선택되어 있었는데, 지금은 해제된 상태
+    if (hasFullRange && prev && !repeatCycle && bottomPanelRef.current) {
+      bottomPanelRef.current.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }
+
+    prevRepeatCycleRef.current = repeatCycle;
+  }, [repeatCycle, hasFullRange]);
+
 
   // 새 알림 기간 때문에 반복 요일이 초기화됐는지 여부
   const [weeklyResetByRange, setWeeklyResetByRange] = useState(false);
@@ -356,7 +411,7 @@ const Reserve2 = ({
   return (
     <div className="">
       {/* 알림 기간 */}
-      <section className="p-[16px]">
+      <section className="p-[16px]" ref={periodRef}>
         <h2 className="text-t2 text-text-default pb-[8px]">알림 기간</h2>
         <p className="text-b1 text-text-subtler pb-[24px]">
           선택한 기간에만 전송됩니다. 시작 ~ 종료 날짜를 선택하세요.
@@ -417,8 +472,8 @@ const Reserve2 = ({
         </div>
       </section>
 
-      {hasRangeEverCompleted && (
-        <>
+      {showBottomPanel && (
+        <div ref={bottomPanelRef}>
           <div className="py-[16px]">
             <div className="bg-bg-white-subtle h-[16px]" />
           </div>
@@ -428,7 +483,7 @@ const Reserve2 = ({
             {/* 실제 내용: 선택 중에는 클릭 막기 */}
             <div className={isRangeSelecting ? "pointer-events-none" : ""}>
               {/* 알림 반복 */}
-              <section className="">
+              <section ref={repeatContentRef}>
                 <div className="p-[16px]">
                   <h2 className="text-t2 text-text-default pb-[8px]">알림 반복</h2>
                   <p className="text-b1 text-text-subtler pb-[24px]">
@@ -473,7 +528,7 @@ const Reserve2 = ({
                 </div>
 
                 {/* weekly/monthly/daily */}
-                {repeatCycle && (
+                {repeatCycle ? (
                   <>
                     {/* 시간 탭 선택 시 */}
                     {repeatCycle === "daily" && (
@@ -520,7 +575,7 @@ const Reserve2 = ({
 
                         <div>
                           {repeatCount > 0 && (
-                            <div className="p-[16px] space-y-[20px]">
+                            <div className="p-[16px] space-y-[20px] min-h-[278px]">
                               <SectionTitle
                                 title="알림 시간"
                                 subTitle="선택한 항목으로 알림이 반복됩니다."
@@ -615,8 +670,8 @@ const Reserve2 = ({
                           </div>
                         </div>
 
-                        {weeklyCount > 0 && (
-                          <>
+                        {weeklyCount > 0 ? (
+                          <div className="h-[282px]">
                             {/* 구분선 */}
                             <div className="py-[16px]">
                               <div className="bg-bg-white-subtle h-[16px]" />
@@ -636,8 +691,8 @@ const Reserve2 = ({
                                 onChange={(e) => setRepeatTime(e.target.value)}
                               />
                             </div>
-                          </>
-                        )}
+                          </div>
+                        ) : (<div className="p-[141px]" />)}
                       </>
                     )}
 
@@ -704,8 +759,8 @@ const Reserve2 = ({
                           </div>
                         </div>
 
-                        {monthlyCount > 0 && (
-                          <>
+                        {monthlyCount > 0 ? (
+                          <div className="h-[270px]">
                             {/* 구분선 */}
                             <div className="py-[16px]">
                               <div className="bg-bg-white-subtle h-[16px]" />
@@ -725,11 +780,13 @@ const Reserve2 = ({
                                 onChange={(e) => setRepeatTime(e.target.value)}
                               />
                             </div>
-                          </>
-                        )}
+                          </div>
+                        ) : (<div className="p-[135px]" />)}
                       </>
                     )}
                   </>
+                ) : (
+                  <div className="p-[150px]" />
                 )}
               </section>
 
@@ -836,7 +893,7 @@ const Reserve2 = ({
               <div className="absolute inset-0 bg-bg-white opacity-80 z-5" />
             )}
           </div>
-        </>
+        </div>
 
 
       )}
