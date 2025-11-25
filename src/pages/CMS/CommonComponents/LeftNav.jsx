@@ -227,13 +227,13 @@ const LeftNav = ({
       {/* 섹션 타이틀 */}
       <div className="px-6 py-5 space-y-2 flex flex-col">
         {/* 로그 통계 */}
-        <Link
+        {/* <Link
           to="/cms/statistics"
           className={sectionClass("/cms/statistics")}
           style={sectionStyle("/cms/statistics")}
         >
           로그 통계
-        </Link>
+        </Link> */}
 
         {/* 컨시어지 목록 */}
         <div
