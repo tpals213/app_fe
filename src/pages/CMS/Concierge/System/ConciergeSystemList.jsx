@@ -55,29 +55,32 @@ const ConciergeSystemList = () => {
     }, []);
 
     // 1분마다 test/interval 호출
+    // 2) 목록이 로딩된 후에만 10분마다 /test/interval 호출
     useEffect(() => {
-        // 실제로 API 한 번 호출하는 함수
+        // 아직 승인된 매장이 없으면 interval 돌릴 필요 X
+        if (!items || items.length === 0) return;
+
         const callIntervalApi = async () => {
             try {
                 const response = await axios.post(
                     `${process.env.REACT_APP_FASTAPI_ADS_URL}/test/interval`
                 );
                 setTotalList(response.data.results);
-                console.log(response.data.results)
+                console.log(response.data.results);
             } catch (err) {
                 console.error("[test/interval] error:", err);
             }
         };
 
-        // ✅ 페이지 로드 시 즉시 한 번 호출 (원하면 주석 처리해도 됨)
+        // ✅ 리스트가 준비된 시점에 한 번 실행
         callIntervalApi();
 
-        // ✅ 10분(60,000ms)마다 반복 호출
+        // ✅ 이후 10분(60,000ms * 10)마다 반복 호출
         const timerId = setInterval(callIntervalApi, 60 * 1000 * 10);
 
-        // 언마운트 시 인터벌 정리
+        // 언마운트나 items 변경 시 인터벌 정리
         return () => clearInterval(timerId);
-    }, []);
+    }, [items.length]);
 
     const findResultByUserId = (uid) => {
         return totalList.find((item) => item.user_id === uid);
@@ -201,9 +204,29 @@ const ConciergeSystemList = () => {
                                                                                 roadName={result.road_name}
                                                                                 weather={result.main}
                                                                                 tag={result.detail_category_name}
-                                                                                weekday={weekday} // 네가 원하는 값으로 교체
+                                                                                weekday={weekday}
                                                                                 checkedBox={false}
+
+                                                                                // 🔥 추가: 자동 업로드 모드 + 콜백
+                                                                                autoUpload={true}
+                                                                                onAutoUpload={async ({ imageDataUrl, copyrightText }) => {
+                                                                                    try {
+                                                                                        await axios.post(
+                                                                                            `${process.env.REACT_APP_FASTAPI_ADS_URL}/auto/upload/instagram`,
+                                                                                            {
+                                                                                                user_id: result.user_id,
+                                                                                                channel: result.channel,            // 같이 보내기
+                                                                                                register_tag: result.register_tag,  // 같이 보내기
+                                                                                                copyright: copyrightText,          // AdsSwiper에서 넘어온 텍스트
+                                                                                                image: imageDataUrl,               // 캡처된 최종 이미지 dataURL
+                                                                                            }
+                                                                                        );
+                                                                                    } catch (err) {
+                                                                                        console.error("[upload/instagram] error:", err);
+                                                                                    }
+                                                                                }}
                                                                             />
+
 
                                                                         </div>
                                                                     </div>

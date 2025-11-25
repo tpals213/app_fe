@@ -30,13 +30,17 @@ const useOptionMap = {
 
 };
 
-const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, checkedBox, handleImageClick, storeName, roadName, weather, tag, weekday }) => {
+const AdsSwiper = ({ 
+  imageTemplateList, content, title, useOption, checkImages, checkedBox, handleImageClick, storeName, roadName, weather, tag, weekday, autoUpload = false, onAutoUpload,
+}) => {
   const [templates, setTemplates] = useState([]);
   const [savedMap, setSavedMap] = useState({});
 
   const [showSavePopup, setShowSavePopup] = useState(false);
   const [pendingSaveId, setPendingSaveId] = useState(null);
   const [saveLoading, setSaveLoading] = useState(false)
+
+  const [autoUploaded, setAutoUploaded] = useState(false);
 
   // title, useOption 값을 변환하여 템플릿 경로 결정
   const folderTitle = titleMap[title] || title;
@@ -117,6 +121,39 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
     handleImageClick(id);
   }, [templates]); // templates 로드 완료 시 1회 보정
 
+    // 🔥 자동 업로드: 템플릿 중 하나를 랜덤으로 골라 캡처 후 onAutoUpload 호출
+  useEffect(() => {
+    if (!autoUpload) return;           // 자동 업로드 모드가 아니면 패스
+    if (autoUploaded) return;          // 이미 한 번 업로드했으면 재실행 방지
+    if (!templates || templates.length === 0) return;
+    if (!onAutoUpload) return;
+    if (!imageTemplateList || imageTemplateList.length === 0) return;
+
+    // 원본 슬라이드는 templates에 포함 X → 템플릿들 중에서만 랜덤
+    const randomIndex = Math.floor(Math.random() * templates.length);
+    const randomTemplateId = templates[randomIndex].id;
+
+    (async () => {
+      try {
+        const dataUrl = await captureTemplateToDataUrl(randomTemplateId);
+        if (!dataUrl) return;
+
+        setAutoUploaded(true); // 중복 실행 방지
+
+        // 부모(ConciergeSystemList)로 콜백
+        onAutoUpload({
+          templateId: randomTemplateId,
+          imageDataUrl: dataUrl,
+          // 텍스트는 content prop 그대로 사용
+          copyrightText: content,
+        });
+      } catch (e) {
+        console.error("autoUpload failed:", e);
+      }
+    })();
+  }, [autoUpload, autoUploaded, templates, onAutoUpload, content, imageTemplateList]);
+
+
   const handleSaveClick = (id) => {
     setPendingSaveId(id);
     setShowSavePopup(true); // 팝업 먼저 띄움
@@ -179,6 +216,101 @@ const AdsSwiper = ({ imageTemplateList, content, title, useOption, checkImages, 
       return base64;
     }
   }
+
+    // 특정 템플릿 ID를 캡처해서 dataURL(JPEG) 반환
+  const captureTemplateToDataUrl = async (id) => {
+    let dataUrl = null;
+
+    // 🔹 원본(id === 0)은 여기서는 안 쓸 예정 (자동업로드는 템플릿만)
+    if (id === 0) {
+      return null;
+    }
+
+    let cursorElements = null;
+    let editableElements = null;
+
+    // onSave와 동일한 titlePath/useOptionPath 계산
+    let useOptionPath = "";
+    let titlePath = "";
+    const normalizedTitle = String(title);
+    const normalizedUseOption = String(useOption);
+
+    if (["1", "매장홍보", "상품소개", "2"].includes(normalizedTitle)) {
+      titlePath = "intro";
+    } else if (["3", "이벤트"].includes(normalizedTitle)) {
+      titlePath = "event";
+    }
+
+    if (["1", "인스타스토리", "스토리", "카카오톡", "2", "인스타 스토리"].includes(normalizedUseOption)) {
+      useOptionPath = "4to7";
+    } else if (["3", "인스타그램", "인스타", "피드", "네이버 밴드", "밴드", "네이버밴드", "6"].includes(normalizedUseOption)) {
+      useOptionPath = "1to1";
+    }
+
+    const templateElement = document.getElementById(
+      `template_${titlePath}_${useOptionPath}_${id}`
+    );
+    if (!templateElement) {
+      console.error("템플릿 요소를 찾을 수 없습니다. (autoUpload)");
+      return null;
+    }
+
+    try {
+      // 커서/에디터 보더 제거
+      cursorElements = templateElement.querySelectorAll(".blinking-cursor");
+      cursorElements.forEach((el) => {
+        el.classList.remove("blinking-cursor");
+        el.classList.add("no-blinking");
+      });
+
+      editableElements = templateElement.querySelectorAll(".editable-text");
+      editableElements.forEach((el) => {
+        el.setAttribute("data-prev-border", el.style.border || "");
+        el.style.border = "none";
+      });
+
+      const key = `template_${titlePath}_${useOptionPath}_${id}`;
+      const exporter = window.__templateExports?.[key];
+
+      if (typeof exporter === "function") {
+        // 캔버스 직접 합성 방식
+        dataUrl = await exporter();
+      } else {
+        // html-to-image 방식
+        const canvas = await toCanvas(templateElement, {
+          width: templateElement.offsetWidth * 2,
+          height: templateElement.offsetHeight * 2,
+          style: {
+            transform: "scale(2)",
+            transformOrigin: "top left",
+          },
+          cacheBust: true,
+        });
+        dataUrl = canvas.toDataURL("image/jpeg", 0.9);
+      }
+
+      return dataUrl;
+    } catch (e) {
+      console.error("captureTemplateToDataUrl error:", e);
+      return null;
+    } finally {
+      // 커서/보더 원복
+      if (cursorElements) {
+        cursorElements.forEach((el) => {
+          el.classList.remove("no-blinking");
+          el.classList.add("blinking-cursor");
+        });
+      }
+
+      if (editableElements) {
+        editableElements.forEach((el) => {
+          el.style.border = el.getAttribute("data-prev-border") || "";
+          el.removeAttribute("data-prev-border");
+        });
+      }
+    }
+  };
+
 
   const onSave = async (id) => {
     const index = id;
