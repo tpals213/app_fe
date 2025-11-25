@@ -101,9 +101,32 @@ const LeftNav = ({
     navigate("/cms/concierge")
   }
 
-  const moveTestPeriod = () => {
-    navigate("/test/period")
+  const moveConciergeSystem = () => {
+    navigate("/concierge/system/list")
   }
+
+  // 섹션 타이틀용 active/스타일
+  const isPathActive = (target) =>
+    pathname === target || pathname.startsWith(target + "/");
+
+  const sectionBaseClass =
+    "inline-flex items-center h-8 px-3 rounded-lg text-sm font-semibold cursor-pointer transition";
+
+  const sectionClass = (target) =>
+    [
+      sectionBaseClass,
+      isPathActive(target) ? "" : "text-gray-900 hover:bg-gray-50",
+    ].join(" ");
+
+  const sectionStyle = (target) =>
+    isPathActive(target)
+      ? { color: ACCENT, backgroundColor: `${ACCENT}1A` }
+      : {};
+
+  // 🔹 비활성(회색) 섹션용 클래스
+  const disabledSectionClass =
+    "inline-flex items-center h-8 px-3 rounded-lg text-sm font-semibold min-w-0 select-none text-gray-400 bg-gray-50/50 cursor-not-allowed pointer-events-none";
+
 
   // (2) Item: disable이면 div로, active 판단은 activeTo로
   const Item = ({ it }) => {
@@ -202,13 +225,42 @@ const LeftNav = ({
       <div className="mt-5 border-t" />
 
       {/* 섹션 타이틀 */}
-      <div className="px-6 py-5 space-y-2">
-        {/* <Link to="/cms/statistics" className="text-sm font-semibold">
+
+      <div className="px-6 py-5 space-y-2 flex flex-col">
+        {/* 로그 통계 */}
+        {/* <Link
+          to="/cms/statistics"
+          className={sectionClass("/cms/statistics")}
+          style={sectionStyle("/cms/statistics")}
+        >
           로그 통계
         </Link> */}
-        <div className="text-sm font-semibold text-gray-900 cursor-pointer" onClick={moveConcierge}>컨시어지 시스템</div>
-        <div className="text-sm font-semibold text-gray-900 cursor-pointer" onClick={moveTestPeriod}>기간 설정 테스트</div>
+
+        {/* 컨시어지 목록 */}
+        <div
+          className={sectionClass("/cms/concierge")}
+          style={sectionStyle("/cms/concierge")}
+          onClick={moveConcierge}
+        >
+          컨시어지 목록
+        </div>
+
+        {/* 컨시어지 시스템 */}
+        <div
+          className={sectionClass("/concierge/system/list")}
+          style={sectionStyle("/concierge/system/list")}
+          onClick={moveConciergeSystem}
+        >
+          컨시어지 시스템
+        </div>
+
+        {/* 🔹 컨시어지 히스토리 (비활성 처리) */}
+        <div className={disabledSectionClass} aria-disabled="true" tabIndex={-1}>
+          컨시어지 히스토리
+        </div>
       </div>
+
+
 
       <div className="border-t" />
 

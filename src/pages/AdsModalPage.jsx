@@ -90,7 +90,7 @@ import CmsUsersDeleted from "./CMS/CmsUsers/CmsUsersDeleted";
 // 컨시어지 영역
 import ConciergeList from "./CMS/Concierge/List/ConciergeList";
 import ConciergeDetail from "./CMS/Concierge/List/components/ConciergeDetail";
-import ConciergeSyetemList from "./CMS/Concierge/System/ConciergeSyetemList";
+import ConciergeSystemList from "./CMS/Concierge/System/ConciergeSystemList";
 import TestPeriod from "./CMS/Test/TestPeriod";
 
 
@@ -215,7 +215,7 @@ const AdsModalPage = ({ type }) => {
     // 컨시어지 영역
     conciergeList: <ConciergeList />,
     conciergeDetail : <ConciergeDetail/>,
-    conciergeSyetemList : <ConciergeSyetemList />,
+    conciergeSystemList : <ConciergeSystemList />,
     testPeriod : <TestPeriod/>,
 
 

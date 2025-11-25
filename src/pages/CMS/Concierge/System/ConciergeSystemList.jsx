@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import AdsSwiper from "../../../Ads/components/detailComponents/AdsSwiper";
 
-const ConciergeSyetemList = () => {
+const ConciergeSystemList = () => {
     // 전체 매장 리스트
     const [items, setItems] = useState([]);
     const [loading, setLoading] = useState(false);
@@ -120,28 +120,25 @@ const ConciergeSyetemList = () => {
                                         <table className="min-w-full text-sm border-t border-neutral-200">
                                             <thead className="bg-neutral-50">
                                                 <tr>
-                                                    <th className="px-2 py-2 border-b text-left text-xs text-neutral-500">
+                                                    <th className="px-2 py-2 border-b text-center text-xs text-neutral-500">
                                                         ID
                                                     </th>
-                                                    <th className="px-2 py-2 border-b text-left text-xs text-neutral-500">
+                                                    <th className="px-2 py-2 border-b text-center text-xs text-neutral-500">
                                                         이름
                                                     </th>
-                                                    <th className="px-2 py-2 border-b text-left text-xs text-neutral-500">
+                                                    <th className="px-2 py-2 border-b text-center text-xs text-neutral-500">
                                                         전화
                                                     </th>
-                                                    <th className="px-2 py-2 border-b text-left text-xs text-neutral-500">
+                                                    <th className="px-2 py-2 border-b text-center text-xs text-neutral-500">
                                                         매장명
                                                     </th>
-                                                    <th className="px-2 py-2 border-b text-left text-xs text-neutral-500">
-                                                        도로명 주소
-                                                    </th>
-                                                    <th className="px-2 py-2 border-b text-left text-xs text-neutral-500">
+                                                    <th className="px-2 py-2 border-b text-center text-xs text-neutral-500">
                                                         메뉴
                                                     </th>
-                                                    <th className="px-2 py-2 border-b text-left text-xs text-neutral-500">
+                                                    <th className="px-2 py-2 border-b text-center text-xs text-neutral-500">
                                                         상태
                                                     </th>
-                                                    <th className="px-2 py-2 border-b text-left text-xs text-neutral-500">
+                                                    <th className="px-2 py-2 border-b text-center text-xs text-neutral-500">
                                                         이미지
                                                     </th>
                                                 </tr>
@@ -155,37 +152,33 @@ const ConciergeSyetemList = () => {
                                                         <tr key={item.id} className="odd:bg-neutral-50/40">
 
                                                             {/* ID */}
-                                                            <td className="px-2 py-2 border-b text-xs text-neutral-700 whitespace-nowrap">
+                                                            <td className="px-2 py-2 border-b text-center text-xs text-neutral-700 whitespace-nowrap">
                                                                 {item.id}
                                                             </td>
 
                                                             {/* 이름 */}
-                                                            <td className="px-2 py-2 border-b text-sm text-neutral-900 whitespace-nowrap">
+                                                            <td className="px-2 py-2 border-b text-center text-sm text-neutral-900 whitespace-nowrap">
                                                                 {item.user_name}
                                                             </td>
 
                                                             {/* 전화 */}
-                                                            <td className="px-2 py-2 border-b text-sm text-neutral-700 whitespace-nowrap">
+                                                            <td className="px-2 py-2 border-b text-center text-sm text-neutral-700 whitespace-nowrap">
                                                                 {item.phone}
                                                             </td>
 
                                                             {/* 매장명 */}
-                                                            <td className="px-2 py-2 border-b text-sm text-neutral-900 whitespace-nowrap">
+                                                            <td className="px-2 py-2 border-b text-center text-sm text-neutral-900 whitespace-nowrap">
                                                                 {item.store_name}
                                                             </td>
 
-                                                            {/* 주소 */}
-                                                            <td className="px-2 py-2 border-b text-sm text-neutral-700 whitespace-nowrap">
-                                                                {item.road_name}
-                                                            </td>
 
                                                             {/* 메뉴 */}
                                                             <td className="px-2 py-2 border-b text-sm text-neutral-700 text-center whitespace-nowrap">
-                                                                {item.menu_1}
+                                                                {item.menu_1}/{item.menu_2}/{item.menu_3}
                                                             </td>
 
                                                             {/* 상태 */}
-                                                            <td className="px-2 py-2 border-b text-xs text-neutral-700 whitespace-nowrap">
+                                                            <td className="px-2 py-2 border-b text-center text-xs text-neutral-700 whitespace-nowrap">
                                                                 {item.status}
                                                             </td>
 
@@ -239,4 +232,4 @@ const ConciergeSyetemList = () => {
     );
 };
 
-export default ConciergeSyetemList;
+export default ConciergeSystemList;
