@@ -19,6 +19,7 @@ import gridOn from "../../../assets/icons/Calendar/show_grid_default.svg";
 import gridOff from "../../../assets/icons/Calendar/show_grid_disabled.svg";
 import listOn from "../../../assets/icons/Calendar/show_list_default.svg";
 import listOff from "../../../assets/icons/Calendar/show_list_disabled.svg";
+import arrow from "../../../assets/icons/Arrow/swap.svg"
 
 import "dayjs/locale/ko";
 dayjs.locale("ko");
@@ -109,6 +110,8 @@ const MyCalendar = () => {
     const [viewMode, setViewMode] = useState("day"); // "day" | "month"
     // 이미지 영역 레이아웃 모드 (그리드 / 리스트)
     const [layoutMode, setLayoutMode] = useState("grid"); // "grid" | "list"
+    // 정렬 모드: 최신순(desc) / 오래된 순(asc)
+    const [sortOrder, setSortOrder] = useState("desc"); // "desc" | "asc"
 
     // ✅ 최초 한번: 전체 기록 가져오기
     useEffect(() => {
@@ -166,6 +169,18 @@ const MyCalendar = () => {
     parseDate(r.end_date) ||
     parseDate(r.start_date) ||
     new Date(0);
+
+    // 정렬 방향에 따라 정렬
+    const sortByOrder = (a, b) => {
+        return sortOrder === "desc"
+            ? pickDate(b) - pickDate(a) // 최신순 (기존)
+            : pickDate(a) - pickDate(b); // 오래된 순
+    };
+
+    const toggleSortOrder = () => {
+        setSortOrder((prev) => (prev === "desc" ? "asc" : "desc"));
+    };
+    const sortLabel = sortOrder === "desc" ? "최신순" : "오래된 순";
 
     // 🔹 현재 달에 해당하는 기록으로 채널 카운트 계산
     useEffect(() => {
@@ -318,7 +333,7 @@ const MyCalendar = () => {
                 }
             })
             .filter((rec) => rec.image_path)
-            .sort((a, b) => pickDate(b) - pickDate(a));
+            .sort(sortByOrder);
     };
 
     // 🔹 월별 모드에서 현재 월에 해당하는 모든 기록
@@ -343,7 +358,7 @@ const MyCalendar = () => {
 
                 return !!rec.image_path;
             })
-            .sort((a, b) => pickDate(b) - pickDate(a));
+            .sort(sortByOrder);
     };
 
     useEffect(() => {
@@ -784,7 +799,17 @@ const MyCalendar = () => {
                                         {selectedDay.format("YYYY년 M월 D일")}
                                         {/* 게시물 {filteredDayRecords.length}개 */}
                                     </p>
-
+                                    <button
+                                            type="button"
+                                            onClick={toggleSortOrder}
+                                            className="flex items-center text-b1 text-text-subtler"
+                                        >
+                                            <span>{sortLabel}</span>
+                                            <img src={arrow} alt="정렬 변경" />
+                                    </button>
+                                </div>                                
+                                
+                                <div className="flex justify-end items-center gap-[8px] pb-[8px]">
                                     <div className="flex items-center gap-[8px]">
                                         <button
                                             type="button"
@@ -826,7 +851,7 @@ const MyCalendar = () => {
                                         {filteredDayRecords.map((rec, idx) => (
                                             <div
                                                 key={`${rec.id || idx}`}
-                                                className="w-full aspect-square relative overflow-hidden rounded-[12px]"
+                                                className="w-full aspect-square relative overflow-hidden rounded-[8px]"
                                                 onClick={() =>
                                                     navigate("/mycalendar/detail", {
                                                         state: { record: rec, from: "calendar", tab, storeBusinessNumber },
@@ -863,7 +888,7 @@ const MyCalendar = () => {
                                         {filteredDayRecords.map((rec, idx) => (
                                             <div
                                                 key={`${rec.id || idx}`}
-                                                className="rounded-[16px] bg-surface-light-white border border-border-subtle p-[16px] text-center"
+                                                className="rounded-[12px] bg-surface-light-subtle border border-border-subtle p-[16px] text-center"
                                                 onClick={() =>
                                                     navigate("/mycalendar/detail", {
                                                         state: { record: rec, from: "calendar", tab, storeBusinessNumber },
@@ -917,18 +942,28 @@ const MyCalendar = () => {
                     ) : (
                         <>
                             {/* 월 헤더 + grid / list 아이콘 */}
-                            <div className="flex items-center justify-between pb-[8px]">
-                                <p className="text-t3">
+                            <div className="flex items-center justify-between pb-[16px]">
+                                <p className="text-t3 pb-[4px]">
                                     {currentDate.format("YYYY년 M월")}
                                     {/* - 게시물{" "} */}
                                     {/* {monthRecords.length}개 */}
                                 </p>
+                                <button
+                                        type="button"
+                                        onClick={toggleSortOrder}
+                                        className="flex items-center text-b1 text-text-subtler"
+                                    >
+                                        <span>{sortLabel}</span>
+                                        <img src={arrow} alt="정렬 변경" />
+                                </button>
+                            </div>                                
+                            <div className="flex justify-end items-center gap-[8px] pb-[8px]">
                                 <div className="flex items-center gap-[8px]">
                                     {/* GRID 버튼 */}
                                     <button
                                         type="button"
                                         onClick={() => setLayoutMode("grid")}
-                                        className="w-[24px] h-[24px] flex items-center justify-center"
+                                        className="flex items-center justify-center"
                                     >
                                         <img
                                             src={
@@ -937,7 +972,6 @@ const MyCalendar = () => {
                                                     : gridOff
                                             }
                                             alt="그리드 보기"
-                                            className="w-[20px] h-[20px]"
                                         />
                                     </button>
 
@@ -945,7 +979,7 @@ const MyCalendar = () => {
                                     <button
                                         type="button"
                                         onClick={() => setLayoutMode("list")}
-                                        className="w-[24px] h-[24px] flex items-center justify-center"
+                                        className="flex items-center justify-center"
                                     >
                                         <img
                                             src={
@@ -954,7 +988,6 @@ const MyCalendar = () => {
                                                     : listOff
                                             }
                                             alt="리스트 보기"
-                                            className="w-[20px] h-[20px]"
                                         />
                                     </button>
                                 </div>
@@ -965,7 +998,7 @@ const MyCalendar = () => {
                                     {filteredMonthRecords.map((rec, idx) => (
                                         <div
                                             key={`${rec.id || idx}`}
-                                            className="w-full aspect-square relative overflow-hidden rounded-[12px]"
+                                            className="w-full aspect-square relative overflow-hidden rounded-[8px]"
                                             onClick={() =>
                                                 navigate("/mycalendar/detail", {
                                                     state: { record: rec, from: "calendar", tab, storeBusinessNumber },
@@ -1002,7 +1035,7 @@ const MyCalendar = () => {
                                     {filteredMonthRecords.map((rec, idx) => (
                                         <div
                                             key={`${rec.id || idx}`}
-                                            className="rounded-[16px] bg-surface-light-white border border-border-subtle p-[16px] text-center"
+                                            className="rounded-[12px] bg-surface-light-subtle border border-border-subtle p-[16px] text-center"
                                             onClick={() =>
                                                 navigate("/mycalendar/detail", {
                                                     state: { record: rec, from: "calendar", tab, storeBusinessNumber },
