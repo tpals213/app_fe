@@ -580,30 +580,57 @@ const Reserve2 = ({
                               반복 횟수
                               <span className="text-text-subtler">(최대 7개)</span>
                             </div>
+
+                            {/** 반복 횟수 버튼 영역 */}
                             <div className="flex items-center gap-[8px]">
-                              <button
-                                type="button"
-                                className="w-[28px] h-[28px] rounded-full flex items-center justify-center text-b2 bg-btn-secondary-fill"
-                                onClick={() =>
-                                  setRepeatCount((c) =>
-                                    c > 1 ? Math.max(0, c - 1) : 1
-                                  )
-                                }
-                              >
-                                <img src={remove} alt="remove" />
-                              </button>
-                              <span className="w-[16px] text-center text-b2">
-                                {repeatCount}
-                              </span>
-                              <button
-                                type="button"
-                                className="w-[28px] h-[28px] rounded-full bg-btn-secondary-fill text-b2 text-text-primary flex items-center justify-center"
-                                onClick={() =>
-                                  setRepeatCount((c) => (c < 7 ? c + 1 : c))
-                                }
-                              >
-                                <img src={add} alt="add" />
-                              </button>
+                              {(() => {
+                                const canDecrement = repeatCount > 1;
+                                const canIncrement = repeatCount < 7;
+
+                                return (
+                                  <>
+                                    {/* - 버튼 */}
+                                    <button
+                                      type="button"
+                                      disabled={!canDecrement}
+                                      className={[
+                                        "w-[24px] h-[24px] rounded-full flex items-center justify-center text-b2",
+                                        canDecrement
+                                          ? "bg-btn-secondary-fill"
+                                          : "bg-btn-disabled-fill cursor-not-allowed",
+                                      ].join(" ")}
+                                      onClick={() => {
+                                        if (!canDecrement) return;
+                                        setRepeatCount((c) => (c > 1 ? c - 1 : 1));
+                                      }}
+                                    >
+                                      <img src={remove} alt="remove" />
+                                    </button>
+
+                                    <span className="w-[16px] text-center text-t4 text-text-primary">
+                                      {repeatCount}
+                                    </span>
+
+                                    {/* + 버튼 */}
+                                    <button
+                                      type="button"
+                                      disabled={!canIncrement}
+                                      className={[
+                                        "w-[24px] h-[24px] rounded-full flex items-center justify-center text-b2",
+                                        canIncrement
+                                          ? "bg-btn-secondary-fill"
+                                          : "bg-btn-disabled-fill cursor-not-allowed",
+                                      ].join(" ")}
+                                      onClick={() => {
+                                        if (!canIncrement) return;
+                                        setRepeatCount((c) => (c < 7 ? c + 1 : c));
+                                      }}
+                                    >
+                                      <img src={add} alt="add" />
+                                    </button>
+                                  </>
+                                );
+                              })()}
                             </div>
                           </div>
                         </div>
