@@ -1,4 +1,3 @@
-// src/pages/Ads/RecordDetail.jsx
 import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
@@ -69,7 +68,7 @@ const MyCalendarDetail = () => {
 
   const { headerRef, footerRef, headerSpace, bottomSpace } = useFixedLayout();
   const { fullDate, onlyDate, onlyTime } = useFormattedDateOnce();
-  const [sharePending, setSharePending] = useState(false);
+  const [, setSharePending] = useState(false);
   const [, setIsLoading] = useState(false);
 
   // rec 없어도 안전하게 텍스트 준비
@@ -97,40 +96,13 @@ const MyCalendarDetail = () => {
     ? dayjs(rec.start_date).format("YYYY.MM.DD")
     : "";
   
-  // 채널 → 플랫폼 (KAKAO / INSTAGRAM_STORY / INSTAGRAM_FEED ...)
-  const platform = platformFromChannel(rec.channel);
-  
   // 업로드
   const onUpload = async () => {
     setIsLoading(true);
 
-    const imageUrlFromRecord = rec.image_path;
-    if (!imageUrlFromRecord) {
-      alert("이미지 경로가 없습니다.");
-      setIsLoading(false);
-      return;
-    }
-
-    // 1) 기존 이미지 URL → dataURL로 변환 (헬퍼 함수 안 만들고 여기서 바로 처리)
-    let imageData;
-    try {
-      const res = await fetch(imageUrlFromRecord);
-      const blob = await res.blob();
-      imageData = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onloadend = () => resolve(reader.result); // data:image/png;base64,...
-        reader.onerror = reject;
-        reader.readAsDataURL(blob);
-      });
-    } catch (e) {
-      console.error("이미지 로딩/변환 실패:", e);
-      alert("이미지 로딩 중 오류가 발생했습니다.");
-      setIsLoading(false);
-      return;
-    }
-
+    const imageData = rec.image_path;
     if (!imageData) {
-      alert("이미지 생성 중 오류가 발생했습니다.");
+      alert("이미지 경로가 없습니다.");
       setIsLoading(false);
       return;
     }
@@ -157,7 +129,7 @@ const MyCalendarDetail = () => {
       upload_time: onlyTime,
       alert_check: false,
       user_id: userId,
-      image: imageData,                    // 🔥 새로 만든 dataURL
+      image: imageData,
       type: rec.type || "manual",
       prompt: rec.prompt || "",
       insta_copyright: instaText || "",
