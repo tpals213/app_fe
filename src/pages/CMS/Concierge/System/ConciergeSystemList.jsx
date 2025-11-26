@@ -173,9 +173,12 @@ const ConciergeSystemList = () => {
 
 
                                                             {/* 메뉴 */}
-                                                            <td className="px-2 py-2 border-b text-sm text-neutral-700 text-center whitespace-nowrap">
-                                                                {item.menu_1}/{item.menu_2}/{item.menu_3}
+                                                            <td className="px-2 py-2 border-b text-center text-sm text-neutral-900 whitespace-nowrap">
+                                                                {[item.menu_1, item.menu_2, item.menu_3]
+                                                                    .filter(Boolean)
+                                                                    .join("/") || "-"}
                                                             </td>
+
 
                                                             {/* 상태 */}
                                                             <td className="px-2 py-2 border-b text-center text-xs text-neutral-700 whitespace-nowrap">
