@@ -77,7 +77,6 @@ const ManualMarketingCameraLoading = () => {
 
         // if (NEED_TOKEN_STYLES.includes(style) && response.status === 200) {
         try {
-          console.log(token)
           await deductToken(token);
         } catch (err) {
           console.error("토큰 차감 실패: ", err);
@@ -115,7 +114,6 @@ const ManualMarketingCameraLoading = () => {
       // if (NEED_TOKEN_STYLES.includes(style)) {
       try {
         const total = await fetchTokenInfo();
-        console.log(total)
         if (!Number.isFinite(total) || total <= 0) {
           alert("이용 가능한 토큰이 없습니다. 결제 페이지로 이동합니다.");
           return navigate("/myticket", { state: { storeBusinessNumber } });

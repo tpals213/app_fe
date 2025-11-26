@@ -227,8 +227,11 @@ const MyTicket = () => {
         const off = addAppMessageListener(async (msg) => {
             console.log("[APP_MSG]", msg);
             setAppMsg(msg)
+            if (msg?.type !== "PURCHASE_RESULT" && msg?.type !== "SUBSCRIPTION_RESULT") {
+                return;
+            }
 
-            if (msg?.type === "PURCHASE_RESULT") {
+            if (msg?.type === "PURCHASE_RESULT" || msg?.type === "SUBSCRIPTION_RESULT") {
                 const p = msg.payload ?? msg;
 
                 // 실패 처리
@@ -363,6 +366,8 @@ const MyTicket = () => {
             plan_type: item.planType,
             product_id: productId, // 기대하는 상품 ID (검증용)
         };
+
+        console.log("[PURCHASE_PAYLOAD]", lastPurchasePayloadRef.current);
 
         setIsPurchasing(true);
 
