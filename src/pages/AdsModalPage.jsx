@@ -15,6 +15,7 @@ import AdsReserve from "./Ads/components/AdsReserve"
 import AdsReserveCreate from "./Ads/components/ReserveComponents/AdsReserveCreate"
 import AdsReserveUpdate from "./Ads/components/ReserveComponents/AdsReserveUpdate"
 
+import AdsAlarmList from "../assets/components/AdsAlarmList";
 import AdsNotice from "./Notice/AdsNotice";
 import AdsNoticeCreate from "./Notice/components/AdsNoticeCreate";
 import AdsNoticeDetail from "./Notice/components/AdsNoticeDetail";
@@ -134,6 +135,7 @@ const AdsModalPage = ({ type }) => {
     reserveCreate: <AdsReserveCreate />,
     reserveUpdate: <AdsReserveUpdate />,
 
+    alarmList: <AdsAlarmList />,
     notice: <AdsNotice />,
     create: <AdsNoticeCreate />,
     edit: <AdsNoticeCreate />,

@@ -1,0 +1,262 @@
+import React, { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import axios from "axios";
+import danger from "../icons/warning/danger.svg";
+import home from "../icons/System/close.svg"
+import error from "../icons/System/error.svg"
+import { HeaderIconL } from "./HeaderGroup";
+import { useFixedLayout } from "../../hooks/useFixedLayout";
+
+
+const isWithin30Days = (dateStr) => {
+  if (!dateStr) return false;
+  const d = new Date(dateStr);
+  if (Number.isNaN(d.getTime())) return false;
+
+  const now = new Date();
+  const diffMs = now.getTime() - d.getTime();
+  const diffDays = diffMs / (1000 * 60 * 60 * 24);
+  return diffDays <= 30;
+};
+
+const formatRelativeTime = (dateStr) => {
+  if (!dateStr) return "";
+  const d = new Date(dateStr);
+  if (Number.isNaN(d.getTime())) return "";
+
+  const now = new Date();
+  const diffMs = now.getTime() - d.getTime();
+  const diffMin = Math.floor(diffMs / (1000 * 60));
+  const diffHour = Math.floor(diffMs / (1000 * 60 * 60));
+  const diffDay = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+  if (diffMin < 60) return `${diffMin || 1}분 전`;
+  if (diffHour < 24) return `${diffHour}시간 전`;
+  return `${diffDay}일 전`;
+};
+
+const AdsAlarmList = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { storeBusinessNumber, fromTab } = location.state || {};
+
+  const { headerRef, headerSpace } = useFixedLayout();
+  const [eventNotices, setEventNotices] = useState([]);
+  const [normalNotices, setNormalNotices] = useState([]);
+  const [unreadNoticeNos, setUnreadNoticeNos] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchNotices = async () => {
+      try {
+        const userId = localStorage.getItem("user_id");
+
+        const [noticeRes, readRes] = await Promise.all([
+          axios.get(
+            `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/get/notice`,
+            { params: {} }
+          ),
+          axios.get(
+            `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/get/notice/check/read`,
+            { params: { user_id: userId } }
+          ),
+        ]);
+
+        const list = noticeRes.data || [];
+
+        const events = [];
+        const normals = [];
+
+        list.forEach((n) => {
+          const rawType = (n.notice_type || "").toString().trim();
+          const type = rawType === "이벤트" ? "이벤트" : "일반";
+
+          const createdAt = n.created_at; // 날짜 컬럼
+
+          if (type === "이벤트") {
+            if (isWithin30Days(createdAt)) {
+              events.push(n);
+            }
+          } else {
+            normals.push(n);
+          }
+        });
+
+        setEventNotices(events);
+        setNormalNotices(normals);
+
+        // 읽지 않은 notice 번호들
+        const unreadIds = (readRes.data?.unread_notices ?? []).map((n) =>
+          Number(n.notice_no ?? n)
+        );
+        setUnreadNoticeNos(unreadIds);
+      } catch (e) {
+        console.error("알림 목록 로딩 실패:", e);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchNotices();
+  }, []);
+
+  const handleClickNotice = async (notice) => {
+    const userId = localStorage.getItem("user_id");
+
+    // 🔹 로컬 상태에서 읽지 않은 목록에서 제거
+    setUnreadNoticeNos((prev) =>
+      prev.filter((id) => id !== Number(notice.notice_no))
+    );
+
+    // 🔹 서버에도 읽음 처리
+    try {
+      await axios.post(
+        `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/notice/read`,
+        {
+          user_id: userId,
+          notice_no: notice.notice_no,
+        }
+      );
+    } catch (e) {
+      console.error("읽음 처리 실패:", e);
+    }
+
+    navigate(`/ads/notice/${notice.notice_no}`, {
+      state: { notice, storeBusinessNumber, fromTab },
+    });
+  };
+  
+  const returnHome = () => {
+    navigate("/ads/main", { state: { storeBusinessNumber } });
+  }
+
+  if (loading) {
+    return (
+      <div className="flex flex-col h-dvh bg-white">
+        <div
+          ref={headerRef}
+          className="fixed top-0 left-0 right-0 z-10"
+        >
+          <HeaderIconL className=""
+            title="알림"
+            icon={home}
+            onIconClick={returnHome}
+          />
+        </div>
+        <div className="flex-1 flex items-center justify-center text-c2 text-text-subtle">
+          불러오는 중...
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col h-dvh bg-white">
+      {/* 상단 헤더 */}
+      <div
+        ref={headerRef}
+        className="fixed top-0 left-0 right-0 z-10"
+      >
+        <HeaderIconL className=""
+          title="알림"
+          icon={home}
+          onIconClick={returnHome}
+        />
+    </div>
+
+      <div className="flex-1 overflow-y-auto" style={{ paddingTop: headerSpace }}>
+        {/* --- 이벤트 섹션 --- */}
+        <section className="px-[16px] pt-[16px] pb-[24px] border-b border-border-subtle">
+          <div className="pt-[8px]">
+            <span className="text-t3 pb-[24px]">
+              이벤트 알림
+            </span>
+          </div>
+
+          {eventNotices.length > 0 ? (
+            <ul className="space-y-[8px] pt-[24px]">
+              {eventNotices.map((notice) => {
+                const createdAt = notice.created_at;
+                const isUnread = unreadNoticeNos.includes(Number(notice.notice_no)); //읽음 여부
+                return (
+                 <li
+                    key={notice.notice_no}
+                    className={`px-[16px] py-[12px] rounded-[12px] active:bg-surface-strong/5 cursor-pointer ${
+                      isUnread ? "bg-surface-light-subtle" : "bg-surface-subtle"}`}
+                    onClick={() => handleClickNotice(notice)}
+                  >
+                    <p className="text-b1 text-text-subtle line-clamp-2">
+                      {notice.notice_title}
+                    </p>
+                    {/* <p className="mt-[4px] text-c2 text-text-subtle line-clamp-2">
+                      {notice.notice_content}
+                    </p> */}
+                    <p className="pt-[8px] text-c2 text-text-subtler flex items-center gap-[4px]">
+                      {formatRelativeTime(createdAt)}
+                      {isUnread && (
+                        <img src={danger} alt="읽지 않은 알림" />
+                      )}
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <div className="flex flex-col items-center justify-center">
+              <img src={error} alt="error" />
+              <p className="text-b2 text-text-subtler text-center pt-[16px]">
+                최근 30일동안 <br />받은 알림이 없어요
+              </p>
+            </div>
+          )}
+        </section>
+
+        {/* --- 공지사항 섹션 --- */}
+        <section className="px-[16px] pt-[16px]">
+          <div className="flex items-center justify-between mb-[8px]">
+            <span className="text-t3">
+              공지사항
+            </span>
+            {/* 오른쪽 "전체보기 &gt;" 버튼 필요하면 여기에 */}
+          </div>
+
+          {normalNotices.length > 0 ? (
+            <ul className="space-y-[8px] pt-[24px]">
+              {normalNotices.map((notice) => {
+                const createdAt = notice.created_at; // 날짜 컬럼
+                const isUnread = unreadNoticeNos.includes(Number(notice.notice_no)); //읽음 여부
+                return (
+                  <li
+                    key={notice.notice_no}
+                    className={`px-[16px] py-[12px] rounded-[12px] active:bg-surface-strong/5 cursor-pointer ${
+                      isUnread ? "bg-surface-light-subtle" : "bg-surface-subtle"}`}
+                    onClick={() => handleClickNotice(notice)}
+                  >
+                    <p className="text-b1 text-text-subtle line-clamp-2">
+                      {notice.notice_title}
+                    </p>
+                    {/* <p className="mt-[4px] text-c2 text-text-subtle line-clamp-2">
+                      {notice.notice_content}
+                    </p> */}
+                    <p className="pt-[8px] text-c3 text-text-subtler  flex items-center gap-[4px]">
+                      {formatRelativeTime(createdAt)}
+                      {isUnread && (
+                        <img src={danger} alt="읽지 않은 알림" />
+                      )}
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="mt-[16px] text-c2 text-text-subtle">
+              등록된 공지사항이 없습니다.
+            </p>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+};
+
+export default AdsAlarmList;

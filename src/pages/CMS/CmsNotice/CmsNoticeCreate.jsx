@@ -21,6 +21,9 @@ const CmsNoticeCreate = () => {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const [isDisplay, setIsDisplay] = useState(true); // 노출 여부. UI 없으면 기본 true로 유지
+    const [noticeType, setNoticeType] = useState("일반"); // 공지 유형 (일반/이벤트)
+    const [imageFiles, setImageFiles] = useState([]);       // 첨부 이미지 파일 배열
+    const [imagePreviews, setImagePreviews] = useState([]); // 미리보기 URL 배열
     const [file, setFile] = useState(null);
     const [previewUrl, setPreviewUrl] = useState("");
     const [existingFile, setExistingFile] = useState("");
@@ -33,7 +36,8 @@ const CmsNoticeCreate = () => {
     const [openAlert, setOpenAlert] = useState(false);
     const [alertMsg] = useState("");
     const [openLeave, setOpenLeave] = useState(false);
-    const [openDelete, setOpenDelete] = useState(false);
+    const [openDelete, setOpenDelete] = useState(false);    
+    const deleteDisabled = isDisplay || loading; // 삭제 버튼은 노출 NO일 때만 활성
 
     const fetchNotice = useCallback(async () => {
         if (!isEdit) return;
@@ -43,6 +47,7 @@ const CmsNoticeCreate = () => {
             setTitle(stateNotice.notice_title || "");
             setContent(stateNotice.notice_content || "");
             setIsDisplay((stateNotice?.notice_post ?? "Y") === "Y");
+            setNoticeType(stateNotice.notice_type || "일반");
             setExistingFile(stateNotice.notice_file || "");
             // setCacheKey(stateNotice?.updated_at || Date.now().toString());
             return;
@@ -59,6 +64,7 @@ const CmsNoticeCreate = () => {
             setTitle(data?.notice_title || "");
             setContent(data?.notice_content || "");
             setIsDisplay((data?.notice_post ?? "Y") === "Y");
+            setNoticeType(data?.notice_type || "일반");
             setExistingFile(data?.notice_file || "");
             // setCacheKey(data.updated_at || Date.now().toString());
         } catch (e) {
@@ -73,6 +79,52 @@ const CmsNoticeCreate = () => {
         fetchNotice();
     }, [fetchNotice]);
 
+
+    // 이미지 3장
+    const MAX_IMAGES = 3;
+
+     const handleImagesChange = (e) => {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+
+        const next = [...imageFiles];
+        const nextPreviews = [...imagePreviews];
+
+        for (const f of files) {
+            if (next.length >= MAX_IMAGES) break;
+            if (!f.type.startsWith("image/")) {
+                alert("이미지 파일만 등록 가능합니다.");
+                continue;
+            }
+            if (f.size > MAX_SIZE_MB * 1024 * 1024) {
+                alert(`최대 ${MAX_SIZE_MB}MB까지 업로드 가능합니다.`);
+                continue;
+            }
+            next.push(f);
+            nextPreviews.push(URL.createObjectURL(f));
+        }
+
+        setImageFiles(next);
+        setImagePreviews(nextPreviews);
+        e.target.value = "";
+    };
+
+    const handleImageRemove = (index) => {
+        const next = [...imageFiles];
+        const nextPreviews = [...imagePreviews];
+
+        const removedPreview = nextPreviews[index];
+
+        next.splice(index, 1);
+        nextPreviews.splice(index, 1);
+
+        setImageFiles(next);
+        setImagePreviews(nextPreviews);
+
+        if (removedPreview) {
+            URL.revokeObjectURL(removedPreview);
+        }
+    };
 
     const handleFileChange = (e) => {
         const f = e.target.files?.[0];
@@ -124,6 +176,10 @@ const CmsNoticeCreate = () => {
             form.append("notice_title", title.trim());
             form.append("notice_content", content.trim());
             form.append("notice_post", isDisplay ? "Y" : "N");       // "Y"/"N"
+            form.append("notice_type", noticeType); // 공지 유형(일반/이벤트)
+            imageFiles.forEach((img) => {
+                form.append("notice_images", img);   // 백엔드에서 notice_images로 받게끔
+            });
             if (file) {
                 form.append("notice_file", file) // 파일 교체
             } else if (isEdit && removed) {
@@ -171,9 +227,27 @@ const CmsNoticeCreate = () => {
         navigate("/cms/notice", { state: { type }, replace: true });
     };
 
+    const handleDeleteClick = async () => {
+        // if (!window.confirm("정말 이 공지사항을 삭제하시겠습니까?")) return;
+        try {
+            const res = await axios.post(`${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/delete/notice/${notice_no}`);
+            if (res.data?.success) {
+                // alert("삭제되었습니다.");
+                navigate("/cms/notice", { state: { type }, replace: true });
+            } else {
+                alert("삭제에 실패했습니다.");
+            }
+        } catch (e) {
+            console.error(e);
+            alert("서버 오류로 삭제에 실패했습니다.");
+        }
+    };
+
+
     return (
         <div className="min-h-screen bg-neutral-50">
-            <div className="mx-auto max-w-[1280px] bg-white rounded-2xl shadow overflow-hidden">
+            <div className="mx-auto max-w-[1280px] bg-white">
+            {/* <div className="mx-auto max-w-[1280px] bg-white rounded-2xl shadow overflow-hidden"> */}
                 <div className="flex">
                     <div className="flex-1 min-w-0 p-4 bg-neutral-50/70">
 
@@ -195,119 +269,248 @@ const CmsNoticeCreate = () => {
 
                                 {/* 폼 */}
                                 <form onSubmit={handleSubmit} className="space-y-4 max-w-full">
-                                    {/* 노출 여부 */}
-                                    <div>
-                                        <span className="block text-sm font-medium text-gray-700 mb-2">노출</span>
-                                        <div className="flex items-center gap-6">
-                                            <label className="inline-flex items-center gap-2">
-                                                <input
-                                                    type="radio"
-                                                    name="display"
-                                                    checked={isDisplay === true}
-                                                    onChange={() => setIsDisplay(true)}
-                                                />
-                                                <span>Yes</span>
-                                            </label>
-                                            <label className="inline-flex items-center gap-2">
-                                                <input
-                                                    type="radio"
-                                                    name="display"
-                                                    checked={isDisplay === false}
-                                                    onChange={() => setIsDisplay(false)}
-                                                />
-                                                <span>No</span>
-                                            </label>
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <label htmlFor="title" className="block text-sm font-medium text-gray-700">
-                                            제목
-                                        </label>
-                                        <input
-                                            id="title"
-                                            type="text"
-                                            value={title}
-                                            onChange={(e) => setTitle(e.target.value)}
-                                            className="mt-1 block w-full rounded-lg border px-3 py-2"
-                                            placeholder="공지사항 제목을 입력하세요"
-                                            maxLength={100}
-                                        />
-                                    </div>
-
-                                    <div>
-                                        <label htmlFor="content" className="block text-sm font-medium text-gray-700">
-                                            내용
-                                        </label>
-                                        <textarea
-                                            id="content"
-                                            value={content}
-                                            onChange={(e) => setContent(e.target.value)}
-                                            className="mt-1 block w-full rounded-lg border px-3 py-2"
-                                            rows={10}
-                                            placeholder="공지사항 내용을 입력하세요"
-                                            maxLength={2000}
-                                        />
-                                    </div>
-
-                                    {/* 첨부파일 */}
-                                    <div>
-                                        <label className="block text-sm font-medium text-gray-700">첨부파일</label>
-                                        <div className="mt-1 flex items-center gap-2">
-                                            {/* <input type="file" accept="file.name" onChange={handleFileChange} /> */}
-                                            <input
-                                                type="text"
-                                                readOnly
-                                                value={file ? file.name : removed ? "선택된 파일 없음" : (existingFile ? existingFile.split("/").pop() : "선택된 파일 없음")}
-                                                className="flex-1 rounded-lg border px-3 py-2 text-sm text-neutral-700"
-                                            />
-                                            {/* X 버튼 노출: 기존 파일도 있을 땐 보여주기 */}
-                                            {(file || (existingFile && !removed)) && (
-                                                <button
-                                                    type="button"
-                                                    onClick={handleFileClear}
-                                                    className="inline-flex items-center justify-center rounded-lg border px-2 py-2 text-sm hover:bg-neutral-50"
-                                                    aria-label="첨부파일 제거"
-                                                >
-                                                    <FiX className="w-4 h-4" />
-                                                </button>
-                                            )}
-                                            <label className="relative inline-flex items-center justify-center rounded-lg bg-neutral-200 px-3 py-2 text-sm cursor-pointer hover:bg-neutral-300">
-                                                찾아보기
-                                                <input
-                                                    type="file"
-                                                    accept="image/*"
-                                                    // accept=".pdf,.hwp,.hwpx,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip,image/*"
-                                                    onChange={handleFileChange}
-                                                    ref={fileInputRef}
-                                                    className="absolute inset-0 opacity-0 cursor-pointer"
-                                                />
-                                            </label>
-                                        </div>
-                                        <p className="mt-1 text-xs text-neutral-500">
-                                            *사진(이미지)만 등록 가능합니다. (최대 {MAX_SIZE_MB}MB 등록 가능)
-                                        </p>
-                                        {(previewUrl || (existingFile && !file && !removed)) && (
-                                            <div className="pt-2">
-                                                <img src={previewUrl || `${process.env.REACT_APP_FASTAPI_ADS_URL}${existingFile}`} alt="첨부 미리보기"
-                                                    className="max-h-40 rounded border" />
+                                    <h3 className="text-t3 font-semibold text-neutral-900">
+                                        공지사항 내용
+                                    </h3>
+                                    <div className="rounded-xl border-neutral-200 bg-white overflow-hidden p-3">
+                                        <div className="divide-y divide-neutral-200">
+                                            {/* 노출 */}
+                                            <div className="flex">
+                                                <div className="w-40 shrink-0 bg-neutral-50 px-4 py-2 text-sm font-medium text-neutral-700">
+                                                    노출
+                                                </div>
+                                                <div className="flex-1 px-4 py-2">
+                                                    <div className="flex items-center gap-6">
+                                                        <label className="inline-flex items-center gap-2">
+                                                            <input
+                                                                type="radio"
+                                                                name="display"
+                                                                checked={isDisplay === true}
+                                                                onChange={() => setIsDisplay(true)}
+                                                            />
+                                                            <span>Yes</span>
+                                                        </label>
+                                                        <label className="inline-flex items-center gap-2">
+                                                            <input
+                                                                type="radio"
+                                                                name="display"
+                                                                checked={isDisplay === false}
+                                                                onChange={() => setIsDisplay(false)}
+                                                            />
+                                                            <span>No</span>
+                                                        </label>
+                                                    </div>
+                                                </div>
                                             </div>
-                                        )}
+
+                                            {/* 유형(일반/이벤트) */}
+                                            <div className="flex">
+                                                <div className="w-40 shrink-0 bg-neutral-50 px-4 py-2 text-sm font-medium text-neutral-700">
+                                                    유형
+                                                </div>
+                                                <div className="flex-1 px-4 py-2">
+                                                    <div className="flex items-center gap-6">
+                                                        <label className="inline-flex items-center gap-2">
+                                                            <input
+                                                                type="radio"
+                                                                name="notice_type"
+                                                                value="일반"
+                                                                checked={noticeType === "일반"}
+                                                                onChange={() => setNoticeType("일반")}
+                                                            />
+                                                            <span>일반</span>
+                                                        </label>
+                                                        <label className="inline-flex items-center gap-2">
+                                                            <input
+                                                                type="radio"
+                                                                name="notice_type"
+                                                                value="이벤트"
+                                                                checked={noticeType === "이벤트"}
+                                                                onChange={() => setNoticeType("이벤트")}
+                                                            />
+                                                            <span>이벤트</span>
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            {/* 제목 */}
+                                            <div className="flex">
+                                                <div className="w-40 shrink-0 bg-neutral-50 px-4 py-2 text-sm font-medium text-neutral-700">
+                                                    제목
+                                                </div>
+                                                <div className="flex-1 px-4 py-2">
+                                                    <input
+                                                        id="title"
+                                                        type="text"
+                                                        value={title}
+                                                        onChange={(e) => setTitle(e.target.value)}
+                                                        className="block w-full rounded-lg border px-3 py-2 text-sm"
+                                                        placeholder="공지사항 제목을 입력하세요"
+                                                        maxLength={100}
+                                                    />
+                                                </div>
+                                            </div>
+
+                                            {/* 내용 */}
+                                            <div className="flex">
+                                                <div className="w-40 shrink-0 bg-neutral-50 px-4 py-2 text-sm font-medium text-neutral-700">
+                                                    내용
+                                                </div>
+                                                <div className="flex-1 px-4 py-2">
+                                                    <textarea
+                                                        id="content"
+                                                        value={content}
+                                                        onChange={(e) => setContent(e.target.value)}
+                                                        className="block w-full rounded-lg border px-3 py-2 text-sm"
+                                                        rows={10}
+                                                        placeholder="공지사항 내용을 입력하세요"
+                                                        maxLength={2000}
+                                                    />
+                                                </div>
+                                            </div>
+
+                                            {/* 첨부 이미지 */}
+                                            <div className="flex">
+                                                <div className="w-40 shrink-0 bg-neutral-50 px-4 py-2 text-sm font-medium text-neutral-700">
+                                                    첨부 이미지
+                                                </div>
+                                                <div className="flex-1 px-4 py-2">
+                                                    <div className="flex flex-wrap gap-3">
+                                                        {imagePreviews.map((src, idx) => (
+                                                            <div
+                                                                key={idx}
+                                                                className="relative w-[80px] h-[80px] rounded-lg border border-dashed border-neutral-300 overflow-hidden flex items-center justify-center bg-neutral-50"
+                                                            >
+                                                                <img
+                                                                    src={src}
+                                                                    alt={`첨부 이미지 ${idx + 1}`}
+                                                                    className="w-full h-full object-cover"
+                                                                />
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => handleImageRemove(idx)}
+                                                                    className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-black/70 text-white text-[11px] flex items-center justify-center"
+                                                                >
+                                                                    ✕
+                                                                </button>
+                                                                <span className="absolute bottom-1 right-1 text-[11px] text-white bg-black/50 rounded px-1">
+                                                                    {idx + 1}
+                                                                </span>
+                                                            </div>
+                                                        ))}
+
+                                                        {/* 추가 버튼 (슬롯 남았을 때만) */}
+                                                        {imageFiles.length < MAX_IMAGES && (
+                                                            <label className="w-[80px] h-[80px] rounded-lg border border-dashed border-neutral-300 flex flex-col items-center justify-center text-xs text-neutral-400 cursor-pointer bg-neutral-50 hover:bg-neutral-100">
+                                                                <span className="text-lg mb-1">+</span>
+                                                                <span>이미지 추가</span>
+                                                                <input
+                                                                    type="file"
+                                                                    accept="image/*"
+                                                                    multiple
+                                                                    onChange={handleImagesChange}
+                                                                    className="hidden"
+                                                                />
+                                                            </label>
+                                                        )}
+                                                    </div>
+                                                    <p className="mt-1 text-xs text-neutral-500">
+                                                        (최대 {MAX_IMAGES}개 {MAX_SIZE_MB}MB 등록 가능)
+                                                    </p>
+                                                </div>
+                                            </div>
+
+                                            {/* 첨부파일 */}
+                                            <div className="flex">
+                                                <div className="w-40 shrink-0 bg-neutral-50 px-4 py-2 text-sm font-medium text-neutral-700">
+                                                    첨부파일
+                                                </div>
+                                                <div className="flex-1 px-4 py-2">
+                                                    <div className="mt-1 flex items-center gap-2">
+                                                        <input
+                                                            type="text"
+                                                            readOnly
+                                                            value={
+                                                                file
+                                                                    ? file.name
+                                                                    : removed
+                                                                    ? "선택된 파일 없음"
+                                                                    : existingFile
+                                                                    ? existingFile.split("/").pop()
+                                                                    : "선택된 파일 없음"
+                                                            }
+                                                            className="flex-1 rounded-lg border px-3 py-2 text-sm text-neutral-700"
+                                                        />
+                                                        {(file || (existingFile && !removed)) && (
+                                                            <button
+                                                                type="button"
+                                                                onClick={handleFileClear}
+                                                                className="inline-flex items-center justify-center rounded-lg border px-2 py-2 text-sm hover:bg-neutral-50"
+                                                                aria-label="첨부파일 제거"
+                                                            >
+                                                                <FiX className="w-4 h-4" />
+                                                            </button>
+                                                        )}
+                                                        <label className="relative inline-flex items-center justify-center rounded-lg bg-neutral-200 px-3 py-2 text-sm cursor-pointer hover:bg-neutral-300">
+                                                            찾아보기
+                                                            <input
+                                                                type="file"
+                                                                accept="image/*"
+                                                                onChange={handleFileChange}
+                                                                ref={fileInputRef}
+                                                                className="absolute inset-0 opacity-0 cursor-pointer"
+                                                            />
+                                                        </label>
+                                                    </div>
+                                                    <p className="mt-1 text-xs text-neutral-500">
+                                                        (최대 {MAX_SIZE_MB}MB 등록 가능)
+                                                    </p>
+                                                    {(previewUrl || (existingFile && !file && !removed)) && (
+                                                        <div className="pt-2">
+                                                            <img
+                                                                src={previewUrl || `${process.env.REACT_APP_FASTAPI_ADS_URL}${existingFile}`}
+                                                                alt="첨부 미리보기"
+                                                                className="max-h-40 rounded border"
+                                                            />
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
 
-                                    <div className="flex gap-2">
-                                        <button
-                                            type="submit"
-                                            disabled={loading}
-                                            className="rounded-lg bg-violet-300 text-violet-900 px-4 py-2 text-sm hover:bg-violet-500 disabled:opacity-50"
-                                        >
-                                            {loading ? (isEdit ? "수정 중..." : "등록 중...") : (isEdit ? "저장" : "등록")}
-                                        </button>
+                                    {/* 하단 버튼 영역 */}
+                                    <div className="flex items-center justify-between gap-2">
+                                        <div className="flex flex-1 justify-center gap-2">
+                                            <button
+                                                type="submit"
+                                                disabled={loading}
+                                                className="rounded-lg bg-violet-300 text-violet-900 px-4 py-2 text-sm hover:bg-violet-500 disabled:opacity-50"
+                                            >
+                                                {loading ? (isEdit ? "수정 중..." : "등록 중...") : (isEdit ? "저장" : "등록")}
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={handleGoToList}
+                                                className="rounded-lg border px-4 py-2 text-sm hover:bg-gray-50"
+                                            >
+                                                이전
+                                            </button>
+                                        </div>
                                         <button
                                             type="button"
-                                            onClick={handleGoToList}
-                                            className="rounded-lg border px-4 py-2 text-sm hover:bg-gray-50"
+                                            disabled={deleteDisabled}
+                                            onClick={() => {
+                                                if (!deleteDisabled) setOpenDelete(true);
+                                            }}
+                                            className={`rounded-lg px-4 py-2 text-sm border ${
+                                                deleteDisabled
+                                                    ? "border-neutral-200 text-neutral-300 cursor-not-allowed"
+                                                    : "border-red-300 text-red-600 hover:bg-red-50"
+                                            }`}
                                         >
-                                            이전
+                                            삭제
                                         </button>
                                     </div>
                                 </form>
@@ -352,7 +555,7 @@ const CmsNoticeCreate = () => {
                                     message="해당 게시물을 삭제하시겠습니까?"
                                     onClose={() => setOpenDelete(false)}
                                     buttons={[
-                                        // { label: "삭제", intent: "primary", onClick: confirmDelete },
+                                        { label: "삭제", intent: "primary", onClick: () => handleDeleteClick() },
                                         { label: "취소", onClick: () => setOpenDelete(false) },
                                     ]}
                                 />

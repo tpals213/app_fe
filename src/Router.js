@@ -88,6 +88,7 @@ function AppRoutes() {
         <Route path="/ads/login" element={<AdsModalPage type="appLogin" />} />
         <Route path="/ads/login/permission" element={<AdsModalPage type="permission" />} />
         <Route path="/ads/register" element={<AdsModalPage type="register" />} />
+        <Route path="/ads/alarm" element={<AdsModalPage type = "alarmList" />} />
         <Route path="/ads/notice" element={<AdsModalPage type="notice" />} />
         <Route path="/ads/notice/:notice_no" element={<AdsModalPage type="detail" />} />
         <Route path="/ads/notice/create" element={<AdsModalPage type="create" />} />

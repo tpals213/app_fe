@@ -80,7 +80,7 @@ const AdsAlarm = ({ data, currentTab }) => {
     return (
         <div className="flex items-center z-10">
             <button
-                onClick={() => navigate("/ads/notice", { state: { storeBusinessNumber, fromTab } })}
+                onClick={() => navigate("/ads/alarm", { state: { storeBusinessNumber, fromTab } })}
                 aria-label={unreadCount > 0 ? "읽지 않은 알림 있음" : "알림"}
                 className="relative"
             >
