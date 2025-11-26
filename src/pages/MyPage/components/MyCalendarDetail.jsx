@@ -32,19 +32,19 @@ const channelIconMap = {
 };
 
 const titleMap = {
-  1: "매장 홍보",
-  2: "상품 소개",
+  1: "매장홍보",
+  2: "상품소개",
   3: "이벤트",
 };
 
 // 필요하면 실제 값에 맞게 수정
 const ageMap = {
-  1: "10대",
-  2: "20대",
-  3: "30대",
-  4: "40대",
-  5: "50대",
-  6: "60대 이상",
+  10: "10대",
+  20: "20대",
+  30: "30대",
+  40: "40대",
+  50: "50대",
+  60: "60대 이상",
 };
 
 const styleMap = {
@@ -283,6 +283,61 @@ const MyCalendarDetail = () => {
     }, 150000);
   };
 
+  const handleRegenerate = () => {
+    if (!rec) {
+      alert("다시 생성에 필요한 데이터가 없습니다.");
+      return;
+    }
+
+    const manualDataFromState = location.state?.manualData;
+
+    const customMenu = manualDataFromState?.customMenu || localStorage.getItem("customMenu") || "";
+    
+    // 채널 코드(숫자) → 백엔드에서 사용하는 문자열로 변환
+    const channelForManual =
+      rec.channel === 1
+      ? "카카오톡"
+      : rec.channel === 2
+      ? "인스타 스토리"
+      : rec.channel === 3
+      ? "인스타 피드"
+      : rec.channel === 6
+      ? "네이버밴드" // 🔥 백엔드 if문이 "네이버밴드"로 비교
+      : ""; // 혹시 모를 기본값
+    let subChannel = "";
+    if (rec.channel === 2) subChannel = "스토리";
+    else if (rec.channel === 3) subChannel = "피드";
+    
+    // const ageCode = rec.age ? String(rec.age)[0] : "";
+    const ageLabel = ageMap[Number(rec.age)] || "";
+    const themeLabel = titleMap[Number(rec.title)] || "";
+
+    const manualData = manualDataFromState || {
+      store_business_number: localStorage.getItem("store_business_number"),
+      main: rec.main ?? "",
+      temp: rec.temp ?? 0.7,
+      style: rec.style,
+      category: rec.category ?? null,
+      age: ageLabel,
+      channel: channelForManual,
+      subChannel: subChannel,
+      customText: rec.customText ?? "",
+      customMenu,
+      theme: themeLabel,
+      store_name: rec.store_name ?? (localStorage.getItem("storeName") || ""),
+      road_name: rec.road_name ?? (localStorage.getItem("roadName") || ""),
+      district_name: rec.district_name ?? "",
+      detail_category_name: rec.detail_category_name ?? "",
+      prompt: rec.prompt ?? "",
+      type: rec.type || "manual",
+    };
+
+    console.log("manualData", manualData)
+    navigate("/manual/marketing/ai/loading", {
+      state: manualData,
+    });
+  };
+
   return (
     <div className="min-h-screen">
       {/* 상단 헤더 */}
@@ -350,7 +405,7 @@ const MyCalendarDetail = () => {
                 <div className="flex items-center justify-between p-[12px] gap-[12px]">
                   <span className="text-c2 text-text-subtler">고객</span>
                   <span className="text-c1 text-text-subtle">
-                      {ageLabel}대
+                      {ageLabel}
                   </span>
                 </div>
 
@@ -391,7 +446,7 @@ const MyCalendarDetail = () => {
             leftType="border"
             onLeft={onUpload}
             rightText="다시 생성하기"
-            // onRight={handleNewAdCreation}
+            onRight={handleRegenerate}
             rightRightIcon={retry}
           />
         ) : (
