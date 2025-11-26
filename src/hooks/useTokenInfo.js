@@ -2,25 +2,23 @@ import { useState } from "react";
 import axios from "axios";
 
 const useTokenInfo = () => {
+    // 이제 총 토큰만 관리
     const [tokenInfo, setTokenInfo] = useState({
-        onetime: 0,
-        subscription: 0,
         total: 0,
     });
     const [initialTokenTotal, setInitialTokenTotal] = useState(null);
     const [isTokenDeducted, setIsTokenDeducted] = useState(false);
 
-    const updateTokenInfo = (onetimeRaw, subscriptionRaw) => {
-        const onetime = Number.isFinite(onetimeRaw) ? onetimeRaw : 0;
-        const subscription = Number.isFinite(subscriptionRaw) ? subscriptionRaw : 0;
+    // ✅ 총 토큰만 받아서 상태 갱신
+    const updateTokenInfo = (totalRaw) => {
+        const total = Number.isFinite(totalRaw) ? totalRaw : 0;
 
         setTokenInfo({
-            onetime,
-            subscription,
-            total: onetime + subscription,
+            total,
         });
     };
 
+    // ✅ GET /ticket/token → remaining_tokens_total 사용
     const fetchTokenInfo = async () => {
         try {
             const user_id = parseInt(localStorage.getItem("user_id"));
@@ -28,12 +26,11 @@ const useTokenInfo = () => {
                 `${process.env.REACT_APP_FASTAPI_ADS_URL}/ticket/token`,
                 { params: { user_id } }
             );
-            updateTokenInfo(res.data.onetime, res.data.subscription);
-            setInitialTokenTotal(
-                (Number(res.data.onetime) || 0) + (Number(res.data.subscription) || 0)
-            );
-            const total =
-                (Number(res.data.onetime) || 0) + (Number(res.data.subscription) || 0);
+
+            const total = Number(res.data.remaining_tokens_total) || 0;
+
+            updateTokenInfo(total);
+            setInitialTokenTotal(total);
 
             return total;
         } catch (err) {
@@ -41,8 +38,9 @@ const useTokenInfo = () => {
         }
     };
 
+    // ✅ 토큰 차감: POST 후 다시 fetch 해서 동기화
     const deductToken = async (total) => {
-        if (total <= 0) {
+        if (!Number.isFinite(total) || total <= 0) {
             throw new Error("잔여 토큰 없음");
         }
 
@@ -53,11 +51,12 @@ const useTokenInfo = () => {
                 { user_id },
                 { headers: { "Content-Type": "application/json" } }
             );
-            const { used_type, remaining_tokens } = res.data;
 
-            if (used_type === "onetime") updateTokenInfo(remaining_tokens, 0);
-            else if (used_type === "subscription") updateTokenInfo(0, remaining_tokens);
-            else console.warn("❓ 알 수 없는 차감 타입:", used_type);
+            const { used_type, remaining_tokens } = res.data;
+            console.log("🔹 차감 결과:", used_type, remaining_tokens);
+
+            // 차감 후 총 토큰 다시 조회 (백엔드 기준으로 싱크)
+            await fetchTokenInfo();
 
             setIsTokenDeducted(true);
         } catch (err) {
@@ -66,10 +65,9 @@ const useTokenInfo = () => {
         }
     };
 
-
     return {
-        tokenInfo,
-        initialTokenTotal,
+        tokenInfo,          // tokenInfo.total 로 남은 토큰 사용
+        initialTokenTotal,  // 최초 호출 시점 총 토큰
         isTokenDeducted,
         fetchTokenInfo,
         deductToken,
