@@ -6,24 +6,47 @@ import down from "../icons/Arrow/down_tri.svg";
 import { BottomWithButton } from "./BottomSheetGroup";
 import { SplitRowQuarter } from "./ButtonGroup";
 
-// 휠에 들어갈 값들
-const HOUR_OPTIONS = Array.from({ length: 12 }, (_, i) => String(i + 1)); // "1" ~ "12"
+// 휠에 들어갈 값들 (01 ~ 12)
+const HOUR_OPTIONS = Array.from({ length: 12 }, (_, i) =>
+  String(i + 1).padStart(2, "0")
+);
 const MINUTE_OPTIONS = Array.from({ length: 60 }, (_, i) =>
   String(i).padStart(2, "0")
 );
 const PERIOD_OPTIONS = ["AM", "PM"];
 
-// "HH:MM"(24시간) -> { hour12, minute, period("AM"/"PM") }
+// 현재 로컬(한국) 시간을 {hour, minute, period} 형태로 반환
+const getCurrentLocalTimeState = () => {
+  const now = new Date();            // 기기 로컬 시간 (한국 폰이면 KST)
+  const hh = now.getHours();         // 0 ~ 23
+  const mm = now.getMinutes();       // 0 ~ 59
+
+  const isAm = hh < 12;
+  let hour12 = hh % 12;
+  if (hour12 === 0) hour12 = 12;
+
+  return {
+    hour: hour12,
+    minute: mm,
+    period: isAm ? "AM" : "PM",
+  };
+};
+
+// "HH:MM"(24시간) -> { hour, minute, period("AM"/"PM") }
 const parseValueToState = (value) => {
+  // 👉 value가 없으면 현재시간으로 초기화
   if (!value) {
-    return { hour: 9, minute: 0, period: "AM" }; // 기본값 09:00 AM
+    return getCurrentLocalTimeState();
   }
 
   const [hhStr, mmStr] = value.split(":");
   let hh = Number(hhStr);
   let mm = Number(mmStr);
 
-  if (Number.isNaN(hh) || hh < 0 || hh > 23) hh = 9;
+  if (Number.isNaN(hh) || hh < 0 || hh > 23) {
+    // value가 이상하면 역시 현재시간으로 fallback
+    return getCurrentLocalTimeState();
+  }
   if (Number.isNaN(mm) || mm < 0 || mm > 59) mm = 0;
 
   const isAm = hh < 12;
@@ -31,8 +54,8 @@ const parseValueToState = (value) => {
   if (hour12 === 0) hour12 = 12;
 
   return {
-    hour: hour12, // 1~12
-    minute: mm,   // 0~59
+    hour: hour12,
+    minute: mm,
     period: isAm ? "AM" : "PM",
   };
 };
@@ -89,10 +112,11 @@ const TimeSelect = ({ value, onChange, placeholder = "시간을 선택해주세�
 
   // react-mobile-picker에 넘길 현재 선택값
   const pickerValue = {
-    hour: String(hour),
+    hour: String(hour).padStart(2, "0"),
     minute: String(minute).padStart(2, "0"),
     period,
   };
+
 
   return (
     <>
@@ -120,41 +144,54 @@ const TimeSelect = ({ value, onChange, placeholder = "시간을 선택해주세�
       <BottomWithButton
         isOpen={open}
         onClose={() => setOpen(false)}
-        height="h-[420px]"
+        height="h-[505px]"
         title="시간 선택"
         subtitle="알림 시간을 설정해주세요."
         buttonDisabled={false}
         onSubmit={handleConfirm}
         renderButton={({ onClick, disabled }) => (
           <SplitRowQuarter
-            leftText="취소"
+            leftText="닫기"
             leftType="empty"
             onLeft={() => setOpen(false)}
-            rightText="확인"
+            rightText="저장"
             onRight={onClick}
             rightDisabled={disabled}
           />
         )}
       >
-        <div className="pt-[16px] px-[24px]">
-          <div className="text-c2 text-text-subtler mb-[12px]">
-            ENTER TIME
-          </div>
-
-          <div className="flex items-center justify-center">
+        {/* 휠 영역 */}
+        <div className="">
+          <div className="relative w-full">
+            {/* 가운데 선택 영역 가이드라인 (스크린샷의 얇은 선) */}
+            <div
+              className="
+                pointer-events-none
+                absolute inset-x-0
+                top-1/2 -translate-y-1/2
+                h-[64px]
+                border-y border-border-default
+              "
+            />
             <Picker
+              className="w-[220px] mx-auto"
               value={pickerValue}
               onChange={(nextValue) => {
-                // nextValue: { hour: "1", minute: "05", period: "AM" }
-                setLocalTime((prev) => ({
-                  ...prev,
-                  hour: Number(nextValue.hour) || prev.hour,
-                  minute: Number(nextValue.minute) || prev.minute,
-                  period: nextValue.period || prev.period,
-                }));
+                // nextValue: { hour: "05", minute: "00", period: "AM" }
+                setLocalTime((prev) => {
+                  const nextHourNum = Number(nextValue.hour);
+                  const nextMinuteNum = Number(nextValue.minute);
+
+                  return {
+                    ...prev,
+                    hour: Number.isNaN(nextHourNum) ? prev.hour : nextHourNum,
+                    minute: Number.isNaN(nextMinuteNum) ? prev.minute : nextMinuteNum,
+                    period: nextValue.period || prev.period,
+                  };
+                });
               }}
-              height={160}
-              itemHeight={36}
+              height={320}
+              itemHeight={64}
               wheelMode="natural"
             >
               {/* Hour 컬럼 */}
@@ -166,8 +203,8 @@ const TimeSelect = ({ value, onChange, placeholder = "시간을 선택해주세�
                         className={[
                           "w-[64px] text-[24px] leading-[36px] text-center",
                           selected
-                            ? "text-text-primary font-semibold"
-                            : "text-text-subtler",
+                            ? "text-text-primary font-medium"
+                            : "text-text-disabled",
                         ].join(" ")}
                       >
                         {h}
@@ -181,7 +218,7 @@ const TimeSelect = ({ value, onChange, placeholder = "시간을 선택해주세�
               <Picker.Column name="colon" disabled>
                 <Picker.Item value=":">
                   {() => (
-                    <div className="w-[16px] text-[24px] leading-[36px] text-center text-text-default">
+                    <div className="text-[24px] text-center text-text-primary font-medium">
                       :
                     </div>
                   )}
@@ -197,8 +234,8 @@ const TimeSelect = ({ value, onChange, placeholder = "시간을 선택해주세�
                         className={[
                           "w-[64px] text-[24px] leading-[36px] text-center",
                           selected
-                            ? "text-text-primary font-semibold"
-                            : "text-text-subtler",
+                            ? "text-text-primary font-medium"
+                            : "text-text-disabled",
                         ].join(" ")}
                       >
                         {m}
@@ -215,10 +252,10 @@ const TimeSelect = ({ value, onChange, placeholder = "시간을 선택해주세�
                     {({ selected }) => (
                       <div
                         className={[
-                          "w-[64px] text-[20px] leading-[36px] text-center",
+                          "w-[64px] text-[24px] leading-[36px] text-center",
                           selected
-                            ? "text-text-primary font-semibold"
-                            : "text-text-subtler",
+                            ? "text-text-primary font-medium"
+                            : "text-text-disabled",
                         ].join(" ")}
                       >
                         {p}
