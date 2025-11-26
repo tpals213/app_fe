@@ -725,12 +725,13 @@ const Reserve2 = ({
                                 subTitle="선택한 항목으로 알림이 반복됩니다."
                                 className="pb-[24px]"
                               />
-                              <input
-                                type="time"
-                                className="w-full h-[44px] border border-border-default rounded-[12px] px-[12px] text-b2 text-text-default"
-                                value={repeatTime}
-                                onChange={(e) => setRepeatTime(e.target.value)}
+                              <TimeSelect
+                                value={repeatTime || ""}
+                                onChange={(newValue) => {
+                                  setRepeatTime(newValue);
+                                }}
                               />
+
                             </div>
                           </div>
                         ) : (<div className={useBlank ? "p-[141px]" : ""} />)}
@@ -814,11 +815,11 @@ const Reserve2 = ({
                                 subTitle="선택한 항목으로 알림이 반복됩니다."
                                 className="pb-[24px]"
                               />
-                              <input
-                                type="time"
-                                className="w-full h-[44px] border border-border-default rounded-[12px] px-[12px] text-b2 text-text-default"
-                                value={repeatTime}
-                                onChange={(e) => setRepeatTime(e.target.value)}
+                              <TimeSelect
+                                value={repeatTime || ""}
+                                onChange={(newValue) => {
+                                  setRepeatTime(newValue);
+                                }}
                               />
                             </div>
                           </div>
