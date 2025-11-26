@@ -12,8 +12,8 @@ const STATUS_OPTIONS = [
     { value: "REJECTED", label: "반려" },
 ];
 
-const ConciergeSearchBar = ({ onSearch, fetchList }) => {
-    const [searchField, setSearchField] = useState("name"); // name | store_name
+const ConciergeSearchBar = ({ title, onSearch, fetchList }) => {
+    const [searchField, setSearchField] = useState("all");
     const [keyword, setKeyword] = useState("");
     const [status, setStatus] = useState("");
 
@@ -61,7 +61,7 @@ const ConciergeSearchBar = ({ onSearch, fetchList }) => {
     };
 
     const handleResetClick = () => {
-        setSearchField("name");
+        setSearchField("all");
         setKeyword("");
         setStatus("");
         setApplyMode("range");
@@ -89,7 +89,7 @@ const ConciergeSearchBar = ({ onSearch, fetchList }) => {
 
     return (
         <section className="px-4 py-4 w-full overflow-visible border-b border-neutral-200">
-            <h2 className="text-lg font-semibold mb-3">컨시어지 신청 검색</h2>
+            <h2 className="text-lg font-semibold mb-3">{title}</h2>
 
             <div className="rounded-lg bg-white px-3 py-2">
                 {/* 1줄: 검색필드 + 검색어 */}
@@ -101,6 +101,7 @@ const ConciergeSearchBar = ({ onSearch, fetchList }) => {
                             onChange={(e) => setSearchField(e.target.value)}
                             className="h-9 w-full rounded-md border border-neutral-300 bg-white px-2 text-sm"
                         >
+                            <option value="all">전체</option>
                             <option value="name">이름</option>
                             <option value="store_name">매장명</option>
                         </select>
@@ -115,7 +116,10 @@ const ConciergeSearchBar = ({ onSearch, fetchList }) => {
                             placeholder={
                                 searchField === "name"
                                     ? "이름 입력 (예: 홍길동)"
-                                    : "매장명 입력 (예: 홍길동분식)"
+                                    : searchField === "store_name"
+                                    ? "매장명 입력 (예: 홍길동분식)"
+                                    : "이름 또는 매장명 입력"
+                                    
                             }
                             className="h-9 rounded-md border border-neutral-300 bg-white px-3 text-sm"
                         />

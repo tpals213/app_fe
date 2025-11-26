@@ -105,6 +105,10 @@ const LeftNav = ({
     navigate("/concierge/system/list")
   }
 
+  const moveConciergeHistory = () => {
+    navigate("/concierge/history")
+  }
+
   // 섹션 타이틀용 active/스타일
   const isPathActive = (target) =>
     pathname === target || pathname.startsWith(target + "/");
@@ -255,7 +259,11 @@ const LeftNav = ({
         </div>
 
         {/* 🔹 컨시어지 히스토리 (비활성 처리) */}
-        <div className={disabledSectionClass} aria-disabled="true" tabIndex={-1}>
+        <div
+          className={sectionClass("/concierge/history")}
+          style={sectionStyle("/concierge/history")}
+          onClick={moveConciergeHistory}
+        >
           컨시어지 히스토리
         </div>
       </div>
