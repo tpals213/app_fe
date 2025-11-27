@@ -422,16 +422,17 @@ const Reserve2 = ({
   const maxMonthlyCount = MAX_MONTHLY_SELECTION;
 
 
+  // 알림 시간 섹션이 한 번이라도 화면에 등장했는지
+  const [hasTimeAreaEverShown, setHasTimeAreaEverShown] = useState(false);
 
-
-  // 탭 변경 시 반복 관련 상태 초기화
-  const resetRepeatFields = useCallback(() => {
+  // 탭 변경 시 값만 초기화 (섹션은 플래그로 유지)
+  const resetOnTabChange = useCallback(() => {
     setRepeatCount(0);        // daily 회차
     setSelectedWeekdays([]);  // weekly 요일
     setSelectedDates([]);     // monthly 날짜
     setTimeSelections([]);    // daily 시간 배열
     setRepeatTime("");        // weekly/monthly 시간
-    setWeeklyResetByRange(false); // 요일 경고도 초기화(이미 추가해놨다면)
+    setWeeklyResetByRange(false);
   }, [
     setRepeatCount,
     setSelectedWeekdays,
@@ -439,6 +440,18 @@ const Reserve2 = ({
     setTimeSelections,
     setRepeatTime,
   ]);
+
+  // 요일/날짜 선택으로 처음 알림 시간 섹션이 등장하는 경우도 플래그 켜기
+  useEffect(() => {
+    if (hasTimeAreaEverShown) return;
+
+    if (
+      (repeatCycle === "weekly" && weeklyCount > 0) ||
+      (repeatCycle === "monthly" && monthlyCount > 0)
+    ) {
+      setHasTimeAreaEverShown(true);
+    }
+  }, [repeatCycle, weeklyCount, monthlyCount, hasTimeAreaEverShown]);
 
 
   return (
@@ -544,20 +557,23 @@ const Reserve2 = ({
                           key={tab.key}
                           type={isSelected ? "select" : "unselect"}
                           onClick={() => {
-                            // 같은 탭을 다시 누른 경우 → 전체 초기화 + 탭 해제
+                            // 같은 탭을 다시 클릭해도 해제되지 않음
                             if (repeatCycle === tab.key) {
-                              setRepeatCycle("");
-                              resetRepeatFields();
                               return;
                             }
 
-                            // 다른 탭으로 변경하는 경우 → 모든 반복/시간 값 초기화 후 탭 변경
-                            resetRepeatFields();
+                            // 다른 탭으로 이동할 때마다 값들 리셋
+                            resetOnTabChange();
+
+                            // 탭 변경
                             setRepeatCycle(tab.key);
 
-                            // daily만 기본 1회 세팅 (최대 7회는 그대로 유지)
+                            // 시간(daily) 탭은 들어가는 순간 반복횟수 기본 1 + 알림시간 섹션 발생
                             if (tab.key === "daily") {
                               setRepeatCount(1);
+                              if (!hasTimeAreaEverShown) {
+                                setHasTimeAreaEverShown(true);
+                              }
                             }
                           }}
                           className="flex-1"
@@ -640,38 +656,38 @@ const Reserve2 = ({
                           <div className="bg-bg-white-subtle h-[16px]" />
                         </div>
 
-                        <div>
-                          {repeatCount > 0 && (
-                            <div className={
+                        {(repeatCount > 0 || hasTimeAreaEverShown) && (
+                          <div
+                            className={
                               `p-[16px] space-y-[20px] ` +
-                              (useBlank ? "min-h-[278px]" : "")
-                            }>
-                              <SectionTitle
-                                title="알림 시간"
-                                subTitle="선택한 항목으로 알림이 반복됩니다."
-                                className="pb-[4px]"
-                              />
-                              {Array.from({ length: repeatCount }, (_, idx) => (
-                                <div
-                                  key={idx}
-                                  className="flex items-center gap-[16px]"
-                                >
-                                  <span className="w-[40px] text-b1 text-text-subtle text-center">
-                                    {idx + 1}회
-                                  </span>
-                                  <TimeSelect
-                                    value={timeSelections[idx] || ""}
-                                    onChange={(newValue) => {
-                                      const newTimes = [...timeSelections];
-                                      newTimes[idx] = newValue;
-                                      setTimeSelections(newTimes);
-                                    }}
-                                  />
-                                </div>
-                              ))}
-                            </div>
-                          )}
-                        </div>
+                              (useBlank ? "min-h-[282px]" : "")
+                            }
+                          >
+                            <SectionTitle
+                              title="알림 시간"
+                              subTitle="선택한 항목으로 알림이 반복됩니다."
+                              className="pb-[4px]"
+                            />
+                            {Array.from({ length: repeatCount }, (_, idx) => (
+                              <div
+                                key={idx}
+                                className="flex items-center gap-[16px]"
+                              >
+                                <span className="w-[40px] text-b1 text-text-subtle text-center">
+                                  {idx + 1}회
+                                </span>
+                                <TimeSelect
+                                  value={timeSelections[idx] || ""}
+                                  onChange={(newValue) => {
+                                    const newTimes = [...timeSelections];
+                                    newTimes[idx] = newValue;
+                                    setTimeSelections(newTimes);
+                                  }}
+                                />
+                              </div>
+                            ))}
+                          </div>
+                        )}
                       </>
                     )}
 
@@ -738,7 +754,7 @@ const Reserve2 = ({
                           </div>
                         </div>
 
-                        {weeklyCount > 0 ? (
+                        {(hasTimeAreaEverShown || weeklyCount > 0) ? (
                           <div className={useBlank ? "h-[282px]" : ""}>
                             {/* 구분선 */}
                             <div className="py-[16px]">
@@ -752,13 +768,13 @@ const Reserve2 = ({
                                 subTitle="선택한 항목으로 알림이 반복됩니다."
                                 className="pb-[24px]"
                               />
+
                               <TimeSelect
                                 value={repeatTime || ""}
                                 onChange={(newValue) => {
                                   setRepeatTime(newValue);
                                 }}
                               />
-
                             </div>
                           </div>
                         ) : (<div className={useBlank ? "p-[141px]" : ""} />)}
@@ -828,8 +844,8 @@ const Reserve2 = ({
                           </div>
                         </div>
 
-                        {monthlyCount > 0 ? (
-                          <div className={useBlank && "h-[270px]"}>
+                        {(hasTimeAreaEverShown || monthlyCount > 0) ? (
+                          <div className={useBlank ? "h-[270px]" : ""}>
                             {/* 구분선 */}
                             <div className="py-[16px]">
                               <div className="bg-bg-white-subtle h-[16px]" />
@@ -842,6 +858,7 @@ const Reserve2 = ({
                                 subTitle="선택한 항목으로 알림이 반복됩니다."
                                 className="pb-[24px]"
                               />
+
                               <TimeSelect
                                 value={repeatTime || ""}
                                 onChange={(newValue) => {
