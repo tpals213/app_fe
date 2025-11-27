@@ -62,7 +62,7 @@ const AdsPermission = () => {
 
 
     return (
-        <div>
+        <div className="h-dvh flex flex-col overflow-hidden">
             <SectionTitle
                 className={"pt-[80px] px-[16px]"}
                 title={"wizMarket 이용을 위해 \n 아래 권한 허용이 필요해요"}
