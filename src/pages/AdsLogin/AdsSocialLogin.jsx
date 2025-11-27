@@ -7,12 +7,18 @@ import test from "../../assets/image/login/test_icon.svg"
 import { postToApp } from "../../bridges/appBridge";
 import AuthDebugPanelInline from "./components/detailComponents/AuthDebugPanelInline";
 import SectionTitle from "../../assets/components/TitleGroup";
+import { HeaderIconL } from "../../assets/components/HeaderGroup";
+import back from "../../assets/icons/Arrow/left.svg"
+import useNativeAuthBridge from "../../hooks/Regist/useNativeAuthBridge";
 
 
-const AdsRegistStep1 = ({ isOK, onNext, session, isAuthed, loading, error }) => {
+const AdsSocialLogin = ({ session, isAuthed, loading, error }) => {
     const navigate = useNavigate();
-    const platform = localStorage.getItem("platform");
     const jumpedRef = useRef(false);
+    const platform = localStorage.getItem("platform");
+    const { isOK } = useNativeAuthBridge({
+        installationId: localStorage.getItem("install_id") || null,
+    });
 
     // App → Web 메시지 수신 (SIGNIN_RESULT / SIGNOUT_RESULT / SEND_DEBUG)
     useEffect(() => {
@@ -30,16 +36,16 @@ const AdsRegistStep1 = ({ isOK, onNext, session, isAuthed, loading, error }) => 
         return () => window.removeEventListener("message", onMsg);
     }, []);
 
-
-
-    // // SNS 로그인 성공 시 자동으로 다음 단계로 이동
     useEffect(() => {
-        // isAuthed(이미 로그인됨) 또는 이번 스텝에서 로그인 성공(isOK)
+        if (isAuthed) {
+            navigate("/ads/main", { replace: true });
+            return;
+        }
+
         if (!jumpedRef.current && isOK) {
             jumpedRef.current = true;
-            onNext?.();
         }
-    }, [isAuthed, isOK, onNext]);
+    }, [isAuthed, isOK, navigate]);
 
 
     const startSignin = (provider) => {
@@ -62,10 +68,16 @@ const AdsRegistStep1 = ({ isOK, onNext, session, isAuthed, loading, error }) => 
     const handleAppleLogin = () => startSignin("apple");
 
     return (
-        <div className="p-[16px]">
+        <div>
+            <HeaderIconL
+                title=""
+                icon={back}
+                onIconClick={() => navigate("/ads/register?step=0")}
+            />
             <SectionTitle
-                title={"위즈마켓 회원가입하기"}
+                title={"위즈마켓 로그인하기"}
                 subTitle={"서비스 이용에 사용할 소셜 계정을 선택해주세요."}
+                className="p-[16px]"
             />
 
             {/* SNS 로그인 버튼들 */}
@@ -73,34 +85,34 @@ const AdsRegistStep1 = ({ isOK, onNext, session, isAuthed, loading, error }) => 
                 <button
                     type="button"
                     onClick={handleKakaoLogin}
-                    className="w-full rounded-[8px] bg-[#FFE812] py-[12px]"
+                    className="w-full h-[48px] rounded-[8px] bg-[#FFE812] py-[12px]"
                 >
                     <div className="flex items-center justify-center gap-[8px] ">
-                        <img src={kakao} alt="Kakao" />
+                        <img src={kakao} alt="Kakao" className="w-[24px] h-[24px]" />
                         <span className="text-b1 text-text-default break-keep">
-                            카카오톡 계정으로 회원가입
+                            카카오톡 계정으로 로그인
                         </span>
                     </div>
                 </button>
 
                 {/* <button
-                        type="button"
-                        className="relative flex items-center w-full py-3 border border-gray-200 rounded-xl bg-white hover:bg-gray-100 transition"
-                        onClick={handleNaverLogin}
-                    >
-                        <img src={naver} alt="naver Logo" className="absolute left-4" />
-                        <span className="mx-auto text-gray-400">네이버 아이디로 시작하기</span>
-                    </button> */}
+                                        type="button"
+                                        className="relative flex items-center w-full py-3 border border-gray-200 rounded-xl bg-white hover:bg-gray-100 transition"
+                                        onClick={handleNaverLogin}
+                                    >
+                                        <img src={naver} alt="naver Logo" className="absolute left-4" />
+                                        <span className="mx-auto text-gray-400">네이버 아이디로 시작하기</span>
+                                    </button> */}
 
                 <button
                     type="button"
                     onClick={handleGoogleLogin}
-                    className="w-full border border-border-default rounded-[8px] py-[12px]"
+                    className="w-full h-[48px] border border-border-default rounded-[8px] py-[12px]"
                 >
                     <div className="flex items-center justify-center gap-[8px]">
-                        <img src={google} alt="Google" className="w-[24px]" />
+                        <img src={google} alt="Google" className="w-[24px] h-[24px]" />
                         <span className="text-b1 text-text-default break-keep">
-                            구글 아이디로 시작하기
+                            구글 계정으로 로그인
                         </span>
                     </div>
                 </button>
@@ -109,12 +121,12 @@ const AdsRegistStep1 = ({ isOK, onNext, session, isAuthed, loading, error }) => 
                     <button
                         type="button"
                         onClick={handleAppleLogin}
-                        className="w-full border border-border-default rounded-[8px] py-[12px]"
+                        className="w-full h-[48px] border border-border-default rounded-[8px] py-[12px]"
                     >
                         <div className="flex items-center justify-center gap-[8px]">
-                            <img src={apple} alt="Apple" className="w-[24px]" />
+                            <img src={apple} alt="Apple" className="w-[24px] h-[24px]" />
                             <span className="text-b1 text-text-default break-keep">
-                                애플 아이디로 시작하기
+                                애플 계정으로 로그인
                             </span>
                         </div>
                     </button>
@@ -123,10 +135,10 @@ const AdsRegistStep1 = ({ isOK, onNext, session, isAuthed, loading, error }) => 
                 <button
                     type="button"
                     onClick={() => navigate(`/ads/login/MA010120220808570604`)}
-                    className="w-full border border-border-default rounded-[8px] py-[12px]"
+                    className="w-full h-[48px] border border-border-default rounded-[8px] py-[12px]"
                 >
                     <div className="flex items-center justify-center gap-[8px]">
-                        <img src={test} alt="Kakao" className="w-[24px]" />
+                        <img src={test} alt="Kakao" className="w-[24px] h-[24px]" />
                         <span className="text-b1 text-text-default break-keep">
                             위즈마켓 계정으로 로그인
                         </span>
@@ -138,4 +150,4 @@ const AdsRegistStep1 = ({ isOK, onNext, session, isAuthed, loading, error }) => 
     );
 };
 
-export default AdsRegistStep1;
+export default AdsSocialLogin;

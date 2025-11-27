@@ -1,4 +1,5 @@
 import React, { useRef } from "react";
+import { useNavigate } from "react-router-dom";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Pagination } from "swiper/modules";
 import "swiper/css";
@@ -37,6 +38,7 @@ const slides = [
 ];
 
 const AdsRegistStep0 = ({ onNext }) => {
+    const navigate = useNavigate();
     const swiperRef = useRef(null);
 
     const handleNext = () => {
@@ -110,6 +112,7 @@ const AdsRegistStep0 = ({ onNext }) => {
                         </>
                     }
                     onTop={handleNext}
+                    onBottom={()=> navigate(`/ads/social/login`)}
                 />
             </div>
         </div>

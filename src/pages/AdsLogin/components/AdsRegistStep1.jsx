@@ -76,7 +76,7 @@ const AdsRegistStep1 = ({ isOK, onNext, session, isAuthed, loading, error }) => 
                     className="w-full rounded-[8px] bg-[#FFE812] py-[12px]"
                 >
                     <div className="flex items-center justify-center gap-[8px] ">
-                        <img src={kakao} alt="Kakao" />
+                        <img src={kakao} alt="Kakao" className="w-[24px] h-[24px]" />
                         <span className="text-b1 text-text-default break-keep">
                             카카오톡 계정으로 회원가입
                         </span>
@@ -95,12 +95,12 @@ const AdsRegistStep1 = ({ isOK, onNext, session, isAuthed, loading, error }) => 
                 <button
                     type="button"
                     onClick={handleGoogleLogin}
-                    className="w-full border border-border-default rounded-[8px] py-[12px]"
+                    className="w-full h-[48px] border border-border-default rounded-[8px] py-[12px]"
                 >
                     <div className="flex items-center justify-center gap-[8px]">
-                        <img src={google} alt="Google" className="w-[24px]" />
+                        <img src={google} alt="Google" className="w-[24px] h-[24px]" />
                         <span className="text-b1 text-text-default break-keep">
-                            구글 아이디로 시작하기
+                            구글 계정으로 회원가입
                         </span>
                     </div>
                 </button>
@@ -109,12 +109,12 @@ const AdsRegistStep1 = ({ isOK, onNext, session, isAuthed, loading, error }) => 
                     <button
                         type="button"
                         onClick={handleAppleLogin}
-                        className="w-full border border-border-default rounded-[8px] py-[12px]"
+                        className="w-full h-[48px] border border-border-default rounded-[8px] py-[12px]"
                     >
                         <div className="flex items-center justify-center gap-[8px]">
-                            <img src={apple} alt="Apple" className="w-[24px]" />
+                            <img src={apple} alt="Apple" className="w-[24px] h-[24px]" />
                             <span className="text-b1 text-text-default break-keep">
-                                애플 아이디로 시작하기
+                                애플 계정으로 회원가입
                             </span>
                         </div>
                     </button>
@@ -123,10 +123,10 @@ const AdsRegistStep1 = ({ isOK, onNext, session, isAuthed, loading, error }) => 
                 <button
                     type="button"
                     onClick={() => navigate(`/ads/login/MA010120220808570604`)}
-                    className="w-full border border-border-default rounded-[8px] py-[12px]"
+                    className="w-full h-[48px] border border-border-default rounded-[8px] py-[12px]"
                 >
                     <div className="flex items-center justify-center gap-[8px]">
-                        <img src={test} alt="Kakao" className="w-[24px]" />
+                        <img src={test} alt="Kakao" className="w-[24px] h-[24px]" />
                         <span className="text-b1 text-text-default break-keep">
                             위즈마켓 계정으로 로그인
                         </span>
