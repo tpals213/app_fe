@@ -4,6 +4,37 @@ import { useNavigate, useLocation, useParams } from "react-router-dom";
 import { FiX } from "react-icons/fi";
 import ConfirmModal from "../CommonComponents/ConfirmModal";
 
+const parseServerImages = (src) => {
+    // src: stateNotice 또는 data 응답 객체
+    let raw =
+        src?.notice_images ??
+        src?.image_notices ??
+        src?.images ??
+        [];
+
+    // 1) DB에서 온 JSON 문자열일 수도 있음
+    if (typeof raw === "string") {
+        try {
+            const parsed = JSON.parse(raw);
+            raw = Array.isArray(parsed) ? parsed : [];
+        } catch {
+            raw = [];
+        }
+    }
+
+    // 2) 배열 형태 통일 후, path만 뽑기
+    const normalized = (raw || [])
+        .map((img) => {
+            if (!img) return "";
+            if (typeof img === "string") return img; // "notice/xxx.jpg"
+            return img.image_path || img.path || img.url || "";
+        })
+        .filter(Boolean);
+
+    return normalized;
+};
+
+
 const CmsNoticeCreate = () => {
     const navigate = useNavigate();
     const location = useLocation();
@@ -63,22 +94,10 @@ const CmsNoticeCreate = () => {
             setNoticeType(stateNotice.notice_type || "일반");
             setExistingFile(stateNotice.notice_file || "");
 
-            // 기존 이미지들 세팅 (image_notices / notice_images 등 백엔드 응답 형식에 맞춰 normalize)
-            const serverImages =
-                stateNotice.image_notices ||
-                stateNotice.notice_images ||
-                stateNotice.images ||
-                [];
-            const normalized = (serverImages || [])
-                .map((img) => {
-                    if (!img) return "";
-                    if (typeof img === "string") return img;
-                    return img.image_path || img.path || img.url || "";
-                })
-                .filter(Boolean);
-
+            // 🔹 기존 이미지들 세팅 (JSON 문자열/배열 모두 처리)
+            const normalized = parseServerImages(stateNotice);
             setExistingImages(normalized);
-            setRemoveAllImages(false);
+
             return;
         }
 
@@ -98,22 +117,13 @@ const CmsNoticeCreate = () => {
             setTitle(data?.notice_title || "");
             setContent(data?.notice_content || "");
             setIsDisplay((data?.notice_post ?? "Y") === "Y");
+            setIsPush((data?.notice_push ?? "Y") === "Y");   // ← 이 부분도 같이 세팅
             setNoticeType(data?.notice_type || "일반");
             setExistingFile(data?.notice_file || "");
 
-            // 기존 이미지들 세팅
-            const serverImages =
-                data.image_notices || data.notice_images || data.images || [];
-            const normalized = (serverImages || [])
-                .map((img) => {
-                    if (!img) return "";
-                    if (typeof img === "string") return img;
-                    return img.image_path || img.path || img.url || "";
-                })
-                .filter(Boolean);
-
+            // 🔹 기존 이미지들 세팅
+            const normalized = parseServerImages(data);
             setExistingImages(normalized);
-            setRemoveAllImages(false);
         } catch (e) {
             setError("공지사항을 불러오는 데 실패했습니다.");
             console.error(e);
@@ -122,12 +132,37 @@ const CmsNoticeCreate = () => {
         }
     }, [isEdit, noticeId, stateNotice]);
 
+
     useEffect(() => {
         fetchNotice();
     }, [fetchNotice]);
 
     // 이미지 최대 3장
     const MAX_IMAGES = 3;
+
+
+    // 이미지 경로 잡기
+    // 컴포넌트 함수 안쪽, useState/useEffect 위나 아래 아무데나
+    const buildUploadUrl = (path) => {
+        if (!path) return "";
+        if (path.startsWith("http")) return path;
+
+        // 도메인은 환경변수 있으면 그거, 없으면 현재 origin 사용
+        const origin =
+            process.env.REACT_APP_UPLOAD_BASE_URL ||
+            `${window.location.protocol}//${window.location.host}`;
+
+        // 앞에 슬래시/ uploads 중복 제거
+        const cleaned = path.replace(/^\/+/, ""); // 맨 앞 / 지우기
+        // 이미 uploads/로 시작하면 그대로, 아니면 /uploads 붙이기
+        const fullPath = cleaned.startsWith("uploads/")
+            ? cleaned
+            : `uploads/${cleaned}`;
+
+        return `${origin}/${fullPath}`;
+    };
+
+
 
     // 🔹 신규 이미지 선택
     const handleImagesChange = (e) => {
@@ -467,11 +502,7 @@ const CmsNoticeCreate = () => {
                                                                 className="relative w-[80px] h-[80px] rounded-lg border border-dashed border-neutral-300 overflow-hidden flex items-center justify-center bg-neutral-50"
                                                             >
                                                                 <img
-                                                                    src={
-                                                                        path.startsWith("http")
-                                                                            ? path
-                                                                            : `${process.env.REACT_APP_FASTAPI_ADS_URL}${path}`
-                                                                    }
+                                                                    src={buildUploadUrl(path)}   // 🔹 여기만 변경
                                                                     alt={`기존 이미지 ${idx + 1}`}
                                                                     className="w-full h-full object-cover"
                                                                 />
@@ -533,6 +564,7 @@ const CmsNoticeCreate = () => {
                                                 </div>
                                             </div>
 
+
                                             {/* 첨부파일 (단일) */}
                                             <div className="flex">
                                                 <div className="w-40 shrink-0 bg-neutral-50 px-4 py-2 text-sm font-medium text-neutral-700">
@@ -568,7 +600,7 @@ const CmsNoticeCreate = () => {
                                                             찾아보기
                                                             <input
                                                                 type="file"
-                                                                // accept="image/*"
+                                                                // accept="image/*" // 이제 다양한 타입 허용
                                                                 onChange={handleFileChange}
                                                                 ref={fileInputRef}
                                                                 className="absolute inset-0 opacity-0 cursor-pointer"
@@ -578,21 +610,32 @@ const CmsNoticeCreate = () => {
                                                     <p className="mt-1 text-xs text-neutral-500">
                                                         (최대 {MAX_SIZE_MB}MB 등록 가능)
                                                     </p>
-                                                    {(previewUrl ||
-                                                        (existingFile && !file && !removed)) && (
-                                                            <div className="pt-2">
+
+                                                    {(previewUrl || (existingFile && !file && !removed)) && (
+                                                        <div className="pt-2">
+                                                            {/* 새로 올린 파일이 이미지인지 체크 */}
+                                                            {file?.type?.startsWith("image/") ||
+                                                                /\.(png|jpe?g|gif|webp)$/i.test(existingFile || "") ? (
                                                                 <img
-                                                                    src={
-                                                                        previewUrl ||
-                                                                        `${process.env.REACT_APP_FASTAPI_ADS_URL}${existingFile}`
-                                                                    }
+                                                                    src={previewUrl || buildUploadUrl(existingFile)}
                                                                     alt="첨부 미리보기"
                                                                     className="max-h-40 rounded border"
                                                                 />
-                                                            </div>
-                                                        )}
+                                                            ) : (
+                                                                <a
+                                                                    href={buildUploadUrl(existingFile)}
+                                                                    target="_blank"
+                                                                    rel="noopener noreferrer"
+                                                                    className="text-sm text-blue-600 underline"
+                                                                >
+                                                                    첨부파일 열기
+                                                                </a>
+                                                            )}
+                                                        </div>
+                                                    )}
                                                 </div>
                                             </div>
+
                                         </div>
                                     </div>
 
