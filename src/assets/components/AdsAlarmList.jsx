@@ -7,55 +7,9 @@ import home from "../icons/System/close.svg"
 import error from "../icons/System/error.svg"
 import { HeaderIconL } from "./HeaderGroup";
 import { useFixedLayout } from "../../hooks/useFixedLayout";
+import { formatRelativeTime } from "../../utils/formatTime";
 
 
-const toKST = (dateStr) => {
-  if (!dateStr) return null;
-  const d = new Date(dateStr);
-  if (Number.isNaN(d.getTime())) return null;
-
-  const KST_OFFSET = 9 * 60 * 60 * 1000; // 9시간(ms)
-  return new Date(d.getTime() + KST_OFFSET);
-};
-
-const formatRelativeTime = (dateStr) => {
-  const d = toKST(dateStr);       // UTC + 9시간
-  if (!d) return "";
-
-  const now = new Date();
-  const diffMs = now.getTime() - d.getTime();
-
-  const MINUTE = 60 * 1000;
-  const HOUR = 60 * MINUTE;
-  const DAY = 24 * HOUR;
-
-  // 1분 미만
-  if (diffMs < MINUTE) return "지금";
-
-  // 1 ~ 59분
-  if (diffMs < HOUR) {
-    const mins = Math.floor(diffMs / MINUTE) || 1;
-    return `${mins}분 전`;
-  }
-
-  // 1 ~ 23시간
-  if (diffMs < 24 * HOUR) {
-    const hours = Math.floor(diffMs / HOUR);
-    return `${hours}시간 전`;
-  }
-
-  // 1 ~ 30일
-  if (diffMs < 31 * DAY) {
-    const days = Math.floor(diffMs / DAY);
-    return `${days}일 전`;
-  }
-
-  // 30일 초과 → YYYY.MM.DD
-  const year = d.getFullYear();
-  const month = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${year}.${month}.${day}`;
-};
 
 const AdsAlarmList = () => {
   const navigate = useNavigate();
@@ -235,7 +189,7 @@ const AdsAlarmList = () => {
             <span className="text-t3">
               이벤트 알림
             </span>
-            <div className="flex items-end text-b1 text-text-subtle" onClick={goEventList}>
+            <div className="flex items-end text-b1 text-text-subtle cursor-pointer" onClick={goEventList}>
               전체 보기
               <img src={right} alt="오른쪽" />
             </div>
@@ -287,7 +241,7 @@ const AdsAlarmList = () => {
             <span className="text-t3">
               공지사항
             </span>
-            <div className="flex items-end text-b1 text-text-subtle" onClick={goNoticeList}>
+            <div className="flex items-end text-b1 text-text-subtle cursor-pointer" onClick={goNoticeList}>
               전체 보기
               <img src={right} alt="오른쪽" />
             </div>

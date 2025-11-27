@@ -2,9 +2,9 @@ import React, { useEffect, useState, useCallback } from "react";
 import axios from "axios";
 import { useNavigate, useLocation } from "react-router-dom";  // 페이지 이동을 위해 useNavigate 사용
 import AdsNoticeList from "./components/AdsNoticeList";
-import { FiArrowLeft } from 'react-icons/fi';
-import { X } from "lucide-react";
-
+import { useFixedLayout } from '../../hooks/useFixedLayout';
+import { HeaderIconL } from '../../assets/components/HeaderGroup';
+import left from "../../assets/icons/Arrow/left.svg"
 
 const AdsNotice = () => {
     const [notices, setNotices] = useState([]);
@@ -15,13 +15,14 @@ const AdsNotice = () => {
     const storeBusinessNumber = location.state.storeBusinessNumber ?? "";
     const fromTab = location.state?.fromTab;
     const noticeFilter = location.state?.noticeFilter;
+    const { headerRef } = useFixedLayout();
 
 
     // useEffect(() => {
     const fetchNotices = useCallback(async () => {
         try {
             const response = await axios.get(`${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/get/notice`);
-            
+
             const list = response.data || [];
 
             const filtered = list.filter((n) => {
@@ -41,8 +42,8 @@ const AdsNotice = () => {
         } catch (error) {
             console.error("공지사항 불러오기 실패:", error);
         }
-    },[]);
-        
+    }, []);
+
     useEffect(() => {
         fetchNotices();
     }, [fetchNotices]);
@@ -61,41 +62,25 @@ const AdsNotice = () => {
     // }
     const handleClose = () => {
         if (fromTab === "mypage") {
-            navigate("/ads/main", { state: { storeBusinessNumber : storeBusinessNumber, tab: "mypage" } });
+            navigate("/ads/main", { state: { storeBusinessNumber: storeBusinessNumber, tab: "mypage" } });
         } else {
-            navigate("/ads/main", { state: { storeBusinessNumber : storeBusinessNumber }}); // home에서 온 경우는 그냥 뒤로가기
+            navigate("/ads/alarm", { state: { storeBusinessNumber: storeBusinessNumber } }); // home에서 온 경우는 그냥 뒤로가기
         }
     };
 
-    const handleBack = () => {
-        navigate("/ads/admin", { state: { type: type } });
-    }
+    const headerTitle = noticeFilter === "event" ? "이벤트 알림" : "공지사항";
 
     return (
         <div className="mx-auto px-5 py-6">
-            <div className="flex items-center min-w-0 pb-4">
-                {/* 뒤로 가기 아이콘 버튼 */}
-                {type === "admin" ? (
-                    <button
-                        onClick={handleBack}
-                        className="flex items-center text-gray-600 hover:text-black"
-                    >
-                        <FiArrowLeft className="mr-2 text-xl" />
-                        {/* <span>뒤로 가기</span> */}
-                    </button>
-                ) : (
-                    <button
-                        onClick={handleClose}
-                        className="flex items-center text-gray-600 hover:text-black"
-                    >
-                            <X className="w-6 h-6 text-gray-600" />
-                            {/* <span className="pl-4">홈으로</span> */}
-                    </button>
-                )}
-
-
-                <h2 className="text-xl pl-2 font-semibold">공지사항</h2>
-
+            <div className="flex items-center min-w-0 pb-8">
+                <div ref={headerRef} className="fixed top-0 left-0 right-0 z-10">
+                    <HeaderIconL
+                        className=""
+                        title={headerTitle}
+                        icon={left}
+                        onIconClick={handleClose}
+                    />
+                </div>
             </div>
 
             {/* AdsNoticeList 컴포넌트 사용 */}

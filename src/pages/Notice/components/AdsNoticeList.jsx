@@ -1,15 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate } from 'react-router-dom';
 import axios from "axios";
-
-const formatDate = (dateString) => {
-    const d = new Date(dateString);
-    if (isNaN(d)) return "";
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, "0");
-    const dd = String(d.getDate()).padStart(2, "0");
-    return `${y}-${m}-${dd}`;
-};
+import { formatRelativeTime } from "../../../utils/formatTime";
 
 
 const AdsNoticeList = ({ notices, storeBusinessNumber, type, fromTab: propFromTab, userId }) => {
@@ -66,7 +58,7 @@ const AdsNoticeList = ({ notices, storeBusinessNumber, type, fromTab: propFromTa
         }
         // 3) 상세 페이지로 이동
         navigate(`/ads/notice/${notice.notice_no}`, {
-            state: { notice, storeBusinessNumber, type, fromTab: resolvedFromTab  }, // 공지사항 정보를 state로 전달
+            state: { notice, storeBusinessNumber, type, fromTab: resolvedFromTab }, // 공지사항 정보를 state로 전달
         });
     };
 
@@ -93,27 +85,30 @@ const AdsNoticeList = ({ notices, storeBusinessNumber, type, fromTab: propFromTa
                                 className="group flex items-start justify-between py-4 cursor-pointer hover:bg-gray-50"
                             >
                                 <div className="flex items-start gap-3">
-                                    <div>
-                                        <p
-                                            className={`relative text-sm font-semibold min-w-0 ${isUnread ? "text-gray-900 pl-3" : "text-gray-500"
-                                                }`}
-                                        >
-                                            {isUnread && (
-                                                <span
-                                                    className="pointer-events-none absolute left-0 w-2 h-2 bg-red-500 rounded-full"
-                                                    aria-hidden="true"
-                                                />
-                                            )}
-                                            {/* 핵심: 줄바꿈 허용 + 2줄까지만 보이고 … */}
+                                    <div
+                                        className={`rounded-[8px]  ${isUnread ? "bg-surface-light-subtle" : "bg-surface-light-white"
+                                            }`}
+                                    >
+                                        <p className="relative text-b1 min-w-0 text-text-subtle">
                                             <span className="block whitespace-normal break-keep line-clamp-2 leading-snug">
                                                 {notice.notice_title}
                                             </span>
                                         </p>
 
-                                        <p className="text-xs text-gray-500 mt-1">
-                                            {formatDate(notice.created_at)}
+                                        <p
+                                            className={`text-xs mt-1 flex items-center gap-1 ${isUnread ? "text-text-subtler" : "text-text-disabled"
+                                                }`}
+                                        >
+                                            <span>{formatRelativeTime(notice.created_at)}</span>
+                                            {isUnread && (
+                                                <span
+                                                    className="w-2 h-2 bg-red-500 rounded-full"
+                                                    aria-hidden="true"
+                                                />
+                                            )}
                                         </p>
                                     </div>
+
                                 </div>
                             </li>
                         );
