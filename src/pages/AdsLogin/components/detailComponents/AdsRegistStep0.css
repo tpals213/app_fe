@@ -3,14 +3,14 @@
   width: 8px;
   height: 8px;
   border-radius: 9999px;
-  background: #d4d4d4;
+  background: #E5E8F0;
   opacity: 1;
-  margin: 0 8px; /* 점 간격 */
+  margin: 0 4px; /* 점 간격 */
 }
 
 /* 활성 점도 '막대'로 늘어나지 않게 width 고정 */
 .regist-custom-pagination .swiper-pagination-bullet-active {
-  background: #000000;
+  background: #5950FF;
   width: 8px;
   height: 8px;
   border-radius: 9999px;

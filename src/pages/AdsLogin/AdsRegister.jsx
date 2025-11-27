@@ -339,7 +339,7 @@ export default function AdsRegister() {
         }}
       />
 
-      <div className="flex-grow min-h-0 relative overflow-y-auto overscroll-contain px-6">
+      <div className="flex-grow min-h-0 relative overflow-y-auto overscroll-contain">
         <StepAnimator stepKey={stepIndex}>
           <CurrentStep {...props} onNext={goNext} goToStep={goToStep} />
         </StepAnimator>
