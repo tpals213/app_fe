@@ -11,7 +11,7 @@ import Kakao from "../../../assets/icons/Channel/kakao_mini.svg";
 import { Chip } from "../../../assets/components/Chip";
 // import { X } from "lucide-react";
 import close from "../../../assets/icons/System/close.svg";
-import { HeaderIconL } from "../../../assets/components/HeaderGroup";
+import { HeaderIconLR } from "../../../assets/components/HeaderGroup";
 import { useFixedLayout } from "../../../hooks/useFixedLayout";
 import left from "../../../assets/icons/Chevron/left_black.svg";
 import right from "../../../assets/icons/Chevron/right_black.svg";
@@ -20,6 +20,10 @@ import gridOff from "../../../assets/icons/Calendar/show_grid_disabled.svg";
 import listOn from "../../../assets/icons/Calendar/show_list_default.svg";
 import listOff from "../../../assets/icons/Calendar/show_list_disabled.svg";
 import arrow from "../../../assets/icons/Arrow/swap.svg"
+import error from "../../../assets/icons/warning/error_gray.svg"
+import info from "../../../assets/icons/System/info.svg"
+import Popup from "../../../assets/components/PopupGroup";
+import { FillButton, ThinButton } from "../../../assets/components/ButtonGroup";
 
 import "dayjs/locale/ko";
 dayjs.locale("ko");
@@ -70,17 +74,45 @@ const titleMap = {
     3: "이벤트",
 };
 
+
+const EmptyState = ({ isToday = false, onCreateClick = () => {} }) => {
+  return (
+    <div className="flex flex-col items-center justify-center">
+      <img src={error} alt="" />
+      {/* 공통 문구 (사진1) */}
+      <p className="pt-[20px] text-t4 text-text-default">이미지 생성 내역이 없어요</p>
+
+      {/* 오늘일 때만 사진2처럼 추가 문구 + 버튼 */}
+      {isToday && (
+        <>
+          <p className="pt-[4px] text-b2 text-text-subtler">
+            AI가 추천하는 이미지를 생성해보세요
+          </p>
+          <ThinButton
+            type="fill"
+            onClick={onCreateClick}
+            className="text-b2 text-text-inverse w-[239px]"
+          >
+            AI 자동 이미지 생성하기
+          </ThinButton>
+        </>
+      )}
+    </div>
+  );
+};
+
 const MyCalendar = () => {
     const navigate = useNavigate();
     const userId = localStorage.getItem("user_id");
     const location = useLocation();
     const storeBusinessNumber = location.state.store_business_number;
     const tab = location.state.tab;
+    const appData = location.state?.data;
 
     const [channelFilter, setChannelFilter] = useState("all"); // "all" | "인스타그램" | "블로그" | "카카오톡" | "밴드"
     
-    // 상당고정
     const { headerRef, headerSpace } = useFixedLayout();
+    const [open, setOpen] = React.useState(false);
 
     // useEffect(() => {
     //     const updateSpace = () => {
@@ -95,12 +127,12 @@ const MyCalendar = () => {
     // }, []);
 
     const [records, setRecords] = useState([]);
-    const [channelCounts, setChannelCounts] = useState({
-        kakao: 0,
-        instagram: 0,
-        blog: 0,
-        band: 0,
-    });
+    // const [channelCounts, setChannelCounts] = useState({
+    //     kakao: 0,
+    //     instagram: 0,
+    //     blog: 0,
+    //     band: 0,
+    // });
 
     const today = dayjs();
     const [currentDate, setCurrentDate] = useState(today);
@@ -112,6 +144,19 @@ const MyCalendar = () => {
     const [layoutMode, setLayoutMode] = useState("grid"); // "grid" | "list"
     // 정렬 모드: 최신순(desc) / 오래된 순(asc)
     const [sortOrder, setSortOrder] = useState("desc"); // "desc" | "asc"
+
+    const isSelectedDayToday =
+        selectedDay && selectedDay.isSame(dayjs(), "day");
+
+    const isCurrentMonthToday = currentDate.isSame(dayjs(), "month");
+
+    const onCreate = () => {
+        navigate(`/auto/marketing/prompt/loading`, {
+            state: {
+                data: appData,
+            },
+        });
+    }
 
     // ✅ 최초 한번: 전체 기록 가져오기
     useEffect(() => {
@@ -183,40 +228,40 @@ const MyCalendar = () => {
     const sortLabel = sortOrder === "desc" ? "최신순" : "오래된 순";
 
     // 🔹 현재 달에 해당하는 기록으로 채널 카운트 계산
-    useEffect(() => {
-        const filteredRecords = records.filter((rec) => {
-            const start = dayjs(rec.start_date);
-            const end = dayjs(rec.end_date);
+    // useEffect(() => {
+    //     const filteredRecords = records.filter((rec) => {
+    //         const start = dayjs(rec.start_date);
+    //         const end = dayjs(rec.end_date);
 
-            if (!start.isValid() || !end.isValid()) return false;
+    //         if (!start.isValid() || !end.isValid()) return false;
 
-            return (
-                start.isSameOrBefore(currentDate.endOf("month"), "day") &&
-                end.isSameOrAfter(currentDate.startOf("month"), "day")
-            );
-        });
+    //         return (
+    //             start.isSameOrBefore(currentDate.endOf("month"), "day") &&
+    //             end.isSameOrAfter(currentDate.startOf("month"), "day")
+    //         );
+    //     });
 
-        const counts = { kakao: 0, instagram: 0, band: 0 };
+    //     const counts = { kakao: 0, instagram: 0, band: 0 };
 
-        filteredRecords.forEach((rec) => {
-            switch (rec.channel) {
-                case 1:
-                    counts.kakao += 1;
-                    break;
-                case 2:
-                case 3:
-                    counts.instagram += 1;
-                    break;
-                case 6:
-                    counts.band += 1;
-                    break;
-                default:
-                    break;
-            }
-        });
+    //     filteredRecords.forEach((rec) => {
+    //         switch (rec.channel) {
+    //             case 1:
+    //                 counts.kakao += 1;
+    //                 break;
+    //             case 2:
+    //             case 3:
+    //                 counts.instagram += 1;
+    //                 break;
+    //             case 6:
+    //                 counts.band += 1;
+    //                 break;
+    //             default:
+    //                 break;
+    //         }
+    //     });
 
-        setChannelCounts(counts);
-    }, [currentDate, records]);
+    //     setChannelCounts(counts);
+    // }, [currentDate, records]);
 
     const daysArray = [];
 
@@ -444,11 +489,27 @@ const MyCalendar = () => {
                     ref={headerRef}
                     className="fixed top-0 left-0 right-0 z-10"
                 >
-                    <HeaderIconL
+                    <HeaderIconLR
                         title="마케팅 기록"
-                        icon={close}
-                        onIconClick={handleHome}
+                        leftIcon={close}
+                        onLeftClick={handleHome}
                         className="bg-bg-white-subtle"
+                        rightIcon={info}
+                        onRightClick={() => setOpen(true)} 
+                    />
+                    <Popup
+                        isOpen={open}
+                        onClose={() => setOpen(false)}
+                        title="마케팅 기록"
+                        subtitle={
+                            "마케팅 기록은 전체 활동을 확인할 수 있으나, 이미지 썸네일 내역은 최근 3개월까지만 조회할 수 있습니다."
+                        }
+                    
+                        renderButtons={
+                            <>
+                                <FillButton onClick={() => setOpen(false)}>확인</FillButton>
+                            </>
+                        }
                     />
                 </div>
 
@@ -845,7 +906,12 @@ const MyCalendar = () => {
                                         </button>
                                     </div>
                                 </div>
-                                {layoutMode === "grid" ? (
+                            {filteredDayRecords.length === 0 ? (
+                                <EmptyState
+                                    isToday={isSelectedDayToday}
+                                    onCreateClick={onCreate}
+                                />
+                                ) : layoutMode === "grid" ? (
                                     // 🔹 기존 그리드 3열
                                     <div className="grid grid-cols-3 gap-[8px]">
                                         {filteredDayRecords.map((rec, idx) => (
@@ -992,7 +1058,12 @@ const MyCalendar = () => {
                                     </button>
                                 </div>
                             </div>
-                            {layoutMode === "grid" ? (
+                        {filteredMonthRecords.length === 0 ? (
+                            <EmptyState
+                                isToday={isCurrentMonthToday}
+                                onCreateClick={onCreate}
+                            />
+                            ) : layoutMode === "grid" ? (
                                 /* 🔹 월 전체 그리드 3열 */
                                 <div className="grid grid-cols-3 gap-[8px] pb-[16px]">
                                     {filteredMonthRecords.map((rec, idx) => (
