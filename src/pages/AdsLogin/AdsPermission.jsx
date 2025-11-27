@@ -1,81 +1,21 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-// import Icon from "../../assets/image/icon/wizMarket_icon.png";
-import IcStorage from "../../assets/image/permissions/ic_storage.png";
-import IcCamera from "../../assets/image/permissions/ic_camera.png";
-import Icnotifications from "../../assets/image/permissions/ic_notifications.png";
-// import { FiArrowLeft } from "react-icons/fi";
 import { sendToApp, addAppMessageListener } from "../../bridges/appBridge";
-
+import SectionTitle from "../../assets/components/TitleGroup";
+import alarm from "../../assets/icons/Permission/notification_subtle.svg";
+import disk from "../../assets/icons/Permission/disk_subtle.svg";
+import camera from "../../assets/icons/Permission/camera_subtle.svg";
+import gallery from "../../assets/icons/Permission/photo_subtle.svg";
+import { SingleButton } from "../../assets/components/ButtonGroup"
 
 const AdsPermission = () => {
     const navigate = useNavigate();
-
-    // useEffect(() => {
-    //     // 앱과 무관하게, 웹 저장소만 기준으로 자동 로그인 검증
-    //     const jwt = localStorage.getItem("access_token");
-    //     if (!jwt) return;
-
-    //     let cancelled = false;
-
-    //     (async () => {
-    //         try {
-    //             // 서버: /ads/auto/login  (본문에 access_token 전송)
-    //             const { data } = await axios.post(
-    //                 `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/auto/login`,
-    //                 { access_token: jwt },
-    //                 { headers: { "Content-Type": "application/json" } }
-    //             );
-
-    //             if (cancelled) return;
-
-    //             // ✅ 검증 성공 → 세션/헤더 유지
-    //             axios.defaults.headers.common["Authorization"] = `Bearer ${jwt}`;
-    //             localStorage.setItem("user_id", String(data.user_id ?? ""));
-    //             if (data.store_business_number != null) {
-    //                 localStorage.setItem("store_business_number", String(data.store_business_number));
-    //             } else {
-    //                 localStorage.removeItem("store_business_number");
-    //             }
-    //             if (data?.status === "active" && data?.store_business_number) {
-    //                 navigate("/ads/main", { replace: true, state: { storeBusinessNumber } });
-    //             }
-
-    //             // (선택) 자동 로그인 성공 상태를 UI에 표시하고 싶다면 별도 state 세팅 가능
-    //             // setAutoLoginOk(true);
-
-    //         } catch (err) {
-    //             if (cancelled) return;
-
-    //             // ❌ 검증 실패 → 자동 로그인 차단(토큰/헤더 정리)
-    //             try { delete axios.defaults.headers.common["Authorization"]; } catch { }
-    //             localStorage.removeItem("access_token");
-    //             localStorage.removeItem("refresh_token");
-    //             localStorage.removeItem("user_id");
-    //             localStorage.removeItem("store_business_number");
-
-    //             // (선택) 실패 이유를 보려면 UI에만 표시(알림은 강제 X)
-    //             // setAutoLoginOk(false);
-    //             // setAutoLoginError(err?.response?.data?.detail || err?.message);
-    //         }
-    //     })();
-
-    //     return () => { cancelled = true; };
-    // }, []);
-
 
     useEffect(() => {
         const off = addAppMessageListener((msg) => {
             const t = msg?.type;
             const p = msg?.payload || {};
-            // if (t === "PUSH_TOKEN") {
-            //     // 2차 확인
-            //     // localStorage.setItem("platform", p.platform || "")
-            //     if (localStorage.getItem("device_token") === "false_token") {
-            //         localStorage.setItem("device_token", p.token || "empty_token");
-            //     }
-            // }
 
             if (t === "PERMISSION_STATUS") {
                 const { push } = p || {};
@@ -103,20 +43,7 @@ const AdsPermission = () => {
                     alert("권한 확인에 실패했습니다. 앱 재설치 후 다시 시도해 주세요.");
                 });
             }
-
-            // if (msg?.type === "INSTALLATION_ID") {
-            //     const { install_id } = msg.payload || {};
-            //     if (install_id) localStorage.setItem("install_id", install_id);
-            // }
         });
-
-        // // 네이티브에게 준비됐다고 알리기 → 즉시 PUSH_TOKEN/INSTALLATION_ID 받기
-        // sendToApp("WEB_READY", { ts: Date.now() });
-        // // 필요 시 명시적 요청
-        // sendToApp("GET_INSTALLATION_ID", { ts: Date.now() });
-
-        // // 디바이스 토큰 재호출
-        // sendToApp("GET_PUSH_TOKEN", { ts: Date.now() });
 
         return () => off?.();
     }, []);
@@ -126,71 +53,51 @@ const AdsPermission = () => {
         sendToApp("REQUEST_PERMISSION", { name: "push" });
     };
 
-    // const onExit = () => {
-    //     onExit()
-    //     // postToApp({ type: "EXIT_APP" });
-
-    //     // 3) 폴백(브라우저 환경 대비): 창 닫기 시도
-    //     try { window.close(); } catch (_) { }
-    // };
-
-
     const items = [
-
-        { icon: IcStorage, t: "저장공간", d: "사용자의 이미지, 영상 등의 파일 읽기/쓰기를 위해 접근이 필요합니다." },
-        { icon: IcCamera, t: "카메라", d: "앱이 설치된 사용자의 디바이스에 카메라 사용을 위한 접근 권한이 필요합니다." },
-        { icon: Icnotifications, t: "알림 전송 권한 허용", d: "이벤트, 시스템 알림, 중요소식을 전달하기 위해 필요합니다." },
+        { icon: alarm, t: "알림", d: "필수 알림과 마케팅 정보 안내" },
+        { icon: disk, t: "저장공간", d: "이미지,미디어, 파일 저장 및 업로드" },
+        { icon: camera, t: "카메라", d: "이미지 촬영 및 이미지 불러오기" },
+        { icon: gallery, t: "사진 및 동영상", d: "촬영한 이미지 업로드 서비스" },
     ];
 
 
     return (
-        <div className="p-6">
-            <div className="w-full bg-white ">
-                {/* <div className="py-6">
-                    <img
-                        src={Icon}
-                        alt="아이콘"
-                        className=""
-                    />
-                </div> */}
-                {/* <FiArrowLeft className="w-6 h-6 text-gray-600 mb-6" onClick={goMain} /> */}
-                <div className="pb-12">
-                    <h1 className="text-3xl font-bold pb-8">앱 접근 권한 안내</h1>
-                    <h1 className="text-gray-400">wizMarket 서비스를 이용하기 위해서는 아래 접근 권한에 대해 허용해 주셔야 합니다.</h1>
-                </div>
+        <div>
+            <SectionTitle
+                className={"pt-[80px] px-[16px]"}
+                title={"wizMarket 이용을 위해 \n 아래 권한 허용이 필요해요"}
+                subTitle={"고객님께 나은 서비스를 제공하기 위해 사용됩니다. 허용하지 않으셔도 이용하실 수 있으나, 일부 서비스 이용이 제한될 수 있습니다."}
+            />
 
-                <div className="space-y-4 text-sm">
-                    {items.map((item) => (
-                        <div className="flex items-start gap-3 pb-2" key={item.t}>
+            {/* 구분선 */}
+            <div className="py-[28px]">
+                <div className="bg-bg-white-subtle h-[16px]" />
+            </div>
+
+
+            <div className="space-y-[24px] px-[16px]">
+                {items.map((item) => (
+                    <div className="flex items-start gap-[16px]" key={item.t}>
+                        <div className="bg-bg-white-subtle w-[48px] h-[48px] rounded-full flex items-center justify-center">
                             <img src={item.icon} alt={item.t} />
-                            <div className="flex flex-col space-y-1 font-semibold">
-                                <div className="leading-3">{item.t}</div>
-                                <ul className="pl-4 text-gray-600">
-                                    <li className="list-disc">{item.d}</li>
-                                </ul>
-                            </div>
                         </div>
-                    ))}
-
-                    <div className="flex items-center gap-3 pb-8">
-                        {/* <button
-                            type="button"
-                            onClick={onExit}
-                            className="w-1/2 py-3 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition"
-                        >
-                            종료
-                        </button> */}
-                        <button
-                            type="submit"
-                            onClick={onConfirm}
-                            id="auto-permission-btn"
-                            className="w-full py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
-                        >
-                            확인
-                        </button>
+                        <div className="flex flex-col">
+                            <div className="text-t4 text-text-default pb-[2px]">{item.t}</div>
+                            <ul className="text-b2 text-text-subtler">
+                                <li >{item.d}</li>
+                            </ul>
+                        </div>
                     </div>
+                ))}
+            </div>
 
-                </div>
+            <div className="fixed bottom-0 left-0 right-0 bg-surface-default">
+                <SingleButton
+                    id="auto-permission-btn"
+                    onClick={onConfirm}
+                >
+                    확인
+                </SingleButton>
             </div>
         </div>
     );
