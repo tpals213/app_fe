@@ -48,20 +48,6 @@ const AdsPermission = () => {
         return () => off?.();
     }, [navigate]);
 
-    // iOS일 때 body 스크롤 잠금
-    useEffect(() => {
-        const platform = localStorage.getItem("platform");
-        if (platform !== "ios") return;
-
-        const prevOverflow = document.body.style.overflow;
-        document.body.style.overflow = "hidden";
-
-        return () => {
-            document.body.style.overflow = prevOverflow;
-        };
-    }, []);
-
-
     const onConfirm = () => {
         sendToApp("REQUEST_PERMISSION", { name: "push" });
     };
@@ -75,7 +61,7 @@ const AdsPermission = () => {
 
 
     return (
-        <div className="h-dvh flex flex-col overflow-hidden">
+        <div>
             <SectionTitle
                 className={"pt-[80px] px-[16px]"}
                 title={"wizMarket 이용을 위해 \n 아래 권한 허용이 필요해요"}

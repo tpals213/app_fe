@@ -1,5 +1,5 @@
 // src/Router.jsx
-import React from "react";
+import React, { useEffect } from "react";
 import { BrowserRouter, MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import AdsModalPage from "./pages/AdsModalPage";
 import BackController from "./bridges/BackController";
@@ -20,6 +20,20 @@ function AppRoutes() {
   const location = useLocation();
   const state = location && typeof location.state === "object" ? location.state : null;
   const background = state && state.background ? state.background : null;
+
+  // ios 바디 스크롤 방지
+  useEffect(() => {
+    const platform = localStorage.getItem("platform");
+
+    if (platform === "ios") {
+      const prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+
+      return () => {
+        document.body.style.overflow = prevOverflow;
+      };
+    }
+  }, []);
 
   return (
     <>
@@ -86,9 +100,11 @@ function AppRoutes() {
         <Route path="/ads/start" element={<AdsModalPage type="start" />} />
         <Route path="/ads/login/:storeBusinessNumber" element={<AdsModalPage type="login" />} />
         <Route path="/ads/login" element={<AdsModalPage type="appLogin" />} />
-        <Route path="/ads/login/permission" element={<AdsModalPage type="permission" />} />
+        <Route path="/ads/social/login" element={<AdsModalPage type="socialLogin" />} />
+        <Route path="/ads/permission" element={<AdsModalPage type="permission" />} />
+
         <Route path="/ads/register" element={<AdsModalPage type="register" />} />
-        <Route path="/ads/alarm" element={<AdsModalPage type = "alarmList" />} />
+        <Route path="/ads/alarm" element={<AdsModalPage type="alarmList" />} />
         <Route path="/ads/notice" element={<AdsModalPage type="notice" />} />
         <Route path="/ads/notice/:notice_no" element={<AdsModalPage type="detail" />} />
         <Route path="/ads/notice/create" element={<AdsModalPage type="create" />} />
@@ -100,7 +116,7 @@ function AppRoutes() {
         <Route path="/ads/reserve" element={<AdsModalPage type="reserve" />} />
         <Route path="/ads/reserve/create" element={<AdsModalPage type="reserveCreate" />} />
         <Route path="/ads/reserve/update" element={<AdsModalPage type="reserveUpdate" />} />
-        
+
         <Route path="/auto/marketing/prompt/loading" element={<AdsModalPage type="autoPrompt" />} />
         <Route path="/auto/marketing" element={<AdsModalPage type="auto" />} />
         <Route path="/auto/marketing/loading" element={<AdsModalPage type="autoLoading" />} />

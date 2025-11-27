@@ -7,6 +7,7 @@ import Admin from "./Admin/Admin"
 import Fee from "./Fee/Fee";
 import AdsStart from "./AdsLogin/AdsStart";
 import AdsLogin from "./AdsLogin/AdsLogin";
+import AdsSocialLogin from "./AdsLogin/AdsSocialLogin"
 import AdsRegister from "./AdsLogin/AdsRegister";
 import AdsPermission from "./AdsLogin/AdsPermission";
 
@@ -126,6 +127,7 @@ const AdsModalPage = ({ type }) => {
 
     start: <AdsStart />,
     login: <AdsLogin isOpen={true} onClose={handleClose} storeBusinessNumber={storeBusinessNumber} />,
+    socialLogin: <AdsSocialLogin />,
     permission: <AdsPermission />,
 
     register: <AdsRegister />,

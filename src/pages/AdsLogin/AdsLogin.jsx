@@ -133,7 +133,7 @@ const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
                         );
                         const isConfirmed = res.data?.permission_confirmed === 1;
                         if (!isConfirmed) {
-                            navigate("/ads/login/permission", { replace: true });
+                            navigate("/ads/permission", { replace: true });
                             return;
                         }
                     }

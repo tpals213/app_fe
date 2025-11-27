@@ -106,7 +106,7 @@ const AdsStart = () => {
 
     // 하나라도 null → 권한 페이지 (2초 보장 이동)
     if (installId === null || deviceToken === null) {
-      scheduleNavigate("/ads/login/permission", { replace: true });
+      scheduleNavigate("/ads/permission", { replace: true });
       return;
     }
 
@@ -125,7 +125,7 @@ const AdsStart = () => {
         const exists = !!data?.exists;
 
         if (!exists) {
-          scheduleNavigate("/ads/login/permission", { replace: true });
+          scheduleNavigate("/ads/permission", { replace: true });
           return;
         }
 
@@ -159,7 +159,7 @@ const AdsStart = () => {
               state: { storeBusinessNumber },
             });
           } else if (status === "logout") {
-            scheduleNavigate("/ads/register?step=2", { replace: true });
+            scheduleNavigate("/ads/social/login", { replace: true });
           } else if (status === "approved") {
             scheduleNavigate("/ads/register?step=3", { replace: true });
           } else if (status === "store_ok") {
@@ -176,7 +176,7 @@ const AdsStart = () => {
           scheduleNavigate("/ads/register", { replace: true });
         }
       } catch {
-        scheduleNavigate("/ads/login/permission", { replace: true });
+        scheduleNavigate("/ads/permission", { replace: true });
       }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
