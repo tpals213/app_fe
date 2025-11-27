@@ -2,7 +2,7 @@ import React, { useMemo, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import event from "../../assets/image/evnet/event.png";
 import shine from "../../assets/image/evnet/Shines.svg";
-import calender from "../../assets/image/evnet/calendar.svg";
+import camera from "../../assets/image/evnet/Camera.svg";
 import arrowleft from "../../assets/icons/Arrow/left.svg";
 import { HeaderIconL } from "../../assets/components/HeaderGroup";
 import { addAppMessageListener, postToApp } from "../../bridges/appBridge";
@@ -211,7 +211,7 @@ const EventMarketing = () => {
                     className="bg-surface-light-subtle rounded-[16px] px-[12px] flex flex-col items-center"
                     onClick={redirectGallery}
                 >
-                    <img src={calender} alt="캘린더" className="pt-[16px]" />
+                    <img src={camera} alt="캘린더" className="pt-[16px]" />
                     <div className="py-[16px] text-center text-t4 text-text-subtle">
                         내 사진 사용하기
                     </div>
