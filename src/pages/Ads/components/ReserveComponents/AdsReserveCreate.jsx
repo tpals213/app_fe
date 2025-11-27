@@ -260,7 +260,7 @@ const AdsReserveCreate = () => {
   // 렌더
   // ──────────────────────────────────────────────
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="h-dvh flex flex-col">
       {/* 상단 헤더 */}
       <div
         ref={headerRef}

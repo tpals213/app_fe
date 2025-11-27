@@ -287,7 +287,7 @@ const AdsReserveUpdate = () => {
 
   // ───────── 메인 렌더 ─────────
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="h-dvh flex flex-col">
       <div ref={headerRef} className="fixed top-0 left-0 right-0 z-10">
         <HeaderIconL
           icon={left}
