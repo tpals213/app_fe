@@ -14,17 +14,34 @@ const AdsNotice = () => {
     const type = location.state?.type ?? "";
     const storeBusinessNumber = location.state.storeBusinessNumber ?? "";
     const fromTab = location.state?.fromTab;
+    const noticeFilter = location.state?.noticeFilter;
 
 
     // useEffect(() => {
-        const fetchNotices = useCallback(async () => {
-            try {
-                const response = await axios.get(`${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/get/notice`);
-                setNotices(response.data || []);
-            } catch (error) {
-                console.error("공지사항 불러오기 실패:", error);
-            }
-        },[]);
+    const fetchNotices = useCallback(async () => {
+        try {
+            const response = await axios.get(`${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/get/notice`);
+            
+            const list = response.data || [];
+
+            const filtered = list.filter((n) => {
+                const rawType = (n.notice_type || "").toString().trim();
+                const type = rawType === "이벤트" ? "이벤트" : "일반";
+
+                if (noticeFilter === "event") {
+                    return type === "이벤트";
+                }
+                if (noticeFilter === "normal") {
+                    return type === "일반";
+                }
+                return true; // (필터 안 들어온 경우: 전체)
+            });
+            setNotices(filtered); // filtered 사용
+            // setNotices(response.data || []);
+        } catch (error) {
+            console.error("공지사항 불러오기 실패:", error);
+        }
+    },[]);
         
     useEffect(() => {
         fetchNotices();

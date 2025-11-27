@@ -1,8 +1,60 @@
 import React, { useEffect, useRef } from 'react';
 import axios from 'axios';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { FiArrowLeft } from 'react-icons/fi';
+// import { FiArrowLeft } from 'react-icons/fi';
 //  import { X } from "lucide-react";
+import left from "../../../assets/icons/Arrow/left.svg"
+import { HeaderIconL } from '../../../assets/components/HeaderGroup';
+import { useFixedLayout } from '../../../hooks/useFixedLayout';
+
+
+const toKST = (dateStr) => {
+  if (!dateStr) return null;
+  const d = new Date(dateStr);
+  if (Number.isNaN(d.getTime())) return null;
+
+  const KST_OFFSET = 9 * 60 * 60 * 1000; // 9시간(ms)
+  return new Date(d.getTime() + KST_OFFSET);
+};
+
+const formatRelativeTime = (dateStr) => {
+  const d = toKST(dateStr);       // UTC + 9시간
+  if (!d) return "";
+
+  const now = new Date();
+  const diffMs = now.getTime() - d.getTime();
+
+  const MINUTE = 60 * 1000;
+  const HOUR = 60 * MINUTE;
+  const DAY = 24 * HOUR;
+
+  // 1분 미만
+  if (diffMs < MINUTE) return "지금";
+
+  // 1 ~ 59분
+  if (diffMs < HOUR) {
+    const mins = Math.floor(diffMs / MINUTE) || 1;
+    return `${mins}분 전`;
+  }
+
+  // 1 ~ 23시간
+  if (diffMs < 24 * HOUR) {
+    const hours = Math.floor(diffMs / HOUR);
+    return `${hours}시간 전`;
+  }
+
+  // 1 ~ 30일
+  if (diffMs < 31 * DAY) {
+    const days = Math.floor(diffMs / DAY);
+    return `${days}일 전`;
+  }
+
+  // 30일 초과 → YYYY.MM.DD
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${year}.${month}.${day}`;
+};
 
 const formatDate = (dateString) => {
     const d = new Date(dateString);
@@ -15,10 +67,11 @@ const formatDate = (dateString) => {
 
 const AdsNoticeDetail = () => {
     const location = useLocation();
-    const { notice, storeBusinessNumber, fromTab } = location.state || {};
+    const { notice, storeBusinessNumber, fromTab, source = "notice" } = location.state || {};
     const navigate = useNavigate();
 
     const resolvedFromTab = fromTab
+    const { headerRef, headerSpace } = useFixedLayout();
 
     // 개발모드 StrictMode 중복 실행 방지 (1회 가드)
     const sentRef = useRef(false);
@@ -46,7 +99,11 @@ const AdsNoticeDetail = () => {
 
     // 📄 목록 → /ads/notice
     const handleBackToList = () => {
-        navigate("/ads/notice", { state: { storeBusinessNumber, fromTab: resolvedFromTab } });
+        const listPath = source === "alarm" ? "/ads/alarm" : "/ads/notice";
+        navigate(listPath, {
+            state: { storeBusinessNumber, fromTab: resolvedFromTab },
+        });
+        // navigate("/ads/notice", { state: { storeBusinessNumber, fromTab: resolvedFromTab } });
     };
 
     const filePath = notice.notice_file
@@ -54,7 +111,7 @@ const AdsNoticeDetail = () => {
         : "";
 
     return (
-        <div className="py-6 px-5">
+        <div className="px-[16px]">
             {/* 뒤로 가기 아이콘 버튼 */}
             {/* <button
                 onClick={handleBack}
@@ -63,27 +120,40 @@ const AdsNoticeDetail = () => {
             {/* <span className='pl-4'>홈으로</span> */}
             {/* </button> */}
             <div className="flex items-center gap-2">
-                <FiArrowLeft
+                {/* <FiArrowLeft
                     onClick={handleBackToList}
                     className="flex-none shrink-0 text-[24px] leading-none"
-                />
-                <h2 className="flex-1 text-xl font-bold break-keep leading-snug line-clamp-2">
-                    {notice.notice_title}
-                </h2>
+                /> */}
+                <div
+                    ref={headerRef}
+                    className="fixed top-0 left-0 right-0 z-10"
+                >
+                    <HeaderIconL className=""
+                        title="알림"
+                        icon={left}
+                        onIconClick={handleBackToList}
+                    />
+                </div>
             </div>
 
-            <p className="text-gray-400 text-sm pb-8">{formatDate(notice.created_at)}</p>
+            <h2 className="mt-[24px] flex-1 text-t3 text-text-default break-keep leading-snug line-clamp-2" style={{ paddingTop: headerSpace }}>
+                {notice.notice_title}
+            </h2>
+
+            <p className="text-b2 text-text-subtler pt-[8px] pb-[16px]">{formatRelativeTime(notice.created_at)}</p>
+
+            <hr />
             {/* 첨부 이미지 (있을 때만) */}
             {filePath && (
-                <div className="pb-6">
+                <div className="pt-[24px]">
                     <img
                         src={filePath}
                         alt="공지 첨부 이미지"
-                        className="max-h-80 rounded border"
+                        className="w-[240px] h-[240px]"
                     />
                 </div>
             )}
-            <p className="text-black pb-4 whitespace-pre-line">{notice.notice_content}</p>
+            <p className="text-b2 text-text-subtle pt-[24px] whitespace-pre-line gap-[24px]">{notice.notice_content}</p>
 
 
             {/* 목록으로 돌아가기 */}

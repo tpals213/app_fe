@@ -2,37 +2,59 @@ import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
 import danger from "../icons/warning/danger.svg";
+import right from "../icons/Chevron/right_black.svg"
 import home from "../icons/System/close.svg"
 import error from "../icons/System/error.svg"
 import { HeaderIconL } from "./HeaderGroup";
 import { useFixedLayout } from "../../hooks/useFixedLayout";
 
 
-const isWithin30Days = (dateStr) => {
-  if (!dateStr) return false;
+const toKST = (dateStr) => {
+  if (!dateStr) return null;
   const d = new Date(dateStr);
-  if (Number.isNaN(d.getTime())) return false;
+  if (Number.isNaN(d.getTime())) return null;
 
-  const now = new Date();
-  const diffMs = now.getTime() - d.getTime();
-  const diffDays = diffMs / (1000 * 60 * 60 * 24);
-  return diffDays <= 30;
+  const KST_OFFSET = 9 * 60 * 60 * 1000; // 9시간(ms)
+  return new Date(d.getTime() + KST_OFFSET);
 };
 
 const formatRelativeTime = (dateStr) => {
-  if (!dateStr) return "";
-  const d = new Date(dateStr);
-  if (Number.isNaN(d.getTime())) return "";
+  const d = toKST(dateStr);       // UTC + 9시간
+  if (!d) return "";
 
   const now = new Date();
   const diffMs = now.getTime() - d.getTime();
-  const diffMin = Math.floor(diffMs / (1000 * 60));
-  const diffHour = Math.floor(diffMs / (1000 * 60 * 60));
-  const diffDay = Math.floor(diffMs / (1000 * 60 * 60 * 24));
 
-  if (diffMin < 60) return `${diffMin || 1}분 전`;
-  if (diffHour < 24) return `${diffHour}시간 전`;
-  return `${diffDay}일 전`;
+  const MINUTE = 60 * 1000;
+  const HOUR = 60 * MINUTE;
+  const DAY = 24 * HOUR;
+
+  // 1분 미만
+  if (diffMs < MINUTE) return "지금";
+
+  // 1 ~ 59분
+  if (diffMs < HOUR) {
+    const mins = Math.floor(diffMs / MINUTE) || 1;
+    return `${mins}분 전`;
+  }
+
+  // 1 ~ 23시간
+  if (diffMs < 24 * HOUR) {
+    const hours = Math.floor(diffMs / HOUR);
+    return `${hours}시간 전`;
+  }
+
+  // 1 ~ 30일
+  if (diffMs < 31 * DAY) {
+    const days = Math.floor(diffMs / DAY);
+    return `${days}일 전`;
+  }
+
+  // 30일 초과 → YYYY.MM.DD
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${year}.${month}.${day}`;
 };
 
 const AdsAlarmList = () => {
@@ -45,6 +67,20 @@ const AdsAlarmList = () => {
   const [normalNotices, setNormalNotices] = useState([]);
   const [unreadNoticeNos, setUnreadNoticeNos] = useState([]);
   const [loading, setLoading] = useState(true);
+
+  // 30일 이내
+  const isWithin30Days = (dateStr) => {
+  if (!dateStr) return false;
+  const d = new Date(dateStr);
+  if (Number.isNaN(d.getTime())) return false;
+
+  const now = new Date();
+  const diffMs = now.getTime() - d.getTime();
+  const DAY = 24 * 60 * 60 * 1000;
+
+  // 미래 시간 제외 + 30일 이내만
+  return diffMs >= 0 && diffMs < 31 * DAY;
+};
 
   useEffect(() => {
     const fetchNotices = async () => {
@@ -82,8 +118,24 @@ const AdsAlarmList = () => {
           }
         });
 
-        setEventNotices(events);
-        setNormalNotices(normals);
+        // 🔹 이벤트: created_at 기준 최신순 정렬 후 상위 2개
+        const sortedEvents = [...events].sort((a, b) => {
+          const da = new Date(a.created_at).getTime() || 0;
+          const db = new Date(b.created_at).getTime() || 0;
+          return db - da; // 최신 먼저
+        });
+
+        // 🔹 공지사항: created_at 기준 최신순 정렬 후 상위 3개만
+        const sortedNormals = [...normals].sort((a, b) => {
+          const da = new Date(a.created_at).getTime() || 0;
+          const db = new Date(b.created_at).getTime() || 0;
+          return db - da; // 최신 먼저
+        });
+
+        setEventNotices(sortedEvents.slice(0, 2));   // ✅ 최근 30일 + 최신 2
+        setNormalNotices(sortedNormals.slice(0, 3)); // 최신 3개만
+        // setEventNotices(events);
+        // setNormalNotices(normals);
 
         // 읽지 않은 notice 번호들
         const unreadIds = (readRes.data?.unread_notices ?? []).map((n) =>
@@ -122,13 +174,25 @@ const AdsAlarmList = () => {
     }
 
     navigate(`/ads/notice/${notice.notice_no}`, {
-      state: { notice, storeBusinessNumber, fromTab },
+      state: { notice, storeBusinessNumber, fromTab, source: "alarm" },
     });
   };
   
   const returnHome = () => {
     navigate("/ads/main", { state: { storeBusinessNumber } });
   }
+
+  const goEventList = () => {
+    navigate("/ads/notice", {
+      state: { storeBusinessNumber, fromTab, noticeFilter: "event", },
+    });
+  };
+
+  const goNoticeList = () => {
+    navigate("/ads/notice", {
+      state: { storeBusinessNumber, fromTab, noticeFilter: "normal" },
+    });
+  };
 
   if (loading) {
     return (
@@ -166,11 +230,15 @@ const AdsAlarmList = () => {
 
       <div className="flex-1 overflow-y-auto" style={{ paddingTop: headerSpace }}>
         {/* --- 이벤트 섹션 --- */}
-        <section className="px-[16px] pt-[16px] pb-[24px] border-b border-border-subtle">
-          <div className="pt-[8px]">
-            <span className="text-t3 pb-[24px]">
+        <section className="px-[16px] pt-[16px]">
+          <div className="flex items-center justify-between pb-[8px]">
+            <span className="text-t3">
               이벤트 알림
             </span>
+            <div className="flex items-end text-b1 text-text-subtle" onClick={goEventList}>
+              전체 보기
+              <img src={right} alt="오른쪽" />
+            </div>
           </div>
 
           {eventNotices.length > 0 ? (
@@ -179,9 +247,9 @@ const AdsAlarmList = () => {
                 const createdAt = notice.created_at;
                 const isUnread = unreadNoticeNos.includes(Number(notice.notice_no)); //읽음 여부
                 return (
-                 <li
+                  <li
                     key={notice.notice_no}
-                    className={`px-[16px] py-[12px] rounded-[12px] active:bg-surface-strong/5 cursor-pointer ${
+                    className={`py-[12px] rounded-[12px] active:bg-surface-strong/5 cursor-pointer ${
                       isUnread ? "bg-surface-light-subtle" : "bg-surface-subtle"}`}
                     onClick={() => handleClickNotice(notice)}
                   >
@@ -211,13 +279,18 @@ const AdsAlarmList = () => {
           )}
         </section>
 
+        <div className="border-border-subtle bg-surface-light-subtle h-[12px]"></div>
+
         {/* --- 공지사항 섹션 --- */}
         <section className="px-[16px] pt-[16px]">
-          <div className="flex items-center justify-between mb-[8px]">
+          <div className="flex items-center justify-between pb-[8px]">
             <span className="text-t3">
               공지사항
             </span>
-            {/* 오른쪽 "전체보기 &gt;" 버튼 필요하면 여기에 */}
+            <div className="flex items-end text-b1 text-text-subtle" onClick={goNoticeList}>
+              전체 보기
+              <img src={right} alt="오른쪽" />
+            </div>
           </div>
 
           {normalNotices.length > 0 ? (
@@ -228,7 +301,7 @@ const AdsAlarmList = () => {
                 return (
                   <li
                     key={notice.notice_no}
-                    className={`px-[16px] py-[12px] rounded-[12px] active:bg-surface-strong/5 cursor-pointer ${
+                    className={`py-[12px] rounded-[12px] active:bg-surface-strong/5 cursor-pointer ${
                       isUnread ? "bg-surface-light-subtle" : "bg-surface-subtle"}`}
                     onClick={() => handleClickNotice(notice)}
                   >
