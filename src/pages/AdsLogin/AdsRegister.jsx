@@ -1,6 +1,6 @@
-import React, { useEffect, useState, useMemo, useRef } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import axios from "axios";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 import StepAnimator from "./components/detailComponents/StepAnimator";
 import TopBackButton from "./components/detailComponents/TopBackButton";
@@ -34,7 +34,6 @@ import Step9 from "./components/AdsRegistStep9";
 
 export default function AdsRegister() {
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
 
   const { session, isAuthed, loading, error } = useAuth();
 
@@ -271,9 +270,8 @@ export default function AdsRegister() {
     if (currStr !== nextStr) {
       const next = new URLSearchParams(window.location.search);
       next.set('step', nextStr);
-      setSearchParams(next, { replace: true });
     }
-  }, [stepIndex, setSearchParams]);
+  }, [stepIndex]);
 
   useEffect(() => {
     const raw = new URLSearchParams(window.location.search).get('step');

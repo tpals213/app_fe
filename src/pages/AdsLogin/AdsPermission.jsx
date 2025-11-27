@@ -46,7 +46,7 @@ const AdsPermission = () => {
         });
 
         return () => off?.();
-    }, []);
+    }, [navigate]);
 
 
     const onConfirm = () => {
