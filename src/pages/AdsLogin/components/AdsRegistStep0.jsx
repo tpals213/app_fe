@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useRef } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Pagination } from "swiper/modules";
 import "swiper/css";
@@ -38,7 +38,6 @@ const slides = [
 
 const AdsRegistStep0 = ({ onNext }) => {
     const swiperRef = useRef(null);
-    const [index, setIndex] = useState(0);
 
     const handleNext = () => {
         const swiper = swiperRef.current?.swiper;
@@ -57,7 +56,6 @@ const AdsRegistStep0 = ({ onNext }) => {
                     spaceBetween={0}
                     centeredSlides={false}
                     resistanceRatio={0.85}
-                    onSlideChange={(s) => setIndex(s.activeIndex)}
                     pagination={{
                         el: ".regist-custom-pagination",
                         clickable: true,
