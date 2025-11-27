@@ -4,6 +4,8 @@ import { FiEdit2 } from "react-icons/fi";
 import axios from "axios";
 import { FiChevronRight } from "react-icons/fi";
 import { postToApp } from "../../bridges/appBridge";
+import Popup from "../../assets/components/PopupGroup";
+import { EmptyButton, TwinColumn } from "../../assets/components/ButtonGroup";
 
 
 const MyPage = ({ data }) => {
@@ -29,6 +31,7 @@ const MyPage = ({ data }) => {
     const [records, setRecords] = useState([]);
     const [ticketInfo, setTicketInfo] = useState([]);
     const [isDeleting, setIsDeleting] = useState(false);
+    const [logoutOpen, setLogoutOpen] = useState(false);
 
     const [channelCounts, setChannelCounts] = useState({
         kakao: 0,
@@ -176,8 +179,7 @@ const MyPage = ({ data }) => {
 
 
     const handleLogout = async () => {
-        if (!window.confirm("정말 로그아웃하시겠습니까? ")) return;
-
+        // if (!window.confirm("정말 로그아웃하시겠습니까? ")) return;
 
         const payload = { user_id: userId };
 
@@ -490,10 +492,44 @@ const MyPage = ({ data }) => {
             </ul>
 
 
-
+            <div className="flex-1 bg-gray-100 py-1 px-6"></div>
+            <div className="flex justify-center items-center text-b1 text-text-subtler">
+                <EmptyButton
+                    onClick={() => setLogoutOpen(true)}
+                >
+                    <span >로그아웃</span>
+                </EmptyButton>
+                <span>・</span>
+                <EmptyButton
+                    onClick={() => handleDeleteUser(true)}
+                >
+                    회원 탈퇴
+                </EmptyButton>
+                <Popup
+                        isOpen={logoutOpen}
+                        onClose={() => setLogoutOpen(false)}
+                        title="로그아웃하시겠습니까?"
+                        subtitle={
+                            "서비스 첫 화면으로 이동합니다."
+                        }
+                    
+                        renderButtons={
+                            <>
+                                <TwinColumn 
+                                    topType={"fill"}
+                                    topText={"네"}
+                                    onTop={handleLogout}
+                                    bottomType={"border"}
+                                    bottomText={"아니요"}
+                                    onBottom={() => setLogoutOpen(false)}
+                                />
+                            </>
+                        }
+                    />
+            </div>
 
             {/* 로그아웃 */}
-            <div className="flex-1 bg-gray-100 py-1 px-6"></div>
+            {/* <div className="flex-1 bg-gray-100 py-1 px-6"></div>
             <div className="pt-2">
                 <button
                     onClick={handleLogout}
@@ -514,7 +550,7 @@ const MyPage = ({ data }) => {
                     <span>회원탈퇴</span>
                     <FiChevronRight className="text-lg text-black" />
                 </button>
-            </div>
+            </div> */}
 
 
         </div>
