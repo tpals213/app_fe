@@ -161,8 +161,9 @@ const AdsNoticeDetail = () => {
                         </div>
                     ) : (
                         // 이미지 여러 장일 때: 가로 스크롤 카드
+
                         <div className="-mx-4 px-4">
-                            <div className="flex gap-3 overflow-x-auto pb-2">
+                            <div className="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
                                 {imageUrls.map((url, idx) => (
                                     <div
                                         key={idx}
@@ -177,6 +178,7 @@ const AdsNoticeDetail = () => {
                                 ))}
                             </div>
                         </div>
+
                     )
                 )}
 
