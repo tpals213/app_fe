@@ -100,7 +100,7 @@ export default function Placeholder({
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           placeholder={placeholder}
-          className={`flex-1 bg-transparent outline-none text-b1 ${inputTextClass}`}
+          className={`flex-1 bg-transparent outline-none text-b1 text-text-subtle ${inputTextClass}`}
         />
         {/* X 아이콘 (while, after) */}
         {showClear && <ClearIcon onClick={handleClear} />}
