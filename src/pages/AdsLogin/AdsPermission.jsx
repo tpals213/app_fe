@@ -48,6 +48,19 @@ const AdsPermission = () => {
         return () => off?.();
     }, [navigate]);
 
+    // iOS일 때 body 스크롤 잠금
+    useEffect(() => {
+        const platform = localStorage.getItem("platform");
+        if (platform !== "ios") return;
+
+        const prevOverflow = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+
+        return () => {
+            document.body.style.overflow = prevOverflow;
+        };
+    }, []);
+
 
     const onConfirm = () => {
         sendToApp("REQUEST_PERMISSION", { name: "push" });
