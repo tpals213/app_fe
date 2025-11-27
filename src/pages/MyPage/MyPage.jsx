@@ -6,6 +6,7 @@ import { FiChevronRight } from "react-icons/fi";
 import { postToApp } from "../../bridges/appBridge";
 import Popup from "../../assets/components/PopupGroup";
 import { EmptyButton, TwinColumn } from "../../assets/components/ButtonGroup";
+import right from "../../assets/icons/Chevron/right_black.svg";
 
 
 const MyPage = ({ data }) => {
@@ -63,6 +64,25 @@ const MyPage = ({ data }) => {
     const hasName = !!(name && String(name).trim());
     const tagText = (registerTag && String(registerTag).trim()) || "";
 
+    useEffect(() => {
+        const sendGenerateRequest = async () => {
+            try {
+                const response = await axios.post(
+                    `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/verification/list`,
+                    { userId },
+                    {
+                        headers: {
+                            "Content-Type": "application/json",
+                        },
+                    }
+                )
+            } catch (error) {
+                console.error("정보 가져오기 실패:", error);
+                alert("사업자등록증을 가져오지 못했습니다.");
+            }
+        };
+    }, [userId]);
+    
 
     useEffect(() => {
         const sendGenerateRequest = async () => {
@@ -134,22 +154,68 @@ const MyPage = ({ data }) => {
     const handleFAQ = () => {
         navigate('/ads/faq', { state: { storeBusinessNumber } });  // 목록 페이지로 이동
     };
+    const handleInquiry = () => {
+        navigate('/ads/faq', { state: { storeBusinessNumber } });  // 목록 페이지로 이동
+    };
+
     // const handleSettings = () => navigate("/settings");
     const handleTerms = () => navigate("/ads/policy", { state: "terms" });
     const handlePrivacy = () => navigate("/ads/policy", { state: "privacy" });
 
-    const menuItems = [
-        // { label: "토큰 사용 기록", onClick: handleTokenUsage },
-        // { label: "고객 센터", onClick: handleCustomerSupport },
-        // { label: "이메일 문의", onClick: handleEmail },
-        { label: "카카오톡 문의", onClick: handleKakao },
+    // const menuItems = [
+    //     // { label: "토큰 사용 기록", onClick: handleTokenUsage },
+    //     // { label: "고객 센터", onClick: handleCustomerSupport },
+    //     // { label: "이메일 문의", onClick: handleEmail },
+    //     { label: "카카오톡 문의", onClick: handleKakao },
+    //     { label: "자주 묻는 질문", onClick: handleFAQ },
+    //     // { label: "wizMarket 홈페이지", onClick: () => window.open("https://wizmarket.com", "_blank") },
+    //     // { label: "환경설정", onClick: handleSettings },
+    //     { label: "공지사항", onClick: handleToNoticeList },
+    //     { label: "서비스 이용약관", onClick: handleTerms },
+    //     { label: "개인정보처리방침", onClick: handlePrivacy },
+    // ];
+
+    const supportItems = [
         { label: "자주 묻는 질문", onClick: handleFAQ },
-        // { label: "wizMarket 홈페이지", onClick: () => window.open("https://wizmarket.com", "_blank") },
-        // { label: "환경설정", onClick: handleSettings },
-        { label: "공지사항", onClick: handleToNoticeList },
+        { label: "1:1 문의", onClick: handleInquiry },   // 필요 시 추가
+        { label: "고객센터", onClick: handleKakao },
+    ];
+
+    const termsItems = [
         { label: "서비스 이용약관", onClick: handleTerms },
         { label: "개인정보처리방침", onClick: handlePrivacy },
+        // { label: "접근 권한", onClick: handlePermission }, // 필요 없으면 제거
     ];
+
+    const helpItems = [
+        { label: "공지사항", onClick: handleToNoticeList },
+        // { label: "환경설정", onClick: handleSettings },   // 필요 시
+    ];
+
+    const Section = ({ title, items }) => (
+        <div className="pb-[16px]">
+            {/* 섹션 제목 */}
+            <div className="w-full text-t4 p-[16px] border-t">
+                {title}
+            </div>
+
+            {/* 섹션 안 리스트 */}
+            <ul className="text-b1 text-text-subtle">
+                {items.map((item, idx) => (
+                    <li key={idx}>
+                        <button
+                            onClick={item.onClick}
+                            className="w-full flex justify-between items-center px-4 py-3"
+                        >
+                            <span>{item.label}</span>
+                            <img src={right} alt="" />
+                        </button>
+                    </li>
+                ))}
+            </ul>
+        </div>
+    );
+
 
     // 공통: 세션/스토리지 초기화 유틸(파일 상단 가까운 곳에 한 번 정의하고 두 군데서 호출)
     function resetClientSessionForRegister() {
@@ -201,7 +267,7 @@ const MyPage = ({ data }) => {
 
 
                 // 3) 라우팅 복귀
-                navigate("/ads/register?step=0", { replace: true });
+                navigate("/ads/social/login", { replace: true });
             }
             else {
                 const msg = response?.data?.message || "로그아웃 처리에 실패했습니다. 잠시 후 다시 시도해주세요.";
@@ -298,15 +364,48 @@ const MyPage = ({ data }) => {
         }
     };
 
-
+    const infoRows = [
+        { label: "가게 이름", value: data.store_name || "" },
+        { label: "가게 주소", value: roadName || "" },
+        { label: "대표자 이름", value: info.nickname || "" },
+        { label: "세부 업종", value: tagText || "없음" },
+    ];
 
 
     return (
         <div className=" bg-white px-3 pt-6 pb-2">
-
             {/* 매장 정보 */}
-            <div className="border-b pb-4 ">
-                <div className="flex justify-between items-center px-2">
+            <div className="border-b pb-[16px]">
+                <div className="flex justify-between">
+                    <div className="text-t2">{info.nickname} 님</div>
+                    <button className="underline text-b2 text-text-subtler" onClick={moveMyInfo}>내 정보 수정</button>
+                </div>
+                <div className="text-c2 text-text-subtler pt-[16px]">{loginLabel}으로 로그인</div>
+            </div>
+            
+            <div className="border-b pb-4 pt-[16px]">
+                <h2 className="text-t4 text-text-subtle pb-[16px]">내 가게 정보</h2>
+                <div className="w-full max-w-md rounded-[16px] border border-gray-200 bg-white px-[12px]">
+                    {infoRows.map((item, idx) => (
+                        <div
+                        key={item.label}
+                        className={`flex py-3 ${
+                            idx !== infoRows.length - 1 ? "border-b border-gray-200" : ""
+                        }`}
+                        >
+                        {/* 왼쪽 라벨 */}
+                        <div className="w-28 shrink-0 text-sm text-gray-500">
+                            {item.label}
+                        </div>
+
+                        {/* 오른쪽 값 (줄바꿈 허용) */}
+                        <div className="flex-1 text-sm text-gray-900 leading-relaxed">
+                            {item.value}
+                        </div>
+                        </div>
+                    ))}
+                </div>
+                {/* <div className="flex justify-between items-center px-2">
                     <div>
                         <h2 className="text-2xl font-semibold pb-1">{data.store_name}</h2>
                         <p className="text-sm text-gray-700">⦁ {loginLabel} 로그인</p>
@@ -320,7 +419,7 @@ const MyPage = ({ data }) => {
                     <div className="pr-4" onClick={moveMyInfo}>
                         <FiEdit2 className="text-xl text-gray-500" />
                     </div>
-                </div>
+                </div> */}
 
                 {/* 채널별 숫자 */}
                 <div className="flex justify-around pt-6 text-center text-sm text-gray-500">
@@ -455,7 +554,7 @@ const MyPage = ({ data }) => {
             </div> */}
 
             {/* 메뉴 리스트 */}
-            <ul className="text-sm text-black">
+            {/* <ul className="text-sm text-black">
 
                 <div className="w-full flex justify-between items-center text-gray-500 px-2 py-3">고객 센터</div>
                 {menuItems.map((item, index, array) => {
@@ -469,7 +568,7 @@ const MyPage = ({ data }) => {
                             className={`${!isFirst ? "border-t" : ""
                                 } ${!isLast ? "border-b" : ""} border-gray-100`}
                         >
-                            {/* 환경설정 위에 구분용 여백 */}
+                            {/* 환경설정 위에 구분용 여백 
                             {isSettings && <div className="h-4" />}
                             <button
                                 onClick={item.onClick}
@@ -480,16 +579,25 @@ const MyPage = ({ data }) => {
                             </button>
                         </li>
                     );
-                })}
+                })}                
+            </ul> */}
 
-                {/* 버전 정보 */}
-                <li className="border-t border-gray-200">
-                    <div className="w-full flex justify-between items-center px-2 py-3">
-                        <span className="text-sm text-gray-700">버전 정보</span>
-                        <span className="text-sm font-bold text-[#0095FE]">v0.00.00</span>
-                    </div>
-                </li>
-            </ul>
+            <div className="w-full">
+                <Section title="고객지원" items={supportItems} />
+                <Section title="서비스 이용약관/동의" items={termsItems} />
+                <Section title="도움말" items={helpItems} />
+            </div>
+            {/* 버전 정보 */}
+            <div className="w-full flex justify-between items-center p-[16px] pt-[0px]">
+                <span className="text-b1 text-text-subtle">버전 정보</span>
+                <span className="text-sm font-bold text-[#0095FE]">v0.00.00</span>
+            </div>
+            {/* <li className="border-t border-gray-200">
+                <div className="w-full flex justify-between items-center px-2 py-3">
+                    <span className="text-sm text-gray-700">버전 정보</span>
+                    <span className="text-sm font-bold text-[#0095FE]">v0.00.00</span>
+                </div>
+            </li> */}
 
 
             <div className="flex-1 bg-gray-100 py-1 px-6"></div>

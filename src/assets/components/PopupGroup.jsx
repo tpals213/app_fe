@@ -87,7 +87,7 @@ const Popup = ({
             {title}
           </h2>
           {subtitle && (
-            <p className="text-b2 text-text-subtler">
+            <p className="text-b2 text-text-subtler whitespace-pre-line">
               {subtitle}
             </p>
           )}

@@ -3,7 +3,7 @@ import axios from "axios";
 import { useNavigate, useLocation } from "react-router-dom";  // 페이지 이동을 위해 useNavigate 사용
 import FaqList from "./components/FaqList";
 import { FiArrowLeft } from 'react-icons/fi';
-
+import SupportTabs from "../MyPage/components/SupportTabs";
 
 const Faq = () => {
     const [faqList, setFaqList] = useState([]);
@@ -65,25 +65,29 @@ const Faq = () => {
                 <h2 className="text-xl font-bold pl-2 pb-6">자주 묻는 질문</h2>
             </div>
 
-            {/* 글쓰기 버튼 */}
-            {type === "admin" && (
-                <div className="pb-4">
-                    <button
-                        onClick={handleCreateFaq}
-                        className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
-                    >
-                        등록
-                    </button>
-                </div>
-            )}
+            <div className="h-full flex flex-col">
+                <SupportTabs />
 
-            {/* AdsNoticeList 컴포넌트 사용 */}
-            <FaqList
-                faqList={faqList}
-                setFaqList={setFaqList} 
-                storeBusinessNumber = {storeBusinessNumber}
-                type  = {type}
-            />
+                {/* 글쓰기 버튼 */}
+                {type === "admin" && (
+                    <div className="pb-4">
+                        <button
+                            onClick={handleCreateFaq}
+                            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+                        >
+                            등록
+                        </button>
+                    </div>
+                )}
+
+                {/* AdsNoticeList 컴포넌트 사용 */}
+                <FaqList
+                    faqList={faqList}
+                    setFaqList={setFaqList} 
+                    storeBusinessNumber = {storeBusinessNumber}
+                    type  = {type}
+                />
+            </div>
         </div>
     );
 };
