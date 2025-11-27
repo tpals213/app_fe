@@ -7,9 +7,9 @@ import ConfirmModal from "../CommonComponents/ConfirmModal";
 const CmsNoticeCreate = () => {
     const navigate = useNavigate();
     const location = useLocation();
-    // const { notice_no: noticeId } = useParams();
     const { notice_no } = useParams();
     const noticeId = notice_no ?? location.state?.notice?.notice_no ?? null;
+
     // 항상 관리자 가정
     const type = "admin";
 
@@ -21,13 +21,24 @@ const CmsNoticeCreate = () => {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const [isDisplay, setIsDisplay] = useState(true); // 노출 여부. UI 없으면 기본 true로 유지
+    const [isPush, setIsPush] = useState(true); // 푸시 여부
     const [noticeType, setNoticeType] = useState("일반"); // 공지 유형 (일반/이벤트)
-    const [imageFiles, setImageFiles] = useState([]);       // 첨부 이미지 파일 배열
-    const [imagePreviews, setImagePreviews] = useState([]); // 미리보기 URL 배열
+
+    // 🔹 신규로 선택한 이미지들
+    const [imageFiles, setImageFiles] = useState([]);
+    const [imagePreviews, setImagePreviews] = useState([]);
+
+    // 🔹 서버에 이미 저장된 기존 이미지들 (수정 모드에서만)
+    //   - path: "/uploads/..." 같은 서버 상대 경로 또는 url
+    const [existingImages, setExistingImages] = useState([]);
+    //   - 기존 이미지 전부 삭제 플래그 (일부만 선택 삭제해도 서버에선 걍 다 지우고 새로 등록하는 전략)
+    const [removeAllImages, setRemoveAllImages] = useState(false);
+
+    // 단일 첨부파일(대표 이미지 등)
     const [file, setFile] = useState(null);
     const [previewUrl, setPreviewUrl] = useState("");
     const [existingFile, setExistingFile] = useState("");
-    const [removed, setRemoved] = useState(false);     // 삭제 여부
+    const [removed, setRemoved] = useState(false); // 기존 파일 삭제 여부
     const MAX_SIZE_MB = 10;
     const fileInputRef = useRef(null);
 
@@ -36,9 +47,10 @@ const CmsNoticeCreate = () => {
     const [openAlert, setOpenAlert] = useState(false);
     const [alertMsg] = useState("");
     const [openLeave, setOpenLeave] = useState(false);
-    const [openDelete, setOpenDelete] = useState(false);    
+    const [openDelete, setOpenDelete] = useState(false);
     const deleteDisabled = isDisplay || loading; // 삭제 버튼은 노출 NO일 때만 활성
 
+    // 🔹 공지 상세 불러오기 (수정 모드)
     const fetchNotice = useCallback(async () => {
         if (!isEdit) return;
 
@@ -47,26 +59,61 @@ const CmsNoticeCreate = () => {
             setTitle(stateNotice.notice_title || "");
             setContent(stateNotice.notice_content || "");
             setIsDisplay((stateNotice?.notice_post ?? "Y") === "Y");
+            setIsPush((stateNotice?.notice_push ?? "Y") === "Y");
             setNoticeType(stateNotice.notice_type || "일반");
             setExistingFile(stateNotice.notice_file || "");
-            // setCacheKey(stateNotice?.updated_at || Date.now().toString());
+
+            // 기존 이미지들 세팅 (image_notices / notice_images 등 백엔드 응답 형식에 맞춰 normalize)
+            const serverImages =
+                stateNotice.image_notices ||
+                stateNotice.notice_images ||
+                stateNotice.images ||
+                [];
+            const normalized = (serverImages || [])
+                .map((img) => {
+                    if (!img) return "";
+                    if (typeof img === "string") return img;
+                    return img.image_path || img.path || img.url || "";
+                })
+                .filter(Boolean);
+
+            setExistingImages(normalized);
+            setRemoveAllImages(false);
             return;
         }
 
         try {
             setLoading(true);
             setError("");
-            const { data } = await axios.get(`${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/get/notice/${noticeId}`, { params: { admin: true } });
+            const { data } = await axios.get(
+                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/get/notice/${noticeId}`,
+                { params: { admin: true } }
+            );
+
             if (!data || data.notice_no == null) {
                 setError("공지사항을 찾을 수 없습니다.");
                 return;
             }
+
             setTitle(data?.notice_title || "");
             setContent(data?.notice_content || "");
             setIsDisplay((data?.notice_post ?? "Y") === "Y");
             setNoticeType(data?.notice_type || "일반");
             setExistingFile(data?.notice_file || "");
-            // setCacheKey(data.updated_at || Date.now().toString());
+
+            // 기존 이미지들 세팅
+            const serverImages =
+                data.image_notices || data.notice_images || data.images || [];
+            const normalized = (serverImages || [])
+                .map((img) => {
+                    if (!img) return "";
+                    if (typeof img === "string") return img;
+                    return img.image_path || img.path || img.url || "";
+                })
+                .filter(Boolean);
+
+            setExistingImages(normalized);
+            setRemoveAllImages(false);
         } catch (e) {
             setError("공지사항을 불러오는 데 실패했습니다.");
             console.error(e);
@@ -79,11 +126,11 @@ const CmsNoticeCreate = () => {
         fetchNotice();
     }, [fetchNotice]);
 
-
-    // 이미지 3장
+    // 이미지 최대 3장
     const MAX_IMAGES = 3;
 
-     const handleImagesChange = (e) => {
+    // 🔹 신규 이미지 선택
+    const handleImagesChange = (e) => {
         const files = Array.from(e.target.files || []);
         if (!files.length) return;
 
@@ -109,6 +156,7 @@ const CmsNoticeCreate = () => {
         e.target.value = "";
     };
 
+    // 🔹 신규 이미지 삭제
     const handleImageRemove = (index) => {
         const next = [...imageFiles];
         const nextPreviews = [...imagePreviews];
@@ -126,13 +174,21 @@ const CmsNoticeCreate = () => {
         }
     };
 
+    // 🔹 기존 서버 이미지 개별 삭제
+    //    → 백엔드에선 부분 삭제를 지원 안 해도,
+    //      프론트 기준으로 "기존 건 다 지우고 새로 올리는" 전략으로 처리
+    const handleExistingImageRemove = (index) => {
+        setExistingImages((prev) => prev.filter((_, i) => i !== index));
+        // 기존 이미지를 하나라도 삭제했다 = 서버에선 전체 기존 이미지를 지우고,
+        // 새로 올린 imageFiles만 남기도록 요청
+        setRemoveAllImages(true);
+    };
+
+    // 🔹 단일 첨부파일 변경
     const handleFileChange = (e) => {
         const f = e.target.files?.[0];
         if (!f) return;
-        if (!f.type.startsWith("image/")) {
-            alert("이미지 파일만 등록 가능합니다.");
-            return;
-        }
+
         if (f.size > MAX_SIZE_MB * 1024 * 1024) {
             alert(`최대 ${MAX_SIZE_MB}MB까지 업로드 가능합니다.`);
             e.target.value = "";
@@ -143,6 +199,7 @@ const CmsNoticeCreate = () => {
         setExistingFile("");
     };
 
+    // 🔹 단일 첨부파일 미리보기
     useEffect(() => {
         if (!file) {
             setPreviewUrl("");
@@ -150,9 +207,10 @@ const CmsNoticeCreate = () => {
         }
         const url = URL.createObjectURL(file);
         setPreviewUrl(url);
-        return () => URL.revokeObjectURL(url); // 메모리 누수 방지
+        return () => URL.revokeObjectURL(url);
     }, [file]);
 
+    // 🔹 단일 첨부파일 제거
     const handleFileClear = () => {
         setFile(null);
         setPreviewUrl("");
@@ -161,63 +219,62 @@ const CmsNoticeCreate = () => {
         if (fileInputRef.current) fileInputRef.current.value = "";
     };
 
+    // 🔹 저장/수정
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (!title.trim() || !content.trim()) {
             setError("제목과 내용을 모두 입력해주세요.");
             return;
         }
+
         setLoading(true);
         setError("");
 
         try {
             const form = new FormData();
-            // if (isEdit) form.append("notice_no", Number(noticeId));
             form.append("notice_title", title.trim());
             form.append("notice_content", content.trim());
-            form.append("notice_post", isDisplay ? "Y" : "N");       // "Y"/"N"
-            form.append("notice_type", noticeType); // 공지 유형(일반/이벤트)
+            form.append("notice_post", isDisplay ? "Y" : "N");
+            form.append("notice_push", isPush ? "Y" : "N");
+            form.append("notice_type", noticeType);
+
+            // 🔹 수정 모드일 때만: 남겨둘 기존 이미지 목록
+            if (isEdit) {
+                form.append("existing_images", JSON.stringify(existingImages));
+            }
+
+            // 🔹 새로 선택한 이미지들 1번만 추가
             imageFiles.forEach((img) => {
-                form.append("notice_images", img);   // 백엔드에서 notice_images로 받게끔
+                form.append("notice_images", img);
             });
+
+            // 🔹 단일 첨부파일
             if (file) {
-                form.append("notice_file", file) // 파일 교체
+                // 새 파일로 교체
+                form.append("notice_file", file);
             } else if (isEdit && removed) {
-                form.append("remove_file", "true"); // 파일 삭제 의도만 전달 (유지/삭제 구분)
-            };
+                // 기존 파일 삭제만 요청
+                form.append("remove_file", "true"); // FastAPI bool Form으로 잘 파싱됨
+            }
 
             const url = isEdit
                 ? `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/edit/notice/${noticeId}`
                 : `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/create/notice`;
 
             await axios.post(url, form, {
-                headers: { 'Content-Type': undefined },
-                transformRequest: [(data) => data],
-                timeout: 15000,
+                headers: {
+                    "Content-Type": "multipart/form-data",
+                },
             });
 
-            // if (isEdit) {
-            // 수정
-            // await axios.post(`${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/edit/notice/${noticeId}`, {
-            //     notice_no: Number(noticeId),
-            //     notice_title: title.trim(),
-            //     notice_content: content.trim()
-            // });
-            //     await axios.post(`${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/edit/notice/${noticeId}`, form);
-            // } else {
-            // 등록
-            // await axios.post(`${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/create/notice`, {
-            //     notice_title: title.trim(),
-            //     notice_content: content.trim()
-            // });
-            //     await axios.post(`${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/create/notice`, form);
-            // }
-
-            // 완료 후 CMS 목록으로
             navigate("/cms/notice", { state: { type }, replace: true });
         } catch (e) {
             console.error("공지 저장 실패:", e);
-            setError(isEdit ? "공지사항 수정에 실패했습니다." : "공지사항 등록에 실패했습니다.");
+            setError(
+                isEdit
+                    ? "공지사항 수정에 실패했습니다."
+                    : "공지사항 등록에 실패했습니다."
+            );
         } finally {
             setLoading(false);
         }
@@ -228,11 +285,11 @@ const CmsNoticeCreate = () => {
     };
 
     const handleDeleteClick = async () => {
-        // if (!window.confirm("정말 이 공지사항을 삭제하시겠습니까?")) return;
         try {
-            const res = await axios.post(`${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/delete/notice/${notice_no}`);
+            const res = await axios.post(
+                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/delete/notice/${notice_no}`
+            );
             if (res.data?.success) {
-                // alert("삭제되었습니다.");
                 navigate("/cms/notice", { state: { type }, replace: true });
             } else {
                 alert("삭제에 실패했습니다.");
@@ -243,14 +300,11 @@ const CmsNoticeCreate = () => {
         }
     };
 
-
     return (
         <div className="min-h-screen bg-neutral-50">
             <div className="mx-auto max-w-[1280px] bg-white">
-            {/* <div className="mx-auto max-w-[1280px] bg-white rounded-2xl shadow overflow-hidden"> */}
                 <div className="flex">
                     <div className="flex-1 min-w-0 p-4 bg-neutral-50/70">
-
                         <main className="pt-12 flex flex-col p-4 overflow-x-hidden w-full">
                             <section className="p-4">
                                 {/* 헤더 */}
@@ -303,7 +357,36 @@ const CmsNoticeCreate = () => {
                                                 </div>
                                             </div>
 
-                                            {/* 유형(일반/이벤트) */}
+                                            {/* 푸시 */}
+                                            <div className="flex">
+                                                <div className="w-40 shrink-0 bg-neutral-50 px-4 py-2 text-sm font-medium text-neutral-700">
+                                                    푸시
+                                                </div>
+                                                <div className="flex-1 px-4 py-2">
+                                                    <div className="flex items-center gap-6">
+                                                        <label className="inline-flex items-center gap-2">
+                                                            <input
+                                                                type="radio"
+                                                                name="push"
+                                                                checked={isPush === true}
+                                                                onChange={() => setIsPush(true)}
+                                                            />
+                                                            <span>Yes</span>
+                                                        </label>
+                                                        <label className="inline-flex items-center gap-2">
+                                                            <input
+                                                                type="radio"
+                                                                name="push"
+                                                                checked={isPush === false}
+                                                                onChange={() => setIsPush(false)}
+                                                            />
+                                                            <span>No</span>
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            {/* 유형 */}
                                             <div className="flex">
                                                 <div className="w-40 shrink-0 bg-neutral-50 px-4 py-2 text-sm font-medium text-neutral-700">
                                                     유형
@@ -377,9 +460,38 @@ const CmsNoticeCreate = () => {
                                                 </div>
                                                 <div className="flex-1 px-4 py-2">
                                                     <div className="flex flex-wrap gap-3">
+                                                        {/* 기존 서버 이미지들 */}
+                                                        {existingImages.map((path, idx) => (
+                                                            <div
+                                                                key={`exist-${idx}`}
+                                                                className="relative w-[80px] h-[80px] rounded-lg border border-dashed border-neutral-300 overflow-hidden flex items-center justify-center bg-neutral-50"
+                                                            >
+                                                                <img
+                                                                    src={
+                                                                        path.startsWith("http")
+                                                                            ? path
+                                                                            : `${process.env.REACT_APP_FASTAPI_ADS_URL}${path}`
+                                                                    }
+                                                                    alt={`기존 이미지 ${idx + 1}`}
+                                                                    className="w-full h-full object-cover"
+                                                                />
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => handleExistingImageRemove(idx)}
+                                                                    className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-black/70 text-white text-[11px] flex items-center justify-center"
+                                                                >
+                                                                    ✕
+                                                                </button>
+                                                                <span className="absolute bottom-1 right-1 text-[11px] text-white bg-black/50 rounded px-1">
+                                                                    기존
+                                                                </span>
+                                                            </div>
+                                                        ))}
+
+                                                        {/* 새로 선택한 이미지들 */}
                                                         {imagePreviews.map((src, idx) => (
                                                             <div
-                                                                key={idx}
+                                                                key={`new-${idx}`}
                                                                 className="relative w-[80px] h-[80px] rounded-lg border border-dashed border-neutral-300 overflow-hidden flex items-center justify-center bg-neutral-50"
                                                             >
                                                                 <img
@@ -400,7 +512,7 @@ const CmsNoticeCreate = () => {
                                                             </div>
                                                         ))}
 
-                                                        {/* 추가 버튼 (슬롯 남았을 때만) */}
+                                                        {/* 추가 버튼 */}
                                                         {imageFiles.length < MAX_IMAGES && (
                                                             <label className="w-[80px] h-[80px] rounded-lg border border-dashed border-neutral-300 flex flex-col items-center justify-center text-xs text-neutral-400 cursor-pointer bg-neutral-50 hover:bg-neutral-100">
                                                                 <span className="text-lg mb-1">+</span>
@@ -421,7 +533,7 @@ const CmsNoticeCreate = () => {
                                                 </div>
                                             </div>
 
-                                            {/* 첨부파일 */}
+                                            {/* 첨부파일 (단일) */}
                                             <div className="flex">
                                                 <div className="w-40 shrink-0 bg-neutral-50 px-4 py-2 text-sm font-medium text-neutral-700">
                                                     첨부파일
@@ -435,10 +547,10 @@ const CmsNoticeCreate = () => {
                                                                 file
                                                                     ? file.name
                                                                     : removed
-                                                                    ? "선택된 파일 없음"
-                                                                    : existingFile
-                                                                    ? existingFile.split("/").pop()
-                                                                    : "선택된 파일 없음"
+                                                                        ? "선택된 파일 없음"
+                                                                        : existingFile
+                                                                            ? existingFile.split("/").pop()
+                                                                            : "선택된 파일 없음"
                                                             }
                                                             className="flex-1 rounded-lg border px-3 py-2 text-sm text-neutral-700"
                                                         />
@@ -456,7 +568,7 @@ const CmsNoticeCreate = () => {
                                                             찾아보기
                                                             <input
                                                                 type="file"
-                                                                accept="image/*"
+                                                                // accept="image/*"
                                                                 onChange={handleFileChange}
                                                                 ref={fileInputRef}
                                                                 className="absolute inset-0 opacity-0 cursor-pointer"
@@ -466,15 +578,19 @@ const CmsNoticeCreate = () => {
                                                     <p className="mt-1 text-xs text-neutral-500">
                                                         (최대 {MAX_SIZE_MB}MB 등록 가능)
                                                     </p>
-                                                    {(previewUrl || (existingFile && !file && !removed)) && (
-                                                        <div className="pt-2">
-                                                            <img
-                                                                src={previewUrl || `${process.env.REACT_APP_FASTAPI_ADS_URL}${existingFile}`}
-                                                                alt="첨부 미리보기"
-                                                                className="max-h-40 rounded border"
-                                                            />
-                                                        </div>
-                                                    )}
+                                                    {(previewUrl ||
+                                                        (existingFile && !file && !removed)) && (
+                                                            <div className="pt-2">
+                                                                <img
+                                                                    src={
+                                                                        previewUrl ||
+                                                                        `${process.env.REACT_APP_FASTAPI_ADS_URL}${existingFile}`
+                                                                    }
+                                                                    alt="첨부 미리보기"
+                                                                    className="max-h-40 rounded border"
+                                                                />
+                                                            </div>
+                                                        )}
                                                 </div>
                                             </div>
                                         </div>
@@ -488,7 +604,13 @@ const CmsNoticeCreate = () => {
                                                 disabled={loading}
                                                 className="rounded-lg bg-violet-300 text-violet-900 px-4 py-2 text-sm hover:bg-violet-500 disabled:opacity-50"
                                             >
-                                                {loading ? (isEdit ? "수정 중..." : "등록 중...") : (isEdit ? "저장" : "등록")}
+                                                {loading
+                                                    ? isEdit
+                                                        ? "수정 중..."
+                                                        : "등록 중..."
+                                                    : isEdit
+                                                        ? "저장"
+                                                        : "등록"}
                                             </button>
                                             <button
                                                 type="button"
@@ -504,11 +626,10 @@ const CmsNoticeCreate = () => {
                                             onClick={() => {
                                                 if (!deleteDisabled) setOpenDelete(true);
                                             }}
-                                            className={`rounded-lg px-4 py-2 text-sm border ${
-                                                deleteDisabled
-                                                    ? "border-neutral-200 text-neutral-300 cursor-not-allowed"
-                                                    : "border-red-300 text-red-600 hover:bg-red-50"
-                                            }`}
+                                            className={`rounded-lg px-4 py-2 text-sm border ${deleteDisabled
+                                                ? "border-neutral-200 text-neutral-300 cursor-not-allowed"
+                                                : "border-red-300 text-red-600 hover:bg-red-50"
+                                                }`}
                                         >
                                             삭제
                                         </button>
@@ -522,19 +643,32 @@ const CmsNoticeCreate = () => {
                                     message={alertMsg || "처리가 완료되었습니다."}
                                     onClose={() => {
                                         setOpenAlert(false);
-                                        if (alertMsg && (alertMsg.includes("등록") || alertMsg.includes("수정") || alertMsg.includes("삭제"))) {
+                                        if (
+                                            alertMsg &&
+                                            (alertMsg.includes("등록") ||
+                                                alertMsg.includes("수정") ||
+                                                alertMsg.includes("삭제"))
+                                        ) {
                                             handleGoToList();
                                         }
                                     }}
                                     buttons={[
                                         {
-                                            label: "확인", intent: "primary", autoFocus: true, onClick: () => {
+                                            label: "확인",
+                                            intent: "primary",
+                                            autoFocus: true,
+                                            onClick: () => {
                                                 setOpenAlert(false);
-                                                if (alertMsg && (alertMsg.includes("등록") || alertMsg.includes("수정") || alertMsg.includes("삭제"))) {
+                                                if (
+                                                    alertMsg &&
+                                                    (alertMsg.includes("등록") ||
+                                                        alertMsg.includes("수정") ||
+                                                        alertMsg.includes("삭제"))
+                                                ) {
                                                     handleGoToList();
                                                 }
-                                            }
-                                        }
+                                            },
+                                        },
                                     ]}
                                 />
 
@@ -545,8 +679,19 @@ const CmsNoticeCreate = () => {
                                     message="변경사항을 저장하지 않고 이전페이지로 이동하시겠습니까?"
                                     onClose={() => setOpenLeave(false)}
                                     buttons={[
-                                        { label: "저장하지 않고 이동", onClick: () => { setOpenLeave(false); handleGoToList(); } },
-                                        { label: "현 페이지에 머무르기", intent: "primary", autoFocus: true, onClick: () => setOpenLeave(false) },
+                                        {
+                                            label: "저장하지 않고 이동",
+                                            onClick: () => {
+                                                setOpenLeave(false);
+                                                handleGoToList();
+                                            },
+                                        },
+                                        {
+                                            label: "현 페이지에 머무르기",
+                                            intent: "primary",
+                                            autoFocus: true,
+                                            onClick: () => setOpenLeave(false),
+                                        },
                                     ]}
                                 />
                                 <ConfirmModal
@@ -555,7 +700,11 @@ const CmsNoticeCreate = () => {
                                     message="해당 게시물을 삭제하시겠습니까?"
                                     onClose={() => setOpenDelete(false)}
                                     buttons={[
-                                        { label: "삭제", intent: "primary", onClick: () => handleDeleteClick() },
+                                        {
+                                            label: "삭제",
+                                            intent: "primary",
+                                            onClick: () => handleDeleteClick(),
+                                        },
                                         { label: "취소", onClick: () => setOpenDelete(false) },
                                     ]}
                                 />
