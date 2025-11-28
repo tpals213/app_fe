@@ -1,59 +1,44 @@
-// PlaceholderB.jsx
-import React, { useState } from "react";
+import React, { useState, forwardRef } from "react";
 import "../../styles/colorSystem.css";
-import info_red from "../icons/warning/info_red.svg"
+import info_red from "../icons/warning/info_red.svg";
 
-/**
- * PlaceholderB
- * - 기존 Placeholder 와는 완전히 별도인 새 컴포넌트
- *
- * props
- * - label        : 상단 타이틀 텍스트 (없으면 타이틀 영역 자체가 안 보임)
- * - labelIcon    : 타이틀 우측 아이콘 (점선 네모 등, 옵션)
- *
- * - placeholder  : 인풋 placeholder
- * - value        : 입력 값 (controlled)
- * - onChange     : (e-like 객체) => void
- * - maxLength    : 글자 제한 (선택) — 있으면 로직으로만 제한
- *
- * - rightIconMode: "none" | "static" | "clear"
- *   - "none"   : 인풋 오른쪽 아이콘 없음
- *   - "static" : 항상 보이는 아이콘 (rightIcon)
- *   - "clear"  : 값 있을 때만 보이고, 클릭 시 값 지움 (rightIcon 사용)
- * - rightIcon   : 실제 아이콘 JSX (img, svg, ReactComponent 등)
- *
- * - showCounter : true 이고 maxLength가 있을 때만
- *                 "0 / 20자 이내" 같은 카운터가 노출됨
- *
- * - validation  : (value) => { status: "default" | "error"; message?: string }
- *   - 넘기지 않으면 에러 캡션 안 보임
- *   - message가 없으면 캡션 텍스트 안 보임
- */
-export default function PlaceholderB({
-  /** 타이틀 영역 */
-  label,
-  labelIcon,
+const PlaceholderB = forwardRef(function PlaceholderB(
+  {
+    /** 타이틀 영역 */
+    label,
+    labelIcon,
 
-  /** 인풋 */
-  placeholder = "",
-  value,
-  onChange,
-  maxLength,
+    /** 필수 여부 */
+    required = false,
 
-  /** 인풋 안 아이콘 */
-  rightIconMode = "none", // "none" | "static" | "clear"
-  rightIcon,
+    /** 인풋 */
+    placeholder = "",
+    value,
+    onChange,
+    maxLength,
 
-  /** 하단 영역 */
-  showCounter = false,
-  validation,
-}) {
+    /** 인풋 안 아이콘 */
+    rightIconMode = "none", // "none" | "static" | "clear"
+    rightIcon,
+
+    /** 하단 영역 */
+    showCounter = false,
+    validation,
+
+    /** 모드: "input" | "display" | "click" */
+    mode = "input",
+
+    /** 클릭 전용 모드일 때 외부 onClick */
+    onClick,
+  },
+  inputRef
+) {
   const [focused, setFocused] = useState(false);
 
   const safeValue = value ?? "";
   const length = safeValue.length;
+  const isEmpty = safeValue === "" || safeValue === null;
 
-  /** 유효성 검사 결과 */
   const { status = "default", message = "" } = validation
     ? validation(safeValue) || {}
     : {};
@@ -61,12 +46,24 @@ export default function PlaceholderB({
   const hasError = status === "error";
   const hasMessage = !!message;
 
+  const isDisplay = mode === "display";
+  const isClick = mode === "click";
+
   /** 스타일 계산 */
   const borderClass = hasError
     ? "border-border-danger"
     : focused
-    ? "border-border-primary"
-    : "border-border-default";
+      ? "border-border-primary"
+      : "border-border-default";
+
+  const containerBorderClass = isDisplay
+    ? "border-border-default"
+    : borderClass;
+
+  const containerBgClass =
+    isDisplay
+      ? "bg-surface-light-subtle" // 선택지/클릭 전용은 연한 배경
+      : "bg-surface-light-white";
 
   const captionClass = hasError
     ? "text-text-danger"
@@ -76,11 +73,10 @@ export default function PlaceholderB({
     ? "text-text-danger"
     : "text-text-subtler";
 
-  /** 값 변경 핸들러 */
+  /** 값 변경 핸들러 (input 모드에서만 사용) */
   const handleChange = (e) => {
     let next = e.target.value;
 
-    // maxLength가 있을 때만 길이 제한
     if (typeof maxLength === "number") {
       next = next.slice(0, maxLength);
     }
@@ -109,51 +105,107 @@ export default function PlaceholderB({
 
   const showTitleArea = !!label || !!labelIcon;
 
-  // 하단 영역(캡션/카운터) 자체를 보여줄지
   const showBottomRow =
     hasMessage || (showCounter && typeof maxLength === "number");
 
+  /** 메인 영역 렌더링: 모드별로 분기 */
+  const renderMainContent = () => {
+    if (isDisplay) {
+      return (
+        <div
+          className={`
+            flex-1 text-b1 truncate
+            ${isEmpty ? "text-text-disabled" : "text-text-subtle"}
+          `}
+        >
+          {isEmpty ? placeholder : safeValue}
+        </div>
+      );
+    }
+
+    if (isClick) {
+      return (
+        <div
+          className={`
+            flex-1 text-b1 truncate
+            ${isEmpty ? "text-text-disabled" : "text-text-subtle"}
+          `}
+        >
+          {isEmpty ? placeholder : safeValue}
+        </div>
+      );
+    }
+
+    // 입력 가능한 인풋 모드
+    return (
+      <input
+        ref={inputRef}
+        value={safeValue}
+        onChange={handleChange}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        placeholder={placeholder}
+        required={required}
+        className="
+          flex-1 bg-transparent outline-none
+          text-b1 text-text-default
+          placeholder:text-text-disabled
+        "
+      />
+    );
+  };
+
   return (
     <div className="flex flex-col gap-[4px]">
-      {/* 1. 타이틀 영역: label 또는 labelIcon 있을 때만 */}
+      {/* 1. 타이틀 영역 */}
       {showTitleArea && (
         <div className="flex items-center">
           {label && (
-          <span className="text-c2 text-text-subtler">
-            {label}
-          </span>
+            <span className="text-c2 text-text-subtler flex items-center gap-[2px]">
+              <span>{label}</span>
+              {required && (
+                <span className="text-text-danger">*</span>
+              )}
+            </span>
           )}
           {labelIcon && (
-          <span className={`flex items-center justify-center ${label ? "ml-[4px]" : ""}`}>
-            {labelIcon}
-          </span>
+            <span
+              className={`flex items-center justify-center ${label ? "ml-[4px]" : ""
+                }`}
+            >
+              {labelIcon}
+            </span>
           )}
         </div>
       )}
 
-      {/* 2. 인풋 박스 */}
+      {/* 2. 박스 영역 (input / display / click 공용) */}
       <div
         className={`
-          flex items-center w-full
+          flex items-center w-full h-[48px]
           rounded-[12px] border p-[12px] pl-[20px]
-          bg-surface-light-white ${borderClass}
+          ${containerBgClass} ${containerBorderClass}
+          ${isClick ? "cursor-pointer" : ""}
         `}
+        onClick={
+          isClick && onClick
+            ? (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              onClick(e);
+            }
+            : undefined
+        }
+        role={isClick ? "button" : undefined}
       >
-        <input
-          value={safeValue}
-          onChange={handleChange}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
-          placeholder={placeholder}
-          className="
-            flex-1 bg-transparent outline-none
-            text-b1 text-text-default
-            placeholder:text-text-disabled
-          "
-        />
+        {renderMainContent()}
 
-        {/* 항상 보이는 아이콘 */}
-        {showStaticIcon && rightIcon}
+        {/* 항상 보이는 아이콘 (static) */}
+        {showStaticIcon && (
+          <div className="ml-[4px] w-[24px] h-[24px] flex items-center justify-center">
+            {rightIcon}
+          </div>
+        )}
 
         {/* clear 모드: 값 있을 때만, 클릭 시 clear */}
         {showClearIcon && (
@@ -164,17 +216,16 @@ export default function PlaceholderB({
               e.stopPropagation();
               handleClear();
             }}
-            className="ml-[4px] flex items-center justify-center"
+            className="ml-[4px] w-[24px] h-[24px] flex items-center justify-center"
           >
             {rightIcon}
           </button>
         )}
       </div>
 
-      {/* 3. 하단 캡션 / 카운터 (둘 다 없으면 아예 안 그림) */}
+      {/* 3. 하단 캡션 / 카운터 */}
       {showBottomRow && (
         <div className="flex items-center justify-between pt-[8px]">
-          {/* 왼쪽: 캡션 (빨간 에러 포함) */}
           <div
             className={`flex items-center gap-[4px] text-c2 ${captionClass}`}
           >
@@ -184,7 +235,6 @@ export default function PlaceholderB({
             {hasMessage && message}
           </div>
 
-          {/* 오른쪽: 0 / 20자 이내 (maxLength + showCounter 둘 다 있어야) */}
           {showCounter && typeof maxLength === "number" && (
             <div className={`text-c2 ${counterClass}`}>
               {length} / {maxLength}자 이내
@@ -194,4 +244,6 @@ export default function PlaceholderB({
       )}
     </div>
   );
-}
+});
+
+export default PlaceholderB;

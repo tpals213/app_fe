@@ -18,7 +18,7 @@ import Step3 from "./components/AdsRegist3";
 // import Self1 from "./components/AdsRegistSelf1";
 // import Self2 from "./components/AdsRegistSelf2";
 // import Self3 from "./components/AdsRegistSelf3";
-import Self4 from "./components/AdsRegistSelf4";
+import Self4 from "./components/AdsRegist4";
 import Self5 from "./components/AdsRegistSelf5";
 import Self6 from "./components/AdsRegistSelf6";
 import Self7 from "./components/AdsRegistSelf7";

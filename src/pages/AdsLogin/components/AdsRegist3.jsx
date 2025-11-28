@@ -198,10 +198,6 @@ const AdsRegistStep3 = ({ onNext }) => {
                     className={"pb-[40px]"}
                 />
 
-                <p className="text-lg leading-snug">
-                    휴대폰 번호로 본인인증을 진행해 주세요.
-                </p>
-
                 {loading && (
                     <p className="mt-4 text-sm text-gray-500">
                         상태:{" "}
