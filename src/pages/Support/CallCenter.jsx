@@ -13,19 +13,19 @@ export default function AdsCallCenter() {
   const { headerRef, headerSpace } = useFixedLayout();
 
   const handleKakao = () => window.open("https://pf.kakao.com/_hAfxmn", "_blank");
-  
-  const handleCall = () => {
-    window.location.href = "tel:01057669604";
-  };
+
+  const handleHome = () => {
+    navigate("/ads/main", { state: { tab: "mypage" }});
+  }
 
   return (
     <div className="flex flex-col h-dvh bg-surface-default">
       {/* 상단 헤더 + 탭 */}
       <div ref={headerRef} className="fixed top-0 left-0 right-0 z-10">
         <HeaderIconL
-          leftIcon={left}
-          onClick={() => navigate(-1)}
-          title="구독 · 결제"
+          icon={left}
+          onIconClick={() => navigate(-1)}
+          title="고객지원"
         />
         <SupportTabs />
       </div>
