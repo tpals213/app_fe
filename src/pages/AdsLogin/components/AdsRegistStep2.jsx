@@ -1,8 +1,11 @@
 import React, { useState, useEffect } from "react";
-import { FaCheckCircle, FaRegCircle } from "react-icons/fa";
-import StepIndicator from "./detailComponents/StepIndicator";
 import BottomSheet from "../../AutoMarketing/components/detailComponents/BottomSheet/BottomSheet";
 import DetailPolicy from "./detailComponents/DetailPolicy";
+import { SingleButton } from "../../../assets/components/ButtonGroup";
+import SectionTitle from "../../../assets/components/TitleGroup";
+import checkOn from "../../../assets/icons/Select/check_checked.svg";
+import checkOff from "../../../assets/icons/Select/check_unchecked.svg";
+import { BottomWithButton } from "../../../assets/components/BottomSheetGroup";
 
 const AdsRegistStep2 = ({ setIsNextEnabled, onNext, goToStep, targetSelf4 }) => {
     const terms = [
@@ -42,58 +45,76 @@ const AdsRegistStep2 = ({ setIsNextEnabled, onNext, goToStep, targetSelf4 }) => 
         const requiredOk = terms.filter((t) => t.required).every((t) => checks[t.id]);
         if (agreeAll !== all) setAgreeAll(all); // 표시 상태만 동기화
         setIsNextEnabled(requiredOk);
-    }, [checks]); // eslint-disable-line react-hooks/exhaustive-deps
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [checks]);
 
     const canProceed = terms.filter((t) => t.required).every((t) => checks[t.id]);
 
+    // 약관 바텀시트에서 "확인" 눌렀을 때: 해당 약관 체크 + 시트 닫기
+    const handlePolicyConfirm = () => {
+        setChecks((prev) => ({
+            ...prev,
+            [policyType]: true, // 'tos' 또는 'privacy'
+        }));
+        setPolicyOpen(false);
+    };
+
     return (
         <div className="flex flex-col h-dvh">
-            <div className="flex-grow min-h-0 overflow-y-auto overscroll-contain px-6 pb-24">
-                {/* 단계 표시 */}
-                <StepIndicator currentStep={1} totalSteps={4} />
+            <div className="p-[16px]">
+                <SectionTitle
+                    title={"위즈마켓 회원가입하기"}
+                    subTitle={"회원가입을 위하여 아래 필수 약관에 동의해주세요."}
+                    className={"pb-[40px]"}
+                />
 
-                {/* 타이틀 및 설명 */}
-                <div className="pt-8">
-                    <p className="font-pretendard font-bold text-xl leading-none tracking-tight pb-6">
-                        위즈마켓 회원가입하기
-                    </p>
-                    <p className="font-pretendard text-sm leading-none tracking-tight pb-16 text-gray-400">
-                        회원가입을 위하여 아래 필수 약관에 동의해주세요.
-                    </p>
-                </div>
+                <div className="space-y-[12px]">
+                    {/* 전체 동의 */}
+                    <div className="flex items-center">
+                        <label
+                            htmlFor="agreeAll"
+                            className="flex items-center gap-[8px] py-[8px] cursor-pointer"
+                        >
+                            {/* 실제 체크박스는 숨기고, 아이콘으로만 표시 */}
+                            <input
+                                type="checkbox"
+                                id="agreeAll"
+                                className="hidden"
+                                checked={agreeAll}
+                                onChange={handleAgreeAll}
+                            />
+                            <img
+                                src={agreeAll ? checkOn : checkOff}
+                                alt={agreeAll ? "전체 동의: 켜짐" : "전체 동의: 꺼짐"}
+                                className="w-[24px] h-[24px]"
+                            />
+                            <span className="text-b1 text-text-subtle">전체 동의</span>
+                        </label>
+                    </div>
 
-                {/* 전체 동의 */}
-                <div className="flex items-center space-x-4 pb-12">
-                    <input
-                        type="checkbox"
-                        id="agreeAll"
-                        className="w-6 h-6 accent-[#7864F9]"
-                        checked={agreeAll}
-                        onChange={handleAgreeAll}
-                    />
-                    <label htmlFor="agreeAll" className="text-base text-gray-800">
-                        전체 동의
-                    </label>
-                </div>
-
-                {/* 약관 항목 리스트 */}
-                <div className="flex flex-col space-y-8">
+                    <div className="w-full border-t border-border-default opacity-30" />
+                    {/* 약관 항목 리스트 */}
                     {terms.map((t) => {
                         const checked = checks[t.id];
                         return (
-                            <div key={t.id} className="flex items-center justify-between w-full gap-3">
+                            <div
+                                key={t.id}
+                                className="flex items-center justify-between w-full "
+                            >
                                 {/* 좌측: 아이콘 + 텍스트(행 전체 클릭 시 토글) */}
                                 <button
                                     type="button"
-                                    className="flex items-start space-x-3 flex-1 min-w-0 text-left"
+                                    className="flex items-start gap-[8px] py-[8px] flex-1 min-w-0 text-left"
                                     onClick={() => toggleOne(t.id)}
                                 >
-                                    {checked ? (
-                                        <FaCheckCircle size={16} color="#7864F9" />
-                                    ) : (
-                                        <FaRegCircle size={16} color="#D1D5DB" />
-                                    )}
-                                    <p className={`text-sm leading-5 break-keep ${checked ? "text-gray-800" : "text-gray-400"}`}>
+                                    <img
+                                        src={checked ? checkOn : checkOff}
+                                        alt={checked ? "동의됨" : "동의 안 됨"}
+                                        className="w-[24px] h-[24px]"
+                                    />
+                                    <p
+                                        className={`text-b1 text-text-subtle break-keep`}
+                                    >
                                         {t.label}
                                     </p>
                                 </button>
@@ -101,7 +122,7 @@ const AdsRegistStep2 = ({ setIsNextEnabled, onNext, goToStep, targetSelf4 }) => 
                                 {/* 우측: 자세히 (필요한 항목만) */}
                                 {t.showDetail && (
                                     <button
-                                        className="text-xs text-[#7864F9] font-semibold hover:underline pl-4"
+                                        className="text-c2 text-text-primary"
                                         onClick={() => {
                                             setPolicyType(t.id); // 'tos' 또는 'privacy'
                                             setPolicyOpen(true);
@@ -116,23 +137,27 @@ const AdsRegistStep2 = ({ setIsNextEnabled, onNext, goToStep, targetSelf4 }) => 
                 </div>
             </div>
 
-            <div className="sticky bottom-0 left-0 right-0 bg-white/90 backdrop-blur border-t px-6 py-4">
-                <button
-                    onClick={onNext}
-                    disabled={!canProceed}
-                    className={`w-full py-3 rounded-lg text-base font-semibold flex items-center justify-center gap-2 transition
-            ${canProceed ? "bg-[#7864F9] text-white" : "bg-gray-200 text-white cursor-not-allowed"}
-          `}
-                >
-                    다음 <span className="text-lg">→</span>
-                </button>
+            <div className="fixed bottom-0 left-0 right-0 bg-surface-default">
+                <SingleButton onClick={onNext} disabled={!canProceed}>
+                    다음
+                </SingleButton>
             </div>
 
-            <BottomSheet isOpen={policyOpen} onClose={() => setPolicyOpen(false)} height="h-[90%]">
-                <div className="mt-2 h-full  px-4 pb-6">
+            <BottomWithButton
+                isOpen={policyOpen}
+                onClose={() => setPolicyOpen(false)}
+                topOffset={"60px"}
+                title={policyType === "tos" ? "서비스 이용 약관 동의" : "개인정보 수집 및 이용 동의"}
+                subtitle=""
+                buttonLabel="확인"
+                onSubmit={handlePolicyConfirm}
+                buttonVariant="fill"
+            >
+                <div className="text-b2 text-text-subtler [&_*]:text-inherit [&_*]:font-normal">
                     <DetailPolicy type={policyType} />
                 </div>
-            </BottomSheet>
+            </BottomWithButton>
+
         </div>
     );
 };

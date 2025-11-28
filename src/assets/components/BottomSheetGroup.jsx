@@ -25,6 +25,7 @@ const BaseBottomSheet = ({
   onClose,
   children,
   height = "h-[70%]",
+  topOffset = "",
 }) => {
   const { registerBottomSheetCloser } = useUIState();
   const unregisterRef = useRef(null);
@@ -46,13 +47,18 @@ const BaseBottomSheet = ({
         <>
           <Backdrop onClick={onClose} />
           <motion.div
-            className={`fixed bottom-0 left-0 right-0 bg-white z-50 rounded-t-2xl shadow-lg ${height}`}
+            className={`fixed bottom-0 left-0 right-0 bg-surface-light-white z-50 rounded-t-2xl shadow-lg ${height}`}
+            style={
+              topOffset
+                ? { height: `calc(100vh - ${topOffset})` } // 전체 화면 - 헤더 높이
+                : undefined
+            }
             initial={{ y: "100%" }}
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
             transition={{ duration: 0.3 }}
           >
-            <div className="h-full overflow-auto pt-[20px]">{children}</div>
+            <div className="h-full pt-[20px]">{children}</div>
           </motion.div>
         </>
       )}
@@ -108,10 +114,11 @@ export const BottomWithButton = ({
   buttonLabel = "버튼명",
   onSubmit,
   height,
+  topOffset,
   buttonDisabled = false,
 
   buttonVariant = "fill",
-  renderButton, // (선택) 직접 버튼 컴포넌트 주입하고 싶을 때
+  renderButton,
 }) => {
   const handleClick = () => {
     if (buttonDisabled) return;
@@ -121,18 +128,25 @@ export const BottomWithButton = ({
   // 1순위: renderButton
   if (renderButton) {
     return (
-      <BaseBottomSheet isOpen={isOpen} onClose={onClose} height={height}>
+      <BaseBottomSheet isOpen={isOpen} onClose={onClose} height={height} topOffset={topOffset}>
         <div className="flex flex-col h-full">
-          <div>
+          {/* 헤더 고정 */}
+          <div className="sticky top-0">
             <h2 className="text-t2 text-text-default px-[20px] pb-[8px]">
               {title}
             </h2>
-            <p className="text-b3 text-text-subtler px-[20px] pb-[24px] whitespace-pre-line">{subtitle}</p>
+            <p className="text-b3 text-text-subtler px-[20px] pb-[24px] whitespace-pre-line">
+              {subtitle}
+            </p>
           </div>
 
-          <div className="flex-1 px-[20px]">{children}</div>
+          {/* 가운데 내용만 스크롤 */}
+          <div className="flex-1 px-[20px] overflow-y-auto">
+            {children}
+          </div>
 
-          <div>
+          {/* 하단 버튼 고정 */}
+          <div className="sticky bottom-0">
             {renderButton({ onClick: handleClick, disabled: buttonDisabled })}
           </div>
         </div>
@@ -144,25 +158,34 @@ export const BottomWithButton = ({
   const ButtonComp = BUTTON_COMPONENTS[buttonVariant] || SingleButton;
 
   return (
-    <BaseBottomSheet isOpen={isOpen} onClose={onClose} height={height}>
+    <BaseBottomSheet isOpen={isOpen} onClose={onClose} height={height} topOffset={topOffset}>
       <div className="flex flex-col h-full">
-        <div>
-          <h2 className="text-t2 text-text-default px-[20px] pb-[8px]">
+        {/* 헤더 고정 (클래스 그대로 유지) */}
+        <div className="sticky top-0 pb-[24px]">
+          <h2 className="text-t2 text-text-default px-[20px]">
             {title}
           </h2>
-          <p className="text-b3 text-text-subtler px-[20px] pb-[24px]">{subtitle}</p>
+          {subtitle && (
+            <p className="text-b3 text-text-subtler px-[20px] pt-[8px]">
+              {subtitle}
+            </p>
+          )}
         </div>
 
-        <div className="flex-1 px-[20px]">{children}</div>
+        {/* 약관 텍스트만 스크롤 */}
+        <div className="flex-1 px-[20px] overflow-y-auto">
+          {children}
+        </div>
 
-        <div>
+        {/* 하단 버튼 고정 + buttonLabel 실제로 표시 */}
+        <div className="sticky bottom-0">
           <ButtonComp
-            label={buttonLabel}
             onClick={handleClick}
             disabled={buttonDisabled}
-            // 프로젝트에서 full-width prop 이름 다를 수 있으면 맞춰서 변경
             fullWidth
-          />
+          >
+            {buttonLabel}
+          </ButtonComp>
         </div>
       </div>
     </BaseBottomSheet>
