@@ -10,10 +10,10 @@ import { sendToApp, addAppMessageListener } from "../../bridges/appBridge";
 import useAuth from "../../hooks/Regist/useAuth";
 // import useStore1Verification from "../../hooks/Regist/useStep6Verification";
 
-import Step0 from "./components/AdsRegistStep0";
-import Step1 from "./components/AdsRegistStep1";
-import Step2 from "./components/AdsRegistStep2";
-import Step3 from "./components/AdsRegistStep3";
+import Step0 from "./components/AdsRegist0";
+import Step1 from "./components/AdsRegist1";
+import Step2 from "./components/AdsRegist2";
+import Step3 from "./components/AdsRegist3";
 import Self0 from "./components/AdsRegistSelf0";
 // import Self1 from "./components/AdsRegistSelf1";
 // import Self2 from "./components/AdsRegistSelf2";
@@ -138,8 +138,8 @@ export default function AdsRegister() {
       }
     },
     { Component: Step2, props: { setIsNextEnabled, targetSelf4: null } },
+    { Component: Step3, props: { targetStore1: null } },
     { Component: Self0 },
-    // { Component: Step3, props: { targetStore1: null } },
     // { Component: Self1 },
     // { Component: Self2, props: { initInfo } },
     // { Component: Self3 },

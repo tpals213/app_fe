@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-import BottomSheet from "../../AutoMarketing/components/detailComponents/BottomSheet/BottomSheet";
 import DetailPolicy from "./detailComponents/DetailPolicy";
 import { SingleButton } from "../../../assets/components/ButtonGroup";
 import SectionTitle from "../../../assets/components/TitleGroup";
@@ -7,7 +6,7 @@ import checkOn from "../../../assets/icons/Select/check_checked.svg";
 import checkOff from "../../../assets/icons/Select/check_unchecked.svg";
 import { BottomWithButton } from "../../../assets/components/BottomSheetGroup";
 
-const AdsRegistStep2 = ({ setIsNextEnabled, onNext, goToStep, targetSelf4 }) => {
+const AdsRegistStep2 = ({ setIsNextEnabled, onNext }) => {
     const terms = [
         { id: "tos", label: "(필수) 서비스 이용약관 동의", required: true, showDetail: true },
         { id: "privacy", label: "(필수) 개인정보 수집 및 이용 동의", required: true, showDetail: true },
