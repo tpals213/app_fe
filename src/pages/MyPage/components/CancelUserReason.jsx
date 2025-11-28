@@ -1,15 +1,16 @@
 // src/pages/MyPage/CancelUserReason.jsx
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { FaCheckCircle, FaRegCircle } from "react-icons/fa";
-
 import { useFixedLayout } from "../../../hooks/useFixedLayout";
 import { HeaderIconL } from "../../../assets/components/HeaderGroup";
 import left from "../../../assets/icons/Arrow/left.svg";
 import axios from "axios";
 import { postToApp } from "../../../bridges/appBridge";
 import ClearTextArea from "../../CommonComponents/ClearTextArea";
-import trash from "../../../assets/icons/System/delete.svg"; // 전체 삭제 아이콘 (경로 맞게 수정)
+import trash from "../../../assets/icons/System/delete.svg";
+import radio from "../../../assets/icons/Select/radio_checked_color.svg"
+import radioUncheck from "../../../assets/icons/Select/radio_unchecked.svg"
+import CancelUserConfirmPopup from "./CancelComponents/CancelUserConfirmPopup";
 
 const REASONS = [
     { id: "not_often", label: "자주 사용하지 않아요" },
@@ -26,6 +27,8 @@ const CancelUserReason = () => {
     const [selectedId, setSelectedId] = useState(null);
     const [reasonDetail, setReasonDetail] = useState(""); // ✅ 상세 사유는 하나로 관리
     const [isDeleting, setIsDeleting] = useState(false);
+    const [showConfirm, setShowConfirm] = useState(false);  // ✅ 추가
+
     const userId = localStorage.getItem("user_id");
 
     const headerTitle = "탈퇴 사유";
@@ -61,12 +64,6 @@ const CancelUserReason = () => {
     // 회원탈퇴
     const handleDeleteUser = async () => {
         if (isDeleting) return;
-        if (
-            !window.confirm(
-                "정말 탈퇴하시겠습니까? 탈퇴 후 복구할 수 없습니다."
-            )
-        )
-            return;
 
         setIsDeleting(true);
 
@@ -190,13 +187,15 @@ const CancelUserReason = () => {
                                     onClick={() => handleSelectReason(reason.id)}
                                     className="w-full px-[16px] py-[14px] flex items-center gap-[12px]"
                                 >
-                                    <span>
-                                        {selected ? (
-                                            <FaCheckCircle size={18} color="#7864F9" />
-                                        ) : (
-                                            <FaRegCircle size={18} color="#D1D5DB" />
-                                        )}
+                                    {/* ✅ 항상 폭은 유지하고, 선택 시에만 아이콘 표시 */}
+                                    <span className="inline-flex w-[18px] h-[18px] items-center justify-center">
+                                        <img
+                                            src={selected ? radio : radioUncheck}
+                                            alt={selected ? "선택됨" : "미선택"}
+                                            className="w-[18px] h-[18px]"
+                                        />
                                     </span>
+
 
                                     <span
                                         className={
@@ -208,6 +207,7 @@ const CancelUserReason = () => {
                                         {reason.label}
                                     </span>
                                 </button>
+
                             </div>
 
                             {/* 카드 아래 텍스트 필드 */}
@@ -249,16 +249,29 @@ const CancelUserReason = () => {
             <section className="mt-[24px]">
                 <button
                     type="button"
-                    onClick={handleDeleteUser}
+                    onClick={() => {
+                        if (!canSubmit || isDeleting) return;
+                        setShowConfirm(true);            // ✅ 팝업만 연다
+                    }}
                     disabled={!canSubmit || isDeleting}
                     className={`w-full h-[52px] rounded-[16px] text-b1 font-semibold ${canSubmit && !isDeleting
-                            ? "bg-primary-500 text-surface-default"
-                            : "bg-surface-light-subtle text-text-subtle"
+                        ? "bg-surface-light-primary text-text-inverse"
+                        : "bg-btn-disabled-fill text-text-disabled"
                         }`}
                 >
                     {isDeleting ? "처리 중..." : "제출"}
                 </button>
             </section>
+
+            <CancelUserConfirmPopup
+                open={showConfirm}
+                onConfirm={() => {
+                    setShowConfirm(false);
+                    handleDeleteUser();   // 실제 탈퇴 API 호출
+                }}
+                onCancel={() => setShowConfirm(false)}
+            />
+
         </div>
     );
 };
