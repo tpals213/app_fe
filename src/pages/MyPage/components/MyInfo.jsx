@@ -40,8 +40,11 @@ import Popup from "../../../assets/components/PopupGroup";
 const MyInfo = () => {
   const navigate = useNavigate();
   const { state } = useLocation();
+  console.log("myinfo_state", state);
+  
   const info = state?.info || {};
   const roadName = state?.roadName || "";
+  const business_name = state?.business_name ?? "";
 
   const [nickname, ] = useState(info.nickname || "");
   // const [phone, setPhone] = useState(info.phone?.trim() || "");
@@ -163,9 +166,9 @@ const MyInfo = () => {
   };
 
   const infoRows = [
-    { label: "가게 이름", value: info.store_name || "" },
+    { label: "가게 이름", value: state.data.store_name || "" },
     { label: "가게 주소", value: roadName || "" },
-    { label: "대표자 이름", value: nickname || "" },
+    { label: "대표자 이름", value: state.data.business_name || "" },
   ];
 
   return (

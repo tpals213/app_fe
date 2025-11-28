@@ -7,10 +7,14 @@ import Popup from "../../assets/components/PopupGroup";
 import { EmptyButton, TwinColumn } from "../../assets/components/ButtonGroup";
 import right from "../../assets/icons/Chevron/right_black.svg";
 import VersionInfo from "./components/VersionComponents/VersionInfo";
+import kakao from "../../assets/image/login/kakao_icon.svg"
+import google from "../../assets/image/login/google_icon.svg";
+import apple from "../../assets/image/login/apple_icon.svg";
 
 const MyPage = ({ data }) => {
     const navigate = useNavigate();
     const roadName = data?.road_name ?? "";
+    const business_name = data?.business_name ?? "";
     const storeBusinessNumber = localStorage.getItem("store_business_number")
     const userId = localStorage.getItem("user_id")
     const login_provider = localStorage.getItem("login_provider")
@@ -24,6 +28,14 @@ const MyPage = ({ data }) => {
         kakao: "카카오",
         google: "구글",
     })[login_provider];
+    
+    const loginIcons = {
+        kakao: kakao,
+        google: google,
+        apple: apple,
+    };
+
+    const loginIconSrc = loginIcons[login_provider];
 
     const [name, setName] = useState("")
     const [registerTag, setRegisterTag] = useState("")
@@ -338,7 +350,7 @@ const MyPage = ({ data }) => {
     };
 
     const moveMyInfo = () => {
-        navigate("/myInfo", { state: { info, roadName } });
+        navigate("/myInfo", { state: { info, roadName, data } });
     };
 
     const moveCancelUser = () => {
@@ -348,7 +360,7 @@ const MyPage = ({ data }) => {
     const infoRows = [
         { label: "가게 이름", value: data.store_name || "" },
         { label: "가게 주소", value: roadName || "" },
-        { label: "대표자 이름", value: info.nickname || "" },
+        { label: "대표자 이름", value: data.business_name || "" },
         { label: "세부 업종", value: tagText || "없음" },
     ];
 
@@ -358,10 +370,19 @@ const MyPage = ({ data }) => {
             {/* 매장 정보 */}
             <div className="border-b pb-[16px]">
                 <div className="flex justify-between">
-                    <div className="text-t2">{info.nickname} 님</div>
+                    <div className="text-t2">{business_name}님</div>
                     <button className="underline text-b2 text-text-subtler" onClick={moveMyInfo}>내 정보 수정</button>
                 </div>
-                <div className="text-c2 text-text-subtler pt-[16px]">{loginLabel}으로 로그인</div>
+                <div className="text-c2 text-text-subtler pt-[16px]">                    
+                    {loginIconSrc && (
+                        <img
+                        src={loginIconSrc}
+                        alt={`${loginLabel} 로그인`}
+                        className="inline-block w-[16px] h-[16px] mr-[4px]"
+                        />
+                    )}
+                    {loginLabel}으로 로그인
+                </div>
             </div>
 
             <div className="border-b pb-4 pt-[16px]">
