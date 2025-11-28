@@ -14,7 +14,7 @@ import Step0 from "./components/AdsRegist0";
 import Step1 from "./components/AdsRegist1";
 import Step2 from "./components/AdsRegist2";
 import Step3 from "./components/AdsRegist3";
-import Self0 from "./components/AdsRegistSelf0";
+// import Self0 from "./components/AdsRegistSelf0";
 // import Self1 from "./components/AdsRegistSelf1";
 // import Self2 from "./components/AdsRegistSelf2";
 // import Self3 from "./components/AdsRegistSelf3";
@@ -139,7 +139,7 @@ export default function AdsRegister() {
     },
     { Component: Step2, props: { setIsNextEnabled, targetSelf4: null } },
     { Component: Step3, props: { targetStore1: null } },
-    { Component: Self0 },
+    // { Component: Self0 },
     // { Component: Self1 },
     // { Component: Self2, props: { initInfo } },
     // { Component: Self3 },
@@ -218,8 +218,10 @@ export default function AdsRegister() {
   const aliasToIndex = useMemo(
     () => ({
       step0: 0,
-      self0: indexOf(Self0),
+      // self0: indexOf(Self0),
       step1: indexOf(Step1),
+      step3: indexOf(Step2),
+      step3: indexOf(Step3),
       self4: indexOf(Self4),
       self5: indexOf(Self5),
       self6: indexOf(Self6),
