@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { FiEdit2 } from "react-icons/fi";
 import axios from "axios";
 import { FiChevronRight } from "react-icons/fi";
 import { postToApp } from "../../bridges/appBridge";
@@ -308,7 +307,7 @@ const MyPage = ({ data }) => {
     };
 
     const moveCancelUser = () => {
-        navigate("/cancel/user", { state: { storeBusinessNumber } });
+        navigate("/cancel/user", { state: { storeBusinessNumber, ticketInfo } });
     };
 
     // 회원탈퇴
