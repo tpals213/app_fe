@@ -3,6 +3,10 @@ import { useNavigate } from "react-router-dom";  // 페이지 이동을 위해 u
 import axios from 'axios';
 import up from "../../../assets/image/faq/chevron-up.png"
 import down from "../../../assets/image/faq/chevron-down.png"
+import { Chip } from '../../../assets/components/Chip';
+import { SelectBoxB } from '../../../assets/components/SelectGroup';
+import down_tri from "../../../assets/icons/Arrow/down_tri.svg";
+import up_tri from "../../../assets/icons/Arrow/up_tri.svg";
 
 const FaqList = ({ faqList, setFaqList, type, storeBusinessNumber }) => {
     const navigate = useNavigate(); // useNavigate 훅 사용
@@ -50,39 +54,55 @@ const FaqList = ({ faqList, setFaqList, type, storeBusinessNumber }) => {
     return (
         <div className="max-w-xl mx-auto">
             {/* 카테고리 필터 버튼 */}
-            <div className="flex flex-wrap justify-center gap-2 pb-6">
+            <div className="flex flex-wrap justify-center gap-2 pb-6 pt-[24px]">
                 {categories.map((cat) => (
-                    <button
+                    <Chip
+                        chip="b"
                         key={cat}
+                        label={cat}
+                        status={selectedCategory === cat ? "selected" : "default"}
                         onClick={() => setSelectedCategory(cat)}
-                        className={`px-4 py-2 rounded-full border ${selectedCategory === cat ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700'
-                            }`}
+                        // className={`px-4 py-2 rounded-full border ${selectedCategory === cat ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700'
+                        //     }`}
                     >
                         {cat}
-                    </button>
+                    </Chip>
                 ))}
             </div>
 
             {/* FAQ 목록 */}
-            <div className="divide-y">
+            <div className="">
                 {filteredFaqs.length === 0 ? (
                     <div className="text-center text-gray-500 py-6">FAQ가 없습니다.</div>
                 ) : (
                     filteredFaqs.map((faq, index) => (
-                        <div key={faq.faq_id} className={`py-4 ${openIndex === index ? "bg-gray-100" : "bg-white"}`}>
-                            <div
-                                className="flex justify-between items-center cursor-pointer"                                
+                        <div key={faq.faq_id} className="gap-[8px] pt-[12px]">
+                            <div className='text-c2 text-text-subtler'>{faq.category_name}</div>
+                            <div className="pt-[8px]">                                
+                                <SelectBoxB
+                                    title={faq.question}
+                                    onClick={() => toggleAnswer(index)}
+                                    rightIcon={
+                                        <img src={openIndex === index ? up_tri: down_tri}/>
+                                    }
+                                />
+                            </div>
+                            {/* <div
+                                className="bg-surface-light-white flex justify-between items-center cursor-pointer"                                
                                 onClick={() => toggleAnswer(index)}
                             >
-                                <span className="font-medium">[{faq.category_name}] {faq.question}</span>
+                                                             
+                                <div className="font-medium">{faq.question}</div>
                                 <span className="text-xl">
-                                    {/* {openIndex === index ? '−' : '+'} */}
+                                    {/* {openIndex === index ? '−' : '+'} *
                                     <img src={openIndex === index ? up : down} alt="닫기 : 열기" />
-                                </span>
-                            </div>
+                                </span> 
+                            </div> */}
                             {openIndex === index && (
-                                <div className="pt-2 bg-gray-100 text-gray-700 text-sm border-t">
-                                    <p className="whitespace-pre-line">{faq.answer}</p>
+                                // <div className="pt-2 bg-gray-100 text-gray-700 text-sm border-t">
+                                <div className="w-full text-left bg-surface-light-white pt-[12px]">
+                                    <div className='rounded-[12px] px-[16px] py-[12px] border-border-default border-[1px]'>
+                                    <p className="whitespace-pre-line text-c2 text-text-subtler">{faq.answer}</p>
                                     {type === "admin" && (
                                         <div className="flex gap-2 justify-end pt-4">
                                             <button
@@ -99,6 +119,7 @@ const FaqList = ({ faqList, setFaqList, type, storeBusinessNumber }) => {
                                             </button>
                                         </div>
                                     )}
+                                    </div>
                                 </div>
                             )}
                         </div>
