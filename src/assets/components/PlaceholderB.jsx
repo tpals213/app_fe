@@ -1,6 +1,7 @@
 import React, { useState, forwardRef } from "react";
 import "../../styles/colorSystem.css";
 import info_red from "../icons/warning/info_red.svg";
+import cancel from "../icons/System/cancel.svg";
 
 const PlaceholderB = forwardRef(function PlaceholderB(
   {
@@ -63,10 +64,9 @@ const PlaceholderB = forwardRef(function PlaceholderB(
     ? "border-border-default"
     : borderClass;
 
-  const containerBgClass =
-    isDisplay
-      ? "bg-surface-light-subtle" // 선택지/클릭 전용은 연한 배경
-      : "bg-surface-light-white";
+  const containerBgClass = isDisplay
+    ? "bg-surface-light-subtle"
+    : "bg-surface-light-white";
 
   const captionClass = hasError
     ? "text-text-danger"
@@ -101,10 +101,9 @@ const PlaceholderB = forwardRef(function PlaceholderB(
   const showStaticIcon =
     rightIconMode === "static" && !!rightIcon;
 
+  // clear 모드일 땐 rightIcon props 상관없이 값이 있을 때만 표시
   const showClearIcon =
-    rightIconMode === "clear" &&
-    !!rightIcon &&
-    safeValue.length > 0;
+    rightIconMode === "clear" && safeValue.length > 0;
 
   const showTitleArea = !!label || !!labelIcon;
 
@@ -200,7 +199,7 @@ const PlaceholderB = forwardRef(function PlaceholderB(
           </div>
         )}
 
-        {/* clear 모드: 값 있을 때만, 클릭 시 clear */}
+        {/* ✅ clear 모드: 값 있을 때만, 무조건 cancel 아이콘 사용 */}
         {showClearIcon && (
           <button
             type="button"
@@ -214,7 +213,7 @@ const PlaceholderB = forwardRef(function PlaceholderB(
             }}
             className="ml-[4px] w-[24px] h-[24px] flex items-center justify-center"
           >
-            {rightIcon}
+            <img src={cancel} alt="삭제" />
           </button>
         )}
       </div>

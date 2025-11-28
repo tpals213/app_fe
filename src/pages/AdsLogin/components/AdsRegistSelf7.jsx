@@ -1,12 +1,16 @@
 import React, { useState } from "react";
 // import { useNavigate } from "react-router-dom";
-import StepIndicator from "./detailComponents/StepIndicator";
-import CategorySelect from "../../../assets/components/CategorySelect";
 import { useCategories } from "../../../hooks/useCategories";
 import axios from 'axios';
-// import { bs, ro } from "date-fns/locale";
+import SectionTitle from "../../../assets/components/TitleGroup";
+import { useFixedLayout } from "../../../hooks/useFixedLayout";
+import ListCard from "../../../assets/components/ListCard"
+import info_red from "../../../assets/icons/warning/info_red.svg";
+import PlaceholderB from "../../../assets/components/PlaceholderB";
+import CategoryBottomSheet from "../../../assets/components/CategoryBottomSheet";
+import help from "../../../assets/icons/System/help.svg"
+import { SingleButton } from "../../../assets/components/ButtonGroup";
 
-const legendCls = "text-xs text-[#7864F9] px-1";
 
 const AdsRegistSelf7 = ({ setStoreBusinessNumber, seed, goToStep, targetStep8 }) => {
     // const navigate = useNavigate();
@@ -21,11 +25,18 @@ const AdsRegistSelf7 = ({ setStoreBusinessNumber, seed, goToStep, targetStep8 })
 
     const enabled = !bsName || !bsNum
 
+    const { bottomSpace, footerRef } = useFixedLayout();
+
     const {
         mainCategory, setMainCategory, mainCategories,
         subCategory, setSubCategory, subCategories,
         detailCategory, setDetailCategory, detailCategories
     } = useCategories();
+
+    const fullAddress =
+        zonecode && roadName && detailAddress
+            ? `(${zonecode}) ${roadName} ${detailAddress}`
+            : "";
 
     const onSubmit = async () => {
         if (loading) return;
@@ -77,107 +88,52 @@ const AdsRegistSelf7 = ({ setStoreBusinessNumber, seed, goToStep, targetStep8 })
     };
 
     return (
-        <div className="flex flex-col min-h-screen px-6 pb-32">
-            <div className="min-h-[60vh]">
-                <StepIndicator currentStep={4} totalSteps={4} />
+        <div className="flex flex-col">
+            <div
+                className="flex-1 px-[16px] pt-[16px] flex flex-col"
+                style={{ paddingBottom: bottomSpace }}
+            >
+                <SectionTitle
+                    title={"매장 정보 등록"}
+                    subTitle={"일치하는 매장 정보가 없어요. \n 나의 가게 정보를 등록해주세요."}
+                    className={"pb-[40px]"}
+                />
 
-                <div className="pt-8">
-                    <p className="font-pretendard font-bold text-xl leading-none tracking-tight pb-4">
-                        매장 정보 등록
-                    </p>
-                    <p className="font-pretendard text-sm leading-none tracking-tight text-gray-400">
-                        위즈마켓을 이용하기 위해서는 매장정보가 필요합니다.
-                    </p>
-                    <p className="font-pretendard text-md pt-6 ">
-                        wizMarket 매장DB에 일치하는 정보가 없습니다.
-                    </p>
-                    <p className="font-pretendard text-md pt-2 ">
-                        다시 검색 혹은 신규로 등록해주세요.
-                    </p>
-                </div>
-                {/* 가게 이름 */}
-                <div className="py-4">
-                    <fieldset className="border px-2 py-1 bg-gray-50 rounded-md">
-                        <legend className="text-xs text-gray-400 px-1">가게 이름</legend>
-                        <input
-                            className="w-full outline-none text-gray-600 cursor-not-allowed"
-                            placeholder="예) 서울커피 대치점"
-                            value={storeName}
-                            readOnly
-                            tabIndex={-1}
-                        />
-                    </fieldset>
-                </div>
 
-                {/* 주소 섹션 */}
-                <div className="space-y-3">
-                    {/* 도로명 주소 */}
-                    <div className="relative">
-                        <input
-                            className="w-full border rounded-md p-2 text-sm bg-gray-50 text-gray-600 cursor-not-allowed"
-                            placeholder="도로명 주소를 선택해 주세요."
-                            value={roadName}
-                            readOnly
-                            tabIndex={-1}
-                        />
-                        <span className="absolute -top-2 left-3 text-xs text-gray-400 bg-white px-1">
-                            주소
-                        </span>
-                    </div>
-
-                    {/* 우편번호 + 버튼 한 줄 */}
-                    <input
-                        className="w-full border p-2 rounded-md text-sm bg-gray-50 text-gray-600 cursor-not-allowed"
-                        placeholder="우편번호를 입력해 주세요."
-                        value={zonecode}
-                        readOnly
-                        tabIndex={-1}
+                <div className="space-y-[32px] pb-[28px]">
+                    <ListCard
+                        title={storeName}
+                        subtitle={fullAddress}
                     />
 
-                    {/* 세부 주소 */}
-                    <input
-                        className="border p-2 w-full rounded-md text-sm bg-gray-50 text-gray-600 cursor-not-allowed"
-                        placeholder="세부 주소를 입력해 주세요."
-                        value={detailAddress}
-                        readOnly
-                        tabIndex={-1}
-                    />
-                </div>
-
-                <div className="py-4">
-                    <fieldset className="border border-[#7864F9] px-2 pt-2 pb-4 rounded-md">
-                        <legend className={legendCls}>대표자 이름</legend>
-                        <input
-                            className="w-full text-black outline-none"
+                    <div className="space-y-[12px]">
+                        <PlaceholderB
+                            label="대표자 이름"
+                            mode="input"
+                            placeholder="실명으로 작성해주세요."
+                            required
                             value={bsName}
                             onChange={(e) => setBsName(e.target.value)}
                             autoComplete="name"
-                            placeholder="실명으로 작성해주세요."
+                            rightIconMode="clear"
                         />
-                    </fieldset>
-                </div>
-                <div className="pb-6">
-                    <fieldset className="flex-1 border border-[#7864F9] px-2 pt-2 pb-4 rounded-md">
-                        <legend className={legendCls}>사업자등록번호</legend>
-                        <input
-                            type="text"
-                            className="w-full text-black outline-none"
+
+                        <PlaceholderB
+                            label="사업자등록번호"
+                            mode="input"
+                            required
                             inputMode="numeric"
                             pattern="[0-9]*"
                             maxLength={10} // 국내 사업자번호 10자리
                             value={bsNum}
                             onChange={(e) => setBsNum(e.target.value.replace(/[^0-9]/g, ""))}
                             autoComplete="off"
-                            placeholder="123-45-67890"
+                            placeholder="예) 123-45-67890"
+                            rightIconMode="clear"
                         />
-                    </fieldset>
-                </div>
+                    </div>
 
-                <div className="pb-4">
-                    <p className="text-gray-400">업종입력</p>
-                </div>
-                <div className="w-full flex gap-4 pb-4">
-                    <CategorySelect
+                    <CategoryBottomSheet
                         mainCategory={mainCategory}
                         setMainCategory={setMainCategory}
                         mainCategories={mainCategories}
@@ -188,32 +144,46 @@ const AdsRegistSelf7 = ({ setStoreBusinessNumber, seed, goToStep, targetStep8 })
                         setDetailCategory={setDetailCategory}
                         detailCategories={detailCategories}
                     />
-                </div>
-                <fieldset className="border border-[#7864F9] px-2 pt-2 pb-4 w-full rounded-md">
-                    <legend className="text-xs text-[#7864F9] px-1">
-                        세부업종/주요 판매상품
-                    </legend>
-                    <input
-                        className="w-full text-black outline-none"
-                        placeholder="예) 숙성 고기"
+
+                    <PlaceholderB
+                        label="세부업종/주요 판매상품"
+                        labelIcon={<img
+                            src={help}
+                            alt="help"
+                            className="w-[16px] h-[16px]" />}
+                        maxLength={20}
+                        showCounter
+                        required
+                        placeholder="베이커리/커피"
                         value={registerTag}
                         onChange={(e) => setRegisterTag(e.target.value)}
                     />
-                </fieldset>
+                </div>
 
+                <div className="mt-auto text-c2 text-text-danger flex gap-[4px]">
+                    <img src={info_red} alt="경고" className="w-[16px] h-[17px]" />
+                    <p >
+                        가게 이름과 주소는 실제 사업자 정보와 일치하지 않으면 가입이 제한될 수 있어요.
 
+                    </p>
+                </div>
             </div>
 
             {/* 하단 다음 버튼 */}
-            <div className="pt-4">
-                <button
+            <div
+                ref={footerRef}
+                className="fixed bottom-0 left-0 right-0 bg-surface-default"
+            >
+                <SingleButton
                     onClick={onSubmit}
                     disabled={loading}
-                    className={`w-full py-3 rounded-lg text-base font-semibold flex items-center justify-center gap-2 transition ${loading || enabled ? "bg-gray-200 text-white cursor-not-allowed" : "bg-[#7864F9] text-white"
-                        }`}
                 >
-                    {loading ? "처리 중…" : "다음"}
-                </button>
+                    {loading ? (
+                        "처리 중..."
+                    ) : (
+                        "등록하기"
+                    )}
+                </SingleButton>
             </div>
         </div>
     );

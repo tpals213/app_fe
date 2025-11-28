@@ -16,15 +16,11 @@ const Backdrop = ({ onClick }) => (
   />
 );
 
-/**
- * 공통 Base BottomSheet
- * - 애니메이션 / 포털 / 뒤로가기 처리만 담당
- */
 const BaseBottomSheet = ({
   isOpen,
   onClose,
   children,
-  height = "h-[70%]",
+  height,
   topOffset = "",
 }) => {
   const { registerBottomSheetCloser } = useUIState();
@@ -41,24 +37,35 @@ const BaseBottomSheet = ({
     return () => unregisterRef.current?.();
   }, [isOpen, registerBottomSheetCloser, handleBackClose]);
 
+  // height가 없고 topOffset 있을 때만 maxHeight 적용
+  const style =
+    !height && topOffset
+      ? { maxHeight: `calc(100vh - ${topOffset})` }
+      : undefined;
+
   const sheet = (
     <AnimatePresence>
       {isOpen && (
         <>
           <Backdrop onClick={onClose} />
           <motion.div
-            className={`fixed bottom-0 left-0 right-0 bg-surface-light-white z-50 rounded-t-2xl shadow-lg ${height}`}
-            style={
-              topOffset
-                ? { height: `calc(100vh - ${topOffset})` } // 전체 화면 - 헤더 높이
-                : undefined
-            }
+            className={`
+              fixed bottom-0 left-0 right-0
+              bg-surface-light-white z-50
+              rounded-t-[30px]
+              flex flex-col
+              overflow-hidden
+              ${height || ""} 
+            `}
+            style={style}
             initial={{ y: "100%" }}
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
             transition={{ duration: 0.3 }}
           >
-            <div className="h-full pt-[20px]">{children}</div>
+            <div className="h-full pt-[20px] flex flex-col min-h-0">
+              {children}
+            </div>
           </motion.div>
         </>
       )}
@@ -67,6 +74,7 @@ const BaseBottomSheet = ({
 
   return ReactDOM.createPortal(sheet, document.body);
 };
+
 
 /**
  * 타입 1: 상단 디자인 (제목 + 콘텐츠 영역만)
@@ -128,20 +136,25 @@ export const BottomWithButton = ({
   // 1순위: renderButton
   if (renderButton) {
     return (
-      <BaseBottomSheet isOpen={isOpen} onClose={onClose} height={height} topOffset={topOffset}>
-        <div className="flex flex-col h-full">
+      <BaseBottomSheet
+        isOpen={isOpen}
+        onClose={onClose}
+        height={height}
+        topOffset={topOffset}
+      >
+        <div className="flex flex-col h-full min-h-0">
           {/* 헤더 고정 */}
           <div className="sticky top-0">
-            <h2 className="text-t2 text-text-default px-[20px] pb-[8px]">
+            <h2 className="text-t2 text-text-default px-[20px] whitespace-pre-line">
               {title}
             </h2>
-            <p className="text-b3 text-text-subtler px-[20px] pb-[24px] whitespace-pre-line">
+            <p className="text-b3 text-text-subtler pt-[8px] px-[20px] pb-[24px] whitespace-pre-line">
               {subtitle}
             </p>
           </div>
 
           {/* 가운데 내용만 스크롤 */}
-          <div className="flex-1 px-[20px] overflow-y-auto">
+          <div className="flex-1 min-h-0 px-[20px] overflow-y-auto">
             {children}
           </div>
 
