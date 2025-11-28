@@ -6,7 +6,7 @@ import { postToApp } from "../../bridges/appBridge";
 import Popup from "../../assets/components/PopupGroup";
 import { EmptyButton, TwinColumn } from "../../assets/components/ButtonGroup";
 import right from "../../assets/icons/Chevron/right_black.svg";
-
+import VersionInfo from "./components/VersionComponents/VersionInfo";
 
 const MyPage = ({ data }) => {
     const navigate = useNavigate();
@@ -588,10 +588,7 @@ const MyPage = ({ data }) => {
                 <Section title="도움말" items={helpItems} />
             </div>
             {/* 버전 정보 */}
-            <div className="w-full flex justify-between items-center p-[16px] pt-[0px]">
-                <span className="text-b1 text-text-subtle">버전 정보</span>
-                <span className="text-sm font-bold text-[#0095FE]">v0.00.00</span>
-            </div>
+            <VersionInfo currentVersion="v0.10.03" latestVersion="v0.11.00" />
             {/* <li className="border-t border-gray-200">
                 <div className="w-full flex justify-between items-center px-2 py-3">
                     <span className="text-sm text-gray-700">버전 정보</span>
