@@ -123,6 +123,7 @@ const AdsMain = () => {
                     { params: { user_id } }
                 );
                 const { onetime, subscription, valid_until } = tokenResponse.data;
+                console.log(tokenResponse.data)
                 setTokenAll(onetime + subscription);
                 setTokenValid(valid_until);
             } catch (err) {

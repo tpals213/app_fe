@@ -161,8 +161,9 @@ const MyPage = ({ data }) => {
     };
 
     // const handleSettings = () => navigate("/settings");
-    const handleTerms = () => navigate("/ads/policy", { state: "terms" });
-    const handlePrivacy = () => navigate("/ads/policy", { state: "privacy" });
+    const handleTerms = () => navigate("/ads/policy", { state: { type: "terms" } });
+    const handlePrivacy = () =>navigate("/ads/policy", { state: { type: "privacy" } });
+    const handlePermission = () => navigate("/ads/policy", { state: { type: "permission" } });
 
     // const menuItems = [
     //     // { label: "토큰 사용 기록", onClick: handleTokenUsage },
@@ -186,7 +187,7 @@ const MyPage = ({ data }) => {
     const termsItems = [
         { label: "서비스 이용약관", onClick: handleTerms },
         { label: "개인정보처리방침", onClick: handlePrivacy },
-        // { label: "접근 권한", onClick: handlePermission }, // 필요 없으면 제거
+        { label: "접근 권한", onClick: handlePermission }, // 필요 없으면 제거
     ];
 
     const helpItems = [
