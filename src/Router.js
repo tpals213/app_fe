@@ -151,6 +151,8 @@ function AppRoutes() {
         <Route path="/katalk/marketing/gallery" element={<AdsModalPage type="katalkGallery" />} />
         <Route path="/katalk/marketing/camera" element={<AdsModalPage type="katalkCamera" />} />
         <Route path="/katalk/marketing/camera/loading" element={<AdsModalPage type="katalkCameraLoading" />} />
+
+
         <Route path="/mypage" element={<AdsModalPage type="mypage" />} />
         <Route path="/myrecord" element={<AdsModalPage type="myrecord" />} />
         <Route path="/myticket" element={<AdsModalPage type="myticket" />} />
@@ -159,6 +161,7 @@ function AppRoutes() {
         <Route path="/myinfo" element={<AdsModalPage type="myinfo" />} />
         <Route path="/mycalendar" element={<AdsModalPage type="mycalendar" />} />
         <Route path="/mycalendar/detail" element={<AdsModalPage type="mycalendarDetail" />} />
+        <Route path="/cancel/user" element={<AdsModalPage type="cancelUser" />} />
         <Route path="/testView" element={<AdsModalPage type="componentTestView" />} />
       </Routes>
 
