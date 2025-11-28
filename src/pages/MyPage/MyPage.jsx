@@ -154,7 +154,10 @@ const MyPage = ({ data }) => {
         navigate('/ads/faq', { state: { storeBusinessNumber } });  // 목록 페이지로 이동
     };
     const handleInquiry = () => {
-        navigate('/ads/faq', { state: { storeBusinessNumber } });  // 목록 페이지로 이동
+        navigate('/ads/inquiry', { state: { storeBusinessNumber } });  // 목록 페이지로 이동
+    };
+    const handleCallcenter = () => {
+        navigate('/ads/callcenter', { state: { storeBusinessNumber } });  // 목록 페이지로 이동
     };
 
     // const handleSettings = () => navigate("/settings");
@@ -177,7 +180,7 @@ const MyPage = ({ data }) => {
     const supportItems = [
         { label: "자주 묻는 질문", onClick: handleFAQ },
         { label: "1:1 문의", onClick: handleInquiry },   // 필요 시 추가
-        { label: "고객센터", onClick: handleKakao },
+        { label: "고객센터", onClick: handleCallcenter },
     ];
 
     const termsItems = [
