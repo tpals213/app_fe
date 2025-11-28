@@ -74,6 +74,7 @@ import MyCalendarDetail from "./MyPage/components/MyCalendarDetail";
 import MyInfo from "./MyPage/components/MyInfo";
 import CancelUser from "./MyPage/components/CancelUser";
 import CancelUserReason from "./MyPage/components/CancelUserReason";
+import CancelUserComplete from "./MyPage/components/CancelUserComplete";
 // import MyUsage from "./MyPage/components/MyUsage";
 
 import Login from "./CMS/Admin/Login/Login"
@@ -200,6 +201,7 @@ const AdsModalPage = ({ type }) => {
     myinfo: <MyInfo />,
     cancelUser : <CancelUser />,
     cancelUserReason : <CancelUserReason />,
+    cancelUserComplete : <CancelUserComplete/>,
     // myusage: <MyUsage />
 
     adminLogin: <Login />,

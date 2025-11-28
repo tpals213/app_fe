@@ -6,7 +6,7 @@ import { HeaderIconL } from '../../../assets/components/HeaderGroup';
 import left from "../../../assets/icons/Arrow/left.svg"
 import { SplitRowHalf } from "../../../assets/components/ButtonGroup";
 import { FaCheckCircle, FaRegCircle } from "react-icons/fa";   //
-import cry from "../../../assets/image/cancel/Cry.svg"
+import cry from "../../../assets/icons/Cancel/Cry.svg"
 import { useLocation } from "react-router-dom";
 
 const CancelUser = () => {
