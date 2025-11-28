@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { FiChevronRight } from "react-icons/fi";
-import { postToApp } from "../../bridges/appBridge";
+import { postToApp, addAppMessageListener } from "../../bridges/appBridge";
 import Popup from "../../assets/components/PopupGroup";
 import { EmptyButton, TwinColumn } from "../../assets/components/ButtonGroup";
 import right from "../../assets/icons/Chevron/right_black.svg";
@@ -30,8 +30,39 @@ const MyPage = ({ data }) => {
     const [info, setInfo] = useState({})
     const [records, setRecords] = useState([]);
     const [ticketInfo, setTicketInfo] = useState([]);
-    const [isDeleting, setIsDeleting] = useState(false);
     const [logoutOpen, setLogoutOpen] = useState(false);
+    const [appVersion, setAppVersion] = useState("v0.00.00");
+
+
+    // 앱버전 받아오기
+    const LATEST_VERSION = "v0.67.00";
+
+    useEffect(() => {
+        // 1) RN 에게 앱 버전 요청
+        try {
+            postToApp({ type: "GET_APP_VERSION" });
+        } catch (e) {
+            console.warn("GET_APP_VERSION postToApp 실패:", e);
+        }
+
+        // 2) RN → Web 응답 리스너
+        const off = addAppMessageListener((msg) => {
+            console.log("[APP_MSG]", msg);
+
+            if (msg?.type !== "APP_VERSION") return;
+
+            const raw = msg?.payload?.app_version ?? msg?.app_version ?? "unknown";
+
+            // "0.10.03" 형식이면 v 붙여주기
+            const v = raw.startsWith("v") ? raw : `v${raw}`;
+
+            setAppVersion(v);
+        });
+
+        // 3) 클린업
+        return () => off?.();
+    }, []);
+
 
     const [channelCounts, setChannelCounts] = useState({
         kakao: 0,
@@ -162,7 +193,7 @@ const MyPage = ({ data }) => {
 
     // const handleSettings = () => navigate("/settings");
     const handleTerms = () => navigate("/ads/policy", { state: { type: "terms" } });
-    const handlePrivacy = () =>navigate("/ads/policy", { state: { type: "privacy" } });
+    const handlePrivacy = () => navigate("/ads/policy", { state: { type: "privacy" } });
     const handlePermission = () => navigate("/ads/policy", { state: { type: "permission" } });
 
     // const menuItems = [
@@ -312,61 +343,6 @@ const MyPage = ({ data }) => {
 
     const moveCancelUser = () => {
         navigate("/cancel/user", { state: { storeBusinessNumber, ticketInfo } });
-    };
-
-    // 회원탈퇴
-    const handleDeleteUser = async () => {
-        if (isDeleting) return;
-        if (!window.confirm("정말 탈퇴하시겠습니까? 탈퇴 후 복구할 수 없습니다.")) return;
-
-        setIsDeleting(true);
-
-        const payload = { user_id: userId };
-
-        try {
-            const response = await axios.post(
-                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/user/delete`,
-                payload,
-                { headers: { "Content-Type": "application/json" } }
-            );
-
-            const ok = response?.data?.success === true;
-
-            if (ok) {
-                // 1) 네이티브 세션 종료(베스트 에포트)
-                try { postToApp({ type: "START_SIGNOUT" }); } catch { }
-
-                // 2) 웹 자동로그인 전부 제거
-                resetClientSessionForRegister();
-
-                alert("탈퇴가 완료되었습니다. 모든 기기에서 로그아웃됩니다.");
-                // 3) 라우팅
-                navigate("/ads/register?step=0", { replace: true });
-            } else {
-                const msg = response?.data?.message || "탈퇴 처리에 실패했습니다. 잠시 후 다시 시도해주세요.";
-                alert(msg);
-            }
-        } catch (error) {
-            // 서버가 200 외 상태코드를 준 경우
-            if (error?.response) {
-                const apiMsg =
-                    error.response?.data?.detail ||
-                    error.response?.data?.message ||
-                    "서버 오류가 발생했습니다.";
-                alert(apiMsg + ` (코드: ${error.response.status})`);
-            }
-            // 요청은 갔지만 응답이 없는 경우(네트워크/타임아웃)
-            else if (error?.request) {
-                alert("네트워크 오류로 탈퇴 요청에 실패했습니다. 인터넷 연결을 확인한 후 다시 시도해주세요.");
-            }
-            // 그 외 런타임 에러
-            else {
-                alert("알 수 없는 오류가 발생했습니다. 잠시 후 다시 시도해주세요.");
-                console.error("탈퇴 처리 중 오류:", error);
-            }
-        } finally {
-            setIsDeleting(false);
-        }
     };
 
     const infoRows = [
@@ -592,7 +568,10 @@ const MyPage = ({ data }) => {
                 <Section title="도움말" items={helpItems} />
             </div>
             {/* 버전 정보 */}
-            <VersionInfo currentVersion="v0.10.03" latestVersion="v0.11.00" />
+            <VersionInfo
+                currentVersion={appVersion}
+                latestVersion={LATEST_VERSION}
+            />
             {/* <li className="border-t border-gray-200">
                 <div className="w-full flex justify-between items-center px-2 py-3">
                     <span className="text-sm text-gray-700">버전 정보</span>
