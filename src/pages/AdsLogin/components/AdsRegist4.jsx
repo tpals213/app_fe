@@ -139,7 +139,7 @@ const AdsRegistSelf4 = ({
                         onChange={(e) => setStoreName(e.target.value)}
                         autoComplete="name"
                         rightIconMode={"clear"}
-                        rightIcon={<img src={cancel} />}
+                        rightIcon={<img src={cancel} alt="삭제" />}
                     />
                 </div>
 
@@ -153,7 +153,7 @@ const AdsRegistSelf4 = ({
                         value={zonecode}
                         onClick={openPostcodeUniversal}
                         rightIconMode="static"
-                        rightIcon={<img src={search} />}
+                        rightIcon={<img src={search} alt="검색" />}
                     />
                     <PlaceholderB
                         placeholder="기본 주소"

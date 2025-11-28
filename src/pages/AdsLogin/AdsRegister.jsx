@@ -220,7 +220,7 @@ export default function AdsRegister() {
       step0: 0,
       // self0: indexOf(Self0),
       step1: indexOf(Step1),
-      step3: indexOf(Step2),
+      step2: indexOf(Step2),
       step3: indexOf(Step3),
       self4: indexOf(Self4),
       self5: indexOf(Self5),
