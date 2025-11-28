@@ -1,6 +1,7 @@
 // src/assets/components/SelectGroup.jsx
 import React from "react";
 import chevron from "../icons/Arrow/chevron.svg"
+import downTri from "../icons/Arrow/down_tri.svg"
 
 const cx = (...c) => c.filter(Boolean).join(" ");
 
@@ -93,5 +94,33 @@ export function SelectCardWithSub({
       subLabel={subLabel}
       subPlaceholder={subPlaceholder}
     />
+  );
+}
+
+export function SelectBoxB({
+  title,
+  rightIcon,
+  onClick,
+}) {
+  const mainTitle = title || "타이틀";
+
+  const iconNode = rightIcon ?? (
+    <img src={downTri} alt="" className="w-[24px] h-[24px]" />
+  );
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="w-full text-left p-[16px] rounded-[16px] bg-surface-light-white  border-border-default border-[1px]"
+    >
+      <div className="flex items-center justify-between">
+        {/* 왼쪽 텍스트 */}
+        <span className="text-b1 text-text-subtle">
+          {mainTitle}
+        </span>
+        {iconNode}
+      </div>
+    </button>
   );
 }
