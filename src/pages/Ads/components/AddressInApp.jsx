@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams, useLocation } from "react-router-dom";
+import { HeaderIconL } from "../../../assets/components/HeaderGroup";
+import back from "../../../assets/icons/Arrow/left.svg"
 
 function normalizeUrl(raw) {
   if (!raw || typeof raw !== "string") return "https://jyesapps.github.io/kakaomap/?inapp=1";
@@ -85,19 +87,14 @@ export default function AddressInApp() {
 
   return (
     <div className="fixed inset-0 z-[9999] bg-white flex flex-col">
-      {/* 상단 바 */}
-      <div className="flex items-center justify-between px-3 py-2 border-b border-gray-200">
-        <div className="text-sm font-medium truncate">주소 검색</div>
-        <button
-          onClick={() => closeWithResult(null)}
-          className="px-2.5 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-800 text-sm"
-        >
-          닫기
-        </button>
-      </div>
+      <HeaderIconL
+        title="우편번호 검색"
+        icon={back}
+        onIconClick={() => closeWithResult(null)}
+      />
 
       {/* 본문 iframe */}
-      <div className="flex-1 overflow-hidden">
+      <div className="flex-1 overflow-hidden pt-[40px]">
         <iframe
           ref={iframeRef}
           title="Address Picker"

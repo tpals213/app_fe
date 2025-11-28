@@ -6,6 +6,8 @@ import { SingleButton } from "../../../assets/components/ButtonGroup";
 import PlaceholderB from "../../../assets/components/PlaceholderB";
 import search from "../../../assets/icons/System/search_default.svg";
 import cancel from "../../../assets/icons/System/cancel.svg"
+import info_red from "../../../assets/icons/warning/info_red.svg";
+import { useFixedLayout } from "../../../hooks/useFixedLayout";
 
 const AdsRegistSelf4 = ({
     goToStep,
@@ -19,9 +21,8 @@ const AdsRegistSelf4 = ({
     const [roadAddress, setRoadAddress] = useState(""); // 도로명 주소
     const [detailAddress, setDetailAddress] = useState("");
     const [loading, setLoading] = useState(false);
+    const [storeNameTouched, setStoreNameTouched] = useState(false);
 
-    const [isPostcodeOpen, setIsPostcodeOpen] = useState(false);
-    const postcodeRef = useRef(null);
     const detailRef = useRef(null);
 
     const storeNameRef = useRef(null);
@@ -29,6 +30,10 @@ const AdsRegistSelf4 = ({
     const navigate = useNavigate();
     const location = useLocation();
 
+    const { footerRef, bottomSpace } = useFixedLayout();
+    const contentMinHeight = bottomSpace
+        ? `calc(100dvh - ${bottomSpace}px - 60px)` // footer 높이만큼 제외
+        : "100dvh";
 
     const PAGES_URL = "https://jyesapps.github.io/kakaomap/";
 
@@ -40,7 +45,7 @@ const AdsRegistSelf4 = ({
         });
     };
 
-    // ★ replace 복귀 시 state로도 값 수신 (이벤트 폴백)
+    // replace 복귀 시 state로도 값 수신 (이벤트 폴백)
     useEffect(() => {
         const r = location.state?.postcodeResult;
         if (!r) return;
@@ -119,14 +124,16 @@ const AdsRegistSelf4 = ({
     };
 
     return (
-        <div className="flex flex-col h-dvh">
-            <div className="p-[16px]">
+        <div className="flex flex-col">
+            <div
+                className="flex-1 px-[16px] pt-[16px] flex flex-col"
+                style={{ minHeight: contentMinHeight }}
+            >
                 <SectionTitle
                     title={"매장 정보 검색"}
                     subTitle={"wizMarket을 이용하기 위해서는 \n 매장정보가 필요해요"}
                     className={"pb-[40px]"}
                 />
-
 
                 {/* 가게 이름 */}
                 <div className="pb-[24px]">
@@ -137,6 +144,26 @@ const AdsRegistSelf4 = ({
                         required={true}
                         value={storeName}
                         onChange={(e) => setStoreName(e.target.value)}
+                        onBlur={() => setStoreNameTouched(true)}
+                        validation={(value) => {
+                            const trimmed = (value ?? "").trim();
+
+                            // 아직 blur 안 했으면 에러 안 보이게
+                            if (!storeNameTouched) {
+                                return { status: "default", message: "" };
+                            }
+
+                            // 공백 포함해서 비어 있으면 에러
+                            if (trimmed.length === 0) {
+                                return {
+                                    status: "error",
+                                    message: "가게 이름을 입력해 주세요.",
+                                };
+                            }
+
+                            // 정상일 때는 메시지 없음
+                            return { status: "default", message: "" };
+                        }}
                         autoComplete="name"
                         rightIconMode={"clear"}
                         rightIcon={<img src={cancel} alt="삭제" />}
@@ -165,11 +192,25 @@ const AdsRegistSelf4 = ({
                         value={detailAddress}
                         onChange={(e) => setDetailAddress(e.target.value)}
                         autoComplete="street-address"
+                        rightIconMode={"clear"}
+                        rightIcon={<img src={cancel} alt="삭제" />}
                     />
+                </div>
+
+                <div className="mt-auto text-c2 text-text-danger flex gap-[4px]">
+                    <img src={info_red} alt="경고" className="w-[16px] h-[17px]" />
+                    <p >
+                        가게 이름과 주소는 실제 사업자 정보와 일치하지 않으면 가입이 제한될 수 있어요.
+
+                    </p>
                 </div>
             </div>
 
-            <div className="fixed bottom-0 left-0 right-0 bg-surface-default">
+            {/* 기존 하단 fixed 버튼 그대로 유지 */}
+            <div
+                ref={footerRef}
+                className="fixed bottom-0 left-0 right-0 bg-surface-default"
+            >
                 <SingleButton
                     onClick={submit}
                     disabled={loading || !isValid}
@@ -181,31 +222,6 @@ const AdsRegistSelf4 = ({
                     )}
                 </SingleButton>
             </div>
-
-
-            {/* 주소 검색 모달 */}
-            {isPostcodeOpen && (
-                <div
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
-                    onClick={() => setIsPostcodeOpen(false)}  // ← 오버레이 클릭 시 닫기
-                >
-                    <div
-                        className="bg-white w-[90vw] max-w-md h-[70vh] rounded-lg shadow-lg relative overflow-auto"
-                        style={{ WebkitOverflowScrolling: 'touch' }}
-                        onClick={(e) => e.stopPropagation()}
-                        role="dialog" aria-modal="true"
-                    >
-                        <button
-                            onClick={() => setIsPostcodeOpen(false)}
-                            className="absolute top-2 right-3 text-gray-500 hover:text-black"
-                        >
-                            닫기 ✕
-                        </button>
-                        <div ref={postcodeRef} className="w-full h-full p-2" />
-                    </div>
-                </div>
-            )}
-
         </div>
     );
 }

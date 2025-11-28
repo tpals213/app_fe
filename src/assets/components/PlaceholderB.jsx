@@ -30,6 +30,9 @@ const PlaceholderB = forwardRef(function PlaceholderB(
 
     /** 클릭 전용 모드일 때 외부 onClick */
     onClick,
+
+    /** 외부에서 blur 이벤트 받기 */
+    onBlur,
   },
   inputRef
 ) {
@@ -37,24 +40,24 @@ const PlaceholderB = forwardRef(function PlaceholderB(
 
   const safeValue = value ?? "";
   const length = safeValue.length;
-  const isEmpty = safeValue === "" || safeValue === null;
+  const isEmpty = safeValue === "";
 
-  const { status = "default", message = "" } = validation
-    ? validation(safeValue) || {}
-    : {};
+  const rawValidation = validation ? validation(safeValue) || {} : {};
+  const { status = "default", message = "" } = rawValidation;
 
-  const hasError = status === "error";
-  const hasMessage = !!message;
+  const effectiveStatus = focused ? "default" : status;
+  const effectiveMessage = focused ? "" : message;
+
+  const hasError = effectiveStatus === "error";
+  const hasMessage = !!effectiveMessage;
 
   const isDisplay = mode === "display";
   const isClick = mode === "click";
 
   /** 스타일 계산 */
-  const borderClass = hasError
-    ? "border-border-danger"
-    : focused
-      ? "border-border-primary"
-      : "border-border-default";
+  const borderClass = focused
+    ? "border-border-primary"
+    : "border-border-default";
 
   const containerBorderClass = isDisplay
     ? "border-border-default"
@@ -110,20 +113,7 @@ const PlaceholderB = forwardRef(function PlaceholderB(
 
   /** 메인 영역 렌더링: 모드별로 분기 */
   const renderMainContent = () => {
-    if (isDisplay) {
-      return (
-        <div
-          className={`
-            flex-1 text-b1 truncate
-            ${isEmpty ? "text-text-disabled" : "text-text-subtle"}
-          `}
-        >
-          {isEmpty ? placeholder : safeValue}
-        </div>
-      );
-    }
-
-    if (isClick) {
+    if (isDisplay || isClick) {
       return (
         <div
           className={`
@@ -143,7 +133,10 @@ const PlaceholderB = forwardRef(function PlaceholderB(
         value={safeValue}
         onChange={handleChange}
         onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
+        onBlur={(e) => {
+          setFocused(false);
+          onBlur?.(e);
+        }}
         placeholder={placeholder}
         required={required}
         className="
@@ -156,7 +149,7 @@ const PlaceholderB = forwardRef(function PlaceholderB(
   };
 
   return (
-    <div className="flex flex-col gap-[4px]">
+    <div className="flex flex-col gap-[8px]">
       {/* 1. 타이틀 영역 */}
       {showTitleArea && (
         <div className="flex items-center">
@@ -211,6 +204,9 @@ const PlaceholderB = forwardRef(function PlaceholderB(
         {showClearIcon && (
           <button
             type="button"
+            onMouseDown={(e) => {
+              e.preventDefault();
+            }}
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
@@ -223,18 +219,18 @@ const PlaceholderB = forwardRef(function PlaceholderB(
         )}
       </div>
 
-      {/* 3. 하단 캡션 / 카운터 */}
+      {/* 하단 캡션 / 카운터 */}
       {showBottomRow && (
-        <div className="flex items-center justify-between pt-[8px]">
-          <div
-            className={`flex items-center gap-[4px] text-c2 ${captionClass}`}
-          >
+        <div className="flex items-center justify-between">
+          {/* 왼쪽: 메시지 영역 */}
+          <div className={`flex items-center gap-[4px] text-c2 ${captionClass}`}>
             {hasMessage && hasError && (
               <img src={info_red} alt="info_red" />
             )}
-            {hasMessage && message}
+            {hasMessage && effectiveMessage}
           </div>
 
+          {/* 오른쪽: 카운터 */}
           {showCounter && typeof maxLength === "number" && (
             <div className={`text-c2 ${counterClass}`}>
               {length} / {maxLength}자 이내
