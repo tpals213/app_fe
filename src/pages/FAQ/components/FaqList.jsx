@@ -54,7 +54,7 @@ const FaqList = ({ faqList, setFaqList, type, storeBusinessNumber }) => {
     return (
         <div className="max-w-xl mx-auto">
             {/* 카테고리 필터 버튼 */}
-            <div className="flex flex-wrap justify-center gap-2 pb-6 pt-[24px]">
+            <div className="flex flex-wrap justify-center gap-2 py-[24px]">
                 {categories.map((cat) => (
                     <Chip
                         chip="b"
@@ -70,8 +70,10 @@ const FaqList = ({ faqList, setFaqList, type, storeBusinessNumber }) => {
                 ))}
             </div>
 
+            <div className='h-[18px] bg-surface-light-subtle'></div>
+
             {/* FAQ 목록 */}
-            <div className="">
+            <div className="pt-[24px]">
                 {filteredFaqs.length === 0 ? (
                     <div className="text-center text-gray-500 py-6">FAQ가 없습니다.</div>
                 ) : (

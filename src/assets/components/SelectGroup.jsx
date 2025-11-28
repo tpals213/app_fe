@@ -2,6 +2,7 @@
 import React from "react";
 import chevron from "../icons/Arrow/chevron.svg"
 import downTri from "../icons/Arrow/down_tri.svg"
+import upTri from "../icons/Arrow/up_tri.svg"
 
 const cx = (...c) => c.filter(Boolean).join(" ");
 
@@ -98,25 +99,64 @@ export function SelectCardWithSub({
 }
 
 export function SelectBoxB({
-  title,
-  rightIcon,
-  onClick,
-}) {
-  const mainTitle = title || "타이틀";
+  // 내용
+  value,                        // 선택된 값
+  placeholder = "텍스트를 입력해주세요",
+  title,                        // 예전 코드 호환용 (value 없을 때 fallback)
 
-  const iconNode = rightIcon ?? (
-    <img src={downTri} alt="" className="w-[24px] h-[24px]" />
-  );
+  // 아이콘 관련
+  isOpen = false,               // 열림/닫힘 상태
+  useToggleIcon = false,        // 🔹 true면 isOpen에 따라 up/down 아이콘 사용
+  rightIcon,                    // 직접 아이콘 지정 (null이면 아이콘 없음)
+
+  // 기타
+  onClick,
+  disabled = false,
+  className = "",
+}) {
+  const hasValue = value != null && String(value).trim() !== "";
+  const mainTitle = hasValue ? value : (title || placeholder);
+
+  // 아이콘 결정 로직
+  let iconNode = null;
+
+  if (rightIcon !== undefined) {
+    // 명시적으로 넘겨준 경우 (null이면 진짜로 없음)
+    iconNode = rightIcon;
+  } else if (useToggleIcon) {
+    // 토글 아이콘 모드
+    iconNode = (
+      <img
+        src={isOpen ? upTri : downTri}
+        alt=""
+        className="w-[24px] h-[24px]"
+      />
+    );
+  } else {
+    // 기본: 고정 ▼ 아이콘
+    iconNode = (
+      <img src={downTri} alt="" className="w-[24px] h-[24px]" />
+    );
+  }
 
   return (
     <button
       type="button"
       onClick={onClick}
-      className="w-full text-left p-[16px] rounded-[16px] bg-surface-light-white  border-border-default border-[1px]"
+      disabled={disabled}
+      className={
+        "w-full text-left p-[16px] rounded-[16px] bg-surface-light-white border-border-default border-[1px] " +
+        (disabled ? "opacity-40 cursor-not-allowed " : "") +
+        className
+      }
     >
       <div className="flex items-center justify-between">
-        {/* 왼쪽 텍스트 */}
-        <span className="text-b1 text-text-subtle">
+        <span
+          className={
+            "text-b1 " +
+            (hasValue ? "text-text-default" : "text-text-subtler")
+          }
+        >
           {mainTitle}
         </span>
         {iconNode}
