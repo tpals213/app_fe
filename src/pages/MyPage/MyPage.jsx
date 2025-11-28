@@ -82,7 +82,7 @@ const MyPage = ({ data }) => {
             }
         };
     }, [userId]);
-    
+
 
     useEffect(() => {
         const sendGenerateRequest = async () => {
@@ -307,7 +307,9 @@ const MyPage = ({ data }) => {
         navigate("/myInfo", { state: { info, roadName } });
     };
 
-
+    const moveCancelUser = () => {
+        navigate("/cancel/user", { state: { storeBusinessNumber } });
+    };
 
     // 회원탈퇴
     const handleDeleteUser = async () => {
@@ -382,26 +384,25 @@ const MyPage = ({ data }) => {
                 </div>
                 <div className="text-c2 text-text-subtler pt-[16px]">{loginLabel}으로 로그인</div>
             </div>
-            
+
             <div className="border-b pb-4 pt-[16px]">
                 <h2 className="text-t4 text-text-subtle pb-[16px]">내 가게 정보</h2>
                 <div className="w-full max-w-md rounded-[16px] border border-gray-200 bg-white px-[12px]">
                     {infoRows.map((item, idx) => (
                         <div
-                        key={item.label}
-                        className={`flex py-3 ${
-                            idx !== infoRows.length - 1 ? "border-b border-gray-200" : ""
-                        }`}
+                            key={item.label}
+                            className={`flex py-3 ${idx !== infoRows.length - 1 ? "border-b border-gray-200" : ""
+                                }`}
                         >
-                        {/* 왼쪽 라벨 */}
-                        <div className="w-28 shrink-0 text-sm text-gray-500">
-                            {item.label}
-                        </div>
+                            {/* 왼쪽 라벨 */}
+                            <div className="w-28 shrink-0 text-sm text-gray-500">
+                                {item.label}
+                            </div>
 
-                        {/* 오른쪽 값 (줄바꿈 허용) */}
-                        <div className="flex-1 text-sm text-gray-900 leading-relaxed">
-                            {item.value}
-                        </div>
+                            {/* 오른쪽 값 (줄바꿈 허용) */}
+                            <div className="flex-1 text-sm text-gray-900 leading-relaxed">
+                                {item.value}
+                            </div>
                         </div>
                     ))}
                 </div>
@@ -609,31 +610,31 @@ const MyPage = ({ data }) => {
                 </EmptyButton>
                 <span>・</span>
                 <EmptyButton
-                    onClick={() => handleDeleteUser(true)}
+                    onClick={moveCancelUser}
                 >
                     회원 탈퇴
                 </EmptyButton>
                 <Popup
-                        isOpen={logoutOpen}
-                        onClose={() => setLogoutOpen(false)}
-                        title="로그아웃하시겠습니까?"
-                        subtitle={
-                            "서비스 첫 화면으로 이동합니다."
-                        }
-                    
-                        renderButtons={
-                            <>
-                                <TwinColumn 
-                                    topType={"fill"}
-                                    topText={"네"}
-                                    onTop={handleLogout}
-                                    bottomType={"border"}
-                                    bottomText={"아니요"}
-                                    onBottom={() => setLogoutOpen(false)}
-                                />
-                            </>
-                        }
-                    />
+                    isOpen={logoutOpen}
+                    onClose={() => setLogoutOpen(false)}
+                    title="로그아웃하시겠습니까?"
+                    subtitle={
+                        "서비스 첫 화면으로 이동합니다."
+                    }
+
+                    renderButtons={
+                        <>
+                            <TwinColumn
+                                topType={"fill"}
+                                topText={"네"}
+                                onTop={handleLogout}
+                                bottomType={"border"}
+                                bottomText={"아니요"}
+                                onBottom={() => setLogoutOpen(false)}
+                            />
+                        </>
+                    }
+                />
             </div>
 
             {/* 로그아웃 */}
