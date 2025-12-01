@@ -7,12 +7,14 @@ import { HeaderIconL } from "../../assets/components/HeaderGroup";
 import left from "../../assets/icons/Arrow/left.svg";
 import { useFixedLayout } from "../../hooks/useFixedLayout";
 import info from "../../assets/icons/System/info.svg"
+import { openKakaoChannel } from "../../utils/kakao";
 
 export default function AdsCallCenter() {
   const navigate = useNavigate();
   const { headerRef, headerSpace } = useFixedLayout();
 
-  const handleKakao = () => window.open("https://pf.kakao.com/_hAfxmn", "_blank");
+  // const handleKakao = () => window.open("https://pf.kakao.com/_hAfxmn", "_blank");
+  const handleKakao = () => {openKakaoChannel();};
 
   const handleHome = () => {
     navigate("/ads/main", { state: { tab: "mypage" }});
