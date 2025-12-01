@@ -270,6 +270,12 @@ export default function ManualMarketingGallery() {
             placeholder="텍스트를 입력해주세요"
             maxLength={20}
           />
+          <Placeholder
+            size="large"
+            label="size가 large일때"
+            placeholder="설명을 입력해주세요"
+            maxLength={100}
+          />
           <hr/>
           <PlaceholderB            
             placeholder="텍스트를 입력해주세요"

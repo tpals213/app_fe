@@ -111,6 +111,7 @@ import HelpFaq from "./Help/HelpFaq/HelpFaq"
 import HelpNotice from "./Help/HelpNotice/HelpNotice";
 import HelpNoticeDetail from "./Help/HelpNotice/HelpNoticeDetail";
 import InquiryWrite from "./Support/InquiryWrite";
+import InquiryHistory from "./Support/InquiryHistory"
 import CallCenter from "./Support/CallCenter";
 
 import AdsInApp from "./Ads/components/AdsInApp";
@@ -151,6 +152,7 @@ const AdsModalPage = ({ type }) => {
     faqCreate: <AdsFaqCreate />,
 
     inquiry: <InquiryWrite />,
+    inquiryHistory: <InquiryHistory />,
     callcenter: <CallCenter />,
     
     policy: <AdsPolicy />,

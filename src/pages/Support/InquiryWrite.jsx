@@ -29,15 +29,18 @@ const MAX_FILES = 3;
 
 export default function AdsInquiryWrite() {
   const navigate = useNavigate();
-  const { headerRef, footerRef, headerSpace, bottomSpace } = useFixedLayout();
+  const { headerRef, headerSpace } = useFixedLayout();
+  const user_id = localStorage.getItem("user_id");
+  const store_business_number = localStorage.getItem("store_business_number");
 
   // 기본값은 로그인 정보/스토어 정보에서 가져오면 더 좋음
-  const [name, setName] = useState("");
+  const [name, ] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
 
   const [inquiryType, setInquiryType] = useState("");
   const [isTypeSheetOpen, setIsTypeSheetOpen] = useState(false);
+  const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [agree, setAgree] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
@@ -73,6 +76,10 @@ export default function AdsInquiryWrite() {
       alert("문의 종류를 선택해주세요.");
       return false;
     }
+    if (!title.trim()) {
+      alert("문의 제목을 입력해주세요.");
+      return false;
+    }
     if (!content.trim()) {
       alert("문의 내용을 입력해주세요.");
       return false;
@@ -97,22 +104,28 @@ export default function AdsInquiryWrite() {
     if (!validate()) return;
 
     const fd = new FormData();
+
+    // 선택 사항: 로그인된 유저 id가 있으면 같이 보내기
+    if (user_id) {
+      fd.append("user_id", user_id); // 백엔드: Optional[int] = Form(None)
+    }
+    
     fd.append("name", name.trim());
     fd.append("email", email.trim());
     fd.append("phone", phone.trim());
     fd.append("category", inquiryType);
+    fd.append("title", title.trim());
     fd.append("content", content.trim());
-    fd.append("consent_personal", "true");
-
-    // 뒤쪽 코드와 호환되게 file1~3으로 append
-    files.forEach((file, idx) => {
-      fd.append(`file${idx + 1}`, file);
-    });
+    fd.append("consent_personal", agree ? "1" : "0");
+    
+    if (files[0]) fd.append("file1", files[0]);
+    if (files[1]) fd.append("file2", files[1]);
+    if (files[2]) fd.append("file3", files[2]);
 
     try {
       setSubmitting(true);
       const res = await axios.post(`${API}/help/`, fd, {
-        headers: { "Content-Type": "multipart/form-data" },
+        // headers: { "Content-Type": "multipart/form-data" },
         timeout: 15000,
         validateStatus: () => true,
       });
@@ -138,6 +151,10 @@ export default function AdsInquiryWrite() {
     navigate("/ads/main", { state: { tab: "mypage" }});
   }
 
+  const goMyInquiry = () => {
+    navigate("/ads/inquiry/history", { state: { user_id, store_business_number }});
+  }
+
   return (
     <div className="flex flex-col h-dvh bg-surface-default">
       {/* 헤더 */}
@@ -151,12 +168,13 @@ export default function AdsInquiryWrite() {
       </div>
 
       {/* 상단 탭 (자주묻는질문 / 1:1문의 / 고객센터) */}
-      <div className="px-[16px]" style={{ paddingTop: headerSpace, paddingBottom: bottomSpace }}>        
+      <div className="px-[16px]" style={{ paddingTop: headerSpace }}>        
 
         {/* 스크롤 영역 */}
         <div className="flex-1 overflow-y-auto px-[16px] pb-[120px]">
-          <div className="flex flex-1 pt-[16px] pb-[24px]">
+          <div className="flex items-center justify-between pt-[16px] pb-[24px]">
             <h2 className="text-t2 text-text-subtle">1:1 문의</h2>
+            <button className="text-b2 text-text-subtle underline" onClick={goMyInquiry} >나의 문의 내역</button>
           </div>
 
           {/* 문의 종류 */}
@@ -216,10 +234,13 @@ export default function AdsInquiryWrite() {
             <PlaceholderB
               label="제목"
               placeholder="텍스트를 입력해주세요"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
               rightIconMode="static"
             />
             <Placeholder
               label=""
+              size="large"
               placeholder="문의 내용에 이메일, 주소, 휴대폰 번호 등 개인정보가 노출되지 않도록 주의해주세요."
               maxLength={100}
               value={content}
