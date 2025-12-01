@@ -8,6 +8,7 @@ const PlaceholderB = forwardRef(function PlaceholderB(
     /** 타이틀 영역 */
     label,
     labelIcon,
+    labelTooltip,
 
     /** 필수 여부 */
     required = false,
@@ -38,6 +39,7 @@ const PlaceholderB = forwardRef(function PlaceholderB(
   inputRef
 ) {
   const [focused, setFocused] = useState(false);
+  const [showLabelTooltip, setShowLabelTooltip] = useState(false);
 
   const safeValue = value ?? "";
   const length = safeValue.length;
@@ -148,25 +150,54 @@ const PlaceholderB = forwardRef(function PlaceholderB(
   };
 
   return (
-    <div className="flex flex-col gap-[8px]">
+    <div className="flex flex-col gap-[8px] relative">
       {/* 1. 타이틀 영역 */}
       {showTitleArea && (
         <div className="flex items-center">
           {label && (
             <span className="text-c2 text-text-subtler flex items-center gap-[2px]">
               <span>{label}</span>
-              {required && (
-                <span className="text-text-danger">*</span>
-              )}
+              {required && <span className="text-text-danger">*</span>}
             </span>
           )}
+
           {labelIcon && (
-            <span
-              className={`flex items-center justify-center ${label ? "ml-[4px]" : ""
-                }`}
+            <button
+              type="button"
+              onClick={() => setShowLabelTooltip((prev) => !prev)}
+              className={`relative flex items-center justify-center ${label ? "ml-[4px]" : ""}`}
             >
               {labelIcon}
-            </span>
+
+              {/* 툴팁 고정 */}
+              {labelTooltip && showLabelTooltip && (
+                <div className="absolute left-1/2 -translate-x-1/2 bottom-[calc(100%+4px)] flex flex-col items-center">
+                  {/* 말풍선 본체 */}
+                  <div
+                    className="
+                      text-center
+                      w-[268px]
+                      py-[4px] px-[8px]
+                      rounded-[8px]
+                      bg-[rgba(0,0,0,0.8)]
+                      text-text-inverse text-c3
+                      whitespace-pre-line
+                    "
+                  >
+                    {labelTooltip}
+                  </div>
+
+                  {/* 아래 삼각형(꼬리) */}
+                  <div
+                    className="
+                      w-0 h-0
+                      border-x-[7px] border-x-transparent
+                      border-t-[7px] border-t-[rgba(0,0,0,0.85)]
+                    "
+                  />
+                </div>
+              )}
+            </button>
           )}
         </div>
       )}

@@ -151,6 +151,7 @@ const AdsRegistSelf7 = ({ setStoreBusinessNumber, seed, goToStep, targetStep8 })
                             src={help}
                             alt="help"
                             className="w-[16px] h-[16px]" />}
+                        labelTooltip={"AI가 이미지를 더 구체적으로 생성하기 위해 필요해요. \n 주요 판매상품 1개만 작성해주세요."}
                         maxLength={20}
                         showCounter
                         required
