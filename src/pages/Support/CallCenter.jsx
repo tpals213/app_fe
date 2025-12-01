@@ -13,8 +13,7 @@ export default function AdsCallCenter() {
   const navigate = useNavigate();
   const { headerRef, headerSpace } = useFixedLayout();
 
-  // const handleKakao = () => window.open("https://pf.kakao.com/_hAfxmn", "_blank");
-  const handleKakao = () => {openKakaoChannel();};
+  const handleKakao = () => window.open("https://pf.kakao.com/_hAfxmn", "_blank");  
 
   const handleHome = () => {
     navigate("/ads/main", { state: { tab: "mypage" }});
