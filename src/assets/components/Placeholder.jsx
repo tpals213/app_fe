@@ -122,7 +122,12 @@ export default function Placeholder({
       </div>
 
       {/* 하단: large 는 전체 삭제/경고 토글 + 카운터, small 는 카운터만 */}
-      <div className="flex items-center justify-between">
+      <div
+        className={`
+          flex items-center w-full
+          ${isLarge ? "justify-between" : "justify-end"}
+        `}
+      >
         {isLarge && (
           overflow ? (
             // ✅ maxLength 넘게 치려고 했을 때 경고 텍스트
