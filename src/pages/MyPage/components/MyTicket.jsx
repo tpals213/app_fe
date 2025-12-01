@@ -128,8 +128,8 @@ const MyTicket = () => {
 
             const payload = res.data ?? [];
             const all = Array.isArray(payload)
-            ? payload
-            : (Array.isArray(payload.all) ? payload.all : []);
+                ? payload
+                : (Array.isArray(payload.all) ? payload.all : []);
 
             setPaymentList(all);
         } catch (err) {
@@ -176,12 +176,10 @@ const MyTicket = () => {
     // 상품 → 인앱 productId 매핑 (필요하면 여기만 수정)
     function mapPlanToProductId(plan) {
         const t = String(plan.planType || "").toLowerCase();
-        const c = plan.billingCycle; // "없음"
+        const c = plan.ticket_id;
 
         const table = {
-            basic: { 없음: "wm_basic_n" },
-            basic: { 없음: "wm_standard_n" },
-            basic: { 없음: "wm_premium_n" },
+            basic: { 18: "wm_basic_n", 19: "wm_standard_n", 20: "wm_premium_n" },
         };
 
         const productId = table[t]?.[c];
@@ -238,7 +236,7 @@ const MyTicket = () => {
                 } else {
                     alert(
                         "서버 검증 실패: " +
-                            (res.data?.message || "알 수 없는 오류입니다.")
+                        (res.data?.message || "알 수 없는 오류입니다.")
                     );
                 }
             } catch (err) {
@@ -269,11 +267,11 @@ const MyTicket = () => {
         const now = new Date();
 
         const planType = String(selectedPlan.TICKET_TYPE || "").toLowerCase();
-        const billingCycle = "없음";
+        const ticket_id = selectedPlan.TICKET_ID;
 
         let productId;
         try {
-            productId = mapPlanToProductId({ planType, billingCycle });
+            productId = mapPlanToProductId({ planType, ticket_id });
         } catch (e) {
             console.error(e);
             alert("인앱 상품 ID 매핑에 실패했습니다. (관리자에게 문의)");
@@ -283,12 +281,12 @@ const MyTicket = () => {
         // 서버에 보낼 원본 payload 저장
         lastPurchasePayloadRef.current = {
             user_id,
-            ticket_id: selectedPlan.TICKET_ID,
+            ticket_id,
             payment_method: "app",
             payment_date: now.toISOString(),
             qty: 1,
             type: "one_time",
-            billing_cycle: billingCycle,
+            billing_cycle: "없음",
             plan_type: planType,
             product_id: productId,
         };
@@ -303,6 +301,7 @@ const MyTicket = () => {
             type: "START_ONE_TIME_PURCHASE",
             payload: { product_id: productId },
         });
+        console.log(productId)
 
         try {
             const info = await requestIapInfoSimple(10000);
@@ -332,11 +331,10 @@ const MyTicket = () => {
                         onClick={() => setActiveTab("token")}
                         className={`
                             relative flex-1 pb-[10px] text-t4 text-center
-                        ${
-                            activeTab === "token"
+                        ${activeTab === "token"
                                 ? "text-text-primary"
                                 : "text-text-subtle"
-                        }
+                            }
                         `}
                     >
                         토큰 구매
@@ -350,17 +348,16 @@ const MyTicket = () => {
                         onClick={() => setActiveTab("history")}
                         className={`
                             relative flex-1 pb-[10px] text-t4 text-center
-                        ${
-                            activeTab === "history"
+                        ${activeTab === "history"
                                 ? "text-text-primary"
                                 : "text-text-subtle"
-                        }
+                            }
                         `}
                     >
                         결제 내역
                         {activeTab === "history" && (
                             <span className="absolute bottom-0 left-0 w-full border-[1px] border-border-primary" />
-                         )}
+                        )}
                     </button>
                 </div>
             </div>
@@ -464,10 +461,10 @@ const MyTicket = () => {
                                         <p>
                                             {appMsg
                                                 ? JSON.stringify(
-                                                      appMsg,
-                                                      null,
-                                                      2
-                                                  )
+                                                    appMsg,
+                                                    null,
+                                                    2
+                                                )
                                                 : "appMsg 없음"}
                                         </p>
                                         {stateMsg && (
@@ -515,17 +512,16 @@ const MyTicket = () => {
                                 onClick={onPurchase}
                                 disabled={isPurchasing || !selectedPlan}
                                 className={`h-12 w-full rounded-xl text-sm font-semibold text-white
-                            ${
-                                isPurchasing || !selectedPlan
-                                    ? "bg-[#CED3E0] opacity-70"
-                                    : "bg-[#5950FF]"
-                            }`}
+                            ${isPurchasing || !selectedPlan
+                                        ? "bg-[#CED3E0] opacity-70"
+                                        : "bg-[#5950FF]"
+                                    }`}
                             >
                                 {isPurchasing
                                     ? "처리 중..."
                                     : selectedPlan
-                                    ? "구매하기"
-                                    : "상품을 선택해주세요"}
+                                        ? "구매하기"
+                                        : "상품을 선택해주세요"}
                             </button>
                         </div>
                     </>
