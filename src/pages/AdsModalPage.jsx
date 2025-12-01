@@ -2,8 +2,6 @@
 import React from "react";
 import { useParams } from "react-router-dom";
 
-import Admin from "./Admin/Admin"
-
 import Fee from "./Fee/Fee";
 import AdsStart from "./AdsLogin/AdsStart";
 import AdsLogin from "./AdsLogin/AdsLogin";
@@ -126,7 +124,6 @@ const AdsModalPage = ({ type }) => {
   const handleClose = () => window.close();
 
   const ComponentMap = {
-    admin: <Admin />,
     fee: <Fee />,
 
     inapp: <AdsInApp onClose={handleClose} />,
