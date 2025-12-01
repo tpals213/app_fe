@@ -13,12 +13,12 @@ const AdsRegistSelf6 = ({
     shop,
     registerTag,
     setRegisterTag,
+    setStoreBusinessNumber,
+    setStep8Shop,
     goToStep,
     targetStep8,
     targetStep4,
-    setStoreBusinessNumber,
 }) => {
-
     const [bsName, setBsName] = useState("");
     const [bsNum, setBsNum] = useState("");
     const [loading, setLoading] = useState(false);
@@ -27,6 +27,21 @@ const AdsRegistSelf6 = ({
 
     const enabled = !bsName || !bsNum || !registerTag
 
+    const formattedAddress = [
+        shop?.zonecode ? `(${shop.zonecode})` : null,
+        shop?.ROAD_NAME_ADDRESS || "",
+        shop?.FLOOR_INFO ? `${shop.FLOOR_INFO}층` : null,
+    ]
+        .filter(Boolean)
+        .join(" ");
+
+    const categoryText = [
+        shop?.LARGE_CATEGORY_NAME,
+        shop?.MEDIUM_CATEGORY_NAME,
+        shop?.SMALL_CATEGORY_NAME,
+    ]
+        .filter(Boolean)
+        .join(" > ");
 
     const onSubmit = async () => {
         // 입력 검증은 loading 세팅 전에
@@ -81,6 +96,14 @@ const AdsRegistSelf6 = ({
             // 성공
             if (res?.data === true || res?.data?.available === true) {
                 setStoreBusinessNumber(shop?.STORE_BUSINESS_NUMBER);
+                setStep8Shop({
+                    storeName: shop.STORE_NAME,
+                    address: formattedAddress,
+                    businessName: bsName,
+                    businessNumber: bsNum,
+                    category: categoryText,
+                    registerTag: registerTag
+                })
                 if (typeof targetStep8 === "number") goToStep(targetStep8);
                 return;
             }
@@ -128,7 +151,7 @@ const AdsRegistSelf6 = ({
                 <div className="pb-[36px]">
                     <ListCard
                         title={shop?.STORE_NAME}
-                        subtitle={`${shop?.ROAD_NAME_ADDRESS || ""} ${shop?.FLOOR_INFO ? shop.FLOOR_INFO + "층" : ""}`}
+                        subtitle={formattedAddress}
                     />
 
                     <div className="pt-[24px] space-y-[12px]">

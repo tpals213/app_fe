@@ -4,33 +4,21 @@ import { useNavigate } from "react-router-dom";
 
 import StepAnimator from "./components/detailComponents/StepAnimator";
 import TopBackButton from "./components/detailComponents/TopBackButton";
-// import useResumeRouter from "../../hooks/Regist/useResumeRouter";
 import useNativeAuthBridge from "../../hooks/Regist/useNativeAuthBridge";
 import { sendToApp, addAppMessageListener } from "../../bridges/appBridge";
 import useAuth from "../../hooks/Regist/useAuth";
-// import useStore1Verification from "../../hooks/Regist/useStep6Verification";
 
 import Step0 from "./components/AdsRegist0";
 import Step1 from "./components/AdsRegist1";
 import Step2 from "./components/AdsRegist2";
 import Step3 from "./components/AdsRegist3";
-// import Self0 from "./components/AdsRegistSelf0";
-// import Self1 from "./components/AdsRegistSelf1";
-// import Self2 from "./components/AdsRegistSelf2";
-// import Self3 from "./components/AdsRegistSelf3";
 import Step4 from "./components/AdsRegist4";
 import Step5 from "./components/AdsRegist5";
 import Step6 from "./components/AdsRegist6";
 import Step7 from "./components/AdsRegist7";
-import Store1 from "./components/AdsRegistStore1";
-// import Store2 from "./components/AdsRegistStore2";
-// import Store3 from "./components/AdsRegistStore3";
-// import Store4 from "./components/AdsRegistStore4";
-// import Step4 from "./components/AdsRegistStep4";
-// import Step8 from "./components/AdsRegistStep8";
-import Step9 from "./components/AdsRegistStep9";
+import Step8 from "./components/AdsRegist8";
 
-// const APPROVED_STEP_INDEX = 15;
+import Store1 from "./components/AdsRegistStore1";
 
 export default function AdsRegister() {
   const navigate = useNavigate();
@@ -45,6 +33,7 @@ export default function AdsRegister() {
   const [step6Shop, setStep6Shop] = useState(null);
   const [storeBusinessNumber, setStoreBusinessNumber] = useState("")
   const [step7Seed, setStep7Seed] = useState(null);   // {storeName, zonecode, roadAddress, detailAddress}
+  const [step8Shop, setStep8Shop] = useState(null);
 
   // 네이티브 브리지 훅 (콜백은 여기서 바인딩)
   // useNativeAuthBridge({ installationId });
@@ -156,6 +145,7 @@ export default function AdsRegister() {
         registerTag,
         setRegisterTag,
         setStoreBusinessNumber,
+        setStep8Shop,
         shop: step6Shop,
         targetStep4: null,
         targetStep8: null,
@@ -165,12 +155,19 @@ export default function AdsRegister() {
       Component: Step7,
       props: {
         setStoreBusinessNumber,
+        setStep8Shop,
         seed: step7Seed,
         // targetStep8: null,
       }
     },
     // { Component: Step8 },
-    { Component: Step9, props: { goToMain } },
+    {
+      Component: Step8,
+      props: {
+        goToMain,
+        shop: step8Shop,
+      }
+    },
   ];
 
   // 각 하위페이지의 index 조회
@@ -184,8 +181,8 @@ export default function AdsRegister() {
   steps[indexOf(Step5)].props.targetStep6 = indexOf(Step6);
   steps[indexOf(Step4)].props.targetStep7 = indexOf(Step7);
   steps[indexOf(Step5)].props.targetStep7 = indexOf(Step7);
-  // steps[indexOf(Step6)].props.targetStep8 = indexOf(Step8);
-  // steps[indexOf(Step7)].props.targetStep8 = indexOf(Step8); // step7의 prop인 targetStep8에 Step8의 idx 주입 => goToStep(indexOf(Step8))하는 것과 동일
+  steps[indexOf(Step6)].props.targetStep8 = indexOf(Step8);
+  steps[indexOf(Step7)].props.targetStep8 = indexOf(Step8); // step7의 prop인 targetStep8에 Step8의 idx 주입 => goToStep(indexOf(Step8))하는 것과 동일
   // steps[indexOf(Step6)].props.targetStep4 = indexOf(Step4);
   // steps[indexOf(Store1)].props.targetStore2 = indexOf(Store2);
   // 필요하다면 Self3로 점프시키는 타깃도 주입
@@ -205,8 +202,7 @@ export default function AdsRegister() {
       step5: indexOf(Step5),
       step6: indexOf(Step6),
       step7: indexOf(Step7),
-      // step8: indexOf(Step8),
-      step9: indexOf(Step9),
+      step8: indexOf(Step8),
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [step5Items, step6Shop, registerTag] // 실질적으로 steps는 재생성되지 않지만, 안전을 위해 최소 deps
@@ -234,27 +230,6 @@ export default function AdsRegister() {
   }, [aliasToIndex]);
 
 
-  // 로그인 상태 기반 자동 라우팅 (URL에 step이 없을 때만)
-  // useEffect(() => {
-  //   if (!loginStatus) return;
-  //   if (!didInitFromUrlRef.current) return; // URL 우선
-
-  //   const hasUrlStep = !!searchParams.get("step");
-  //   if (hasUrlStep) return;
-
-  //   if (loginStatus === "logout") {
-  //     setStepIndex(1);
-  //   } else if (loginStatus === "approved") {
-  //     setStepIndex(indexOf(Step2));
-  //   } else if (loginStatus === "store_ok") {
-  //     setStepIndex(indexOf(Step8));
-  //   } else if (loginStatus === "active") {
-  //     navigate("/ads/main", { replace: true, state: { storeBusinessNumber } });
-  //   }
-  //   // eslint-disable-next-line react-hooks/exhaustive-deps
-  // }, [loginStatus, navigate, storeBusinessNumber]);
-
-
   if (booting) return <div className="h-screen flex items-center justify-center">로딩…</div>;
 
   // 렌더 가드: stepIndex를 안전 범위로 클램핑해서 사용
@@ -278,7 +253,7 @@ export default function AdsRegister() {
             setStepIndex(indexOf(Step3));
           } else if (steps[stepIndex].Component === Step7) {
             setStepIndex(indexOf(Step4))
-          } else if (steps[stepIndex].Component === Step9) {
+          } else if (steps[stepIndex].Component === Step8) {
             setStepIndex(indexOf(Step4))
           } else {
             setStepIndex((prev) => Math.max(prev - 1, 0));

@@ -12,7 +12,7 @@ import help from "../../../assets/icons/System/help.svg"
 import { SingleButton } from "../../../assets/components/ButtonGroup";
 
 
-const AdsRegistSelf7 = ({ setStoreBusinessNumber, seed, goToStep, targetStep8 }) => {
+const AdsRegistSelf7 = ({ setStoreBusinessNumber, seed, goToStep, setStep8Shop, targetStep8 }) => {
     // const navigate = useNavigate();
     const [storeName] = useState(seed.storeName);
     const [registerTag, setRegisterTag] = useState("")
@@ -22,6 +22,7 @@ const AdsRegistSelf7 = ({ setStoreBusinessNumber, seed, goToStep, targetStep8 })
     const [loading, setLoading] = useState(false);
     const [bsName, setBsName] = useState("");
     const [bsNum, setBsNum] = useState("");
+    const [category, setCategory] = useState("");
 
     const enabled = !bsName || !bsNum
 
@@ -70,6 +71,14 @@ const AdsRegistSelf7 = ({ setStoreBusinessNumber, seed, goToStep, targetStep8 })
             if (res?.data.success === true) {
                 // 성공 → Step4로
                 setStoreBusinessNumber(res.data.store_business_number)
+                setStep8Shop({
+                    storeName: storeName,
+                    address: fullAddress,
+                    businessName: bsName,
+                    businessNumber: bsNum,
+                    category,
+                    registerTag: registerTag
+                })
                 // sns 입력 창으로 이동
                 goToStep(targetStep8);
                 // navigate("/ads/register?step=7", { replace: true });
@@ -143,6 +152,7 @@ const AdsRegistSelf7 = ({ setStoreBusinessNumber, seed, goToStep, targetStep8 })
                         detailCategory={detailCategory}
                         setDetailCategory={setDetailCategory}
                         detailCategories={detailCategories}
+                        setCategory={setCategory}
                     />
 
                     <PlaceholderB

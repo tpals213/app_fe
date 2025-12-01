@@ -4,7 +4,7 @@ import checked from "../icons/Button/radio_checked.svg";
 import unchecked from "../icons/Button/radio_unchecked.svg";
 
 export default function ListCard({
-  mode = "default",
+  mode = "default",          // "default" | "select" | "disabled"
   icon = null,
   title,
   subtitle,
@@ -15,11 +15,12 @@ export default function ListCard({
   const [innerSelected, setInnerSelected] = useState(false);
 
   const isSelectable = mode === "select";
+  const isDisabled = mode === "disabled";
 
   const selected = selectedProp ?? innerSelected;
 
   const handleClick = () => {
-    if (!isSelectable) return;
+    if (!isSelectable || isDisabled) return;
 
     const next = !selected;
 
@@ -34,12 +35,14 @@ export default function ListCard({
   const baseStyle =
     "w-full flex items-start rounded-[16px] p-[16px] border-[1px] transition-colors";
 
-  const stateStyle =
-    !isSelectable || !selected
+  const stateStyle = isDisabled
+    ? "bg-surface-light-subtle border-border-subtle"
+    : !isSelectable || !selected
       ? "bg-surface-light-white-layered border-border-default"
       : "bg-surface-light-primary-light border-border-primary";
 
-  const clickable = isSelectable ? "cursor-pointer" : "cursor-default";
+  const clickable = isSelectable && !isDisabled ? "cursor-pointer" : "cursor-default";
+
   const titleClass = `${selected ? "text-t4" : "text-b1"} text-text-default`;
 
   const leadingIcon = isSelectable ? (
@@ -56,14 +59,11 @@ export default function ListCard({
     <button
       type="button"
       onClick={handleClick}
+      disabled={isDisabled}
       className={`${baseStyle} ${stateStyle} ${clickable} ${className}`}
     >
       {/* 왼쪽 아이콘 */}
-      {leadingIcon && (
-        <div className="pr-[16px]">
-          {leadingIcon}
-        </div>
-      )}
+      {leadingIcon && <div className="pr-[16px]">{leadingIcon}</div>}
 
       {/* 텍스트 */}
       <div className="flex flex-col text-left flex-1">

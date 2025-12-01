@@ -9,7 +9,7 @@ const AdsRegistSelf5 = ({ items, seed, goToStep, setStep6Shop, targetStep6, targ
     const [selectedShop, setSelectedShop] = useState(null);
     const enabled = selectedShop !== null && items.length > 0;
     const { bottomSpace, footerRef } = useFixedLayout();
-
+    const zonecode = seed.zonecode
 
     return (
         <div className="flex flex-col h-full">
@@ -31,7 +31,7 @@ const AdsRegistSelf5 = ({ items, seed, goToStep, setStep6Shop, targetStep6, targ
                             items.map((r, idx) => (
                                 <ListCard
                                     title={r.STORE_NAME}
-                                    subtitle={[`(${seed.zonecode})`, r.ROAD_NAME_ADDRESS, r.FLOOR_INFO && `${r.FLOOR_INFO}층`].filter(Boolean).join(' ')}
+                                    subtitle={[`(${zonecode})`, r.ROAD_NAME_ADDRESS, r.FLOOR_INFO && `${r.FLOOR_INFO}층`].filter(Boolean).join(' ')}
                                     mode="select"
                                     selected={selectedShop === idx}
                                     onSelect={() => setSelectedShop(prev => (prev === idx ? null : idx))}
@@ -73,7 +73,7 @@ const AdsRegistSelf5 = ({ items, seed, goToStep, setStep6Shop, targetStep6, targ
                     onClick={() => {
                         if (!enabled) return;
                         const picked = items[selectedShop];
-                        setStep6Shop(picked);
+                        setStep6Shop({...picked, zonecode});
                         goToStep(targetStep6);
                     }}
                     disabled={!enabled}
