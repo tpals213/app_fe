@@ -20,14 +20,14 @@ import Step3 from "./components/AdsRegist3";
 // import Self3 from "./components/AdsRegistSelf3";
 import Step4 from "./components/AdsRegist4";
 import Step5 from "./components/AdsRegist5";
-import Self6 from "./components/AdsRegistSelf6";
-import Step7 from "./components/AdsRegistSelf7";
+import Step6 from "./components/AdsRegist6";
+import Step7 from "./components/AdsRegist7";
 import Store1 from "./components/AdsRegistStore1";
 // import Store2 from "./components/AdsRegistStore2";
 // import Store3 from "./components/AdsRegistStore3";
 // import Store4 from "./components/AdsRegistStore4";
 // import Step4 from "./components/AdsRegistStep4";
-import Step8 from "./components/AdsRegistStep8";
+// import Step8 from "./components/AdsRegistStep8";
 import Step9 from "./components/AdsRegistStep9";
 
 // const APPROVED_STEP_INDEX = 15;
@@ -37,19 +37,14 @@ export default function AdsRegister() {
 
   const { session, isAuthed, loading, error } = useAuth();
 
-  // const [stepIndex, setStepIndex] = useState(0);
   const [registerTag, setRegisterTag] = useState("");
   const [booting, setBooting] = useState(true);
-  // const [loginStatus, setLoginStatus] = useState(null);
-
   const [installationId, setInstallationId] = useState("");
   const [, setIsNextEnabled] = useState(false);
-  // const [initInfo, setInitInfo] = useState({});
   const [step5Items, setStep5Items] = useState([]);     // [{STORE_NAME, ROAD_NAME, ...}, ...]
   const [step6Shop, setStep6Shop] = useState(null);
   const [storeBusinessNumber, setStoreBusinessNumber] = useState("")
   const [step7Seed, setStep7Seed] = useState(null);   // {storeName, zonecode, roadAddress, detailAddress}
-  // const [ocrResult, setOcrResult] = useState(null);
 
   // 네이티브 브리지 훅 (콜백은 여기서 바인딩)
   // useNativeAuthBridge({ installationId });
@@ -71,9 +66,6 @@ export default function AdsRegister() {
     // 1) 먼저 리스너 붙임 
     const off = addAppMessageListener((msg) => {
       if (msg?.type === 'PUSH_TOKEN' || (msg?.type === 'PERMISSION_STATUS' && msg?.payload?.token)) {
-        // const t = msg.payload?.token || "";
-        // const p = msg.payload || {};
-        // alert(JSON.stringify(p, null, 2));
         setInstallationId(msg.payload?.install_id || "");
 
       }
@@ -139,10 +131,6 @@ export default function AdsRegister() {
     },
     { Component: Step2, props: { setIsNextEnabled, targetStep4: null } },
     { Component: Step3, props: { targetStore1: null } },
-    // { Component: Self0 },
-    // { Component: Self1 },
-    // { Component: Self2, props: { initInfo } },
-    // { Component: Self3 },
     {
       Component: Step4,
       props: {
@@ -158,12 +146,12 @@ export default function AdsRegister() {
         items: step5Items,
         seed: step7Seed,
         setStep6Shop,
-        targetSelf6: null,
+        targetStep6: null,
         targetStep7: null,
       },
     },
     {
-      Component: Self6,
+      Component: Step6,
       props: {
         registerTag,
         setRegisterTag,
@@ -178,22 +166,10 @@ export default function AdsRegister() {
       props: {
         setStoreBusinessNumber,
         seed: step7Seed,
-        targetStep8: null,
+        // targetStep8: null,
       }
     },
-    // {
-    //   Component: Store1,
-    //   props: {
-    //     ...storeInfo, // inputRef, file, previewUrl, error, uploading, verified, progress, verificationStatus, bsName, setBsName, bsNum, setBsNum, onFileInputChange, onDrop, onDragOver, onClearFile, onUpload, openPicker, canGoNext
-    //     setOcrResult,
-    //     targetStore2: null,
-    //   }
-    // },
-    // { Component: Store2, props: { ...storeInfo, ocrResult } },
-    // { Component: Store3 },
-    // { Component: Store4, props: { registerTag, setRegisterTag } },
-    // { Component: Step4, props: { goToMain } },
-    { Component: Step8 },
+    // { Component: Step8 },
     { Component: Step9, props: { goToMain } },
   ];
 
@@ -205,12 +181,12 @@ export default function AdsRegister() {
   steps[indexOf(Step2)].props.targetStep4 = indexOf(Step4);
   // steps[indexOf(Step3)].props.targetStore1 = indexOf(Store1);
   steps[indexOf(Step4)].props.targetStep5 = indexOf(Step5);
-  steps[indexOf(Step5)].props.targetSelf6 = indexOf(Self6);
+  steps[indexOf(Step5)].props.targetStep6 = indexOf(Step6);
   steps[indexOf(Step4)].props.targetStep7 = indexOf(Step7);
   steps[indexOf(Step5)].props.targetStep7 = indexOf(Step7);
-  steps[indexOf(Self6)].props.targetStep8 = indexOf(Step8);
-  steps[indexOf(Step7)].props.targetStep8 = indexOf(Step8); // step7의 prop인 targetStep8에 Step8의 idx 주입 => goToStep(indexOf(Step8))하는 것과 동일
-  // steps[indexOf(Self6)].props.targetStep4 = indexOf(Step4);
+  // steps[indexOf(Step6)].props.targetStep8 = indexOf(Step8);
+  // steps[indexOf(Step7)].props.targetStep8 = indexOf(Step8); // step7의 prop인 targetStep8에 Step8의 idx 주입 => goToStep(indexOf(Step8))하는 것과 동일
+  // steps[indexOf(Step6)].props.targetStep4 = indexOf(Step4);
   // steps[indexOf(Store1)].props.targetStore2 = indexOf(Store2);
   // 필요하다면 Self3로 점프시키는 타깃도 주입
   // 예) Step2 → Self3로 보내고 싶다면:
@@ -227,47 +203,15 @@ export default function AdsRegister() {
       step3: indexOf(Step3),
       step4: indexOf(Step4),
       step5: indexOf(Step5),
-      self6: indexOf(Self6),
+      step6: indexOf(Step6),
       step7: indexOf(Step7),
-      step8: indexOf(Step8),
+      // step8: indexOf(Step8),
       step9: indexOf(Step9),
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [step5Items, step6Shop, registerTag] // 실질적으로 steps는 재생성되지 않지만, 안전을 위해 최소 deps
   );
 
-  // 외부 링크: /ads/register?step=... 파라미터를 "초기 1회"만 반영
-  // const didInitFromUrlRef = useRef(false);
-  // useEffect(() => {
-  //   if (didInitFromUrlRef.current) return;
-  //   const raw = searchParams.get("step"); // "1" | "self4" | null
-  //   if (!raw) {
-  //     didInitFromUrlRef.current = true;
-  //     return;
-  //   }
-
-  //   const toIndex = (v) => {
-  //     if (/^\d+$/.test(v)) return Number(v);
-  //     const key = String(v).toLowerCase();
-  //     const idx = aliasToIndex[key];
-  //     return Number.isInteger(idx) ? idx : null;
-  //   };
-
-  //   const idx = toIndex(raw);
-  //   if (Number.isInteger(idx)) {
-  //     const safe = Math.max(0, Math.min(idx, steps.length - 1));
-  //     setStepIndex(safe);
-  //   }
-  //   didInitFromUrlRef.current = true;
-  //   // eslint-disable-next-line react-hooks/exhaustive-deps
-  // }, []);
-
-  // 내부에서 stepIndex가 바뀌면 URL의 ?step=동기화 (다른 쿼리 보존)
-  // useEffect(() => {
-  //   const next = new URLSearchParams(searchParams);
-  //   next.set("step", String(stepIndex));
-  //   setSearchParams(next, { replace: true });
-  // }, [stepIndex, searchParams, setSearchParams]);
   useEffect(() => {
     const curr = new URLSearchParams(window.location.search).get('step');
     const currStr = curr == null ? null : String(curr);
@@ -334,7 +278,7 @@ export default function AdsRegister() {
             setStepIndex(indexOf(Step3));
           } else if (steps[stepIndex].Component === Step7) {
             setStepIndex(indexOf(Step4))
-          } else if (steps[stepIndex].Component === Step8) {
+          } else if (steps[stepIndex].Component === Step9) {
             setStepIndex(indexOf(Step4))
           } else {
             setStepIndex((prev) => Math.max(prev - 1, 0));

@@ -5,7 +5,7 @@ import ListCard from "../../../assets/components/ListCard"
 import info_red from "../../../assets/icons/warning/info_red.svg";
 import { SingleButton } from "../../../assets/components/ButtonGroup";
 
-const AdsRegistSelf5 = ({ items, seed, goToStep, setStep6Shop, targetSelf6, targetStep7 }) => {
+const AdsRegistSelf5 = ({ items, seed, goToStep, setStep6Shop, targetStep6, targetStep7 }) => {
     const [selectedShop, setSelectedShop] = useState(null);
     const enabled = selectedShop !== null && items.length > 0;
     const { bottomSpace, footerRef } = useFixedLayout();
@@ -74,7 +74,7 @@ const AdsRegistSelf5 = ({ items, seed, goToStep, setStep6Shop, targetSelf6, targ
                         if (!enabled) return;
                         const picked = items[selectedShop];
                         setStep6Shop(picked);
-                        goToStep(targetSelf6);
+                        goToStep(targetStep6);
                     }}
                     disabled={!enabled}
                 >
