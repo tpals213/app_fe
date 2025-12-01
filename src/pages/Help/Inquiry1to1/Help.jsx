@@ -93,6 +93,7 @@ const Help = () => {
     const [phone2, setPhone2] = useState("");
     const [phone3, setPhone3] = useState("");
     const [inquiryType, setInquiryType] = useState("제품 일반문의");
+    const [title, setTitle]  = useState("")
     const [content, setContent] = useState("");
     const [fileNames, setFileNames] = useState(["", "", ""]);
     const [submitting, setSubmitting] = useState(false);
@@ -196,8 +197,8 @@ const Help = () => {
         const phone = [phone1, phone2, phone3].filter(Boolean).join("-");
         if (phone) fd.append("phone", phone);
         fd.append("category", inquiryType);
+        fd.append("title", title)
         fd.append("content", content);
-        fd.append("consent_personal", "true");
 
         const f1 = document.getElementById("helpFile-0")?.files?.[0];
         const f2 = document.getElementById("helpFile-1")?.files?.[0];
@@ -424,6 +425,20 @@ const Help = () => {
                                     value={inquiryType}
                                     onChange={setInquiryType}
                                     options={INQUIRY_TYPES}
+                                />
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-12 gap-4 pt-4">
+                            <label className="col-span-12 md:col-span-2 flex items-center text-sm font-semibold text-gray-700">
+                                <span className="text-red-500 pr-1">*</span> 제목
+                            </label>
+                            <div className="col-span-12 md:col-span-10">
+                                <input
+                                    className="w-full h-11 px-4 border rounded-lg"
+                                    value={title}
+                                    onChange={(e) => setTitle(e.target.value)}
+                                    placeholder=""
                                 />
                             </div>
                         </div>
