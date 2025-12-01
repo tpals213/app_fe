@@ -21,19 +21,19 @@ function AppRoutes() {
   const state = location && typeof location.state === "object" ? location.state : null;
   const background = state && state.background ? state.background : null;
 
-  // ios 바디 스크롤 방지
-  useEffect(() => {
-    const platform = localStorage.getItem("platform");
+  // // ios 바디 스크롤 방지
+  // useEffect(() => {
+  //   const platform = localStorage.getItem("platform");
 
-    if (platform === "ios") {
-      const prevOverflow = document.body.style.overflow;
-      document.body.style.overflow = "hidden";
+  //   if (platform === "ios") {
+  //     const prevOverflow = document.body.style.overflow;
+  //     document.body.style.overflow = "hidden";
 
-      return () => {
-        document.body.style.overflow = prevOverflow;
-      };
-    }
-  }, []);
+  //     return () => {
+  //       document.body.style.overflow = prevOverflow;
+  //     };
+  //   }
+  // }, []);
 
   return (
     <>
