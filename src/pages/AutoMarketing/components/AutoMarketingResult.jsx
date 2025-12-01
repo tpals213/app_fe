@@ -605,7 +605,7 @@ const AutoMarketingResult = () => {
     useStrictBackBlock(true);
 
     return (
-        <div className="h-dvh">
+        <div className="h-dvh flex flex-col">
             {/* <div className="flex justify-between items-center">
                 <button onClick={returnHome}>
                     <X className="w-6 h-6 text-gray-600" />
@@ -626,7 +626,7 @@ const AutoMarketingResult = () => {
             </div>
 
             <div
-                className="px-[16px]"
+                className="flex-1 px-[16px] overflow-y-auto"
                 style={{ paddingTop: headerSpace, paddingBottom: bottomSpace }}
             >
                 <div className="flex flex-col pt-[16px] gap-[8px]">
