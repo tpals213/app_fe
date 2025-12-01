@@ -68,6 +68,7 @@ export default function CmsInquiryDetail({ type = "admin" }) {
   const [answerText, setAnswerText] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
+  const [previewImage, setPreviewImage] = useState(null); // 확대해서 볼 이미지 URL
 
   const backToList = () => {
     // 목록 복귀 시 상태/스크롤 복원
@@ -195,27 +196,57 @@ export default function CmsInquiryDetail({ type = "admin" }) {
                           <th className="bg-gray-50 text-gray-500 font-medium text-left px-4 py-3 whitespace-nowrap border-r border-gray-200 align-top">첨부 파일</th>
                           <td className="px-4 py-3" colSpan={3}>
                             {item.attachments?.length ? (
-                              <div className="flex flex-wrap gap-x-4 gap-y-1">
+                              <div className="flex flex-wrap gap-3">
                                 {item.attachments.map((a, i) => {
-                                  const fixedUrl = a.url.replace("/app/uploads", "/uploads");
+                                  const rawUrl = a.url || "";
+
+                                  // 1) 절대 URL인지 확인 (예: 이미 https:// 로 저장된 경우)
+                                  const isAbsolute = /^https?:\/\//.test(rawUrl);
+
+                                  // 2) 기존에 /app/uploads 로 저장돼 있던 케이스 처리
+                                  let pathPart = rawUrl;
+                                  if (rawUrl.startsWith("/app/uploads/")) {
+                                    pathPart = rawUrl.replace("/app/uploads/", "");
+                                  }
+
+                                  // 3) 새 구조: DB에 "help/파일명" 이런 식으로 저장된 경우
+                                  //    → 앞의 슬래시는 제거
+                                  pathPart = pathPart.replace(/^\/+/, "");
+
+                                  // 4) 최종 표시용 URL 만들기
+                                  const UPLOAD_BASE =
+                                    process.env.REACT_APP_UPLOAD_PUBLIC_BASE_URL ||
+                                    "https://wizmarket.ai/uploads";
+
+                                  const fullUrl = isAbsolute
+                                    ? rawUrl
+                                    : `${UPLOAD_BASE}/${pathPart}`;
 
                                   return (
-                                    <a
+                                    <button
                                       key={i}
-                                      href={fixedUrl}
-                                      target="_blank"
-                                      rel="noreferrer noopener"
-                                      className="text-blue-600 hover:underline break-all"
+                                      type="button"
+                                      onClick={() => setPreviewImage(fullUrl)}
+                                      className="flex flex-col items-start gap-1"
                                     >
-                                      {a.filename}
-                                    </a>
+                                      {/* 썸네일 이미지 */}
+                                      <img
+                                        src={fullUrl}
+                                        alt={a.filename}
+                                        className="w-24 h-24 object-cover rounded-md border border-gray-200 bg-gray-50"
+                                      />
+                                      {/* 파일명 텍스트 */}
+                                      <span className="text-xs text-gray-600 break-all max-w-[100px] text-left">
+                                        {a.filename}
+                                      </span>
+                                    </button>
                                   );
                                 })}
-
                               </div>
                             ) : (
                               <span className="text-gray-400">첨부 없음</span>
                             )}
+
                           </td>
                         </tr>
                       </tbody>
@@ -310,6 +341,35 @@ export default function CmsInquiryDetail({ type = "admin" }) {
                   </div>
                 )}
               </section>
+
+              {previewImage && (
+                <div
+                  className="fixed inset-0 z-[9999] bg-black/60 flex items-center justify-center"
+                  onClick={() => setPreviewImage(null)} // 배경 클릭 시 닫기
+                >
+                  <div
+                    className="max-w-[90vw] max-h-[90vh] bg-black/0"
+                    onClick={(e) => e.stopPropagation()} // 이미지 클릭 시 배경 클릭 이벤트 막기
+                  >
+                    <img
+                      src={previewImage}
+                      alt="첨부 이미지 미리보기"
+                      className="max-w-full max-h-[80vh] rounded-lg shadow-2xl"
+                    />
+                    <div className="mt-3 text-center">
+                      <button
+                        type="button"
+                        onClick={() => setPreviewImage(null)}
+                        className="inline-flex items-center px-4 py-1.5 rounded-md bg-white text-sm text-gray-800 shadow hover:bg-gray-100"
+                      >
+                        닫기
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+
             </main>
           </div>
         </div>
