@@ -8,8 +8,8 @@ const AdsRegistStep9 = ({ goToMain, shop }) => {
     const { footerRef, bottomSpace } = useFixedLayout();
 
     const infoRows = [
-        { label: "대표자 이름", value: shop?.bussinessName || "ff" },
-        { label: "사업자등록번호", value: shop?.bussinessNumber || "" },
+        { label: "대표자 이름", value: shop?.businessName || "" },
+        { label: "사업자등록번호", value: shop?.businessNumber || "" },
         { label: "업종", value: shop?.category || "" },
         { label: "세부 업종", value: shop?.registerTag || "없음" },
     ];

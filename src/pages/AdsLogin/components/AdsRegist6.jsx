@@ -84,7 +84,7 @@ const AdsRegistSelf6 = ({
                 register_tag: registerTag,
                 store_business_number: shop?.STORE_BUSINESS_NUMBER,
                 road_name: shop?.ROAD_NAME_ADDRESS || "",
-                status: "store_ok",
+                status: "active",
             };
 
             const res = await axios.post(

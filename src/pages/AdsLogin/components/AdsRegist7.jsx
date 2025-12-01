@@ -59,7 +59,7 @@ const AdsRegistSelf7 = ({ setStoreBusinessNumber, seed, goToStep, setStep8Shop, 
                 large_category_code: mainCategory !== "0" ? mainCategory : null,
                 medium_category_code: subCategory !== "0" ? subCategory : null,
                 small_category_code: detailCategory !== "0" ? detailCategory : null,
-                status: "store_ok",
+                status: "active",
             };
 
             const res = await axios.post(
