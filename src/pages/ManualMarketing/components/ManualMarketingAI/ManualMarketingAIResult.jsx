@@ -591,7 +591,7 @@ const ManualMarketingAIResult = () => {
     useStrictBackBlock(true);
 
     return (
-        <div className="min-h-screen">
+        <div className="h-dvh">
             <div
                 ref={headerRef}
                 className="fixed top-0 left-0 right-0 z-10"

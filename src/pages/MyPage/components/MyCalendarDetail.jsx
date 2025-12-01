@@ -311,7 +311,7 @@ const MyCalendarDetail = () => {
   };
 
   return (
-    <div className="min-h-screen">
+    <div className="h-dvh">
       {/* 상단 헤더 */}
       <div ref={headerRef} className="fixed top-0 left-0 right-0 z-10">
         <HeaderIconL

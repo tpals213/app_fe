@@ -479,7 +479,7 @@ const MyTicket = () => {
     const fmt = (n) => (Number(n) || 0).toLocaleString();
 
     return (
-        <div className="bg-white min-h-screen px-3 pt-6">
+        <div className="bg-white h-dvh px-3 pt-6">
             <div className="flex items-center justify-start pb-2">
                 <div className="px-2">
                     <button onClick={navMyPage}><FiArrowLeft className="w-6 h-6 justify-center translate-y-1" /></button>

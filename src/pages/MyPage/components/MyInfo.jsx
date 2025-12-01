@@ -172,7 +172,7 @@ const MyInfo = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-surface-light-white">
+    <div className="h-dvh bg-surface-light-white">
       {/* 상단 헤더 */}
       {/* <div className="flex items-center justify-start pb-6">
         <div className="pr-4">

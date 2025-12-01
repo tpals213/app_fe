@@ -34,7 +34,7 @@ const ManualMarketingCameraUpload = () => {
     }
 
     return (
-        <div className="p-4 bg-white text-black min-h-screen">
+        <div className="p-4 bg-white text-black h-dvh">
             <div className="flex justify-between items-center pb-4">
                 <button onClick={returnHome}>✕</button>
             </div>

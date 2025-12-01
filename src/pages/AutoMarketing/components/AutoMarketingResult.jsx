@@ -605,7 +605,7 @@ const AutoMarketingResult = () => {
     useStrictBackBlock(true);
 
     return (
-        <div className="min-h-screen">
+        <div className="h-dvh">
             {/* <div className="flex justify-between items-center">
                 <button onClick={returnHome}>
                     <X className="w-6 h-6 text-gray-600" />

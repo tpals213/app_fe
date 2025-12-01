@@ -44,7 +44,7 @@ const MyRecord = () => {
     };
 
     return (
-        <div className="min-h-screen bg-white px-4 pt-6">
+        <div className="h-dvh bg-white px-4 pt-6">
             {/* 헤더 */}
             <div className="flex items-center space-x-2 pb-4">
                 <button onClick={goMypage}>

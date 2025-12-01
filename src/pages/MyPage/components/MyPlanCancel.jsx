@@ -189,7 +189,7 @@ const MyPlanCancel = () => {
 
     if (loading) {
         return (
-            <div className="bg-white min-h-screen px-3 pt-6">
+            <div className="bg-white h-dvh px-3 pt-6">
                 <div className="flex items-center justify-start pb-6">
                     <button onClick={navPlan} className="px-2"><FiArrowLeft className="w-6 h-6 translate-y-1" /></button>
                     <h1 className="text-xl font-bold">플랜 해지</h1>
@@ -200,7 +200,7 @@ const MyPlanCancel = () => {
     }
 
     return (
-        <div className="bg-white min-h-screen px-3 pt-6">
+        <div className="bg-white h-dvh px-3 pt-6">
             {/* 헤더 */}
             <div className="flex items-center justify-start pb-6">
                 <div className="px-2">
