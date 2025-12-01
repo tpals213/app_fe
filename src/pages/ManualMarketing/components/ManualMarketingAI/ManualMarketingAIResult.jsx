@@ -591,7 +591,7 @@ const ManualMarketingAIResult = () => {
     useStrictBackBlock(true);
 
     return (
-        <div className="h-dvh">
+        <div className="h-dvh flex flex-col">
             <div
                 ref={headerRef}
                 className="fixed top-0 left-0 right-0 z-10"
@@ -605,7 +605,7 @@ const ManualMarketingAIResult = () => {
             </div>
 
             <div
-                className="px-[16px]"
+                className="flex-1 px-[16px] overflow-y-auto"
                 style={{ paddingTop: headerSpace, paddingBottom: bottomSpace }}
             >
                 <div className="flex flex-col pt-[16px] gap-[8px]">

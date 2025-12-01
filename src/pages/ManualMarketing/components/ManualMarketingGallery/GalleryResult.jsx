@@ -569,7 +569,7 @@ const ManualMarketingCameraResult = () => {
 
 
     return (
-        <div className="h-dvh">
+        <div className="h-dvh flex flex-col">
             <div
                 ref={headerRef}
                 className="fixed top-0 left-0 right-0 z-10"
@@ -582,7 +582,7 @@ const ManualMarketingCameraResult = () => {
             </div>
 
             <div
-                className="px-[16px]"
+                className="flex-1 px-[16px] overflow-y-auto"
                 style={{ paddingTop: headerSpace, paddingBottom: bottomSpace }}
             >
                 <div className="pt-[16px]">
