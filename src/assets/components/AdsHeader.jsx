@@ -1,13 +1,11 @@
 // src/components/AdsHeader.jsx
 import React, { useState } from "react";
 import AdsAlarm from "./AdsAlarm";
-import AdsSideBar from "./AdsSideBar";
 import { useNavigate } from "react-router-dom";
 import Calender from "../../assets/icons/Header/calendar.svg";
 
 const AdsHeader = ({ data, tab }) => {
   const navigate = useNavigate();
-  const [isSidebarOpen, setSidebarOpen] = useState(false);
 
   const titleByTab = {
     home: data?.store_name || "",
@@ -81,17 +79,6 @@ const AdsHeader = ({ data, tab }) => {
         </div>
       </div>
 
-      <AdsSideBar
-        isOpen={isSidebarOpen}
-        onClose={() => setSidebarOpen(false)}
-        data={data}
-      />
-      {isSidebarOpen && (
-        <div
-          onClick={() => setSidebarOpen(false)}
-          className="fixed inset-0 bg-black/50 z-40"
-        />
-      )}
     </div>
   );
 };

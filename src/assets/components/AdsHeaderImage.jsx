@@ -3,14 +3,10 @@ import { Swiper, SwiperSlide } from "swiper/react";
 import "swiper/css";
 import "swiper/css/pagination";
 import { Pagination } from "swiper/modules";
-import AdsSideBar from "./AdsSideBar";
 import AI from "../image/icon/star_icon.png";
 import { useNavigate } from "react-router-dom";
-import AppManualBottomSheet from "./AppManualBottomSheet";
-import BottomSheet from "../../pages/AutoMarketing/components/detailComponents/BottomSheet/BottomSheet";
 import BannerFilter from "../image/main/banner_gr.png";
 import AdsHeaderCss from "../../styles/AdsHeader.css";
-import { tr } from "date-fns/locale";
 import { SplitRowHalf } from "../../assets/components/ButtonGroup"
 
 const AdsHeader = ({ imageList, data, tokenAll }) => {
