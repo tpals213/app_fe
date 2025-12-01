@@ -18,10 +18,10 @@ import Step3 from "./components/AdsRegist3";
 // import Self1 from "./components/AdsRegistSelf1";
 // import Self2 from "./components/AdsRegistSelf2";
 // import Self3 from "./components/AdsRegistSelf3";
-import Self4 from "./components/AdsRegist4";
-import Self5 from "./components/AdsRegistSelf5";
+import Step4 from "./components/AdsRegist4";
+import Step5 from "./components/AdsRegist5";
 import Self6 from "./components/AdsRegistSelf6";
-import Self7 from "./components/AdsRegistSelf7";
+import Step7 from "./components/AdsRegistSelf7";
 import Store1 from "./components/AdsRegistStore1";
 // import Store2 from "./components/AdsRegistStore2";
 // import Store3 from "./components/AdsRegistStore3";
@@ -48,7 +48,7 @@ export default function AdsRegister() {
   const [step5Items, setStep5Items] = useState([]);     // [{STORE_NAME, ROAD_NAME, ...}, ...]
   const [step6Shop, setStep6Shop] = useState(null);
   const [storeBusinessNumber, setStoreBusinessNumber] = useState("")
-  const [self7Seed, setSelf7Seed] = useState(null);   // {storeName, zonecode, roadAddress, detailAddress}
+  const [step7Seed, setStep7Seed] = useState(null);   // {storeName, zonecode, roadAddress, detailAddress}
   // const [ocrResult, setOcrResult] = useState(null);
 
   // 네이티브 브리지 훅 (콜백은 여기서 바인딩)
@@ -137,27 +137,29 @@ export default function AdsRegister() {
         error: { error }
       }
     },
-    { Component: Step2, props: { setIsNextEnabled, targetSelf4: null } },
+    { Component: Step2, props: { setIsNextEnabled, targetStep4: null } },
     { Component: Step3, props: { targetStore1: null } },
     // { Component: Self0 },
     // { Component: Self1 },
     // { Component: Self2, props: { initInfo } },
     // { Component: Self3 },
     {
-      Component: Self4,
+      Component: Step4,
       props: {
         setStep5Items,
-        setSelf7Seed,
-        targetSelf5: null,
-        targetSelf7: null
+        setStep7Seed,
+        targetStep5: null,
+        targetStep7: null
       },
     },
     {
-      Component: Self5,
+      Component: Step5,
       props: {
         items: step5Items,
+        seed: step7Seed,
         setStep6Shop,
         targetSelf6: null,
+        targetStep7: null,
       },
     },
     {
@@ -167,15 +169,15 @@ export default function AdsRegister() {
         setRegisterTag,
         setStoreBusinessNumber,
         shop: step6Shop,
-        targetSelf4: null,
+        targetStep4: null,
         targetStep8: null,
       }
     },
     {
-      Component: Self7,
+      Component: Step7,
       props: {
         setStoreBusinessNumber,
-        seed: self7Seed,
+        seed: step7Seed,
         targetStep8: null,
       }
     },
@@ -200,14 +202,15 @@ export default function AdsRegister() {
 
   // goToStep(target)의 target에 인덱스 주입
   // 각 step에서 다른 step들의 idx를 계산할 필요 없이 여기서 idx를 계산하여 이동을 시작할 페이지로 전달 (steps 선언 후에 안전하게 주입) 
-  steps[indexOf(Step2)].props.targetSelf4 = indexOf(Self4);
+  steps[indexOf(Step2)].props.targetStep4 = indexOf(Step4);
   // steps[indexOf(Step3)].props.targetStore1 = indexOf(Store1);
-  steps[indexOf(Self4)].props.targetSelf5 = indexOf(Self5);
-  steps[indexOf(Self5)].props.targetSelf6 = indexOf(Self6);
-  steps[indexOf(Self4)].props.targetSelf7 = indexOf(Self7);
+  steps[indexOf(Step4)].props.targetStep5 = indexOf(Step5);
+  steps[indexOf(Step5)].props.targetSelf6 = indexOf(Self6);
+  steps[indexOf(Step4)].props.targetStep7 = indexOf(Step7);
+  steps[indexOf(Step5)].props.targetStep7 = indexOf(Step7);
   steps[indexOf(Self6)].props.targetStep8 = indexOf(Step8);
-  steps[indexOf(Self7)].props.targetStep8 = indexOf(Step8); // self7의 prop인 targetStep8에 Step8의 idx 주입 => goToStep(indexOf(Step8))하는 것과 동일
-  // steps[indexOf(Self6)].props.targetSelf4 = indexOf(Self4);
+  steps[indexOf(Step7)].props.targetStep8 = indexOf(Step8); // step7의 prop인 targetStep8에 Step8의 idx 주입 => goToStep(indexOf(Step8))하는 것과 동일
+  // steps[indexOf(Self6)].props.targetStep4 = indexOf(Step4);
   // steps[indexOf(Store1)].props.targetStore2 = indexOf(Store2);
   // 필요하다면 Self3로 점프시키는 타깃도 주입
   // 예) Step2 → Self3로 보내고 싶다면:
@@ -222,10 +225,10 @@ export default function AdsRegister() {
       step1: indexOf(Step1),
       step2: indexOf(Step2),
       step3: indexOf(Step3),
-      self4: indexOf(Self4),
-      self5: indexOf(Self5),
+      step4: indexOf(Step4),
+      step5: indexOf(Step5),
       self6: indexOf(Self6),
-      self7: indexOf(Self7),
+      step7: indexOf(Step7),
       step8: indexOf(Step8),
       step9: indexOf(Step9),
     }),
@@ -329,10 +332,10 @@ export default function AdsRegister() {
         onClick={() => {
           if (steps[stepIndex].Component === Store1) {
             setStepIndex(indexOf(Step3));
-          } else if (steps[stepIndex].Component === Self7) {
-            setStepIndex(indexOf(Self4))
+          } else if (steps[stepIndex].Component === Step7) {
+            setStepIndex(indexOf(Step4))
           } else if (steps[stepIndex].Component === Step8) {
-            setStepIndex(indexOf(Self4))
+            setStepIndex(indexOf(Step4))
           } else {
             setStepIndex((prev) => Math.max(prev - 1, 0));
           }

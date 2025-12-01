@@ -1,5 +1,7 @@
 // src/assets/components/ListCard.jsx
 import React, { useState } from "react";
+import checked from "../icons/Button/radio_checked.svg";
+import unchecked from "../icons/Button/radio_unchecked.svg";
 
 export default function ListCard({
   mode = "default",
@@ -7,31 +9,48 @@ export default function ListCard({
   title,
   subtitle,
   className = "",
-  onChange,
+  onSelect,
+  selected: selectedProp,
 }) {
-  const [selected, setSelected] = useState(false);
+  const [innerSelected, setInnerSelected] = useState(false);
 
   const isSelectable = mode === "select";
 
+  const selected = selectedProp ?? innerSelected;
+
   const handleClick = () => {
     if (!isSelectable) return;
-    setSelected((prev) => {
-      const next = !prev;
-      if (typeof onChange === "function") onChange(next);
-      return next;
-    });
+
+    const next = !selected;
+
+    // 내부 상태는 외부 selected 안 넘길 때만 사용
+    if (selectedProp === undefined) {
+      setInnerSelected(next);
+    }
+
+    if (typeof onSelect === "function") onSelect(next);
   };
 
   const baseStyle =
-    "w-full flex items-center rounded-[16px] p-[16px] border-[1px] transition-colors";
+    "w-full flex items-start rounded-[16px] p-[16px] border-[1px] transition-colors";
 
-  const stateStyle = !isSelectable || !selected
-    ? "bg-surface-light-white-layered border-border-default"
-    : "bg-surface-light-primary-light border-border-primary";
+  const stateStyle =
+    !isSelectable || !selected
+      ? "bg-surface-light-white-layered border-border-default"
+      : "bg-surface-light-primary-light border-border-primary";
 
   const clickable = isSelectable ? "cursor-pointer" : "cursor-default";
-
   const titleClass = `${selected ? "text-t4" : "text-b1"} text-text-default`;
+
+  const leadingIcon = isSelectable ? (
+    <img
+      src={selected ? checked : unchecked}
+      alt={selected ? "선택" : "미선택"}
+      className="w-[24px] h-[24px]"
+    />
+  ) : (
+    icon
+  );
 
   return (
     <button
@@ -39,20 +58,16 @@ export default function ListCard({
       onClick={handleClick}
       className={`${baseStyle} ${stateStyle} ${clickable} ${className}`}
     >
-      {/* 아이콘  */}
-      {icon && (
-        <div className="mr-[12px] shrink-0">
-          {icon}
+      {/* 왼쪽 아이콘 */}
+      {leadingIcon && (
+        <div className="pr-[16px]">
+          {leadingIcon}
         </div>
       )}
 
-      {/* 텍스트 영역 */}
-      <div className="flex flex-col text-left">
-        {title && (
-          <span className={titleClass}>
-            {title}
-          </span>
-        )}
+      {/* 텍스트 */}
+      <div className="flex flex-col text-left flex-1">
+        {title && <span className={titleClass}>{title}</span>}
         {subtitle && (
           <span className="pt-[4px] text-c2 text-text-subtler">
             {subtitle}

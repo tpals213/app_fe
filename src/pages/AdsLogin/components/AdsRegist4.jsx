@@ -12,9 +12,9 @@ import { useFixedLayout } from "../../../hooks/useFixedLayout";
 const AdsRegistSelf4 = ({
     goToStep,
     setStep5Items,
-    setSelf7Seed,
-    targetSelf5,
-    targetSelf7,
+    setStep7Seed,
+    targetStep5,
+    targetStep7,
 }) => {
     const [storeName, setStoreName] = useState("");
     const [zonecode, setZonecode] = useState("");       // 우편번호
@@ -100,20 +100,22 @@ const AdsRegistSelf4 = ({
             );
             const result = res.data;
 
+            setStep7Seed({
+                storeName: storeName.trim(),
+                zonecode,
+                roadAddress,
+                detailAddress,
+            });
+
             // 분기 처리 : DB에 없으면 신규 매장 등록
             if (result !== null && Array.isArray(result) && result.length > 0) {
-                // ✅ 결과 있음 → step5로
+                // 결과 있음 → step5로
                 setStep5Items(result);
-                goToStep(targetSelf5);
+                goToStep(targetStep5);
             } else {
-                // ✅ 결과 없음(null 또는 빈 배열) → step7로
-                setSelf7Seed({
-                    storeName: storeName.trim(),
-                    zonecode,
-                    roadAddress,
-                    detailAddress,
-                });
-                goToStep(targetSelf7);
+                // 결과 없음(null 또는 빈 배열) → step7로
+
+                goToStep(targetStep7);
             }
         } catch (err) {
             console.error("Search error:", err);
@@ -200,8 +202,7 @@ const AdsRegistSelf4 = ({
                 <div className="mt-auto text-c2 text-text-danger flex gap-[4px]">
                     <img src={info_red} alt="경고" className="w-[16px] h-[17px]" />
                     <p >
-                        가게 이름과 주소는 실제 사업자 정보와 일치하지 않으면 가입이 제한될 수 있어요.
-
+                        본인과 관계 없는 사업장을 등록하는 경우 이용 제한과 법적 제재를 받을 수 있어요.
                     </p>
                 </div>
             </div>
