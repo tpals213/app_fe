@@ -7,9 +7,7 @@ import { Provider } from 'react-redux';
 import store from './stores';
 import LifecycleGuard from './features/LifecycleGuard';
 import { ToastProvider } from './assets/components/ToastGroup';
-import { initKakao } from './utils/kakao';
 
-initKakao();
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
