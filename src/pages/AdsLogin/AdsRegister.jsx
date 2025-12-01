@@ -3,6 +3,7 @@ import axios from "axios";
 import { useNavigate } from "react-router-dom";
 
 import StepAnimator from "./components/detailComponents/StepAnimator";
+import TopBackButton from "./components/detailComponents/TopBackButton";
 import useNativeAuthBridge from "../../hooks/Regist/useNativeAuthBridge";
 import { sendToApp, addAppMessageListener } from "../../bridges/appBridge";
 import useAuth from "../../hooks/Regist/useAuth";
@@ -257,8 +258,8 @@ export default function AdsRegister() {
               setStepIndex(indexOf(Step3));
             } else if (steps[stepIndex].Component === Step7) {
               setStepIndex(indexOf(Step4));
-            } else if (goToMain) {
-              setStepIndex(indexOf(Step4));
+            } else if (steps[stepIndex].Component === Step8) {
+              goToMain();
             } else {
               setStepIndex((prev) => Math.max(prev - 1, 0));
             }
