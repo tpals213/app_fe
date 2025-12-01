@@ -105,9 +105,16 @@ const ManualMarketingCameraLoading = () => {
 
       } catch (error) {
         console.error("요청 실패:", error);
-        alert("이미지 생성에 실패하였습니다.");
+
+        const msg =
+          error?.response?.data?.detail ||   // axios + 백엔드 detail
+          error?.message ||                  // JS Error 객체
+          JSON.stringify(error);             // 그 외 fallback
+
+        alert(`요청 실패: ${msg}`);
         navigate(-1);
       }
+
     };
 
     const tokenRun = async () => {
