@@ -16,6 +16,8 @@ import checkOff from "../../assets/icons/Select/check_unchecked.svg";
 
 const API = process.env.REACT_APP_FASTAPI_ADS_URL;
 
+const IMAGE_BASE = API?.replace(/\/back\/?$/, "") || "";
+
 const PERIOD_OPTIONS = [
   { value: "1m", label: "1개월" },
   { value: "3m", label: "3개월" },
@@ -178,6 +180,31 @@ export default function AdsInquiryHistory() {
                 item.status === "pending"
                   ? "답변 대기"
                   : "답변 완료";
+                
+              const attachments = [
+                item.attachment1,
+                item.attachment2,
+                item.attachment3,
+              ].filter(Boolean)
+
+              const getImageSrc = (rawPath) => {
+                if (!rawPath) return "";
+
+                // 절대 URL이면 그대로 사용
+                if (rawPath.startsWith("http")) return rawPath;
+
+                // 1) 백슬래시 → 슬래시
+                let path = rawPath.replace(/\\/g, "/");
+                path = path.replace(/^\.{1,2}\//, ""); // "../uploads/..." → "uploads/..."
+                path = path.replace(/^\.{1,2}\/?uploads/, "uploads"); // 안전하게 한 번 더
+                path = path.replace(/^\/?app\/uploads/, "uploads");
+                if (!path.startsWith("/")) {
+                  path = "/" + path;
+                }
+
+                // 최종 URL: https://wizmarket.ai + /uploads/...
+                return `${IMAGE_BASE}${path}`;
+              };
 
               return (
                 <div
@@ -220,28 +247,29 @@ export default function AdsInquiryHistory() {
 
                     
                       {isOpen && (
-                        <p className="text-c2 text-text-subtle leading-[1.5]">{item.content}</p>
+                        <>
+                          <p className="text-c2 text-text-subtler leading-[1.5]">{item.content}</p>
+                          {/* 첨부 이미지 (있을 때만) */}
+                          {attachments.length > 0 &&(
+                            <div className="flex pt-[8px] pb-[4px] gap-[8px]">
+                              {attachments.slice(0, 3).map((filePath, i) => (
+                                <div
+                                  key={i}
+                                  className="w-[90px] h-[90px] rounded-[16px] overflow-hidden border-[1px] border-border-default"
+                                >
+                                  <img
+                                    src={getImageSrc(filePath)}
+                                    alt={`첨부이미지 ${i + 1}`}
+                                    className="w-full h-full object-cover"
+                                  />
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </>
                       )}
                   </div>
 
-                  {/* 첨부 이미지 (있을 때만) */}
-                  {Array.isArray(item.images) &&
-                    item.images.length > 0 && (
-                      <div className="flex pt-[8px] pb-[4px] gap-[8px]">
-                        {item.images.slice(0, 3).map((src, i) => (
-                          <div
-                            key={i}
-                            className="w-[72px] h-[72px] rounded-[8px] overflow-hidden bg-[#F3F4F8]"
-                          >
-                            <img
-                              src={src}
-                              alt={`첨부이미지 ${i + 1}`}
-                              className="w-full h-full object-cover"
-                            />
-                          </div>
-                        ))}
-                      </div>
-                    )}
 
                   {/* 날짜 */}
                   <div className="pt-[8px]">
