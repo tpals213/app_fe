@@ -5,6 +5,7 @@ import useImageListStore from "../../../../stores/imageList";
 import BottomSheet from "../../../AutoMarketing/components/detailComponents/BottomSheet/BottomSheet";
 import { SplitRowQuarter } from "../../../../assets/components/ButtonGroup";
 import { Chip } from "../../../../assets/components/Chip";
+import { useFixedLayout } from "../../../../hooks/useFixedLayout";
 
 const styleOptions = [
   { key: "1", label: "3D 이미지" },
@@ -27,6 +28,8 @@ const AIStyleOptionSheet = ({
   onConfirm,
 }) => {
   const { getImageList } = useImageListStore();
+
+  const { footerRef, bottomSpace } = useFixedLayout();
 
   // 매장 번호 기준으로 이미지 리스트 가져오기
   const storeBusinessNumber =
@@ -170,60 +173,62 @@ const AIStyleOptionSheet = ({
       title="이미지 스타일"
       height="h-[95vh]"
     >
-      {/* 타이틀 */}
-      <h2 className="text-t2 text-text-default pb-[8px]">이미지 스타일</h2>
-      <h2 className="text-b1 text-text-subtler">
-        어떤 스타일로 변경하고 싶나요? (이미지 선택 1개)
-      </h2>
+      <div style={{ paddingBottom: bottomSpace }}>
+        {/* 타이틀 */}
+        <h2 className="text-t2 text-text-default pb-[8px]">이미지 스타일</h2>
+        <h2 className="text-b1 text-text-subtler">
+          어떤 스타일로 변경하고 싶나요? (이미지 선택 1개)
+        </h2>
 
-      {/* 스타일 Chip 리스트 */}
-      <div
-        ref={containerRef}
-        className="flex overflow-x-auto space-x-[8px] no-scrollbar cursor-grab active:cursor-grabbing py-[24px]"
-        onMouseDown={handleMouseDown}
-        onMouseLeave={handleMouseLeave}
-        onMouseUp={handleMouseUp}
-        onMouseMove={handleMouseMove}
-      >
-        {styleOptions.map((option) => {
-          const isSelected = String(selectedStyle) === String(option.key);
-          const isRecommended = RECO === String(option.key);
+        {/* 스타일 Chip 리스트 */}
+        <div
+          ref={containerRef}
+          className="flex overflow-x-auto space-x-[8px] no-scrollbar cursor-grab active:cursor-grabbing py-[24px]"
+          onMouseDown={handleMouseDown}
+          onMouseLeave={handleMouseLeave}
+          onMouseUp={handleMouseUp}
+          onMouseMove={handleMouseMove}
+        >
+          {styleOptions.map((option) => {
+            const isSelected = String(selectedStyle) === String(option.key);
+            const isRecommended = RECO === String(option.key);
 
-          return (
-            <div key={option.key} className="flex-shrink-0">
-              <Chip
-                onClick={() => handleSelectStyle(option.key)}
-                chip="a"
-                status={isSelected ? "selected" : "default"}
-                label={option.label}
-                allowBadge
-                badgeLabel={isRecommended ? "AI 추천" : undefined}
-              />
-            </div>
-          );
-        })}
-      </div>
+            return (
+              <div key={option.key} className="flex-shrink-0">
+                <Chip
+                  onClick={() => handleSelectStyle(option.key)}
+                  chip="a"
+                  status={isSelected ? "selected" : "default"}
+                  label={option.label}
+                  allowBadge
+                  badgeLabel={isRecommended ? "AI 추천" : undefined}
+                />
+              </div>
+            );
+          })}
+        </div>
 
-      {/* 이미지 리스트 */}
-      <div className="grid grid-cols-2 overflow-y-auto gap-[8px]">
-        {filteredImages.map((img, idx) => (
-          <img
-            key={idx}
-            src={img.path}
-            alt={`스타일 이미지 ${idx + 1}`}
-            onClick={() => handleSelectImage(img)}
-            className={
-              "rounded-[12px] w-full object-cover cursor-pointer border-2 transition " +
-              (selectedImage?.path === img.path
-                ? "border-border-primary"
-                : "border-transparent")
-            }
-          />
-        ))}
+        {/* 이미지 리스트 */}
+        <div className="grid grid-cols-2 overflow-y-auto gap-[8px]">
+          {filteredImages.map((img, idx) => (
+            <img
+              key={idx}
+              src={img.path}
+              alt={`스타일 이미지 ${idx + 1}`}
+              onClick={() => handleSelectImage(img)}
+              className={
+                "rounded-[12px] w-full object-cover cursor-pointer border-2 transition " +
+                (selectedImage?.path === img.path
+                  ? "border-border-primary"
+                  : "border-transparent")
+              }
+            />
+          ))}
+        </div>
       </div>
 
       {/* 하단 버튼 영역 */}
-      <div className="fixed bottom-0 left-0 right-0">
+      <div ref={footerRef} className="fixed bottom-0 left-0 right-0 z-10">
         <SplitRowQuarter
           leftText="닫기"
           onLeft={handleClose}
