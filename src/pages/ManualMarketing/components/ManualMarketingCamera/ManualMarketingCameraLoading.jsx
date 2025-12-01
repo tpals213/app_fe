@@ -104,16 +104,44 @@ const ManualMarketingCameraLoading = () => {
         }, remaining + 800)); // 0.8초 보여주고 이동
 
       } catch (error) {
-        console.error("요청 실패:", error);
+        console.error("요청 실패 (raw):", error);
+        console.log("config:", error.config);
+        console.log("response:", error.response);
+        console.log("code:", error.code);
 
-        const msg =
-          error?.response?.data?.detail ||   // axios + 백엔드 detail
-          error?.message ||                  // JS Error 객체
-          JSON.stringify(error);             // 그 외 fallback
+        const isAxios = !!error.isAxiosError;
 
-        alert(`요청 실패: ${msg}`);
+        let detail = "";
+
+        if (isAxios) {
+          const status = error.response?.status;
+          const url = error.config?.url;
+          const method = error.config?.method?.toUpperCase();
+          const backendDetail =
+            error.response?.data?.detail ||
+            error.response?.data?.message ||
+            error.response?.data?.error;
+
+          detail = [
+            status ? `status: ${status}` : null,
+            method && url ? `request: ${method} ${url}` : url ? `url: ${url}` : null,
+            backendDetail ? `backend: ${backendDetail}` : null,
+            error.code ? `code: ${error.code}` : null,
+          ]
+            .filter(Boolean)
+            .join("\n");
+        }
+
+        const fallback =
+          error?.message ||
+          JSON.stringify(error.toJSON?.() || error, null, 2);
+
+        const msg = detail || fallback;
+
+        alert(`요청 실패\n\n${msg}`);
         navigate(-1);
       }
+
 
     };
 
