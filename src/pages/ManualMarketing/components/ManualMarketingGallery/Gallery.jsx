@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect  } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import Step1 from "./Step1";
 import Step2 from "./Step2";
@@ -19,6 +19,22 @@ export default function Gallery() {
       baseState.imageDataUrl || baseState.imagePreview || null,
     imageUri: baseState.imageUri || null,
   });
+
+
+
+  // ✅ 여기가 핵심: 이미지 전달 여부 알러트로 확인
+  useEffect(() => {
+    const hasImage =
+      !!(imageState.imageFile || imageState.imagePreview || imageState.imageUri);
+
+    if (hasImage) {
+      alert("✅ 전달받은 이미지가 있습니다.");
+    } else {
+      alert("⚠️ 전달받은 이미지가 없습니다.");
+    }
+  }, [imageState.imageFile, imageState.imagePreview, imageState.imageUri]);
+  // 최초 1번만 보고 싶으면 [] 로 바꿔도 됨
+
 
   // Step2, 3: 옵션 값
   const userMenu = localStorage.getItem("customMenu")
