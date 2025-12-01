@@ -202,6 +202,9 @@ const MyPage = ({ data }) => {
     const handleCallcenter = () => {
         navigate('/ads/callcenter', { state: { storeBusinessNumber } });  // 목록 페이지로 이동
     };
+    const handleSettings = () => {
+        navigate('/setting')
+    }
 
     // const handleSettings = () => navigate("/settings");
     const handleTerms = () => navigate("/ads/policy", { state: { type: "terms" } });
@@ -235,7 +238,7 @@ const MyPage = ({ data }) => {
 
     const helpItems = [
         { label: "공지사항", onClick: handleToNoticeList },
-        // { label: "환경설정", onClick: handleSettings },   // 필요 시
+        { label: "환경설정", onClick: handleSettings },   // 필요 시
     ];
 
     const Section = ({ title, items }) => (

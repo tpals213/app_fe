@@ -6,15 +6,14 @@ import "./../../../styles/drag.css";
 import "../../../styles/templateFont.css"
 import AdsMarketingMenu from './detailComponents/AdsMarketingMenu';
 import AdsMainBottomSheet from './BottomSheet/AdsMainBottomSheet';
-import AdsHeaderImage from "../../../assets/components/AdsHeaderImage2"
+import AdsHeaderImage from "../../../assets/components/AdsHeaderImage"
 import { useNavigate } from "react-router-dom";
 import PortalModal from "./detailComponents/PortalModal"
 import AdsRecords from "./detailComponents/AdsRecords";
 
-const AdsHome = ({ appData, imageList, instaInfo, showSheet, setShowSheet }) => {
+const AdsHome = ({ appData, instaInfo, tokenAll, showSheet, setShowSheet }) => {
 
     const navigate = useNavigate();
-
     const [popupImage, setPopupImage] = useState(null);
 
     // 등록 해제용 ref
@@ -77,6 +76,7 @@ const AdsHome = ({ appData, imageList, instaInfo, showSheet, setShowSheet }) => 
                         <AdsHeaderImage
                             imageList={appData.image_list}
                             data={appData}
+                            tokenAll = {tokenAll}
                         />
 
                         {popupImage && (
@@ -123,7 +123,7 @@ const AdsHome = ({ appData, imageList, instaInfo, showSheet, setShowSheet }) => 
                         )}
 
                         <div className="w-full p-2">
-                            <AdsMarketingMenu data={appData} />
+                            <AdsMarketingMenu data={appData} tokenAll = {tokenAll}/>
                         </div>
 
                         {/* 최근 7일 업로드 이미지 */}

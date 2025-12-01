@@ -5,7 +5,7 @@ import AdsSideBar from "./AdsSideBar";
 import { useNavigate } from "react-router-dom";
 import Calender from "../../assets/icons/Header/calendar.svg";
 
-const AdsHeader = ({ data, token, tokenValid, tab }) => {
+const AdsHeader = ({ data, tab }) => {
   const navigate = useNavigate();
   const [isSidebarOpen, setSidebarOpen] = useState(false);
 

@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import left from "../../assets/icons/Arrow/left.svg";
 import { HeaderIconL } from "../../assets/components/HeaderGroup";
 import { useFixedLayout } from "../../hooks/useFixedLayout";
+import { TwinColumn } from "../../assets/components/ButtonGroup"
 
 // 재사용 가능한 토글 컴포넌트
 function Toggle({ checked, onChange }) {
@@ -100,8 +101,7 @@ const Setting = () => {
             {/* 상단 헤더 */}
             <div ref={headerRef} className="fixed top-0 left-0 right-0 z-10">
                 <HeaderIconL
-                    leftIcon={left}
-                    onLeftClick={handleHome}
+                    onIconClick={handleHome}
                     icon={left}
                     title="환경 설정"
                 />
@@ -154,22 +154,14 @@ const Setting = () => {
                         </p>
 
                         {/* 버튼 영역 */}
-                        <div className="flex flex-col gap-[8px] mt-[8px]">
-                            <button
-                                type="button"
-                                onClick={handleConfirmReject}
-                                className="w-full h-[48px] rounded-[24px] bg-[#5950FF] text-white text-b1"
-                            >
-                                수신 거부
-                            </button>
-                            <button
-                                type="button"
-                                onClick={handleCancelReject}
-                                className="w-full h-[48px] rounded-[24px] border border-[#5950FF] text-[#5950FF] text-b1 bg-white"
-                            >
-                                취소
-                            </button>
-                        </div>
+                        <TwinColumn
+                            topType="fill"
+                            topText="수신 거부"
+                            bottomType="border"
+                            bottomText="취소"
+                            onTop={handleConfirmReject}
+                            onBottom={handleCancelReject}
+                        />
                     </div>
                 </div>
             )}

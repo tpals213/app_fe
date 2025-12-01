@@ -20,7 +20,7 @@ const cards = [
     { id: 3, title: "이벤트 마케팅", desc: "특별한 날에 이벤트", icon: Event },
 ];
 
-export default function AdsMarketingMenu({ data }) {
+export default function AdsMarketingMenu({ data, tokenAll }) {
     const navigate = useNavigate();
     const fileInputRef = useRef(null);
 

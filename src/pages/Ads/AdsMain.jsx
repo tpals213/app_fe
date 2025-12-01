@@ -17,7 +17,6 @@ const AdsMain = () => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [loading, setLoading] = useState(false);
     const [tokenAll, setTokenAll] = useState(0);
-    const [tokenValid, setTokenValid] = useState(null);
     const [instaInfo, setInstaInfo] = useState(null);
     const [appData, setAppData] = useState("");
     const [error, setError] = useState(null);
@@ -122,10 +121,9 @@ const AdsMain = () => {
                     `${process.env.REACT_APP_FASTAPI_ADS_URL}/ticket/token`,
                     { params: { user_id } }
                 );
-                const { onetime, subscription, valid_until } = tokenResponse.data;
-                console.log(tokenResponse.data)
-                setTokenAll(onetime + subscription);
-                setTokenValid(valid_until);
+
+                setTokenAll(tokenResponse.data.remaining_tokens_total);
+
             } catch (err) {
                 console.error("❌ 토큰 정보 조회 실패:", err);
             }
@@ -206,8 +204,8 @@ const AdsMain = () => {
                 return (
                     <Home
                         appData={appData}
-                        imageList={imageList}
                         instaInfo={instaInfo}
+                        tokenAll = {tokenAll}
                         showSheet={showSheet}
                         setShowSheet={setShowSheet}
                     />
@@ -254,8 +252,6 @@ const AdsMain = () => {
             <div className="flex justify-between items-center relative z-100">
                 <AdsHeader
                     data={appData}
-                    token={tokenAll}
-                    tokenValid={tokenValid}
                     tab={tab}
                 />
             </div>
