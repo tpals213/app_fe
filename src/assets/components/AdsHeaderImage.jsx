@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import "swiper/css";
 import "swiper/css/pagination";
@@ -7,19 +7,12 @@ import AI from "../image/icon/star_icon.png";
 import { useNavigate } from "react-router-dom";
 import BannerFilter from "../image/main/banner_gr.png";
 import AdsHeaderCss from "../../styles/AdsHeader.css";
-import { SplitRowHalf } from "../../assets/components/ButtonGroup"
+import TokenPopup from "./TokenPopup";
 
 const AdsHeader = ({ imageList, data, tokenAll }) => {
     const navigate = useNavigate();
     const [activeIndex, setActiveIndex] = useState(0);
     const [showTokenModal, setShowTokenModal] = useState(false);
-
-    useEffect(() => {
-        // tokenAll이 0 이하가 되는 시점에 한 번만 열어줌
-        if (tokenAll <= 0) {
-            setShowTokenModal(true);
-        }
-    }, [tokenAll]);
 
     const aiAgeMap = {
         1: "10대",
@@ -78,6 +71,7 @@ const AdsHeader = ({ imageList, data, tokenAll }) => {
 
     const getCaption = (img) => CAPTION_BY_ID[img?.design_id] ?? CAPTION_DEFAULT;
 
+    // 실제 AI 마케팅 페이지 이동 로직
     const navAutoPage = () => {
         if (!normalizedImageList.length) return;
 
@@ -95,6 +89,17 @@ const AdsHeader = ({ imageList, data, tokenAll }) => {
         }
 
         navigate(`/manual/marketing/ai`, { state: data });
+    };
+
+    // "AI 마케팅 하기" 버튼 클릭 시 호출
+    const handleClickAIMarketing = () => {
+        if (tokenAll <= 0) {
+            // 토큰 없으면 팝업만 띄움
+            setShowTokenModal(true);
+            return;
+        }
+        // 토큰 있으면 원래 페이지 이동
+        navAutoPage();
     };
 
     const handleCloseTokenModal = () => {
@@ -149,8 +154,7 @@ const AdsHeader = ({ imageList, data, tokenAll }) => {
                                         style={{
                                             background:
                                                 "linear-gradient(113.87deg, rgba(109, 223, 255, 0.7) 17.59%, rgba(66, 109, 153, 0.7) 100.03%)",
-                                            boxShadow:
-                                                "0px 6px 16px 0px rgba(19, 44, 74, 0.05)",
+                                            boxShadow: "0px 6px 16px 0px rgba(19, 44, 74, 0.05)",
                                         }}
                                     >
                                         <img
@@ -203,9 +207,7 @@ const AdsHeader = ({ imageList, data, tokenAll }) => {
                                                     onClick={navAutoPage}
                                                     className="cursor-pointer border border-[#8A19D6] bg-[#8A19D6] rounded-xl px-8 py-2 flex items-center"
                                                 >
-                                                    <span className="text-white text-base">
-                                                        사진 올리기
-                                                    </span>
+                                                    <span className="text-white text-base">사진 올리기</span>
                                                     <img
                                                         src={require("../image/icon/camera_icon.png")}
                                                         alt="카메라 아이콘"
@@ -216,11 +218,11 @@ const AdsHeader = ({ imageList, data, tokenAll }) => {
                                         ) : (
                                             <div className="pointer-events-auto flex gap-4">
                                                 <div
-                                                    onClick={navAutoPage}
+                                                    onClick={handleClickAIMarketing} // 🔹 여기서 토큰 체크 + 팝업
                                                     className="cursor-pointer border-2 border-white rounded-xl px-8 py-2 flex items-center"
                                                 >
                                                     <span className="text-white font-bold">
-                                                        AI 마케팅하기
+                                                        AI 마케팅 하기
                                                     </span>
                                                     <img
                                                         src={AI}
@@ -238,30 +240,12 @@ const AdsHeader = ({ imageList, data, tokenAll }) => {
                 </Swiper>
             </div>
 
-            {showTokenModal && (
-                <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/50">
-                    <div className="w-[84%] max-w-[360px] bg-white rounded-[24px] p-[24px]">
-                        <h2 className="text-b1 text-text-default mb-[8px]">
-                            토큰이 필요해요
-                        </h2>
-                        <p className="text-b2 text-text-subtle mb-[16px] leading-[1.5]">
-                            AI 이미지를 만들려면 토큰이 필요합니다.
-                            현재 보유한 토큰이 없어 이용이 어려워요.
-                            토큰을 구매한 뒤 다시 이용해 주세요.
-                        </p>
-
-                        {/* 버튼 영역 */}
-                        <SplitRowHalf
-                            leftText={"닫기"}
-                            rightText="토큰 구매하기"
-                            // onRight={handleConfirmReject}
-                            onLeft={handleCloseTokenModal}
-                        />
-                    </div>
-                </div>
-            )}
-
-
+            {/* 공용 토큰 팝업 */}
+            <TokenPopup
+                isOpen={showTokenModal}
+                onClose={handleCloseTokenModal}
+                onPurchase={() => navigate("/myticket")}
+            />
         </div>
     );
 };
