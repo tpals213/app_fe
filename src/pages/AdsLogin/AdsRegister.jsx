@@ -3,10 +3,12 @@ import axios from "axios";
 import { useNavigate } from "react-router-dom";
 
 import StepAnimator from "./components/detailComponents/StepAnimator";
-import TopBackButton from "./components/detailComponents/TopBackButton";
 import useNativeAuthBridge from "../../hooks/Regist/useNativeAuthBridge";
 import { sendToApp, addAppMessageListener } from "../../bridges/appBridge";
 import useAuth from "../../hooks/Regist/useAuth";
+import { HeaderIconL } from "../../assets/components/HeaderGroup";
+import back from "../../assets/icons/Arrow/left.svg"
+import close from "../../assets/icons/System/close.svg"
 
 import Step0 from "./components/AdsRegist0";
 import Step1 from "./components/AdsRegist1";
@@ -246,20 +248,23 @@ export default function AdsRegister() {
 
   return (
     <div className="flex flex-col h-dvh">
-      <TopBackButton
-        show={stepIndex > 0}
-        onClick={() => {
-          if (steps[stepIndex].Component === Store1) {
-            setStepIndex(indexOf(Step3));
-          } else if (steps[stepIndex].Component === Step7) {
-            setStepIndex(indexOf(Step4))
-          } else if (steps[stepIndex].Component === Step8) {
-            setStepIndex(indexOf(Step4))
-          } else {
-            setStepIndex((prev) => Math.max(prev - 1, 0));
-          }
-        }}
-      />
+      {stepIndex > 0 && (
+        <HeaderIconL
+          title=""
+          icon={stepIndex === indexOf(Step8) ? close : back}
+          onIconClick={() => {
+            if (steps[stepIndex].Component === Store1) {
+              setStepIndex(indexOf(Step3));
+            } else if (steps[stepIndex].Component === Step7) {
+              setStepIndex(indexOf(Step4));
+            } else if (goToMain) {
+              setStepIndex(indexOf(Step4));
+            } else {
+              setStepIndex((prev) => Math.max(prev - 1, 0));
+            }
+          }}
+        />
+      )}
 
       <div className="flex-grow min-h-0 relative overflow-y-auto overscroll-contain">
         <StepAnimator stepKey={stepIndex}>
