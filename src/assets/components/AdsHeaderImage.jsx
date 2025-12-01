@@ -10,6 +10,8 @@ import AppManualBottomSheet from "./AppManualBottomSheet";
 import BottomSheet from "../../pages/AutoMarketing/components/detailComponents/BottomSheet/BottomSheet";
 import BannerFilter from "../image/main/banner_gr.png";
 import AdsHeaderCss from "../../styles/AdsHeader.css";
+import { tr } from "date-fns/locale";
+import { SplitRowHalf } from "../../assets/components/ButtonGroup"
 
 const AdsHeader = ({ imageList, data, tokenAll }) => {
     const navigate = useNavigate();
@@ -47,6 +49,8 @@ const AdsHeader = ({ imageList, data, tokenAll }) => {
     const displayAge = aiAgeMap[aiAge];
     const displayChannel = aiChannelMap[aiChannel];
     const displayStyle = aiStyleMap[aiStyle];
+
+    const tokenModalOpen = tokenAll <= 0 ? true : false
 
     // ✅ 백엔드에서 내려온 이미지 리스트만 사용 (undefined 방지)
     const normalizedImageList = Array.isArray(imageList)
@@ -227,6 +231,31 @@ const AdsHeader = ({ imageList, data, tokenAll }) => {
                     })}
                 </Swiper>
             </div>
+
+            {tokenModalOpen && (
+                <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/50">
+                    <div className="w-[84%] max-w-[360px] bg-white rounded-[24px] p-[24px]">
+                        <h2 className="text-b1 text-text-default mb-[8px]">
+                            토큰이 필요해요
+                        </h2>
+                        <p className="text-b2 text-text-subtle mb-[16px] leading-[1.5]">
+                            AI 이미지를 만드려면 토큰이 필요합니다.
+                            현재 보유한 토큰이 없어 이용이 어려워요.
+                            토큰을 구매한 뒤 다시 이용해 주세요.
+                        </p>
+
+                        {/* 버튼 영역 */}
+                        <SplitRowHalf
+                            topType="fill"
+                            topText="수신 거부"
+                            bottomType="border"
+                            bottomText="취소"
+                        // onTop={handleConfirmReject}
+                        // onBottom={handleCancelReject}
+                        />
+                    </div>
+                </div>
+            )}
 
 
         </div>
