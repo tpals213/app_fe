@@ -1,4 +1,4 @@
-// src/assets/components/CategoryBottomSheet.jsx (예시 경로)
+//CategoryBottomSheet.jsx
 
 import React, { useMemo, useState } from "react";
 
@@ -17,6 +17,7 @@ const CategoryBottomSheet = ({
     detailCategory,
     setDetailCategory,
     detailCategories,
+    setCategory,
 }) => {
     // 어떤 시트가 열렸는지: 'main' | 'sub' | 'detail' | null
     const [activeSheet, setActiveSheet] = useState(null);
@@ -139,6 +140,27 @@ const CategoryBottomSheet = ({
             return;
         }
         setDetailCategory(draftDetail);
+
+        // 소분류까지 확정된 시점에 category 문자열 생성
+        if (typeof setCategory === "function") {
+            const mainObj = mainCategories.find(
+                (c) => c.biz_main_category_id === mainCategory
+            );
+            const subObj = subCategories.find(
+                (c) => c.biz_sub_category_id === subCategory
+            );
+            const detailObj = detailCategories.find(
+                (c) => c.biz_detail_category_id === draftDetail
+            );
+
+            const mainText = mainObj?.biz_main_category_name || "";
+            const subText = subObj?.biz_sub_category_name || "";
+            const detailText = detailObj?.biz_detail_category_name || "";
+
+            const full = [mainText, subText, detailText].filter(Boolean).join(" > ");
+            setCategory(full);   // 예: "음식점 > 한식음식점 > 백반/한정식"
+        }
+
         setActiveSheet(null);
     };
 
@@ -205,10 +227,10 @@ const CategoryBottomSheet = ({
                                 type="button"
                                 onClick={() => setDraftMain(opt.value)}
                                 className={`
-                  w-full text-left p-[12px] rounded-[8px]
-                  text-b1 text-text-subtle
-                  ${selected && "bg-surface-light-primary-light"}
-                `}
+                                    w-full text-left p-[12px] rounded-[8px]
+                                    text-b1 text-text-subtle
+                                    ${selected && "bg-surface-light-primary-light"}
+                                    `}
                             >
                                 {opt.label}
                             </button>
@@ -247,10 +269,10 @@ const CategoryBottomSheet = ({
                                 type="button"
                                 onClick={() => setDraftSub(opt.value)}
                                 className={`
-                  w-full text-left p-[12px] rounded-[8px]
-                  text-b1 text-text-subtle
-                  ${selected && "bg-surface-light-primary-light"}
-                `}
+                                    w-full text-left p-[12px] rounded-[8px]
+                                    text-b1 text-text-subtle
+                                    ${selected && "bg-surface-light-primary-light"}
+                                    `}
                             >
                                 {opt.label}
                             </button>
@@ -289,10 +311,10 @@ const CategoryBottomSheet = ({
                                 type="button"
                                 onClick={() => setDraftDetail(opt.value)}
                                 className={`
-                  w-full text-left p-[12px] rounded-[8px]
-                  text-b1 text-text-subtle
-                  ${selected && "bg-surface-light-primary-light"}
-                `}
+                                    w-full text-left p-[12px] rounded-[8px]
+                                    text-b1 text-text-subtle
+                                    ${selected && "bg-surface-light-primary-light"}
+                                    `}
                             >
                                 {opt.label}
                             </button>
