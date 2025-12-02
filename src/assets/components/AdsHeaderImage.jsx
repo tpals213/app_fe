@@ -5,9 +5,8 @@ import "swiper/css/pagination";
 import { Pagination } from "swiper/modules";
 import AI from "../image/icon/star_icon.png";
 import { useNavigate } from "react-router-dom";
-import BannerFilter from "../image/main/banner_gr.png";
-import AdsHeaderCss from "../../styles/AdsHeader.css";
 import TokenPopup from "./TokenPopup";
+import "../../styles/AdsHeader.css"
 
 const AdsHeader = ({ imageList, data, tokenAll }) => {
     const navigate = useNavigate();
@@ -43,62 +42,47 @@ const AdsHeader = ({ imageList, data, tokenAll }) => {
     const aiChannel = localStorage.getItem("aiChannel");
     const aiStyle = localStorage.getItem("aiStyle");
 
-    const displayAge = aiAgeMap[aiAge];
-    const displayChannel = aiChannelMap[aiChannel];
-    const displayStyle = aiStyleMap[aiStyle];
+    // 문자열로 저장된 값을 숫자로 변환해서 매핑
+    const displayAge = aiAgeMap[Number(aiAge)];
+    const displayChannel = aiChannelMap[Number(aiChannel)];
+    const displayStyle = aiStyleMap[Number(aiStyle)];
 
-    // ✅ 백엔드에서 내려온 이미지 리스트만 사용 (undefined 방지)
+    // ✅ 백엔드에서 내려온 이미지 리스트만 사용
     const normalizedImageList = Array.isArray(imageList)
         ? imageList
         : imageList
             ? [imageList]
             : [];
 
+    // ✅ 리포트/직접 업로드 전부 제거, 항상 이 캡션만 사용
     const CAPTION_DEFAULT = {
         title: "오늘의 AI 추천 마케팅",
         line1: `#${displayAge} #${displayChannel} #${displayStyle}`,
     };
 
-    const CAPTION_BY_ID = {
-        99: { title: "내 사진을 올려보세요!" },
-        100: { title: "오늘의 리포트를 확인해보세요" },
-        101: {
-            title: "좋은 가게에도 홍보루틴이 필요합니다.",
-            line1: "AI 가 대신 올려주는 스마트 마케팅 wizAD,",
-            line2: "점주님은 장사에만 집중하세요",
-        },
-    };
-
-    const getCaption = (img) => CAPTION_BY_ID[img?.design_id] ?? CAPTION_DEFAULT;
-
     // 실제 AI 마케팅 페이지 이동 로직
     const navAutoPage = () => {
         if (!normalizedImageList.length) return;
 
-        const currentImage = normalizedImageList[activeIndex];
+        const currentImage = normalizedImageList[activeIndex]; // ✅ 현재 보고 있는 이미지
 
-        if (currentImage.design_id === 99) {
-            navigate(`/manual/marketing/gallery`, {
-                state: { ...data, fromHeader: true },
-            });
-            return;
-        }
-        if (currentImage.design_id === 100) {
-            // 앱 사용법 보기 처리 등
-            return;
-        }
-
-        navigate(`/manual/marketing/ai`, { state: data });
+        navigate(`/manual/marketing/ai`, {
+            state: {
+                ...data,
+                image_list: normalizedImageList,          // 혹시 없을 수도 있으니 확실히 넣어줌
+                headerSelectedPath: currentImage?.path,   // ✅ 선택한 이미지 path
+            },
+        });
     };
 
     // "AI 마케팅 하기" 버튼 클릭 시 호출
     const handleClickAIMarketing = () => {
         if (tokenAll <= 0) {
-            // 토큰 없으면 팝업만 띄움
+            // 토큰 없으면 팝업만
             setShowTokenModal(true);
             return;
         }
-        // 토큰 있으면 원래 페이지 이동
+        // 토큰 있으면 이동
         navAutoPage();
     };
 
@@ -109,7 +93,7 @@ const AdsHeader = ({ imageList, data, tokenAll }) => {
     return (
         <div className="relative w-full px-4">
             {/* Swiper 영역 */}
-            <div className="">
+            <div>
                 <Swiper
                     modules={[Pagination]}
                     loop={normalizedImageList.length > 1}
@@ -122,116 +106,61 @@ const AdsHeader = ({ imageList, data, tokenAll }) => {
                     touchEventsTarget="container"
                 >
                     {normalizedImageList.map((img, index) => {
-                        const cap = getCaption(img);
+                        const cap = CAPTION_DEFAULT;
 
                         return (
                             <SwiperSlide
                                 key={`${img.design_id}-${index}`}
                                 className="relative !w-[80%]"
                             >
-                                {img.design_id === 99 ? (
+                                {/* 모든 배너 공통 UI */}
+                                <div className="relative w-full aspect-square rounded-2xl overflow-hidden">
+                                    <img
+                                        src={img.path}
+                                        alt={`슬라이드 이미지 ${index + 1}`}
+                                        className="w-full h-full object-cover"
+                                    />
                                     <div
-                                        className="relative w-full aspect-square rounded-2xl overflow-hidden"
+                                        className="absolute inset-0 rounded-xl"
                                         style={{
                                             background:
-                                                "linear-gradient(113.87deg, rgba(182, 109, 255, 0.7) 17.59%, rgba(109, 66, 153, 0.7) 100.03%)",
+                                                "linear-gradient(0deg, rgba(0, 0, 0, 0.6) 14.19%, rgba(150, 150, 150, 0) 88.64%)",
                                         }}
-                                    >
-                                        <img
-                                            src={img.path}
-                                            alt={`직접 업로드 이미지 ${index + 1}`}
-                                            className="object-contain"
-                                        />
-                                        <img
-                                            src={BannerFilter}
-                                            alt="배너 필터"
-                                            className="absolute inset-0 w-full h-full object-cover pointer-events-none z-10"
-                                        />
-                                    </div>
-                                ) : img.design_id === 100 ? (
-                                    <div
-                                        className="relative w-full aspect-square rounded-2xl overflow-hidden"
-                                        style={{
-                                            background:
-                                                "linear-gradient(113.87deg, rgba(109, 223, 255, 0.7) 17.59%, rgba(66, 109, 153, 0.7) 100.03%)",
-                                            boxShadow: "0px 6px 16px 0px rgba(19, 44, 74, 0.05)",
-                                        }}
-                                    >
-                                        <img
-                                            src={img.path}
-                                            alt={`직접 업로드 이미지 ${index + 1}`}
-                                            className="object-contain"
-                                        />
-                                        <img
-                                            src={BannerFilter}
-                                            alt="배너 필터"
-                                            className="absolute inset-0 w-full h-full object-cover pointer-events-none z-10"
-                                        />
-                                    </div>
-                                ) : (
-                                    <div className="relative w-full aspect-square rounded-2xl overflow-hidden">
-                                        <img
-                                            src={img.path}
-                                            alt={`슬라이드 이미지 ${index + 1}`}
-                                            className="w-full h-full object-cover"
-                                        />
-                                        <div
-                                            className="absolute inset-0 rounded-xl"
-                                            style={{
-                                                background:
-                                                    "linear-gradient(0deg, rgba(0, 0, 0, 0.6) 14.19%, rgba(150, 150, 150, 0) 88.64%)",
-                                            }}
-                                        />
-                                    </div>
-                                )}
+                                    />
+                                </div>
 
-                                {/* 마케팅하기 문구 영역 */}
+                                {/* 마케팅하기 문구 + 버튼 */}
                                 <div className="absolute -bottom-3 p-8 -left-3 flex flex-col items-start z-10 pointer-events-none">
                                     <div>
                                         <p className="text-white text-xl font-extrabold pb-2">
                                             {cap.title}
                                         </p>
                                         {cap.line1 && (
-                                            <p className="text-white leading-tight">{cap.line1}</p>
+                                            <p className="text-white leading-tight">
+                                                {cap.line1}
+                                            </p>
                                         )}
                                         {cap.line2 && (
-                                            <p className="text-white leading-tight">{cap.line2}</p>
+                                            <p className="text-white leading-tight">
+                                                {cap.line2}
+                                            </p>
                                         )}
                                     </div>
 
-                                    {/* 버튼 렌더링 */}
-                                    <div className="pt-4">
-                                        {img.design_id === 99 ? (
-                                            <div className="pointer-events-auto">
-                                                <button
-                                                    onClick={navAutoPage}
-                                                    className="cursor-pointer border border-[#8A19D6] bg-[#8A19D6] rounded-xl px-8 py-2 flex items-center"
-                                                >
-                                                    <span className="text-white text-base">사진 올리기</span>
-                                                    <img
-                                                        src={require("../image/icon/camera_icon.png")}
-                                                        alt="카메라 아이콘"
-                                                        className="inline-block pl-2"
-                                                    />
-                                                </button>
-                                            </div>
-                                        ) : (
-                                            <div className="pointer-events-auto flex gap-4">
-                                                <div
-                                                    onClick={handleClickAIMarketing} // 🔹 여기서 토큰 체크 + 팝업
-                                                    className="cursor-pointer border-2 border-white rounded-xl px-8 py-2 flex items-center"
-                                                >
-                                                    <span className="text-white font-bold">
-                                                        AI 마케팅 하기
-                                                    </span>
-                                                    <img
-                                                        src={AI}
-                                                        alt="AI 아이콘"
-                                                        className="inline-block pl-2"
-                                                    />
-                                                </div>
-                                            </div>
-                                        )}
+                                    <div className="pt-4 pointer-events-auto flex gap-4">
+                                        <div
+                                            onClick={handleClickAIMarketing}
+                                            className="cursor-pointer border-2 border-white rounded-xl px-8 py-2 flex items-center"
+                                        >
+                                            <span className="text-white font-bold">
+                                                AI 마케팅 하기
+                                            </span>
+                                            <img
+                                                src={AI}
+                                                alt="AI 아이콘"
+                                                className="inline-block pl-2"
+                                            />
+                                        </div>
                                     </div>
                                 </div>
                             </SwiperSlide>

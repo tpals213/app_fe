@@ -40,6 +40,8 @@ export default function Step2({
   aiTitle,
   aiStyle,
   exData,
+  headerSelectedPath
+
 }) {
   const { registerPageBackHandler } = useUIState();
   const { getImageList } = useImageListStore(); // 🔹 이미지 리스트 훅
@@ -298,6 +300,8 @@ export default function Step2({
       style,
       aiAge: aiAgeRaw ?? null,
       aiChannel: aiChannelRaw ?? null,
+      prompt: data.prompt || null,
+      // aiThumnail: data.aiThumnail || null,
       // aiStyle / aiThumnail 은 이미 updateData 에 반영돼 있음
     };
 
@@ -323,8 +327,8 @@ export default function Step2({
             label="AI 자동 선택"
             status={
               age === mapAiAgeCodeToLabel(aiAgeRaw) ||
-              style === String(aiStyleRaw || "") ||
-              data.theme === aiTitleLabelSafe
+                style === String(aiStyleRaw || "") ||
+                data.theme === aiTitleLabelSafe
                 ? "selected"
                 : "default"
             }
@@ -426,6 +430,7 @@ export default function Step2({
           });
           closeSheet();
         }}
+        headerSelectedPath={headerSelectedPath}
       />
 
       <div className="fixed bottom-0 left-0 right-0 bg-surface-default">

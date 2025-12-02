@@ -18,6 +18,23 @@ const styleOptions = [
 
 const STYLE_KEYS = styleOptions.map((o) => o.key);
 
+// ✅ URL 비교용 헬퍼 (도메인/포트/프로토콜 무시)
+const normalizePath = (p) => {
+  if (!p) return "";
+  try {
+    // 전체 URL이면 pathname만
+    if (p.startsWith("http")) {
+      const u = new URL(p);
+      return u.pathname; // 예: /uploads/thumbnail/77/6/thumbnail_3_thumb.jpg
+    }
+  } catch (e) {
+    // new URL 실패하면 그대로 진행
+  }
+  // /uploads 뒤만 잘라내기
+  const idx = p.indexOf("/uploads");
+  return idx >= 0 ? p.slice(idx) : p;
+};
+
 const AIStyleOptionSheet = ({
   exData,
   aiStyle,
@@ -26,9 +43,9 @@ const AIStyleOptionSheet = ({
   isOpen,
   onClose,
   onConfirm,
+  headerSelectedPath,
 }) => {
   const { getImageList } = useImageListStore();
-
   const { footerRef, bottomSpace } = useFixedLayout();
 
   // 매장 번호 기준으로 이미지 리스트 가져오기
@@ -62,25 +79,41 @@ const AIStyleOptionSheet = ({
   );
   const [selectedImage, setSelectedImage] = useState(null);
 
-  // ── 시트 열릴 때: "보기용" 선택 상태만 세팅 (부모로는 아무것도 안 보냄) ──
+  // ── 시트 열릴 때: "보기용" 선택 상태만 세팅 ──
   useEffect(() => {
     if (!isOpen) return;
 
-    // 1) 사용할 스타일 키: 이미 저장된 value > aiStyle > RECO > 랜덤
-    const baseKey = String(
+    let baseKey = String(
       value || aiStyle || RECO || randomStyleKeyRef.current || ""
     );
-
-    // 2) 먼저, exData.aiThumnail 과 일치하는 이미지 있는지 찾기 (AI 자동 선택 반영)
     let initialImg = null;
 
-    if (exData?.aiThumnail) {
+    const normalizedHeader = normalizePath(headerSelectedPath);
+    const normalizedAiThumb = normalizePath(exData?.aiThumnail);
+
+    // ✅ 1순위: 마지막 저장 aiThumnail
+    if (normalizedAiThumb) {
       initialImg = imageManualList.find(
-        (img) => String(img.path) === String(exData.aiThumnail)
+        (img) =>
+          normalizePath(img.path) === normalizedAiThumb
       );
+      if (initialImg) {
+        baseKey = String(initialImg.design_id ?? baseKey);
+      }
     }
 
-    // 3) 썸네일이 없거나 못 찾았으면, 해당 스타일의 이미지 중 하나 선택 (로컬 상태만)
+    // ✅ 2순위: Header 에서 선택한 이미지
+    if (!initialImg && normalizedHeader) {
+      const headerImg = imageManualList.find(
+        (img) => normalizePath(img.path) === normalizedHeader
+      );
+      if (headerImg) {
+        initialImg = headerImg;
+        baseKey = String(headerImg.design_id ?? baseKey);
+      }
+    }
+
+    // ✅ 3순위: baseKey 스타일 내 랜덤
     if (!initialImg && baseKey) {
       const candidates = imageManualList.filter(
         (img) => String(img.design_id) === baseKey
@@ -93,15 +126,24 @@ const AIStyleOptionSheet = ({
 
     setSelectedStyle(baseKey);
     setSelectedImage(initialImg || null);
-  }, [isOpen, value, aiStyle, RECO, imageManualList, exData]);
+  }, [
+    isOpen,
+    value,
+    aiStyle,
+    RECO,
+    imageManualList,
+    exData?.aiThumnail,
+    headerSelectedPath,
+  ]);
 
   // 현재 선택된 스타일 기준 이미지 리스트
   const filteredImages = imageManualList.filter(
     (img) => String(img.design_id) === String(selectedStyle || "")
   );
 
-  // ── 드래그 스크롤 ────────────────────────────────
+  // ── 드래그 스크롤 + AI 추천 Chip 자동 스크롤 ──
   const containerRef = useRef(null);
+  const chipRefs = useRef({}); // key별 chip DOM 저장
   const drag = useRef({ isDragging: false, startX: 0, scrollLeft: 0 });
 
   const handleMouseDown = (e) => {
@@ -127,26 +169,36 @@ const AIStyleOptionSheet = ({
     containerRef.current.scrollLeft = drag.current.scrollLeft - walk;
   };
 
+  // ✅ 시트 열릴 때 AI 추천 Chip 이 보이도록 스크롤
+  useEffect(() => {
+    if (!isOpen || !containerRef.current || !RECO) return;
+    const container = containerRef.current;
+    const targetEl = chipRefs.current[RECO];
+    if (!targetEl) return;
+
+    const chipLeft = targetEl.offsetLeft;
+    const chipWidth = targetEl.offsetWidth;
+    const containerWidth = container.clientWidth;
+
+    // 칩이 대략 가운데 오도록
+    const scrollLeft = Math.max(
+      chipLeft - (containerWidth - chipWidth) / 2,
+      0
+    );
+
+    container.scrollTo({ left: scrollLeft, behavior: "smooth" });
+  }, [isOpen, RECO]);
+
   // ── 스타일 칩 선택 ───────────────────────────────
   const handleSelectStyle = (styleKey) => {
     const s = String(styleKey);
     setSelectedStyle(s);
     setSelectedImage(null);
-    // 여기서는 "미리보기용" 상태만 바뀜. 저장은 handleSave에서.
   };
 
   // ── 이미지 선택 ─────────────────────────────────
   const handleSelectImage = (img) => {
     setSelectedImage(img);
-
-    // 여기서는 "실시간 반영"이 필요하면 놔두고,
-    // 부모에 바로 저장하기 싫으면 이 줄을 지워도 됨.
-    updateData?.({
-      style: String(img.design_id),
-      prompt: img.prompt || "",
-      selectedImage: img,
-      aiThumnail: img.path,
-    });
   };
 
   const handleSave = () => {
@@ -194,7 +246,13 @@ const AIStyleOptionSheet = ({
             const isRecommended = RECO === String(option.key);
 
             return (
-              <div key={option.key} className="flex-shrink-0">
+              <div
+                key={option.key}
+                ref={(el) => {
+                  if (el) chipRefs.current[option.key] = el;
+                }}
+                className="flex-shrink-0"
+              >
                 <Chip
                   onClick={() => handleSelectStyle(option.key)}
                   chip="a"
