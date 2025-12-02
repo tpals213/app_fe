@@ -1,10 +1,12 @@
+import { useNavigate } from "react-router-dom";
+
 import { useFixedLayout } from "../../../hooks/useFixedLayout";
 import { SplitRowHalf } from "../../../assets/components/ButtonGroup";
 import finish from "../../../assets/image/login/finish.png"
 import ListCard from "../../../assets/components/ListCard";
 
 const AdsRegistStep9 = ({ goToMain, shop }) => {
-
+    const navigate = useNavigate();
     const { footerRef, bottomSpace } = useFixedLayout();
 
     const infoRows = [
@@ -76,6 +78,7 @@ const AdsRegistStep9 = ({ goToMain, shop }) => {
                     leftType={"border"}
                     rightText={"토큰 구매하기"}
                     onLeft={goToMain}
+                    onRight={() => navigate("/myticket/non/tab")}
                 />
             </div>
         </div>

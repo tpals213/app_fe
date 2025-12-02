@@ -173,7 +173,6 @@ const AdsHeader = ({ imageList, data, tokenAll }) => {
             <TokenPopup
                 isOpen={showTokenModal}
                 onClose={handleCloseTokenModal}
-                onPurchase={() => navigate("/myticket")}
             />
         </div>
     );
