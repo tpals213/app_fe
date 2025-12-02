@@ -158,7 +158,7 @@ const AdsStart = () => {
               replace: true,
               state: { storeBusinessNumber },
             });
-          } else if (status === "logout") {
+          } else if (status === "logout" || status === "auto_off") {
             scheduleNavigate("/ads/social/login", { replace: true });
           } else if (status === "approved") {
             scheduleNavigate("/ads/register?step=3", { replace: true });

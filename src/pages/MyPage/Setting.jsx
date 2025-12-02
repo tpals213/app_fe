@@ -63,9 +63,10 @@ const Setting = () => {
                     params: { user_id: userId },
                 });
 
-                // 응답: { marketing_opt: 1 } or { marketing_opt: 0 }
-                const opt = res.data?.marketing_opt;
-                setMarketingOptIn(opt === 1);
+                const { marketing_opt, auto_login_status } = res.data || {};
+
+                setMarketingOptIn(marketing_opt === 1);
+                setAutoLogin(auto_login_status === "active")
             } catch (e) {
                 console.error(e);
                 // 실패해도 기본 false 유지
@@ -146,6 +147,34 @@ const Setting = () => {
         setRejectModalOpen(false);
     };
 
+    const handleToggleAutoLogin = async () => {
+        const newValue = !autoLogin;
+        setAutoLogin(newValue);
+
+        try {
+            await axios.post(`${API}/ads/auto/login/update`, {
+                user_id: userId,
+                auto_login: newValue ? 1 : 0,
+            });
+
+            showToast(
+                newValue
+                    ? "자동 로그인이 활성화되었습니다."
+                    : "자동 로그인이 비활성화되었습니다.",
+                { placement: "bottom", bottomOffset: "8px" }
+            );
+        } catch (e) {
+            console.error(e);
+            setAutoLogin(!newValue); // 롤백
+
+            showToast(
+                "자동 로그인 설정 변경에 실패했습니다.",
+                { placement: "bottom", bottomOffset: "8px" }
+            );
+        }
+    };
+
+
     return (
         <div className="flex flex-col h-dvh bg-surface-default">
             {/* 상단 헤더 */}
@@ -175,7 +204,7 @@ const Setting = () => {
                     <span className="text-b1 text-text-default">자동 로그인 설정</span>
                     <Toggle
                         checked={autoLogin}
-                        onChange={() => setAutoLogin((v) => !v)}
+                        onChange={handleToggleAutoLogin}
                     />
                 </div>
             </div>
