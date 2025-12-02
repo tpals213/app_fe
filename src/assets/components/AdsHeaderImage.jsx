@@ -91,16 +91,16 @@ const AdsHeader = ({ imageList, data, tokenAll }) => {
         navigate(`/manual/marketing/ai`, { state: data });
     };
 
-    // // "AI 마케팅 하기" 버튼 클릭 시 호출
-    // const handleClickAIMarketing = () => {
-    //     if (tokenAll <= 0) {
-    //         // 토큰 없으면 팝업만 띄움
-    //         setShowTokenModal(true);
-    //         return;
-    //     }
-    //     // 토큰 있으면 원래 페이지 이동
-    //     navAutoPage();
-    // };
+    // "AI 마케팅 하기" 버튼 클릭 시 호출
+    const handleClickAIMarketing = () => {
+        if (tokenAll <= 0) {
+            // 토큰 없으면 팝업만 띄움
+            setShowTokenModal(true);
+            return;
+        }
+        // 토큰 있으면 원래 페이지 이동
+        navAutoPage();
+    };
 
     const handleCloseTokenModal = () => {
         setShowTokenModal(false);
