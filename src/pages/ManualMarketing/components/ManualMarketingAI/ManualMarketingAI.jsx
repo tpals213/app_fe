@@ -46,9 +46,12 @@ const ManualMarketingAI = () => {
             ...formData,
             ...patchFromStep2,
         }
+        
+        const safePrompt = mergedFormData.prompt ?? "";
 
         const manualData = {
             ...mergedFormData,
+            prompt: safePrompt,
             store_name : data.store_name,
             road_name : data.road_name,
             district_name: data.district_name,
