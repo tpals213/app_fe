@@ -81,16 +81,14 @@ const AdsRegistSelf4 = ({
     }
 
     //  “검색/다음” 클릭
-    const submit = async () => {
+    const handleSubmit = async () => {
         if (!isValid) {
             alert("가게 이름과 주소를 입력해 주세요.");
             return;
         }
         setLoading(true);
 
-        const roadAddressPart = excludeFirstWord(roadAddress)
-
-        const payload = { store_name: storeName.trim(), road_name: roadAddressPart };
+        const payload = { store_name: storeName.trim(), road_name: roadAddress };
 
         try {
             const res = await axios.post(
@@ -98,28 +96,46 @@ const AdsRegistSelf4 = ({
                 payload,
                 { headers: { "Content-Type": "application/json" } }
             );
-            const result = res.data;
 
-            setStep7Seed({
-                storeName: storeName.trim(),
-                zonecode,
-                roadAddress,
-                detailAddress,
-            });
+            const data = res.data;
 
-            // 분기 처리 : DB에 없으면 신규 매장 등록
-            if (result !== null && Array.isArray(result) && result.length > 0) {
-                // 결과 있음 → step5로
-                setStep5Items(result);
+            // 성공 케이스: result === "success" 이고 store_info가 배열
+            if (data?.result === "success" && Array.isArray(data.store_info)) {
+                const items = data.store_info;
+
+                // Step5용 아이템 세팅
+                setStep5Items(items);
+
+                // Step7Seed는 그냥 지금 입력한 값 기준으로만 저장해도 무방
+                setStep7Seed({
+                    storeName: storeName.trim(),
+                    zonecode,
+                    roadAddress,   // 사용자가 선택한 주소 그대로
+                    detailAddress,
+                });
+
                 goToStep(targetStep5);
             } else {
-                // 결과 없음(null 또는 빈 배열) → step7로
+                // 실패 케이스: result === false,
+                // store_info: { ROAD_NAME_ADDRESS: "..." }
+                const fallbackRoadAddress =
+                    data?.store_info?.ROAD_NAME_ADDRESS || roadAddress;
+
+                // 여기서 roadAddress를 "응답 안의 ROAD_NAME_ADDRESS"로 저장해야 함
+                setStep7Seed({
+                    storeName: storeName.trim(),
+                    zonecode,
+                    roadAddress: fallbackRoadAddress,
+                    detailAddress,
+                });
 
                 goToStep(targetStep7);
             }
         } catch (err) {
             console.error("Search error:", err);
-            alert(`매장 검색 중 오류:\n${err?.response?.data?.detail || err?.message}`);
+            alert(
+                `매장 검색 중 오류:\n${err?.response?.data?.detail || err?.message}`
+            );
         } finally {
             setLoading(false);
         }
@@ -213,7 +229,7 @@ const AdsRegistSelf4 = ({
                 className="fixed bottom-0 left-0 right-0 bg-surface-default"
             >
                 <SingleButton
-                    onClick={submit}
+                    onClick={handleSubmit}
                     disabled={loading || !isValid}
                 >
                     {loading ? (
