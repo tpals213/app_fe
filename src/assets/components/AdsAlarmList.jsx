@@ -196,24 +196,24 @@ const AdsAlarmList = () => {
           </div>
 
           {eventNotices.length > 0 ? (
-            <ul className="space-y-[8px] pt-[24px]">
+            <ul className="space-y-[8px] pt-[24px] pb-[32px]">
               {eventNotices.map((notice) => {
                 const createdAt = notice.created_at;
                 const isUnread = unreadNoticeNos.includes(Number(notice.notice_no)); //읽음 여부
                 return (
                   <li
                     key={notice.notice_no}
-                    className={`py-[12px] rounded-[12px] active:bg-surface-strong/5 cursor-pointer ${
-                      isUnread ? "bg-surface-light-subtle" : "bg-surface-subtle"}`}
-                    onClick={() => handleClickNotice(notice)}
+                    className={`px-[16px] py-[12px] rounded-[12px] active:bg-surface-strong/5 cursor-pointer ${
+                      isUnread ? "bg-surface-light-subtle" : "bg-surface-light-white"}`}
+                      onClick={() => handleClickNotice(notice)}
                   >
-                    <p className="text-b1 text-text-subtle line-clamp-2">
+                    <p className={`text-b1 line-clamp-2 ${isUnread ? "text-text-subtle" : "text-text-subtler"}`}>
                       {notice.notice_title}
                     </p>
                     {/* <p className="mt-[4px] text-c2 text-text-subtle line-clamp-2">
                       {notice.notice_content}
                     </p> */}
-                    <p className="pt-[8px] text-c2 text-text-subtler flex items-center gap-[4px]">
+                    <p className={`pt-[8px] text-c2 flex items-center gap-[4px] ${isUnread ? "text-text-subtler" : "text-text-disabled"}`}>
                       {formatRelativeTime(createdAt)}
                       {isUnread && (
                         <img src={danger} alt="읽지 않은 알림" />
@@ -255,17 +255,17 @@ const AdsAlarmList = () => {
                 return (
                   <li
                     key={notice.notice_no}
-                    className={`py-[12px] rounded-[12px] active:bg-surface-strong/5 cursor-pointer ${
+                    className={`px-[16px] py-[12px] rounded-[12px] active:bg-surface-strong/5 cursor-pointer ${
                       isUnread ? "bg-surface-light-subtle" : "bg-surface-subtle"}`}
                     onClick={() => handleClickNotice(notice)}
                   >
-                    <p className="text-b1 text-text-subtle line-clamp-2">
+                    <p className={`text-b1 line-clamp-2 ${isUnread ? "text-text-subtle" : "text-text-subtler"}`}>
                       {notice.notice_title}
                     </p>
                     {/* <p className="mt-[4px] text-c2 text-text-subtle line-clamp-2">
                       {notice.notice_content}
                     </p> */}
-                    <p className="pt-[8px] text-c3 text-text-subtler  flex items-center gap-[4px]">
+                    <p className={`pt-[8px] text-c2 flex items-center gap-[4px] ${isUnread ?  "text-text-subtler" : "text-text-disabled"}`}>
                       {formatRelativeTime(createdAt)}
                       {isUnread && (
                         <img src={danger} alt="읽지 않은 알림" />

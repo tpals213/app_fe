@@ -1,16 +1,22 @@
 import React, { useEffect, useState } from "react";
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { formatRelativeTime } from "../../../utils/formatTime";
+import danger from "../../../assets/icons/warning/danger.svg"
 
-
-const AdsNoticeList = ({ notices, storeBusinessNumber, type, fromTab: propFromTab, userId }) => {
+const AdsNoticeList = ({
+    notices,
+    storeBusinessNumber,
+    type,
+    fromTab: propFromTab,
+    userId,
+}) => {
     const navigate = useNavigate();
     const location = useLocation();
 
     const resolvedFromTab = location.state?.fromTab ?? propFromTab ?? "home";
 
-    const [readSet, setReadSet] = useState(new Set());     // 방금 읽은 항목들
+    const [readSet, setReadSet] = useState(new Set()); // 방금 읽은 항목들
     const [unreadSet, setUnreadSet] = useState(new Set()); // 서버 기준 "미읽음" notice_no 집합
 
     // 최초 미읽음 정보 로드
@@ -23,8 +29,9 @@ const AdsNoticeList = ({ notices, storeBusinessNumber, type, fromTab: propFromTa
                     `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/get/notice/check/read`,
                     { params: { user_id: uid } }
                 );
-                const ids = (res.data?.unread_notices ?? res.data ?? [])
-                    .map((n) => Number(n.notice_no ?? n));
+                const ids = (res.data?.unread_notices ?? res.data ?? []).map(
+                    (n) => Number(n.notice_no ?? n)
+                );
                 setUnreadSet(new Set(ids));
             } catch (e) {
                 console.error("미읽음 조회 실패:", e);
@@ -48,21 +55,27 @@ const AdsNoticeList = ({ notices, storeBusinessNumber, type, fromTab: propFromTa
         const uid = userId || localStorage.getItem("user_id");
         if (uid) {
             axios
-                .post(`${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/notice/read`, {
-                    user_id: uid,
-                    notice_no: id
-                })
+                .post(
+                    `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/notice/read`,
+                    {
+                        user_id: uid,
+                        notice_no: id,
+                    }
+                )
                 .catch((e) => {
                     console.error("읽음 처리 실패:", e);
                 });
         }
         // 3) 상세 페이지로 이동
         navigate(`/ads/notice/${notice.notice_no}`, {
-            state: { notice, storeBusinessNumber, type, fromTab: resolvedFromTab }, // 공지사항 정보를 state로 전달
+            state: {
+                notice,
+                storeBusinessNumber,
+                type,
+                fromTab: resolvedFromTab,
+            }, // 공지사항 정보를 state로 전달
         });
     };
-
-
 
     return (
         <div className="overflow-hidden">
@@ -79,38 +92,37 @@ const AdsNoticeList = ({ notices, storeBusinessNumber, type, fromTab: propFromTa
                         // const isUnread = unreadNoticeNos.includes(notice.notice_no);
 
                         return (
-                            <li
-                                key={notice.notice_no}
-                                onClick={() => handleNoticeClick(notice)}
-                                className="group flex items-start justify-between py-4 cursor-pointer hover:bg-gray-50"
-                            >
-                                <div className="flex items-start gap-3">
-                                    <div
-                                        className={`rounded-[8px]  ${isUnread ? "bg-surface-light-subtle" : "bg-surface-light-white"
-                                            }`}
+                            <ul className="space-y-[8px] pt-[15px] ">
+                                <li
+                                    key={notice.notice_no}
+                                    onClick={() => handleNoticeClick(notice)}
+                                    className={`px-[16px] py-[12px] rounded-[12px] ${
+                                        isUnread ? "bg-surface-light-subtle" : "bg-surface-light-white"}`}
+                                >
+                                    <p className={`text-b1 line-clamp-2 ${isUnread ? "text-text-subtle" : "text-text-subtler"}`}>
+                                        <span className="block whitespace-normal break-keep line-clamp-2">
+                                            {notice.notice_title}
+                                        </span>
+                                    </p>
+
+                                    <p
+                                        className={`text-xs mt-1 flex items-center gap-1 ${
+                                            isUnread
+                                                ? "text-text-subtler"
+                                                : "text-text-disabled"
+                                        }`}
                                     >
-                                        <p className="relative text-b1 min-w-0 text-text-subtle">
-                                            <span className="block whitespace-normal break-keep line-clamp-2 leading-snug">
-                                                {notice.notice_title}
-                                            </span>
-                                        </p>
-
-                                        <p
-                                            className={`text-xs mt-1 flex items-center gap-1 ${isUnread ? "text-text-subtler" : "text-text-disabled"
-                                                }`}
-                                        >
-                                            <span>{formatRelativeTime(notice.created_at)}</span>
-                                            {isUnread && (
-                                                <span
-                                                    className="w-2 h-2 bg-red-500 rounded-full"
-                                                    aria-hidden="true"
-                                                />
+                                        <span>
+                                            {formatRelativeTime(
+                                                notice.created_at
                                             )}
-                                        </p>
-                                    </div>
-
-                                </div>
-                            </li>
+                                        </span>
+                                        {isUnread && (
+                                            <img src={danger} alt="읽지 않은 알림" />
+                                        )}
+                                    </p>
+                                </li>
+                            </ul>
                         );
                     })}
                 </ul>
