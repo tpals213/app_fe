@@ -14,7 +14,7 @@ import {
 import { Chip } from "./Chip"
 import Placeholder from "./Placeholder";
 import PlaceholderB from "./PlaceholderB"
-import { SelectCard, SelectCardWithSub } from "./SelectGroup";
+import { SelectCard, SelectCardWithSub, SelectBoxB } from "./SelectGroup";
 import { Bottom, BottomWithButton } from "./BottomSheetGroup"
 import band_mini from "../icons/Channel/band_mini.svg"
 import arrowleft from "../icons/Arrow/left.svg"
@@ -66,6 +66,8 @@ export default function ManualMarketingGallery() {
   // WithButton 시트 확정 값 + 임시 값
   const [withButtonValue, setWithButtonValue] = useState("");
   const [withButtonTemp, setWithButtonTemp] = useState("");
+  const [selectedLabel, setSelectedLabel] = useState("");
+  const [open2, setOpen2] = useState(false);
 
   const openBottom = () => setActiveSheet("simple");
   const closeBottom = () => setActiveSheet(null);
@@ -201,6 +203,37 @@ export default function ManualMarketingGallery() {
           onClick={openWithButtonSheet}
         />
 
+        <SelectBoxB
+          title="예시"
+          // value={selectedLabel}
+          isOpen={open2}
+          titleClassName="text-t2"   // text-b1 안 쓰고 text-t4만 사용
+          useToggleIcon
+          onClick={() => setOpen2((prev) => !prev)}
+        >
+          {/* 여기 안은 마음대로 구성 */}
+          <div className="p-[16px] space-y-[8px]">
+             <p className="text-c2 text-text-subtler">
+              원하는 예약 알림 주기를 선택해주세요.
+            </p>
+
+            {["매일", "매주", "매월"].map((label) => (
+              <label
+                  key={label}
+                  className="flex items-center gap-[8px] text-b2 text-text-default cursor-pointer"
+                >
+                  <input
+                    type="radio"
+                    name="reserve-cycle"
+                    className="accent-primary-500"
+                    checked={selectedLabel === label}
+                    onChange={() => setSelectedLabel(label)}
+                  />
+                  <span>{label}</span>
+                </label>
+              ))}
+          </div>
+        </SelectBoxB>
 
         {/* --- Bottom: 선택 즉시 반영 & 닫힘 --- */}
         <Bottom

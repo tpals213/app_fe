@@ -99,32 +99,36 @@ export function SelectCardWithSub({
 }
 
 export function SelectBoxB({
-  // 내용
-  value,                        // 선택된 값
+  value,
   placeholder = "텍스트를 입력해주세요",
-  title,                        // 예전 코드 호환용 (value 없을 때 fallback)
+  title,
+  titleClassName = "",
 
-  // 아이콘 관련
-  isOpen = false,               // 열림/닫힘 상태
-  useToggleIcon = false,        // 🔹 true면 isOpen에 따라 up/down 아이콘 사용
-  rightIcon,                    // 직접 아이콘 지정 (null이면 아이콘 없음)
+  isOpen = false,
+  useToggleIcon = false,
+  rightIcon,
 
-  // 기타
   onClick,
   disabled = false,
   className = "",
+  children,
 }) {
+  const hasTitle = title != null && String(title).trim() !== "";
   const hasValue = value != null && String(value).trim() !== "";
-  const mainTitle = hasValue ? value : (title || placeholder);
 
-  // 아이콘 결정 로직
+  const isTitleMode = hasTitle;
+
+  const mainTitle = isTitleMode
+    ? title
+    : hasValue
+    ? value
+    : placeholder;
+
+  // 아이콘 결정
   let iconNode = null;
-
   if (rightIcon !== undefined) {
-    // 명시적으로 넘겨준 경우 (null이면 진짜로 없음)
     iconNode = rightIcon;
   } else if (useToggleIcon) {
-    // 토글 아이콘 모드
     iconNode = (
       <img
         src={isOpen ? upTri : downTri}
@@ -133,34 +137,57 @@ export function SelectBoxB({
       />
     );
   } else {
-    // 기본: 고정 ▼ 아이콘
     iconNode = (
       <img src={downTri} alt="" className="w-[24px] h-[24px]" />
     );
   }
 
+  // 🔸 기본 타이포 + 색
+  const defaultTextClass =
+    "text-b1 " +
+    (isTitleMode
+      ? "text-text-default"
+      : hasValue
+      ? "text-text-default"
+      : "text-text-subtler");
+
+  // 🔸 titleClassName이 있으면 통째로 오버라이드
+  const textClass = titleClassName || defaultTextClass;
+
+  const handleClick = (e) => {
+    if (disabled) return;
+    if (typeof onClick === "function") onClick(e);
+  };
+
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      className={
-        "w-full text-left p-[16px] rounded-[16px] bg-surface-light-white border-border-default border-[1px] " +
-        (disabled ? "opacity-40 cursor-not-allowed " : "") +
-        className
-      }
-    >
-      <div className="flex items-center justify-between">
-        <span
-          className={
-            "text-b1 " +
-            (hasValue ? "text-text-default" : "text-text-subtler")
-          }
-        >
+    <div className={`w-full ${className}`}>
+      <button
+        type="button"
+        onClick={handleClick}
+        disabled={disabled}
+        className={
+          "w-full text-left p-[16px] rounded-[16px] bg-surface-light-white border-border-default border-[1px] flex items-center justify-between " +
+          (disabled ? "opacity-40 cursor-not-allowed " : "")
+        }
+      >
+        <span className={textClass}>
           {mainTitle}
         </span>
         {iconNode}
-      </div>
-    </button>
+      </button>
+
+      {isOpen && !!children && (
+        <div
+          className="
+            mt-[8px]
+            rounded-[16px]
+            border-border-default border-[1px]
+            bg-surface-light-white
+          "
+        >
+          {children}
+        </div>
+      )}
+    </div>
   );
 }

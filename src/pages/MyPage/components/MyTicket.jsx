@@ -16,6 +16,7 @@ import radioOff from "../../../assets/icons/Select/radio_unchecked.svg"
 import PaymentHistory from "./MyPaymentHistory";
 import chevronUp from "../../../assets/icons/Chevron/up_black.svg";
 import chevronDown from "../../../assets/icons/Chevron/down_black.svg";
+import TokenBizInfoPage from "../../../assets/components/TokenBizInfoPage";
 
 const API = process.env.REACT_APP_FASTAPI_ADS_URL;
 
@@ -324,7 +325,7 @@ const MyTicket = () => {
                     onIconClick={navMyPage}
                 />
 
-                <div className="flex border-b border-border-subtle">
+                <div className="flex border-b border-border-subtle bg-surface-light-white">
                     <button
                         type="button"
                         onClick={() => setActiveTab("token")}
@@ -440,8 +441,10 @@ const MyTicket = () => {
                                 )}
                             </section>
 
+                            <div className="mx-[16px] border-[1px] border-border-subtle"></div>
+
                             {/* 사업자 정보 토글 (하단) */}
-                            <section className="mt-8 text-[11px] text-[#626F86]">
+                            {/* <section className="mt-8 text-[11px] text-[#626F86]">
                                 <button
                                     className="flex w-full items-center justify-between font-semibold text-black"
                                     type="button"
@@ -493,7 +496,11 @@ const MyTicket = () => {
                                         </p>
                                     </div>
                                 )}
-                            </section>
+                            </section> */}
+
+                            <div>
+                                <TokenBizInfoPage />
+                            </div>
 
                             <div className="mt-6">
                                 <AuthDebugPanelInline
