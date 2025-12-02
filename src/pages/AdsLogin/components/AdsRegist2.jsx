@@ -66,15 +66,18 @@ const AdsRegistStep2 = ({ setIsNextEnabled, onNext }) => {
 
     const handleNextClick = async () => {
         if (!canProceed) return;
+
         const marketingChecked = checks["marketing"];
-        if (!marketingChecked && userId) {
+
+        if (userId) {
             try {
                 await axios.post(`${API}/push/update/marketing`, {
-                    opt: 0,
+                    opt: marketingChecked ? 1 : 0,   // 체크 → 1, 체크 X → 0
                     user_id: userId,
                 });
             } catch (e) {
                 console.error(e);
+                // 실패해도 화면 흐름은 진행
             }
         }
 
