@@ -14,8 +14,8 @@ import { useFixedLayout } from "../../../hooks/useFixedLayout";
 import radioOn from "../../../assets/icons/Select/radio_checked_color.svg"
 import radioOff from "../../../assets/icons/Select/radio_unchecked.svg"
 import PaymentHistory from "./MyPaymentHistory";
-import chevronUp from "../../../assets/icons/Chevron/up_black.svg";
-import chevronDown from "../../../assets/icons/Chevron/down_black.svg";
+// import chevronUp from "../../../assets/icons/Chevron/up_black.svg";
+// import chevronDown from "../../../assets/icons/Chevron/down_black.svg";
 import TokenBizInfoPage from "../../../assets/components/TokenBizInfoPage";
 
 const API = process.env.REACT_APP_FASTAPI_ADS_URL;
@@ -50,7 +50,7 @@ const MyTicket = () => {
 
     const [activeTab, setActiveTab] = useState("token"); // "token" | "history"
 
-    const { headerRef, footerRef, headerSpace, bottomSpace } = useFixedLayout();
+    const { headerRef, headerSpace } = useFixedLayout();
 
     const [planList, setPlanList] = useState([]);
     const [paymentList, setPaymentList] = useState([]);
@@ -58,9 +58,9 @@ const MyTicket = () => {
 
     const [isPurchasing, setIsPurchasing] = useState(false);
 
-    const [showBizInfo, setShowBizInfo] = useState(false);
-    const [appMsg, setAppMsg] = useState(null);
-    const [stateMsg, setStateMsg] = useState(null);
+    // const [showBizInfo, setShowBizInfo] = useState(false);
+    const [, setAppMsg] = useState(null);
+    const [, setStateMsg] = useState(null);
 
     const { session, isAuthed, loading, error } = useAuth();
 
@@ -379,7 +379,7 @@ const MyTicket = () => {
                                     <br />더 많은 마케팅을 시작해보세요
                                 </p>
 
-                                <ul className="pt-[40px] text-b1 text-text-default">
+                                <ul className="pt-[40px] text-b1 text-text-default px-[8px]">
                                     <li className="flex items-start gap-[4px] p-[8px]">
                                         <img src={check} alt="" />
                                         <span>가게 분석 AI Report 제공</span>

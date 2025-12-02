@@ -313,10 +313,10 @@ export default function ManualMarketingGallery() {
           <PlaceholderB            
             placeholder="텍스트를 입력해주세요"
             rightIconMode="static"
-            rightIcon={<img src={info} />}
+            rightIcon={<img src={info} alt="" />}
           />
           <PlaceholderB
-            labelIcon={<img src={info} />}   // 예: 작은 물음표 아이콘
+            labelIcon={<img src={info} alt="" />}   // 예: 작은 물음표 아이콘
             label="가게 이름"
             placeholder="테스트 글자 적기"
             // value={storeName}

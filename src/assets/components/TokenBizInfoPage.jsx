@@ -1,17 +1,9 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
 
-import { HeaderIconL } from "../../assets/components/HeaderGroup";
-import left from "../../assets/icons/Arrow/left.svg";
-import chevronUp from "../../assets/icons/Chevron/up_black.svg";
-import chevronDown from "../../assets/icons/Chevron/down_black.svg";
 import { useFixedLayout } from "../../hooks/useFixedLayout";
 import { SelectBoxB } from "./SelectGroup";
-import up_tri from "../icons/Arrow/up_tri.svg"
-import down_tri from "../icons/Arrow/down_tri.svg"
 
 const TokenBizInfoPage = () => {
-  const navigate = useNavigate();
   const fixed = useFixedLayout();
 
   const [openTokenInfo, setOpenTokenInfo] = useState(true);
