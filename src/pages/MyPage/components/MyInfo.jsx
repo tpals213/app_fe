@@ -46,7 +46,7 @@ const MyInfo = () => {
   const roadName = state?.roadName || "";
   const business_name = state?.business_name ?? "";
 
-  const [nickname, ] = useState(info.nickname || "");
+
   // const [phone, setPhone] = useState(info.phone?.trim() || "");
   // const [gender,] = useState(info.gender || "남");
   const [registerTag, setRegisterTag] = useState(info.register_tag || "");
@@ -61,76 +61,15 @@ const MyInfo = () => {
   const isValid = registerTag.trim().length > 0;
   const [open, setOpen] = useState(false);
 
-  // const formatBirth = (birthInput) => {
-  //   const birthStr = birthInput?.toString().padStart(6, "0");
-  //   if (!birthStr || birthStr.length !== 6) return "";
-  //   const year = parseInt(birthStr.slice(0, 2), 10);
-  //   const month = birthStr.slice(2, 4);
-  //   const day = birthStr.slice(4, 6);
-  //   const fullYear = year <= 24 ? `20${birthStr.slice(0, 2)}` : `19${birthStr.slice(0, 2)}`;
-  //   return `${fullYear}-${month}-${day}`;
-  // };
-
-  // const formatPhone = (v) => {
-  //   const d = v.replace(/\D/g, "").slice(0, 11);
-  //   if (d.length < 4) return d;
-  //   if (d.length < 8) return `${d.slice(0, 3)}-${d.slice(3)}`;
-  //   return `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}`;
-  // };
-
-  // const [birth,] = useState(formatBirth(info.birth_year));
-  // const [profile, setProfile] = useState(info.profile_image || "");
-  // const [rows, setRows] = useState(() => rowsFromInfo(info));
-
-  // useEffect(() => {
-  //   setRows(rowsFromInfo(info));
-  // }, [info]);
-
-  // const addRow = () =>
-  //   setRows((prev) => [...prev, { id: uid(), channel: "instagram", account: "" }]);
-
-  // const removeRow = (id) =>
-  //   setRows((prev) => (prev.length > 1 ? prev.filter((r) => r.id !== id) : prev));
-
-  // const updateRow = (id, patch) =>
-  //   setRows(prev =>
-  //     prev.map(r => {
-  //       if (r.id !== id) return r;
-  //       const next = { ...r, ...patch };
-  //       if ("channel" in patch && patch.channel !== r.channel) next.account = "";
-  //       return next;
-  //     })
-  //   );
 
   const handleSave = async () => {
-    // const formatBirthToSixDigits = (birthStr) => {
-    //   if (!birthStr || birthStr.length !== 10) return 0;
-    //   const year = birthStr.slice(2, 4);
-    //   const month = birthStr.slice(5, 7);
-    //   const day = birthStr.slice(8, 10);
-    //   return Number(`${year}${month}${day}`);
-    // };
-
-    const infoData = {
-      user_id: localStorage.getItem("user_id"),
-      nickname,
-      // phone,
-      // gender,
-      // birth_year: formatBirthToSixDigits(birth),
-      // profile_image: profile,
-      register_tag: registerTag,
-    };
-
-    const payload = { ...infoData };
-    // rows.forEach((r) => {
-    //   const v = (r.account || "").trim();
-    //   if (!v) return;
-    //   const field = fieldOf(r.channel);
-    //   payload[field] = v;
-    // });
 
     try {
       setLoading(true); // 로딩 시작
+      const payload = {
+        user_id: localStorage.getItem("user_id"),
+        register_tag: registerTag,
+      }
       const response = await axios.post(
         `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/update/user/info`,
         payload,
@@ -173,15 +112,7 @@ const MyInfo = () => {
 
   return (
     <div className="h-dvh bg-surface-light-white">
-      {/* 상단 헤더 */}
-      {/* <div className="flex items-center justify-start pb-6">
-        <div className="pr-4">
-          <button onClick={goMypage}>
-            <FiArrowLeft className="text-xl text-black" />
-          </button>
-        </div>
-        <h1 className="text-xl font-bold">내 정보 수정</h1>
-      </div> */}
+
       <div
         className="fixed top-0 left-0 right-0 z-20"
         ref={headerRef}
@@ -195,30 +126,6 @@ const MyInfo = () => {
 
       {/* 본문 */}
       <div className="p-[16px]" style={{ paddingTop: headerSpace }}>
-        {/* 프로필 이미지 */}
-        {/* <div className="flex justify-center pb-6">
-          <label htmlFor="profile-upload" className="cursor-pointer">
-            <img
-              src={profile || "/assets/profile/default_profile.png"}
-              alt="프로필"
-              className="w-24 h-24 rounded-full border object-cover"
-            />
-          </label>
-          <input
-            id="profile-upload"
-            type="file"
-            accept="image/*"
-            onChange={(e) => {
-              const file = e.target.files[0];
-              if (file) {
-                const reader = new FileReader();
-                reader.onloadend = () => setProfile(reader.result);
-                reader.readAsDataURL(file);
-              }
-            }}
-            className="hidden"
-          />
-        </div> */}
         
         <div className="flex justify-between pb-[16px]">
           <h2 className="text-t2 text-text-subtle">기본정보</h2>
@@ -278,138 +185,6 @@ const MyInfo = () => {
           />
         </div>
 
-        {/* 주소 */}
-        {/* <div className="pb-4">
-          <fieldset className="group w-full rounded border bg-white transition-colors">
-            <legend className="text-sm text-gray-600 bg-white leading-none ml-3 px-1">주소</legend>
-            <input
-              value={roadName}
-              readOnly
-              className="w-full px-3 py-2 text-sm bg-transparent outline-none border-none"
-            />
-          </fieldset>
-        </div> */}
-
-        {/* 닉네임 */}
-        {/* <div className="pb-4">
-          <fieldset className="group w-full rounded border bg-white transition-colors focus-within:border-[#654AEE]">
-            <legend className="text-sm text-gray-600 bg-white leading-none ml-3 px-1 group-focus-within:text-[#654AEE]">대표자 이름</legend>
-            <input
-              value={nickname}
-              onChange={(e) => setNickname(e.target.value)}
-              className="w-full px-3 py-2 text-sm bg-transparent outline-none border-none"
-              placeholder="닉네임 입력"
-            />
-          </fieldset>
-        </div> */}
-
-        {/* 휴대폰 번호 */}
-        {/* <div className="pb-4">
-          <fieldset className="group w-full rounded border bg-white transition-colors focus-within:border-[#654AEE]">
-            <legend className="text-sm text-gray-600 bg-white leading-none ml-3 px-1 group-focus-within:text-[#654AEE]">휴대폰 번호</legend>
-            <input
-              value={phone}
-              onChange={(e) => setPhone(formatPhone(e.target.value))}
-              className="w-full px-3 py-2 text-sm bg-transparent outline-none border-none"
-              placeholder="010-0000-0000"
-            />
-          </fieldset>
-        </div> */}
-
-        {/* 세부 업종 */}
-        {/* <div className="pb-4">
-          <fieldset className="group rounded border border-gray-200 bg-white transition-colors focus-within:border-[#654AEE]">
-            <legend className="text-sm text-gray-600 bg-white leading-none ml-3 px-1 group-focus-within:text-[#654AEE]">세부업종/주요 판매상품</legend>
-            <input
-              value={registerTag}
-              onChange={(e) => setRegisterTag(e.target.value)}
-              className="w-full px-3 py-2 text-sm bg-transparent outline-none border-none"
-              placeholder="세부업종 입력"
-            />
-          </fieldset>
-          <p className="px-4 text-sm text-gray-600">* 20자 이내로 작성해주세요</p>
-        </div> */}
-
-        {/* 채널 입력들 */}
-        {/* <div className="space-y-3 pb-4 pt-2">
-          {rows.map(row => (
-            <div key={row.id} className="grid grid-cols-10 gap-3 items-start">
-              <div className="col-span-4 min-w-0">
-                <fieldset className="group relative rounded border border-gray-200 bg-white transition-colors focus-within:border-[#654AEE]">
-                  <legend className="w-fit inline-block mx-2 -mt-2 px-1 text-sm leading-none bg-white group-focus-within:text-[#654AEE]">
-                    채널 입력
-                  </legend>
-                  <div className="relative">
-                    <select
-                      value={row.channel}
-                      onChange={(e) => updateRow(row.id, { channel: e.target.value })}
-                      className="w-full h-10 px-3 pr-8 bg-transparent text-sm outline-none appearance-none"
-                    >
-                      <option value="instagram">인스타그램</option>
-                      <option value="kakao">카카오채널</option>
-                      <option value="naver_blog">네이버 블로그</option>
-                      <option value="naver_band">네이버 밴드</option>
-                      <option value="x">X(트위터)</option>
-                    </select>
-                    <svg className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" width="16" height="16" viewBox="0 0 24 24" fill="none">
-                      <path d="M7 10l5 5 5-5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </div>
-                </fieldset>
-              </div>
-
-              <div className="col-span-6 min-w-0">
-                <fieldset className="group relative rounded border border-gray-200 bg-white transition-colors focus-within:border-[#654AEE]">
-                  <legend className="w-fit inline-block mx-2 -mt-2 px-1 text-sm leading-none bg-white group-focus-within:text-[#654AEE]">
-                    url(계정)입력
-                  </legend>
-                  <div className="relative">
-                    <input
-                      value={row.account}
-                      onChange={(e) => updateRow(row.id, { account: e.target.value })}
-                      className="w-full h-10 px-3 pr-9 bg-transparent text-sm outline-none placeholder:text-gray-400"
-                      placeholder={PLACEHOLDER_BY_CHANNEL[row.channel] || '계정 또는 URL'}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => removeRow(row.id)}
-                      aria-label="삭제"
-                      disabled={rows.length === 1}
-                      className={`absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded
-                        ${rows.length === 1 ? "opacity-40 cursor-not-allowed" : "hover:bg-gray-100"}`}
-                    >
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                        <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"
-                          stroke="#6B7280" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                    </button>
-                  </div>
-                </fieldset>
-              </div>
-            </div>
-          ))}
-        </div> */}
-
-        {/* 채널 추가 */}
-        {/* <div className="text-center pb-4">
-          <button
-            type="button"
-            onClick={addRow}
-            className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-semibold hover:bg-gray-50"
-          >
-            채널 추가 <span className="text-sm leading-none rounded bg-black text-white">＋</span>
-          </button>
-        </div> */}
-
-        {/* 저장 버튼 */}
-        {/* <button
-          onClick={handleSave}
-          disabled={loading}
-          className={`w-full bg-[#654AEE] text-white py-3 rounded text-sm font-semibold
-            ${loading ? "opacity-70 cursor-not-allowed" : ""}`}
-        >
-          {loading ? "저장 중..." : "저장하기"}
-        </button> */}
         <div>
           {isValid ? (
             <FillButton onClick={handleSave}>다음</FillButton>

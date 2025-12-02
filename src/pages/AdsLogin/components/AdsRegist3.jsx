@@ -137,6 +137,7 @@ const AdsRegistStep3 = ({ onNext }) => {
                         enc_key: enc.enc_key,
                         enc_algo_cd: enc.enc_algo_cd,
                         enc_iv: enc.enc_iv,
+                        user_id : Number(localStorage.getItem("user_id"))
                     },
                     { headers: { "Content-Type": "application/json" }, withCredentials: true }
                 );
