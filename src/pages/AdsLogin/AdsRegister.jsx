@@ -3,7 +3,6 @@ import axios from "axios";
 import { useNavigate } from "react-router-dom";
 
 import StepAnimator from "./components/detailComponents/StepAnimator";
-import TopBackButton from "./components/detailComponents/TopBackButton";
 import useNativeAuthBridge from "../../hooks/Regist/useNativeAuthBridge";
 import { sendToApp, addAppMessageListener } from "../../bridges/appBridge";
 import useAuth from "../../hooks/Regist/useAuth";

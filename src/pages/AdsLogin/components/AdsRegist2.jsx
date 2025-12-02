@@ -1,10 +1,14 @@
 import React, { useState, useEffect } from "react";
+import axios from "axios";
+
 import DetailPolicy from "./detailComponents/DetailPolicy";
 import { SingleButton } from "../../../assets/components/ButtonGroup";
 import SectionTitle from "../../../assets/components/TitleGroup";
 import checkOn from "../../../assets/icons/Select/check_checked.svg";
 import checkOff from "../../../assets/icons/Select/check_unchecked.svg";
 import { BottomWithButton } from "../../../assets/components/BottomSheetGroup";
+
+const API = process.env.REACT_APP_FASTAPI_ADS_URL;
 
 const AdsRegistStep2 = ({ setIsNextEnabled, onNext }) => {
     const terms = [
@@ -13,6 +17,8 @@ const AdsRegistStep2 = ({ setIsNextEnabled, onNext }) => {
         { id: "age", label: "(필수) 만 18세 이상입니다.", required: true, showDetail: false },
         { id: "marketing", label: "(선택) 마케팅 정보 수신 동의", required: false, showDetail: false },
     ];
+
+    const userId = localStorage.getItem("user_id");
 
     // 개별 동의 상태
     const [checks, setChecks] = useState(() =>
@@ -57,6 +63,24 @@ const AdsRegistStep2 = ({ setIsNextEnabled, onNext }) => {
         }));
         setPolicyOpen(false);
     };
+
+    const handleNextClick = async () => {
+        if (!canProceed) return;
+        const marketingChecked = checks["marketing"];
+        if (!marketingChecked && userId) {
+            try {
+                await axios.post(`${API}/push/update/marketing`, {
+                    opt: 0,
+                    user_id: userId,
+                });
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        onNext();
+    };
+
 
     return (
         <div className="flex flex-col h-dvh">
@@ -137,7 +161,7 @@ const AdsRegistStep2 = ({ setIsNextEnabled, onNext }) => {
             </div>
 
             <div className="fixed bottom-0 left-0 right-0 bg-surface-default">
-                <SingleButton onClick={onNext} disabled={!canProceed}>
+                <SingleButton onClick={handleNextClick} disabled={!canProceed}>
                     다음
                 </SingleButton>
             </div>

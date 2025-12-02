@@ -215,10 +215,10 @@ export default function useNativeAuthBridge({ deviceToken, installationId }) {
 
 
       // 보기 좋게 출력용
-      const pretty = (obj) => {
-        try { return JSON.stringify(obj, null, 2); }
-        catch { return String(obj); }
-      };
+      // const pretty = (obj) => {
+      //   try { return JSON.stringify(obj, null, 2); }
+      //   catch { return String(obj); }
+      // };
       // const fmtTime = (ts) => ts ? new Date(ts).toLocaleString() : "-";
 
       if (p.provider === "google" || p.provider === "kakao" || p.provider === "apple") {
@@ -276,6 +276,7 @@ export default function useNativeAuthBridge({ deviceToken, installationId }) {
       off && off(); // 리스너 해제
       // receiveFcmToken은 부모에서 해제함
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deviceToken, installationId]);
   return { isOK };
 }
