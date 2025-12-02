@@ -170,7 +170,7 @@ const MyPage = ({ data }) => {
     }
 
     const moveTicket = () => {
-        navigate("/myticket/non/tab", { state: { storeBusinessNumber } });
+        navigate("/myticket");
     };
 
     const movePlan = () => {
