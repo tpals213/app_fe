@@ -4,6 +4,7 @@ import axios from "axios";
 import useTokenInfo from "../../../hooks/useTokenInfo";
 import FlipNumbers from "react-flip-numbers";
 import useStrictBackBlock from "../../../bridges/useStrictBackBlock";
+import useImageListStore from '../../../stores/imageList';
 
 const AutoMarketingPromptLoading = () => {
     const location = useLocation();
@@ -11,6 +12,34 @@ const AutoMarketingPromptLoading = () => {
     const storeBusinessNumber = data.store_business_number
     const navigate = useNavigate();
     // const [, setRegisterTag] = useState(() => localStorage.getItem("registerTag") || "");
+    const { getImageList } = useImageListStore();
+
+    const imageList = getImageList(storeBusinessNumber) || [];
+    const styleId = Number(localStorage.getItem("aiStyle")
+    )
+    // 스타일별 랜덤 이미지 골라주는 함수
+    const pickRandomImageByStyle = (images, styleId) => {
+        if (!Array.isArray(images) || images.length === 0) return null;
+
+        // style과 design_id가 같은 것만 필터
+        const filtered = images.filter((img) => img.design_id === styleId);
+
+        // 해당 스타일이 하나도 없으면 전체에서 랜덤 (fallback)
+        const pool = filtered.length > 0 ? filtered : images;
+
+        const randomIndex = Math.floor(Math.random() * pool.length);
+        const picked = pool[randomIndex];
+
+        // 필요한 필드만 추려서 반환 (ImageItemMain 형태)
+        const { path, prompt, design_id } = picked;
+        return { path, prompt, design_id };
+    };
+
+    // 기존 data 에서 image_list만 제거
+    const { image_list, ...restData } = data;
+
+    // 랜덤 이미지 1개 선택
+    const pickedImage = pickRandomImageByStyle(imageList, styleId);
 
     const [stepStates, setStepStates] = useState(["idle", "idle", "idle"]);
     const {
@@ -33,12 +62,13 @@ const AutoMarketingPromptLoading = () => {
             // const userId = userIdStr && userIdStr.trim() !== "" ? parseInt(userIdStr, 10) : null;
             const latestTag = localStorage.getItem("registerTag");
             const mainData = {
-                ...data,
+                ...restData,
                 register_tag: latestTag ?? data.register_tag ?? "",
-                // user_id: userId,
-                // register_tag: data?.register_tag ?? localStorage.getItem("registerTag") ?? "",
+                // 백엔드가 ImageItemMain 단일 객체를 기대하므로 그대로 넣기
+                ...(pickedImage && { image_list: pickedImage }),
             };
 
+            console.log(mainData)
 
             try {
                 const response = await axios.post(
