@@ -9,38 +9,10 @@ import Placeholder from "../../../assets/components/Placeholder";
 import { FillButton, GrayButton, TwinColumn } from "../../../assets/components/ButtonGroup";
 import Popup from "../../../assets/components/PopupGroup";
 
-// const FIELD_BY_CHANNEL = {
-//   instagram: 'insta_account',
-//   kakao: 'kakao_account',
-//   naver_blog: 'blog_account',
-//   naver_band: 'band_account',
-//   x: 'x_account',
-// };
-// const PLACEHOLDER_BY_CHANNEL = {
-//   instagram: '예) wizmarket__',
-//   kakao: '예) 채널ID 또는 URL',
-//   naver_blog: '예) 블로그 주소 또는 ID',
-//   naver_band: '예) 밴드 주소 또는 ID',
-//   x: '예) @handle 또는 URL',
-// };
-// const fieldOf = (value) => FIELD_BY_CHANNEL[value] ?? `${value}_account`;
-// const uid = () => Math.random().toString(36).slice(2, 9);
-// const safe = (v) => (v && v !== "null" && v !== "undefined" ? v : "");
-
-// function rowsFromInfo(raw = {}) {
-//   const out = [];
-//   if (safe(raw.insta_account)) out.push({ id: uid(), channel: "instagram", account: safe(raw.insta_account) });
-//   if (safe(raw.kakao_account)) out.push({ id: uid(), channel: "kakao", account: safe(raw.kakao_account) });
-//   if (safe(raw.blog_account ?? raw.naver_blog_account)) out.push({ id: uid(), channel: "naver_blog", account: safe(raw.blog_account ?? raw.naver_blog_account) });
-//   if (safe(raw.band_account ?? raw.naver_band_account)) out.push({ id: uid(), channel: "naver_band", account: safe(raw.band_account ?? raw.naver_band_account) });
-//   if (safe(raw.x_account)) out.push({ id: uid(), channel: "x", account: safe(raw.x_account) });
-//   return out.length ? out : [{ id: uid(), channel: "instagram", account: "" }];
-// }
 
 const MyInfo = () => {
   const navigate = useNavigate();
   const { state } = useLocation();
-  console.log("myinfo_state", state);
   
   const info = state?.info || {};
   const roadName = state?.roadName || "";

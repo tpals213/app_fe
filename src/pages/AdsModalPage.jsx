@@ -65,6 +65,7 @@ import KatalkMarketingCameraLoading from "./KatalkMarketing/components/KatalkMar
 import MyPage from "./MyPage/MyPage";
 import MyRecord from "./MyPage/components/MyRecord";
 import MyTicket from "./MyPage/components/MyTicket";
+import MyTicketNonTab from "./MyPage/components/MyTicketNonTab";
 import MyPlan from "./MyPage/components/MyPlanManage"
 import MyPlanCancel from "./MyPage/components/MyPlanCancel"
 import MyCalendar from "./MyPage/components/MyCalendar";
@@ -200,6 +201,7 @@ const AdsModalPage = ({ type }) => {
     mypage: <MyPage />,
     myrecord: <MyRecord />,
     myticket: <MyTicket />,
+    myticketNonTab : <MyTicketNonTab/>,
     myplan: <MyPlan />,
     myplanCancel: <MyPlanCancel />,
     mycalendar: <MyCalendar />,
