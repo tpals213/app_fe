@@ -5,7 +5,7 @@ import "swiper/css/pagination";
 import { Pagination } from "swiper/modules";
 import AI from "../image/icon/star_icon.png";
 import { useNavigate } from "react-router-dom";
-import TokenPopup from "./TokenPopup";
+import TokenPopup from "../../pages/Ads/components/detailComponents/TokenPopup";
 import "../../styles/AdsHeader.css"
 
 const AdsHeader = ({ imageList, data, tokenAll }) => {

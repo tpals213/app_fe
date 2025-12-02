@@ -1,8 +1,8 @@
 // src/pages/.../TokenPopup.jsx
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import Popup from "./PopupGroup";
-import { TwinColumn } from "../../assets/components/ButtonGroup";
+import Popup from "../../../../assets/components/PopupGroup";
+import { TwinColumn } from "../../../../assets/components/ButtonGroup";
 
 export default function TokenPopup({ isOpen, onClose }) {
   const navigate = useNavigate();

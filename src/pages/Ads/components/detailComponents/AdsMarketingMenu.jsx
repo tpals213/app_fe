@@ -1,5 +1,5 @@
 // src/.../AdsMarketingMenu.jsx
-import React, { useMemo, useRef } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import AI from "../../../../assets/icons/HomeTab/auto_marketing.svg";
 import Camera from "../../../../assets/icons/HomeTab/camera_marketing.svg";
 import Event from "../../../../assets/icons/HomeTab/event_marketing.svg";
@@ -8,6 +8,7 @@ import {
     addAppMessageListener,
     postToApp,
 } from "../../../../bridges/appBridge";
+import TokenPopup from "./TokenPopup"
 
 const cards = [
     { id: 1, title: "즉시 생성", desc: "AI 마케팅 이미지 생성", icon: AI },
@@ -23,6 +24,7 @@ const cards = [
 export default function AdsMarketingMenu({ data, tokenAll }) {
     const navigate = useNavigate();
     const fileInputRef = useRef(null);
+    const [showTokenModal, setShowTokenModal] = useState(false);
 
     const ua =
         typeof navigator !== "undefined" ? navigator.userAgent || "" : "";
@@ -179,12 +181,20 @@ export default function AdsMarketingMenu({ data, tokenAll }) {
     };
 
     const go = (id) => {
+        // 공통: 토큰 없으면 TokenPopup만 띄우고 리턴
+        if (tokenAll <= 0) {
+            setShowTokenModal(true);
+            return;
+        }
+
         if (id === 1)
             return navigate(`/auto/marketing/prompt/loading`, {
                 state: { data: data },
             });
+
         if (id === 2) return handleManual();
         // return navigate(`/manual/marketing/gallery`, { state: data });
+
         if (id === 3) return navigate(`/event/marketing`, { state: data });
     };
 
@@ -200,7 +210,7 @@ export default function AdsMarketingMenu({ data, tokenAll }) {
                 나만의 홍보물 만들기
             </h3>
 
-            {/* ✅ 기본부터 2열·2행, 첫 카드가 2행 차지(좌측 큰 카드) */}
+            {/* 기본부터 2열·2행, 첫 카드가 2행 차지(좌측 큰 카드) */}
             <div className="px-4 grid gap-3 grid-cols-2 grid-rows-2">
                 {/* LEFT: big card (row-span-2) */}
                 <button
@@ -277,6 +287,12 @@ export default function AdsMarketingMenu({ data, tokenAll }) {
                 accept="image/*"
                 className="hidden"
                 onChange={handleFileChange}
+            />
+
+            {/* 공용 토큰 팝업 */}
+            <TokenPopup
+                isOpen={showTokenModal}
+                onClose={() => setShowTokenModal(false)}
             />
         </div>
     );
