@@ -28,7 +28,7 @@ const MyPage = ({ data }) => {
         kakao: "카카오",
         google: "구글",
     })[login_provider];
-    
+
     const loginIcons = {
         kakao: kakao,
         google: google,
@@ -203,7 +203,7 @@ const MyPage = ({ data }) => {
         navigate('/ads/callcenter', { state: { storeBusinessNumber } });  // 목록 페이지로 이동
     };
     const handleSettings = () => {
-        navigate('/setting')
+        navigate('/setting', { state: { userId } })
     }
 
     // const handleSettings = () => navigate("/settings");
@@ -376,12 +376,12 @@ const MyPage = ({ data }) => {
                     <div className="text-t2">{business_name}님</div>
                     <button className="underline text-b2 text-text-subtler" onClick={moveMyInfo}>내 정보 수정</button>
                 </div>
-                <div className="text-c2 text-text-subtler pt-[16px]">                    
+                <div className="text-c2 text-text-subtler pt-[16px]">
                     {loginIconSrc && (
                         <img
-                        src={loginIconSrc}
-                        alt={`${loginLabel} 로그인`}
-                        className="inline-block w-[16px] h-[16px] mr-[4px]"
+                            src={loginIconSrc}
+                            alt={`${loginLabel} 로그인`}
+                            className="inline-block w-[16px] h-[16px] mr-[4px]"
                         />
                     )}
                     {loginLabel}으로 로그인

@@ -1,13 +1,16 @@
 // src/pages/Setting.jsx
 
-import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useState, useEffect } from "react";
+import axios from "axios";
+import { useNavigate, useLocation } from "react-router-dom";
 import left from "../../assets/icons/Arrow/left.svg";
 import { HeaderIconL } from "../../assets/components/HeaderGroup";
 import { useFixedLayout } from "../../hooks/useFixedLayout";
 import { TwinColumn } from "../../assets/components/ButtonGroup"
 import Popup from "../../assets/components/PopupGroup";
 import { useToast } from "../../assets/components/ToastGroup";
+
+const API = process.env.REACT_APP_FASTAPI_ADS_URL;
 
 // 재사용 가능한 토글 컴포넌트
 function Toggle({ checked, onChange }) {
@@ -40,6 +43,8 @@ const Setting = () => {
     const navigate = useNavigate();
     const { headerRef, headerSpace } = useFixedLayout();
     const { showToast } = useToast();
+    const location = useLocation();
+    const userId = location.state.userId;
 
     // ✅ 로컬 UI 상태
     const [marketingOptIn, setMarketingOptIn] = useState(false);
@@ -48,15 +53,53 @@ const Setting = () => {
     // ✅ 거부 팝업 상태
     const [rejectModalOpen, setRejectModalOpen] = useState(false);
 
+    // 페이지 진입 시 마케팅 수신 여부 조회
+    useEffect(() => {
+        const fetchMarketingOpt = async () => {
+            if (!userId) return;
+
+            try {
+                const res = await axios.get(`${API}/push/get/marketing`, {
+                    params: { user_id: userId },
+                });
+
+                // 응답: { marketing_opt: 1 } or { marketing_opt: 0 }
+                const opt = res.data?.marketing_opt;
+                setMarketingOptIn(opt === 1);
+            } catch (e) {
+                console.error(e);
+                // 실패해도 기본 false 유지
+            }
+        };
+
+        fetchMarketingOpt();
+    }, [userId]);
+
     const handleHome = () => {
         navigate("/ads/main", { state: { tab: "mypage" } });
     };
 
     // 마케팅 토글 클릭 핸들러
-    const handleToggleMarketing = () => {
+    const handleToggleMarketing = async () => {
         if (!marketingOptIn) {
-            // OFF → ON : 바로 켜고 토스트
+            // OFF → ON : 바로 켜고 토스트 + 서버 반영
             setMarketingOptIn(true);
+
+            try {
+                await axios.post(`${API}/push/update/marketing`, {
+                    opt: 1,
+                    user_id: userId,
+                });
+            } catch (e) {
+                // 실패 시 롤백
+                setMarketingOptIn(false);
+                console.error(e);
+                showToast(
+                    `마케팅 정보 수신 동의 변경을 실패했습니다.`,
+                    { placement: "bottom", bottomOffset: "8px" }
+                );
+            }
+
             const today = new Date();
             showToast(
                 `마케팅 정보 수신에 동의했습니다. (${formatKoreanDate(today)})`,
@@ -69,9 +112,25 @@ const Setting = () => {
     };
 
     // 팝업에서 "수신 거부" 선택
-    const handleConfirmReject = () => {
+    const handleConfirmReject = async () => {
+        // UI 먼저 변경
         setMarketingOptIn(false);
         setRejectModalOpen(false);
+
+        try {
+            await axios.post(`${API}/push/update/marketing`, {
+                opt: 0,
+                user_id: userId,
+            });
+        } catch (e) {
+            // 실패 시 롤백
+            setMarketingOptIn(true);
+            console.error(e);
+            showToast(
+                `마케팅 정보 수신 거부 변경을 실패했습니다.`,
+                { placement: "bottom", bottomOffset: "8px" }
+            );
+        }
 
         const today = new Date();
         showToast(
@@ -79,6 +138,7 @@ const Setting = () => {
             { placement: "bottom", bottomOffset: "8px" }
         );
     };
+
 
 
     // 팝업에서 "취소" 선택
