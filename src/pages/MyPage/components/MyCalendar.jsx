@@ -917,7 +917,7 @@ const MyCalendar = () => {
                                         {filteredDayRecords.map((rec, idx) => (
                                             <div
                                                 key={`${rec.id || idx}`}
-                                                className="w-full aspect-square relative overflow-hidden rounded-[8px]"
+                                                className="w-full aspect-square relative overflow-hidden rounded-[8px] cursor-pointer"
                                                 onClick={() =>
                                                     navigate("/mycalendar/detail", {
                                                         state: { record: rec, from: "calendar", tab, storeBusinessNumber },
@@ -1069,7 +1069,7 @@ const MyCalendar = () => {
                                     {filteredMonthRecords.map((rec, idx) => (
                                         <div
                                             key={`${rec.id || idx}`}
-                                            className="w-full aspect-square relative overflow-hidden rounded-[8px]"
+                                            className="w-full aspect-square relative overflow-hidden rounded-[8px] cursor-pointer"
                                             onClick={() =>
                                                 navigate("/mycalendar/detail", {
                                                     state: { record: rec, from: "calendar", tab, storeBusinessNumber },

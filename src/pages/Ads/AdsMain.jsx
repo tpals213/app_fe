@@ -235,8 +235,6 @@ const AdsMain = () => {
         );
     }
 
-    const imageList = getImageList(storeBusinessNumber) || [];
-
     return (
         <div
             onClick={closeMenu}

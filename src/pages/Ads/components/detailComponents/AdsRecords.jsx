@@ -6,6 +6,7 @@ import kakao_mini from "../../../../assets/icons/Channel/kakao_mini.svg";
 import feed_mini from "../../../../assets/icons/Channel/feed_mini.svg";
 import story_mini from "../../../../assets/icons/Channel/story_mini.svg";
 import band_mini from "../../../../assets/image/sns/band_mini.png";
+import { useNavigate } from "react-router-dom";
 
 const titleMap = {
   1: "매장 홍보",
@@ -53,6 +54,7 @@ const pickDate = (r) =>
 
 const AdsRecords = ({ onCreateClick = () => { } }) => {
   const records = useRecordsStore((s) => s.records);
+  const navigate = useNavigate();
 
   // 이미지 있는 것만 → 날짜 계산 → 최신순
   const base = useMemo(() => {
@@ -88,8 +90,13 @@ const AdsRecords = ({ onCreateClick = () => { } }) => {
             return (
               <figure
                 key={(rec.image_path || "") + idx}
-                className="relative w-full aspect-square overflow-hidden rounded-2xl bg-[#F2F3F8]"
+                className="relative w-full aspect-square overflow-hidden rounded-2xl bg-[#F2F3F8] cursor-pointer"
                 title={titleText}
+                onClick={() =>
+                  navigate("/mycalendar/detail", {
+                    state: { record: rec }, // ← 여기서 전체 record 넘김
+                  })
+                }
               >
                 <img
                   src={rec.image_path}

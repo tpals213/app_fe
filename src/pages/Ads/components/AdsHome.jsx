@@ -5,7 +5,6 @@ import "./../../../styles/swiper.css";
 import "./../../../styles/drag.css";
 import "../../../styles/templateFont.css"
 import AdsMarketingMenu from './detailComponents/AdsMarketingMenu';
-import AdsMainBottomSheet from './BottomSheet/AdsMainBottomSheet';
 import AdsHeaderImage from "../../../assets/components/AdsHeaderImage"
 import { useNavigate } from "react-router-dom";
 import PortalModal from "./detailComponents/PortalModal"
@@ -133,11 +132,6 @@ const AdsHome = ({ appData, instaInfo, tokenAll, showSheet, setShowSheet }) => {
 
                     </div>
 
-                    <div className="z-50">
-                        <AdsMainBottomSheet isOpen={showSheet} onClose={() => setShowSheet(false)} instaInfo={instaInfo}>
-
-                        </AdsMainBottomSheet>
-                    </div>
                 </div>
             )}
         </div>
