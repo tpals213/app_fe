@@ -6,6 +6,8 @@ import left from "../../assets/icons/Arrow/left.svg";
 import { HeaderIconL } from "../../assets/components/HeaderGroup";
 import { useFixedLayout } from "../../hooks/useFixedLayout";
 import { TwinColumn } from "../../assets/components/ButtonGroup"
+import Popup from "../../assets/components/PopupGroup";
+import { useToast } from "../../assets/components/ToastGroup";
 
 // 재사용 가능한 토글 컴포넌트
 function Toggle({ checked, onChange }) {
@@ -13,12 +15,12 @@ function Toggle({ checked, onChange }) {
         <button
             type="button"
             onClick={onChange}
-            className={`w-[52px] h-[30px] rounded-full flex items-center px-[3px] transition-all
-        ${checked ? "bg-[#5950FF]" : "bg-[#E5E8F0]"}`}
+            className={`w-[52px] h-[32px] rounded-full flex items-center px-[3px] transition-all
+            ${checked ? "bg-btn-primary-fill" : "bg-btn-disabled-fill"}`}
         >
             <span
                 className={`
-          w-[24px] h-[24px] rounded-full bg-white shadow-sm transition-transform
+          w-[24px] h-[24px] rounded-full bg-surface-light-white-absolute shadow-sm transition-transform
           ${checked ? "translate-x-[20px]" : "translate-x-0"}
         `}
             />
@@ -36,32 +38,18 @@ function formatKoreanDate(date) {
 
 const Setting = () => {
     const navigate = useNavigate();
-    const { headerRef } = useFixedLayout();
+    const { headerRef, headerSpace } = useFixedLayout();
+    const { showToast } = useToast();
 
     // ✅ 로컬 UI 상태
     const [marketingOptIn, setMarketingOptIn] = useState(false);
     const [autoLogin, setAutoLogin] = useState(false);
-
-    // ✅ 토스트 상태
-    const [toastOpen, setToastOpen] = useState(false);
-    const [toastMessage, setToastMessage] = useState("");
 
     // ✅ 거부 팝업 상태
     const [rejectModalOpen, setRejectModalOpen] = useState(false);
 
     const handleHome = () => {
         navigate("/ads/main", { state: { tab: "mypage" } });
-    };
-
-    // 토스트 띄우기
-    const showToast = (message) => {
-        setToastMessage(message);
-        setToastOpen(true);
-
-        // 3초 후 자동 닫힘
-        setTimeout(() => {
-            setToastOpen(false);
-        }, 3000);
     };
 
     // 마케팅 토글 클릭 핸들러
@@ -71,7 +59,8 @@ const Setting = () => {
             setMarketingOptIn(true);
             const today = new Date();
             showToast(
-                `마케팅 정보 수신에 동의했습니다. (${formatKoreanDate(today)})`
+                `마케팅 정보 수신에 동의했습니다. (${formatKoreanDate(today)})`,
+                { placement: "bottom", bottomOffset: "8px" }
             );
         } else {
             // ON → OFF : 바로 끄지 않고 팝업 먼저
@@ -86,7 +75,8 @@ const Setting = () => {
 
         const today = new Date();
         showToast(
-            `마케팅 정보 수신을 거부했습니다. (${formatKoreanDate(today)})`
+            `마케팅 정보 수신을 거부했습니다. (${formatKoreanDate(today)})`,
+            { placement: "bottom", bottomOffset: "8px" }
         );
     };
 
@@ -108,9 +98,12 @@ const Setting = () => {
             </div>
 
             {/* 내용 영역 */}
-            <div className="flex-1 px-[24px] pt-[60px]">
+            <div
+                className="p-[16px] flex-1 overflow-y-auto space-y-[24px]"
+                style={{ paddingTop: (headerSpace ?? 0) + 16 }}
+            >
                 {/* 마케팅 정보 수신 설정 */}
-                <div className="flex items-center justify-between py-[16px]">
+                <div className="flex items-center justify-between">
                     <span className="text-b1 text-text-default">
                         마케팅 정보 수신 설정
                     </span>
@@ -118,7 +111,7 @@ const Setting = () => {
                 </div>
 
                 {/* 자동 로그인 설정 */}
-                <div className="flex items-center justify-between py-[16px]">
+                <div className="flex items-center justify-between">
                     <span className="text-b1 text-text-default">자동 로그인 설정</span>
                     <Toggle
                         checked={autoLogin}
@@ -127,44 +120,26 @@ const Setting = () => {
                 </div>
             </div>
 
-            {/* ✅ 토스트 메시지 */}
-            {toastOpen && (
-                <div className="fixed left-1/2 -translate-x-1/2 bottom-[80px] z-40">
-                    <div className="px-[20px] py-[10px] bg-[#333333] rounded-[20px]">
-                        <span className="text-c2 text-white whitespace-pre">
-                            {toastMessage}
-                        </span>
-                    </div>
-                </div>
-            )}
+            {/* 마케팅 수신 거부 팝업 */}
+            <Popup
+                isOpen={rejectModalOpen}
+                title="마케팅 정보 수신 거부"
+                subtitle={
+                    `할인 혜택, 이벤트 소식, 맞춤 추천 등 유용한 정보를 안내받지 못할 수 있어요.
+                    \n 그래도 거부하시겠습니까?`
+                }
 
-            {/* ✅ 마케팅 수신 거부 팝업 */}
-            {rejectModalOpen && (
-                <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/50">
-                    <div className="w-[84%] max-w-[360px] bg-white rounded-[24px] p-[24px]">
-                        <h2 className="text-b1 text-text-default mb-[8px]">
-                            마케팅 정보 수신 거부
-                        </h2>
-                        <p className="text-b2 text-text-subtle mb-[16px] leading-[1.5]">
-                            할인 혜택, 이벤트 소식, 맞춤 추천 등 유용한 정보를 안내받지 못할 수
-                            있어요.
-                            <br />
-                            <br />
-                            그래도 거부하시겠습니까?
-                        </p>
-
-                        {/* 버튼 영역 */}
-                        <TwinColumn
-                            topType="fill"
-                            topText="수신 거부"
-                            bottomType="border"
-                            bottomText="취소"
-                            onTop={handleConfirmReject}
-                            onBottom={handleCancelReject}
-                        />
-                    </div>
-                </div>
-            )}
+                renderButtons={
+                    <TwinColumn
+                        topType="fill"
+                        topText="수신 거부"
+                        bottomType="border"
+                        bottomText="취소"
+                        onTop={handleConfirmReject}
+                        onBottom={handleCancelReject}
+                    />
+                }
+            />
         </div>
     );
 };
