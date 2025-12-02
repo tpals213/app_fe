@@ -10,7 +10,9 @@ import VersionInfo from "./components/VersionComponents/VersionInfo";
 import kakao from "../../assets/image/login/kakao_icon.svg"
 import google from "../../assets/image/login/google_icon.svg";
 import apple from "../../assets/image/login/apple_icon.svg";
-import { set } from "date-fns";
+import coin from "../../assets/icons/Token/Coin.svg"
+
+
 
 const MyPage = ({ data }) => {
     const navigate = useNavigate();
@@ -84,16 +86,6 @@ const MyPage = ({ data }) => {
     });
 
 
-
-    const cycleLabel = (() => {
-        const c = Number(ticketInfo?.billing_cycle);
-        if (c === 0) return "단건";
-        if (c === 1) return "월간";
-        if (c === 12) return "연간";
-        return "";
-    })();
-
-
     useEffect(() => {
         const sendGenerateRequest = async () => {
             try {
@@ -113,6 +105,7 @@ const MyPage = ({ data }) => {
 
                 const { ticket_name, token_amount, billing_cycle } = response.data.ticket_info;
                 setTicketInfo({ ticket_name, token_amount, billing_cycle });
+                console.log(response.data)
 
                 const rawRecords = response.data.record || [];
                 const normalized = Array.isArray(rawRecords) ? rawRecords : [rawRecords];
@@ -169,12 +162,19 @@ const MyPage = ({ data }) => {
         navigate('/setting', { state: { userId } })
     }
 
-    const moveTicket = () => {
-        navigate("/myticket");
+    const movePurchaseToken = () => {
+        // 토큰 구매 탭
+        navigate("/myticket", { state: { tab: "token" } });
     };
 
-    const movePlan = () => {
-        navigate("/myplan", { state: { storeBusinessNumber } });
+    const movePurchaseHistory = () => {
+        // 결제 내역 탭
+        navigate("/myticket", { state: { tab: "history" } });
+    };
+
+    const moveMyUsageHistory = () => {
+        // 결제 내역 탭
+        navigate("/usage/history", { state: { tab: "history" } });
     };
 
     // const handleSettings = () => navigate("/settings");
@@ -184,8 +184,8 @@ const MyPage = ({ data }) => {
 
 
     const tokenPayment = [
-        { label: "토큰 구매", onClick: moveTicket },   // 필요 시 추가
-        { label: "결제 내역", onClick: movePlan },
+        { label: "토큰 구매", onClick: movePurchaseToken },   // 필요 시 추가
+        { label: "결제 내역", onClick: movePurchaseHistory },
     ];
 
     const supportItems = [
@@ -341,31 +341,53 @@ const MyPage = ({ data }) => {
                             className="inline-block w-[16px] h-[16px] mr-[4px]"
                         />
                     )}
-                    {loginLabel}으로 로그인
+                    {loginLabel}(으)로 로그인
                 </div>
             </div>
 
-            <div className="border-b pb-4 pt-[16px]">
-                <h2 className="text-t4 text-text-subtle pb-[16px]">내 가게 정보</h2>
-                <div className="w-full max-w-md rounded-[16px] border border-gray-200 bg-white px-[12px]">
-                    {infoRows.map((item, idx) => (
-                        <div
-                            key={item.label}
-                            className={`flex py-3 ${idx !== infoRows.length - 1 ? "border-b border-gray-200" : ""
-                                }`}
-                        >
-                            {/* 왼쪽 라벨 */}
-                            <div className="w-28 shrink-0 text-sm text-gray-500">
-                                {item.label}
-                            </div>
+            <div className=" pb-4 pt-[16px]">
+                <div className="border-b pb-8">
+                    <h2 className="text-t4 text-text-subtle pb-[16px]">내 가게 정보</h2>
+                    <div className="w-full max-w-md rounded-[16px] border border-gray-200 bg-white px-[12px]">
+                        {infoRows.map((item, idx) => (
+                            <div
+                                key={item.label}
+                                className={`flex py-3 ${idx !== infoRows.length - 1 ? "border-b border-gray-200" : ""
+                                    }`}
+                            >
+                                {/* 왼쪽 라벨 */}
+                                <div className="w-28 shrink-0 text-sm text-gray-500">
+                                    {item.label}
+                                </div>
 
-                            {/* 오른쪽 값 (줄바꿈 허용) */}
-                            <div className="flex-1 text-sm text-gray-900 leading-relaxed">
-                                {item.value}
+                                {/* 오른쪽 값 (줄바꿈 허용) */}
+                                <div className="flex-1 text-sm text-gray-900 leading-relaxed">
+                                    {item.value}
+                                </div>
                             </div>
-                        </div>
-                    ))}
+                        ))}
+                    </div>
                 </div>
+
+                <div className="border-b pb-8 pt-4 cursor-pointer" onClick={moveMyUsageHistory}>
+                    <h2 className="text-t4 text-text-subtle pb-[16px]">내 이용권</h2>
+                    <div className="flex flex-row bg-[#F5F6F9] border-border-subtle rounded-xl py-4 px-6 justify-between items-center">
+                        <div className="flex flex-row">
+                            <img src={coin} className="pr-2"/>
+                            <p className="text-b1 text-text-subtle">현재 보유 토큰</p>
+                        </div>
+                        <div className="flex flex-row">
+                            <p className="text-t4 text-text-primary">{ticketInfo.token_amount}개</p>
+                            <img src={right} alt="" />
+                        </div>
+                    </div>
+
+                </div>
+
+
+
+
+                {/* 보유 토큰 */}
 
                 {/* 채널별 숫자 */}
                 <div className="py-6">

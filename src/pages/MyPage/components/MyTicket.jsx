@@ -1,7 +1,7 @@
 // src/pages/MyPage/MyTicket.jsx (예시 경로)
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation  } from "react-router-dom";
 import axios from "axios";
 
 import { sendToApp, addAppMessageListener } from "../../../bridges/appBridge";
@@ -47,9 +47,9 @@ const fmt = (n) => (Number(n) || 0).toLocaleString("ko-KR");
 
 const MyTicket = () => {
     const navigate = useNavigate();
-
-    const [activeTab, setActiveTab] = useState("token"); // "token" | "history"
-
+    const location = useLocation();
+    const initialTab = location.state?.tab || "token";
+    const [activeTab, setActiveTab] = useState(initialTab);
     const { headerRef, headerSpace } = useFixedLayout();
 
     const [planList, setPlanList] = useState([]);

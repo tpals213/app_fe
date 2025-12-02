@@ -1,156 +1,267 @@
-import React, { useEffect, useRef, useState, useCallback } from "react";
-import { FiChevronDown, FiChevronUp } from "react-icons/fi";
-import '../../../styles/scroll.css'
-import axios from "axios";
-import dayjs from "dayjs";
-// import useTokenInfo from "../../../hooks/useTokenInfo";
+// src/pages/MyPage/MyTokenHistory.jsx
 
-const MyTokenHistory = ({ payments, sortOrder, toggleSortOrder }) => {
-    const [summaryList, setSummaryList] = useState([]);
-    const [visibleCount, setVisibleCount] = useState(10);
-    const [showLoader, setShowLoader] = useState(false);
-    const loaderRef = useRef(null);
+import React, { useMemo, useState, useEffect } from "react";
 
-  const handleObserver = useCallback((entries) => {
-    const [entry] = entries;
-    if (entry.isIntersecting) {
-        setShowLoader(true);
-        setTimeout(()=>{
-            setVisibleCount((prev) => prev + 10);
-            setShowLoader(false)
-        }, 500)
-    }
-  }, []);
+const formatMonthKey = (d) => {
+    const y = d.getFullYear();
+    const m = d.getMonth() + 1;
+    return `${y}-${String(m).padStart(2, "0")}`;
+};
+
+const formatMonthLabel = (key) => {
+    const [y, m] = key.split("-");
+    return `${y}. ${m}.`;
+};
+
+const formatDayLabel = (d) => {
+    const mm = String(d.getMonth() + 1).padStart(2, "0");
+    const dd = String(d.getDate()).padStart(2, "0");
+    return `${mm}.${dd}`;
+};
+
+const MyTokenHistory = ({ events }) => {
+    // 1) 이벤트 정리 + 잔액 누적 계산
+    const processedEvents = useMemo(() => {
+        if (!Array.isArray(events)) return [];
+
+        // 시간 오름차순으로 정렬 후 누적 잔액 계산
+        const sortedAsc = [...events].sort(
+            (a, b) => new Date(a.event_time) - new Date(b.event_time)
+        );
+
+        let balance = 0;
+        return sortedAsc.map((ev) => {
+            const purchased = Number(ev.purchased_tokens || 0);
+            const used = Number(ev.used_tokens || 0);
+            const delta = purchased - used; // 구매 + / 사용 -
+            balance += delta;
+
+            return {
+                ...ev,
+                delta,
+                balanceAfter: balance,
+                dateObj: new Date(ev.event_time),
+            };
+        });
+    }, [events]);
+
+    // 2) 실제로 존재하는 월 목록 (이 월들만 이동 가능)
+    const monthList = useMemo(() => {
+        const set = new Set();
+        processedEvents.forEach((ev) => {
+            if (!ev.dateObj || isNaN(ev.dateObj)) return;
+            set.add(formatMonthKey(ev.dateObj));
+        });
+        return Array.from(set).sort(); // 오래된 월 → 최신 월
+    }, [processedEvents]);
+
+    // 3) 선택된 월 인덱스 (기본: 가장 최근 월)
+    const [monthIndex, setMonthIndex] = useState(0);
 
     useEffect(() => {
-        const scrollContainer = document.getElementById("payment-scroll-container");
+        if (monthList.length > 0) {
+            setMonthIndex(monthList.length - 1); // 최신 월
+        }
+    }, [monthList]);
 
-        const observer = new IntersectionObserver(handleObserver, {
-            root: scrollContainer, // 내부 스크롤 영역 기준으로
-            threshold: 0.5,
+    // 현재 선택된 월 key
+    const currentMonthKey =
+        monthList.length > 0 ? monthList[monthIndex] : null;
+
+    // 4) 현재 월에 해당하는 이벤트들만 필터
+    const currentMonthEvents = useMemo(() => {
+        if (!currentMonthKey) return [];
+
+        const [yStr, mStr] = currentMonthKey.split("-");
+        const y = Number(yStr);
+        const m = Number(mStr);
+
+        return processedEvents.filter((ev) => {
+            const d = ev.dateObj;
+            return (
+                d.getFullYear() === y && d.getMonth() + 1 === m
+            );
+        });
+    }, [processedEvents, currentMonthKey]);
+
+    // 5) 현재 월 요약 (총 충전 / 총 사용 / 순 잔액)
+    const summary = useMemo(() => {
+        let totalPurchased = 0;
+        let totalUsed = 0;
+
+        currentMonthEvents.forEach((ev) => {
+            totalPurchased += Number(ev.purchased_tokens || 0);
+            totalUsed += Number(ev.used_tokens || 0);
         });
 
-        const target = loaderRef.current;
-        if (target && scrollContainer) observer.observe(target);
-        return () => {
-            if (target && scrollContainer) observer.unobserve(target);
+        const currentBalance = totalPurchased - totalUsed; // 해당 월 기준
+
+        return {
+            totalPurchased,
+            totalUsed,
+            currentBalance,
         };
-    }, [handleObserver]);
+    }, [currentMonthEvents]);
 
-    
-    useEffect(() => {
-        const fetchAndSummarize = async () => {
-            try {
-                const user_id = parseInt(localStorage.getItem("user_id"));
-                const res = await axios.get(
-                    `${process.env.REACT_APP_FASTAPI_ADS_URL}/ticket/token/history`,
-                    { params: { user_id } }
-                );
+    // 6) UI용: 날짜별 그룹 (09.30 밑에 여러 줄)
+    const groupedByDay = useMemo(() => {
+        const groups = {};
+        currentMonthEvents.forEach((ev) => {
+            const label = formatDayLabel(ev.dateObj);
+            if (!groups[label]) groups[label] = [];
+            groups[label].push(ev);
+        });
 
-                if (res.data.success) {
-                    const raw = res.data.history;
+        // 날짜 역순으로 정렬, 그 안의 이벤트는 최신이 아래쪽으로
+        const entries = Object.entries(groups).sort(
+            ([dayA], [dayB]) => (dayA > dayB ? -1 : 1)
+        );
 
-                    // 🔹 날짜별 그룹핑
-                    const summary = {};
-                    raw.forEach((item) => {
-                        const date = dayjs(item.grant_date).format("YYYY-MM-DD");
+        return entries.map(([dayLabel, list]) => ({
+            dayLabel,
+            events: list.sort(
+                (a, b) => a.dateObj - b.dateObj
+            ),
+        }));
+    }, [currentMonthEvents]);
 
-                        if (!summary[date]) {
-                            summary[date] = {
-                                total: 0,
-                                granted: 0,
-                                remaining_onetime: 0,
-                                remaining_subscription: 0,
-                            };
-                        }
-                        // summary[date] = (summary[date] || 0) + item.deducted;
-                        summary[date].total += item.deducted;
-                        summary[date].granted += item.granted;
+    const handlePrevMonth = () => {
+        if (monthIndex <= 0) return;
+        setMonthIndex((idx) => idx - 1);
+    };
 
-                        // 🔁 마지막 값으로 갱신 (가장 최근 값이 밑에 오므로)
-                        summary[date].remaining_onetime = item.remaining_onetime;
-                        summary[date].remaining_subscription = item.remaining_subscription;
-                    });
+    const handleNextMonth = () => {
+        if (monthIndex >= monthList.length - 1) return;
+        setMonthIndex((idx) => idx + 1);
+    };
 
-                    // 🔹 객체 → 배열 변환
-                    const grouped = Object.entries(summary).map(([date, value]) => ({
-                        date,
-                        total: value.total,
-                        granted: value.granted,
-                        remaining: value.remaining_onetime + value.remaining_subscription,
-                    }));
-
-                    setSummaryList(grouped);
-                }
-            } catch (err) {
-                console.error("차감 내역 요약 실패", err);
-            }
-        };
-
-        fetchAndSummarize();
-    }, []);
-
-    const sortedSummary = [...summaryList].sort((a, b) => {
-        const aDate = new Date(a.date);
-        const bDate = new Date(b.date);
-        return sortOrder === "desc" ? bDate - aDate : aDate - bDate;
-    });
-    
-    // const visiblePayments = payments.slice(0, visibleCount);
-    // const hasMore = visibleCount < payments.length;
-    const visiblePayments = sortedSummary.slice(0, visibleCount);
-    const hasMore = visibleCount < sortedSummary.length;
+    if (!monthList.length) {
+        return (
+            <div className="px-2">
+                <p className="text-center text-sm text-gray-500">
+                    아직 토큰 사용/충전 기록이 없습니다.
+                </p>
+            </div>
+        );
+    }
 
     return (
-        <div className="pt-6 text-center">
-            <div className="flex justify-end pb-2 items-center text-sm">
-                <div className="flex items-center gap-1 cursor-pointer" onClick={toggleSortOrder}>
-                    {sortOrder === "desc" ? (
-                        <>
-                            최신순 <FiChevronDown />
-                        </>
-                    ) : (
-                        <>
-                            오래된순 <FiChevronUp />
-                        </>
-                    )}
+        <div className="px-2 pb-6">
+            {/* 월 네비게이션 */}
+            <div className="flex items-center justify-center gap-6 mb-4">
+                <button
+                    type="button"
+                    onClick={handlePrevMonth}
+                    disabled={monthIndex <= 0}
+                    className={`text-2xl ${monthIndex <= 0 ? "text-gray-300" : "text-gray-600"
+                        }`}
+                >
+                    {"<"}
+                </button>
+                <div className="text-lg font-semibold text-gray-900">
+                    {currentMonthKey ? formatMonthLabel(currentMonthKey) : ""}
+                </div>
+                <button
+                    type="button"
+                    onClick={handleNextMonth}
+                    disabled={monthIndex >= monthList.length - 1}
+                    className={`text-2xl ${monthIndex >= monthList.length - 1
+                            ? "text-gray-300"
+                            : "text-gray-600"
+                        }`}
+                >
+                    {">"}
+                </button>
+            </div>
+
+            {/* 상단 요약 카드 */}
+            <div className="rounded-2xl overflow-hidden shadow-[0_4px_12px_rgba(0,0,0,0.06)] mb-6">
+                {/* 보유 토큰 수 */}
+                <div className="flex items-center justify-between bg-[#5950FF] px-4 py-3">
+                    <div className="flex items-center gap-2 text-sm font-semibold text-white">
+                        {/* 아이콘 자리 (임시 동그라미) */}
+                        <span className="w-6 h-6 rounded-full bg-yellow-300 inline-flex items-center justify-center text-xs">
+                            ★
+                        </span>
+                        <span>보유 토큰 수</span>
+                    </div>
+                    <div className="text-sm font-semibold text-white">
+                        {summary.currentBalance}개
+                    </div>
+                </div>
+
+                {/* 총 사용 / 총 충전 */}
+                <div className="bg-white">
+                    <div className="flex items-center justify-between px-4 py-3 text-sm">
+                        <span className="text-gray-600">총 사용 토큰</span>
+                        <span className="font-semibold text-gray-800">
+                            {summary.totalUsed ? `-${summary.totalUsed}개` : "0개"}
+                        </span>
+                    </div>
+                    <div className="border-t border-gray-100" />
+                    <div className="flex items-center justify-between px-4 py-3 text-sm">
+                        <span className="text-gray-600">총 충전 토큰</span>
+                        <span className="font-semibold text-gray-800">
+                            {summary.totalPurchased
+                                ? `+${summary.totalPurchased}개`
+                                : "0개"}
+                        </span>
+                    </div>
                 </div>
             </div>
 
-            <div 
-                id="payment-scroll-container" 
-                className="overflow-y-auto max-h-[50vh] custom-scrollbar border-4"
-            >
-                <div className="flex text-sm font-semibold text-gray-500 py-2 border-b bg-gray-200
-             sticky top-0 z-10">
-                    {/* <div style={{ width: "50%" }}>날짜</div>
-                    <div style={{ width: "25%" }}>사용량</div>
-                    <div style={{ width: "25%" }}>잔여 토큰</div> */}
-                    <div style={{ width: "40%" }}>날짜</div>
-                    <div style={{ width: "20%" }}>지급</div>
-                    <div style={{ width: "20%" }}>사용량</div>
-                    <div style={{ width: "20%" }}>잔여 토큰</div>
-                </div>
+            {/* 토큰 내역 헤더 */}
+            <div className="flex items-center justify-between mb-2 px-1">
+                <span className="text-base font-semibold text-gray-900">
+                    토큰 내역
+                </span>
+                {/* 오른쪽 "사용/충전  보유 토큰" 텍스트만 표시 (필터 기능은 추후 필요시 추가) */}
+                <span className="text-xs text-gray-400">
+                    사용 / 충전  보유 토큰
+                </span>
+            </div>
 
-                {visiblePayments.map((item, idx) => (
-                    <div key={idx} className="flex text-sm py-3 border-b break-keep">
-                        {/* <div style={{ width: "50%" }}>사용한 날짜 (일별)</div> */}
-                        {/* <div style={{ width: "25%" }}>10개</div> */}
-                        {/* <div style={{ width: "25%" }}>{item[3] || "-"}</div> */}
-                        <div style={{ width: "40%" }}>{item.date}</div>
-                        <div style={{ width: "20%" }}>{item.granted > 0 ? `+${item.granted}개` : "-"}</div>
-                        <div style={{ width: "20%" }}>{item.total}개</div>                        
-                        <div style={{ width: "20%" }}>{item.remaining}개</div>
+            {/* 날짜별 그룹 리스트 */}
+            <div className="space-y-4">
+                {groupedByDay.map(({ dayLabel, events }) => (
+                    <div key={dayLabel}>
+                        <div className="text-xs text-gray-500 mb-2">{dayLabel}</div>
+
+                        {events.map((ev, idx) => {
+                            const isPurchase = ev.event_type === "purchase";
+                            const amount = isPurchase
+                                ? ev.purchased_tokens
+                                : ev.used_tokens;
+                            const sign = isPurchase ? "+" : "-";
+                            const amountColor = isPurchase
+                                ? "text-[#5950FF]"
+                                : "text-gray-700";
+
+                            const title = isPurchase
+                                ? `토큰 ${amount}개 구매`
+                                : "이미지 생성";
+
+                            return (
+                                <div
+                                    key={`${dayLabel}-${idx}-${ev.purchase_id ?? ""}-${ev.event_time}`}
+                                    className="flex items-center justify-between rounded-2xl bg-[#F5F7FB] px-4 py-3 mb-2"
+                                >
+                                    <div className="text-sm text-gray-900">{title}</div>
+                                    <div className="flex items-center gap-4 text-sm font-semibold">
+                                        <span className={amountColor}>
+                                            {sign}
+                                            {amount}
+                                        </span>
+                                        <span className="text-gray-500">
+                                            {ev.balanceAfter}
+                                        </span>
+                                    </div>
+                                </div>
+                            );
+                        })}
                     </div>
                 ))}
-
-                {hasMore && (
-                    <div ref={loaderRef} className="py-4 text-sm text-gray-400">
-                        {showLoader && "로딩 중..."}
-                    </div>
-                )}
             </div>
-
         </div>
     );
 };

@@ -66,7 +66,7 @@ import MyPage from "./MyPage/MyPage";
 import MyRecord from "./MyPage/components/MyRecord";
 import MyTicket from "./MyPage/components/MyTicket";
 import MyTicketNonTab from "./MyPage/components/MyTicketNonTab";
-import MyPlan from "./MyPage/components/MyPlanManage"
+import MyUsageHistory from "./MyPage/components/MyUsageHistory"
 import MyPlanCancel from "./MyPage/components/MyPlanCancel"
 import MyCalendar from "./MyPage/components/MyCalendar";
 import MyCalendarDetail from "./MyPage/components/MyCalendarDetail";
@@ -202,7 +202,7 @@ const AdsModalPage = ({ type }) => {
     myrecord: <MyRecord />,
     myticket: <MyTicket />,
     myticketNonTab : <MyTicketNonTab/>,
-    myplan: <MyPlan />,
+    myUsageHistory: <MyUsageHistory />,
     myplanCancel: <MyPlanCancel />,
     mycalendar: <MyCalendar />,
     mycalendarDetail: <MyCalendarDetail />,
