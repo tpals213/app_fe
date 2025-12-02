@@ -315,6 +315,10 @@ const MyTicket = () => {
         navigate("/ads/main", { state: { tab: "mypage" } });
     };
 
+    const onClickBuyToken = () => {
+        navigate("/myticket", { state: { tab: "token" } });
+    };
+
     return (
         <div className="mx-auto h-dvh flex-col bg-white">
             <div ref={headerRef} className="fixed top-0 left-0 right-0 z-10">
@@ -538,6 +542,7 @@ const MyTicket = () => {
                         payments={sortedPayments}
                         sortOrder={sortOrder}
                         toggleSortOrder={toggleSortOrder}
+                        onClickBuyToken={() => setActiveTab("token")}
                     />
                 )}
             </div>
