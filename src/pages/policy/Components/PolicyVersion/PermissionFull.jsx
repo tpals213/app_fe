@@ -1,9 +1,9 @@
 // src/pages/AdsLogin/components/detailComponents/PermissionPolicyFull.jsx
 import React from "react";
-import alarm from "../../../assets/icons/Permission/notification_subtle.svg";
-import disk from "../../../assets/icons/Permission/disk_subtle.svg";
-import camera from "../../../assets/icons/Permission/camera_subtle.svg";
-import gallery from "../../../assets/icons/Permission/photo_subtle.svg";
+import alarm from "../../../../assets/icons/Permission/notification_subtle.svg";
+import disk from "../../../../assets/icons/Permission/disk_subtle.svg";
+import camera from "../../../../assets/icons/Permission/camera_subtle.svg";
+import gallery from "../../../../assets/icons/Permission/photo_subtle.svg";
 
 export default function PermissionPolicyFull() {
   const items = [
