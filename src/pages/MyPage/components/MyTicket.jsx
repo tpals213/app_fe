@@ -301,7 +301,6 @@ const MyTicket = () => {
             type: "START_ONE_TIME_PURCHASE",
             payload: { product_id: productId },
         });
-        console.log(productId)
 
         try {
             const info = await requestIapInfoSimple(10000);
