@@ -3,6 +3,7 @@ import "../../styles/colorSystem.css"
 import { useCopy } from "../../hooks/useCopy";
 import { useToast } from "./ToastGroup";
 import copyIcon from "../icons/copyIcon.svg"
+import { postToApp } from "../../bridges/appBridge";
 
 /* ----------------------------- 내부 유틸 ----------------------------- */
 const sizeMap = {
@@ -394,19 +395,36 @@ export const CopyButton = ({
   const handleClick = async () => {
     if (!value) return;
 
-    const ok = await copy(value);
-
     const toastOptions =
       toastPlacement === "bottom"
         ? { placement: "bottom", bottomOffset: toastBottomOffset }
         : { placement: "top", topOffset: toastTopOffset };
 
+    // ✅ 1) RN WebView 안인 경우: 네이티브로 복사만 요청 (브라우저 clipboard X)
+    if (typeof window !== "undefined" && window.ReactNativeWebView) {
+      try {
+        postToApp("COPY_TO_CLIPBOARD", { text: value });
+        showToast("텍스트를 복사했습니다.", toastOptions);
+      } catch (e) {
+        console.error("RN copy postMessage error:", e);
+        showToast("복사에 실패했습니다. 직접 길게 눌러 복사해주세요.", toastOptions);
+      }
+      return;
+    }
+
+    // ✅ 2) 일반 웹 브라우저: 기존 훅 사용 (navigator.clipboard 등)
+    const ok = await copy(value);
+
     if (ok) {
       showToast("텍스트를 복사했습니다.", toastOptions);
     } else {
-      showToast("복사에 실패했습니다. 직접 길게 눌러 복사해주세요.", toastOptions);
+      showToast(
+        "복사에 실패했습니다. 직접 길게 눌러 복사해주세요.",
+        toastOptions
+      );
     }
   };
+
 
   const disabled = disabledProp || isCopying;
 
