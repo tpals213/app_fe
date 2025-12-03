@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import dayjs from "dayjs";
 import isSameOrBefore from "dayjs/plugin/isSameOrBefore";
 import isSameOrAfter from "dayjs/plugin/isSameOrAfter";
@@ -23,7 +23,8 @@ import arrow from "../../../assets/icons/Arrow/swap.svg"
 import error from "../../../assets/icons/warning/error_gray.svg"
 import info from "../../../assets/icons/System/info.svg"
 import Popup from "../../../assets/components/PopupGroup";
-import { FillButton, ThinButton } from "../../../assets/components/ButtonGroup";
+import { FillButton, Button } from "../../../assets/components/ButtonGroup";
+import TokenPopup from "../../Ads/components/detailComponents/TokenPopup";
 
 import "dayjs/locale/ko";
 dayjs.locale("ko");
@@ -75,30 +76,33 @@ const titleMap = {
 };
 
 
-const EmptyState = ({ isToday = false, onCreateClick = () => {} }) => {
-  return (
-    <div className="flex flex-col items-center justify-center">
-      <img src={error} alt="" />
-      {/* 공통 문구 (사진1) */}
-      <p className="pt-[20px] text-t4 text-text-default">이미지 생성 내역이 없어요</p>
+const EmptyState = ({ isToday = false, onCreateClick = () => { } }) => {
+    return (
+        <div className="flex flex-col items-center justify-center">
+            <img src={error} alt="" />
+            {/* 공통 문구 (사진1) */}
+            <p className="pt-[20px] text-t4 text-text-default">이미지 생성 내역이 없어요</p>
 
-      {/* 오늘일 때만 사진2처럼 추가 문구 + 버튼 */}
-      {isToday && (
-        <>
-          <p className="pt-[4px] text-b2 text-text-subtler">
-            AI가 추천하는 이미지를 생성해보세요
-          </p>
-          <ThinButton
-            type="fill"
-            onClick={onCreateClick}
-            className="text-b2 text-text-inverse w-[239px]"
-          >
-            AI 자동 이미지 생성하기
-          </ThinButton>
-        </>
-      )}
-    </div>
-  );
+            {/* 오늘일 때만 사진2처럼 추가 문구 + 버튼 */}
+            {isToday && (
+                <>
+                    <p className="pt-[4px] text-b2 text-text-subtler">
+                        AI가 추천하는 이미지를 생성해보세요
+                    </p>
+                    <div className="pt-[16px] w-[239px]">
+                        <Button
+                            type="fill"
+                            onClick={onCreateClick}
+                            size="sm"
+                            className="text-b2"
+                        >
+                            AI 자동 이미지 생성하기
+                        </Button>
+                    </div>
+                </>
+            )}
+        </div>
+    );
 };
 
 const MyCalendar = () => {
@@ -110,9 +114,12 @@ const MyCalendar = () => {
     const appData = location.state?.data;
 
     const [channelFilter, setChannelFilter] = useState("all"); // "all" | "인스타그램" | "블로그" | "카카오톡" | "밴드"
-    
+
     const { headerRef, headerSpace } = useFixedLayout();
     const [open, setOpen] = React.useState(false);
+    const [tokenAll, setTokenAll] = useState(0);
+    const [showTokenModal, setShowTokenModal] = useState(false);
+    console.log(tokenAll)
 
     // useEffect(() => {
     //     const updateSpace = () => {
@@ -151,14 +158,19 @@ const MyCalendar = () => {
     const isCurrentMonthToday = currentDate.isSame(dayjs(), "month");
 
     const onCreate = () => {
-        navigate(`/auto/marketing/prompt/loading`, {
-            state: {
-                data: appData,
-            },
-        });
-    }
+        // 토큰 없으면 팝업만 띄우고 종료
+        if (tokenAll <= 0) {
+            setShowTokenModal(true);
+            return;
+        }
 
-    // ✅ 최초 한번: 전체 기록 가져오기
+        // 토큰 있으면 자동 생성 페이지로 이동
+        navigate(`/auto/marketing/prompt/loading`, {
+            state: { data: appData },
+        });
+    };
+
+    // 최초 한번: 전체 기록 가져오기
     useEffect(() => {
         const sendGenerateRequest = async () => {
             try {
@@ -176,6 +188,7 @@ const MyCalendar = () => {
                     ? rawRecords
                     : [rawRecords];
                 setRecords(normalized);
+                setTokenAll(response.data.ticket_info.token_amount || 0)
             } catch (error) {
                 console.error("자동화 광고 생성 중 오류:", error);
                 alert("광고 생성에 실패했습니다. 다시 시도해주세요.");
@@ -186,34 +199,34 @@ const MyCalendar = () => {
 
     // 날짜 파싱 유틸 (최신순 정렬)
     const parseDate = (v) => {
-    if (!v) return null;
-    const d = new Date(v);
-    return Number.isNaN(d.getTime()) ? null : d;
+        if (!v) return null;
+        const d = new Date(v);
+        return Number.isNaN(d.getTime()) ? null : d;
     };
 
     const dateFromImagePath = (path) => {
-    if (!path) return null;
-    const m = path.match(/_(\d{14})\./); // e.g. ..._20251120073232.png
-    if (!m) return null;
-    const s = m[1];
-    const d = new Date(
-        Number(s.slice(0, 4)),
-        Number(s.slice(4, 6)) - 1,
-        Number(s.slice(6, 8)),
-        Number(s.slice(8, 10)),
-        Number(s.slice(10, 12)),
-        Number(s.slice(12, 14))
-    );
-    return Number.isNaN(d.getTime()) ? null : d;
+        if (!path) return null;
+        const m = path.match(/_(\d{14})\./); // e.g. ..._20251120073232.png
+        if (!m) return null;
+        const s = m[1];
+        const d = new Date(
+            Number(s.slice(0, 4)),
+            Number(s.slice(4, 6)) - 1,
+            Number(s.slice(6, 8)),
+            Number(s.slice(8, 10)),
+            Number(s.slice(10, 12)),
+            Number(s.slice(12, 14))
+        );
+        return Number.isNaN(d.getTime()) ? null : d;
     };
 
     const pickDate = (r) =>
-    parseDate(r.created_at) ||
-    parseDate(r.updated_at) ||
-    dateFromImagePath(r.image_path) ||
-    parseDate(r.end_date) ||
-    parseDate(r.start_date) ||
-    new Date(0);
+        parseDate(r.created_at) ||
+        parseDate(r.updated_at) ||
+        dateFromImagePath(r.image_path) ||
+        parseDate(r.end_date) ||
+        parseDate(r.start_date) ||
+        new Date(0);
 
     // 정렬 방향에 따라 정렬
     const sortByOrder = (a, b) => {
@@ -495,7 +508,7 @@ const MyCalendar = () => {
                         onLeftClick={handleHome}
                         className="bg-bg-white-subtle"
                         rightIcon={info}
-                        onRightClick={() => setOpen(true)} 
+                        onRightClick={() => setOpen(true)}
                     />
                     <Popup
                         isOpen={open}
@@ -504,7 +517,7 @@ const MyCalendar = () => {
                         subtitle={
                             "마케팅 기록은 전체 활동을 확인할 수 있으나, 이미지 썸네일 내역은 최근 3개월까지만 조회할 수 있습니다."
                         }
-                    
+
                         renderButtons={
                             <>
                                 <FillButton onClick={() => setOpen(false)}>확인</FillButton>
@@ -514,12 +527,12 @@ const MyCalendar = () => {
                 </div>
 
                 <div
-                className="w-full overflow-auto scrollbar-none"
-                style={{ paddingTop: headerSpace }}
-            >
+                    className="w-full overflow-auto scrollbar-none"
+                    style={{ paddingTop: headerSpace }}
+                >
 
-                {/* 🔹 상단 채널 카운트 */}
-                {/* <div className="flex justify-around pb-6 text-center text-xs text-gray-500">
+                    {/* 🔹 상단 채널 카운트 */}
+                    {/* <div className="flex justify-around pb-6 text-center text-xs text-gray-500">
                     <div
                         className="cursor-pointer"
                         onClick={() =>
@@ -578,305 +591,453 @@ const MyCalendar = () => {
                     </div>
                 </div> */}
 
-                {/* 🔹 일 / 월 토글 */}
-                <div className="flex items-center justify-center">
-                    <div className="inline-flex items-center rounded-full bg-surface-light-white border p-[4px]">
-                        <button
-                            className={`px-[12px] py-[4px] rounded-full text-t4 leading-none transition w-[80px]
-                    ${
-                        viewMode === "day"
-                            ? "bg-surface-light-primary-light text-text-primary"
-                            : "bg-transparent text-text-disabled text-b1"
-                    }
+                    {/* 🔹 일 / 월 토글 */}
+                    <div className="flex items-center justify-center">
+                        <div className="inline-flex items-center rounded-full bg-surface-light-white border p-[4px]">
+                            <button
+                                className={`px-[12px] py-[4px] rounded-full text-t4 leading-none transition w-[80px]
+                    ${viewMode === "day"
+                                        ? "bg-surface-light-primary-light text-text-primary"
+                                        : "bg-transparent text-text-disabled text-b1"
+                                    }
                 `}
-                            onClick={() => {
-                                setViewMode("day");
-                                setChannelFilter("all");
-                            }}
-                        >
-                            일
-                        </button>
-                        <button
-                            className={`px-[12px] py-[4px] rounded-full text-t4 leading-none transition w-[80px]
-                    ${
-                        viewMode === "month"
-                            ? "bg-surface-light-primary-light text-text-primary"
-                            : "bg-transparent text-text-disabled text-b1"
-                    }
-                `}
-                            onClick={() => {
-                                setViewMode("month");
-                                setChannelFilter("all");
-                            }}
-                        >
-                            월
-                        </button>
-                    </div>
-                </div>
-
-                <div className="px-[16px] pt-[8px] pb-[16px]">
-                    <div className="rounded-[24px] bg-surface-light-white border border-border-subtle px-[4px] pt-[12px] pb-[16px]">
-                        {/* 달력 헤더 */}
-                        <div className="flex items-center justify-between px-[8px]">
-                            <div className="flex items-center gap-[8px]">
-                                <button onClick={goPrevMonth}>
-                                    <img src={left} alt="헤더 왼쪽" />
-                                </button>
-                                <span className="text-t3 w-[120px] text-center">
-                                    {currentDate.format("YYYY년 M월")}
-                                </span>
-                                <button onClick={goNextMonth}>
-                                    <img src={right} alt="헤더 오른쪽" />
-                                </button>
-                            </div>
-
-                            <Chip
-                                chip="c"
-                                status="default"
-                                label="오늘"
                                 onClick={() => {
-                                    setCurrentDate(today);
-                                    setSelectedDay(today);
-                                    setViewMode("day"); // 🔹 '오늘' 누르면 일 단위 모드로 복귀하게 처리
+                                    setViewMode("day");
                                     setChannelFilter("all");
                                 }}
-                            />
+                            >
+                                일
+                            </button>
+                            <button
+                                className={`px-[12px] py-[4px] rounded-full text-t4 leading-none transition w-[80px]
+                    ${viewMode === "month"
+                                        ? "bg-surface-light-primary-light text-text-primary"
+                                        : "bg-transparent text-text-disabled text-b1"
+                                    }
+                `}
+                                onClick={() => {
+                                    setViewMode("month");
+                                    setChannelFilter("all");
+                                }}
+                            >
+                                월
+                            </button>
                         </div>
+                    </div>
 
-                        {/* 요일 헤더 */}
-                        <div className="grid grid-cols-7 text-center text-b2 text-text-subtle pb-[4px] pt-[20px]">
-                            {"일월화수목금토".split("").map((d) => (
-                                <div
-                                    key={d}
-                                    className="h-6 flex items-center justify-center"
-                                >
-                                    {d}
+                    <div className="px-[16px] pt-[8px] pb-[16px]">
+                        <div className="rounded-[24px] bg-surface-light-white border border-border-subtle px-[4px] pt-[12px] pb-[16px]">
+                            {/* 달력 헤더 */}
+                            <div className="flex items-center justify-between px-[8px]">
+                                <div className="flex items-center gap-[8px]">
+                                    <button onClick={goPrevMonth}>
+                                        <img src={left} alt="헤더 왼쪽" />
+                                    </button>
+                                    <span className="text-t3 w-[120px] text-center">
+                                        {currentDate.format("YYYY년 M월")}
+                                    </span>
+                                    <button onClick={goNextMonth}>
+                                        <img src={right} alt="헤더 오른쪽" />
+                                    </button>
                                 </div>
-                            ))}
-                        </div>
 
-                        {/* 날짜 셀 */}
-                        <div className="grid grid-cols-7 text-c3 text-text-default">
-                            {daysArray.map((item, idx) => {
-                                const isSelected =
-                                    viewMode === "day" &&
-                                    item.date &&
-                                    selectedDay &&
-                                    item.date.isSame(selectedDay, "day");
+                                <Chip
+                                    chip="c"
+                                    status="default"
+                                    label="오늘"
+                                    onClick={() => {
+                                        setCurrentDate(today);
+                                        setSelectedDay(today);
+                                        setViewMode("day"); // 🔹 '오늘' 누르면 일 단위 모드로 복귀하게 처리
+                                        setChannelFilter("all");
+                                    }}
+                                />
+                            </div>
 
-                                const dayChannels = item.date
-                                    ? getChannelsForDay(item.date)
-                                    : [];
-                                const displayChannels = dayChannels;
-                                if (item.type === "empty") {
-                                    return <div key={idx} className="" />;
-                                }
-                                // const displayChannels = dayChannels.slice(0, 2);
-                                // const hiddenCount =
-                                //     dayChannels.length - displayChannels.length;
-
-                                return (
+                            {/* 요일 헤더 */}
+                            <div className="grid grid-cols-7 text-center text-b2 text-text-subtle pb-[4px] pt-[20px]">
+                                {"일월화수목금토".split("").map((d) => (
                                     <div
-                                        key={idx}
-                                        className="flex flex-col items-center justify-start pt-[12px] pb-[4px] cursor-pointer"
-                                        onClick={() =>
-                                            viewMode === "day" &&
-                                            item.type === "current" &&
-                                            handleDayClick(item.date)
-                                        }
+                                        key={d}
+                                        className="h-6 flex items-center justify-center"
                                     >
-                                        {/* 🔵 날짜 동그라미 */}
+                                        {d}
+                                    </div>
+                                ))}
+                            </div>
+
+                            {/* 날짜 셀 */}
+                            <div className="grid grid-cols-7 text-c3 text-text-default">
+                                {daysArray.map((item, idx) => {
+                                    const isSelected =
+                                        viewMode === "day" &&
+                                        item.date &&
+                                        selectedDay &&
+                                        item.date.isSame(selectedDay, "day");
+
+                                    const dayChannels = item.date
+                                        ? getChannelsForDay(item.date)
+                                        : [];
+                                    const displayChannels = dayChannels;
+                                    if (item.type === "empty") {
+                                        return <div key={idx} className="" />;
+                                    }
+                                    // const displayChannels = dayChannels.slice(0, 2);
+                                    // const hiddenCount =
+                                    //     dayChannels.length - displayChannels.length;
+
+                                    return (
                                         <div
-                                            className={`w-[32px] h-[32px] rounded-full flex items-center justify-center
-                                                ${
-                                                    isSelected
+                                            key={idx}
+                                            className="flex flex-col items-center justify-start pt-[12px] pb-[4px] cursor-pointer"
+                                            onClick={() =>
+                                                viewMode === "day" &&
+                                                item.type === "current" &&
+                                                handleDayClick(item.date)
+                                            }
+                                        >
+                                            {/* 🔵 날짜 동그라미 */}
+                                            <div
+                                                className={`w-[32px] h-[32px] rounded-full flex items-center justify-center
+                                                ${isSelected
                                                         ? "bg-surface-light-primary text-text-inverse"
                                                         : "bg-surface-light-subtle text-text-default"
-                                                }`}
-                                        >
-                                            {item.date && (
-                                                <span className="text-c3">
-                                                    {item.date.date()}
-                                                </span>
-                                            )}
-                                        </div>
-                                        {/* {item.date && (
+                                                    }`}
+                                            >
+                                                {item.date && (
+                                                    <span className="text-c3">
+                                                        {item.date.date()}
+                                                    </span>
+                                                )}
+                                            </div>
+                                            {/* {item.date && (
                                             <span className="text-c3">
                                                 {item.date.date()}
                                             </span>
                                         )} */}
 
-                                        {/* <div className="w-full flex flex-col gap-1 text-3xs "> */}
-                                        {/* 🔴🟢🟡 채널 점 (가로) */}
-                                        <div className="mt-[4px] flex items-center justify-center gap-[4px]">
-                                            {displayChannels.map(
-                                                (channel, i) => (
-                                                    <span
-                                                        key={i}
-                                                        className="w-[4px] h-[4px] rounded-full"
-                                                        style={{
-                                                            backgroundColor:
-                                                                channelColorMap[
+                                            {/* <div className="w-full flex flex-col gap-1 text-3xs "> */}
+                                            {/* 🔴🟢🟡 채널 점 (가로) */}
+                                            <div className="mt-[4px] flex items-center justify-center gap-[4px]">
+                                                {displayChannels.map(
+                                                    (channel, i) => (
+                                                        <span
+                                                            key={i}
+                                                            className="w-[4px] h-[4px] rounded-full"
+                                                            style={{
+                                                                backgroundColor:
+                                                                    channelColorMap[
                                                                     channel
-                                                                ] || "#ccc",
-                                                        }}
-                                                    />
-                                                )
-                                            )}
-                                            {/* {hiddenCount > 0 && (
+                                                                    ] || "#ccc",
+                                                            }}
+                                                        />
+                                                    )
+                                                )}
+                                                {/* {hiddenCount > 0 && (
                                                 <div className="text-3xs text-gray-500 pl-1 font-semibold">
                                                     +{hiddenCount}
                                                 </div>
                                             )} */}
+                                            </div>
                                         </div>
-                                    </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* 🔹 선택된 날짜 / 월별 이미지 영역 */}
+                    <div className="bg-surface-light-white px-[16px] py-[16px]">
+                        <div className="flex gap-2 pb-[20px] overflow-x-auto">
+                            {/* 전체 버튼 */}
+                            <button
+                                type="button"
+                                onClick={() => setChannelFilter("all")}
+                                className={`flex items-center rounded-full px-4 py-2 border text-c1 whitespace-nowrap shrink-0
+                                ${channelFilter === "all"
+                                        ? "bg-surface-light-primary-light border-border-primary text-text-primary"
+                                        : "bg-surface-light-white border-border-default text-text-subtler text-c2"
+                                    }
+                            `}
+                            >
+                                전체<span className="pl-[6px]">{totalCount}</span>
+                            </button>
+
+                            {[
+                                // { key: "all", label: "전체" },
+                                {
+                                    key: "인스타그램",
+                                    label: "인스타그램",
+                                    count: viewChannelCounts.instagram,
+                                },
+                                {
+                                    key: "카카오톡",
+                                    label: "카카오톡",
+                                    count: viewChannelCounts.kakao,
+                                },
+                                {
+                                    key: "밴드",
+                                    label: "밴드",
+                                    count: viewChannelCounts.band,
+                                },
+                            ].map((opt) => {
+                                const hasPosts = opt.count > 0; // num > 0 ?
+                                const isActive = channelFilter === opt.key; // 현재 선택된 채널?
+                                const colors = filterColorMap[opt.key] || {};
+                                const mainColor = colors.main; // fallback
+                                const activeBg =
+                                    colors.bg || "rgba(209, 213, 219, 0.16)";
+                                const dotColor = mainColor;
+
+                                // 상태별 스타일 계산
+                                const baseClass =
+                                    "flex items-center justify-between rounded-full px-[12px] py-[8px] border text-c1 whitespace-nowrap shrink-0";
+
+                                const stateClass = !hasPosts
+                                    ? "bg-surface-light-white border-border-subtle text-text-disabled text-c2"
+                                    : isActive
+                                        ? "border-[transparent] text-text-primary" // 색은 style 쪽 mainColor 사용
+                                        : "bg-surface-light-white border-border-default text-text-subtler text-c2";
+
+                                return (
+                                    <button
+                                        key={opt.key}
+                                        type="button"
+                                        disabled={!hasPosts} // 게시물 없으면 선택 불가 (사진3)
+                                        onClick={() => {
+                                            if (!hasPosts) return;
+                                            setChannelFilter(opt.key);
+                                        }}
+                                        className={`${baseClass} ${stateClass}`}
+                                        style={{
+                                            // active일 때만 연한 컬러 배경 / 테두리 hex 사용
+                                            backgroundColor:
+                                                hasPosts && isActive
+                                                    ? activeBg
+                                                    : undefined,
+                                            borderColor:
+                                                hasPosts && isActive
+                                                    ? mainColor
+                                                    : undefined,
+                                            color:
+                                                hasPosts && isActive
+                                                    ? mainColor
+                                                    : undefined, // ✅ 여기서 mainColor로 통일
+                                            opacity: hasPosts ? 1 : 0.7,
+                                            cursor: hasPosts
+                                                ? "pointer"
+                                                : "default",
+                                        }}
+                                    >
+                                        <div className="flex items-center gap-[6px]">
+                                            {/* 점 or 체크 */}
+                                            {hasPosts && isActive ? (
+                                                // ✅ 게시물 있음 + 선택 (사진2)
+                                                <span
+                                                    style={{ color: mainColor }}
+                                                    className="text-base leading-none"
+                                                >
+                                                    ✓
+                                                </span>
+                                            ) : (
+                                                // ● 기본 점 (사진1, 사진3)
+                                                <span
+                                                    className="w-[4px] h-[4px] rounded-full"
+                                                    style={{
+                                                        backgroundColor: dotColor,
+                                                    }}
+                                                />
+                                            )}
+
+                                            <span>{opt.label}</span>
+                                        </div>
+
+                                        {/* num 표시 */}
+                                        <span className="pl-[6px] text-c2">
+                                            {opt.count}
+                                        </span>
+                                    </button>
                                 );
                             })}
                         </div>
-                    </div>
-                </div>
 
-                {/* 🔹 선택된 날짜 / 월별 이미지 영역 */}
-                <div className="bg-surface-light-white px-[16px] py-[16px]">
-                    <div className="flex gap-2 pb-[20px] overflow-x-auto">
-                        {/* 전체 버튼 */}
-                        <button
-                            type="button"
-                            onClick={() => setChannelFilter("all")}
-                            className={`flex items-center rounded-full px-4 py-2 border text-c1 whitespace-nowrap shrink-0
-                                ${
-                                    channelFilter === "all"
-                                        ? "bg-surface-light-primary-light border-border-primary text-text-primary"
-                                        : "bg-surface-light-white border-border-default text-text-subtler text-c2"
-                                }
-                            `}
-                        >
-                            전체<span className="pl-[6px]">{totalCount}</span>
-                        </button>
-
-                        {[
-                            // { key: "all", label: "전체" },
-                            {
-                                key: "인스타그램",
-                                label: "인스타그램",
-                                count: viewChannelCounts.instagram,
-                            },
-                            {
-                                key: "카카오톡",
-                                label: "카카오톡",
-                                count: viewChannelCounts.kakao,
-                            },
-                            {
-                                key: "밴드",
-                                label: "밴드",
-                                count: viewChannelCounts.band,
-                            },
-                        ].map((opt) => {
-                            const hasPosts = opt.count > 0; // num > 0 ?
-                            const isActive = channelFilter === opt.key; // 현재 선택된 채널?
-                            const colors = filterColorMap[opt.key] || {};
-                            const mainColor = colors.main; // fallback
-                            const activeBg =
-                                colors.bg || "rgba(209, 213, 219, 0.16)";
-                            const dotColor = mainColor;
-
-                            // 상태별 스타일 계산
-                            const baseClass =
-                                "flex items-center justify-between rounded-full px-[12px] py-[8px] border text-c1 whitespace-nowrap shrink-0";
-
-                            const stateClass = !hasPosts
-                                ? "bg-surface-light-white border-border-subtle text-text-disabled text-c2"
-                                : isActive
-                                ? "border-[transparent] text-text-primary" // 색은 style 쪽 mainColor 사용
-                                : "bg-surface-light-white border-border-default text-text-subtler text-c2";
-
-                            return (
-                                <button
-                                    key={opt.key}
-                                    type="button"
-                                    disabled={!hasPosts} // 게시물 없으면 선택 불가 (사진3)
-                                    onClick={() => {
-                                        if (!hasPosts) return;
-                                        setChannelFilter(opt.key);
-                                    }}
-                                    className={`${baseClass} ${stateClass}`}
-                                    style={{
-                                        // active일 때만 연한 컬러 배경 / 테두리 hex 사용
-                                        backgroundColor:
-                                            hasPosts && isActive
-                                                ? activeBg
-                                                : undefined,
-                                        borderColor:
-                                            hasPosts && isActive
-                                                ? mainColor
-                                                : undefined,
-                                        color:
-                                            hasPosts && isActive
-                                                ? mainColor
-                                                : undefined, // ✅ 여기서 mainColor로 통일
-                                        opacity: hasPosts ? 1 : 0.7,
-                                        cursor: hasPosts
-                                            ? "pointer"
-                                            : "default",
-                                    }}
-                                >
-                                    <div className="flex items-center gap-[6px]">
-                                        {/* 점 or 체크 */}
-                                        {hasPosts && isActive ? (
-                                            // ✅ 게시물 있음 + 선택 (사진2)
-                                            <span
-                                                style={{ color: mainColor }}
-                                                className="text-base leading-none"
-                                            >
-                                                ✓
-                                            </span>
-                                        ) : (
-                                            // ● 기본 점 (사진1, 사진3)
-                                            <span
-                                                className="w-[4px] h-[4px] rounded-full"
-                                                style={{
-                                                    backgroundColor: dotColor,
-                                                }}
-                                            />
-                                        )}
-
-                                        <span>{opt.label}</span>
-                                    </div>
-
-                                    {/* num 표시 */}
-                                    <span className="pl-[6px] text-c2">
-                                        {opt.count}
-                                    </span>
-                                </button>
-                            );
-                        })}
-                    </div>
-
-                    {viewMode === "day" ? (
-                        selectedDay && (
-                            <>
-                                <div className="flex items-center justify-between pb-[16px]">
-                                    <p className="text-t3 pb-[4px]">
-                                        {selectedDay.format("YYYY년 M월 D일")}
-                                        {/* 게시물 {filteredDayRecords.length}개 */}
-                                    </p>
-                                    <button
+                        {viewMode === "day" ? (
+                            selectedDay && (
+                                <>
+                                    <div className="flex items-center justify-between pb-[16px]">
+                                        <p className="text-t3 pb-[4px]">
+                                            {selectedDay.format("YYYY년 M월 D일")}
+                                            {/* 게시물 {filteredDayRecords.length}개 */}
+                                        </p>
+                                        <button
                                             type="button"
                                             onClick={toggleSortOrder}
                                             className="flex items-center text-b1 text-text-subtler"
                                         >
                                             <span>{sortLabel}</span>
                                             <img src={arrow} alt="정렬 변경" />
+                                        </button>
+                                    </div>
+
+                                    <div className="flex justify-end items-center gap-[8px] pb-[8px]">
+                                        <div className="flex items-center gap-[8px]">
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    setLayoutMode("grid")
+                                                }
+                                                className="flex items-center justify-center"
+                                            >
+                                                <img
+                                                    src={
+                                                        layoutMode === "grid"
+                                                            ? gridOn
+                                                            : gridOff
+                                                    }
+                                                    alt="그리드 보기"
+                                                />
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    setLayoutMode("list")
+                                                }
+                                                className="flex items-center justify-center"
+                                            >
+                                                <img
+                                                    src={
+                                                        layoutMode === "list"
+                                                            ? listOn
+                                                            : listOff
+                                                    }
+                                                    alt="리스트 보기"
+                                                />
+                                            </button>
+                                        </div>
+                                    </div>
+                                    {filteredDayRecords.length === 0 ? (
+                                        <EmptyState
+                                            isToday={isSelectedDayToday}
+                                            onCreateClick={onCreate}
+                                        />
+                                    ) : layoutMode === "grid" ? (
+                                        // 🔹 기존 그리드 3열
+                                        <div className="grid grid-cols-3 gap-[8px]">
+                                            {filteredDayRecords.map((rec, idx) => (
+                                                <div
+                                                    key={`${rec.id || idx}`}
+                                                    className="w-full aspect-square relative overflow-hidden rounded-[8px] cursor-pointer"
+                                                    onClick={() =>
+                                                        navigate("/mycalendar/detail", {
+                                                            state: { record: rec, from: "calendar", tab, storeBusinessNumber },
+                                                        })
+                                                    }
+                                                >
+                                                    <img
+                                                        src={rec.image_path}
+                                                        alt="기록 이미지"
+                                                        className="w-full h-full object-cover"
+                                                    />
+                                                    <div className="absolute bottom-1 left-1 text-center rounded pr-1 flex flex-row items-center">
+                                                        <img
+                                                            src={
+                                                                channelIconMap[
+                                                                channelMap[
+                                                                rec.channel
+                                                                ]
+                                                                ]
+                                                            }
+                                                            alt=""
+                                                            className="pr-1"
+                                                        />
+                                                        <span className="text-white text-c2">
+                                                            {titleMap[rec.title]}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    ) : (
+                                        // 🔹 리스트 카드 형태
+                                        <div className="flex flex-col gap-[12px]">
+                                            {filteredDayRecords.map((rec, idx) => (
+                                                <div
+                                                    key={`${rec.id || idx}`}
+                                                    className="rounded-[12px] bg-surface-light-subtle border border-border-subtle p-[16px] text-center"
+                                                    onClick={() =>
+                                                        navigate("/mycalendar/detail", {
+                                                            state: { record: rec, from: "calendar", tab, storeBusinessNumber },
+                                                        })
+                                                    }
+                                                >
+                                                    {/* 채널 + 제목 라인 */}
+                                                    <div className="flex items-center justify-between">
+                                                        <div className="flex items-center gap-[4px]">
+                                                            <img
+                                                                src={
+                                                                    channelIconMap[
+                                                                    channelMap[
+                                                                    rec
+                                                                        .channel
+                                                                    ]
+                                                                    ]
+                                                                }
+                                                                alt=""
+                                                                className="w-[24px] h-[24px]"
+                                                            />
+                                                            <span className="text-t4 text-text-subtler">
+                                                                {
+                                                                    titleMap[
+                                                                    rec
+                                                                        .title
+                                                                    ]
+                                                                }
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                    <div className="pt-[24px] pb-[16px] overflow-hidden text-center flex items-center justify-center">
+                                                        <img
+                                                            src={rec.image_path}
+                                                            alt="기록 이미지"
+                                                            className={`object-cover ${[1, 2].includes(rec.channel) ? "w-[180px] rounded-[12px]"
+                                                                : [3, 6].includes(rec.channel) ? "w-[200px] rounded-[16px]" : ""}`}
+                                                        />
+                                                    </div>
+                                                    <div className="flex-1 flex flex-col gap-[4px]">
+                                                        <p className="text-c2 text-text-subtler pt-[16px] text-left">
+                                                            {rec.insta_copyright}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+                                </>
+                            )
+                        ) : (
+                            <>
+                                {/* 월 헤더 + grid / list 아이콘 */}
+                                <div className="flex items-center justify-between pb-[16px]">
+                                    <p className="text-t3 pb-[4px]">
+                                        {currentDate.format("YYYY년 M월")}
+                                        {/* - 게시물{" "} */}
+                                        {/* {monthRecords.length}개 */}
+                                    </p>
+                                    <button
+                                        type="button"
+                                        onClick={toggleSortOrder}
+                                        className="flex items-center text-b1 text-text-subtler"
+                                    >
+                                        <span>{sortLabel}</span>
+                                        <img src={arrow} alt="정렬 변경" />
                                     </button>
-                                </div>                                
-                                
+                                </div>
                                 <div className="flex justify-end items-center gap-[8px] pb-[8px]">
                                     <div className="flex items-center gap-[8px]">
+                                        {/* GRID 버튼 */}
                                         <button
                                             type="button"
-                                            onClick={() =>
-                                                setLayoutMode("grid")
-                                            }
+                                            onClick={() => setLayoutMode("grid")}
                                             className="flex items-center justify-center"
                                         >
                                             <img
@@ -888,11 +1049,11 @@ const MyCalendar = () => {
                                                 alt="그리드 보기"
                                             />
                                         </button>
+
+                                        {/* LIST 버튼 */}
                                         <button
                                             type="button"
-                                            onClick={() =>
-                                                setLayoutMode("list")
-                                            }
+                                            onClick={() => setLayoutMode("list")}
                                             className="flex items-center justify-center"
                                         >
                                             <img
@@ -906,15 +1067,15 @@ const MyCalendar = () => {
                                         </button>
                                     </div>
                                 </div>
-                            {filteredDayRecords.length === 0 ? (
-                                <EmptyState
-                                    isToday={isSelectedDayToday}
-                                    onCreateClick={onCreate}
-                                />
+                                {filteredMonthRecords.length === 0 ? (
+                                    <EmptyState
+                                        isToday={isCurrentMonthToday}
+                                        onCreateClick={onCreate}
+                                    />
                                 ) : layoutMode === "grid" ? (
-                                    // 🔹 기존 그리드 3열
-                                    <div className="grid grid-cols-3 gap-[8px]">
-                                        {filteredDayRecords.map((rec, idx) => (
+                                    /* 🔹 월 전체 그리드 3열 */
+                                    <div className="grid grid-cols-3 gap-[8px] pb-[16px]">
+                                        {filteredMonthRecords.map((rec, idx) => (
                                             <div
                                                 key={`${rec.id || idx}`}
                                                 className="w-full aspect-square relative overflow-hidden rounded-[8px] cursor-pointer"
@@ -933,9 +1094,9 @@ const MyCalendar = () => {
                                                     <img
                                                         src={
                                                             channelIconMap[
-                                                                channelMap[
-                                                                    rec.channel
-                                                                ]
+                                                            channelMap[
+                                                            rec.channel
+                                                            ]
                                                             ]
                                                         }
                                                         alt=""
@@ -949,9 +1110,9 @@ const MyCalendar = () => {
                                         ))}
                                     </div>
                                 ) : (
-                                    // 🔹 리스트 카드 형태
+                                    /* 🔹 월 전체 리스트 카드 */
                                     <div className="flex flex-col gap-[12px]">
-                                        {filteredDayRecords.map((rec, idx) => (
+                                        {filteredMonthRecords.map((rec, idx) => (
                                             <div
                                                 key={`${rec.id || idx}`}
                                                 className="rounded-[12px] bg-surface-light-subtle border border-border-subtle p-[16px] text-center"
@@ -960,17 +1121,17 @@ const MyCalendar = () => {
                                                         state: { record: rec, from: "calendar", tab, storeBusinessNumber },
                                                     })
                                                 }
-                                            >                                                
+                                            >
                                                 {/* 채널 + 제목 라인 */}
                                                 <div className="flex items-center justify-between">
                                                     <div className="flex items-center gap-[4px]">
                                                         <img
                                                             src={
                                                                 channelIconMap[
-                                                                    channelMap[
-                                                                        rec
-                                                                            .channel
-                                                                    ]
+                                                                channelMap[
+                                                                rec
+                                                                    .channel
+                                                                ]
                                                                 ]
                                                             }
                                                             alt=""
@@ -979,8 +1140,8 @@ const MyCalendar = () => {
                                                         <span className="text-t4 text-text-subtler">
                                                             {
                                                                 titleMap[
-                                                                    rec
-                                                                        .title
+                                                                rec
+                                                                    .title
                                                                 ]
                                                             }
                                                         </span>
@@ -991,7 +1152,7 @@ const MyCalendar = () => {
                                                         src={rec.image_path}
                                                         alt="기록 이미지"
                                                         className={`object-cover ${[1, 2].includes(rec.channel) ? "w-[180px] rounded-[12px]"
-                                                                    : [3, 6].includes(rec.channel) ? "w-[200px] rounded-[16px]" : ""}`}
+                                                            : [3, 6].includes(rec.channel) ? "w-[200px] rounded-[16px]" : ""}`}
                                                     />
                                                 </div>
                                                 <div className="flex-1 flex flex-col gap-[4px]">
@@ -1004,162 +1165,16 @@ const MyCalendar = () => {
                                     </div>
                                 )}
                             </>
-                        )
-                    ) : (
-                        <>
-                            {/* 월 헤더 + grid / list 아이콘 */}
-                            <div className="flex items-center justify-between pb-[16px]">
-                                <p className="text-t3 pb-[4px]">
-                                    {currentDate.format("YYYY년 M월")}
-                                    {/* - 게시물{" "} */}
-                                    {/* {monthRecords.length}개 */}
-                                </p>
-                                <button
-                                        type="button"
-                                        onClick={toggleSortOrder}
-                                        className="flex items-center text-b1 text-text-subtler"
-                                    >
-                                        <span>{sortLabel}</span>
-                                        <img src={arrow} alt="정렬 변경" />
-                                </button>
-                            </div>                                
-                            <div className="flex justify-end items-center gap-[8px] pb-[8px]">
-                                <div className="flex items-center gap-[8px]">
-                                    {/* GRID 버튼 */}
-                                    <button
-                                        type="button"
-                                        onClick={() => setLayoutMode("grid")}
-                                        className="flex items-center justify-center"
-                                    >
-                                        <img
-                                            src={
-                                                layoutMode === "grid"
-                                                    ? gridOn
-                                                    : gridOff
-                                            }
-                                            alt="그리드 보기"
-                                        />
-                                    </button>
-
-                                    {/* LIST 버튼 */}
-                                    <button
-                                        type="button"
-                                        onClick={() => setLayoutMode("list")}
-                                        className="flex items-center justify-center"
-                                    >
-                                        <img
-                                            src={
-                                                layoutMode === "list"
-                                                    ? listOn
-                                                    : listOff
-                                            }
-                                            alt="리스트 보기"
-                                        />
-                                    </button>
-                                </div>
-                            </div>
-                        {filteredMonthRecords.length === 0 ? (
-                            <EmptyState
-                                isToday={isCurrentMonthToday}
-                                onCreateClick={onCreate}
-                            />
-                            ) : layoutMode === "grid" ? (
-                                /* 🔹 월 전체 그리드 3열 */
-                                <div className="grid grid-cols-3 gap-[8px] pb-[16px]">
-                                    {filteredMonthRecords.map((rec, idx) => (
-                                        <div
-                                            key={`${rec.id || idx}`}
-                                            className="w-full aspect-square relative overflow-hidden rounded-[8px] cursor-pointer"
-                                            onClick={() =>
-                                                navigate("/mycalendar/detail", {
-                                                    state: { record: rec, from: "calendar", tab, storeBusinessNumber },
-                                                })
-                                            }
-                                        >
-                                            <img
-                                                src={rec.image_path}
-                                                alt="기록 이미지"
-                                                className="w-full h-full object-cover"
-                                            />
-                                            <div className="absolute bottom-1 left-1 text-center rounded pr-1 flex flex-row items-center">
-                                                <img
-                                                    src={
-                                                        channelIconMap[
-                                                            channelMap[
-                                                                rec.channel
-                                                            ]
-                                                        ]
-                                                    }
-                                                    alt=""
-                                                    className="pr-1"
-                                                />
-                                                <span className="text-white text-c2">
-                                                    {titleMap[rec.title]}
-                                                </span>
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                            ) : (
-                                /* 🔹 월 전체 리스트 카드 */
-                                <div className="flex flex-col gap-[12px]">
-                                    {filteredMonthRecords.map((rec, idx) => (
-                                        <div
-                                            key={`${rec.id || idx}`}
-                                            className="rounded-[12px] bg-surface-light-subtle border border-border-subtle p-[16px] text-center"
-                                            onClick={() =>
-                                                navigate("/mycalendar/detail", {
-                                                    state: { record: rec, from: "calendar", tab, storeBusinessNumber },
-                                                })
-                                            }
-                                        >
-                                            {/* 채널 + 제목 라인 */}
-                                            <div className="flex items-center justify-between">
-                                                <div className="flex items-center gap-[4px]">
-                                                    <img
-                                                        src={
-                                                            channelIconMap[
-                                                                channelMap[
-                                                                    rec
-                                                                        .channel
-                                                                ]
-                                                            ]
-                                                        }
-                                                        alt=""
-                                                        className="w-[24px] h-[24px]"
-                                                    />
-                                                    <span className="text-t4 text-text-subtler">
-                                                        {
-                                                            titleMap[
-                                                                rec
-                                                                    .title
-                                                            ]
-                                                        }
-                                                    </span>
-                                                </div>
-                                            </div>
-                                            <div className="pt-[24px] pb-[16px] overflow-hidden text-center flex items-center justify-center">
-                                                <img
-                                                    src={rec.image_path}
-                                                    alt="기록 이미지"
-                                                    className={`object-cover ${[1, 2].includes(rec.channel) ? "w-[180px] rounded-[12px]"
-                                                                : [3, 6].includes(rec.channel) ? "w-[200px] rounded-[16px]" : ""}`}
-                                                />
-                                            </div>
-                                            <div className="flex-1 flex flex-col gap-[4px]">
-                                                <p className="text-c2 text-text-subtler pt-[16px] text-left">
-                                                    {rec.insta_copyright}
-                                                </p>
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                            )}
-                        </>
-                    )}
+                        )}
+                    </div>
                 </div>
             </div>
-            </div>
+
+            {/* 토큰 팝업 */}
+            <TokenPopup
+                isOpen={showTokenModal}
+                onClose={() => setShowTokenModal(false)}
+            />
         </div>
     );
 };
