@@ -51,7 +51,9 @@ export default function AdsRegister() {
       return 0;
     } catch { return 0; }
   };
+
   const [stepIndex, setStepIndex] = useState(getInitialStep);
+  const [prevStepIndex, setPrevStepIndex] = useState(null); // Step7용 이전 step 추적
 
   // 네이티브/토큰 초기 부트스트랩
   useEffect(() => {
@@ -93,16 +95,23 @@ export default function AdsRegister() {
     }
   };
 
-  const goNext = (payload) => {
-    // if (payload && typeof payload === "object") {
-    //   setInitInfo((prev) => ({ ...prev, ...payload }));
-    // }
-    if (stepIndex < steps.length - 1) setStepIndex((p) => p + 1);
+  const goNext = () => {
+    setStepIndex((prev) => {
+      const next = Math.min(prev + 1, steps.length - 1);
+      setPrevStepIndex(prev); //  “어디서 왔는지” 저장
+      return next;
+    });
   };
 
-  // 특정 step으로 이동
-  const goToStep = (idx) =>
-    setStepIndex((_) => Math.max(0, Math.min(idx, steps.length - 1)));
+  const goToStep = (idx) => {
+    setStepIndex((current) => {
+      const target = Math.max(0, Math.min(idx, steps.length - 1));
+      if (current !== target) {
+        setPrevStepIndex(current);  //  “어디서 왔는지” 저장
+      }
+      return target;
+    });
+  };
 
   // steps 정의
   // Step 추가 방법
@@ -222,16 +231,25 @@ export default function AdsRegister() {
   }, [stepIndex]);
 
   useEffect(() => {
-    const raw = new URLSearchParams(window.location.search).get('step');
+    const search = new URLSearchParams(location.search);
+    const raw = search.get("step");
     if (!raw) return;
-    if (/^\d+$/.test(raw)) return; // 숫자면 그대로
 
+    // 1) 숫자 step 처리 (?step=3)
+    if (/^\d+$/.test(raw)) {
+      const n = Number(raw);
+      const clamped = Math.max(0, Math.min(n, steps.length - 1));
+      setStepIndex(clamped);
+      return;
+    }
+
+    // 2) 문자열 별칭 처리 (step3, step4 같은 거)
     const key = String(raw).toLowerCase();
     const idx = aliasToIndex[key];
-    if (Number.isInteger(idx)) setStepIndex(idx);
-    // 이후 C의 동기화 이펙트가 URL도 맞춰줌
-  }, [aliasToIndex]);
-
+    if (Number.isInteger(idx)) {
+      setStepIndex(idx);
+    }
+  }, [location.search]);
 
   if (booting) return <div className="h-screen flex items-center justify-center">로딩…</div>;
 
@@ -257,7 +275,11 @@ export default function AdsRegister() {
             if (steps[stepIndex].Component === Store1) {
               setStepIndex(indexOf(Step3));
             } else if (steps[stepIndex].Component === Step7) {
-              setStepIndex(indexOf(Step4));
+              if (prevStepIndex != null) {
+                setStepIndex(prevStepIndex);  // 직전 스텝으로 복귀 (4 또는 5)
+              } else {
+                setStepIndex(indexOf(Step4)); // 혹시 모를 예외용 fallback
+              }
             } else if (steps[stepIndex].Component === Step8) {
               goToMain();
             } else {
