@@ -9,6 +9,11 @@ import {
     postToApp,
 } from "../../../../bridges/appBridge";
 import TokenPopup from "./TokenPopup"
+import Popup from "../../../../assets/components/PopupGroup";
+import { TwinColumn } from "../../../../assets/components/ButtonGroup";
+import checkOn from "../../../../assets/icons/Select/check_checked.svg"
+import checkOff from "../../../../assets/icons/Select/check_unchecked.svg"
+import axios from "axios";
 
 const cards = [
     { id: 1, title: "즉시 생성", desc: "AI 마케팅 이미지 생성", icon: AI },
@@ -21,10 +26,19 @@ const cards = [
     { id: 3, title: "이벤트 마케팅", desc: "특별한 날에 이벤트", icon: Event },
 ];
 
+const POPUP_KEY = "popup";
+
 export default function AdsMarketingMenu({ data, tokenAll }) {
     const navigate = useNavigate();
     const fileInputRef = useRef(null);
     const [showTokenModal, setShowTokenModal] = useState(false);
+    const [popupOpen, setPopupOpen] = useState(false);
+    const [noPopup, setNoPopup] = useState(true); // 기본: 체크 ON
+    const popupLocal = localStorage.getItem("popup");
+
+    const NoPopup = () => {
+        setNoPopup((prev) => !prev);
+    };
 
     const ua =
         typeof navigator !== "undefined" ? navigator.userAgent || "" : "";
@@ -180,6 +194,37 @@ export default function AdsMarketingMenu({ data, tokenAll }) {
 
     };
 
+    const goAuto = () => {
+        navigate(`/auto/marketing/prompt/loading`, {
+            state: { data: data },
+        });
+    }
+
+    const onOut = () => {
+        setPopupOpen(false);
+    }
+
+    const handlePopupConfirm = async () => {
+        const popupValue = noPopup ? "1" : "0";
+
+        try {
+            localStorage.setItem(POPUP_KEY, popupValue);
+
+            // 2) DB 저장 (popup: bool로 보냄 → BE에서 TINYINT(1) 0/1로 저장)
+            await axios.post(`${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/popup`, {
+                user_id: data.user_id,
+                popup: noPopup, // true 또는 false
+            });
+
+        } catch (e) {
+            console.error("update popup pref error:", e);
+            // 실패해도 일단 즉시 생성은 진행
+        }
+
+        setPopupOpen(false);
+        goAuto();
+    };
+
     const go = (id) => {
         // 공통: 토큰 없으면 TokenPopup만 띄우고 리턴
         if (tokenAll <= 0) {
@@ -187,10 +232,27 @@ export default function AdsMarketingMenu({ data, tokenAll }) {
             return;
         }
 
-        if (id === 1)
-            return navigate(`/auto/marketing/prompt/loading`, {
-                state: { data: data },
-            });
+        if (id === 1) {            
+            const serverSkip = !!data.popup; // 1 또는 true면 true
+
+            // 2) localStorage 값
+            const localPref = localStorage.getItem(POPUP_KEY); // "1" / "0" / null
+            const localSkip = localPref === "1";
+
+            // 3) 둘 중 하나라도 스킵이면 바로 goAuto
+            if (serverSkip || localSkip) {
+                goAuto();
+                return;
+            }
+
+            // 그 외에는 팝업 띄우기
+            setNoPopup(true);
+            setPopupOpen(true);
+            return;
+        }
+            // return navigate(`/auto/marketing/prompt/loading`, {
+            //     state: { data: data },
+            // });
 
         if (id === 2) return handleManual();
         // return navigate(`/manual/marketing/gallery`, { state: data });
@@ -293,6 +355,41 @@ export default function AdsMarketingMenu({ data, tokenAll }) {
             <TokenPopup
                 isOpen={showTokenModal}
                 onClose={() => setShowTokenModal(false)}
+            />
+            <Popup
+                isOpen={popupOpen}
+                onClose={onOut}
+                title="앞으로도 즉시 생성하시겠어요?"
+                subtitle={
+                    "즉시 생성은 AI가 추천한 옵션으로 이미지를 즉시 생성하며, 토큰이 한 개 차감됩니다."
+                }
+
+                renderButtons={
+                    <>
+                        <button
+                            type="button"
+                            className="flex items-center p-[24px] pb-[16px]"
+                            onClick={NoPopup}
+                        >
+                            <img
+                                src={noPopup ? checkOn : checkOff}
+                                alt=""
+                                className="pr-[8px]"
+                            />
+                            <span className="text-b1 text-text-default">
+                                다음에 묻지 않고 진행하기
+                            </span>
+                        </button>
+                        <TwinColumn
+                            topType={"fill"}
+                            topText={"즉시 생성하기"}
+                            onTop={handlePopupConfirm}
+                            bottomType={"empty"}
+                            bottomText={"나가기"}
+                            onBottom={onOut}
+                        />
+                    </>
+                }
             />
         </div>
     );
