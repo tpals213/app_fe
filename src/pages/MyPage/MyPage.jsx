@@ -105,7 +105,7 @@ const MyPage = ({ data }) => {
 
                 const { ticket_name, token_amount, billing_cycle } = response.data.ticket_info;
                 setTicketInfo({ ticket_name, token_amount, billing_cycle });
-                console.log(response.data)
+                // console.log(response.data)
 
                 const rawRecords = response.data.record || [];
                 const normalized = Array.isArray(rawRecords) ? rawRecords : [rawRecords];
@@ -153,7 +153,7 @@ const MyPage = ({ data }) => {
         navigate('/ads/faq', { state: { storeBusinessNumber } });  // 목록 페이지로 이동
     };
     const handleInquiry = () => {
-        navigate('/ads/inquiry', { state: { storeBusinessNumber } });  // 목록 페이지로 이동
+        navigate('/ads/inquiry', { state: { info } });  // 목록 페이지로 이동
     };
     const handleCallcenter = () => {
         navigate('/ads/callcenter', { state: { storeBusinessNumber } });  // 목록 페이지로 이동

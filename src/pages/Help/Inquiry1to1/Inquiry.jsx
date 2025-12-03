@@ -11,6 +11,7 @@ const PAGE_SIZE = 10;
 const Inquiry = () => {
     // 폼 상태
     const [name, setName] = useState("");
+    const [phone, setPhone] = useState("");
     const [emailId, setEmailId] = useState("");
     const [emailDomain, setEmailDomain] = useState("");
     const [emailPick, setEmailPick] = useState("선택안함");
@@ -150,16 +151,20 @@ const Inquiry = () => {
             const arr = await res.json();
             const normalized = arr.map(normalize);
 
-            const email = `${(emailId || "").trim()}@${(emailDomain || "").trim()}`.toLowerCase();
             const nm = name.trim().toLowerCase();
+            // 🔹 사용자 입력 전화번호: 숫자만 남기기
+            const phoneNorm = (phone || "").replace(/\D/g, "");
 
-            // 최근 31일 + 이름/이메일 일치 필터
             const since = Date.now() - 31 * 24 * 60 * 60 * 1000;
             const filtered = normalized.filter((x) => {
                 const byDate = x.created_at ? new Date(x.created_at).getTime() >= since : true;
                 const byName = nm ? (x.name || "").toLowerCase() === nm : true;
-                const byEmail = email.includes("@") ? (x.email || "").toLowerCase() === email : true;
-                return byDate && byName && byEmail;
+
+                // 🔹 DB에 저장된 phone도 숫자만 남겨서 비교
+                const rowPhoneNorm = (x.phone || "").replace(/\D/g, "");
+                const byPhone = phoneNorm ? rowPhoneNorm === phoneNorm : true;
+
+                return byDate && byName && byPhone;
             });
 
             setList(filtered);
@@ -172,7 +177,7 @@ const Inquiry = () => {
         } finally {
             setLoading(false);
         }
-    }, [name, emailId, emailDomain]);
+    }, [name, phone]);
 
     // 페이지네이션
     const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
@@ -184,10 +189,9 @@ const Inquiry = () => {
     // 필수 입력값(이름/이메일 아이디/도메인) 모두 채워졌는지
     const canQuery = useMemo(() => {
         const nm = name.trim();
-        const id = emailId.trim();
-        const dom = (emailDomain || "").trim();
-        return nm.length > 0 && id.length > 0 && dom.length > 0;
-    }, [name, emailId, emailDomain]);
+        const ph = phone.trim();
+        return nm.length > 0 && ph.length > 0;
+    }, [name, phone]);
 
     const formatDate = (d) => {
         if (!d) return "-";
@@ -249,34 +253,18 @@ const Inquiry = () => {
 
                         <div className="grid grid-cols-12 gap-4 pt-4">
                             <label className="col-span-12 md:col-span-2 flex items-center text-sm font-semibold text-gray-700">
-                                <span className="text-red-500 pr-1">*</span> 이메일
+                                <span className="text-red-500 pr-1">*</span> 연락처
                             </label>
-                            <div className="col-span-12 md:col-span-10 grid grid-cols-12 gap-2">
+                            <div className="col-span-12 md:col-span-10">
                                 <input
-                                    className="col-span-4 h-11 px-4 border rounded-lg"
-                                    value={emailId}
-                                    onChange={(e) => setEmailId(e.target.value)}
+                                    className="w-full h-11 px-4 border rounded-lg"
+                                    value={phone}
+                                    onChange={(e) => setPhone(e.target.value)}
+                                    placeholder="휴대폰 번호를 입력하세요 (예: 01012345678 또는 010-1234-5678)"
                                 />
-                                <div className="col-span-1 h-11 flex items-center justify-center select-none">@</div>
-                                <input
-                                    className="col-span-4 h-11 px-4 border rounded-lg"
-                                    value={emailDomain}
-                                    onChange={(e) => {
-                                        setEmailDomain(e.target.value);
-                                        setEmailPick("선택안함");
-                                    }}
-                                    placeholder=""
-                                />
-                                <div className="col-span-3">
-                                    <Dropdown
-                                        value={emailPick}
-                                        onChange={setEmailPick}
-                                        options={EMAIL_DOMAINS}
-                                        placeholder="선택안함"
-                                    />
-                                </div>
                             </div>
                         </div>
+
 
                         <div className="flex justify-center pt-6">
                             <button
