@@ -72,10 +72,10 @@ const FaqList = ({ faqList, setFaqList, type, storeBusinessNumber }) => {
                     <div className="flex flex-wrap justify-left gap-2 pr-[40px]">
                         {(isCategoryOpen ? categories : categories.slice(0, 3)).map((cat) => (
                             <Chip
-                                chip="b"
+                                chip="d"
                                 key={cat}
                                 label={cat}
-                                status={selectedCategory === cat ? "selected" : "default"}
+                                status={selectedCategory === cat ? "selected" : "disabled"}
                                 onClick={() => setSelectedCategory(cat)}
                                 className="min-w-0 w-auto"
                             >

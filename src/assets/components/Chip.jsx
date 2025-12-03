@@ -36,7 +36,7 @@ const CHIP_PRESET = {
   },
 
   b: {
-    base: "inline-flex items-center gap-2 h-9 px-5 rounded-[8px] border",
+    base: "inline-flex items-center gap-2 h-9 px-[12px] py-[16px] rounded-[8px] border",
     status: {
       default:
         "bg-surface-light-white border-border-subtle text-text-subtle text-c2",
@@ -61,7 +61,7 @@ const CHIP_PRESET = {
 
   // 일반 칩 (배지 없음)
   d: {
-    base: "inline-flex items-center gap-1 h-8 px-3 rounded-[12px] border",
+    base: "inline-flex items-center gap-1 h-8 px-[12px] rounded-[12px] border",
     status: {
       default:
         "bg-surface-light-primary-light border-border-primary text-text-primary text-c1",
