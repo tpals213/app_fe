@@ -2,46 +2,20 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import Icon from "../../assets/image/icon/wizMarket_icon.png";
-// import appleLogo from "../../assets/image/login/apple_icon.svg";
-import googleLogo from "../../assets/image/login/google_icon.svg";
-import naverLogo from "../../assets/image/login/naver_icon.svg";
-import kakao from "../../assets/image/login/kakao_icon.svg";
-import { postToApp, sendToApp, addAppMessageListener } from "../../bridges/appBridge";
-// import useResumeRouter from "../../hooks/Regist/useResumeRouter";
-import useNativeAuthBridge from "../../hooks/Regist/useNativeAuthBridge";
-const APPROVED_STEP_INDEX = 15;
+import { sendToApp, addAppMessageListener } from "../../bridges/appBridge";
 
-const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
+const AdsLogin = ({ storeBusinessNumber }) => {
     const [userId, setUserId] = useState("");
     const [password, setPassword] = useState("");
     const [errorMessage, setErrorMessage] = useState(""); // 오류 메시지 상태 추가
     const navigate = useNavigate();
-    const [stepIndex, setStepIndex] = useState(0);
-    const [registerTag, setRegisterTag] = useState("");
-    const [booting, setBooting] = useState(true);
-
-    const [installationId, setInstallationId] = useState("");
-
-
-    // useEffect(() => {
-    //     setUserId("jyes");
-    //     setPassword("0622");
-
-    //     // ⚠️ 비동기 처리 위해 nextTick처럼 setTimeout 사용
-    //     setTimeout(() => {
-    //         document.getElementById("auto-login-btn")?.click();
-    //     }, 100); // input에 값이 들어간 후 submit 버튼 클릭
-    // }, []);
-
-    // /resume 라우팅 훅
-    // const { resumeAndRoute } = useResumeRouter({ navigate, APPROVED_STEP_INDEX, setStepIndex });
 
     useEffect(() => {
         // 1) 먼저 리스너 붙임 
         const off = addAppMessageListener((msg) => {
             const t = msg?.type;
             const p = msg?.payload || {};
-            // 👇 안드로이드 WebView에서는 console 보기 어려우니 alert로
+            // 안드로이드 WebView에서는 console 보기 어려우니 alert로
             // 자주 오는 타입만 추려서 경고창 표시 (필요시 추가)
             if ([
                 "WEB_READY_ACK", "PUSH_TOKEN", "PERMISSION_STATUS",
@@ -51,24 +25,11 @@ const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
                 // alert(`[APP→WEB] 리스너 ${t}\n` + JSON.stringify(p, null, 2));
             }
             // 기존 로직 유지: 토큰/설치ID 상태 반영
-            if (t === "PUSH_TOKEN" || (t === "PERMISSION_STATUS" && p.token || t === "WEB_READY_ACK")) {
+            if (t === "PUSH_TOKEN" || (t === "PERMISSION_STATUS" && p.token) || t === "WEB_READY_ACK") {
                 const tok = p.token || "";
-                // alert(`토큰 수신: ${tok}`);
-                
+
                 localStorage.setItem("device_token", tok);
-                setInstallationId(p.install_id || "");
             }
-            // if (t === "PERMISSION_STATUS") {
-            //     const granted = !!p.granted;
-            //     if (!granted) {
-            //         // canAskAgain이 true면 한 번 요청 시도
-            //         const canAskAgain = p.canAskAgain ?? true;
-            //         if (canAskAgain) {
-            //             sendToApp("REQUEST_PERMISSION", { name: "push" });
-            //         }
-            //     }
-            //     // granted=true 이고 token이 없다면, 네이티브가 곧 PUSH_TOKEN을 따로 보낼 수 있음(위 분기에서 처리됨)
-            // }
         });
 
         // 2) 네이티브에 "리스너 준비됨" 알림 → 토큰 재전송 유도 
@@ -84,17 +45,11 @@ const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
                 const jwtFromWeb = localStorage.getItem("access_token");
                 const jwt = jwtFromNative || jwtFromWeb;
                 if (jwt) axios.defaults.headers.common["Authorization"] = `Bearer ${jwt}`;
-                // await resumeAndRoute();
             } catch {
-                setStepIndex(0);
-            } finally {
-                setBooting(false);
             }
         })();
         return () => off?.();
     }, []);
-
-
 
 
     const handleSubmit = async (e) => {
@@ -120,12 +75,12 @@ const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
                 localStorage.setItem("store_business_number", finalStoreBusinessNumber)
                 localStorage.setItem("login_provider", login_provider)
                 // alert(finalStoreBusinessNumber)
-                // ✅ 사용자 유형에 따라 분기 처리
+                // 사용자 유형에 따라 분기 처리
                 if (type === "admin") {
                     navigate("/ads/admin", { state: { type: type } });
                 } else if (type === "test") {
                     navigate("/ads/main", { state: { storeBusinessNumber } });
-                } else if (type === "user") {                    
+                } else if (type === "user") {
                     try {
                         const res = await axios.get(
                             `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/login/permission`,
@@ -139,7 +94,7 @@ const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
                     }
                     catch (e) {
                         console.error("permission 조회 실패", e);
-                    }     
+                    }
                     navigate("/ads/main", { replace: true, state: { storeBusinessNumber } });
                 } else {
                     setErrorMessage("지원되지 않는 사용자 유형입니다.");
@@ -196,61 +151,6 @@ const AdsLogin = ({ isOpen, onClose, storeBusinessNumber }) => {
                     {errorMessage && (
                         <p className="text-red-500 text-sm">{errorMessage}</p>
                     )}
-
-                    {/* <div className="flex items-center py-6">
-                        <div className="flex-grow h-px bg-gray-300"></div>
-                        <span className="px-4 text-sm text-gray-400">혹은</span>
-                        <div className="flex-grow h-px bg-gray-300"></div>
-                    </div> */}
-
-                    {/* <div className="space-y-4 pb-8">
-                        <button
-                            type="button"
-                            className="relative flex items-center w-full py-3 border border-gray-200 rounded-xl bg-white hover:bg-gray-100 transition"
-                        >
-                            <img
-                                src={googleLogo}
-                                alt="Apple Logo"
-                                className="absolute left-4"
-                            />
-                            <span className="mx-auto text-gray-400">구글 아이디로 로그인</span>
-                        </button>
-                        <button
-                            type="button"
-                            className="relative flex items-center w-full py-3 border border-gray-200 rounded-xl bg-white hover:bg-gray-100 transition"
-                        >
-
-                            <img
-                                src={appleLogo}
-                                alt="Apple Logo"
-                                className="absolute left-4"
-                            />
-                            <span className="mx-auto text-gray-400">애플 아이디로 로그인</span>
-                        </button>
-                        <button
-                            type="button"
-                            className="relative flex items-center w-full py-3 border border-gray-200 rounded-xl bg-white hover:bg-gray-100 transition"
-                            onClick={handleKakaoLogin}
-                        >
-                            <img
-                                src={kakao}
-                                alt="kakao Logo"
-                                className="absolute left-4"
-                            />
-                            <span className="mx-auto text-gray-400">카카오 아이디로 로그인</span>
-                        </button>
-                        <button
-                            type="button"
-                            className="relative flex items-center w-full py-3 border border-gray-200 rounded-xl bg-white hover:bg-gray-100 transition"
-                        >
-                            <img
-                                src={naverLogo}
-                                alt="Apple Logo"
-                                className="absolute left-4"
-                            />
-                            <span className="mx-auto text-gray-400">네이버 아이디로 로그인</span>
-                        </button>
-                    </div> */}
 
                     <div className="">
                         <p className="text-center text-gray-800">
