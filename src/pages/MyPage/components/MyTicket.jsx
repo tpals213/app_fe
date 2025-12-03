@@ -227,7 +227,7 @@ const MyTicket = () => {
             };
 
             try {
-                const res = await axios.post(`${API}/ticket/payment`, body, {
+                const res = await axios.post(`${API}/token/purchase`, body, {
                     headers: { "Content-Type": "application/json" },
                 });
 
