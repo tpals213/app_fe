@@ -1,14 +1,18 @@
 // src/pages/MyPage/MyUsageHistory.jsx
 
 import React, { useState, useEffect, useCallback } from "react";
-import { FiArrowLeft } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import MyTokenHistory from "./MyTokenHistory";
+import leftArrow from "../../../assets/icons/Arrow/left.svg"
+import { HeaderIconL } from "../../../assets/components/HeaderGroup";
+import { useFixedLayout } from "../../../hooks/useFixedLayout";
+
 
 const MyUsageHistory = () => {
     const navigate = useNavigate();
     const [events, setEvents] = useState([]);
+    const { headerRef, headerSpace } = useFixedLayout();
 
     // 결제/사용 기록 불러오기
     const fetchPaymentList = useCallback(async () => {
@@ -48,11 +52,16 @@ const MyUsageHistory = () => {
     return (
         <div className="bg-white h-dvh px-3 pt-6">
             {/* 상단 헤더 */}
-            <div className="flex items-center justify-start pb-6">
-                <div className="px-2">
-                    <button onClick={navMyPage}>
-                        <FiArrowLeft className="w-6 h-6 justify-center translate-y-1" />
-                    </button>
+            <div className="flex items-center justify-start pb-12">
+                <div
+                    className="fixed top-0 left-0 right-0 z-20"
+                    ref={headerRef}
+                >
+                    <HeaderIconL className="headerRef"
+                        title="토큰 현황"
+                        icon={leftArrow}
+                        onIconClick={navMyPage}
+                    />
                 </div>
                 <h1 className="text-xl font-bold">토큰 현황</h1>
             </div>
