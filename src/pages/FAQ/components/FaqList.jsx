@@ -1,32 +1,45 @@
-import React, { useState } from 'react';
-import { useNavigate } from "react-router-dom";  // 페이지 이동을 위해 useNavigate 사용
-import axios from 'axios';
-import up from "../../../assets/image/faq/chevron-up.png"
-import down from "../../../assets/image/faq/chevron-down.png"
-import { Chip } from '../../../assets/components/Chip';
-import { SelectBoxB } from '../../../assets/components/SelectGroup';
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom"; // 페이지 이동을 위해 useNavigate 사용
+import axios from "axios";
+import up from "../../../assets/image/faq/chevron-up.png";
+import down from "../../../assets/image/faq/chevron-down.png";
+import { Chip } from "../../../assets/components/Chip";
+import { SelectBoxB } from "../../../assets/components/SelectGroup";
 import down_tri from "../../../assets/icons/Arrow/down_tri.svg";
 import up_tri from "../../../assets/icons/Arrow/up_tri.svg";
+import down_circle from "../../../assets/icons/System/circle_down_primary.svg";
+import up_circle from "../../../assets/icons/System/circle_up_primary.svg";
 
 const FaqList = ({ faqList, setFaqList, type, storeBusinessNumber }) => {
     const navigate = useNavigate(); // useNavigate 훅 사용
-    const [selectedCategory, setSelectedCategory] = useState('All');
+    const [selectedCategory, setSelectedCategory] = useState("All");
     const [openIndex, setOpenIndex] = useState(null);
+    const [isCategoryOpen, setIsCategoryOpen] = useState(false);
 
     // 카테고리 목록 추출
-    const categories = ['All', ...new Set(faqList.map(faq => faq.category_name))];
+    const categories = [
+        "All",
+        ...new Set(faqList.map((faq) => faq.category_name)),
+    ];
 
     // 필터링된 FAQ
-    const filteredFaqs = selectedCategory === 'All'
-        ? faqList
-        : faqList.filter(faq => faq.category_name === selectedCategory);
+    const filteredFaqs =
+        selectedCategory === "All"
+            ? faqList
+            : faqList.filter((faq) => faq.category_name === selectedCategory);
 
     const toggleAnswer = (index) => {
-        setOpenIndex(prev => (prev === index ? null : index));
+        setOpenIndex((prev) => (prev === index ? null : index));
     };
 
     const handleEdit = (faq) => {
-        navigate('/ads/faq/create', { state: { storeBusinessNumber: storeBusinessNumber, type: type, faq: faq } }); // '/ads/notice/create' 경로로 이동
+        navigate("/ads/faq/create", {
+            state: {
+                storeBusinessNumber: storeBusinessNumber,
+                type: type,
+                faq: faq,
+            },
+        }); // '/ads/notice/create' 경로로 이동
     };
 
     const handleDelete = async (faq_id) => {
@@ -35,11 +48,13 @@ const FaqList = ({ faqList, setFaqList, type, storeBusinessNumber }) => {
         try {
             const response = await axios.post(
                 `${process.env.REACT_APP_FASTAPI_ADS_URL}/faq/delete`,
-                { faq_id },  // ✅ 삭제할 ID 전송
+                { faq_id }, // ✅ 삭제할 ID 전송
                 { headers: { "Content-Type": "application/json" } }
             );
             if (response.status === 201) {
-                setFaqList((prevList) => prevList.filter(faq => faq.faq_id !== faq_id));
+                setFaqList((prevList) =>
+                    prevList.filter((faq) => faq.faq_id !== faq_id)
+                );
             } else {
                 alert("FAQ 삭제 실패");
             }
@@ -49,43 +64,67 @@ const FaqList = ({ faqList, setFaqList, type, storeBusinessNumber }) => {
         }
     };
 
-
-
     return (
         <div className="max-w-xl mx-auto">
             {/* 카테고리 필터 버튼 */}
-            <div className="flex flex-wrap justify-center gap-2 py-[24px]">
-                {categories.map((cat) => (
-                    <Chip
-                        chip="b"
-                        key={cat}
-                        label={cat}
-                        status={selectedCategory === cat ? "selected" : "default"}
-                        onClick={() => setSelectedCategory(cat)}
-                        // className={`px-4 py-2 rounded-full border ${selectedCategory === cat ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700'
-                        //     }`}
-                    >
-                        {cat}
-                    </Chip>
-                ))}
+            <div className="py-[24px] flex flex-col items-center gap-[8px]">
+                <div className="relative w-full max-w-xl">
+                    <div className="flex flex-wrap justify-left gap-2 pr-[40px]">
+                        {(isCategoryOpen ? categories : categories.slice(0, 3)).map((cat) => (
+                            <Chip
+                                chip="b"
+                                key={cat}
+                                label={cat}
+                                status={selectedCategory === cat ? "selected" : "default"}
+                                onClick={() => setSelectedCategory(cat)}
+                                className="min-w-0 w-auto"
+                            >
+                                {cat}
+                            </Chip>
+                        ))}
+                    </div>
+                    {categories.length > 3 && (
+                        <button
+                            type="button"
+                            onClick={() => setIsCategoryOpen((prev) => !prev)}
+                            className="absolute right-0 top-[2px] p-0 inline-flex items-center justify-center shrink-0"
+                        >
+                            <img
+                                src={isCategoryOpen ? up_circle : down_circle}
+                                alt="카테고리 펼치기/접기"
+                                // className="w-[24px] h-[24px]" // 이미지 실제 사이즈에 맞게 조정
+                            />
+                        </button>
+                    )}
+                </div>
             </div>
 
-            <div className='h-[18px] bg-surface-light-subtle'></div>
+            <div className="h-[18px] bg-surface-light-subtle"></div>
 
             {/* FAQ 목록 */}
             <div className="pt-[24px]">
                 {filteredFaqs.length === 0 ? (
-                    <div className="text-center text-gray-500 py-6">FAQ가 없습니다.</div>
+                    <div className="text-center text-gray-500 py-6">
+                        FAQ가 없습니다.
+                    </div>
                 ) : (
                     filteredFaqs.map((faq, index) => (
                         <div key={faq.faq_id} className="gap-[8px] pt-[12px]">
-                            <div className='text-c2 text-text-subtler'>{faq.category_name}</div>
-                            <div className="pt-[8px]">                                
+                            <div className="text-c2 text-text-subtler">
+                                {faq.category_name}
+                            </div>
+                            <div className="pt-[8px]">
                                 <SelectBoxB
                                     title={faq.question}
                                     onClick={() => toggleAnswer(index)}
                                     rightIcon={
-                                        <img src={openIndex === index ? up_tri: down_tri}/>
+                                        <img
+                                            src={
+                                                openIndex === index
+                                                    ? up_tri
+                                                    : down_tri
+                                            }
+                                        />
                                     }
                                 />
                             </div>
@@ -103,24 +142,30 @@ const FaqList = ({ faqList, setFaqList, type, storeBusinessNumber }) => {
                             {openIndex === index && (
                                 // <div className="pt-2 bg-gray-100 text-gray-700 text-sm border-t">
                                 <div className="w-full text-left bg-surface-light-white pt-[12px]">
-                                    <div className='rounded-[12px] px-[16px] py-[12px] border-border-default border-[1px]'>
-                                    <p className="whitespace-pre-line text-c2 text-text-subtler">{faq.answer}</p>
-                                    {type === "admin" && (
-                                        <div className="flex gap-2 justify-end pt-4">
-                                            <button
-                                                className="px-3 py-1 bg-yellow-400 text-white text-sm rounded hover:bg-yellow-500"
-                                                onClick={() => handleEdit(faq)}
-                                            >
-                                                수정
-                                            </button>
-                                            <button
-                                                className="px-3 py-1 bg-red-500 text-white text-sm rounded hover:bg-red-600"
-                                                onClick={() => handleDelete(faq.faq_id)}
-                                            >
-                                                삭제
-                                            </button>
-                                        </div>
-                                    )}
+                                    <div className="rounded-[12px] px-[16px] py-[12px] border-border-default border-[1px]">
+                                        <p className="whitespace-pre-line text-c2 text-text-subtler">
+                                            {faq.answer}
+                                        </p>
+                                        {type === "admin" && (
+                                            <div className="flex gap-2 justify-end pt-4">
+                                                <button
+                                                    className="px-3 py-1 bg-yellow-400 text-white text-sm rounded hover:bg-yellow-500"
+                                                    onClick={() =>
+                                                        handleEdit(faq)
+                                                    }
+                                                >
+                                                    수정
+                                                </button>
+                                                <button
+                                                    className="px-3 py-1 bg-red-500 text-white text-sm rounded hover:bg-red-600"
+                                                    onClick={() =>
+                                                        handleDelete(faq.faq_id)
+                                                    }
+                                                >
+                                                    삭제
+                                                </button>
+                                            </div>
+                                        )}
                                     </div>
                                 </div>
                             )}
