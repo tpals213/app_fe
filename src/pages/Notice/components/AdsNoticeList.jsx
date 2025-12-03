@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { formatRelativeTime } from "../../../utils/formatTime";
-import danger from "../../../assets/icons/warning/danger.svg"
+import ListNoti from "../../../assets/components/ListNoti";
 
 const AdsNoticeList = ({
     notices,
@@ -84,7 +84,7 @@ const AdsNoticeList = ({
                     공지사항이 없습니다.
                 </div>
             ) : (
-                <ul className="">
+                <ul className="space-y-[8px]">
                     {notices.map((notice, index) => {
                         const id = Number(notice.notice_no);
                         const isRead = readSet.has(id) || !unreadSet.has(id); // 서버 기준 + 로컬 클릭 반영
@@ -92,37 +92,13 @@ const AdsNoticeList = ({
                         // const isUnread = unreadNoticeNos.includes(notice.notice_no);
 
                         return (
-                            <ul className="space-y-[8px] pt-[15px] ">
-                                <li
-                                    key={notice.notice_no}
-                                    onClick={() => handleNoticeClick(notice)}
-                                    className={`px-[16px] py-[12px] rounded-[12px] ${
-                                        isUnread ? "bg-surface-light-subtle" : "bg-surface-light-white"}`}
-                                >
-                                    <p className={`text-b1 line-clamp-2 ${isUnread ? "text-text-subtle" : "text-text-subtler"}`}>
-                                        <span className="block whitespace-normal break-keep line-clamp-2">
-                                            {notice.notice_title}
-                                        </span>
-                                    </p>
-
-                                    <p
-                                        className={`text-xs mt-1 flex items-center gap-1 ${
-                                            isUnread
-                                                ? "text-text-subtler"
-                                                : "text-text-disabled"
-                                        }`}
-                                    >
-                                        <span>
-                                            {formatRelativeTime(
-                                                notice.created_at
-                                            )}
-                                        </span>
-                                        {isUnread && (
-                                            <img src={danger} alt="읽지 않은 알림" />
-                                        )}
-                                    </p>
-                                </li>
-                            </ul>
+                            <ListNoti
+                                key={notice.notice_no}
+                                notice={notice}
+                                isUnread={isUnread}
+                                onClick={handleNoticeClick}
+                                formatRelativeTime={formatRelativeTime}
+                            />
                         );
                     })}
                 </ul>

@@ -15,7 +15,7 @@ const AdsNotice = () => {
     const storeBusinessNumber = location.state.storeBusinessNumber ?? "";
     const fromTab = location.state?.fromTab;
     const noticeFilter = location.state?.noticeFilter;
-    const { headerRef } = useFixedLayout();
+    const { headerRef, headerSpace } = useFixedLayout();
 
 
     // useEffect(() => {
@@ -71,25 +71,25 @@ const AdsNotice = () => {
     const headerTitle = noticeFilter === "event" ? "이벤트 알림" : "공지사항";
 
     return (
-        <div className="mx-auto px-5 py-6">
-            <div className="flex items-center min-w-0 pb-8">
-                <div ref={headerRef} className="fixed top-0 left-0 right-0 z-10">
-                    <HeaderIconL
-                        className=""
-                        title={headerTitle}
-                        icon={left}
-                        onIconClick={handleClose}
-                    />
-                </div>
+        <div className="mx-auto">            
+            <div ref={headerRef} className="fixed top-0 left-0 right-0 z-10">
+                <HeaderIconL
+                    className=""
+                    title={headerTitle}
+                    icon={left}
+                    onIconClick={handleClose}
+                />
             </div>
 
             {/* AdsNoticeList 컴포넌트 사용 */}
-            <AdsNoticeList
-                notices={notices}
-                storeBusinessNumber={storeBusinessNumber}
-                type={type}
-                fromTab={fromTab}
-            />
+            <div className="px-[16px]" style={{ paddingTop: headerSpace }}>
+                <AdsNoticeList
+                    notices={notices}
+                    storeBusinessNumber={storeBusinessNumber}
+                    type={type}
+                    fromTab={fromTab}
+                />
+            </div>
         </div>
     );
 };
