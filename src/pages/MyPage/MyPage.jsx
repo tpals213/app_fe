@@ -11,8 +11,8 @@ import kakao from "../../assets/image/login/kakao_icon.svg"
 import google from "../../assets/image/login/google_icon.svg";
 import apple from "../../assets/image/login/apple_icon.svg";
 import coin from "../../assets/icons/Token/Coin.svg"
-
-
+import { HeaderIconL } from "../../assets/components/HeaderGroup";
+import { useFixedLayout } from "../../hooks/useFixedLayout";
 
 const MyPage = ({ data }) => {
     const navigate = useNavigate();
@@ -21,6 +21,8 @@ const MyPage = ({ data }) => {
     const storeBusinessNumber = localStorage.getItem("store_business_number")
     const userId = localStorage.getItem("user_id")
     const login_provider = localStorage.getItem("login_provider")
+
+    const { headerRef, footerRef, headerSpace, bottomSpace } = useFixedLayout();
 
     const tab = "mypage"
     const from = "direct"
@@ -326,7 +328,16 @@ const MyPage = ({ data }) => {
     ];
 
     return (
-        <div className=" bg-white px-3 pt-6 pb-2">
+        <div className="h-dvh flex flex-col">
+            <div
+                ref={headerRef}
+                className="fixed top-0 left-0 right-0 z-10"
+            >
+                <HeaderIconL
+                    title="마이페이지"
+                />
+            </div>
+        <div className=" bg-white px-3 pt-6 pb-2" style={{ paddingTop: headerSpace, paddingBottom: bottomSpace }}>
             {/* 매장 정보 */}
             <div className="border-b pb-[16px]">
                 <div className="flex justify-between">
@@ -460,7 +471,7 @@ const MyPage = ({ data }) => {
 
 
             <div className="flex-1 bg-gray-100 py-1 px-6"></div>
-            <div className="flex justify-center items-center text-b1 text-text-subtler">
+            <div ref={footerRef} className="flex justify-center items-center text-b1 text-text-subtler">
                 <EmptyButton
                     onClick={() => setLogoutOpen(true)}
                 >
@@ -495,6 +506,7 @@ const MyPage = ({ data }) => {
                 />
             </div>
 
+        </div>
         </div>
     );
 };

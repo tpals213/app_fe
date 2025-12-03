@@ -22,6 +22,12 @@ const AdsHeader = ({ data, tab }) => {
     );
   }
 
+  if (tab === "mypage") {
+    return (
+      <></>
+    );
+  }
+
   // 나머지 탭은 기존 헤더 유지
   return (
     <div
