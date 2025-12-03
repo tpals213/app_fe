@@ -242,7 +242,7 @@ const PlaceholderB = forwardRef(function PlaceholderB(
               e.stopPropagation();
               handleClear();
             }}
-            className="ml-[4px] w-[24px] h-[24px] flex items-center justify-center"
+            className="ml-[4px] w-[24px] h-[24px] flex items-center justify-center shrink-0"
           >
             <img src={cancel} alt="삭제" />
           </button>
