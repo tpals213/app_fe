@@ -90,7 +90,7 @@ export function HeaderShell({
   return (
     <div
       className={cx(
-        "relative w-full h-[64px] px-[16px]",
+        "relative w-full h-[64px] px-[16px] shrink-0",
         "flex items-center justify-between gap-[16px]",
         bg,
         className

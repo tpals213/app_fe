@@ -1,66 +1,85 @@
 import React, { useState } from "react";
 import SectionTitle from "../../../assets/components/TitleGroup";
 import { useFixedLayout } from "../../../hooks/useFixedLayout";
-import ListCard from "../../../assets/components/ListCard"
+import ListCard from "../../../assets/components/ListCard";
 import info_red from "../../../assets/icons/warning/info_red.svg";
 import { SingleButton } from "../../../assets/components/ButtonGroup";
 
-const AdsRegistSelf5 = ({ items, seed, goToStep, setStep6Shop, targetStep6, targetStep7 }) => {
+const AdsRegistSelf5 = ({
+    items,
+    seed,
+    goToStep,
+    setStep6Shop,
+    targetStep6,
+    targetStep7,
+}) => {
     const [selectedShop, setSelectedShop] = useState(null);
     const enabled = selectedShop !== null && items.length > 0;
     const { bottomSpace, footerRef } = useFixedLayout();
-    const zonecode = seed.zonecode
+    const zonecode = seed.zonecode;
 
     return (
         <div className="flex flex-col h-full">
-            <div
-                className="flex-1 px-[16px] pt-[16px] flex flex-col min-h-0 overflow-y-auto"
-                style={{ paddingBottom: bottomSpace }}
-            >
-                <div className="flex flex-col min-h-full">
-                    <SectionTitle
-                        title={"매장 정보 등록"}
-                        subTitle={"내 가게 정보를 선택해주세요"}
-                        className={"pb-[40px]"}
-                    />
+            {/* 이 영역 전체가 AdsRegister의 스크롤 대상 */}
+            <div className="flex-1 flex flex-col px-[16px] pt-[16px]">
+                <SectionTitle
+                    title="매장 정보 등록"
+                    subTitle="내 가게 정보를 선택해주세요."
+                    className="pb-[40px]"
+                />
 
-                    <div className="space-y-[12px]">
-                        {items.length === 0 ? (
-                            <div className="text-sm text-gray-500">로딩 중...</div>
-                        ) : (
-                            items.map((r, idx) => (
-                                <ListCard
-                                    title={r.STORE_NAME}
-                                    subtitle={[`(${zonecode})`, r.ROAD_NAME_ADDRESS, r.FLOOR_INFO && `${r.FLOOR_INFO}층`].filter(Boolean).join(' ')}
-                                    mode="select"
-                                    selected={selectedShop === idx}
-                                    onSelect={() => setSelectedShop(prev => (prev === idx ? null : idx))}
-                                />
-                            ))
-                        )}
-                    </div>
+                {/* 매장 리스트 */}
+                <div className="space-y-[12px]">
+                    {items.length === 0 ? (
+                        <div className="text-sm text-gray-500">로딩 중...</div>
+                    ) : (
+                        items.map((r, idx) => (
+                            <ListCard
+                                key={idx}
+                                title={r.STORE_NAME}
+                                subtitle={[
+                                    `(${zonecode})`,
+                                    r.ROAD_NAME_ADDRESS,
+                                    r.FLOOR_INFO && `${r.FLOOR_INFO}층`,
+                                ]
+                                    .filter(Boolean)
+                                    .join(" ")}
+                                mode="select"
+                                selected={selectedShop === idx}
+                                onSelect={() =>
+                                    setSelectedShop((prev) => (prev === idx ? null : idx))
+                                }
+                            />
+                        ))
+                    )}
+                </div>
 
+                {/* "내 매장 정보가 없어요" */}
+                <div className="pt-[24px] pb-[32px] text-center">
+                    <button
+                        onClick={() => goToStep(targetStep7)}
+                        className="
+                        text-b2 text-text-subtler 
+                        underline underline-offset-[2px]
+                        decoration-[#59637D]
+                        "
+                    >
+                        내 매장 정보가 없어요
+                    </button>
+                </div>
 
-                    <div className="pt-[24px] pb-[48px] text-center">
-                        <button
-                            onClick={() => goToStep(targetStep7)}
-                            className="
-                            text-b2 text-text-subtler 
-                            underline underline-offset-[2px]
-                            decoration-[#59637D] 
-                            "
-                        >
-                            내 매장 정보가 없어요
-                        </button>
-                    </div>
-
-                    <div className="mt-auto text-c2 text-text-danger flex gap-[4px]">
+                {/* 이 블럭 전체를 '바닥'으로 밀어버림 */}
+                <div className="mt-auto">
+                    {/* 경고 문구 */}
+                    <div className="text-c2 text-text-danger flex gap-[4px] pt-[16px]">
                         <img src={info_red} alt="경고" className="w-[16px] h-[17px]" />
-                        <p >
+                        <p>
                             본인과 관계 없는 사업장을 등록하는 경우 이용 제한과 법적 제재를 받을 수 있어요.
-
                         </p>
                     </div>
+
+                    {/* 버튼 높이만큼 여유 공간 */}
+                    <div style={{ height: Math.max(bottomSpace, 0) }} />
                 </div>
             </div>
 
@@ -73,7 +92,7 @@ const AdsRegistSelf5 = ({ items, seed, goToStep, setStep6Shop, targetStep6, targ
                     onClick={() => {
                         if (!enabled) return;
                         const picked = items[selectedShop];
-                        setStep6Shop({...picked, zonecode});
+                        setStep6Shop({ ...picked, zonecode });
                         goToStep(targetStep6);
                     }}
                     disabled={!enabled}
