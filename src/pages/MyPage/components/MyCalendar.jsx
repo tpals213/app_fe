@@ -119,7 +119,6 @@ const MyCalendar = () => {
     const [open, setOpen] = React.useState(false);
     const [tokenAll, setTokenAll] = useState(0);
     const [showTokenModal, setShowTokenModal] = useState(false);
-    console.log(tokenAll)
 
     // useEffect(() => {
     //     const updateSpace = () => {
