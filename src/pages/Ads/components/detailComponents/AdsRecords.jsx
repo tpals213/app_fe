@@ -1,12 +1,14 @@
 // src/components/adsRecords.jsx
-import React, { useMemo } from "react";
-import { AiOutlineExclamationCircle } from "react-icons/ai";
+import React, { useMemo, useState } from "react";
 import { useRecordsStore } from "../../../../stores/useReordsStore";
 import kakao_mini from "../../../../assets/icons/Channel/kakao_mini.svg";
 import feed_mini from "../../../../assets/icons/Channel/feed_mini.svg";
 import story_mini from "../../../../assets/icons/Channel/story_mini.svg";
 import band_mini from "../../../../assets/image/sns/band_mini.png";
 import { useNavigate } from "react-router-dom";
+import TokenPopup from "./TokenPopup";
+import error from "../../../../assets/icons/warning/error_gray.svg";
+import { Button } from "../../../../assets/components/ButtonGroup";
 
 const titleMap = {
   1: "매장 홍보",
@@ -52,9 +54,10 @@ const pickDate = (r) =>
   parseDate(r.start_date) ||
   new Date(0);
 
-const AdsRecords = ({ onCreateClick = () => { } }) => {
+const AdsRecords = ({ tokenAll, onCreateClick = () => { } }) => {
   const records = useRecordsStore((s) => s.records);
   const navigate = useNavigate();
+  const [showTokenModal, setShowTokenModal] = useState(false);
 
   // 이미지 있는 것만 → 날짜 계산 → 최신순
   const base = useMemo(() => {
@@ -67,21 +70,38 @@ const AdsRecords = ({ onCreateClick = () => { } }) => {
   // 최대 9개
   const items = base.slice(0, 9);
 
+  const handleCreateClick = () => {
+    // 토큰 검사
+    if (tokenAll <= 0) {
+      setShowTokenModal(true);
+      return;
+    }
+
+    // 토큰 있으면 원래 동작 실행
+    onCreateClick();
+  };
+
   return (
-    <section className="w-full px-4">
-      <h3 className="text-xl font-extrabold text-[#0F172A] pb-4">7일간 업로드한 이미지</h3>
+    <section className="w-full">
+      <h3 className="text-t2 text-text-default">7일간 업로드한 이미지</h3>
 
       {items.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl bg-[#F7F8FF] py-10">
-          <AiOutlineExclamationCircle className="text-[#5B68FF] mb-4" size={48} />
-          <p className="text-lg font-extrabold text-[#1F2559] mb-1">이미지 생성 내역이 없어요</p>
-          <p className="text-[#60638A] mb-6">AI가 추천하는 이미지를 생성해보세요</p>
-          <button onClick={onCreateClick} className="px-6 h-12 rounded-xl bg-[#635BFF] text-white font-semibold">
-            AI 자동 이미지 생성하기
-          </button>
+        <div className="flex flex-col items-center justify-center pt-[20px]">
+          <img src={error} alt="주의" className="w-[48px] h-[48px]" />
+          <p className="text-t4 text-text-default pt-[20px]">이미지 생성 내역이 없어요</p>
+          <p className="text-b2 text-text-subtler pt-[4px]">AI가 추천하는 이미지를 생성해보세요</p>
+          <div className="w-[239px] pt-[16px]">
+            <Button
+              onClick={handleCreateClick}
+              size="sm"
+              className="text-b2"
+            >
+              AI 자동 이미지 생성하기
+            </Button>
+          </div>
         </div>
       ) : (
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-3 gap-3 pt-[16px]">
           {items.map((rec, idx) => {
             const ch = Number(rec.channel);
             const badge = channelBadge[ch] || { label: "", icon: null };
@@ -106,14 +126,13 @@ const AdsRecords = ({ onCreateClick = () => { } }) => {
                 />
 
                 {/* 오버레이: 채널 아이콘 + 타이틀 */}
-                {/* 오버레이: 채널 아이콘 + 타이틀 */}
                 <div
                   className="
-    absolute bottom-2 left-2
-    flex items-center gap-1
-    /* 글자 커지면 세로 스택으로 전환 (아이콘 위 / 글자 아래) */
-    max-[28em]:flex-col max-[28em]:items-start max-[28em]:gap-[2px]
-  "
+                    absolute bottom-2 left-2
+                    flex items-center gap-1
+                    /* 글자 커지면 세로 스택으로 전환 (아이콘 위 / 글자 아래) */
+                    max-[28em]:flex-col max-[28em]:items-start max-[28em]:gap-[2px]
+                  "
                 >
                   {badge.icon && (
                     <img
@@ -145,6 +164,11 @@ const AdsRecords = ({ onCreateClick = () => { } }) => {
           })}
         </div>
       )}
+
+      <TokenPopup
+        isOpen={showTokenModal}
+        onClose={() => setShowTokenModal(false)}
+      />
     </section>
   );
 };

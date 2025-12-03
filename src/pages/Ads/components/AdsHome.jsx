@@ -75,59 +75,62 @@ const AdsHome = ({ appData, instaInfo, tokenAll, showSheet, setShowSheet }) => {
                         <AdsHeaderImage
                             imageList={appData.image_list}
                             data={appData}
-                            tokenAll = {tokenAll}
+                            tokenAll={tokenAll}
                         />
 
                         {popupImage && (
-                             <PortalModal>
-                            <div className="fixed inset-0 flex items-center justify-center bg-black/50">
-                                <div className="bg-white rounded-xl shadow-lg p-5 w-96 max-w-[92%]">
-                                    <h2 className="text-lg font-semibold mb-3 text-center">광고 만들기</h2>
+                            <PortalModal>
+                                <div className="fixed inset-0 flex items-center justify-center bg-black/50">
+                                    <div className="bg-white rounded-xl shadow-lg p-5 w-96 max-w-[92%]">
+                                        <h2 className="text-lg font-semibold mb-3 text-center">광고 만들기</h2>
 
-                                    {/* 확대 미리보기 */}
-                                    <div className="w-full flex justify-center mb-4">
-                                        <img
-                                            src={popupImage.path}
-                                            alt=""
-                                            className="max-h-72 w-auto rounded-lg object-contain shadow-sm"
-                                            draggable={false}
-                                        />
-                                    </div>
+                                        {/* 확대 미리보기 */}
+                                        <div className="w-full flex justify-center mb-4">
+                                            <img
+                                                src={popupImage.path}
+                                                alt=""
+                                                className="max-h-72 w-auto rounded-lg object-contain shadow-sm"
+                                                draggable={false}
+                                            />
+                                        </div>
 
-                                    <p className="pt-4 text-sm text-gray-700 text-center">
-                                        해당 이미지를 토대로 생성하시겠습니까?
-                                    </p>
-                                    <p className="text-sm text-gray-700 text-center">
-                                        생성 시 토큰이 차감됩니다.
-                                    </p>
+                                        <p className="pt-4 text-sm text-gray-700 text-center">
+                                            해당 이미지를 토대로 생성하시겠습니까?
+                                        </p>
+                                        <p className="text-sm text-gray-700 text-center">
+                                            생성 시 토큰이 차감됩니다.
+                                        </p>
 
-                                    {/* 버튼 */}
-                                    <div className="mt-5 flex justify-center gap-3">
-                                        <button
-                                            onClick={closePopup}
-                                            className="px-4 py-2 rounded-lg bg-gray-200 text-gray-700 hover:bg-gray-300"
-                                        >
-                                            취소
-                                        </button>
-                                        <button
-                                            onClick={navAutoPage}
-                                            className="px-4 py-2 rounded-lg bg-[#7864F9] text-white hover:bg-[#6750e0]"
-                                        >
-                                            확인
-                                        </button>
+                                        {/* 버튼 */}
+                                        <div className="mt-5 flex justify-center gap-3">
+                                            <button
+                                                onClick={closePopup}
+                                                className="px-4 py-2 rounded-lg bg-gray-200 text-gray-700 hover:bg-gray-300"
+                                            >
+                                                취소
+                                            </button>
+                                            <button
+                                                onClick={navAutoPage}
+                                                className="px-4 py-2 rounded-lg bg-[#7864F9] text-white hover:bg-[#6750e0]"
+                                            >
+                                                확인
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
                             </PortalModal>
                         )}
 
                         <div className="w-full p-2">
-                            <AdsMarketingMenu data={appData} tokenAll = {tokenAll}/>
+                            <AdsMarketingMenu data={appData} tokenAll={tokenAll} />
                         </div>
 
                         {/* 최근 7일 업로드 이미지 */}
-                        <div className="w-full py-4 px-2">
-                            <AdsRecords onCreateClick = {onCreate}/>
+                        <div className="w-full pt-[48px] p-[16px]">
+                            <AdsRecords
+                                onCreateClick={onCreate}
+                                tokenAll={tokenAll}
+                            />
                         </div>
 
                     </div>
