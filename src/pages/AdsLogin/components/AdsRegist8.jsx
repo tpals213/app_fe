@@ -31,8 +31,8 @@ const AdsRegistStep9 = ({ goToMain, shop }) => {
                     <div className="pb-[12px]">
                         <ListCard
                             mode="disabled"
-                            title="써브웨이 강릉점"
-                            subtitle="(25531) 강원특별자치도 강릉시 경강로 2117"
+                            title={shop.storeName}
+                            subtitle={shop.address}
                         />
                     </div>
                     <div
