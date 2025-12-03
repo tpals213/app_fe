@@ -1,7 +1,7 @@
 // src/pages/MyPage/MyTicket.jsx (예시 경로)
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
-import { useNavigate, useLocation  } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
 
 import { sendToApp, addAppMessageListener } from "../../../bridges/appBridge";
@@ -416,6 +416,12 @@ const MyTicket = () => {
                                                         plan.TICKET_ID
                                                     )
                                                 }
+                                                // onClick={() => {
+                                                //     const planType = String(plan.TICKET_TYPE || "").toLowerCase();
+                                                //     console.log("[MyTicket] 선택한 요금제:", plan);
+                                                //     console.log("[MyTicket] planType =", planType);
+                                                //     setSelectedTicketId(plan.TICKET_ID);
+                                                // }}
                                                 className={`flex w-full justify-between p-[16px] border rounded-[16px]  ${selected ? "border-border-primary" : "border-border-subtle"}`}
                                             >
                                                 <div className="flex items-center gap-[8px]">
