@@ -5,7 +5,7 @@ import { FiChevronRight } from "react-icons/fi";
 import { postToApp, addAppMessageListener } from "../../bridges/appBridge";
 import Popup from "../../assets/components/PopupGroup";
 import { EmptyButton, TwinColumn } from "../../assets/components/ButtonGroup";
-import right from "../../assets/icons/Chevron/right_black.svg";
+import right from "../../assets/icons/Chevron/right_disabled.svg";
 import VersionInfo from "./components/VersionComponents/VersionInfo";
 import kakao from "../../assets/image/login/kakao_icon.svg"
 import google from "../../assets/image/login/google_icon.svg";
@@ -382,7 +382,7 @@ const MyPage = ({ data }) => {
 
                 <div className="border-b pb-8 pt-4 cursor-pointer" onClick={moveMyUsageHistory}>
                     <h2 className="text-t4 text-text-subtle pb-[16px]">내 이용권</h2>
-                    <div className="flex flex-row bg-[#F5F6F9] border-border-subtle rounded-xl py-4 px-6 justify-between items-center">
+                    <div className="flex flex-row bg-surface-light-subtle border-[1px] border-border-subtle rounded-xl py-4 px-6 justify-between items-center">
                         <div className="flex flex-row">
                             <img src={coin} className="pr-2"/>
                             <p className="text-b1 text-text-subtle">현재 보유 토큰</p>
