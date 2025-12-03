@@ -4,8 +4,16 @@ import { useNavigate } from "react-router-dom";
 import Popup from "../../../../assets/components/PopupGroup";
 import { TwinColumn } from "../../../../assets/components/ButtonGroup";
 
-export default function TokenPopup({ isOpen, onClose }) {
+export default function TokenPopup({ isOpen, onClose, origin = "home" }) {
   const navigate = useNavigate();
+
+  if (!isOpen) return null;
+
+  const handleGoBuy = () => {
+    navigate("/myticket/non/tab", {
+      state: { origin },
+    });
+  };
 
   return (
     <Popup
@@ -20,7 +28,7 @@ export default function TokenPopup({ isOpen, onClose }) {
           bottomText="닫기"
           bottomType="empty"
           topText="토큰 구매하기"
-          onTop={() => navigate("/myticket/non/tab")}
+          onTop={handleGoBuy}
           onBottom={onClose}
         />
       }

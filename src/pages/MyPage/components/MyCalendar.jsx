@@ -1175,6 +1175,7 @@ const MyCalendar = () => {
             <TokenPopup
                 isOpen={showTokenModal}
                 onClose={() => setShowTokenModal(false)}
+                origin="myCalendar"
             />
         </div>
     );

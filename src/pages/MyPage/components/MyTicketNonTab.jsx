@@ -1,7 +1,7 @@
 // src/pages/MyPage/MyTicket.jsx
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
 
 import { sendToApp, addAppMessageListener } from "../../../bridges/appBridge";
@@ -9,7 +9,7 @@ import useAuth from "../../../hooks/Regist/useAuth";
 import AuthDebugPanelInline from "../../AdsLogin/components/detailComponents/AuthDebugPanelInline";
 import check from "../../../assets/icons/Select/check_checked.svg";
 import { HeaderIconL } from "../../../assets/components/HeaderGroup";
-import home from "../../../assets/icons/Arrow/left.svg";
+import close from "../../../assets/icons/System/close.svg";
 import { useFixedLayout } from "../../../hooks/useFixedLayout";
 import radioOn from "../../../assets/icons/Select/radio_checked_color.svg";
 import radioOff from "../../../assets/icons/Select/radio_unchecked.svg";
@@ -44,6 +44,7 @@ const fmt = (n) => (Number(n) || 0).toLocaleString("ko-KR");
 
 const MyTicketNonTab = () => {
   const navigate = useNavigate();
+  const location = useLocation();
 
   const { headerRef, headerSpace } = useFixedLayout();
 
@@ -187,7 +188,7 @@ const MyTicketNonTab = () => {
         } else {
           alert(
             "서버 검증 실패: " +
-              (res.data?.message || "알 수 없는 오류입니다.")
+            (res.data?.message || "알 수 없는 오류입니다.")
           );
         }
       } catch (err) {
@@ -262,6 +263,15 @@ const MyTicketNonTab = () => {
   };
 
   const navMyPage = () => {
+    const origin = location.state?.origin;
+
+    // myCalendar에서 들어온 경우 → 캘린더로 복귀
+    if (origin === "myCalendar") {
+      navigate("/mycalendar", { state: { ...location.state } });
+      return;
+    }
+
+    // 기본: 홈으로 이동
     navigate("/ads/main", { state: { tab: "home" } });
   };
 
@@ -271,7 +281,7 @@ const MyTicketNonTab = () => {
         <HeaderIconL
           className=""
           title="토큰 구매"
-          icon={home}
+          icon={close}
           onIconClick={navMyPage}
         />
       </div>
@@ -320,11 +330,10 @@ const MyTicketNonTab = () => {
                     <button
                       type="button"
                       onClick={() => setSelectedTicketId(plan.TICKET_ID)}
-                      className={`flex w-full justify-between p-[16px] border rounded-[16px]  ${
-                        selected
+                      className={`flex w-full justify-between p-[16px] border rounded-[16px]  ${selected
                           ? "border-border-primary"
                           : "border-border-subtle"
-                      }`}
+                        }`}
                     >
                       <div className="flex items-center gap-[8px]">
                         <span className="flex items-center justify-center">
@@ -375,17 +384,16 @@ const MyTicketNonTab = () => {
               onClick={onPurchase}
               disabled={isPurchasing || !selectedPlan}
               className={`h-12 w-full rounded-xl text-sm font-semibold text-white
-              ${
-                isPurchasing || !selectedPlan
+              ${isPurchasing || !selectedPlan
                   ? "bg-[#CED3E0] opacity-70"
                   : "bg-[#5950FF]"
-              }`}
+                }`}
             >
               {isPurchasing
                 ? "처리 중..."
                 : selectedPlan
-                ? "구매하기"
-                : "상품을 선택해주세요"}
+                  ? "구매하기"
+                  : "상품을 선택해주세요"}
             </button>
           </div>
         </>
