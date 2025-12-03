@@ -1,0 +1,14 @@
+@keyframes wiz-pulse-scale {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+}
+
+/* 원 전체에 적용할 클래스 */
+.wiz-pulse-circle {
+  animation: wiz-pulse-scale 1.1s ease-in-out infinite;
+  transform-origin: center center;
+}
