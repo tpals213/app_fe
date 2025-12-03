@@ -70,7 +70,7 @@ const AdsRegistStep2 = ({ setIsNextEnabled, onNext }) => {
         const marketingChecked = checks["marketing"];
 
         if (userId) {
-            try {
+            try { //추가로 status : agreed로 수정
                 await axios.post(`${API}/push/update/marketing`, {
                     opt: marketingChecked ? 1 : 0,   // 체크 → 1, 체크 X → 0
                     user_id: userId,

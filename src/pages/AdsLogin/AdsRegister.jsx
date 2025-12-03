@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useMemo } from "react";
 import axios from "axios";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 
 import StepAnimator from "./components/detailComponents/StepAnimator";
 import useNativeAuthBridge from "../../hooks/Regist/useNativeAuthBridge";
@@ -24,6 +24,7 @@ import Store1 from "./components/AdsRegistStore1";
 
 export default function AdsRegister() {
   const navigate = useNavigate();
+  const location = useLocation();
 
   const { session, isAuthed, loading, error } = useAuth();
 
@@ -221,15 +222,25 @@ export default function AdsRegister() {
   }, [stepIndex]);
 
   useEffect(() => {
-    const raw = new URLSearchParams(window.location.search).get('step');
+    const search = new URLSearchParams(location.search);
+    const raw = search.get("step");
     if (!raw) return;
-    if (/^\d+$/.test(raw)) return; // 숫자면 그대로
 
+    // 1) 숫자 step 처리 (?step=3)
+    if (/^\d+$/.test(raw)) {
+      const n = Number(raw);
+      const clamped = Math.max(0, Math.min(n, steps.length - 1));
+      setStepIndex(clamped);
+      return;
+    }
+
+    // 2) 문자열 별칭 처리 (step3, step4 같은 거)
     const key = String(raw).toLowerCase();
     const idx = aliasToIndex[key];
-    if (Number.isInteger(idx)) setStepIndex(idx);
-    // 이후 C의 동기화 이펙트가 URL도 맞춰줌
-  }, [aliasToIndex]);
+    if (Number.isInteger(idx)) {
+      setStepIndex(idx);
+    }
+  }, [location.search, aliasToIndex, steps.length]);
 
 
   if (booting) return <div className="h-screen flex items-center justify-center">로딩…</div>;
