@@ -240,7 +240,7 @@ const MyPage = ({ data }) => {
         } catch { }
 
         // 자동 로그인/상태류
-        localStorage.removeItem("access_token");
+        // localStorage.removeItem("access_token");
         localStorage.removeItem("refresh_token");
         localStorage.removeItem("user_id");
         localStorage.removeItem("store_business_number");
