@@ -1,5 +1,7 @@
-import React, { useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useEffect, useState, useRef } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
+import axios from "axios";
+
 import kakao from "../../assets/image/login/Kakaotalk.svg";
 import google from "../../assets/image/login/google_icon.svg";
 import apple from "../../assets/image/login/apple_icon.svg";
@@ -10,15 +12,45 @@ import SectionTitle from "../../assets/components/TitleGroup";
 import { HeaderIconL } from "../../assets/components/HeaderGroup";
 import back from "../../assets/icons/Arrow/left.svg"
 import useNativeAuthBridge from "../../hooks/Regist/useNativeAuthBridge";
+import Tooltip from "../../assets/components/Tooltip";
 
+const API = process.env.REACT_APP_FASTAPI_ADS_URL;
 
 const AdsSocialLogin = ({ session, isAuthed, loading, error }) => {
     const navigate = useNavigate();
+    const location = useLocation();
     const jumpedRef = useRef(false);
     const platform = localStorage.getItem("platform");
-    const { isOK } = useNativeAuthBridge({
-        installationId: localStorage.getItem("install_id") || null,
-    });
+    const installationId =
+        location.installId || localStorage.getItem("install_id") || null
+
+    const { isOK } = useNativeAuthBridge({ installationId });
+
+    const [recentProvider, setRecentProvider] = useState(null);
+
+    // 페이지 진입 시 /ads/recent/login 호출
+    useEffect(() => {
+        const fetchRecentLoginProvider = async () => {
+            if (!installationId) return;
+
+            try {
+                const { data } = await axios.get(
+                    `${API}/ads/recent/login`,
+                    {
+                        params: { install_id: installationId },
+                    }
+                );
+
+                // data.login_provider 가 없으면 null 저장
+                setRecentProvider(data?.login_provider ?? null);
+                console.log("최근 로그인 provider:", data?.login_provider);
+            } catch (e) {
+                console.error("최근 로그인 provider 조회 실패:", e);
+            }
+        };
+
+        fetchRecentLoginProvider();
+    }, [installationId]);
 
     // App → Web 메시지 수신 (SIGNIN_RESULT / SIGNOUT_RESULT / SEND_DEBUG)
     useEffect(() => {
@@ -82,18 +114,29 @@ const AdsSocialLogin = ({ session, isAuthed, loading, error }) => {
 
             {/* SNS 로그인 버튼들 */}
             <div className="space-y-[16px] fixed left-[16px] right-[16px] bottom-[40px]">
-                <button
-                    type="button"
-                    onClick={handleKakaoLogin}
-                    className="w-full h-[48px] rounded-[8px] bg-[#FFE812] py-[12px]"
-                >
-                    <div className="flex items-center justify-center gap-[8px] ">
-                        <img src={kakao} alt="Kakao" className="w-[24px] h-[24px]" />
-                        <span className="text-b1 text-text-default break-keep">
-                            카카오톡 계정으로 로그인
-                        </span>
-                    </div>
-                </button>
+
+                {/* 카카오 버튼 + 최근 로그인 툴팁 */}
+                <div className="relative">
+                    {recentProvider === "kakao" && (
+                        <Tooltip
+                            text="최근 로그인"
+                            selectable={false}
+                        />
+                    )}
+
+                    <button
+                        type="button"
+                        onClick={handleKakaoLogin}
+                        className="w-full h-[48px] rounded-[8px] bg-[#FFE812] py-[12px]"
+                    >
+                        <div className="flex items-center justify-center gap-[8px] ">
+                            <img src={kakao} alt="Kakao" className="w-[24px] h-[24px]" />
+                            <span className="text-b1 text-text-default break-keep">
+                                카카오톡 계정으로 로그인
+                            </span>
+                        </div>
+                    </button>
+                </div>
 
                 {/* <button
                                         type="button"
@@ -104,32 +147,46 @@ const AdsSocialLogin = ({ session, isAuthed, loading, error }) => {
                                         <span className="mx-auto text-gray-400">네이버 아이디로 시작하기</span>
                                     </button> */}
 
-                <button
-                    type="button"
-                    onClick={handleGoogleLogin}
-                    className="w-full h-[48px] border border-border-default rounded-[8px] py-[12px]"
-                >
-                    <div className="flex items-center justify-center gap-[8px]">
-                        <img src={google} alt="Google" className="w-[24px] h-[24px]" />
-                        <span className="text-b1 text-text-default break-keep">
-                            구글 계정으로 로그인
-                        </span>
-                    </div>
-                </button>
+                {/* 구글 버튼 + 최근 로그인 툴팁 */}
+                <div className="relative">
+                    {recentProvider === "google" && (
+                        <Tooltip text="최근 로그인" selectable={false} />
+                    )}
 
-                {platform === "ios" && (
                     <button
                         type="button"
-                        onClick={handleAppleLogin}
+                        onClick={handleGoogleLogin}
                         className="w-full h-[48px] border border-border-default rounded-[8px] py-[12px]"
                     >
                         <div className="flex items-center justify-center gap-[8px]">
-                            <img src={apple} alt="Apple" className="w-[24px] h-[24px]" />
+                            <img src={google} alt="Google" className="w-[24px] h-[24px]" />
                             <span className="text-b1 text-text-default break-keep">
-                                애플 계정으로 로그인
+                                구글 계정으로 로그인
                             </span>
                         </div>
                     </button>
+                </div>
+
+                {/* 애플 버튼 + 최근 로그인 툴팁 (iOS 한정) */}
+                {platform === "ios" && (
+                    <div className="relative">
+                        {recentProvider === "apple" && (
+                            <Tooltip text="최근 로그인" selectable={false} />
+                        )}
+
+                        <button
+                            type="button"
+                            onClick={handleAppleLogin}
+                            className="w-full h-[48px] border border-border-default rounded-[8px] py-[12px]"
+                        >
+                            <div className="flex items-center justify-center gap-[8px]">
+                                <img src={apple} alt="Apple" className="w-[24px] h-[24px]" />
+                                <span className="text-b1 text-text-default break-keep">
+                                    애플 계정으로 로그인
+                                </span>
+                            </div>
+                        </button>
+                    </div>
                 )}
 
                 <button
