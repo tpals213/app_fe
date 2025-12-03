@@ -124,7 +124,6 @@ export const BottomWithButton = ({
   height,
   topOffset,
   buttonDisabled = false,
-
   buttonVariant = "fill",
   renderButton,
 }) => {
@@ -171,9 +170,14 @@ export const BottomWithButton = ({
   const ButtonComp = BUTTON_COMPONENTS[buttonVariant] || SingleButton;
 
   return (
-    <BaseBottomSheet isOpen={isOpen} onClose={onClose} height={height} topOffset={topOffset}>
-      <div className="flex flex-col h-full">
-        {/* 헤더 고정 (클래스 그대로 유지) */}
+    <BaseBottomSheet
+      isOpen={isOpen}
+      onClose={onClose}
+      height={height}
+      topOffset={topOffset}
+    >
+      <div className="flex flex-col h-full min-h-0">
+        {/* 헤더 고정 */}
         <div className="sticky top-0 pb-[24px]">
           <h2 className="text-t2 text-text-default px-[20px]">
             {title}
@@ -185,12 +189,11 @@ export const BottomWithButton = ({
           )}
         </div>
 
-        {/* 약관 텍스트만 스크롤 */}
-        <div className="flex-1 px-[20px] overflow-y-auto">
+        <div className="flex-1 min-h-0 px-[20px] overflow-y-auto">
           {children}
         </div>
 
-        {/* 하단 버튼 고정 + buttonLabel 실제로 표시 */}
+        {/* 하단 버튼 고정 */}
         <div className="sticky bottom-0">
           <ButtonComp
             onClick={handleClick}
