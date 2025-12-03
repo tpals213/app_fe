@@ -76,6 +76,10 @@ const MyInfo = () => {
     navigate("/ads/main", { state: { tab: "mypage" } });
   };
 
+  const goInquiry = () => {
+    navigate("/ads/inquiry");
+  };
+
   const infoRows = [
     { label: "가게 이름", value: state.data.store_name || "" },
     { label: "가게 주소", value: roadName || "" },
@@ -100,7 +104,7 @@ const MyInfo = () => {
       <div className="p-[16px]" style={{ paddingTop: headerSpace }}>
         
         <div className="flex justify-between pb-[16px]">
-          <h2 className="text-t2 text-text-subtle">기본정보</h2>
+          <h2 className="text-t2 text-text-subtle">기본 정보</h2>
           <button 
             onClick={() => setOpen(true)}
             className="underline text-b2 text-text-subtler">
@@ -119,6 +123,7 @@ const MyInfo = () => {
             <TwinColumn 
               topType={"default"}
               topText={"1:1 문의 남기기"}
+              onTop={goInquiry}
               bottomType={"empty"}
               bottomText={"닫기"}
               onBottom={() => setOpen(false)}
