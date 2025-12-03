@@ -1,6 +1,6 @@
 // src/pages/AdsSupport/AdsInquiryHistory.jsx
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
 
 import { HeaderIconLR } from "../../assets/components/HeaderGroup";
@@ -41,6 +41,10 @@ function formatDate(dateStr) {
 
 export default function AdsInquiryHistory() {
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const { name, phone } = location.state || {};
+
   const { bottomSpace } = useFixedLayout();
 
   const user_id = localStorage.getItem("user_id");
@@ -58,14 +62,61 @@ export default function AdsInquiryHistory() {
     const fetchList = async () => {
       setLoading(true);
       try {
-        const params = {
-          limit: 50,
-          offset: 0,
-        };
-        const res = await axios.get(`${API}/help/user/${user_id}`, {
-          params,
+        // 1) 예전처럼 전체 목록 조회
+        const res = await axios.get(`${API}/help/`, {
+          params: {
+            limit: 200,
+            offset: 0,
+          },
         });
-        setItems(res.data || []);
+
+        let rows = res.data || [];
+
+        // 2) 이름/전화 필터 (웹 Inquiry랑 같은 방식)
+
+        // 이름: 소문자/공백 정리
+        const nm = (name || "").trim().toLowerCase();
+
+        // 전화: 숫자만 남기기 (010-4917-1768 → 01049171768)
+        const phoneNorm = (phone || "").replace(/\D/g, "");
+
+        if (nm) {
+          rows = rows.filter((item) =>
+            (item.name || "").trim().toLowerCase() === nm
+          );
+        }
+
+        if (phoneNorm) {
+          rows = rows.filter((item) => {
+            const rowPhoneNorm = (item.phone || "").replace(/\D/g, "");
+            return rowPhoneNorm === phoneNorm;
+          });
+        }
+
+        // 3) 기간 필터 (1개월 / 3개월 / 6개월)
+        const now = new Date();
+        const since = new Date(now);
+
+        if (period.value === "1m") {
+          since.setMonth(now.getMonth() - 1);
+        } else if (period.value === "3m") {
+          since.setMonth(now.getMonth() - 3);
+        } else if (period.value === "6m") {
+          since.setMonth(now.getMonth() - 6);
+        }
+
+        rows = rows.filter((item) => {
+          if (!item.created_at) return false;
+          const created = new Date(item.created_at);
+          return !isNaN(created) && created >= since;
+        });
+
+        // 4) 상태 필터 (전체 / 답변대기 / 답변완료)
+        if (type.value !== "all") {
+          rows = rows.filter((item) => item.status === type.value);
+        }
+
+        setItems(rows);
       } catch (e) {
         console.error("문의 리스트 조회 실패", e);
       } finally {
@@ -74,7 +125,8 @@ export default function AdsInquiryHistory() {
     };
 
     fetchList();
-  }, [user_id, type.value]);
+    // 🔹 name/phone/period/type 변경 시 다시 조회+필터
+  }, [name, phone, period.value, type.value]);
 
   const handleToggleItem = (id) => {
     setOpenId((prev) => (prev === id ? null : id));
@@ -99,7 +151,7 @@ export default function AdsInquiryHistory() {
   }
 
   const goInquiry = () => {
-    navigate("/ads/inquiry", { state: { user_id, store_business_number }});
+    navigate("/ads/inquiry", { state: { user_id, store_business_number } });
   }
 
 
@@ -180,7 +232,7 @@ export default function AdsInquiryHistory() {
                 item.status === "pending"
                   ? "답변 대기"
                   : "답변 완료";
-                
+
               const attachments = [
                 item.attachment1,
                 item.attachment2,
@@ -214,11 +266,10 @@ export default function AdsInquiryHistory() {
                   <div className="flex items-center justify-between pb-[8px]">
                     <div className="flex items-center gap-[8px]">
                       <span
-                        className={`text-c1 ${
-                          item.status === "pending"
+                        className={`text-c1 ${item.status === "pending"
                             ? "text-text-default"
                             : "text-text-primary"
-                        }`}
+                          }`}
                       >
                         {statusLabel}
                       </span>
@@ -235,39 +286,39 @@ export default function AdsInquiryHistory() {
                       onClick={() => handleToggleItem(item.id)}
                       className="w-full flex items-center justify-between pb-[4px]"
                     >
-                        <span className={`text-t4 text-text-default text-left
-                         ${ !isOpen ? "overflow-hidden whitespace-nowrap text-ellipsis" : ""}`}>
-                          {item.title}
-                        </span>
+                      <span className={`text-t4 text-text-default text-left
+                         ${!isOpen ? "overflow-hidden whitespace-nowrap text-ellipsis" : ""}`}>
+                        {item.title}
+                      </span>
                       <img
                         src={isOpen ? chevronUp : chevronDown}
                         alt={isOpen ? "접기" : "펼치기"}
                       />
                     </button>
 
-                    
-                      {isOpen && (
-                        <>
-                          <p className="text-c2 text-text-subtler leading-[1.5]">{item.content}</p>
-                          {/* 첨부 이미지 (있을 때만) */}
-                          {attachments.length > 0 &&(
-                            <div className="flex pt-[8px] pb-[4px] gap-[8px]">
-                              {attachments.slice(0, 3).map((filePath, i) => (
-                                <div
-                                  key={i}
-                                  className="w-[90px] h-[90px] rounded-[16px] overflow-hidden border-[1px] border-border-default"
-                                >
-                                  <img
-                                    src={getImageSrc(filePath)}
-                                    alt={`첨부이미지 ${i + 1}`}
-                                    className="w-full h-full object-cover"
-                                  />
-                                </div>
-                              ))}
-                            </div>
-                          )}
-                        </>
-                      )}
+
+                    {isOpen && (
+                      <>
+                        <p className="text-c2 text-text-subtler leading-[1.5]">{item.content}</p>
+                        {/* 첨부 이미지 (있을 때만) */}
+                        {attachments.length > 0 && (
+                          <div className="flex pt-[8px] pb-[4px] gap-[8px]">
+                            {attachments.slice(0, 3).map((filePath, i) => (
+                              <div
+                                key={i}
+                                className="w-[90px] h-[90px] rounded-[16px] overflow-hidden border-[1px] border-border-default"
+                              >
+                                <img
+                                  src={getImageSrc(filePath)}
+                                  alt={`첨부이미지 ${i + 1}`}
+                                  className="w-full h-full object-cover"
+                                />
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </>
+                    )}
                   </div>
 
 
@@ -345,11 +396,10 @@ function BottomSheetFilter({
                 className="flex items-center justify-between py-[6px]"
               >
                 <span
-                  className={`text-b1 ${
-                    selected
+                  className={`text-b1 ${selected
                       ? "text-text-default"
                       : "text-text-subtle"
-                  }`}
+                    }`}
                 >
                   {opt.label}
                 </span>

@@ -1,8 +1,7 @@
 // src/pages/AdsSupport/AdsInquiryWrite.jsx
 import React, { useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
-
 import SupportTabs from "../MyPage/components/SupportTabs";
 import { SingleButton, BorderButton, FillButton } from "../../assets/components/ButtonGroup";
 import { HeaderIconL } from "../../assets/components/HeaderGroup";
@@ -12,8 +11,6 @@ import { SelectBoxB } from "../../assets/components/SelectGroup";
 import PlaceholderB from "../../assets/components/PlaceholderB";
 import Placeholder from "../../assets/components/Placeholder";
 import img_delete from "../../assets/icons/System/delete.svg";
-import checkOn from "../../assets/icons/Select/check_checked.svg";
-import checkOff from "../../assets/icons/Select/check_unchecked.svg";
 
 const API = process.env.REACT_APP_FASTAPI_ADS_URL;
 
@@ -29,20 +26,17 @@ const MAX_FILES = 3;
 
 export default function AdsInquiryWrite() {
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const { name, phone } = location.state
+
   const { headerRef, headerSpace } = useFixedLayout();
-  const user_id = localStorage.getItem("user_id");
-  const store_business_number = localStorage.getItem("store_business_number");
 
   // 기본값은 로그인 정보/스토어 정보에서 가져오면 더 좋음
-  const [name, ] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-
   const [inquiryType, setInquiryType] = useState("");
   const [isTypeSheetOpen, setIsTypeSheetOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
-  const [agree, setAgree] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
 
   const [files, setFiles] = useState([]); // File[]
@@ -84,18 +78,6 @@ export default function AdsInquiryWrite() {
       alert("문의 내용을 입력해주세요.");
       return false;
     }
-    if (!email.trim()) {
-      alert("이메일을 입력해주세요.");
-      return false;
-    }
-    if (!phone.trim()) {
-      alert("휴대폰 번호를 입력해주세요.");
-      return false;
-    }
-    if (!agree) {
-      alert("개인정보 수집 및 이용에 동의해주세요.");
-      return false;
-    }
     return true;
   };
 
@@ -105,18 +87,12 @@ export default function AdsInquiryWrite() {
 
     const fd = new FormData();
 
-    // 선택 사항: 로그인된 유저 id가 있으면 같이 보내기
-    if (user_id) {
-      fd.append("user_id", user_id); // 백엔드: Optional[int] = Form(None)
-    }
-    
-    fd.append("name", name.trim());
-    fd.append("email", email.trim());
-    fd.append("phone", phone.trim());
+
+    fd.append("name", name)
+    fd.append("phone", phone)    
     fd.append("category", inquiryType);
     fd.append("title", title.trim());
     fd.append("content", content.trim());
-    fd.append("consent_personal", agree ? "1" : "0");
     
     if (files[0]) fd.append("file1", files[0]);
     if (files[1]) fd.append("file2", files[1]);
@@ -152,7 +128,7 @@ export default function AdsInquiryWrite() {
   }
 
   const goMyInquiry = () => {
-    navigate("/ads/inquiry/history", { state: { user_id, store_business_number }});
+    navigate("/ads/inquiry/history", { state: { name, phone }});
   }
 
   return (
@@ -301,58 +277,6 @@ export default function AdsInquiryWrite() {
             </div>
           </div>
 
-          {/* 이메일 */}          
-          <div className="mb-[16px]">
-            <PlaceholderB
-              label="이메일"
-              required
-              value={email}
-              placeholder="wizMarket@wizmarket.com"
-              rightIconMode="static"
-              onChange={(e) => setEmail(e.target.value)}
-            />
-          </div>
-
-          {/* 휴대폰 번호 */}
-          <div className="mb-[16px]">            
-            <PlaceholderB
-              label="휴대폰 번호"
-              required
-              value={phone}
-              placeholder="010-0000-0000"
-              rightIconMode="static"
-              onChange={(e) => setPhone(e.target.value)}
-            />            
-            <p className="pt-[8px] text-c2 text-text-subtler">
-              확인이 필요할 경우 연락드릴 번호가 필요합니다.
-            </p>
-          </div>
-
-          {/* 개인정보 동의 */}
-          <div className="flex items-center justify-between py-[12px]">
-            <button
-              type="button"
-              onClick={() => setAgree((v) => !v)}
-              className="flex items-center gap-[8px]"
-            >
-              <img
-                src={agree ? checkOn : checkOff}
-                alt="동의 여부"
-              />
-              <span className="text-b1 text-text-default">
-                (필수) 개인정보 수집 및 이용 동의
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setShowGuide(true)}
-              className="text-c2 text-text-primary"
-            >
-              자세히
-            </button>
-          </div>
-
           <div className="rounded-[12px] bg-surface-light-subtle px-[16px] py-[12px]">
             <p className="text-c1 text-text-subtle">
               게시물 작성 시 유의사항
@@ -425,7 +349,7 @@ export default function AdsInquiryWrite() {
       
         {/* 하단 고정 버튼 */}
         <div className="fixed left-0 right-0 bottom-0">
-          <SingleButton onClick={handleSubmit} disabled={submitting || !agree}>
+          <SingleButton onClick={handleSubmit} disabled={submitting}>
             {submitting ? "접수 중..." : "등록하기"}
           </SingleButton>
         </div>
