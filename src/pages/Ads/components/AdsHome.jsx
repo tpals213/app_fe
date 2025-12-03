@@ -60,7 +60,8 @@ const AdsHome = ({ appData, instaInfo, tokenAll, showSheet, setShowSheet }) => {
 
 
     const onCreate = () => {
-        navigate(`/auto/marketing/prompt/loading`, {
+        // navigate(`/auto/marketing/prompt/loading`, {
+        navigate(`/manual/marketing/ai`, {
             state: {
                 data: appData,
             },

@@ -165,7 +165,8 @@ const MyCalendar = () => {
         }
 
         // 토큰 있으면 자동 생성 페이지로 이동
-        navigate(`/auto/marketing/prompt/loading`, {
+        // navigate(`/auto/marketing/prompt/loading`, {
+        navigate(`/manual/marketing/ai`, {
             state: { data: appData },
         });
     };
