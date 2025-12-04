@@ -253,9 +253,10 @@ export default function Step2({
         const randomImg =
           candidates[Math.floor(Math.random() * candidates.length)];
 
-        patch.aiThumbnail = randomImg.path; // ✅ 썸네일 경로 저장
-        // 원하면 selectedImage 같은 것도 같이 저장 가능
-        // patch.selectedImage = randomImg;
+        patch.aiThumbnail = randomImg.path;
+        if (!data?.prompt) {
+          patch.prompt = randomImg.prompt || "";
+        }
       }
     }
 

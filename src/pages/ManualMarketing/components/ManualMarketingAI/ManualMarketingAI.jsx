@@ -20,8 +20,8 @@ const ManualMarketingAI = () => {
         theme: "",
         customMenu: "",
         customText: "",
-        prompt : "",
-        style : "",
+        prompt: "",
+        style: "",
         aiThumbnail: "",
     });
 
@@ -46,16 +46,16 @@ const ManualMarketingAI = () => {
             ...formData,
             ...patchFromStep2,
         }
-        
+
         const safePrompt = mergedFormData.prompt ?? "";
 
         const manualData = {
             ...mergedFormData,
             prompt: safePrompt,
-            store_name : data.store_name,
-            road_name : data.road_name,
+            store_name: data.store_name,
+            road_name: data.road_name,
             district_name: data.district_name,
-            detail_category_name : data.detail_category_name,
+            detail_category_name: data.detail_category_name,
             store_business_number: data.store_business_number,
             main: data.main,
             temp: data.temp,
@@ -73,7 +73,7 @@ const ManualMarketingAI = () => {
             {step === 1 && (
                 <Step1
                     data={formData}
-                    userMenu = {userMenu}
+                    userMenu={userMenu}
                     updateData={updateFormData}
                     onNext={goNext}
                     onHome={navHome}
@@ -83,7 +83,7 @@ const ManualMarketingAI = () => {
                 <Step2
                     data={formData}
                     updateData={updateFormData}
-                    aiAge = {aiAge}
+                    aiAge={aiAge}
                     // onNext={goNext}
                     onBack={goBack}
                     onHome={navHome}
