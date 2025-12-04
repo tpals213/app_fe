@@ -193,11 +193,7 @@ const AdsStart = () => {
   }, [installId, deviceToken]);
 
   if (loading) {
-    return (
-      <div className="inset-0 flex flex-col items-center justify-center h-screen bg-white z-50">
-        <img className="w-full h-full" src={Main} alt="" />
-      </div>
-    );
+    return null
   }
 
   return <>start</>;
