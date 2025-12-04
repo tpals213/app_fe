@@ -165,7 +165,7 @@ const MyTicketNonTab = () => {
         });
 
         if (res.data?.success) {
-          navigate("/mypage/ticket/purchased", {
+          navigate("/myticket/purchased", {
             state: {
               token: base.token_amount,
               origin,
