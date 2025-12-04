@@ -43,7 +43,7 @@ const ClearableTextarea = forwardRef(function ClearableTextarea(
         maxLength={maxLength}
         rows={rows}
         disabled={disabled}
-        className={`w-full border border-[#654AEE] px-[16px] py-[12px] rounded-lg ${textareaClassName}`}
+        className={`w-full border border-border-primary px-[16px] py-[12px] rounded-[12px] ${textareaClassName}`}
         {...rest}
       />
       {showClearWhen(value) && !disabled && (

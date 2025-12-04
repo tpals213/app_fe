@@ -8,9 +8,10 @@ import axios from "axios";
 import { postToApp } from "../../../bridges/appBridge";
 import ClearTextArea from "../../CommonComponents/ClearTextArea";
 import trash from "../../../assets/icons/System/delete.svg";
-import radio from "../../../assets/icons/Select/radio_checked_color.svg"
-import radioUncheck from "../../../assets/icons/Select/radio_unchecked.svg"
 import CancelUserConfirmPopup from "./CancelComponents/CancelUserConfirmPopup";
+import { SingleButton } from "../../../assets/components/ButtonGroup";
+import SectionTitle from "../../../assets/components/TitleGroup";
+import ListCard from "../../../assets/components/ListCard";
 
 const REASONS = [
     { id: "not_often", label: "자주 사용하지 않아요" },
@@ -22,12 +23,12 @@ const REASONS = [
 
 const CancelUserReason = () => {
     const navigate = useNavigate();
-    const { headerRef } = useFixedLayout();
+    const { headerRef, headerSpace } = useFixedLayout();
 
     const [selectedId, setSelectedId] = useState(null);
     const [reasonDetail, setReasonDetail] = useState(""); // ✅ 상세 사유는 하나로 관리
     const [isDeleting, setIsDeleting] = useState(false);
-    const [showConfirm, setShowConfirm] = useState(false);  // ✅ 추가
+    const [showConfirm, setShowConfirm] = useState(false);
 
     const userId = localStorage.getItem("user_id");
 
@@ -72,7 +73,7 @@ const CancelUserReason = () => {
         const reasonDetailForDB =
             needsText && reasonDetail.trim().length > 0
                 ? reasonDetail.trim()
-                : null; // ✅ 직접 입력 없는 항목은 null
+                : null;
 
         const payload = {
             user_id: userId,
@@ -128,21 +129,26 @@ const CancelUserReason = () => {
     };
 
     // 사유 클릭 시
-    const handleSelectReason = (reasonId) => {
+    const handleSelectReason = (reasonId, nextSelected) => {
         setSelectedId((prev) => {
-            const next = prev === reasonId ? null : reasonId;
+            // ListCard가 토글을 주긴 하지만, 라디오처럼 동작하게 유지
+            const nextId = nextSelected ? reasonId : null;
 
             // 선택 해제되면 텍스트도 비워주고,
-            // error/custom 아닌 항목 선택 시에도 일단 초기화해두는 게 깔끔
-            if (next === null || (reasonId !== "error" && reasonId !== "custom")) {
+            // error/custom 아닌 항목 선택 시에도 일단 초기화
+            if (
+                nextId === null ||
+                (reasonId !== "error" && reasonId !== "custom")
+            ) {
                 setReasonDetail("");
             }
-            return next;
+
+            return nextId;
         });
     };
 
     return (
-        <div className="flex flex-col min-h-dvh bg-surface-default px-[20px] pt-[12px] pb-[24px]">
+        <div className="flex flex-col min-h-dvh bg-surface-default">
             {/* 헤더 */}
             <div ref={headerRef} className="fixed top-0 left-0 right-0 z-10">
                 <HeaderIconL
@@ -153,125 +159,91 @@ const CancelUserReason = () => {
                 />
             </div>
 
-            {/* 타이틀 영역 */}
-            <section className="pt-24 mb-[24px]">
-                <h2 className="text-t2 text-text-default mb-[8px]">
-                    탈퇴 사유를 알려주세요
-                </h2>
-                <p className="text-b1 text-text-subtler">
-                    더 좋은 서비스가 되기 위해 회원님의 의견을 참고할게요.
-                </p>
-            </section>
+            <div
+                className="px-[16px]"
+                style={{ paddingTop: headerSpace }}
+            >
+                <SectionTitle
+                    title="탈퇴 사유를 알려주세요"
+                    subTitle={"더 좋은 서비스가 되기 위해 회원님의 의견을 참고할게요."}
+                />
 
-            {/* 사유 리스트 */}
-            <section className="flex-1 space-y-[12px]">
-                {REASONS.map((reason) => {
-                    const selected = selectedId === reason.id;
-                    const showTextField =
-                        selected && (reason.id === "error" || reason.id === "custom");
+                {/* 사유 리스트 */}
+                <section className="pt-[40px] flex-1 space-y-[12px]">
+                    {REASONS.map((reason) => {
+                        const selected = selectedId === reason.id;
+                        const showTextField =
+                            selected &&
+                            (reason.id === "error" || reason.id === "custom");
 
-                    return (
-                        <React.Fragment key={reason.id}>
-                            {/* 카드 영역 */}
-                            <div
-                                className={`
-                  rounded-[16px] border 
-                  ${selected
-                                        ? "border-border-primary bg-[#ECF0FF]"
-                                        : "border-border-subtle bg-surface-default"
-                                    }
-                `}
-                            >
-                                <button
-                                    type="button"
-                                    onClick={() => handleSelectReason(reason.id)}
-                                    className="w-full px-[16px] py-[14px] flex items-center gap-[12px]"
-                                >
-                                    {/* ✅ 항상 폭은 유지하고, 선택 시에만 아이콘 표시 */}
-                                    <span className="inline-flex w-[18px] h-[18px] items-center justify-center">
-                                        <img
-                                            src={selected ? radio : radioUncheck}
-                                            alt={selected ? "선택됨" : "미선택"}
-                                            className="w-[18px] h-[18px]"
+                        return (
+                            <React.Fragment key={reason.id}>
+                                {/* ListCard 활용한 라디오 스타일 카드 */}
+                                <ListCard
+                                    mode="select"
+                                    title={reason.label}
+                                    selected={selected}
+                                    onSelect={(next) => handleSelectReason(reason.id, next)}
+                                />
+
+                                {/* 카드 아래 텍스트 필드 */}
+                                {showTextField && (
+                                    <div className="">
+                                        <ClearTextArea
+                                            maxLength={100}
+                                            rows={5}
+                                            placeholder="탈퇴 사유를 자유롭게 입력해주세요"
+                                            value={reasonDetail}
+                                            onChange={(e) => setReasonDetail(e.target.value)}
+                                            showClearWhen={() => false}
                                         />
-                                    </span>
 
-
-                                    <span
-                                        className={
-                                            selected
-                                                ? "text-t4 text-text-default"
-                                                : "text-b1 text-text-default"
-                                        }
-                                    >
-                                        {reason.label}
-                                    </span>
-                                </button>
-
-                            </div>
-
-                            {/* 카드 아래 텍스트 필드 */}
-                            {showTextField && (
-                                <div className="px-[4px] pt-[4px]">
-                                    <ClearTextArea
-                                        maxLength={100}
-                                        rows={5}
-                                        placeholder="탈퇴 사유를 자유롭게 입력해주세요"
-                                        value={reasonDetail}
-                                        onChange={(e) => setReasonDetail(e.target.value)}
-                                    />
-
-                                    {/* 전체 삭제 + 카운트 */}
-                                    <div className="flex items-center justify-between pt-[8px]">
-                                        <button
-                                            type="button"
-                                            className="inline-flex items-center gap-1 whitespace-nowrap disabled:opacity-50"
-                                            onClick={() => setReasonDetail("")}
-                                            disabled={!reasonDetail}
-                                        >
-                                            <img src={trash} alt="삭제" />
-                                            <span className="text-b2 text-text-danger">
-                                                전체 삭제
-                                            </span>
-                                        </button>
-                                        <div className="text-b2 text-text-subtler">
-                                            {reasonDetail.length} / 100자 이내
+                                        {/* 전체 삭제 + 카운트 */}
+                                        <div className="flex items-center justify-between pt-[8px]">
+                                            <button
+                                                type="button"
+                                                className="inline-flex items-center gap-1 whitespace-nowrap disabled:opacity-50"
+                                                onClick={() => setReasonDetail("")}
+                                                disabled={!reasonDetail}
+                                            >
+                                                <img src={trash} alt="삭제" />
+                                                <span className="text-b2 text-text-danger">
+                                                    전체 삭제
+                                                </span>
+                                            </button>
+                                            <div className="text-b2 text-text-subtler">
+                                                {reasonDetail.length} / 100자 이내
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
-                            )}
-                        </React.Fragment>
-                    );
-                })}
-            </section>
+                                )}
+                            </React.Fragment>
+                        );
+                    })}
+                </section>
+            </div>
 
             {/* 하단 제출 버튼 */}
-            <section className="mt-[24px]">
-                <button
-                    type="button"
+            <section className="fixed bottom-0 left-0 right-0 px-[16px] pb-[16px] bg-surface-default">
+                <SingleButton
                     onClick={() => {
                         if (!canSubmit || isDeleting) return;
-                        setShowConfirm(true);            // ✅ 팝업만 연다
+                        setShowConfirm(true); // 팝업만 열기
                     }}
                     disabled={!canSubmit || isDeleting}
-                    className={`w-full h-[52px] rounded-[16px] text-b1 font-semibold ${canSubmit && !isDeleting
-                        ? "bg-surface-light-primary text-text-inverse"
-                        : "bg-btn-disabled-fill text-text-disabled"
-                        }`}
                 >
                     {isDeleting ? "처리 중..." : "제출"}
-                </button>
+                </SingleButton>
             </section>
 
             <CancelUserConfirmPopup
                 open={showConfirm}
                 onConfirm={() => {
                     setShowConfirm(false);
-                    handleDeleteUser();   // 실제 탈퇴 API 호출
+                    handleDeleteUser(); // 실제 탈퇴 API 호출
                 }}
                 onCancel={() => setShowConfirm(false)}
             />
-
         </div>
     );
 };
