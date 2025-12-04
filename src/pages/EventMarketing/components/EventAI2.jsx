@@ -251,9 +251,11 @@ export default function EventAI2({
         const randomImg =
           candidates[Math.floor(Math.random() * candidates.length)];
 
-        patch.aiThumbnail = randomImg.path; // ✅ 썸네일 경로 저장
-        // 원하면 selectedImage 같은 것도 같이 저장 가능
-        // patch.selectedImage = randomImg;
+        // 썸네일과 프롬프트 저장
+        patch.aiThumbnail = randomImg.path;
+        if (!data?.prompt) {
+          patch.prompt = randomImg.prompt || "";
+        }
       }
     }
 
@@ -289,7 +291,7 @@ export default function EventAI2({
     aiTitleRaw,
     aiStyleRaw,
   ]);
-  
+
 
   const isChannelValid =
     !!channel && (channel !== "인스타그램" || !!subChannel);
@@ -331,8 +333,8 @@ export default function EventAI2({
             label="AI 자동 선택"
             status={
               age === mapAiAgeCodeToLabel(aiAgeRaw) ||
-              style === String(aiStyleRaw || "") ||
-              data.theme === aiTitleLabelSafe
+                style === String(aiStyleRaw || "") ||
+                data.theme === aiTitleLabelSafe
                 ? "selected"
                 : "default"
             }
@@ -357,7 +359,7 @@ export default function EventAI2({
 
           <SelectCardWithSub
             label="이벤트 내용"
-            value={data.theme === "이벤트" ? "" : data.theme || ""} 
+            value={data.theme === "이벤트" ? "" : data.theme || ""}
             subLabel={data.customText || ""}
             subPlaceHolder="작성한 내용이 없습니다"
             placeholder=" "
