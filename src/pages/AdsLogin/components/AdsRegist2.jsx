@@ -71,9 +71,10 @@ const AdsRegistStep2 = ({ setIsNextEnabled, onNext }) => {
 
         if (userId) {
             try { //추가로 status : agreed로 수정
-                await axios.post(`${API}/push/update/marketing`, {
+                await axios.post(`${API}/ads/agreed/terms`, {
                     opt: marketingChecked ? 1 : 0,   // 체크 → 1, 체크 X → 0
                     user_id: userId,
+                    user_status: "agreed"
                 });
             } catch (e) {
                 console.error(e);

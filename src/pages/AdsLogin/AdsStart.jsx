@@ -159,11 +159,13 @@ const AdsStart = () => {
               state: { storeBusinessNumber },
             });
           } else if (status === "logout" || status === "auto_off") {
-            // 로그아웃에서 JWT 삭제 안 하게 수정해야됨
             scheduleNavigate("/ads/social/login", { replace: true, installId });
           } else if (status === "approved") {
             scheduleNavigate("/ads/register?step=2", { replace: true });
-            // 단계 경로 수정 필요 : approved, agreed, verified
+          } else if (status === "agreed") {
+            scheduleNavigate("/ads/register?step=3", { replace: true });
+          } else if (status === "verified") {
+            scheduleNavigate("/ads/register?step=4", { replace: true });
           } else {
             scheduleNavigate("/ads/register", { replace: true });
           }
