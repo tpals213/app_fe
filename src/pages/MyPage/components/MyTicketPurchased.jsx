@@ -18,7 +18,7 @@ const MyTicketPurchased = () => {
   const token = location.state?.token_amount || 10;
   const origin = location.state?.origin || "home";
 
-  const isFromCalendar = origin === "mycalendar";
+  const isFromCalendar = origin === "myCalendar";
   const buttonLabel = isFromCalendar ? "확인" : "홈 화면으로";
 
   const handleButtonClick = () => {
