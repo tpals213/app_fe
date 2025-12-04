@@ -6,6 +6,7 @@ import { postToApp, addAppMessageListener } from "../../bridges/appBridge";
 import Popup from "../../assets/components/PopupGroup";
 import { EmptyButton, TwinColumn } from "../../assets/components/ButtonGroup";
 import right from "../../assets/icons/Chevron/right_disabled.svg";
+import right_black from "../../assets/icons/Chevron/right_black.svg";
 import VersionInfo from "./components/VersionComponents/VersionInfo";
 import kakao from "../../assets/image/login/kakao_icon.svg"
 import google from "../../assets/image/login/google_icon.svg";
@@ -142,6 +143,10 @@ const MyPage = ({ data }) => {
         };
         sendGenerateRequest();
     }, [userId]);
+
+    const handleCalendar = () => {
+        navigate('/mycalendar', { state: { storeBusinessNumber } });  // 캘린더로 이동
+    };
 
     const handleToNoticeList = () => {
         navigate('/ads/notice', { state: { storeBusinessNumber, fromTab: 'mypage' } });  // 목록 페이지로 이동
@@ -402,7 +407,9 @@ const MyPage = ({ data }) => {
 
                 {/* 채널별 숫자 */}
                 <div className="py-6">
-                    <p className="text-text-subtle text-t4 pb-4">공유된 채널</p>
+                    <p className="text-text-subtle text-t4 pb-4 flex"  onClick={handleCalendar}>공유된 채널
+                        <img src={right_black} alt="" />
+                    </p>                    
                     <div className="flex justify-around text-center rounded-xl border border-border-subtle p-2">
                         {/* 인스타 */}
                         <div
