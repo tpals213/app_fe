@@ -64,7 +64,7 @@ const AdsHeader = ({ data, tab }) => {
         </div>
 
         {/* 오른쪽: 캘린더 + 알림 아이콘 */}
-        <div className="flex items-center gap-[10px] z-10 pr-[4px] shrink-0">
+        <div className="flex items-center gap-[16px] z-10 pr-[4px] shrink-0">
           <button
             className="flex items-center z-10"
             onClick={() => {
