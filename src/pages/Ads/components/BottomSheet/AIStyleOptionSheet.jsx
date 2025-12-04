@@ -1,6 +1,6 @@
 // src/pages/ManualMarketing/ManualMarketingGallery/components/AIStyleOptionSheet.jsx
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useMemo } from "react";
 import useImageListStore from "../../../../stores/imageList";
 import BottomSheet from "../../../AutoMarketing/components/detailComponents/BottomSheet/BottomSheet";
 import { SplitRowQuarter } from "../../../../assets/components/ButtonGroup";
@@ -46,7 +46,7 @@ const AIStyleOptionSheet = ({
   headerSelectedPath,
 }) => {
   const { getImageList } = useImageListStore();
-  const { footerRef, bottomSpace } = useFixedLayout([isOpen]);
+  const { footerRef, bottomSpace } = useFixedLayout(isOpen);
 
   // 매장 번호 기준으로 이미지 리스트 가져오기
   const storeBusinessNumber =
@@ -55,9 +55,12 @@ const AIStyleOptionSheet = ({
       ? localStorage.store_business_number
       : null);
 
-  const imageManualList = storeBusinessNumber
-    ? getImageList(storeBusinessNumber) || []
-    : [];
+  // ✅ imageManualList 를 useMemo 로 고정해서 useEffect deps 경고 제거
+  const imageManualList = useMemo(() => {
+    if (!storeBusinessNumber) return [];
+    const list = getImageList(storeBusinessNumber);
+    return list || [];
+  }, [storeBusinessNumber, getImageList]);
 
   // 로컬스토리지에서 aiStyle도 시도
   const aiStyleFromLS =
@@ -79,6 +82,8 @@ const AIStyleOptionSheet = ({
   );
   const [selectedImage, setSelectedImage] = useState(null);
 
+  const aiThumbnail = exData?.aiThumbnail;
+
   // ── 시트 열릴 때: "보기용" 선택 상태만 세팅 ──
   useEffect(() => {
     if (!isOpen) return;
@@ -89,13 +94,12 @@ const AIStyleOptionSheet = ({
     let initialImg = null;
 
     const normalizedHeader = normalizePath(headerSelectedPath);
-    const normalizedAiThumb = normalizePath(exData?.aiThumbnail);
+    const normalizedAiThumb = normalizePath(aiThumbnail);
 
     // ✅ 1순위: 마지막 저장 aiThumbnail
     if (normalizedAiThumb) {
       initialImg = imageManualList.find(
-        (img) =>
-          normalizePath(img.path) === normalizedAiThumb
+        (img) => normalizePath(img.path) === normalizedAiThumb
       );
       if (initialImg) {
         baseKey = String(initialImg.design_id ?? baseKey);
@@ -132,13 +136,17 @@ const AIStyleOptionSheet = ({
     aiStyle,
     RECO,
     imageManualList,
-    exData?.aiThumbnail,
+    aiThumbnail,
     headerSelectedPath,
   ]);
 
   // 현재 선택된 스타일 기준 이미지 리스트
-  const filteredImages = imageManualList.filter(
-    (img) => String(img.design_id) === String(selectedStyle || "")
+  const filteredImages = useMemo(
+    () =>
+      imageManualList.filter(
+        (img) => String(img.design_id) === String(selectedStyle || "")
+      ),
+    [imageManualList, selectedStyle]
   );
 
   // ── 드래그 스크롤 + AI 추천 Chip 자동 스크롤 ──
@@ -199,7 +207,7 @@ const AIStyleOptionSheet = ({
   // ── 이미지 선택 ─────────────────────────────────
   const handleSelectImage = (img) => {
     setSelectedImage((prev) =>
-      prev?.path === img.path ? null : img  // 같은 거 한 번 더 누르면 해제
+      prev?.path === img.path ? null : img // 같은 거 한 번 더 누르면 해제
     );
   };
 
@@ -275,15 +283,17 @@ const AIStyleOptionSheet = ({
               key={idx}
               onClick={() => handleSelectImage(img)}
               className={`relative rounded-[12px] w-full overflow-hidden border-[2px] transition ${
-                selectedImage?.path === img.path ? "border-border-primary" : "border-transparent"
-              }`}                
+                selectedImage?.path === img.path
+                  ? "border-border-primary"
+                  : "border-transparent"
+              }`}
             >
               <img
                 src={img.path}
                 alt={`스타일 이미지 ${idx + 1}`}
                 className="w-full h-full rounded-[12px] object-cover cursor-pointer"
               />
-              
+
               {selectedImage && selectedImage.path !== img.path && (
                 <div className="absolute inset-0 bg-surface-white-dimmed_80 pointer-events-none" />
               )}

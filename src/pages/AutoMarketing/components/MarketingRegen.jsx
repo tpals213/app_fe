@@ -14,7 +14,7 @@ import AgeSelectSheet from "../../Ads/components/BottomSheet/AgeSelectSheet";
 import ChannelOptionSheetWithImage from "../../Ads/components/BottomSheet/ChannelSelectSheet";
 import TitleSelectSheet from "../../Ads/components/BottomSheet/TitleSelectSheet";
 import AIStyleOptionSheet from "../../Ads/components/BottomSheet/AIStyleOptionSheet";
-import useImageListStore from "../../../stores/imageList";
+// import useImageListStore from "../../../stores/imageList";
 
 // ───────── 코드 ↔ 라벨 매핑 ─────────
 const THEME_OPTIONS = ["매장홍보", "상품소개", "이벤트", "감사 인사"];
@@ -176,16 +176,16 @@ const MarketingRegen = () => {
   }, [aiTitleLabelSafe]);
 
   // 🔹 이미지 리스트 (스타일/썸네일용)
-  const { getImageList } = useImageListStore();
-  const storeBusinessNumber =
-    data?.store_business_number ||
-    (typeof localStorage !== "undefined"
-      ? localStorage.store_business_number
-      : null);
+  // const { getImageList } = useImageListStore();
+  // const storeBusinessNumber =
+  //   data?.store_business_number ||
+  //   (typeof localStorage !== "undefined"
+  //     ? localStorage.store_business_number
+  //     : null);
 
-  const imageManualList = storeBusinessNumber
-    ? getImageList(storeBusinessNumber) || []
-    : [];
+  // const imageManualList = storeBusinessNumber
+  //   ? getImageList(storeBusinessNumber) || []
+  //   : [];
 
   // ── 상태 초기값 세팅 ──────────────────────────────
   // 연령: 코드 → 라벨로 바꿔서 표시
@@ -209,7 +209,7 @@ const MarketingRegen = () => {
 
   // 어떤 시트 열려있는지
   const [activeSheet, setActiveSheet] = useState(null);
-  const openSheet = (key) => setActiveSheet(key);
+  // const openSheet = (key) => setActiveSheet(key);
   const closeSheet = () => setActiveSheet(null);
 
   // data 형태로도 넘겨야 하는 부분 (TitleSelectSheet, AIStyleOptionSheet용)

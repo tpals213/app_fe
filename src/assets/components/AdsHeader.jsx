@@ -1,5 +1,5 @@
 // src/components/AdsHeader.jsx
-import React, { useState } from "react";
+import React from "react";
 import AdsAlarm from "./AdsAlarm";
 import { useNavigate } from "react-router-dom";
 import Calender from "../../assets/icons/Header/calendar.svg";

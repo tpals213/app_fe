@@ -189,7 +189,7 @@ const ManualMarketingAIResult = () => {
     });
 
     // 팝업창
-    const [showRegenPopup, setShowRegenPopup] = useState(false);
+    const [, setShowRegenPopup] = useState(false);
     
     // 체크박스
     const [regenWithSameOption, setRegenWithSameOption] = useState(true);    

@@ -26,7 +26,7 @@ export function useFixedLayout(deps = []) {
     updateSpace();
     window.addEventListener("resize", updateSpace);
     return () => window.removeEventListener("resize", updateSpace);
-  }, deps);
+  }, [deps]);
 
   return {
     headerRef,
