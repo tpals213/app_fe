@@ -51,6 +51,32 @@ const MyPage = ({ data }) => {
     const [registerTag, setRegisterTag] = useState("")
 
 
+    const saveMyPageScrollTarget = (targetId) => {
+        try {
+            sessionStorage.setItem("mypage_scroll_target", targetId);
+        } catch (e) {
+            console.warn("saveMyPageScrollTarget 실패:", e);
+        }
+    };
+
+    useEffect(() => {
+        try {
+            const targetId = sessionStorage.getItem("mypage_scroll_target");
+            if (!targetId) return;
+
+            const el = document.getElementById(targetId);
+            if (!el) return;
+
+            // 스크롤 실제로 이동
+            el.scrollIntoView({ block: "start", behavior: "auto" });
+        } catch (e) {
+            console.warn("restore scroll 실패:", e);
+        }
+        sessionStorage.removeItem("mypage_scroll_target");
+    }, []);
+
+
+
     // 앱버전 받아오기
     const LATEST_VERSION = "v67.0";
 

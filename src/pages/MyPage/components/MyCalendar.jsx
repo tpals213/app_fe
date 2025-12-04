@@ -24,7 +24,7 @@ import info from "../../../assets/icons/System/info.svg";
 import Popup from "../../../assets/components/PopupGroup";
 import { FillButton, Button } from "../../../assets/components/ButtonGroup";
 import TokenPopup from "../../Ads/components/detailComponents/TokenPopup";
-
+import { postToApp } from "../../../bridges/appBridge";
 import "dayjs/locale/ko";
 dayjs.locale("ko");
 dayjs.extend(isSameOrBefore);
@@ -217,6 +217,37 @@ const MyCalendar = () => {
       state: manualData,
     });
   };
+
+  // 👇 이 부분 추가
+    useEffect(() => {
+        try {
+            // 이 페이지에 들어왔을 때: 상태바를 원하는 색으로 요청
+            postToApp({
+                type: "SET_STATUS_BAR",             // 약속한 이름 (RN 개발자랑 맞추기)
+                payload: {
+                    backgroundColor: "#F5F6F9",       // 예: 흰색
+                    style: "dark",                    // "dark" = 어두운 아이콘, "light" = 흰 아이콘
+                },
+            });
+        } catch (e) {
+            console.warn("SET_STATUS_BAR postToApp 실패:", e);
+        }
+
+        // 페이지 빠져나갈 때 원래 상태로 돌려달라고 요청 (옵션)
+        return () => {
+            try {
+                postToApp({
+                    type: "SET_STATUS_BAR",
+                    payload: {
+                        backgroundColor: "#FFFFFF",     // 예: 기본 보라색 같은 거
+                        style: "light",
+                    },
+                });
+            } catch (e) {
+                console.warn("RESET_STATUS_BAR postToApp 실패:", e);
+            }
+        };
+    }, []);
 
   // 최초 한번: 전체 기록 + 토큰
   useEffect(() => {

@@ -26,6 +26,14 @@ const AdsStart = () => {
     const remain = Math.max(0, 2000 - elapsed); // 2초 보장
 
     navTimeoutRef.current = setTimeout(() => {
+      try {
+        sendToApp("WEB_LOADING_DONE", {
+          target: path,      // 어디로 이동하는지 참고용
+          ts: Date.now(),
+        });
+      } catch (e) {
+        console.log("sendToApp WEB_LOADING_DONE error:", e);
+      }
       setLoading(false);
       navigate(path, opts || { replace: true });
     }, remain);
