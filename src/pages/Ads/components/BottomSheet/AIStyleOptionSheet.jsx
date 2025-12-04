@@ -46,7 +46,7 @@ const AIStyleOptionSheet = ({
   headerSelectedPath,
 }) => {
   const { getImageList } = useImageListStore();
-  const { footerRef, bottomSpace } = useFixedLayout(isOpen);
+  const { headerRef, footerRef, headerSpace, bottomSpace } = useFixedLayout(isOpen);
 
   // 매장 번호 기준으로 이미지 리스트 가져오기
   const storeBusinessNumber =
@@ -235,7 +235,8 @@ const AIStyleOptionSheet = ({
       title="이미지 스타일"
       height="h-[95vh]"
     >
-      <div style={{ paddingBottom: bottomSpace }}>
+    <div className="flex flex-col h-full">
+      <div ref={headerRef} className="shrink-0 bg-surface-default">
         {/* 타이틀 */}
         <h2 className="text-t2 text-text-default pb-[8px]">이미지 스타일</h2>
         <h2 className="text-b1 text-text-subtler">
@@ -275,9 +276,12 @@ const AIStyleOptionSheet = ({
             );
           })}
         </div>
+      </div>
 
+      <div className="flex-1 overflow-y-auto"
+        style={{ paddingBottom: bottomSpace }}>
         {/* 이미지 리스트 */}
-        <div className="grid grid-cols-2 overflow-y-auto gap-[8px]">
+        <div className="grid grid-cols-2 gap-[8px]">
           {filteredImages.map((img, idx) => (
             <div
               key={idx}
@@ -312,6 +316,7 @@ const AIStyleOptionSheet = ({
           onRight={handleSave}
         />
       </div>
+    </div>
     </BottomSheet>
   );
 };

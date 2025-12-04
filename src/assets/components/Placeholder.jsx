@@ -19,8 +19,9 @@ export default function Placeholder({
   placeholder = "텍스트를 입력해주세요",
   maxLength = 20,
   value: controlled,
-  onChange,
-  size = "default",            // "default" | "large"
+  onChange,         // ✅ React 일반 onChange(e) 핸들러 (e.target.value 사용)
+  onValueChange,    // ✅ 옵션: value만 받고 싶은 곳에서 쓰는 콜백 (value: string)
+  size = "default", // "default" | "large"
   showOverflowMessage = false,
   overflowMessage,
 }) {
@@ -28,7 +29,10 @@ export default function Placeholder({
   const [focused, setFocused] = useState(false);
   const [overflow, setOverflow] = useState(false);
 
-  const value = controlled !== undefined ? controlled : innerValue;
+  // null/undefined 방어
+  const rawValue =
+    controlled !== undefined && controlled !== null ? controlled : innerValue;
+  const value = typeof rawValue === "string" ? rawValue : String(rawValue ?? "");
   const length = value.length;
   const isLarge = size === "large";
 
@@ -44,40 +48,71 @@ export default function Placeholder({
       : "default";
 
   // small일 때만 내부 X (입력 중일 때만)
-  const showClear =
-    !isLarge && value.length > 0 && state === "while";
+  const showClear = !isLarge && length > 0 && state === "while";
 
-  const borderClass =
-    overflow
-      ? "border-border-danger"
-      : state === "before" || state === "while"
-      ? "border-border-primary"
-      : "border-border-default";
+  const borderClass = overflow
+    ? "border-border-danger"
+    : state === "before" || state === "while"
+    ? "border-border-primary"
+    : "border-border-default";
 
   const inputTextClass =
     state === "default" || state === "before"
       ? "text-text-disabled"
       : "text-text-default";
 
-  // 🔹 공통으로 값 변경 처리 (내부/외부 모두)
-  const applyValue = (next, isOverflow = false) => {
+  /**
+   * 🔹 공통 값 적용 로직
+   *  - 내부 state 업데이트
+   *  - onValueChange(value) 콜백 (문자열만 필요할 때)
+   *  - onChange(event) 콜백 (기존 e.target.value 사용하는 핸들러와 호환)
+   */
+  const applyValue = (next, isOverflow = false, originalEvent) => {
+    // 내부 상태
     if (controlled === undefined) {
       setInnerValue(next);
     }
-    onChange?.(next);       // 부모는 그냥 문자열 받음
+
+    // 문자열만 받고 싶은 쪽
+    if (onValueChange) {
+      onValueChange(next);
+    }
+
+    // e.target.value 기대하는 기존 onChange 핸들러와 호환
+    if (onChange) {
+      if (originalEvent && originalEvent.target) {
+        // 원래 이벤트를 복사하면서 value만 next로 교체
+        const syntheticEvent = {
+          ...originalEvent,
+          target: {
+            ...originalEvent.target,
+            value: next,
+          },
+        };
+        onChange(syntheticEvent);
+      } else {
+        // clear 등에서 이벤트 객체가 없을 때 최소 형태의 synthetic event 생성
+        onChange({
+          target: {
+            value: next,
+          },
+        });
+      }
+    }
+
     setOverflow(isOverflow);
   };
 
   const handleChange = (e) => {
-    const raw = e.target.value;
+    const raw = e.target.value ?? "";
     const isOverflow = raw.length > maxLength;
     const next = raw.slice(0, maxLength);
 
-    applyValue(next, isOverflow);
+    applyValue(next, isOverflow, e);
   };
 
   const handleClear = () => {
-    applyValue("", false);   // 값 완전 초기화 + overflow 리셋
+    applyValue("", false, null);
   };
 
   const InputComponent = isLarge ? "textarea" : "input";
@@ -116,8 +151,8 @@ export default function Placeholder({
           ${isLarge ? "justify-between" : "justify-end"}
         `}
       >
-        {isLarge && (
-          overflow ? (
+        {isLarge &&
+          (overflow ? (
             <span className="flex items-center gap-[4px] text-c2 text-text-danger">
               <img src={warningIcon} alt="경고" />
               <span>{maxLength}자 이내로 입력해주세요</span>
@@ -131,8 +166,7 @@ export default function Placeholder({
               <img src={deleteIcon} alt="delete" />
               <span>전체 삭제</span>
             </button>
-          )
-        )}
+          ))}
 
         <div className="text-c2 text-text-subtler">
           {length} / {maxLength}자 이내
@@ -146,7 +180,9 @@ export default function Placeholder({
             alt="warning"
             className="w-[16px] h-[16px]"
           />
-          <span>{overflowMessage ?? `※ ${maxLength}자 이내로 입력해주세요`}</span>
+          <span>
+            {overflowMessage ?? `※ ${maxLength}자 이내로 입력해주세요`}
+          </span>
         </div>
       )}
     </div>
