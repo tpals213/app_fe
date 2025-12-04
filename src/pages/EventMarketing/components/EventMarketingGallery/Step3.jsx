@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { SingleButton } from "../../../../assets/components/ButtonGroup";
 import {
   SelectCard,
@@ -11,6 +11,7 @@ import CameraStyleSelectSheet from "../../../Ads/components/BottomSheet/CameraSt
 import { HeaderIconLActionR } from "../../../../assets/components/HeaderGroup";
 import { Chip } from "../../../../assets/components/Chip";
 import arrowleft from "../../../../assets/icons/Arrow/left.svg";
+import { useToast } from "../../../../assets/components/ToastGroup";
 // import bgPrompts from "../../../ManualMarketing/components/ManualMarketingCamera/components/detailComponents/bgPrompts";
 
 const ageMap = { "1": "10대", "2": "20대", "3": "30대", "4": "40대", "5": "50대", "6": "60대 이상" };
@@ -47,6 +48,7 @@ export default function Step3({
   const aiTitle = "이벤트";
   const aiChannel = channelMap[localStorage.getItem("aiChannel")] || "채널 선택";
   const imagePreview = image?.imagePreview;
+  const { showToast } = useToast();
 
   const openSheet = (type) => setActiveSheet(type);
   const closeSheet = () => setActiveSheet(null);
@@ -55,24 +57,39 @@ export default function Step3({
   const isAiApplied =
     (!!aiAge && age === aiAge) ||
     (!!aiChannel && channel === aiChannel) ||
-    (style === styleMap["7"]);
+    (style === styleMap["7"]) ||
+    (theme === "이벤트");
 
   const setField = (field, value) => {
     updateData && updateData({ [field]: value });
   };
+
+   // ✅ 초기화 가능 여부 (값이 하나라도 있으면 true)
+  const canReset =
+    !!age ||
+    !!channel ||
+    !!style ||
+    !!customText ||
+    (theme && theme !== "이벤트"); // "이벤트"는 기본값 취급
 
   const handleReset = () => {
     updateData &&
       updateData({
         age: "",
         channel: "",
-        // theme: "",
+        theme: "이벤트",
         customText: "",
         style: "",
         bg_prompt: "",
         filter: "",
       });
     setActiveSheet(null);
+    setInitializedByAI(true); // 초기화 후에는 AI 자동 적용 막기
+
+    showToast("초기화 되었습니다", {
+      placement: "bottom",
+      bottomOffset: "88px",
+    });
   };
 
   const canGoNext = !!(age && channel && style);
@@ -83,7 +100,7 @@ export default function Step3({
   };
 
 
-  const handleAIAutoSelect = () => {
+  const handleAIAutoSelect = useCallback(() => {
     const patch = {};
 
     // 1) 연령
@@ -110,7 +127,7 @@ export default function Step3({
     if (Object.keys(patch).length > 0) {
       updateData && updateData(patch);
     }
-  };
+  }, [aiAge, aiChannel, aiTitle, updateData]);
   
   // 🔹 처음 진입 시, 유저 선택이 없고 AI 값이 있으면 자동 적용
   useEffect(() => {
@@ -123,7 +140,7 @@ export default function Step3({
       handleAIAutoSelect();
       setInitializedByAI(true);
     }
-  }, [initializedByAI, age, channel, style, aiAge, aiChannel, aiTitle]);
+  }, [initializedByAI, age, channel, style, aiAge, aiChannel, aiTitle, handleAIAutoSelect]);
 
 
 
@@ -131,9 +148,9 @@ export default function Step3({
   return (
     <div className="relative flex flex-col min-h-dvh bg-surface-default">
       <HeaderIconLActionR
-        theme=""
+        title=""
         actionText="초기화"
-        onAction={handleReset}
+        onAction={canReset ? handleReset : undefined}
         icon={arrowleft}
         onIconClick={onBack}
       />
@@ -146,7 +163,16 @@ export default function Step3({
             label="AI 자동 선택"
             // status="default"
             status={isAiApplied ? "selected" : "default"}
-            onClick={handleAIAutoSelect}
+            onClick={() => {
+              if (isAiApplied) {
+                showToast("이미 선택되어 있습니다", {
+                  placement: "bottom",
+                  bottomOffset: "88px",
+                });
+              } else {
+                handleAIAutoSelect();
+              }
+            }}
           />
         </div>
 

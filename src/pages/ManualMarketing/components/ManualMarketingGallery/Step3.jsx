@@ -63,6 +63,16 @@ export default function Step3({
     updateData && updateData({ [field]: value });
   };
 
+  // ✅ 초기화 가능 여부 (값이 하나라도 있으면 true)
+  const canReset =
+    !!age ||
+    !!channel ||
+    !!theme ||
+    !!customText ||
+    !!style ||
+    !!data.bg_prompt ||
+    !!data.filter;
+
   const handleReset = () => {
     updateData &&
       updateData({
@@ -76,6 +86,11 @@ export default function Step3({
       });
     setActiveSheet(null);
     setInitializedByAI(true); // 초기화 후에는 AI 자동 적용 막기
+
+    showToast("초기화 되었습니다", {
+      placement: "bottom",
+      bottomOffset: "88px",
+    });
   };
 
   const canGoNext = !!(age && channel && style);
@@ -138,7 +153,7 @@ export default function Step3({
       <HeaderIconLActionR
         title=""
         actionText="초기화"
-        onAction={handleReset}
+        onAction={canReset ? handleReset : undefined}
         icon={arrowleft}
         onIconClick={onBack}
       />

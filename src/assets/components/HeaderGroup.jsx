@@ -151,6 +151,8 @@ export function HeaderIconLActionR({
   className,
   bg,
 }) {
+  const actionEnabled = typeof onAction === "function";
+
   return (
     <HeaderShell className={className} bg={bg}>
       <Icon icon={icon} onClick={onIconClick} />
@@ -161,8 +163,9 @@ export function HeaderIconLActionR({
 
       <button
         type="button"
-        onClick={onAction}
-        className="text-b1 text-text-subtler hover:text-text-disabled"
+        onClick={actionEnabled ? onAction : undefined}
+        disabled={!actionEnabled}
+        className={`text-b1 ${actionEnabled ? "text-text-primary" : "text-text-disabled"}`}
       >
         {actionText}
       </button>

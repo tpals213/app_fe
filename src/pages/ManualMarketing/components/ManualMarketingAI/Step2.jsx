@@ -164,6 +164,15 @@ export default function Step2({
     return "";
   };
 
+  // ✅ 초기화 가능 여부 (값이 하나라도 있으면 true)
+  const canReset =
+    !!age ||
+    !!channel ||
+    !!subChannel ||
+    !!style ||
+    !!data?.theme ||
+    !!data?.customText;
+
   // 초기화
   const handleReset = () => {
     setAge("");
@@ -180,7 +189,12 @@ export default function Step2({
       theme: "",
       customText: "",
       aiStyle: null,
-      aiThumbnail: null,
+      prompt: null,
+    });
+
+    showToast("초기화 되었습니다", {
+      placement: "bottom",
+      bottomOffset: "88px",
     });
   };
 
@@ -258,14 +272,10 @@ export default function Step2({
       const candidates = imageManualList.filter(
         (img) => String(img.design_id) === s
       );
-      if (candidates.length > 0) {
+      if (candidates.length > 0 && !data?.prompt) {
         const randomImg =
           candidates[Math.floor(Math.random() * candidates.length)];
-
-        patch.aiThumbnail = randomImg.path;
-        if (!data?.prompt) {
-          patch.prompt = randomImg.prompt || "";
-        }
+        patch.prompt = randomImg.prompt || "";
       }
     }
 
@@ -341,7 +351,7 @@ export default function Step2({
       <HeaderIconLActionR
         title=""
         actionText="초기화"
-        onAction={handleReset}
+        onAction={canReset ? handleReset : undefined}
         icon={arrowleft}
         onIconClick={onBack}
       />
@@ -450,13 +460,12 @@ export default function Step2({
           updateData(patch);
           if (patch?.style != null) setStyle(String(patch.style));
         }}
-        onConfirm={({ style: pickedStyle, prompt, aiThumbnail }) => {
+        onConfirm={({ style: pickedStyle, prompt }) => {
           const s = String(pickedStyle);
           setStyle(s);
           updateData({
             style: s,
             ...(prompt ? { prompt } : {}),
-            ...(aiThumbnail ? { aiThumbnail } : {}),
           });
           closeSheet();
         }}

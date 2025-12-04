@@ -16,6 +16,7 @@ import ChannelOptionSheetWithImage from "../../Ads/components/BottomSheet/Channe
 import EventTitleSheet from "../../Ads/components/BottomSheet/EventTitleSheet";
 import AIStyleOptionSheet from "../../Ads/components/BottomSheet/AIStyleOptionSheet";
 import useImageListStore from "../../../stores/imageList";
+import { useToast } from "../../../assets/components/ToastGroup";
 
 // -------------------------------
 // 상수 & 헬퍼 (컴포넌트 밖)
@@ -96,6 +97,7 @@ export default function EventAI2({
 }) {
   const { registerPageBackHandler } = useUIState();
   const { getImageList } = useImageListStore();
+  const { showToast } = useToast(); 
 
   const [initializedByAI, setInitializedByAI] = useState(false);
 
@@ -175,6 +177,14 @@ export default function EventAI2({
     return { channel: selected, subChannel: "" };
   };
 
+  const canReset =
+    !!age ||
+    !!channel ||
+    !!subChannel ||
+    !!style ||
+    !!data?.customText ||
+    (data?.theme && data.theme !== "이벤트");
+
   // 초기화
   const handleReset = () => {
     setAge("");
@@ -188,9 +198,15 @@ export default function EventAI2({
       channel: "",
       subChannel: "",
       style: "",
+      theme: "이벤트",
       customText: "",
       aiStyle: null,
-      aiThumbnail: null,
+      prompt: null,
+    });
+
+    showToast("초기화 되었습니다", {
+      placement: "bottom",
+      bottomOffset: "88px",
     });
   };
 
@@ -201,7 +217,7 @@ export default function EventAI2({
     return idx >= 0 ? String(idx + 1) : "";
   }, [aiTitleLabelSafe]);
 
-  // 🔹 AI 자동 선택 (여기서 aiThumbnail까지 선택)
+  // 🔹 AI 자동 선택 (스타일 + prompt까지 세팅)
   const handleAIAutoSelect = useCallback(() => {
     const patch = {};
 
@@ -256,15 +272,10 @@ export default function EventAI2({
       const candidates = imageManualList.filter(
         (img) => String(img.design_id) === s
       );
-      if (candidates.length > 0) {
+      if (candidates.length > 0 && !data?.prompt) {
         const randomImg =
           candidates[Math.floor(Math.random() * candidates.length)];
-
-        // 썸네일과 프롬프트 저장
-        patch.aiThumbnail = randomImg.path;
-        if (!data?.prompt) {
-          patch.prompt = randomImg.prompt || "";
-        }
+        patch.prompt = randomImg.prompt || "";
       }
     }
 
@@ -338,7 +349,7 @@ export default function EventAI2({
       <HeaderIconLActionR
         title=""
         actionText="초기화"
-        onAction={handleReset}
+        onAction={canReset ? handleReset : undefined}
         icon={arrowleft}
         onIconClick={onBack}
       />
@@ -433,7 +444,7 @@ export default function EventAI2({
         }}
       />
 
-      {/* 🔻 이미지 스타일 (aiThumbnail 포함) */}
+      {/* 🔻 이미지 스타일 (스타일 + prompt 선택) */}
       <AIStyleOptionSheet
         isOpen={activeSheet === "style"}
         onClose={closeSheet}
@@ -444,13 +455,12 @@ export default function EventAI2({
           updateData(patch);
           if (patch?.style != null) setStyle(String(patch.style));
         }}
-        onConfirm={({ style: pickedStyle, prompt, aiThumbnail }) => {
+        onConfirm={({ style: pickedStyle, prompt }) => {
           const s = String(pickedStyle);
           setStyle(s);
           updateData({
             style: s,
             ...(prompt ? { prompt } : {}),
-            ...(aiThumbnail ? { aiThumbnail } : {}),
           });
           closeSheet();
         }}
