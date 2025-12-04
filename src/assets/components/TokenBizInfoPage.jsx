@@ -7,12 +7,12 @@ const TokenBizInfoPage = () => {
   const fixed = useFixedLayout();
 
   const [openTokenInfo, setOpenTokenInfo] = useState(true);
-  const [openBizInfo, setOpenBizInfo] = useState(false);
+  const [openBizInfo, setOpenBizInfo] = useState(true);
 
   return (
     <div
       ref={fixed.containerRef}
-      className="min-h-screen bg-surface-light-white"
+      className="bg-surface-light-white"
     >
 
       <main className="px-[16px] pt-[40px]">
@@ -26,12 +26,11 @@ const TokenBizInfoPage = () => {
               titleClassName="text-t4"
               onClick={() => setOpenTokenInfo((prev) => !prev)}
             >
-              {/* 👇 아래 박스 안 내용 자유 영역 */}
               <div className="p-[16px] space-y-[16px] text-b2 text-text-subtle">
                 {/* 구매 안내 */}
                 <div className="">
                   <p className="text-c1 text-text-subtle">구매 안내</p>
-                  <ul className="text-c2 text-text-subtler pl-[4px]">
+                  <ul className="text-c2 text-text-subtler pl-[4px] pt-[8px]">
                     <li className="flex items-start gap-[6px]">
                       <span className="pt-[2px] leading-[1]">•</span>
                       <span>표시된 금액은 부가가치세(VAT)가 포함된 최종 결제 금액입니다.</span>
@@ -62,19 +61,37 @@ const TokenBizInfoPage = () => {
                 {/* 환불 안내 */}
                 <div className="">
                   <p className="text-c1 text-text-subtle">환불 안내</p>
-                  <ul className="text-c2 text-text-subtler pl-[4px]">
+                  <ul className="text-c2 text-text-subtler pl-[4px] pt-[8px]">
                     <li className="flex items-start gap-[6px]">
                       <span className="pt-[2px] leading-[1]">•</span>
-                      <span>환불은 이미지 생성을 하지 않은 경우 7일 이내 가능합니다.</span>
+                      <span>구매한 토큰을 한 번도 사용하지 않은 경우에 한해, 구매일로부터 7일 이내 환불을 요청하실 수 있습니다.</span>
                     </li>
                     <li className="flex items-start gap-[6px]">
                       <span className="pt-[2px] leading-[1]">•</span>
-                      <span>구독 갱신을 중단하면, 구독 종료 하루 전까지만 해지 처리가 가능합니다.</span>
+                      <span>토큰을 일부라도 사용하신 경우, 이미 생성된 이미지 및 사용된 토큰은 환불이 어렵습니다.</span>
                     </li>
                     <li className="flex items-start gap-[6px]">
                       <span className="pt-[2px] leading-[1]">•</span>
                       <span>
-                        환불 규정은 플랫폼(스토어)의 정책을 따릅니다. 일부 국가/상품은 부분 환불이 불가할 수 있습니다.
+                        이벤트, 프로모션, 보너스로 지급된 토큰은 환불 대상에서 제외될 수 있습니다.
+                      </span>
+                    </li>
+                    <li className="flex items-start gap-[6px]">
+                      <span className="pt-[2px] leading-[1]">•</span>
+                      <span>
+                        환불은 사용 중인 플랫폼(예: 구글 플레이, 앱스토어)의 정책을 우선으로 하며, 국가·결제 수단에 따라 환불 가능 여부와 방법이 다를 수 있습니다.
+                      </span>
+                    </li>
+                    <li className="flex items-start gap-[6px]">
+                      <span className="pt-[2px] leading-[1]">•</span>
+                      <span>
+                        환불이 완료되면 해당 토큰은 회수되며, 토큰으로 생성한 일부 유료 콘텐츠 이용이 제한될 수 있습니다.
+                      </span>
+                    </li>
+                    <li className="flex items-start gap-[6px]">
+                      <span className="pt-[2px] leading-[1]">•</span>
+                      <span>
+                        도용·부정 결제 등 이상 거래가 확인될 경우, 이용 제한 및 결제 취소가 이루어질 수 있습니다.
                       </span>
                     </li>
                   </ul>
@@ -84,10 +101,10 @@ const TokenBizInfoPage = () => {
             </div>
         </section>
 
-        {/* 2) 제이에스(주) 사업자 정보 */}
+        {/* 2) 제이예스(주) 사업자 정보 */}
         <section>
           <SelectBoxB
-              title="제이에스(주) 사업자 정보 보기"
+              title="제이예스(주) 사업자 정보 보기"
               isOpen={openBizInfo}
               useToggleIcon
               titleClassName="text-t4"
@@ -96,7 +113,7 @@ const TokenBizInfoPage = () => {
             <div className="px-[16px] py-[12px] text-c2">
               <div className="flex pb-[16px]">
                 <div className="w-[92px] text-text-subtler shrink-0">상호명</div>
-                <div className="text-text-subtle">제이에스 주식회사</div>
+                <div className="text-text-subtle">제이예스 주식회사</div>
               </div>
 
               <div className="flex pb-[16px]">

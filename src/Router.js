@@ -159,6 +159,7 @@ function AppRoutes() {
         <Route path="/myrecord" element={<AdsModalPage type="myrecord" />} />
         <Route path="/myticket" element={<AdsModalPage type="myticket" />} />
         <Route path="/myticket/non/tab" element={<AdsModalPage type="myticketNonTab" />} />
+        <Route path="/myticket/purchased" element={<AdsModalPage type="myticketPurchased" />} />
         <Route path="/usage/history" element={<AdsModalPage type="myUsageHistory" />} />
         <Route path="/myplan/cancel" element={<AdsModalPage type="myplanCancel" />} />
         <Route path="/myinfo" element={<AdsModalPage type="myinfo" />} />

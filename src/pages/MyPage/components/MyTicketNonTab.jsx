@@ -45,6 +45,7 @@ const fmt = (n) => (Number(n) || 0).toLocaleString("ko-KR");
 const MyTicketNonTab = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const origin = location.state?.origin || "home";
 
   const { headerRef, headerSpace } = useFixedLayout();
 
@@ -109,12 +110,6 @@ const MyTicketNonTab = () => {
     [planList]
   );
 
-  // 현재 선택된 플랜(단건 1개)
-  const selectedPlan = useMemo(
-    () => tokenPlans.find((p) => p.TICKET_ID === selectedTicketId) || null,
-    [tokenPlans, selectedTicketId]
-  );
-
   // 앱 쪽에 IAP 정보 요청
   async function requestIapInfoSimple(timeoutMs = 8000) {
     sendToApp("GET_IAPINFO");
@@ -125,19 +120,6 @@ const MyTicketNonTab = () => {
     return msg.payload ?? msg;
   }
 
-  // 상품 → 인앱 productId 매핑 (필요하면 여기만 수정)
-  function mapPlanToProductId(plan) {
-    const t = String(plan.planType || "").toLowerCase();
-    const c = plan.ticket_id;
-
-    const table = {
-      basic: { 18: "wm_basic_n", 19: "wm_standard_n", 20: "wm_premium_n" },
-    };
-
-    const productId = table[t]?.[c];
-    if (!productId) throw new Error(`매핑 누락: type=${t}, cycle=${c}`);
-    return productId;
-  }
 
   // ===== 앱에서 결제 결과 받기 =====
   useEffect(() => {
@@ -183,7 +165,12 @@ const MyTicketNonTab = () => {
         });
 
         if (res.data?.success) {
-          alert("토큰 지급 완료!");
+          navigate("/mypage/ticket/purchased", {
+            state: {
+              token: base.token_amount,
+              origin,
+            },
+          });
 
         } else {
           alert(
@@ -203,10 +190,11 @@ const MyTicketNonTab = () => {
     return () => off?.();
   }, []);
 
+
+
   // ===== 결제 버튼 클릭 =====
-  const onPurchase = async () => {
-    if (!selectedPlan) {
-      alert("구매할 토큰 상품을 선택해주세요.");
+  const onPurchase = async (plan) => {
+    if (isPurchasing) { // 중복 클릭 방지
       return;
     }
 
@@ -217,15 +205,18 @@ const MyTicketNonTab = () => {
     }
 
     const now = new Date();
+    const planType = String(plan.TICKET_TYPE || "").toLowerCase(); // ex) "BASIC" → "basic"
+    const id = Number(plan.TICKET_ID);
 
-    const planType = String(selectedPlan.TICKET_TYPE || "").toLowerCase();
-    const ticket_id = selectedPlan.TICKET_ID;
+    let productId = null;
+    if (planType === "basic") {
+      if (id === 18) productId = "wm_basic_n";
+      else if (id === 19) productId = "wm_standard_n";
+      else if (id === 20) productId = "wm_premium_n";
+    }
 
-    let productId;
-    try {
-      productId = mapPlanToProductId({ planType, ticket_id });
-    } catch (e) {
-      console.error(e);
+    if (!productId) {
+      console.error("매핑 누락", { planType, ticketId: id });
       alert("인앱 상품 ID 매핑에 실패했습니다. (관리자에게 문의)");
       return;
     }
@@ -233,7 +224,7 @@ const MyTicketNonTab = () => {
     // 서버에 보낼 원본 payload 저장
     lastPurchasePayloadRef.current = {
       user_id,
-      ticket_id,
+      ticket_id: id,
       payment_method: "app",
       payment_date: now.toISOString(),
       qty: 1,
@@ -241,6 +232,7 @@ const MyTicketNonTab = () => {
       billing_cycle: "없음",
       plan_type: planType,
       product_id: productId,
+      token_amount: plan.TOKEN_AMOUNT
     };
 
     console.log("[PURCHASE_PAYLOAD]", lastPurchasePayloadRef.current);
@@ -263,7 +255,6 @@ const MyTicketNonTab = () => {
   };
 
   const navMyPage = () => {
-    const origin = location.state?.origin;
 
     // myCalendar에서 들어온 경우 → 캘린더로 복귀
     if (origin === "myCalendar") {
@@ -276,7 +267,7 @@ const MyTicketNonTab = () => {
   };
 
   return (
-    <div className="mx-auto h-dvh flex-col bg-white">
+    <div className="mx-auto h-dvh flex-col">
       <div ref={headerRef} className="fixed top-0 left-0 right-0 z-10">
         <HeaderIconL
           className=""
@@ -298,7 +289,7 @@ const MyTicketNonTab = () => {
               <p className="text-t2 text-text-default pt-[16px] pl-[16px]">
                 토큰을 구매하고
                 <br />
-                더 많은 마케팅을 시작해보세요
+                더 많은 마케팅을 시작해 보세요
               </p>
 
               <ul className="pt-[40px] text-b1 text-text-default px-[8px]">
@@ -326,13 +317,18 @@ const MyTicketNonTab = () => {
               {tokenPlans.map((plan) => {
                 const selected = plan.TICKET_ID === selectedTicketId;
                 return (
-                  <div key={plan.TICKET_ID} className="w-full px-[16px] pb-[16px]">
+                  <div key={plan.TICKET_ID} className="w-full px-[16px] pb-[12px]">
                     <button
                       type="button"
-                      onClick={() => setSelectedTicketId(plan.TICKET_ID)}
+                      onClick={() => {
+                        // 선택 표시 (라디오 유지)
+                        setSelectedTicketId(plan.TICKET_ID);
+                        // 즉시 결제 시작
+                        onPurchase(plan);
+                      }}
                       className={`flex w-full justify-between p-[16px] border rounded-[16px]  ${selected
-                          ? "border-border-primary"
-                          : "border-border-subtle"
+                        ? "border-border-primary"
+                        : "border-border-subtle"
                         }`}
                     >
                       <div className="flex items-center gap-[8px]">
@@ -362,7 +358,7 @@ const MyTicketNonTab = () => {
               )}
             </section>
 
-            <div className="mx-[16px] border-[1px] border-border-subtle"></div>
+            <div className="pt-[8px] mx-[16px] border-b-[1px] border-border-subtle" />
 
             <div>
               <TokenBizInfoPage />
@@ -378,24 +374,6 @@ const MyTicketNonTab = () => {
             </div>
           </main>
 
-          {/* 하단 고정 버튼 */}
-          <div className="sticky bottom-0 left-0 right-0 border-t border-[#E5E8F0] bg-white px-4 pb-4 pt-2">
-            <button
-              onClick={onPurchase}
-              disabled={isPurchasing || !selectedPlan}
-              className={`h-12 w-full rounded-xl text-sm font-semibold text-white
-              ${isPurchasing || !selectedPlan
-                  ? "bg-[#CED3E0] opacity-70"
-                  : "bg-[#5950FF]"
-                }`}
-            >
-              {isPurchasing
-                ? "처리 중..."
-                : selectedPlan
-                  ? "구매하기"
-                  : "상품을 선택해주세요"}
-            </button>
-          </div>
         </>
       </div>
     </div>

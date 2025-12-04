@@ -380,7 +380,7 @@ const MyTicket = () => {
                             <section>
                                 <p className="text-t2 text-text-default pt-[16px] pl-[16px]">
                                     토큰을 구매하고
-                                    <br />더 많은 마케팅을 시작해보세요
+                                    <br />더 많은 마케팅을 시작해 보세요
                                 </p>
 
                                 <ul className="pt-[40px] text-b1 text-text-default px-[8px]">
@@ -408,7 +408,7 @@ const MyTicket = () => {
                                 {tokenPlans.map((plan) => {
                                     const selected = plan.TICKET_ID === selectedTicketId;
                                     return (
-                                        <div key={plan.TICKET_ID} className="w-full px-[16px] pb-[16px]">
+                                        <div key={plan.TICKET_ID} className="w-full px-[16px] pb-[12px]">
                                             <button
                                                 type="button"
                                                 onClick={() =>
@@ -451,62 +451,7 @@ const MyTicket = () => {
                                 )}
                             </section>
 
-                            <div className="mx-[16px] border-[1px] border-border-subtle"></div>
-
-                            {/* 사업자 정보 토글 (하단) */}
-                            {/* <section className="mt-8 text-[11px] text-[#626F86]">
-                                <button
-                                    className="flex w-full items-center justify-between font-semibold text-black"
-                                    type="button"
-                                    onClick={() => setShowBizInfo((v) => !v)}
-                                >
-                                    제이에스(주) 사업자 정보 보기{" "}
-                                    {showBizInfo ? (
-                                        <img src={chevronUp} alt="접기" />
-                                    ) : (
-                                        <chevronDown />
-                                    )}
-                                </button>
-
-                                {showBizInfo && (
-                                    <div className="mt-2 space-y-0.5">
-                                        <p>
-                                            {appMsg
-                                                ? JSON.stringify(
-                                                    appMsg,
-                                                    null,
-                                                    2
-                                                )
-                                                : "appMsg 없음"}
-                                        </p>
-                                        {stateMsg && (
-                                            <p>
-                                                {JSON.stringify(
-                                                    stateMsg,
-                                                    null,
-                                                    2
-                                                )}
-                                            </p>
-                                        )}
-                                        <p>
-                                            · 대표이사 : 정용관 | 사업자등록번호
-                                            : 113-86-30615
-                                        </p>
-                                        <p>
-                                            · 주소 : 서울시 영등포구 영등포동8가
-                                            92 knk 디지털타워 606호
-                                        </p>
-                                        <p>
-                                            · 상호명 : 제이에스 주식회사 |
-                                            법인번호 : 110111-4121143
-                                        </p>
-                                        <p>
-                                            · 문의전화 : 010-5756-9604 (평일 :
-                                            10:00 ~ 17:00)
-                                        </p>
-                                    </div>
-                                )}
-                            </section> */}
+                            <div className="pt-[8px] mx-[16px] border-b-[1px] border-border-subtle" />
 
                             <div>
                                 <TokenBizInfoPage />

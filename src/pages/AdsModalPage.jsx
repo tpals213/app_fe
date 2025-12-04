@@ -45,7 +45,7 @@ import ManualMarketingCameraRegenLoading from "./ManualMarketing/components/Manu
 import ManualMarketingCameraUpload from "./ManualMarketing/components/ManualMarketingCamera/ManualMarketingCameraUpload";
 import ManualMarketingCameraFinal from "./ManualMarketing/components/ManualMarketingCamera/ManualMarketingCameraFinal";
 // import ManualMarketingGallery from "./ManualMarketing/components/ManualMarketingGallery/ManualMarketingGallery";
-import Gallery  from "./ManualMarketing/components/ManualMarketingGallery/Gallery"
+import Gallery from "./ManualMarketing/components/ManualMarketingGallery/Gallery"
 import GalleryResult from "./ManualMarketing/components/ManualMarketingGallery/GalleryResult";
 import GalleryRegen from "./ManualMarketing/components/ManualMarketingGallery/GalleryRegen"
 
@@ -66,6 +66,7 @@ import MyPage from "./MyPage/MyPage";
 import MyRecord from "./MyPage/components/MyRecord";
 import MyTicket from "./MyPage/components/MyTicket";
 import MyTicketNonTab from "./MyPage/components/MyTicketNonTab";
+import MyTicketPurchased from "./MyPage/components/MyTicketPurchased";
 import MyUsageHistory from "./MyPage/components/MyUsageHistory"
 import MyPlanCancel from "./MyPage/components/MyPlanCancel"
 import MyCalendar from "./MyPage/components/MyCalendar";
@@ -155,7 +156,7 @@ const AdsModalPage = ({ type }) => {
     inquiry: <InquiryWrite />,
     inquiryHistory: <InquiryHistory />,
     callcenter: <CallCenter />,
-    
+
     policy: <AdsPolicy />,
 
 
@@ -201,16 +202,17 @@ const AdsModalPage = ({ type }) => {
     mypage: <MyPage />,
     myrecord: <MyRecord />,
     myticket: <MyTicket />,
-    myticketNonTab : <MyTicketNonTab/>,
+    myticketNonTab: <MyTicketNonTab />,
+    myticketPurchased: <MyTicketPurchased />,
     myUsageHistory: <MyUsageHistory />,
     myplanCancel: <MyPlanCancel />,
     mycalendar: <MyCalendar />,
     mycalendarDetail: <MyCalendarDetail />,
     myinfo: <MyInfo />,
-    setting: <Setting/>,
-    cancelUser : <CancelUser />,
-    cancelUserReason : <CancelUserReason />,
-    cancelUserComplete : <CancelUserComplete/>,
+    setting: <Setting />,
+    cancelUser: <CancelUser />,
+    cancelUserReason: <CancelUserReason />,
+    cancelUserComplete: <CancelUserComplete />,
     // myusage: <MyUsage />
 
     adminLogin: <Login />,
@@ -234,10 +236,10 @@ const AdsModalPage = ({ type }) => {
 
     // 컨시어지 영역
     conciergeList: <ConciergeList />,
-    conciergeDetail : <ConciergeDetail/>,
-    conciergeSystemList : <ConciergeSystemList />,
-    conciergeHistory : <ConciergeHistory />,
-    testPeriod : <TestPeriod/>,
+    conciergeDetail: <ConciergeDetail />,
+    conciergeSystemList: <ConciergeSystemList />,
+    conciergeHistory: <ConciergeHistory />,
+    testPeriod: <TestPeriod />,
 
 
     home: <Home />,
