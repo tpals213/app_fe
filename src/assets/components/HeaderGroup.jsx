@@ -161,7 +161,7 @@ export function HeaderIconLActionR({
       <button
         type="button"
         onClick={onAction}
-        className="text-b1 text-text-tertiary hover:text-text-primary"
+        className="text-b1 text-text-subtler hover:text-text-disabled"
       >
         {actionText}
       </button>

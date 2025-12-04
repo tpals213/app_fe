@@ -11,6 +11,7 @@ import CameraStyleSelectSheet from "../../../Ads/components/BottomSheet/CameraSt
 import { HeaderIconLActionR } from "../../../../assets/components/HeaderGroup";
 import { Chip } from "../../../../assets/components/Chip";
 import arrowleft from "../../../../assets/icons/Arrow/left.svg";
+import { useToast } from "../../../../assets/components/ToastGroup";
 // import bgPrompts from "../ManualMarketingCamera/components/detailComponents/bgPrompts";
 
 const ageMap = { "1": "10대", "2": "20대", "3": "30대", "4": "40대", "5": "50대", "6": "60대 이상" };
@@ -47,6 +48,7 @@ export default function Step3({
   const aiTitle = themeMap[localStorage.getItem("aiTitle")] || "맞춤주제";
   const aiChannel = channelMap[localStorage.getItem("aiChannel")] || "채널 선택";
   const imagePreview = image?.imagePreview;
+  const { showToast } = useToast();
 
   const openSheet = (type) => setActiveSheet(type);
   const closeSheet = () => setActiveSheet(null);
@@ -134,7 +136,7 @@ export default function Step3({
   return (
     <div className="relative flex flex-col min-h-dvh bg-surface-default">
       <HeaderIconLActionR
-        theme=""
+        title=""
         actionText="초기화"
         onAction={handleReset}
         icon={arrowleft}
@@ -149,7 +151,16 @@ export default function Step3({
             label="AI 자동 선택"
             // status="default"
             status={isAiApplied ? "selected" : "default"}
-            onClick={handleAIAutoSelect}
+            onClick={() => {
+              if (isAiApplied) {
+                showToast("이미 선택되어 있습니다", {
+                  placement: "bottom",
+                  bottomOffset: "88px",
+                });
+              } else {
+                handleAIAutoSelect();
+              }
+            }}
           />
         </div>
 

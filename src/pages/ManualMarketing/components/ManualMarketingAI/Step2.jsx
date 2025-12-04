@@ -1,6 +1,6 @@
 // src/pages/ManualMarketing/ManualMarketingGallery/Step2.jsx
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { SingleButton } from "../../../../assets/components/ButtonGroup";
 import {
   SelectCard,
@@ -16,6 +16,7 @@ import ChannelOptionSheetWithImage from "../../../Ads/components/BottomSheet/Cha
 import TitleSelectSheet from "../../../Ads/components/BottomSheet/TitleSelectSheet";
 import AIStyleOptionSheet from "../../../Ads/components/BottomSheet/AIStyleOptionSheet";
 import useImageListStore from "../../../../stores/imageList"; // 🔹 추가
+import { useToast } from "../../../../assets/components/ToastGroup";
 
 // 로컬스토리지 기준으로만 aiTitle 사용
 const THEME_OPTIONS = ["매장홍보", "상품소개", "이벤트"];
@@ -29,6 +30,67 @@ const mapAiToTheme = (val) => {
   return hit || null;
 };
 
+const AGE_LABEL_MAP = {
+  "1": "10대",
+  "2": "20대",
+  "3": "30대",
+  "4": "40대",
+  "5": "50대",
+  "6": "60대 이상",
+};
+
+const mapAiAgeCodeToLabel = (aiAge) => {
+  if (!aiAge) return "";
+  const code = String(aiAge);
+  return AGE_LABEL_MAP[code] || "";
+};
+
+// 시트 value → 채널
+const fromSheetChannelValue = (selected) => {
+  if (selected === "카카오톡") {
+    return { channel: "카카오톡", subChannel: "" };
+  }
+  if (selected === "네이버 밴드" || selected === "네이버밴드") {
+    return { channel: "네이버밴드", subChannel: "" };
+  }
+
+  if (selected.startsWith("인스타")) {
+    return {
+      channel: "인스타그램",
+      subChannel: selected.includes("스토리") ? "스토리" : "게시물 피드",
+    };
+  }
+
+  return { channel: selected, subChannel: "" };
+};
+
+// aiChannel 코드 → 시트 value
+const mapAiChannelCodeToSheetValue = (code) => {
+  const c = String(code);
+  switch (c) {
+    case "1":
+      return "카카오톡";
+    case "2":
+      return "인스타 스토리";
+    case "3":
+      return "인스타 게시물";
+    case "6":
+      return "네이버 밴드";
+    default:
+      return "";
+  }
+};
+
+// localStorage 읽기 헬퍼
+const readLS = (key) => {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+};
+
+
 export default function Step2({
   data,
   updateData,
@@ -40,8 +102,7 @@ export default function Step2({
   aiTitle,
   aiStyle,
   exData,
-  headerSelectedPath
-
+  headerSelectedPath,
 }) {
   const { registerPageBackHandler } = useUIState();
   const { getImageList } = useImageListStore(); // 🔹 이미지 리스트 훅
@@ -57,14 +118,6 @@ export default function Step2({
   const ex = exData ?? data;
 
   // 🔹 localStorage + props 통합 읽기 (로컬 우선)
-  const readLS = (key) => {
-    try {
-      return localStorage.getItem(key);
-    } catch {
-      return null;
-    }
-  };
-
   const aiAgeLS = useMemo(() => readLS("aiAge"), []);
   const aiChannelLS = useMemo(() => readLS("aiChannel"), []);
   const aiStyleLS = useMemo(() => readLS("aiStyle"), []);
@@ -82,9 +135,10 @@ export default function Step2({
       ? localStorage.store_business_number
       : null);
 
-  const imageManualList = storeBusinessNumber
-    ? getImageList(storeBusinessNumber) || []
-    : [];
+  const imageManualList = useMemo(() => {
+    if (!storeBusinessNumber) return [];
+    return getImageList(storeBusinessNumber) || [];
+  }, [storeBusinessNumber, getImageList]);
 
   // ★ age / channel / style 상태
   const [age, setAge] = useState(data.age || "");
@@ -92,6 +146,7 @@ export default function Step2({
   const [subChannel, setSubChannel] = useState(data.subChannel || "");
   const [style, setStyle] = useState(data.style || "");
   const [activeSheet, setActiveSheet] = useState(null);
+  const { showToast } = useToast();
   const openSheet = (key) => setActiveSheet(key);
   const closeSheet = () => setActiveSheet(null);
 
@@ -107,42 +162,6 @@ export default function Step2({
       if (subChannel === "게시물 피드") return "인스타 게시물";
     }
     return "";
-  };
-
-  // 시트 value → 채널
-  const fromSheetChannelValue = (selected) => {
-    if (selected === "카카오톡") {
-      return { channel: "카카오톡", subChannel: "" };
-    }
-    if (selected === "네이버 밴드" || selected === "네이버밴드") {
-      return { channel: "네이버밴드", subChannel: "" };
-    }
-
-    if (selected.startsWith("인스타")) {
-      return {
-        channel: "인스타그램",
-        subChannel: selected.includes("스토리") ? "스토리" : "게시물 피드",
-      };
-    }
-
-    return { channel: selected, subChannel: "" };
-  };
-
-  // aiChannel 코드 → 시트 value
-  const mapAiChannelCodeToSheetValue = (code) => {
-    const c = String(code);
-    switch (c) {
-      case "1":
-        return "카카오톡";
-      case "2":
-        return "인스타 스토리";
-      case "3":
-        return "인스타 게시물";
-      case "6":
-        return "네이버 밴드";
-      default:
-        return "";
-    }
   };
 
   // 초기화
@@ -165,21 +184,6 @@ export default function Step2({
     });
   };
 
-  const AGE_LABEL_MAP = {
-    "1": "10대",
-    "2": "20대",
-    "3": "30대",
-    "4": "40대",
-    "5": "50대",
-    "6": "60대 이상",
-  };
-
-  const mapAiAgeCodeToLabel = (aiAge) => {
-    if (!aiAge) return "";
-    const code = String(aiAge);
-    return AGE_LABEL_MAP[code] || "";
-  };
-
   const STYLE_LABEL = {
     1: "3D 이미지",
     2: "실사 이미지",
@@ -196,8 +200,13 @@ export default function Step2({
     return idx >= 0 ? String(idx + 1) : "";
   }, [aiTitleLabelSafe]);
 
+  const isAIApplied =
+    age === mapAiAgeCodeToLabel(aiAgeRaw) ||
+    style === String(aiStyleRaw || "") ||
+    data.theme === aiTitleLabelSafe;
+
   // 🔹 AI 자동 선택 (여기서 aiThumbnail까지 선택)
-  const handleAIAutoSelect = () => {
+  const handleAIAutoSelect = useCallback(() => {
     const patch = {};
 
     // 1) 연령 AI
@@ -263,10 +272,18 @@ export default function Step2({
     if (Object.keys(patch).length > 0) {
       updateData(patch);
     }
-  };
+  }, [
+    aiAgeRaw,
+    aiChannelRaw,
+    aiTitleLabelSafe,
+    aiTitleRaw,
+    aiStyleRaw,
+    imageManualList,
+    data?.prompt,
+    updateData,
+  ]);
 
   // "기본값을 ai 선택값으로 설정" 기능
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (initializedByAI) return;
 
@@ -283,8 +300,18 @@ export default function Step2({
       handleAIAutoSelect();
       setInitializedByAI(true);
     }
-  }, []);
-
+  }, [
+    initializedByAI,
+    data?.age,
+    data?.channel,
+    data?.style,
+    data?.theme,
+    aiAgeRaw,
+    aiChannelRaw,
+    aiTitleRaw,
+    aiStyleRaw,
+    handleAIAutoSelect,
+  ]);
 
   const isChannelValid =
     !!channel && (channel !== "인스타그램" || !!subChannel);
@@ -302,7 +329,6 @@ export default function Step2({
       aiAge: aiAgeRaw ?? null,
       aiChannel: aiChannelRaw ?? null,
       prompt: data.prompt || null,
-      // aiThumbnail: data.aiThumbnail || null,
       // aiStyle / aiThumbnail 은 이미 updateData 에 반영돼 있음
     };
 
@@ -326,14 +352,17 @@ export default function Step2({
           <Chip
             chip="d"
             label="AI 자동 선택"
-            status={
-              age === mapAiAgeCodeToLabel(aiAgeRaw) ||
-                style === String(aiStyleRaw || "") ||
-                data.theme === aiTitleLabelSafe
-                ? "selected"
-                : "default"
-            }
-            onClick={handleAIAutoSelect}
+            status={isAIApplied ? "selected" : "default"}
+            onClick={() => {
+              if (isAIApplied) {
+                showToast("이미 선택되어 있습니다", {
+                  placement: "bottom",
+                  bottomOffset: "88px",
+                });
+              } else {
+                handleAIAutoSelect();
+              }
+            }}
           />
         </div>
 
