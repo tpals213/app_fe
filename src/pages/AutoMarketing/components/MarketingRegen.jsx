@@ -205,7 +205,7 @@ const MarketingRegen = () => {
   // 스타일(코드), 프롬프트, 썸네일
   const [style, setStyle] = useState(initStyle || "");
   const [localPrompt, setLocalPrompt] = useState(prompt || "");
-  // const [aiThumnail, setAiThumnail] = useState(data?.aiThumnail || null);
+  // const [aiThumbnail, setAiThumbnail] = useState(data?.aiThumbnail || null);
 
   // 어떤 시트 열려있는지
   const [activeSheet, setActiveSheet] = useState(null);
@@ -219,7 +219,7 @@ const MarketingRegen = () => {
     customText,
     aiTitleText: customText,
     prompt: localPrompt,
-    // aiThumnail,
+    // aiThumbnail,
     category: data?.custom_menu ?? register_tag ?? data?.category,
   };
 
@@ -229,8 +229,8 @@ const MarketingRegen = () => {
       setCustomText(patch.customText || "");
     if (patch.prompt !== undefined)
       setLocalPrompt(patch.prompt || "");
-    // if (patch.aiThumnail !== undefined)
-    //   setAiThumnail(patch.aiThumnail);
+    // if (patch.aiThumbnail !== undefined)
+    //   setAiThumbnail(patch.aiThumbnail);
     if (patch.style !== undefined)
       setStyle(String(patch.style));
   };
@@ -278,7 +278,7 @@ const MarketingRegen = () => {
       // if (candidates.length > 0) {
       //   const randomImg =
       //     candidates[Math.floor(Math.random() * candidates.length)];
-      //   setAiThumnail(randomImg.path);
+      //   setAiThumbnail(randomImg.path);
       // }
     }
   };
@@ -491,11 +491,11 @@ const MarketingRegen = () => {
         value={style}
         aiStyle={aiStyleRaw}
         updateData={updateData}
-        onConfirm={({ style: pickedStyle, prompt: nextPrompt, aiThumnail }) => {
+        onConfirm={({ style: pickedStyle, prompt: nextPrompt, aiThumbnail }) => {
           const s = String(pickedStyle);
           setStyle(s);
           if (nextPrompt) setLocalPrompt(nextPrompt);
-          // if (aiThumnail) setAiThumnail(aiThumnail);
+          // if (aiThumbnail) setAiThumbnail(aiThumbnail);
           closeSheet();
         }}
       />

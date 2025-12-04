@@ -22,7 +22,7 @@ const ManualMarketingAI = () => {
         customText: "",
         prompt : "",
         style : "",
-        aiThumnail: "",
+        aiThumbnail: "",
     });
 
     const updateFormData = (newData) => {

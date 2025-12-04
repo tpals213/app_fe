@@ -159,7 +159,7 @@ export default function EventAI2({
       // theme: "",
       customText: "",
       aiStyle: null,
-      aiThumnail: null,
+      aiThumbnail: null,
     });
   };
 
@@ -194,7 +194,7 @@ export default function EventAI2({
     return idx >= 0 ? String(idx + 1) : "";
   }, [aiTitleLabelSafe]);
 
-  // 🔹 AI 자동 선택 (여기서 aiThumnail까지 선택)
+  // 🔹 AI 자동 선택 (여기서 aiThumbnail까지 선택)
   const handleAIAutoSelect = () => {
     const patch = {};
 
@@ -243,7 +243,7 @@ export default function EventAI2({
         console.warn("aiStyle localStorage set 실패", e);
       }
 
-      // 🔹 이 스타일에 해당하는 이미지들 중 랜덤 1개 → aiThumnail
+      // 🔹 이 스타일에 해당하는 이미지들 중 랜덤 1개 → aiThumbnail
       const candidates = imageManualList.filter(
         (img) => String(img.design_id) === s
       );
@@ -251,7 +251,7 @@ export default function EventAI2({
         const randomImg =
           candidates[Math.floor(Math.random() * candidates.length)];
 
-        patch.aiThumnail = randomImg.path; // ✅ 썸네일 경로 저장
+        patch.aiThumbnail = randomImg.path; // ✅ 썸네일 경로 저장
         // 원하면 selectedImage 같은 것도 같이 저장 가능
         // patch.selectedImage = randomImg;
       }
@@ -306,7 +306,7 @@ export default function EventAI2({
       style,
       aiAge: aiAgeRaw ?? null,
       aiChannel: aiChannelRaw ?? null,
-      // aiStyle / aiThumnail 은 이미 updateData 에 반영돼 있음
+      // aiStyle / aiThumbnail 은 이미 updateData 에 반영돼 있음
     };
 
     updateData(patch);
@@ -413,24 +413,24 @@ export default function EventAI2({
         }}
       />
 
-      {/* 🔻 이미지 스타일 (aiThumnail 포함) */}
+      {/* 🔻 이미지 스타일 (aiThumbnail 포함) */}
       <AIStyleOptionSheet
         isOpen={activeSheet === "style"}
         onClose={closeSheet}
-        exData={data} // ✅ 여기 안에 aiThumnail 들어 있음
+        exData={data} // ✅ 여기 안에 aiThumbnail 들어 있음
         value={style}
         aiStyle={aiStyleRaw}
         updateData={(patch) => {
           updateData(patch);
           if (patch?.style != null) setStyle(String(patch.style));
         }}
-        onConfirm={({ style: pickedStyle, prompt, aiThumnail }) => {
+        onConfirm={({ style: pickedStyle, prompt, aiThumbnail }) => {
           const s = String(pickedStyle);
           setStyle(s);
           updateData({
             style: s,
             ...(prompt ? { prompt } : {}),
-            ...(aiThumnail ? { aiThumnail } : {}),
+            ...(aiThumbnail ? { aiThumbnail } : {}),
           });
           closeSheet();
         }}

@@ -24,7 +24,6 @@ import home from "../../../../assets/icons/System/close.svg";
 import { SplitRowHalf } from "../../../../assets/components/ButtonGroup";
 import retry from "../../../../assets/icons/System/repeat_primary.svg";
 import { Chip } from "../../../../assets/components/Chip";
-import { TwinColumn } from "../../../../assets/components/ButtonGroup";
 import { useFixedLayout } from "../../../../hooks/useFixedLayout";
 import { useToastOffset } from "../../../../hooks/useToastOffset";
 import checkOn from "../../../../assets/icons/Select/check_checked.svg"

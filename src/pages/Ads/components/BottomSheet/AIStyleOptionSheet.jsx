@@ -89,9 +89,9 @@ const AIStyleOptionSheet = ({
     let initialImg = null;
 
     const normalizedHeader = normalizePath(headerSelectedPath);
-    const normalizedAiThumb = normalizePath(exData?.aiThumnail);
+    const normalizedAiThumb = normalizePath(exData?.aiThumbnail);
 
-    // ✅ 1순위: 마지막 저장 aiThumnail
+    // ✅ 1순위: 마지막 저장 aiThumbnail
     if (normalizedAiThumb) {
       initialImg = imageManualList.find(
         (img) =>
@@ -132,7 +132,7 @@ const AIStyleOptionSheet = ({
     aiStyle,
     RECO,
     imageManualList,
-    exData?.aiThumnail,
+    exData?.aiThumbnail,
     headerSelectedPath,
   ]);
 
@@ -206,7 +206,7 @@ const AIStyleOptionSheet = ({
       style: String(selectedStyle || RECO || ""),
       prompt: selectedImage?.prompt || "",
       selectedImage: selectedImage || null,
-      aiThumnail: selectedImage?.path || null,
+      aiThumbnail: selectedImage?.path || null,
     };
     updateData?.(payload);
     onConfirm?.(payload);
