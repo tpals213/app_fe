@@ -23,7 +23,7 @@ const cx = (...c) => c.filter(Boolean).join(" ");
 const CHIP_PRESET = {
   // AI 추천 옵션 칩 (배지 가능, 기본 패턴)
   a: {
-    base: "inline-flex items-center gap-2 h-9 px-5 rounded-full border",
+    base: "inline-flex items-center gap-2 px-[12px] py-[8px] rounded-full border",
     status: {
       default:
         "bg-surface-light-white border-border-subtle text-text-subtle text-c2",
