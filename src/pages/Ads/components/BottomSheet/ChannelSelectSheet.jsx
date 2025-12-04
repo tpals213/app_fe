@@ -7,7 +7,7 @@ import HardCodeImage from "../../../../assets/icons/ChannelSelectImage/HardCodeI
 import info from "../../../../assets/icons/System/info.svg";
 
 const CHANNEL_SHEET_OPTIONS = [
-  "인스타스토리",
+  "인스타 스토리",
   "인스타 게시물",
   "카카오톡",
   "네이버밴드",
