@@ -183,37 +183,41 @@ const MyPage = ({ data }) => {
     // const handleEmail = () => window.location.href = "mailto:support@example.com";
 
     const handleFAQ = () => {
+        saveMyPageScrollTarget("support");  
         navigate('/ads/faq', { state: { storeBusinessNumber } });  // 목록 페이지로 이동
     };
     const handleInquiry = () => {
+        saveMyPageScrollTarget("support");  
         navigate('/ads/inquiry', { state: { info } });  // 목록 페이지로 이동
     };
     const handleCallcenter = () => {
+        saveMyPageScrollTarget("support");  
         navigate('/ads/callcenter', { state: { storeBusinessNumber } });  // 목록 페이지로 이동
     };
     const handleSettings = () => {
+        saveMyPageScrollTarget("help");  
         navigate('/setting', { state: { userId } })
     }
-
+    // 토큰 구매 탭
     const movePurchaseToken = () => {
-        // 토큰 구매 탭
+        saveMyPageScrollTarget("token");  
         navigate("/myticket", { state: { tab: "token" } });
     };
-
+    // 결제 내역 탭
     const movePurchaseHistory = () => {
-        // 결제 내역 탭
+        saveMyPageScrollTarget("token");  
         navigate("/myticket", { state: { tab: "history" } });
     };
-
+    // 결제 내역 탭
     const moveMyUsageHistory = () => {
-        // 결제 내역 탭
+        saveMyPageScrollTarget("token");  
         navigate("/usage/history", { state: { tab: "history" } });
     };
 
     // const handleSettings = () => navigate("/settings");
-    const handleTerms = () => navigate("/ads/policy", { state: { type: "terms" } });
-    const handlePrivacy = () => navigate("/ads/policy", { state: { type: "privacy" } });
-    const handlePermission = () => navigate("/ads/policy", { state: { type: "permission" } });
+    const handleTerms = () => {saveMyPageScrollTarget("policy");  navigate("/ads/policy", { state: { type: "terms" } })};
+    const handlePrivacy = () => {saveMyPageScrollTarget("policy"); navigate("/ads/policy", { state: { type: "privacy" } })};
+    const handlePermission = () => {saveMyPageScrollTarget("policy"); navigate("/ads/policy", { state: { type: "permission" } })};
 
 
     const tokenPayment = [
@@ -238,8 +242,8 @@ const MyPage = ({ data }) => {
         { label: "환경설정", onClick: handleSettings },   // 필요 시
     ];
 
-    const Section = ({ title, items }) => (
-        <div className="pb-[16px]">
+    const Section = ({ title, items, id }) => (
+        <div className="pb-[16px]" id={id}>  
             {/* 섹션 제목 */}
             <div className="w-full text-t4 p-[16px] border-t">
                 {title}
@@ -491,10 +495,10 @@ const MyPage = ({ data }) => {
 
 
             <div className="w-full">
-                <Section title="토큰 결제" items={tokenPayment} />
-                <Section title="고객지원" items={supportItems} />
-                <Section title="서비스 이용약관/동의" items={termsItems} />
-                <Section title="도움말" items={helpItems} />
+                <Section title="토큰 결제" items={tokenPayment} id="token"/>
+                <Section title="고객지원" items={supportItems} id="support"/>
+                <Section title="서비스 이용약관/동의" items={termsItems} id="policy"/>
+                <Section title="도움말" items={helpItems} id="help"/>
             </div>
             {/* 버전 정보 */}
             <VersionInfo
