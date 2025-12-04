@@ -118,7 +118,7 @@ const PlaceholderB = forwardRef(function PlaceholderB(
       return (
         <div
           className={`
-            flex-1 text-b1 truncate
+            flex-1 min-w-0 text-b1 truncate
             ${isEmpty ? "text-text-disabled" : "text-text-subtle"}
           `}
         >
@@ -141,7 +141,7 @@ const PlaceholderB = forwardRef(function PlaceholderB(
         placeholder={placeholder}
         required={required}
         className="
-          flex-1 bg-transparent outline-none
+          flex-1 min-w-0 bg-transparent outline-none
           text-b1 text-text-default
           placeholder:text-text-disabled
         "
