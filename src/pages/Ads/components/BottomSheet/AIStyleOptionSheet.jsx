@@ -46,7 +46,7 @@ const AIStyleOptionSheet = ({
   headerSelectedPath,
 }) => {
   const { getImageList } = useImageListStore();
-  const { footerRef, bottomSpace } = useFixedLayout();
+  const { footerRef, bottomSpace } = useFixedLayout([isOpen]);
 
   // 매장 번호 기준으로 이미지 리스트 가져오기
   const storeBusinessNumber =
@@ -198,7 +198,9 @@ const AIStyleOptionSheet = ({
 
   // ── 이미지 선택 ─────────────────────────────────
   const handleSelectImage = (img) => {
-    setSelectedImage(img);
+    setSelectedImage((prev) =>
+      prev?.path === img.path ? null : img  // 같은 거 한 번 더 누르면 해제
+    );
   };
 
   const handleSave = () => {
@@ -269,18 +271,23 @@ const AIStyleOptionSheet = ({
         {/* 이미지 리스트 */}
         <div className="grid grid-cols-2 overflow-y-auto gap-[8px]">
           {filteredImages.map((img, idx) => (
-            <img
+            <div
               key={idx}
-              src={img.path}
-              alt={`스타일 이미지 ${idx + 1}`}
               onClick={() => handleSelectImage(img)}
-              className={
-                "rounded-[12px] w-full object-cover cursor-pointer border-2 transition " +
-                (selectedImage?.path === img.path
-                  ? "border-border-primary"
-                  : "border-transparent")
-              }
-            />
+              className={`relative rounded-[12px] w-full overflow-hidden border-[2px] transition ${
+                selectedImage?.path === img.path ? "border-border-primary" : "border-transparent"
+              }`}                
+            >
+              <img
+                src={img.path}
+                alt={`스타일 이미지 ${idx + 1}`}
+                className="w-full h-full rounded-[12px] object-cover cursor-pointer"
+              />
+              
+              {selectedImage && selectedImage.path !== img.path && (
+                <div className="absolute inset-0 bg-surface-white-dimmed_80 pointer-events-none" />
+              )}
+            </div>
           ))}
         </div>
       </div>
