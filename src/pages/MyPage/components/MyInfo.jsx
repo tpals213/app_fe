@@ -8,29 +8,36 @@ import left from "../../../assets/icons/Arrow/left.svg"
 import Placeholder from "../../../assets/components/Placeholder";
 import { FillButton, GrayButton, TwinColumn } from "../../../assets/components/ButtonGroup";
 import Popup from "../../../assets/components/PopupGroup";
+import { useToast } from "../../../assets/components/ToastGroup";
 
 
 const MyInfo = () => {
   const navigate = useNavigate();
   const { state } = useLocation();
+  const { showToast } = useToast(); 
   
   const info = state?.info || {};
   const roadName = state?.roadName || "";
-  const business_name = state?.business_name ?? "";
-
+  const data = state?.data || {};
 
   // const [phone, setPhone] = useState(info.phone?.trim() || "");
   // const [gender,] = useState(info.gender || "남");
+  // 초기 registerTag를 따로 state로 보관
+  const [initialTag, setInitialTag] = useState(
+    (info.register_tag ?? "").trim()
+  );
   const [registerTag, setRegisterTag] = useState(info.register_tag || "");
 
   // 추가: 로딩/토스트 상태
   const [loading, setLoading] = useState(false);
-  const [toastVisible, setToastVisible] = useState(false);
-  const [toastFade, setToastFade] = useState(false); // true면 서서히 사라짐
 
-  const { headerRef, headerSpace } = useFixedLayout();
+  const { headerRef, footerRef, headerSpace, bottomSpace } = useFixedLayout();
 
-  const isValid = registerTag.trim().length > 0;
+  // 🔹 값 유효 + 기존 값에서 변경되었을 때만 true
+  const trimmed = registerTag.trim();
+  const isChanged = trimmed !== initialTag;
+  const isValid = trimmed.length > 0 && isChanged;
+
   const [open, setOpen] = useState(false);
 
 
@@ -51,16 +58,15 @@ const MyInfo = () => {
       if (response?.data?.success) {
         // 로컬 저장 동기화
         const tag = (registerTag ?? "").trim();
+        // 저장 성공 시, 기준(initialTag)을 현재 값으로 업데이트
+        setInitialTag(tag);
         if (tag) localStorage.setItem("registerTag", tag);
         else localStorage.removeItem("registerTag");
 
-        // ✅ 성공 토스트(중앙) 표시 → 서서히 사라짐 → 네비게이트 취소(그대로 머무름)
-        setToastVisible(true);
-        setToastFade(false);
-        // 1초 후 페이드 아웃 시작
-        setTimeout(() => setToastFade(true), 1000);
-        // 1.7초 후 토스트 완전히 제거
-        setTimeout(() => setToastVisible(false), 1700);
+        showToast("수정되었습니다.", {
+          placement: "bottom",
+          bottomOffset: "88px",
+        });
       } else {
         alert(response?.data?.message || "저장에 실패했습니다.");
       }
@@ -81,9 +87,9 @@ const MyInfo = () => {
   };
 
   const infoRows = [
-    { label: "가게 이름", value: state.data.store_name || "" },
+    { label: "가게 이름", value: data.store_name || "" },
     { label: "가게 주소", value: roadName || "" },
-    { label: "대표자 이름", value: state.data.business_name || "" },
+    { label: "대표자 이름", value: data.business_name || "" },
   ];
 
   return (
@@ -101,9 +107,9 @@ const MyInfo = () => {
       </div>
 
       {/* 본문 */}
-      <div className="p-[16px]" style={{ paddingTop: headerSpace }}>
+      <div className="p-[16px]" style={{ paddingTop: headerSpace, paddingBottom: bottomSpace }}>
         
-        <div className="flex justify-between pb-[16px]">
+        <div className="flex justify-between py-[16px]">
           <h2 className="text-t2 text-text-subtle">기본 정보</h2>
           <button 
             onClick={() => setOpen(true)}
@@ -158,13 +164,13 @@ const MyInfo = () => {
             label="세부 업종/주요 판매 상품"
             maxLength={20}
             value={registerTag}
-            onChange={(e) => setRegisterTag(e.target.value)}
+            onChange={setRegisterTag}
           />
         </div>
 
-        <div>
+        <div ref={footerRef} className="fixed bottom-0 left-0 right-0 z-10">
           {isValid ? (
-            <FillButton onClick={handleSave}>다음</FillButton>
+            <FillButton onClick={handleSave}>수정</FillButton>
           ) : (
             <GrayButton disabled>수정</GrayButton>
           )}
@@ -181,18 +187,6 @@ const MyInfo = () => {
             </svg>
             <span className="text-sm text-gray-700">저장 중...</span>
           </div>
-        </div>
-      )}
-
-      {/* 성공 토스트(중앙) */}
-      {toastVisible && (
-        <div
-          className={`pointer-events-none absolute inset-0 flex items-center justify-center z-50 transition-opacity duration-700
-            ${toastFade ? "opacity-0" : "opacity-100"}`}
-        >
-          <p className="px-4 py-2 rounded-lg bg-black/75 text-white text-sm">
-            수정되었습니다
-          </p>
         </div>
       )}
     </div>

@@ -345,7 +345,7 @@ const MyPage = ({ data }) => {
         <div className=" bg-white px-3 pt-6 pb-2" style={{ paddingTop: headerSpace, paddingBottom: bottomSpace }}>
             {/* 매장 정보 */}
             <div className="border-b pb-[16px]">
-                <div className="flex justify-between">
+                <div className="flex justify-between pt-[16px]">
                     <div className="text-t2">{business_name}님</div>
                     <button className="underline text-b2 text-text-subtler" onClick={moveMyInfo}>내 정보 수정</button>
                 </div>

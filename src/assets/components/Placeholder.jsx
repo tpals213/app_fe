@@ -2,17 +2,14 @@
 import React, { useState } from "react";
 import "../../styles/colorSystem.css";
 
-// small 전용 X 아이콘
 import icon from "../icons/System/cancel.svg";
-
-// large 전용 아이콘
 import deleteIcon from "../icons/System/delete.svg";
 import warningIcon from "../icons/warning/info_red.svg";
 
 function ClearIcon({ onClick }) {
   return (
     <button type="button" onClick={onClick}>
-      <img src={icon} alt="cancel" />
+      <img src={icon} alt="cancel" className="w-[24px] h-[24px]" />
     </button>
   );
 }
@@ -24,18 +21,17 @@ export default function Placeholder({
   value: controlled,
   onChange,
   size = "default",            // "default" | "large"
-  showOverflowMessage = false, // ✅ 아래쪽 별도 안내 문구 사용 여부
-  overflowMessage,             // ✅ 커스텀 문구 (선택)
+  showOverflowMessage = false,
+  overflowMessage,
 }) {
   const [innerValue, setInnerValue] = useState("");
   const [focused, setFocused] = useState(false);
-  const [overflow, setOverflow] = useState(false); // ✅ 초과 입력 시도 여부
+  const [overflow, setOverflow] = useState(false);
 
   const value = controlled !== undefined ? controlled : innerValue;
   const length = value.length;
   const isLarge = size === "large";
 
-  // state 계산
   const state =
     !focused && !value
       ? "default"
@@ -47,11 +43,10 @@ export default function Placeholder({
       ? "after"
       : "default";
 
-  // small일 때만 내부 X
+  // small일 때만 내부 X (입력 중일 때만)
   const showClear =
-    !isLarge && value.length > 0 && (state === "while" || state === "after");
+    !isLarge && value.length > 0 && state === "while";
 
-  // border (초과 시도 있으면 danger)
   const borderClass =
     overflow
       ? "border-border-danger"
@@ -64,36 +59,29 @@ export default function Placeholder({
       ? "text-text-disabled"
       : "text-text-default";
 
-  const handleChange = (e) => {
-    const raw = e.target.value;
-    const isOverflow = raw.length > maxLength;   // ✅ maxLength 넘게 치려고 했는지
-    const next = raw.slice(0, maxLength);       // ✅ 실제 값은 잘라서 저장
-
+  // 🔹 공통으로 값 변경 처리 (내부/외부 모두)
+  const applyValue = (next, isOverflow = false) => {
     if (controlled === undefined) {
       setInnerValue(next);
     }
+    onChange?.(next);       // 부모는 그냥 문자열 받음
+    setOverflow(isOverflow);
+  };
 
-    onChange?.({
-      ...e,
-      target: { ...e.target, value: next },
-    });
+  const handleChange = (e) => {
+    const raw = e.target.value;
+    const isOverflow = raw.length > maxLength;
+    const next = raw.slice(0, maxLength);
 
-    setOverflow(isOverflow); // ✅ 여기서 상태 갱신
+    applyValue(next, isOverflow);
   };
 
   const handleClear = () => {
-    if (controlled === undefined) {
-      setInnerValue("");
-    }
-    onChange?.({
-      target: { value: "" },
-    });
-    setOverflow(false); // ✅ 초기화 시 경고도 리셋
+    applyValue("", false);   // 값 완전 초기화 + overflow 리셋
   };
 
   const InputComponent = isLarge ? "textarea" : "input";
 
-  // ✅ 아래 별도 경고 문구 사용 여부
   const shouldShowOverflowMessage =
     isLarge && showOverflowMessage && overflow;
 
@@ -105,7 +93,7 @@ export default function Placeholder({
       {/* 인풋 영역 */}
       <div
         className={`flex w-full rounded-[12px] bg-white border ${borderClass}
-        px-[16px] py-[12px]
+        px-[12px] py-[12px]
         ${isLarge ? "h-[328px]" : "items-center"}`}
       >
         <InputComponent
@@ -121,7 +109,7 @@ export default function Placeholder({
         {showClear && <ClearIcon onClick={handleClear} />}
       </div>
 
-      {/* 하단: large 는 전체 삭제/경고 토글 + 카운터, small 는 카운터만 */}
+      {/* 하단 영역 */}
       <div
         className={`
           flex items-center w-full
@@ -130,13 +118,11 @@ export default function Placeholder({
       >
         {isLarge && (
           overflow ? (
-            // ✅ maxLength 넘게 치려고 했을 때 경고 텍스트
             <span className="flex items-center gap-[4px] text-c2 text-text-danger">
               <img src={warningIcon} alt="경고" />
               <span>{maxLength}자 이내로 입력해주세요</span>
             </span>
           ) : (
-            // ✅ 그 외에는 전체 삭제 버튼
             <button
               type="button"
               onClick={handleClear}
@@ -153,9 +139,8 @@ export default function Placeholder({
         </div>
       </div>
 
-      {/* ✅ 옵션: large + showOverflowMessage 일 때만 아래 한 줄 더 */}
       {shouldShowOverflowMessage && (
-        <div className="mt-[4px] flex items-center gap-[4px] text-c2 text-text-dander">
+        <div className="mt-[4px] flex items-center gap-[4px] text-c2 text-text-danger">
           <img
             src={warningIcon}
             alt="warning"
