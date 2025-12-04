@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import { FiChevronRight } from "react-icons/fi";
+// import { FiChevronRight } from "react-icons/fi";
 import { postToApp, addAppMessageListener } from "../../bridges/appBridge";
 import Popup from "../../assets/components/PopupGroup";
 import { EmptyButton, TwinColumn } from "../../assets/components/ButtonGroup";
@@ -44,7 +44,7 @@ const MyPage = ({ data }) => {
     const loginIconSrc = loginIcons[login_provider];
 
     const [info, setInfo] = useState({})
-    const [records, setRecords] = useState([]);
+    const [, setRecords] = useState([]);
     const [ticketInfo, setTicketInfo] = useState([]);
     const [logoutOpen, setLogoutOpen] = useState(false);
     const [appVersion, setAppVersion] = useState("v0.00.00");
@@ -389,7 +389,7 @@ const MyPage = ({ data }) => {
                     <h2 className="text-t4 text-text-subtle pb-[16px]">내 이용권</h2>
                     <div className="flex flex-row bg-surface-light-subtle border-[1px] border-border-subtle rounded-xl py-4 px-6 justify-between items-center">
                         <div className="flex flex-row">
-                            <img src={coin} className="pr-2"/>
+                            <img src={coin} alt="" className="pr-2"/>
                             <p className="text-b1 text-text-subtle">현재 보유 토큰</p>
                         </div>
                         <div className="flex flex-row">
@@ -415,8 +415,9 @@ const MyPage = ({ data }) => {
                         <div
                             className="flex-1 cursor-pointer text-text-subtler text-c2"
                             onClick={() =>
-                                navigate("/myrecord", {
-                                    state: { title: "인스타그램", recordList: records, channelType: "instagram", tab, from },
+                                navigate("/mycalendar", {
+                                    // state: { title: "인스타그램", recordList: records, channelType: "instagram", tab, from },
+                                    state: { tab, from, initialChannelFilter: "인스타그램", },
                                 })
                             }
                         >
@@ -431,8 +432,8 @@ const MyPage = ({ data }) => {
                         <div
                             className="flex-1 cursor-pointer text-text-subtler text-c2"
                             onClick={() =>
-                                navigate("/myrecord", {
-                                    state: { title: "밴드", recordList: records, channelType: "band", tab, from },
+                                navigate("/mycalendar", {
+                                    state: { tab, from, initialChannelFilter: "밴드", },
                                 })
                             }
                         >
@@ -447,8 +448,8 @@ const MyPage = ({ data }) => {
                         <div
                             className="flex-1 cursor-pointer text-text-subtler text-c2"
                             onClick={() =>
-                                navigate("/myrecord", {
-                                    state: { title: "카카오톡", recordList: records, channelType: "kakao", tab, from },
+                                navigate("/mycalendar", {
+                                    state: { tab, from, initialChannelFilter: "카카오톡", },
                                 })
                             }
                         >
