@@ -24,9 +24,10 @@ const AdsHeader = ({ imageList, data, tokenAll }) => {
 
     const aiChannelMap = {
         1: "카카오톡",
-        2: "인스타그램 스토리",
-        3: "인스타그램 피드",
+        2: "인스타 스토리",
+        3: "인스타 게시물",
         4: "네이버 블로그",
+        6: "네이버 밴드"
     };
 
     const aiStyleMap = {
