@@ -1,7 +1,9 @@
+// src/assets/components/PlaceholderB.jsx
 import React, { useState, forwardRef } from "react";
 import "../../styles/colorSystem.css";
 import info_red from "../icons/warning/info_red.svg";
 import cancel from "../icons/System/cancel.svg";
+import Tooltip from "./Tooltip";
 
 const PlaceholderB = forwardRef(function PlaceholderB(
   {
@@ -169,33 +171,13 @@ const PlaceholderB = forwardRef(function PlaceholderB(
             >
               {labelIcon}
 
-              {/* 툴팁 고정 */}
+              {/* 툴팁: 공통 Tooltip 컴포넌트 사용 */}
               {labelTooltip && showLabelTooltip && (
-                <div className="absolute left-1/2 -translate-x-1/2 bottom-[calc(100%+4px)] flex flex-col items-center">
-                  {/* 말풍선 본체 */}
-                  <div
-                    className="
-                      text-center
-                      w-[268px]
-                      py-[4px] px-[8px]
-                      rounded-[8px]
-                      bg-[rgba(0,0,0,0.8)]
-                      text-text-inverse text-c3
-                      whitespace-pre-line
-                    "
-                  >
-                    {labelTooltip}
-                  </div>
-
-                  {/* 아래 삼각형(꼬리) */}
-                  <div
-                    className="
-                      w-0 h-0
-                      border-x-[7px] border-x-transparent
-                      border-t-[7px] border-t-[rgba(0,0,0,0.85)]
-                    "
-                  />
-                </div>
+                <Tooltip
+                  text={labelTooltip}
+                  selectable={false} // 예전처럼 아이콘으로만 열고/닫게
+                  positionClass="absolute left-1/2 -translate-x-1/2 bottom-[calc(100%+4px)]"
+                />
               )}
             </button>
           )}
@@ -230,7 +212,7 @@ const PlaceholderB = forwardRef(function PlaceholderB(
           </div>
         )}
 
-        {/* ✅ clear 모드: 값 있을 때만, 무조건 cancel 아이콘 사용 */}
+        {/* clear 모드: 값 있을 때만, 무조건 cancel 아이콘 사용 */}
         {showClearIcon && (
           <button
             type="button"

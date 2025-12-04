@@ -36,6 +36,7 @@ const Tooltip = ({
         className={`
           text-center
           py-[4px] px-[8px]
+          max-w-[256px] w-max
           rounded-[8px]
           bg-surface-dark-absolute-dimmed_80
           text-text-inverse text-c3
