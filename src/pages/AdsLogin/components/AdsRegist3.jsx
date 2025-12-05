@@ -137,7 +137,7 @@ const AdsRegistStep3 = ({ onNext }) => {
                         enc_key: enc.enc_key,
                         enc_algo_cd: enc.enc_algo_cd,
                         enc_iv: enc.enc_iv,
-                        user_id : Number(localStorage.getItem("user_id"))
+                        user_id: Number(localStorage.getItem("user_id"))
                     },
                     { headers: { "Content-Type": "application/json" }, withCredentials: true }
                 );
@@ -194,7 +194,7 @@ const AdsRegistStep3 = ({ onNext }) => {
                 <SectionTitle
                     title={"위즈마켓 회원가입하기"}
                     subTitle={
-                        "wizMarket을 이용하기 위해서는 \n본인인증 혹은 매장의 사업자 인증이 필요해요."
+                        "wizMarket을 이용하기 위해서는 본인인증 혹은 매장의 사업자 인증이 필요해요."
                     }
                     className={"pb-[40px]"}
                 />

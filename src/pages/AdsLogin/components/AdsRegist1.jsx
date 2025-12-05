@@ -65,7 +65,7 @@ const AdsRegistStep1 = ({ isOK, onNext, session, isAuthed, loading, error }) => 
         <div className="p-[16px]">
             <SectionTitle
                 title={"위즈마켓 회원가입하기"}
-                subTitle={"서비스 이용에 사용할 소셜 계정을 선택해주세요."}
+                subTitle={"서비스 이용에 사용할 소셜 계정을 선택해 주세요."}
             />
 
             {/* SNS 로그인 버튼들 */}

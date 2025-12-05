@@ -146,7 +146,7 @@ const AdsRegistSelf4 = ({
             >
                 <SectionTitle
                     title={"매장 정보 검색"}
-                    subTitle={"wizMarket을 이용하기 위해서는 \n 매장정보가 필요해요"}
+                    subTitle={"wizMarket을 이용하기 위해서는 매장 정보가 필요해요."}
                     className={"pb-[40px]"}
                 />
 
@@ -217,8 +217,7 @@ const AdsRegistSelf4 = ({
                         <div className="pt-[16px] text-c2 text-text-danger flex gap-[4px]">
                             <img src={info_red} alt="경고" className="w-[16px] h-[17px]" />
                             <p>
-                                본인과 관계 없는 사업장을 등록하는 경우 이용 제한과 법적 제재를 받을 수
-                                있어요.
+                                본인과 관계 없는 사업장을 등록하는 경우 이용 제한과 법적 제재를 받을 수 있습니다.
                             </p>
                         </div>
                     </div>

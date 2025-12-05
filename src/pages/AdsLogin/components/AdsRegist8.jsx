@@ -23,9 +23,12 @@ const AdsRegistStep9 = ({ goToMain, shop }) => {
                 style={{ paddingBottom: bottomSpace }}
             >
                 <img src={finish} alt="회원가입 아이콘" />
-                <h2 className="text-t2 text-text-default text-center pt-[24px] pb-[48px]">
-                    매장 정보가 등록되었어요
+                <h2 className="text-t2 text-text-default text-center pt-[24px]">
+                    환영합니다! 매장 정보가 등록되었어요
                 </h2>
+                <p className="text-b1 text-text-subtler text-center pt-[8px] pb-[48px]">
+                    토큰 구매 후 다양한 마케팅을 시작해 보세요.
+                </p>
 
                 <div className="px-[10px]">
                     <div className="pb-[12px]">

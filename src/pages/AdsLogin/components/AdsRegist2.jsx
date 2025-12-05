@@ -14,7 +14,7 @@ const AdsRegistStep2 = ({ setIsNextEnabled, onNext }) => {
     const terms = [
         { id: "tos", label: "(필수) 서비스 이용약관 동의", required: true, showDetail: true },
         { id: "privacy", label: "(필수) 개인정보 수집 및 이용 동의", required: true, showDetail: true },
-        { id: "age", label: "(필수) 만 18세 이상입니다.", required: true, showDetail: false },
+        { id: "age", label: "(필수) 만 18세 이상입니다", required: true, showDetail: false },
         { id: "marketing", label: "(선택) 마케팅 정보 수신 동의", required: false, showDetail: false },
     ];
 
@@ -91,7 +91,7 @@ const AdsRegistStep2 = ({ setIsNextEnabled, onNext }) => {
             <div className="p-[16px]">
                 <SectionTitle
                     title={"위즈마켓 회원가입하기"}
-                    subTitle={"회원가입을 위하여 아래 필수 약관에 동의해주세요."}
+                    subTitle={"회원가입을 위해 아래 필수 약관에 동의해 주세요."}
                     className={"pb-[40px]"}
                 />
 

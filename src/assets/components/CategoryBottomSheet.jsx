@@ -23,9 +23,9 @@ const CategoryBottomSheet = ({
     const [activeSheet, setActiveSheet] = useState(null);
 
     // 시트 안에서만 사용하는 임시 선택값 (저장 전까지 부모에 반영 X)
-    const [draftMain, setDraftMain] = useState(mainCategory || "0");
-    const [draftSub, setDraftSub] = useState(subCategory || "0");
-    const [draftDetail, setDraftDetail] = useState(detailCategory || "0");
+    const [draftMain, setDraftMain] = useState("0");
+    const [draftSub, setDraftSub] = useState("0");
+    const [draftDetail, setDraftDetail] = useState("0");
 
     const reference = 3;
 
@@ -53,6 +53,10 @@ const CategoryBottomSheet = ({
         );
         return found ? found.biz_detail_category_name : "";
     }, [detailCategory, detailCategories]);
+
+
+    const hasMain = !!mainLabel;
+    const hasSub = !!subLabel;
 
     // ===== 옵션 리스트 (CategorySelect 로직 그대로, '전체'는 제거) =====
     const mainOptions = mainCategories.map((cat) => ({
@@ -90,22 +94,30 @@ const CategoryBottomSheet = ({
 
     // ===== 시트 열 때 부모 값으로 draft 초기화 =====
     const openMainSheet = () => {
-        setDraftMain(mainCategory || "0");
+        setDraftMain(
+            mainCategory && mainCategory !== "0" ? mainCategory : null
+        );
         setActiveSheet("main");
     };
 
     const openSubSheet = () => {
-        if (!mainCategory || mainCategory === "0") return; // 대분류 선택 안 됐으면 막기
-        setDraftSub(subCategory || "0");
+        if (!hasMain) return;
+
+        setDraftSub(
+            subCategory && subCategory !== "0" ? subCategory : null
+        );
         setActiveSheet("sub");
     };
 
     const openDetailSheet = () => {
-        if (!subCategory || subCategory === "0") return;
-        setDraftDetail(detailCategory || "0");
+        if (!hasMain) return;
+        if (!hasSub) return;
+
+        setDraftDetail(
+            detailCategory && detailCategory !== "0" ? detailCategory : null
+        );
         setActiveSheet("detail");
     };
-
     // ===== 닫기 / 저장 처리 =====
     const closeSheet = () => {
         // 값 반영 없이 그냥 닫기
@@ -185,7 +197,7 @@ const CategoryBottomSheet = ({
                     value={subLabel}
                     rightIconMode="static"
                     rightIcon={<img src={down} alt="중분류 선택" />}
-                    onClick={openSubSheet}
+                    onClick={hasMain ? openSubSheet : undefined}
                 />
 
                 <PlaceholderB
@@ -194,7 +206,7 @@ const CategoryBottomSheet = ({
                     value={detailLabel}
                     rightIconMode="static"
                     rightIcon={<img src={down} alt="소분류 선택" />}
-                    onClick={openDetailSheet}
+                    onClick={hasMain && hasSub ? openDetailSheet : undefined}
                 />
             </div>
 

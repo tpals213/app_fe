@@ -23,12 +23,12 @@ const slides = [
     {
         img: registIcon2,
         title: "반응이 터지는 이미지 찾기!",
-        lines: ["생성된 이미지를 \n AI가 SNS 반응을 분석해줘요."],
+        lines: [" AI가 생성된 이미지에 대한 \n SNS 반응을 분석해 줘요."],
     },
     {
         img: registIcon3,
-        title: "예약만 해두면 자동 업로드!",
-        lines: ["매일, 매주, 매월 \n 원하는 일정에 맞춰 알아서 척척!"],
+        title: "예약 알림이면 OK!",
+        lines: ["매일, 매주, 매월 잊지 않고 \n 꾸준히 마케팅할 수 있게 도와줘요."],
     },
     {
         img: registIcon4,

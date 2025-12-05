@@ -24,7 +24,7 @@ const AdsRegistSelf5 = ({
             <div className="flex-1 flex flex-col px-[16px] pt-[16px]">
                 <SectionTitle
                     title="매장 정보 등록"
-                    subTitle="내 가게 정보를 선택해주세요."
+                    subTitle="내 가게 정보를 선택해 주세요."
                     className="pb-[40px]"
                 />
 
@@ -74,7 +74,7 @@ const AdsRegistSelf5 = ({
                     <div className="text-c2 text-text-danger flex gap-[4px] pt-[16px]">
                         <img src={info_red} alt="경고" className="w-[16px] h-[17px]" />
                         <p>
-                            본인과 관계 없는 사업장을 등록하는 경우 이용 제한과 법적 제재를 받을 수 있어요.
+                            본인과 관계 없는 사업장을 등록하는 경우 이용 제한과 법적 제재를 받을 수 있습니다.
                         </p>
                     </div>
 

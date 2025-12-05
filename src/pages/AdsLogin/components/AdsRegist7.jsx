@@ -102,7 +102,7 @@ const AdsRegistSelf7 = ({ setStoreBusinessNumber, seed, goToStep, setStep8Shop, 
             >
                 <SectionTitle
                     title={"매장 정보 등록"}
-                    subTitle={"일치하는 매장 정보가 없어요. \n 나의 가게 정보를 등록해주세요."}
+                    subTitle={"일치하는 매장 정보가 없어요. \n 나의 가게 정보를 등록해 주세요"}
                     className={"pb-[40px]"}
                 />
 
@@ -173,7 +173,7 @@ const AdsRegistSelf7 = ({ setStoreBusinessNumber, seed, goToStep, setStep8Shop, 
                 <div className="mt-auto text-c2 text-text-danger flex gap-[4px]">
                     <img src={info_red} alt="경고" className="w-[16px] h-[17px]" />
                     <p >
-                        본인과 관계 없는 사업장을 등록하는 경우 이용 제한과 법적 제재를 받을 수 있어요.
+                        본인과 관계 없는 사업장을 등록하는 경우 이용 제한과 법적 제재를 받을 수 있습니다.
                     </p>
                 </div>
             </div>

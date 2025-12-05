@@ -144,7 +144,7 @@ const AdsRegistSelf6 = ({
             >
                 <SectionTitle
                     title={"매장 정보 등록"}
-                    subTitle={"추가 정보를 입력해주세요."}
+                    subTitle={"추가 정보를 입력해 주세요."}
                     className={"pb-[40px]"}
                 />
 
@@ -200,8 +200,8 @@ const AdsRegistSelf6 = ({
 
                 <div className="mt-auto text-c2 text-text-danger flex gap-[4px]">
                     <img src={info_red} alt="경고" className="w-[16px] h-[17px]" />
-                    <p >
-                        본인과 관계 없는 사업장을 등록하는 경우 이용 제한과 법적 제재를 받을 수 있어요.
+                    <p>
+                        본인과 관계 없는 사업장을 등록하는 경우 이용 제한과 법적 제재를 받을 수 있습니다.
                     </p>
                 </div>
             </div>
