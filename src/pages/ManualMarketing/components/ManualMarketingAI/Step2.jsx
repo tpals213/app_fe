@@ -16,7 +16,7 @@ import ChannelOptionSheetWithImage from "../../../Ads/components/BottomSheet/Cha
 import TitleSelectSheet from "../../../Ads/components/BottomSheet/TitleSelectSheet";
 import AIStyleOptionSheet from "../../../Ads/components/BottomSheet/AIStyleOptionSheet";
 import useImageListStore from "../../../../stores/imageList"; // 🔹 추가
-import { useToast } from "../../../../assets/components/ToastGroup";
+import { useToast } from "../../../../hooks/useToast";
 
 // 로컬스토리지 기준으로만 aiTitle 사용
 const THEME_OPTIONS = ["매장홍보", "상품소개", "이벤트"];

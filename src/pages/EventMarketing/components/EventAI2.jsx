@@ -16,7 +16,7 @@ import ChannelOptionSheetWithImage from "../../Ads/components/BottomSheet/Channe
 import EventTitleSheet from "../../Ads/components/BottomSheet/EventTitleSheet";
 import AIStyleOptionSheet from "../../Ads/components/BottomSheet/AIStyleOptionSheet";
 import useImageListStore from "../../../stores/imageList";
-import { useToast } from "../../../assets/components/ToastGroup";
+import { useToast } from "../../../hooks/useToast";
 
 // -------------------------------
 // 상수 & 헬퍼 (컴포넌트 밖)

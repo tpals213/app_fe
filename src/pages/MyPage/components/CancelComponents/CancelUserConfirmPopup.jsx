@@ -1,41 +1,35 @@
 // src/pages/MyPage/components/CancelUserConfirmPopup.jsx
 import React from "react";
+import { useNavigate } from "react-router-dom";
+import Popup from "../../../../assets/components/PopupGroup";
 
 const CancelUserConfirmPopup = ({ open, onConfirm, onCancel }) => {
-  if (!open) return null;
+  const navigate = useNavigate();
+  
+  const handleCancel = () => {
+    navigate("/ads/main", { state: { tab: "mypage" } });
+  }
 
   return (
-    <div onClick={onCancel} className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-      <div className="w-[320px] max-w-[calc(100%-40px)] rounded-[24px] bg-surface-default px-[30px] pt-[20px] pb-[16px] shadow-lg bg-white">
-        <h2 className="text-t3 text-text-default mb-[8px]">
-          정말로 탈퇴하시겠어요?
-        </h2>
-        <p className="text-b2 text-text-subtler mb-[20px]">
-          회원 탈퇴 시 계정 정보 및 보유 중인 토큰이
-          삭제되어 복구가 불가능합니다.
-        </p>
+    <Popup
+      isOpen={open}
+      onClose={onCancel}
+      title="회원 탈퇴"
+      subtitle={
+        `회원 탈퇴 시 계정 정보 및 보유 중인 토큰이 삭제되어 복구할 수 없습니다.
 
-        <div className="space-y-[8px]">
-          {/* 탈퇴 버튼 (연한 빨간 배경 + 빨간 텍스트) */}
-          <button
-            type="button"
-            onClick={onConfirm}
-            className="w-full h-[48px] rounded-xl bg-[#FAEAEA] text-b1 text-text-danger"
-          >
-            탈퇴
-          </button>
-
-          {/* 계속 사용 버튼 (보라색 라인) */}
-          <button
-            type="button"
-            onClick={onCancel}
-            className="w-full h-[48px] rounded-xl border border-btn-secondary-border bg-surface-default text-b1 text-text-primary"
-          >
-            계속 사용
-          </button>
-        </div>
-      </div>
-    </div>
+        정말로 탈퇴하시겠어요?`
+      }
+      buttonVariant="columm"
+      buttonProps={{
+        topText: "탈퇴",
+        bottomText: "계속 사용",
+        onTop: onConfirm,
+        onBottom: handleCancel,
+        topType: "alert",
+        bottomType: "border",
+      }}
+    />
   );
 };
 

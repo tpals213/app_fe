@@ -451,7 +451,7 @@ const ManualMarketingCameraResult = () => {
                         setSharePending(false);
 
                         const ok = msg?.payload?.success === true;
-                        const errorCode = msg?.payload?.error_code;
+                        // const errorCode = msg?.payload?.error_code;
 
                         if (!ok) {
                             // 인스타 쪽은 조용히 무시 (result 화면 유지)

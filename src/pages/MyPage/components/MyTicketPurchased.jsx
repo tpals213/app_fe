@@ -70,7 +70,7 @@ const MyTicketPurchased = () => {
           </div>
 
           <div className="flex items-start gap-[6px]">
-            <img src={gallery} alt="image" className="w-[20px] h-[20px] shrink-0" />
+            <img src={gallery} alt="gallery" className="w-[20px] h-[20px] shrink-0" />
             <p>20여 종의 디자인 템플릿을 제공해요</p>
           </div>
 

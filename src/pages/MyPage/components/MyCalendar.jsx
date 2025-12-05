@@ -25,6 +25,7 @@ import Popup from "../../../assets/components/PopupGroup";
 import { FillButton, Button } from "../../../assets/components/ButtonGroup";
 import TokenPopup from "../../Ads/components/detailComponents/TokenPopup";
 import { postToApp } from "../../../bridges/appBridge";
+import useInitAppDataStore from "../../../stores/initAppData";
 import "dayjs/locale/ko";
 dayjs.locale("ko");
 dayjs.extend(isSameOrBefore);
@@ -145,10 +146,17 @@ const MyCalendar = () => {
   const navigate = useNavigate();
   const userId = localStorage.getItem("user_id");
   const location = useLocation();
-  const storeBusinessNumber = location.state?.store_business_number;
+  // const storeBusinessNumber = location.state?.store_business_number;
   const tab = location.state?.tab;
-  const appData = location.state?.data;
+  // const appData = location.state?.data;
   const initialChannelFilter = location.state?.initialChannelFilter;
+
+  // initAppDataStore에서 초기 스냅샷 가져오기
+  const { getInitAppData } = useInitAppDataStore();
+  const initAppData = getInitAppData(Number(userId));
+  const navAppData = location.state?.data;
+  const appData = initAppData || navAppData || null;
+  const storeBusinessNumber = location.state?.store_business_number || appData?.store_business_number || localStorage.getItem("store_business_number");
 
   const [channelFilter, setChannelFilter] = useState("all");
   const { headerRef, headerSpace } = useFixedLayout();

@@ -8,6 +8,7 @@ import { toCanvas } from "html-to-image";
 // import Saved from "../../../../assets/image/icon/download_reverse.png"
 import Save from "../../../../assets/icons/System/download_inversed.svg"
 import Saved from "../../../../assets/icons/System/download_inversed.svg"
+import { useToast } from "../../../../hooks/useToast";
 
 
 // title, useOption 값에 따라 폴더명을 변환하는 매핑 객체

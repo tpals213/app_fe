@@ -8,7 +8,7 @@ import { HeaderIconL } from "../../assets/components/HeaderGroup";
 import { useFixedLayout } from "../../hooks/useFixedLayout";
 import { TwinColumn } from "../../assets/components/ButtonGroup"
 import Popup from "../../assets/components/PopupGroup";
-import { useToast } from "../../assets/components/ToastGroup";
+import { useToast } from "../../hooks/useToast";
 
 const API = process.env.REACT_APP_FASTAPI_ADS_URL;
 
@@ -46,33 +46,29 @@ const Setting = () => {
     const location = useLocation();
     const userId = location.state.userId;
 
-    // ✅ 로컬 UI 상태
-    const [marketingOptIn, setMarketingOptIn] = useState(false);
-    const [autoLogin, setAutoLogin] = useState(false);
+    // 페이지 진입 시 설정 조회
+    const [marketingOptIn, setMarketingOptIn] = useState(null);
+    const [autoLogin, setAutoLogin] = useState(null);
 
-    // ✅ 거부 팝업 상태
+    // 거부 팝업 상태
     const [rejectModalOpen, setRejectModalOpen] = useState(false);
 
-    // 페이지 진입 시 마케팅 수신 여부 조회
     useEffect(() => {
         const fetchMarketingOpt = async () => {
             if (!userId) return;
-
             try {
                 const res = await axios.get(`${API}/push/get/marketing`, {
                     params: { user_id: userId },
                 });
-
                 const { marketing_opt, auto_login_status } = res.data || {};
-
                 setMarketingOptIn(marketing_opt === 1);
-                setAutoLogin(auto_login_status === "active")
+                setAutoLogin(auto_login_status === "active");
             } catch (e) {
                 console.error(e);
-                // 실패해도 기본 false 유지
+                setMarketingOptIn(false);
+                setAutoLogin(false);
             }
         };
-
         fetchMarketingOpt();
     }, [userId]);
 
@@ -157,12 +153,13 @@ const Setting = () => {
                 auto_login: newValue ? 1 : 0,
             });
 
-            showToast(
-                newValue
-                    ? "자동 로그인이 활성화되었습니다."
-                    : "자동 로그인이 비활성화되었습니다.",
-                { placement: "bottom", bottomOffset: "8px" }
-            );
+            // 자동 로그인 ON일 땐 토스트 안 띄움
+            if (!newValue) {
+                showToast(
+                    "자동 로그인 설정을 해제했습니다.",
+                    { placement: "bottom", bottomOffset: "8px" }
+                );
+            }
         } catch (e) {
             console.error(e);
             setAutoLogin(!newValue); // 롤백
@@ -193,25 +190,25 @@ const Setting = () => {
             >
                 {/* 마케팅 정보 수신 설정 */}
                 <div className="flex items-center justify-between">
-                    <span className="text-b1 text-text-default">
-                        마케팅 정보 수신 설정
-                    </span>
-                    <Toggle checked={marketingOptIn} onChange={handleToggleMarketing} />
+                    <span className="text-b1 text-text-default">마케팅 정보 수신 설정</span>
+                    {marketingOptIn !== null && (
+                        <Toggle checked={marketingOptIn} onChange={handleToggleMarketing} />
+                    )}
                 </div>
 
                 {/* 자동 로그인 설정 */}
                 <div className="flex items-center justify-between">
                     <span className="text-b1 text-text-default">자동 로그인 설정</span>
-                    <Toggle
-                        checked={autoLogin}
-                        onChange={handleToggleAutoLogin}
-                    />
+                    {autoLogin !== null && (
+                        <Toggle checked={autoLogin} onChange={handleToggleAutoLogin} />
+                    )}
                 </div>
             </div>
 
             {/* 마케팅 수신 거부 팝업 */}
             <Popup
                 isOpen={rejectModalOpen}
+                onClose={handleCancelReject}
                 title="마케팅 정보 수신 거부"
                 subtitle={
                     `할인 혜택, 이벤트 소식, 맞춤 추천 등 유용한 정보를 안내받지 못할 수 있어요.

@@ -8,7 +8,7 @@ import left from "../../../assets/icons/Arrow/left.svg"
 import Placeholder from "../../../assets/components/Placeholder";
 import { FillButton, GrayButton, TwinColumn } from "../../../assets/components/ButtonGroup";
 import Popup from "../../../assets/components/PopupGroup";
-import { useToast } from "../../../assets/components/ToastGroup";
+import { useToast } from "../../../hooks/useToast";
 
 
 const MyInfo = () => {

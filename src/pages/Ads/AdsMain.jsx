@@ -11,6 +11,7 @@ import Main from "../../assets/image/main/main.png";
 import useImageListStore from '../../stores/imageList';
 import useMainAppDataStore from '../../stores/mainAppData';
 import { useRecordsStore } from '../../stores/useReordsStore';
+import useInitAppDataStore from '../../stores/initAppData';
 // 🔥 sendTextZoom 제거
 
 const AdsMain = () => {
@@ -31,6 +32,7 @@ const AdsMain = () => {
     const { setImageList, getImageList } = useImageListStore();
     const today = useMemo(() => format(new Date(), 'yyyy-MM-dd'), []);
     const { setAppData: setAppDataZustand, getAppData } = useMainAppDataStore();
+    const { setInitAppDataOnce } = useInitAppDataStore();
 
     // 기록
     const setRecordsZ = useRecordsStore((s) => s.setRecords);
@@ -78,6 +80,7 @@ const AdsMain = () => {
                     null,
                     { params: { store_business_number: storeBusinessNumber } }
                 );
+                setInitAppDataOnce(response.data.user_id, response.data); // user_id 기준으로 zustand 저장
                 const { all_image_list, insta_info, ...appData } = response.data;
 
                 setImageList(storeBusinessNumber, all_image_list);
@@ -112,7 +115,7 @@ const AdsMain = () => {
         };
 
         if (storeBusinessNumber) fetchInitialData();
-    }, [storeBusinessNumber, today, getAppData, getImageList, setAppDataZustand, setImageList]);
+    }, [storeBusinessNumber, today, getAppData, getImageList, setAppDataZustand, setImageList, setInitAppDataOnce]);
 
     useEffect(() => {
         const user_id = localStorage.getItem("user_id");

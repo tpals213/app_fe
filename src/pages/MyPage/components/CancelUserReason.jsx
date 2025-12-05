@@ -21,9 +21,22 @@ const REASONS = [
     { id: "custom", label: "직접 입력" },           // 텍스트필드 필요
 ];
 
+// textarea placeholder
+const getPlaceholderById = (id) => {
+    switch (id) {
+        case "error":
+            return "(필수)발견하신 오류를 작성해 주세요";
+        case "custom":
+            return "(필수)탈퇴 사유를 작성해 주세요";
+        default:
+            return "";
+    }
+};
+
+
 const CancelUserReason = () => {
     const navigate = useNavigate();
-    const { headerRef, headerSpace } = useFixedLayout();
+    const { headerRef, footerRef, headerSpace, bottomSpace } = useFixedLayout();
 
     const [selectedId, setSelectedId] = useState(null);
     const [reasonDetail, setReasonDetail] = useState(""); // ✅ 상세 사유는 하나로 관리
@@ -101,7 +114,7 @@ const CancelUserReason = () => {
                 resetClientSessionForRegister();
 
                 alert("탈퇴가 완료되었습니다. 모든 기기에서 로그아웃됩니다.");
-                navigate("/ads/register?step=0", { replace: true });
+                navigate("/cancel/complete", { replace: true });
             } else {
                 const msg =
                     response?.data?.message ||
@@ -160,16 +173,17 @@ const CancelUserReason = () => {
             </div>
 
             <div
-                className="px-[16px]"
-                style={{ paddingTop: headerSpace }}
+                className="flex-1 overflow-y-auto px-[16px]"
+                style={{ paddingTop: headerSpace, paddingBottom: bottomSpace }}
             >
                 <SectionTitle
+                    className="pt-[16px]"
                     title="탈퇴 사유를 알려주세요"
                     subTitle={"더 좋은 서비스가 되기 위해 회원님의 의견을 참고할게요."}
                 />
 
                 {/* 사유 리스트 */}
-                <section className="pt-[40px] flex-1 space-y-[12px]">
+                <section className="pt-[40px] pb-[16px] flex-1 space-y-[12px]">
                     {REASONS.map((reason) => {
                         const selected = selectedId === reason.id;
                         const showTextField =
@@ -192,7 +206,7 @@ const CancelUserReason = () => {
                                         <ClearTextArea
                                             maxLength={100}
                                             rows={5}
-                                            placeholder="탈퇴 사유를 자유롭게 입력해주세요"
+                                            placeholder={getPlaceholderById(reason.id)}
                                             value={reasonDetail}
                                             onChange={(e) => setReasonDetail(e.target.value)}
                                             showClearWhen={() => false}
@@ -202,19 +216,25 @@ const CancelUserReason = () => {
                                         <div className="flex items-center justify-between pt-[8px]">
                                             <button
                                                 type="button"
-                                                className="inline-flex items-center gap-1 whitespace-nowrap disabled:opacity-50"
+                                                className="inline-flex items-center gap-[2px] whitespace-nowrap"
                                                 onClick={() => setReasonDetail("")}
                                                 disabled={!reasonDetail}
                                             >
-                                                <img src={trash} alt="삭제" />
-                                                <span className="text-b2 text-text-danger">
+                                                <img
+                                                    src={trash}
+                                                    alt="삭제"
+                                                    className="h-[20px] w-[20px]"
+                                                />
+                                                <span className="text-c2 text-text-danger leading-[20px]">
                                                     전체 삭제
                                                 </span>
                                             </button>
-                                            <div className="text-b2 text-text-subtler">
+
+                                            <div className="text-c2 text-text-subtler">
                                                 {reasonDetail.length} / 100자 이내
                                             </div>
                                         </div>
+
                                     </div>
                                 )}
                             </React.Fragment>
@@ -224,7 +244,10 @@ const CancelUserReason = () => {
             </div>
 
             {/* 하단 제출 버튼 */}
-            <section className="fixed bottom-0 left-0 right-0 px-[16px] pb-[16px] bg-surface-default">
+            <section
+                ref={footerRef}
+                className="fixed bottom-0 left-0 right-0 bg-surface-default"
+            >
                 <SingleButton
                     onClick={() => {
                         if (!canSubmit || isDeleting) return;

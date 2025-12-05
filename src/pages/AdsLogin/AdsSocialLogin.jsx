@@ -7,7 +7,6 @@ import google from "../../assets/image/login/google_icon.svg";
 import apple from "../../assets/image/login/apple_icon.svg";
 import test from "../../assets/image/login/test_icon.svg"
 import { postToApp } from "../../bridges/appBridge";
-import AuthDebugPanelInline from "./components/detailComponents/AuthDebugPanelInline";
 import SectionTitle from "../../assets/components/TitleGroup";
 import { HeaderIconL } from "../../assets/components/HeaderGroup";
 import back from "../../assets/icons/Arrow/left.svg"
@@ -16,7 +15,7 @@ import Tooltip from "../../assets/components/Tooltip";
 
 const API = process.env.REACT_APP_FASTAPI_ADS_URL;
 
-const AdsSocialLogin = ({ session, isAuthed, loading, error }) => {
+const AdsSocialLogin = ({ isAuthed }) => {
     const navigate = useNavigate();
     const location = useLocation();
     const jumpedRef = useRef(false);
@@ -202,7 +201,6 @@ const AdsSocialLogin = ({ session, isAuthed, loading, error }) => {
                     </div>
                 </button>
             </div>
-            <AuthDebugPanelInline session={session} isAuthed={isAuthed} loading={loading} error={error} />
         </div>
     );
 };
