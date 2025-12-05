@@ -5,8 +5,8 @@ import { useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
 
 import { sendToApp, addAppMessageListener } from "../../../bridges/appBridge";
-import useAuth from "../../../hooks/Regist/useAuth";
-import AuthDebugPanelInline from "../../AdsLogin/components/detailComponents/AuthDebugPanelInline";
+// import useAuth from "../../../hooks/Regist/useAuth";
+// import AuthDebugPanelInline from "../../AdsLogin/components/detailComponents/AuthDebugPanelInline";
 import check from "../../../assets/icons/Select/check_checked.svg";
 import { HeaderIconL } from "../../../assets/components/HeaderGroup";
 import close from "../../../assets/icons/System/close.svg";
@@ -56,7 +56,7 @@ const MyTicketNonTab = () => {
   const [, setAppMsg] = useState(null);
   const [, setStateMsg] = useState(null);
 
-  const { session, isAuthed, loading, error } = useAuth();
+  // const { session, isAuthed, loading, error } = useAuth();
 
   // 서버로 보낼 마지막 결제 payload
   const lastPurchasePayloadRef = useRef(null);
@@ -188,7 +188,7 @@ const MyTicketNonTab = () => {
     });
 
     return () => off?.();
-  }, []);
+  }, [navigate, origin]);
 
 
 
@@ -364,14 +364,14 @@ const MyTicketNonTab = () => {
               <TokenBizInfoPage />
             </div>
 
-            <div className="mt-6">
+            {/* <div className="mt-6">
               <AuthDebugPanelInline
                 session={session}
                 isAuthed={isAuthed}
                 loading={loading}
                 error={error}
               />
-            </div>
+            </div> */}
           </main>
 
         </>

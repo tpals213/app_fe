@@ -5,7 +5,7 @@ import google from "../../../assets/image/login/google_icon.svg";
 import apple from "../../../assets/image/login/apple_icon.svg";
 import test from "../../../assets/image/login/test_icon.svg"
 import { postToApp } from "../../../bridges/appBridge";
-import AuthDebugPanelInline from "./detailComponents/AuthDebugPanelInline";
+// import AuthDebugPanelInline from "./detailComponents/AuthDebugPanelInline";
 import SectionTitle from "../../../assets/components/TitleGroup";
 
 
@@ -133,7 +133,7 @@ const AdsRegistStep1 = ({ isOK, onNext, session, isAuthed, loading, error }) => 
                     </div>
                 </button>
             </div>
-            <AuthDebugPanelInline session={session} isAuthed={isAuthed} loading={loading} error={error} />
+            {/* <AuthDebugPanelInline session={session} isAuthed={isAuthed} loading={loading} error={error} /> */}
         </div>
     );
 };
