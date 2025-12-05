@@ -1,5 +1,5 @@
 // src/assets/components/PlaceholderB.jsx
-import React, { useState, forwardRef } from "react";
+import React, { useState, forwardRef  } from "react";
 import "../../styles/colorSystem.css";
 import info_red from "../icons/warning/info_red.svg";
 import cancel from "../icons/System/cancel.svg";
@@ -47,6 +47,17 @@ const PlaceholderB = forwardRef(function PlaceholderB(
   const length = safeValue.length;
   const isEmpty = safeValue === "";
 
+  const state =
+    !focused && isEmpty
+      ? "default"
+      : focused && isEmpty
+      ? "before"
+      : focused && !isEmpty
+      ? "while"
+      : !focused && !isEmpty
+      ? "after"
+      : "default";
+
   const rawValidation = validation ? validation(safeValue) || {} : {};
   const { status = "default", message = "" } = rawValidation;
 
@@ -60,9 +71,10 @@ const PlaceholderB = forwardRef(function PlaceholderB(
   const isClick = mode === "click";
 
   /** 스타일 계산 */
-  const borderClass = focused
-    ? "border-border-primary"
-    : "border-border-default";
+  const borderClass =
+    state === "before" || state === "while"
+      ? "border-border-primary"
+      : "border-border-default";
 
   const containerBorderClass = isDisplay
     ? "border-border-default"
@@ -79,6 +91,11 @@ const PlaceholderB = forwardRef(function PlaceholderB(
   const counterClass = hasError
     ? "text-text-danger"
     : "text-text-subtler";
+  
+  const inputTextClass =
+    state === "default" || state === "before"
+      ? "text-text-disabled"
+      : "text-text-default";
 
   /** 값 변경 핸들러 (input 모드에서만 사용) */
   const handleChange = (e) => {
@@ -107,7 +124,7 @@ const PlaceholderB = forwardRef(function PlaceholderB(
 
   // clear 모드일 땐 rightIcon props 상관없이 값이 있을 때만 표시
   const showClearIcon =
-    rightIconMode === "clear" && safeValue.length > 0;
+    rightIconMode === "clear" && safeValue.length > 0 && state === "while";
 
   const showTitleArea = !!label || !!labelIcon;
 
@@ -142,11 +159,12 @@ const PlaceholderB = forwardRef(function PlaceholderB(
         }}
         placeholder={placeholder}
         required={required}
-        className="
+        className={`          
           flex-1 min-w-0 bg-transparent outline-none
-          text-b1 text-text-default
+          text-b1 ${inputTextClass}
           placeholder:text-text-disabled
-        "
+        `}
+        
       />
     );
   };

@@ -5,7 +5,8 @@ import axios from "axios";
 import { useFixedLayout } from "../../../hooks/useFixedLayout";
 import { HeaderIconL } from "../../../assets/components/HeaderGroup";
 import left from "../../../assets/icons/Arrow/left.svg"
-import Placeholder from "../../../assets/components/Placeholder";
+import help from "../../../assets/icons/System/help.svg"
+import PlaceholderB from "../../../assets/components/PlaceholderB";
 import { FillButton, GrayButton, TwinColumn } from "../../../assets/components/ButtonGroup";
 import Popup from "../../../assets/components/PopupGroup";
 import { useToast } from "../../../hooks/useToast";
@@ -27,6 +28,7 @@ const MyInfo = () => {
     (info.register_tag ?? "").trim()
   );
   const [registerTag, setRegisterTag] = useState(info.register_tag || "");
+  const [user_id] = localStorage.getItem("user_id")
 
   // 추가: 로딩/토스트 상태
   const [loading, setLoading] = useState(false);
@@ -83,7 +85,7 @@ const MyInfo = () => {
   };
 
   const goInquiry = () => {
-    navigate("/ads/inquiry");
+    navigate("/ads/inquiry", { state: user_id});
   };
 
   const infoRows = [
@@ -121,7 +123,7 @@ const MyInfo = () => {
           isOpen={open}
           onClose={() => setOpen(false)}
           title="기본 정보 수정 요청"
-          subtitle={"변경사항을 문의로 전달해주세요.\n\n문의: 콜센터 전화번호"}
+          subtitle={"변경사항을 문의로 전달해주세요.\n\n문의 : 02-2655-9600"}
      
           // 아래 버튼은 직접 구성 (ButtonGroup 아무거나 사용 가능)
           renderButtons={
@@ -138,21 +140,21 @@ const MyInfo = () => {
           }
         />
 
-        <div className="w-full max-w-md rounded-xl border border-gray-200 bg-white px-[12px]">
+        <div className="px-[12px] gap-[12px] w-full rounded-[16px] border-[1px] border-border-subtle bg-surface-light-white-layered">
           {infoRows.map((item, idx) => (
             <div
               key={item.label}
-              className={`flex py-3 ${
-                idx !== infoRows.length - 1 ? "border-b border-gray-200" : ""
+              className={`flex py-[12px] text-c2 ${
+                idx !== infoRows.length - 1 ? "border-b border-border-subtle" : ""
               }`}
             >
               {/* 왼쪽 라벨 */}
-              <div className="w-28 shrink-0 text-sm text-gray-500">
+              <div className="w-[80px] shrink-0 text-text-subtler">
                 {item.label}
               </div>
 
               {/* 오른쪽 값 (줄바꿈 허용) */}
-              <div className="flex-1 text-sm text-gray-900 leading-relaxed">
+              <div className="pl-[24px] flex-1 text-text-subtle leading-relaxed">
                 {item.value}
               </div>
             </div>
@@ -160,11 +162,16 @@ const MyInfo = () => {
         </div>
 
         <div className="pt-[32px]">
-          <Placeholder
-            label="세부 업종/주요 판매 상품"
+          <PlaceholderB
+            labelIcon={<img src={help} alt="help" className="w-[16px] h-[16px]" />}
+            label="세부업종/주요 판매상품"
+            required={true}
+            showCounter
+            labelTooltip={"AI가 이미지를 더 구체적으로 생성하기 위해 필요해요. \n 주요 판매상품 1개만 작성해주세요."}
             maxLength={20}
             value={registerTag}
-            onChange={setRegisterTag}
+            onChange={(e) => setRegisterTag(e.target.value)}
+            rightIconMode="clear"
           />
         </div>
 
