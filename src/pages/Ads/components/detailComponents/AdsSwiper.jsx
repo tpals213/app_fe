@@ -31,8 +31,22 @@ const useOptionMap = {
 
 };
 
-const AdsSwiper = ({ 
-  imageTemplateList, content, title, useOption, checkImages, checkedBox, handleImageClick, storeName, roadName, weather, tag, weekday, autoUpload = false, onAutoUpload,
+const AdsSwiper = ({
+  imageTemplateList,
+  content,
+  title,
+  useOption,
+  checkImages,
+  checkedBox,
+  handleImageClick,
+  storeName,
+  roadName,
+  weather,
+  tag,
+  weekday,
+  autoUpload = false,
+  onAutoUpload,
+  toastBottomOffset
 }) => {
   const [templates, setTemplates] = useState([]);
   const [savedMap, setSavedMap] = useState({});
@@ -42,6 +56,8 @@ const AdsSwiper = ({
   const [saveLoading, setSaveLoading] = useState(false)
 
   const [autoUploaded, setAutoUploaded] = useState(false);
+
+  const { showToast } = useToast();
 
   // title, useOption 값을 변환하여 템플릿 경로 결정
   const folderTitle = titleMap[title] || title;
@@ -122,7 +138,7 @@ const AdsSwiper = ({
     handleImageClick(id);
   }, [templates]); // templates 로드 완료 시 1회 보정
 
-    // 🔥 자동 업로드: 템플릿 중 하나를 랜덤으로 골라 캡처 후 onAutoUpload 호출
+  // 🔥 자동 업로드: 템플릿 중 하나를 랜덤으로 골라 캡처 후 onAutoUpload 호출
   useEffect(() => {
     if (!autoUpload) return;           // 자동 업로드 모드가 아니면 패스
     if (autoUploaded) return;          // 이미 한 번 업로드했으면 재실행 방지
@@ -160,6 +176,7 @@ const AdsSwiper = ({
     setShowSavePopup(true); // 팝업 먼저 띄움
   };
 
+
   const confirmSave = () => {
     setSavedMap((prev) => ({
       ...prev,
@@ -168,10 +185,20 @@ const AdsSwiper = ({
     setShowSavePopup(false);
     setSaveLoading(true);
 
-    // 저장 로직 실행
     setTimeout(async () => {
-      await onSave(pendingSaveId);
-      setSaveLoading(false);
+      try {
+        await onSave(pendingSaveId);          // 저장 시도
+        showToast("이미지를 저장했습니다.", {
+          placement: "bottom",
+          bottomOffset: toastBottomOffset
+        });  // 성공했다고 보고 토스트
+      } catch (e) {
+        console.error("이미지 저장 실패:", e);
+        // 필요하면 여기서 실패 토스트도 추가 가능
+        // showToast("이미지 저장에 실패했습니다.");
+      } finally {
+        setSaveLoading(false);
+      }
     }, 0);
   };
 
@@ -218,7 +245,7 @@ const AdsSwiper = ({
     }
   }
 
-    // 특정 템플릿 ID를 캡처해서 dataURL(JPEG) 반환
+  // 특정 템플릿 ID를 캡처해서 dataURL(JPEG) 반환
   const captureTemplateToDataUrl = async (id) => {
     let dataUrl = null;
 

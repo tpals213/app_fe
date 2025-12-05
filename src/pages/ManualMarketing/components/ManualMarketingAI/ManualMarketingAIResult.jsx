@@ -650,6 +650,7 @@ const ManualMarketingAIResult = () => {
                     tag={menu}
                     weekday={weekday}
                     checkedBox={checkedBox}
+                    toastBottomOffset={toastOffset}
                 />
 
                 {instaText && (

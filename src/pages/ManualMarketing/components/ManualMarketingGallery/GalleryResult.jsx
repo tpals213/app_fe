@@ -456,8 +456,8 @@ const ManualMarketingCameraResult = () => {
                         if (!ok) {
                             // 인스타 쪽은 조용히 무시 (result 화면 유지)
                             if (platform === "INSTAGRAM" || platform === "INSTAGRAM_STORIES") {
-                            // 필요하면 alert("공유가 취소되었거나 열리지 않았습니다."); 정도만
-                            return;
+                                // 필요하면 alert("공유가 취소되었거나 열리지 않았습니다."); 정도만
+                                return;
                             }
 
                             alert("해당 앱이 존재하지 않거나 공유 중 오류가 발생했습니다.");
@@ -638,6 +638,7 @@ const ManualMarketingCameraResult = () => {
                     tag={detail_category_name}
                     weekday={weekday}
                     checkedBox={checkedBox}
+                    toastBottomOffset={toastOffset}
                 />
 
                 {instaText && (
