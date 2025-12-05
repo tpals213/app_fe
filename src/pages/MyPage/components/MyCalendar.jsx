@@ -233,7 +233,7 @@ const MyCalendar = () => {
             postToApp({
                 type: "SET_STATUS_BAR",             // 약속한 이름 (RN 개발자랑 맞추기)
                 payload: {
-                    backgroundColor: "#FF0000",       // 예: 흰색
+                    backgroundColor: "##F5F6F9",       // 예: 흰색
                     style: "dark",                    // "dark" = 어두운 아이콘, "light" = 흰 아이콘
                 },
             });
@@ -692,7 +692,7 @@ const MyCalendar = () => {
           </div>
 
           {/* 선택된 날짜 / 월별 이미지 영역 */}
-          <div className="bg-surface-light-white px-[16px] py-[16px]">
+          <div className="bg-surface-light-white px-[16px] py-[16px] h-full">
             {/* 채널 필터 */}
             <div className="flex gap-2 pb-[20px] overflow-x-auto overscroll-x-contain scrollbar-none flex-nowrap">
               <button
