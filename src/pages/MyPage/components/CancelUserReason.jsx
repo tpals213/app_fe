@@ -114,7 +114,7 @@ const CancelUserReason = () => {
                 resetClientSessionForRegister();
 
                 alert("탈퇴가 완료되었습니다. 모든 기기에서 로그아웃됩니다.");
-                navigate("/ads/register?step=0", { replace: true });
+                navigate("/cancel/complete", { replace: true });
             } else {
                 const msg =
                     response?.data?.message ||
