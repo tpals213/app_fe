@@ -1,5 +1,5 @@
 // src/assets/components/PlaceholderB.jsx
-import React, { useState, forwardRef  } from "react";
+import React, { useState, forwardRef } from "react";
 import "../../styles/colorSystem.css";
 import info_red from "../icons/warning/info_red.svg";
 import cancel from "../icons/System/cancel.svg";
@@ -20,6 +20,13 @@ const PlaceholderB = forwardRef(function PlaceholderB(
     value,
     onChange,
     maxLength,
+
+    // 🔽 여기 추가
+    type = "text",
+    inputMode,
+    pattern,
+    autoComplete = "off",
+
 
     /** 인풋 안 아이콘 */
     rightIconMode = "none", // "none" | "static" | "clear"
@@ -51,12 +58,12 @@ const PlaceholderB = forwardRef(function PlaceholderB(
     !focused && isEmpty
       ? "default"
       : focused && isEmpty
-      ? "before"
-      : focused && !isEmpty
-      ? "while"
-      : !focused && !isEmpty
-      ? "after"
-      : "default";
+        ? "before"
+        : focused && !isEmpty
+          ? "while"
+          : !focused && !isEmpty
+            ? "after"
+            : "default";
 
   const rawValidation = validation ? validation(safeValue) || {} : {};
   const { status = "default", message = "" } = rawValidation;
@@ -91,7 +98,7 @@ const PlaceholderB = forwardRef(function PlaceholderB(
   const counterClass = hasError
     ? "text-text-danger"
     : "text-text-subtler";
-  
+
   const inputTextClass =
     state === "default" || state === "before"
       ? "text-text-disabled"
@@ -159,12 +166,16 @@ const PlaceholderB = forwardRef(function PlaceholderB(
         }}
         placeholder={placeholder}
         required={required}
+        type={type}               // 🔹 추가
+        inputMode={inputMode}     // 🔹 추가
+        pattern={pattern}         // 🔹 추가
+        autoComplete={autoComplete} // 🔹 추가
         className={`          
           flex-1 min-w-0 bg-transparent outline-none
           text-b1 ${inputTextClass}
           placeholder:text-text-disabled
         `}
-        
+
       />
     );
   };
