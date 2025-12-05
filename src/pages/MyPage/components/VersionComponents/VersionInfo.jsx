@@ -1,5 +1,6 @@
 // 예: src/pages/MyPage/components/VersionInfo.jsx
 import React from "react";
+import { postToApp } from "../../../../bridges/appBridge";
 
 function parseVersion(v) {
     // "v0.0.0" / "v.0.00" 둘 다 대비용
@@ -20,6 +21,8 @@ function isNewer(latest, current) {
     if (a2 !== b2) return a2 > b2;
     return a3 > b3;
 }
+
+
 
 const VersionInfo = ({ currentVersion = "v0.00.00", latestVersion = "v0.00.00" }) => {
     const hasUpdate = isNewer(latestVersion, currentVersion);
@@ -56,7 +59,21 @@ const VersionInfo = ({ currentVersion = "v0.00.00", latestVersion = "v0.00.00" }
                     <button
                         type="button"
                         className="text-c1 text-text-primary leading-none"
-                    // onClick={...}
+                        onClick={() => {
+                            // RN 앱일 때 → App.js로 메시지 전송
+                            postToApp({
+                                type: "OPEN_APP_STORE",
+                                payload: {}, // 필요하면 { source: 'version_banner' } 이런 식으로도 보낼 수 있고
+                            });
+
+                            // 혹시 브라우저에서 열렸을 때 대비해서
+                            if (!window.ReactNativeWebView) {
+                                window.open(
+                                    "https://play.google.com/store/apps/details?id=com.wizmarket",
+                                    "_blank"
+                                );
+                            }
+                        }}
                     >
                         업데이트 하기
                     </button>

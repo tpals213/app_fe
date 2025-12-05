@@ -16,8 +16,7 @@ import { addAppMessageListener, postToApp } from "../../bridges/appBridge"; // �
 const API = process.env.REACT_APP_FASTAPI_ADS_URL;
 
 const INQUIRY_TYPES = [
-  "결제 · 환불 문의",
-  "요금제 · 구독(변경 · 해지) 문의",
+  "토큰(구매·환불) 문의",
   "회원 정보 문의 / 수정 요청",
   "서비스 불편 문의",
   "기타 문의",

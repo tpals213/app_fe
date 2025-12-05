@@ -5,7 +5,7 @@ import left from "../../../assets/icons/Arrow/left.svg"
 import { HeaderIconL } from '../../../assets/components/HeaderGroup';
 import { useFixedLayout } from '../../../hooks/useFixedLayout';
 import { formatRelativeTime } from '../../../utils/formatTime';
-
+import { postToApp } from '../../../bridges/appBridge';
 
 
 
@@ -58,7 +58,7 @@ const AdsNoticeDetail = () => {
     };
 
     const fileDownloadUrl = notice.notice_no
-        ? `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/notice/file/${notice.notice_no}`
+        ? `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/notice/file/${notice.notice_file}`
         : "";
 
     const imageUrls = (notice.notice_images || []).map((p) => buildUploadUrl(p));
@@ -73,6 +73,22 @@ const AdsNoticeDetail = () => {
 
 
     const headerTitle = notice.notice_type === "일반" ? "공지사항" : "";
+
+    const handleFileDownload = () => {
+        if (window.ReactNativeWebView) {
+            // 📲 앱에게 "이 URL 내려받아서 폰에 저장해줘" 요청
+            postToApp({
+                type: "DOWNLOAD_FILE",
+                payload: {
+                    url: fileDownloadUrl,
+                    filename: fileName || "notice-file",
+                },
+            });
+        } else {
+            // 브라우저에서 직접 열 때는 기존처럼 새 창
+            window.open(fileDownloadUrl, "_blank", "noopener,noreferrer");
+        }
+    };
 
     return (
         <div className="px-[16px]">
@@ -145,17 +161,16 @@ const AdsNoticeDetail = () => {
                 {/* 🔹 첨부파일 */}
                 {hasFile && (
                     <div className="pt-2">
-                        <a
-                            href={fileDownloadUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-center gap-2 px-4 py-3 rounded-full bg-surface-subtle border border-surface-subtle text-b2 text-text-default"
+                        <button
+                            type="button"
+                            onClick={handleFileDownload}
+                            className="w-full flex items-center gap-2 px-4 py-3 rounded-full bg-surface-subtle border border-surface-subtle text-b2 text-text-default"
                         >
                             <span className="text-[18px]">⬇️</span>
                             <span className="truncate">
                                 {fileName || "첨부파일 다운로드"}
                             </span>
-                        </a>
+                        </button>
                     </div>
                 )}
             </section>

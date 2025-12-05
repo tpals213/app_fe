@@ -12,6 +12,8 @@ import useImageListStore from '../../stores/imageList';
 import useMainAppDataStore from '../../stores/mainAppData';
 import { useRecordsStore } from '../../stores/useReordsStore';
 import useInitAppDataStore from '../../stores/initAppData';
+import Lottie from "lottie-react";
+import loadingAnimation from "../../assets/splash_1118.json";
 // 🔥 sendTextZoom 제거
 
 const AdsMain = () => {
@@ -209,7 +211,7 @@ const AdsMain = () => {
                     <Home
                         appData={appData}
                         instaInfo={instaInfo}
-                        tokenAll = {tokenAll}
+                        tokenAll={tokenAll}
                         showSheet={showSheet}
                         setShowSheet={setShowSheet}
                     />
@@ -226,7 +228,11 @@ const AdsMain = () => {
     if (loading) {
         return (
             <div className="inset-0 flex flex-col items-center justify-center h-screen bg-white z-50">
-                <img className='w-full h-full' src={Main} alt="" />
+                <Lottie
+                    animationData={loadingAnimation}
+                    loop
+                    className=""  // 크기는 취향대로 조절
+                />
             </div>
         );
     }

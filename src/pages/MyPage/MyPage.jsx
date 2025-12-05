@@ -356,6 +356,7 @@ const MyPage = ({ data }) => {
     };
 
     const moveCancelUser = () => {
+        saveMyPageScrollTarget("token");  
         navigate("/cancel/user", { state: { storeBusinessNumber, ticketInfo } });
     };
 
@@ -513,6 +514,7 @@ const MyPage = ({ data }) => {
                 </EmptyButton>
                 <span>・</span>
                 <EmptyButton
+                    id = {"cancel"}
                     onClick={moveCancelUser}
                 >
                     회원 탈퇴
