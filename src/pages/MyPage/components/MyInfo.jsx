@@ -166,8 +166,9 @@ const MyInfo = () => {
             labelIcon={<img src={help} alt="help" className="w-[16px] h-[16px]" />}
             label="세부업종/주요 판매상품"
             required={true}
+            placeholder="예) 삼겹살/아메리카노/송편"
             showCounter
-            labelTooltip={"AI가 이미지를 더 구체적으로 생성하기 위해 필요해요. \n 주요 판매상품 1개만 작성해주세요."}
+            labelTooltip={"AI가 이미지를 더 구체적으로 생성하기 위해 필요해요. \n 주요 판매상품 1개만 작성해 주세요."}
             maxLength={20}
             value={registerTag}
             onChange={(e) => setRegisterTag(e.target.value)}
