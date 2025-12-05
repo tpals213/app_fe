@@ -122,7 +122,6 @@ const ManualMarketingCameraResult = () => {
         event_title
     } = state || {};
 
-    console.log(channel)
 
     if (title === "이벤트" && event_title !== "") {
         copyright = `제목 : ${event_title ?? ""} 내용 : ${copyright ?? ""}`;
