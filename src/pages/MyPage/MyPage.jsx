@@ -175,6 +175,7 @@ const MyPage = ({ data }) => {
     };
 
     const handleToNoticeList = () => {
+        saveMyPageScrollTarget("help");
         navigate('/ads/notice', { state: { storeBusinessNumber, fromTab: 'mypage' } });  // 목록 페이지로 이동
     };
 
@@ -352,6 +353,7 @@ const MyPage = ({ data }) => {
     };
 
     const moveCancelUser = () => {
+        saveMyPageScrollTarget("cancel");
         navigate("/cancel/user", { state: { storeBusinessNumber, ticketInfo } });
     };
 
@@ -517,6 +519,7 @@ const MyPage = ({ data }) => {
                 </EmptyButton>
                 <span>・</span>
                 <EmptyButton
+                    id = {"cancel"}
                     onClick={moveCancelUser}
                 >
                     회원 탈퇴
