@@ -233,7 +233,7 @@ const MyCalendar = () => {
             postToApp({
                 type: "SET_STATUS_BAR",             // 약속한 이름 (RN 개발자랑 맞추기)
                 payload: {
-                    backgroundColor: "##F5F6F9",       // 예: 흰색
+                    backgroundColor: "#F5F6F9",       // 예: 흰색
                     style: "dark",                    // "dark" = 어두운 아이콘, "light" = 흰 아이콘
                 },
             });
@@ -248,7 +248,7 @@ const MyCalendar = () => {
                     type: "SET_STATUS_BAR",
                     payload: {
                         backgroundColor: "#FFFFFF",     // 예: 기본 보라색 같은 거
-                        style: "light",
+                        style: "dark",
                     },
                 });
             } catch (e) {
