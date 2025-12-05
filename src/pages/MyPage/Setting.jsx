@@ -153,12 +153,13 @@ const Setting = () => {
                 auto_login: newValue ? 1 : 0,
             });
 
-            showToast(
-                newValue
-                    ? "자동 로그인이 활성화되었습니다."
-                    : "자동 로그인 설정을 해제했습니다.",
-                { placement: "bottom", bottomOffset: "8px" }
-            );
+            // 자동 로그인 ON일 땐 토스트 안 띄움
+            if (!newValue) {
+                showToast(
+                    "자동 로그인 설정을 해제했습니다.",
+                    { placement: "bottom", bottomOffset: "8px" }
+                );
+            }
         } catch (e) {
             console.error(e);
             setAutoLogin(!newValue); // 롤백
