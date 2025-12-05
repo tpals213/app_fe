@@ -36,7 +36,7 @@ const getPlaceholderById = (id) => {
 
 const CancelUserReason = () => {
     const navigate = useNavigate();
-    const { headerRef, headerSpace } = useFixedLayout();
+    const { headerRef, footerRef, headerSpace, bottomSpace } = useFixedLayout();
 
     const [selectedId, setSelectedId] = useState(null);
     const [reasonDetail, setReasonDetail] = useState(""); // ✅ 상세 사유는 하나로 관리
@@ -173,8 +173,8 @@ const CancelUserReason = () => {
             </div>
 
             <div
-                className="px-[16px]"
-                style={{ paddingTop: headerSpace }}
+                className="flex-1 overflow-y-auto px-[16px]"
+                style={{ paddingTop: headerSpace, paddingBottom: bottomSpace }}
             >
                 <SectionTitle
                     className="pt-[16px]"
@@ -183,7 +183,7 @@ const CancelUserReason = () => {
                 />
 
                 {/* 사유 리스트 */}
-                <section className="pt-[40px] flex-1 space-y-[12px]">
+                <section className="pt-[40px] pb-[16px] flex-1 space-y-[12px]">
                     {REASONS.map((reason) => {
                         const selected = selectedId === reason.id;
                         const showTextField =
@@ -244,7 +244,10 @@ const CancelUserReason = () => {
             </div>
 
             {/* 하단 제출 버튼 */}
-            <section className="fixed bottom-0 left-0 right-0 bg-surface-default">
+            <section
+                ref={footerRef}
+                className="fixed bottom-0 left-0 right-0 bg-surface-default"
+            >
                 <SingleButton
                     onClick={() => {
                         if (!canSubmit || isDeleting) return;
