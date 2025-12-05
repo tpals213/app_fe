@@ -4,13 +4,6 @@ import { useLocation, useNavigate } from "react-router-dom";
 import AdsSwiper from "../../Ads/components/detailComponents/AdsSwiper";
 import SelectOptionButton from "../components/detailComponents/SelectOptionButton";
 import InstaTextArea from "../components/detailComponents/InstaTextArea";
-// import RetryColor from "../../../assets/image/main/retry_color.png"
-import BottomSheet from "./detailComponents/BottomSheet/BottomSheet";
-import AgeOptionSheet from "./detailComponents/BottomSheet/AgeOptinSheet";
-import TitleOptionSheet from "./detailComponents/BottomSheet/TitleOptionSheet";
-import ChannelOptionSheet from "./detailComponents/BottomSheet/ChannelOptionSheet";
-import StyleOptionSheet from "./detailComponents/BottomSheet/StyleOptionSheet";
-// import { X } from "lucide-react";
 import couponImg from "../../../assets/image/icon/coupon.png";
 import { addAppMessageListener, postToApp } from "../../../bridges/appBridge";
 import useFormattedDateOnce from "../../../hooks/useFormattedDate";
@@ -23,20 +16,10 @@ import home from "../../../assets/icons/System/close.svg";
 import { SplitRowHalf } from "../../../assets/components/ButtonGroup";
 import retry from "../../../assets/icons/System/repeat_primary.svg";
 import { Chip } from "../../../assets/components/Chip";
-import { TwinColumn } from "../../../assets/components/ButtonGroup";
 import { useFixedLayout } from "../../../hooks/useFixedLayout";
 import { useToastOffset } from "../../../hooks/useToastOffset";
 import checkOn from "../../../assets/icons/Select/check_checked.svg"
 import checkOff from "../../../assets/icons/Select/check_unchecked.svg"
-
-const styleOptions = {
-    1: "3D 감성",
-    2: "포토실사",
-    3: "캐릭터/만화",
-    4: "레트로",
-    5: "AI모델",
-    6: "예술",
-};
 
 const titleOptions = {
     1: "매장홍보",
@@ -162,73 +145,22 @@ const AutoMarketingResult = () => {
         setWeekday(daysOfWeek[today]);
     }, []);
 
-    // 바텀 시트 설정 값
-    // const [activeOption, setActiveOption] = useState(null);
 
-    // const openOption = (key) => {
-    //     setActiveOption(key);
-    // };
-
-    // const closeSheet = () => {
-    //     setActiveOption(null);
-    // };
-
-    const sheetHeights = {
-        channel: "h-[50%]",
-        title: "h-[75%]",
-        style: "h-[75%]",
-        age: "h-[45%]",
-    };
-
-    // 바텀 시트 초기 값 설정
-    // 나이
-    const recommendedAge = localStorage.getItem("aiAge") || "3";
-    const [selectedAge, setSelectedAge] = useState(core_f || "3");
-
-    // 주제
-    const recommendedTitle = localStorage.getItem("aiTitle") || "1";
-    const [selectedTitle, setSelectedTitle] = useState(initTitle || "1");
-
-    const [adText, setAdText] = useState(ad_text || "");
-
-    // 채널
-    const recommendedChannel = localStorage.getItem("aiChannel") || "1";
-    const [selectedChannel, setSelectedChannel] = useState(initChannel || "1");
-
-    // 스타일
-    const recommendedStyle = localStorage.getItem("aiStyle") || "1";
-    const [selectedStyle, setSelectedStyle] = useState(initStyle || "1");
-
-    const [selections, setSelections] = useState({
-        style: initStyle || "1",
-        title: initTitle || "1",
-        channel: initChannel || "1",
-        age: core_f || "3",
-    });
-
-    // 팝업창
-    const [showRegenPopup, setShowRegenPopup] = useState(false);
 
     // 체크박스
-    const [regenWithSameOption, setRegenWithSameOption] = useState(true);    
+    const [regenWithSameOption, setRegenWithSameOption] = useState(true);
 
-    const [editingKey, setEditingKey] = useState(null);
 
-    // 시트 열기
-    // const handleEdit = (key) => {
-    //     setEditingKey(editingKey === key ? null : key);
-    //     openOption(key); // ✅ 바텀시트 열기
-    // };
     const handleEdit = () => {
         navigate("/auto/marketing/regen", {
             state: {
                 data: {
                     store_business_number: storeBusinessNumber,
-                    style: String(selectedStyle),
-                    title: String(selectedTitle),
-                    channel: String(selectedChannel),
-                    age: String(selectedAge),
-                    prompt: initPrompt || "기본 프롬프트",
+                    style: String(initStyle),
+                    title: String(initTitle),
+                    channel: String(initChannel),
+                    age: String(core_f),
+                    prompt: prompt || "기본 프롬프트",
                     main,
                     temp,
                     store_name,
@@ -237,60 +169,34 @@ const AutoMarketingResult = () => {
                     road_name,
                     district_name,
                     register_tag: localStorage.getItem("registerTag"),
-                    ad_text: adText,
+                    ad_text,
                 },
             },
         });
     };
 
     const selectedTags = [
-        { key: "age", prefix: "고객", label: ageOptions[selections.age] },
+        { key: "age", prefix: "고객", label: ageOptions[core_f] },
         {
             key: "channel",
             prefix: "채널",
-            label: channelOptions[selections.channel],
+            label: channelOptions[initChannel],
         },
         {
             key: "title",
             prefix: "맞춤주제",
-            label: titleOptions[selections.title],
+            label: titleOptions[initTitle],
         },
-        // { key: "style", prefix: "스타일", label: styleOptions[selections.style] },
     ];
 
     // 생성된 이미지 처리
     const [checkImages, setCheckImages] = useState([]); // 선택된 이미지들의 인덱스
-    // const [uploadImages, setUploadImages] = useState([]); // 선택된 이미지들
 
     // 이미지 선택 되게끔
     const handleImageClick = (index) => {
-        // if (initChannel === 3) {
-        //     // 다수 선택 가능
-        //     if (checkImages.includes(index)) {
-        //         // 이미 선택된 이미지를 다시 클릭 → 선택 해제
-        //         const updatedCheckImages = checkImages.filter((i) => i !== index);
-        //         const updatedUploadImages = uploadImages.filter(
-        //             (_, i) => checkImages[i] !== index
-        //         );
-        //         setCheckImages(updatedCheckImages);
-        //         setUploadImages(updatedUploadImages);
-        //     } else {
-        //         // 새로운 이미지를 추가로 선택
-        //         setCheckImages([...checkImages, index]);
-        //         setUploadImages([...uploadImages, [imageSrc][index]]);
-        //     }
-        // } else {
-        // // 단일 선택만 가능
-        // if (checkImages.includes(index)) {
-        //     // 이미 선택된 이미지를 클릭하면 선택 해제
-        //     setCheckImages([]);
-        //     // setUploadImages([]);
-        // } else {
-        // 새로운 이미지를 선택
+
         setCheckImages([index]);
-        // setUploadImages([[imageSrc][index]]);
-        // }
-        // }
+
     };
 
     const returnHome = () => {
@@ -304,19 +210,14 @@ const AutoMarketingResult = () => {
         setInstaText(e.target.value);
     };
 
-    // 재생성하기
-    const [initPrompt, setInitPrompt] = useState(prompt);
-
     const reGenerate = () => {
-        setShowRegenPopup(false);
-
         navigate(`/auto/marketing/regen/loading`, {
             state: {
-                style: String(selectedStyle),
-                title: String(selectedTitle),
-                channel: String(selectedChannel),
-                age: String(selectedAge),
-                prompt: initPrompt || "기본 프롬프트",
+                style: String(initStyle),
+                title: String(initTitle),
+                channel: String(initChannel),
+                age: String(core_f),
+                prompt: prompt || "기본 프롬프트",
                 main: main,
                 temp: temp,
                 store_name: store_name,
@@ -326,14 +227,13 @@ const AutoMarketingResult = () => {
                 road_name: road_name,
                 district_name: district_name,
                 store_business_number: storeBusinessNumber,
-                ad_text: adText,
+                ad_text,
             },
         });
     };
 
     // 🔹 “다시 생성하기” 버튼 클릭 시 → 팝업만 열기
     const handleRegenClick = () => {
-        // setShowRegenPopup(true);
         if (regenWithSameOption) {
             reGenerate();
         } else {
@@ -341,11 +241,6 @@ const AutoMarketingResult = () => {
         }
     };
 
-    // 🔹 팝업 > 옵션 변경하기
-    // const handleRegenChangeOption = () => {
-    //     setShowRegenPopup(false);
-    //     handleEdit();
-    // };
 
     // 업로드
     const onUpload = async () => {
@@ -354,25 +249,24 @@ const AutoMarketingResult = () => {
         let useOptionPath = "";
         let titlePath = "";
 
-        if (selections.title === "1" || selections.title === "2") {
+        if (initTitle === "1" || initTitle === "2") {
             titlePath = "intro";
-        } else if (selections.title === "3") {
+        } else if (initTitle === "3") {
             titlePath = "event";
         }
 
-        if (selections.channel === "1" || selections.channel === "2") {
+        if (initChannel === "1" || initChannel === "2") {
             useOptionPath = "4to7";
         } else if (
-            selections.channel === "3" ||
-            selections.channel === "4" ||
-            selections.channel === "6"
+            initChannel === "3" ||
+            initChannel === "4" ||
+            initChannel === "6"
         ) {
             useOptionPath = "1to1";
         }
 
         const index = checkImages?.[0];
         const key = `template_${titlePath}_${useOptionPath}_${index}`;
-        const templateElement = document.getElementById(key);
 
         if (index === undefined || index === null) {
             console.log({ index });
@@ -380,12 +274,6 @@ const AutoMarketingResult = () => {
             setIsLoading(false);
             return;
         }
-        // if (!templateElement) {
-        //     console.log(key);
-        //     alert("템플릿 요소를 찾을 수 없습니다.");
-        //     setIsLoading(false);
-        //     return;
-        // }
 
         // 3) 이미지 생성: exporter 우선, 없으면 기존 캡처 함수 폴백
         let imageData;
@@ -418,18 +306,6 @@ const AutoMarketingResult = () => {
             imageData = imageSrc; // 이미 data:image/png;base64, ... 형식
         }
 
-        // const fd = new FormData();
-        // fd.append("image", imageData);
-        // fd.append("title", String(initTitle));
-        // fd.append("age", String(core_f) + "0");
-        // fd.append("style", String(initStyle));
-        // fd.append("channel", String(initChannel));
-        // fd.append("repeat", "없음");
-        // fd.append("date_range", JSON.stringify([onlyDate, onlyDate]));
-        // fd.append("upload_time", onlyTime);
-        // fd.append("alert_check", "false");
-        // fd.append("user_id", localStorage.getItem("user_id"));
-        // fd.append("type", "auto");
 
         const data = {
             title: initTitle + "",
@@ -598,21 +474,10 @@ const AutoMarketingResult = () => {
         }
     };
 
-    // 초기값과 현재 selections 비교
-    const hasChanged =
-        selections.title !== initTitle || selections.channel !== initChannel;
-
     useStrictBackBlock(true);
 
     return (
         <div className="h-dvh flex flex-col">
-            {/* <div className="flex justify-between items-center">
-                <button onClick={returnHome}>
-                    <X className="w-6 h-6 text-gray-600" />
-                </button>
-                <h2 className="text-lg font-semibold">AI 홍보 이미지 생성</h2>
-                <span className="w-6" />
-            </div> */}
             <div
                 ref={headerRef}
                 className="fixed top-0 left-0 right-0 z-10"
@@ -636,13 +501,6 @@ const AutoMarketingResult = () => {
                     </p>
                 </div>
 
-                {/* <div className="flex item-center text-l font-bold pt-3">
-                홍보 컨텐츠 생성 설정
-                <div className="text-xs font-nomal text-gray-500 px-2 relative top-[5px]">
-                    항목을 눌러 생성하실 수 있습니다.
-                </div>
-            </div> */}
-
                 <div className="mt-[24px] w-full bg-surface-light-subtle p-[12px] pl-[16px] rounded-[16px]">
                     <div className="flex items-center justify-between gap-[8px]">
                         <div className="text-t4 text-text-subtle">옵션 설정</div>
@@ -659,12 +517,6 @@ const AutoMarketingResult = () => {
                     />
                 </div>
 
-                {hasChanged && (
-                    <p className="pt-2 text-sm text-red-500">
-                        채널과 주제를 변경 시 이미지 재생성을 먼저 해주세요.
-                    </p>
-                )}
-
                 <AdsSwiper
                     imageTemplateList={[imageSrc]}
                     content={copyright.replace(/["']/g, "").trim()}
@@ -675,95 +527,23 @@ const AutoMarketingResult = () => {
                     storeName={store_name}
                     roadName={road_name}
                     weather={main}
-                    // tag={detail_category_name}
                     tag={effectiveTag}
                     weekday={weekday}
                     checkedBox={checkedBox}
+                    toastBottomOffset={toastOffset}
                 />
 
                 {instaText && (
                     <InstaTextArea
-                        channel={channelOptions[selections.channel]}
+                        channel={channelOptions[initChannel]}
                         value={instaText}
                         onChange={handleTextChange}
                         toastBottomOffset={toastOffset}
                     />
                 )}
             </div>
-            {/* <BottomSheet
-                isOpen={!!activeOption}
-                onClose={closeSheet}
-                height={sheetHeights[activeOption] || "h-[50%]"}
-            >
-                {activeOption === "channel" && (
-                    <ChannelOptionSheet
-                        selected={selectedChannel}
-                        recommended={recommendedChannel}
-                        onSelect={(value) => {
-                            setSelectedChannel(value);
-                            setSelections(prev => ({ ...prev, channel: value }));
-                            closeSheet();
-                        }}
-                    />
-                )}
-                {activeOption === "title" && (
-                    <TitleOptionSheet
-                        selected={selectedTitle}
-                        recommended={recommendedTitle}
-                        onSelect={(value) => {
-                            setSelectedTitle(value);
-                            setSelections(prev => ({ ...prev, title: value }));
-                            closeSheet();
-                        }}
-                        detail_category_name={detail_category_name}
-                        store_name={store_name}
-                        road_name={road_name}
-                        main={main}
-                        temp={temp}
-                        adText={adText}
-                        setAdText={setAdText}
-                    />
-                )}
-                {activeOption === "age" && (
-                    <AgeOptionSheet
-                        selected={selectedAge}
-                        recommended={recommendedAge}
-                        onSelect={(value) => {
-                            setSelectedAge(value);
-                            setSelections(prev => ({ ...prev, age: value }));
-                            closeSheet();
-                        }}
-                    />
-                )}
-                {activeOption === "style" && (
-                    <StyleOptionSheet
-                        selected={selectedStyle}
-                        recommended={recommendedStyle}
-                        storeBusinessNumber={storeBusinessNumber}
-                        onSelect={(value) => {
-                            setSelectedStyle(value);
-                            setSelections(prev => ({ ...prev, style: value }));
 
-                        }}
-                        onImageClick={(img) => {
-                            setInitPrompt(img)
-                            closeSheet(); // ✅ 여기서만 닫힘
-                        }}
-                    />
-                )}
-            </BottomSheet> */}
-
-            {/* <div className="flex pt-1">
-                <label className="flex items-center px-1">
-                    <input
-                        type="checkbox"
-                        checked={checkedBox}
-                        onChange={(e) => setCheckedBox(e.target.checked)}
-                    />
-                    <p className="px-1">민생 회복 소비 쿠폰</p>
-                </label>
-            </div> */}
-            <div ref={footerRef} className="fixed bottom-0 left-0 right-0 z-10">                                
+            <div ref={footerRef} className="fixed bottom-0 left-0 right-0 z-10">
                 <div className="px-[16px] pt-[12px] bg-surface-light-white">
                     <label className="inline-flex items-center">
                         <input
@@ -789,73 +569,9 @@ const AutoMarketingResult = () => {
                     onRight={onUpload}
                     leftType="border"
                     rightType={onUpload ? "fill" : "gray"}
-                    disabled={isLoading || hasChanged || sharePending}
+                    disabled={isLoading || sharePending}
                 />
             </div>
-
-            {/* <div className="flex gap-2 w-full pt-4">
-                {/* 왼쪽 버튼 통일 *
-                <button
-                    onClick={reGenerate}
-                    className="flex items-center justify-center gap-2 border-2 border-[#7864F9] rounded-xl text-[#7864F9] text-base h-12 w-full"
-                >
-                    <span>다시 생성하기</span>
-                    <img src={RetryColor} className="w-5 h-5" alt="재생성 아이콘" />
-                </button>
-
-                {/* 오른쪽 업로드 버튼 *
-                <button
-                    onClick={onUpload}
-                    disabled={isLoading || hasChanged || sharePending}
-                    className={`flex-grow py-3 rounded-xl text-base flex justify-center items-center h-12 w-full ${isLoading || hasChanged
-                        ? "bg-gray-300 text-gray-500 cursor-not-allowed"
-                        : "bg-[#7864F9] text-white"
-                        }`}
-                >
-                    {isLoading ? (
-                        <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    ) : (
-                        <span className="text-base">채널 업로드</span>
-                    )}
-                </button>
-            </div> */}
-{/* 
-            {
-                showRegenPopup && (
-                    <div
-                        className="fixed inset-0 z-10 flex items-center justify-center bg-surface-dark-absolute-dimmed_60"
-                        onClick={() => setShowRegenPopup(false)}
-                    >
-                        <div
-                            className="w-[312px] px-[24px] pt-[24px] rounded-[24px] bg-surface-light-white-layered"
-                            onClick={(e) => e.stopPropagation()}
-                        >
-                            <h2 className="text-t3 text-text-default pb-[8px]">
-                                다시 생성하기
-                            </h2>
-                            <p className="text-b2 text-text-subtler">
-                                AI가 추천한 옵션 그대로 생성하시겠어요? 옵션
-                                설정으로 변경할 수 있어요.
-                            </p>
-                            <p className="text-b2 text-text-danger">
-                                * AI 이미지를 새롭게 생성할 경우 토큰이 차감될 수
-                                있습니다.
-                            </p>
-
-                            <div className="pt-[24px] flex flex-col gap-[8px] -mx-[12px] pb-[16px]">
-                                <TwinColumn
-                                    topType="fill"
-                                    topText="옵션 변경하기"
-                                    onTop={handleRegenChangeOption}
-                                    bottomType="border"
-                                    bottomText="옵션 그대로 생성하기"
-                                    onBottom={reGenerate}
-                                />
-                            </div>
-                        </div>
-                    </div>
-                )
-            } */}
         </div >
     );
 };
