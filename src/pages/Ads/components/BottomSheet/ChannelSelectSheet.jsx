@@ -7,9 +7,9 @@ import HardCodeImage from "../../../../assets/icons/ChannelSelectImage/HardCodeI
 import info from "../../../../assets/icons/System/info.svg";
 
 const CHANNEL_SHEET_OPTIONS = [
-  "카카오톡",
-  "인스타스토리",
+  "인스타 스토리",
   "인스타 게시물",
+  "카카오톡",
   "네이버 밴드",
 ];
 
@@ -151,7 +151,7 @@ export default function ChannelOptionSheetWithImage({
       isOpen={isOpen}
       onClose={handleClose}
       title="홍보 채널"
-      subtitle="어떤 스타일싶나요?"
+      subtitle="어떤 채널에 홍보하고 싶나요?"
       height={height}
       onSubmit={handleSave}
       buttonLabel="저장"

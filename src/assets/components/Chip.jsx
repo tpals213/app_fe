@@ -26,11 +26,11 @@ const CHIP_PRESET = {
     base: "inline-flex items-center gap-2 px-[12px] py-[8px] rounded-full border",
     status: {
       default:
-        "bg-surface-light-white border-border-subtle text-text-subtle text-c2",
+        "bg-surface-light-white border-border-subtle text-text-disabled text-c2",
       selected:
         "bg-surface-light-primary-light border-border-primary text-text-primary text-c1",
       disabled:
-        "bg-surface-light-white border-border-subtle text-text-subtle text-c2", //detault
+        "bg-surface-light-white border-border-subtle text-text-disabled text-c2", //detault
     },
     badgeMode: "optional",
   },
