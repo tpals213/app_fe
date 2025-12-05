@@ -1,7 +1,7 @@
 import React, { forwardRef, isValidElement } from "react";
 import "../../styles/colorSystem.css"
 import { useCopy } from "../../hooks/useCopy";
-import { useToast } from "./ToastGroup";
+import { useToast } from "../../hooks/useToast";
 import copyIcon from "../icons/copyIcon.svg"
 import { postToApp } from "../../bridges/appBridge";
 

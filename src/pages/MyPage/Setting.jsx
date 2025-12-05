@@ -8,7 +8,7 @@ import { HeaderIconL } from "../../assets/components/HeaderGroup";
 import { useFixedLayout } from "../../hooks/useFixedLayout";
 import { TwinColumn } from "../../assets/components/ButtonGroup"
 import Popup from "../../assets/components/PopupGroup";
-import { useToast } from "../../assets/components/ToastGroup";
+import { useToast } from "../../hooks/useToast";
 
 const API = process.env.REACT_APP_FASTAPI_ADS_URL;
 
@@ -156,7 +156,7 @@ const Setting = () => {
             showToast(
                 newValue
                     ? "자동 로그인이 활성화되었습니다."
-                    : "자동 로그인이 비활성화되었습니다.",
+                    : "자동 로그인 설정을 해제했습니다.",
                 { placement: "bottom", bottomOffset: "8px" }
             );
         } catch (e) {

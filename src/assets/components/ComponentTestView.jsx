@@ -18,7 +18,7 @@ import { SelectCard, SelectCardWithSub, SelectBoxB } from "./SelectGroup";
 import { Bottom, BottomWithButton } from "./BottomSheetGroup"
 import band_mini from "../icons/Channel/band_mini.svg"
 import arrowleft from "../icons/Arrow/left.svg"
-import { useToast } from "./ToastGroup";
+import { useToast } from "../../hooks/useToast";
 import ReserveCard from "./ReserveGroup"
 import Popup from "./PopupGroup";
 import info from "../icons/System/info.svg"

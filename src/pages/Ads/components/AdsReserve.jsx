@@ -9,7 +9,7 @@ import { SingleButton, TwinColumn } from "../../../assets/components/ButtonGroup
 import swap from "../../../assets/icons/Arrow/swap.svg";
 import ReserveCard from "../../../assets/components/ReserveGroup";
 import Popup from "../../../assets/components/PopupGroup";
-import { useToast } from "../../../assets/components/ToastGroup";
+import { useToast } from "../../../hooks/useToast";
 import error from "../../../assets/icons/warning/error_gray.svg";
 
 const TAB_CONFIG = [
