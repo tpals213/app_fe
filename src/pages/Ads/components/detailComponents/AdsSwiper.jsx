@@ -51,7 +51,6 @@ const AdsSwiper = ({
   const [templates, setTemplates] = useState([]);
   const [savedMap, setSavedMap] = useState({});
 
-  const [showSavePopup, setShowSavePopup] = useState(false);
   const [pendingSaveId, setPendingSaveId] = useState(null);
   const [saveLoading, setSaveLoading] = useState(false)
 
@@ -79,26 +78,7 @@ const AdsSwiper = ({
     });
   }, [templates.length]);
 
-  // 체크박스
-  // const fileInputRef = useRef(null);
-  // const [selectedIcon, setSelectedIcon] = useState(null);
 
-  // const handleFileButtonClick = () => {
-  //   fileInputRef.current?.click(); // 👉 LuTicketPlus 클릭 시 input 클릭
-  // };
-
-  // const handleIconUpload = (event) => {
-  //   const file = event.target.files[0];
-  //   if (file) {
-  //     // const iconUrl = URL.createObjectURL(file);
-  //     // setSelectedIcon(iconUrl);
-  //     const reader = new FileReader();
-  //     reader.onloadend = () => {
-  //     setSelectedIcon(reader.result); // ✅ base64 형식
-  //   };
-  //   reader.readAsDataURL(file); // ✅ base64로 읽기
-  //   }
-  // };
 
   useEffect(() => {
     const loadTemplates = async () => {
@@ -171,36 +151,32 @@ const AdsSwiper = ({
   }, [autoUpload, autoUploaded, templates, onAutoUpload, content, imageTemplateList]);
 
 
-  const handleSaveClick = (id) => {
+  const handleSaveClick = async (id) => {
     setPendingSaveId(id);
-    setShowSavePopup(true); // 팝업 먼저 띄움
-  };
-
-
-  const confirmSave = () => {
-    setSavedMap((prev) => ({
-      ...prev,
-      [pendingSaveId]: true,
-    }));
-    setShowSavePopup(false);
     setSaveLoading(true);
 
-    setTimeout(async () => {
-      try {
-        await onSave(pendingSaveId);          // 저장 시도
-        showToast("이미지를 저장했습니다.", {
-          placement: "bottom",
-          bottomOffset: toastBottomOffset
-        });  // 성공했다고 보고 토스트
-      } catch (e) {
-        console.error("이미지 저장 실패:", e);
-        // 필요하면 여기서 실패 토스트도 추가 가능
-        // showToast("이미지 저장에 실패했습니다.");
-      } finally {
-        setSaveLoading(false);
-      }
-    }, 0);
+    try {
+      await onSave(id);  // 실제 이미지 저장
+
+      setSavedMap((prev) => ({
+        ...prev,
+        [id]: true,
+      }));
+
+      // 저장 성공 토스트
+      showToast("이미지를 저장했습니다.", {
+        placement: "bottom",
+        bottomOffset: toastBottomOffset,
+      });
+    } catch (e) {
+      console.error("이미지 저장 실패:", e);
+      // 필요하면 실패 토스트도 추가 가능
+      // showToast("이미지 저장에 실패했습니다.");
+    } finally {
+      setSaveLoading(false);
+    }
   };
+
 
 
   // 유틸: 이미지 URL → base64 (fetch 시도 후 실패하면 canvas로 폴백)
@@ -646,32 +622,6 @@ const AdsSwiper = ({
 
       {/* 페이지네이션 */}
       <div className="custom-pagination flex justify-center items-center"></div>
-
-      {/* 팝업창 */}
-      {showSavePopup && (
-        <div className="fixed inset-0 z-50 bg-black bg-opacity-50 flex items-center justify-center">
-          <div className="bg-white rounded-xl px-6 py-6 w-[80%]">
-            <h2 className="text-lg font-bold text-black">생성한 이미지를 저장합니다.</h2>
-            <p className="text-sm text-black pt-2">
-              저장한 이미지는 내 휴대폰 사진 보관함(갤러리)에 저장되어 향후 재사용 하실 수 있습니다.
-            </p>
-            <div className="flex justify-end gap-4 pt-6">
-              <button
-                onClick={() => setShowSavePopup(false)}
-                className="text-black text-sm px-4 py-2 rounded-md"
-              >
-                취소
-              </button>
-              <button
-                onClick={confirmSave}
-                className="bg-[#2196F3] text-white text-sm px-4 py-2 rounded-md"
-              >
-                확인
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
     </div>
   );
