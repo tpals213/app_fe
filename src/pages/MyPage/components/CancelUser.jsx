@@ -81,7 +81,7 @@ const CancelUser = () => {
             잠깐! 정말 마지막!
           </p>
           <p>
-            탈퇴하기 전에 아래 정보를 확인해주세요
+            탈퇴하기 전에 아래 정보를 확인해 주세요
           </p>
         </section>
 
@@ -90,7 +90,7 @@ const CancelUser = () => {
           <div className=" px-[16px] py-[12px] space-y-[20px] bg-surface-light-subtle rounded-[16px]">
             <div>
               <p className="text-c1 text-text-subtle mb-[6px]">
-                계정과 이용 내역은 삭제 돼요
+                계정과 이용 내역은 삭제돼요
               </p>
               <p className="text-c2 text-text-subtler">
                 회원님의 계정 정보, 매장 연동 정보, 이용 내역은 모두 삭제되며, 이후에는 복구되지 않아요.
@@ -111,7 +111,7 @@ const CancelUser = () => {
                 처음부터 다시 가입해야 해요
               </p>
               <p className="text-c2 text-text-subtler">
-                관련 법령에서 보존이 필요한 최소한의 정보(결제·거래 기록 등)를 제외하고는 모든
+                관련 법령에서 보존이 필요한 최소한의 정보(결제·거래 기록 등)를 제외하고는 모든 
                 개인정보가 즉시 파기되기 때문에, 다시 가입하실 경우 처음부터 절차를 진행해야 해요.
               </p>
             </div>
