@@ -263,7 +263,13 @@ const MyTicketNonTab = () => {
     }
 
     // 기본: 홈으로 이동
-    navigate("/ads/main", { state: { tab: "home" } });
+    navigate("/ads/main", {
+      replace: true,
+      state: {
+        tab: "home",
+        storeBusinessNumber: localStorage.getItem("store_business_number")
+      },
+    });
   };
 
   return (
