@@ -190,7 +190,8 @@ const AdsRegistSelf6 = ({
                             maxLength={20}
                             showCounter
                             required
-                            placeholder="베이커리/커피"
+                            placeholder="예) 삼겹살/아메리카노/송편"
+                            rightIconMode="clear"
                             value={registerTag}
                             onChange={(e) => setRegisterTag(e.target.value)}
                         />

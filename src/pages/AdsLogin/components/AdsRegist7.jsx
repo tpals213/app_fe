@@ -24,7 +24,10 @@ const AdsRegistSelf7 = ({ setStoreBusinessNumber, seed, goToStep, setStep8Shop, 
     const [bsNum, setBsNum] = useState("");
     const [category, setCategory] = useState("");
 
-    const enabled = !bsName || !bsNum
+    const isSubmitDisabled =
+        !bsName.trim() ||
+        !bsNum.trim() ||
+        !registerTag.trim();
 
     const { bottomSpace, footerRef } = useFixedLayout();
 
@@ -40,15 +43,10 @@ const AdsRegistSelf7 = ({ setStoreBusinessNumber, seed, goToStep, setStep8Shop, 
             : "";
 
     const onSubmit = async () => {
-        if (loading) return;
+        if (loading || isSubmitDisabled) return;
         setLoading(true);
 
         try {
-            if (enabled) {
-                alert("반드시 모든 항목을 입력해주세요.");
-                return;
-            }
-
             const payload = {
                 user_id: Number(localStorage.getItem("user_id")),
                 store_name: storeName,
@@ -165,9 +163,10 @@ const AdsRegistSelf7 = ({ setStoreBusinessNumber, seed, goToStep, setStep8Shop, 
                         maxLength={20}
                         showCounter
                         required
-                        placeholder="베이커리/커피"
+                        placeholder="예) 삼겹살/아메리카노/송편"
                         value={registerTag}
                         onChange={(e) => setRegisterTag(e.target.value)}
+                        rightIconMode="clear"
                     />
                 </div>
 
@@ -186,7 +185,7 @@ const AdsRegistSelf7 = ({ setStoreBusinessNumber, seed, goToStep, setStep8Shop, 
             >
                 <SingleButton
                     onClick={onSubmit}
-                    disabled={loading}
+                    disabled={loading || isSubmitDisabled}
                 >
                     {loading ? (
                         "처리 중..."
