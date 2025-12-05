@@ -227,7 +227,7 @@ const AdsMain = () => {
 
     if (loading) {
         return (
-            <div className="inset-0 flex flex-col items-center justify-center h-screen bg-white z-50">
+            <div className="inset-0 flex flex-col items-center justify-center h-screen bg-[#272930] z-50">
                 <Lottie
                     animationData={loadingAnimation}
                     loop

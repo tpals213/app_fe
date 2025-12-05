@@ -4,6 +4,8 @@ import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { sendToApp, addAppMessageListener } from "../../bridges/appBridge";
 import Main from "../../assets/image/main/main.png";
+import Lottie from "lottie-react";
+import loadingAnimation from "../../assets/splash_1118.json";
 
 const AdsStart = () => {
   const navigate = useNavigate();
@@ -192,9 +194,17 @@ const AdsStart = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [installId, deviceToken]);
 
-  if (loading) {
-    return null
-  }
+if (loading) {
+        return (
+            <div className="inset-0 flex flex-col items-center justify-center h-screen bg-[#272930] z-50">
+                <Lottie
+                    animationData={loadingAnimation}
+                    loop
+                    className=""  // 크기는 취향대로 조절
+                />
+            </div>
+        );
+    }
 
   return <>start</>;
 };
