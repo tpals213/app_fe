@@ -5,8 +5,8 @@ import axios from "axios";
 import { postToApp, addAppMessageListener } from "../../bridges/appBridge";
 import Popup from "../../assets/components/PopupGroup";
 import { EmptyButton, TwinColumn } from "../../assets/components/ButtonGroup";
-import right from "../../assets/icons/Chevron/right_disabled.svg";
-import right_black from "../../assets/icons/Chevron/right_black.svg";
+import right_gray from "../../assets/icons/Chevron/right_disabled.svg";
+import right from "../../assets/icons/Chevron/right_black.svg";
 import VersionInfo from "./components/VersionComponents/VersionInfo";
 import kakao from "../../assets/image/login/kakao_icon.svg"
 import google from "../../assets/image/login/google_icon.svg";
@@ -175,7 +175,6 @@ const MyPage = ({ data }) => {
     };
 
     const handleToNoticeList = () => {
-        saveMyPageScrollTarget("help");
         navigate('/ads/notice', { state: { storeBusinessNumber, fromTab: 'mypage' } });  // 목록 페이지로 이동
     };
 
@@ -243,29 +242,33 @@ const MyPage = ({ data }) => {
         { label: "환경설정", onClick: handleSettings },   // 필요 시
     ];
 
-    const Section = ({ title, items, id }) => (
-        <div className="pb-[16px]" id={id}>  
-            {/* 섹션 제목 */}
-            <div className="w-full text-t4 p-[16px] border-t">
-                {title}
-            </div>
+    const Section = ({ title, items, id }) => {
+        const isTokenSection = id === "token";
 
-            {/* 섹션 안 리스트 */}
-            <ul className="text-b1 text-text-subtle">
-                {items.map((item, idx) => (
-                    <li key={idx}>
-                        <button
-                            onClick={item.onClick}
-                            className="w-full flex justify-between items-center px-4 py-3"
-                        >
-                            <span>{item.label}</span>
-                            <img src={right} alt="" />
-                        </button>
-                    </li>
-                ))}
-            </ul>
-        </div>
-    );
+        return (
+            <div className="pb-[16px]" id={id}>  
+                {/* 섹션 제목 */}
+                <div className={`w-full text-t4 text-text-subtle pb-[8px] ${isTokenSection ? "pt-[24px]" : "pt-[16px] border-t border-border-subtle"}`}>
+                    {title}
+                </div>
+
+                {/* 섹션 안 리스트 */}
+                <ul className="text-b1 text-text-subtle">
+                    {items.map((item, idx) => (
+                        <li key={idx}>
+                            <button
+                                onClick={item.onClick}
+                                className="w-full text-text-subtle flex justify-between items-center py-[16px]"
+                            >
+                                <span>{item.label}</span>
+                                <img src={right} alt="" />
+                            </button>
+                        </li>
+                    ))}
+                </ul>
+            </div>
+        )
+    };
 
 
     // 공통: 세션/스토리지 초기화 유틸(파일 상단 가까운 곳에 한 번 정의하고 두 군데서 호출)
@@ -353,7 +356,6 @@ const MyPage = ({ data }) => {
     };
 
     const moveCancelUser = () => {
-        saveMyPageScrollTarget("cancel");
         navigate("/cancel/user", { state: { storeBusinessNumber, ticketInfo } });
     };
 
@@ -374,7 +376,7 @@ const MyPage = ({ data }) => {
                     title="마이페이지"
                 />
             </div>
-        <div className=" bg-white px-3 pt-6 pb-2" style={{ paddingTop: headerSpace, paddingBottom: bottomSpace }}>
+        <div className="bg-bg-white p-[16px]" style={{ paddingTop: headerSpace, paddingBottom: bottomSpace }}>
             {/* 매장 정보 */}
             <div className="border-b pb-[16px]">
                 <div className="flex justify-between pt-[16px]">
@@ -393,14 +395,14 @@ const MyPage = ({ data }) => {
                 </div>
             </div>
 
-            <div className=" pb-4 pt-[16px]">
-                <div className="border-b pb-8">
+            <div className="py-[16px]">
+                <div className="border-b border-border-subtle pb-[32px]">
                     <h2 className="text-t4 text-text-subtle pb-[16px]">내 가게 정보</h2>
-                    <div className="w-full max-w-md rounded-[16px] border border-gray-200 bg-white px-[12px]">
+                    <div className="w-full rounded-[16px] border border-border-subtle bg-bg-white px-[12px]">
                         {infoRows.map((item, idx) => (
                             <div
                                 key={item.label}
-                                className={`flex py-3 ${idx !== infoRows.length - 1 ? "border-b border-gray-200" : ""
+                                className={`flex py-3 ${idx !== infoRows.length - 1 ? "border-b border-border-subtle" : ""
                                     }`}
                             >
                                 {/* 왼쪽 라벨 */}
@@ -416,36 +418,30 @@ const MyPage = ({ data }) => {
                         ))}
                     </div>
                 </div>
-
+                
+                {/* 보유 토큰 */}
                 <div className="border-b pb-8 pt-4 cursor-pointer" onClick={moveMyUsageHistory}>
                     <h2 className="text-t4 text-text-subtle pb-[16px]">내 이용권</h2>
-                    <div className="flex flex-row bg-surface-light-subtle border-[1px] border-border-subtle rounded-xl py-4 px-6 justify-between items-center">
+                    <div className="flex flex-row bg-surface-light-subtle border-[1px] border-border-subtle rounded-[16px] p-[16px] gap-[16px] justify-between items-center">
                         <div className="flex flex-row">
                             <img src={coin} alt="" className="pr-2"/>
                             <p className="text-b1 text-text-subtle">현재 보유 토큰</p>
                         </div>
                         <div className="flex flex-row">
                             <p className="text-t4 text-text-primary">{ticketInfo.token_amount}개</p>
-                            <img src={right} alt="" />
+                            <img src={right_gray} alt="" />
                         </div>
                     </div>
-
                 </div>
 
-
-
-
-                {/* 보유 토큰 */}
-
                 {/* 채널별 숫자 */}
-                <div className="py-6">
-                    <p className="text-text-subtle text-t4 pb-4 flex"  onClick={handleCalendar}>공유된 채널
-                        <img src={right_black} alt="" />
+                <div className="pt-[16px] pb-[16px]">
+                    <p className="text-text-subtle text-t4 pb-[16px] flex"  onClick={handleCalendar}>공유된 채널
+                        <img src={right} alt="" />
                     </p>                    
-                    <div className="flex justify-around text-center rounded-xl border border-border-subtle p-2">
-                        {/* 인스타 */}
+                    <div className="flex justify-around text-center rounded-[16px] border border-border-subtle">
                         <div
-                            className="flex-1 cursor-pointer text-text-subtler text-c2"
+                            className="flex-1 cursor-pointer text-text-subtler text-c2 py-[16px]"
                             onClick={() =>
                                 navigate("/mycalendar", {
                                     // state: { title: "인스타그램", recordList: records, channelType: "instagram", tab, from },
@@ -458,27 +454,10 @@ const MyPage = ({ data }) => {
                         </div>
 
                         {/* 세로 구분선 */}
-                        <div className="w-px bg-border-subtle mx-2" />
+                        <div className="self-stretch border-l border-border-subtle" />
 
-                        {/* 네이버 밴드 */}
                         <div
-                            className="flex-1 cursor-pointer text-text-subtler text-c2"
-                            onClick={() =>
-                                navigate("/mycalendar", {
-                                    state: { tab, from, initialChannelFilter: "네이버 밴드", },
-                                })
-                            }
-                        >
-                            네이버 밴드
-                            <p className="text-text-primary text-t3">{channelCounts.band}</p>
-                        </div>
-
-                        {/* 세로 구분선 */}
-                        <div className="w-px bg-border-subtle mx-2" />
-
-                        {/* 카카오톡 */}
-                        <div
-                            className="flex-1 cursor-pointer text-text-subtler text-c2"
+                            className="flex-1 cursor-pointer text-text-subtler text-c2 py-[16px]"
                             onClick={() =>
                                 navigate("/mycalendar", {
                                     state: { tab, from, initialChannelFilter: "카카오톡", },
@@ -488,16 +467,31 @@ const MyPage = ({ data }) => {
                             카카오톡
                             <p className="text-text-primary text-t3">{channelCounts.kakao}</p>
                         </div>
+
+                        {/* 세로 구분선 */}
+                        <div className="self-stretch border-l border-border-subtle" />
+                        
+                        <div
+                            className="flex-1 cursor-pointer text-text-subtler text-c2 py-[16px]"
+                            onClick={() =>
+                                navigate("/mycalendar", {
+                                    state: { tab, from, initialChannelFilter: "네이버 밴드", },
+                                })
+                            }
+                        >
+                            네이버 밴드
+                            <p className="text-text-primary text-t3">{channelCounts.band}</p>
+                        </div>
                     </div>
                 </div>
 
             </div>
-            <div className="flex-1 bg-gray-100 py-1 px-6"></div>
+            <div className="flex-1 bg-surface-light-subtle h-[16px] -mx-[16px]"></div>
             {/* 이용권 정보 */}
 
 
             <div className="w-full">
-                <Section title="토큰 결제" items={tokenPayment} id="token"/>
+                <Section title="토큰 · 결제" items={tokenPayment} id="token"/>
                 <Section title="고객지원" items={supportItems} id="support"/>
                 <Section title="서비스 이용약관/동의" items={termsItems} id="policy"/>
                 <Section title="도움말" items={helpItems} id="help"/>
@@ -510,8 +504,8 @@ const MyPage = ({ data }) => {
 
 
 
-            <div className="flex-1 bg-gray-100 py-1 px-6"></div>
-            <div ref={footerRef} className="flex justify-center items-center text-b1 text-text-subtler">
+            {/* <div className="flex-1 border-border-subtle py-1 px-6"></div> */}
+            <div ref={footerRef} className="flex justify-center items-center text-b1 text-text-subtler mb-[8px]">
                 <EmptyButton
                     onClick={() => setLogoutOpen(true)}
                 >
@@ -519,7 +513,6 @@ const MyPage = ({ data }) => {
                 </EmptyButton>
                 <span>・</span>
                 <EmptyButton
-                    id = {"cancel"}
                     onClick={moveCancelUser}
                 >
                     회원 탈퇴
