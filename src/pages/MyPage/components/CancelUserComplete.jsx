@@ -18,7 +18,7 @@ const CancelUserComplete = () => {
     <div className="flex min-h-dvh flex-col">
       {/* 상단 닫기(X) 버튼 - 상단 고정 느낌 나도록 여백만 */}
       <header>
-        <HeaderIconL title="알림" icon={close} onIconClick={goToRegister} />
+        <HeaderIconL title="" icon={close} onIconClick={goToRegister} />
       </header>
 
       {/* 중앙 이모지 + 메시지 */}
