@@ -9,9 +9,9 @@ import { FiArrowLeft } from "react-icons/fi";
 
 const channelMap = {
     1: "카카오톡",
-    2: "인스타스토리",
-    3: "인스타포스팅",
-    6: "네이버밴드"
+    2: "인스타 스토리",
+    3: "인스타 게시물",
+    6: "네이버 밴드"
 };
 
 const titleMap = {

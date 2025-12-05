@@ -26,7 +26,7 @@ const ManualMarketingCameraFinal = () => {
         "1": "카카오톡",
         "2": "인스타그램 스토리",
         "3": "인스타그램", 
-        "6": "네이버밴드",
+        "6": "네이버 밴드",
     }
 
     const channelIconMap = {

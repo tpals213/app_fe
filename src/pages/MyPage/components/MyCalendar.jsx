@@ -39,20 +39,20 @@ const channelMap = {
   2: "인스타그램",
   3: "인스타그램",
   4: "블로그",
-  6: "밴드",
+  6: "네이버 밴드",
 };
 
 const channelIconMap = {
   카카오톡: Kakao,
   인스타그램: Feed,
   블로그: Blog,
-  밴드: Band,
+  "네이버 밴드": Band,
 };
 
 const channelColorMap = {
   인스타그램: "#FB4897",
   블로그: "#00EE65",
-  밴드: "#00EE65",
+  "네이버 밴드": "#00EE65",
   카카오톡: "#EFD800",
 };
 
@@ -61,8 +61,8 @@ const filterColorMap = {
     main: channelColorMap["인스타그램"],
     bg: "rgba(214, 41, 118, 0.12)",
   },
-  밴드: {
-    main: channelColorMap["밴드"],
+  "네이버 밴드": {
+    main: channelColorMap["네이버 밴드"],
     bg: "rgba(3, 199, 90, 0.12)",
   },
   카카오톡: {
@@ -491,7 +491,7 @@ const MyCalendar = () => {
       if (channelFilter === "all") return true;
       const chName = channelMap[rec.channel];
       if (channelFilter === "인스타그램") return chName === "인스타그램";
-      if (channelFilter === "밴드") return chName === "밴드";
+      if (channelFilter === "네이버 밴드") return chName === "네이버 밴드";
       if (channelFilter === "카카오톡") return chName === "카카오톡";
       return true;
     });
@@ -686,7 +686,7 @@ const MyCalendar = () => {
           {/* 선택된 날짜 / 월별 이미지 영역 */}
           <div className="bg-surface-light-white px-[16px] py-[16px]">
             {/* 채널 필터 */}
-            <div className="flex gap-2 pb-[20px] overflow-x-auto">
+            <div className="flex gap-2 pb-[20px] overflow-x-auto overscroll-x-contain scrollbar-none flex-nowrap">
               <button
                 type="button"
                 onClick={() => setChannelFilter("all")}
@@ -714,8 +714,8 @@ const MyCalendar = () => {
                   count: viewChannelCounts.kakao,
                 },
                 {
-                  key: "밴드",
-                  label: "밴드",
+                  key: "네이버 밴드",
+                  label: "네이버 밴드",
                   count: viewChannelCounts.band,
                 },
               ].map((opt) => {

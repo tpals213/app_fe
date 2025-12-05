@@ -57,7 +57,7 @@ const fromSheetChannelValue = (selected) => {
   if (selected.startsWith("인스타")) {
     return {
       channel: "인스타그램",
-      subChannel: selected.includes("스토리") ? "스토리" : "게시물 피드",
+      subChannel: selected.includes("스토리") ? "스토리" : "게시물",
     };
   }
 
@@ -159,7 +159,7 @@ export default function Step2({
 
     if (channel === "인스타그램") {
       if (subChannel === "스토리") return "인스타 스토리";
-      if (subChannel === "게시물 피드") return "인스타 게시물";
+      if (subChannel === "게시물") return "인스타 게시물";
     }
     return "";
   };

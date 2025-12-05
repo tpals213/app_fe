@@ -7,10 +7,10 @@ import HardCodeImage from "../../../../assets/icons/ChannelSelectImage/HardCodeI
 import info from "../../../../assets/icons/System/info.svg";
 
 const CHANNEL_SHEET_OPTIONS = [
-  "인스타 스토리",
-  "인스타 게시물",
   "카카오톡",
-  "네이버밴드",
+  "인스타스토리",
+  "인스타 게시물",
+  "네이버 밴드",
 ];
 
 const AI_CODE_TO_LABEL = {
@@ -24,9 +24,9 @@ const normalize = (s = "") =>
   s.replace(/\s+/g, "").replace(/그램/g, "").toLowerCase();
 
 const LABEL_ALIASES = {
-  인스타피드: "인스타게시물",
-  인스타그램피드: "인스타게시물",
-  네이버밴드: "네이버밴드",
+  인스타피드: "인스타 게시물",
+  인스타그램피드: "인스타 게시물",
+  네이버밴드: "네이버 밴드",
 };
 
 const sameLabel = (a, b) =>

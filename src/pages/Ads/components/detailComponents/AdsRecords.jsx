@@ -22,7 +22,7 @@ const channelBadge = {
   2: { label: "인스타 스토리", icon: story_mini },
   3: { label: "인스타 피드", icon: feed_mini },
   4: { label: "블로그", icon: null },
-  6: { label: "밴드", icon: band_mini },
+  6: { label: "네이버 밴드", icon: band_mini },
 };
 
 // 날짜 파싱 유틸

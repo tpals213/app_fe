@@ -20,14 +20,14 @@ const channelMap = {
   1: "카카오톡",
   2: "인스타 스토리",
   3: "인스타 피드",
-  6: "밴드",
+  6: "네이버 밴드",
 };
 
 const channelIconMap = {
   "카카오톡": Kakao,
   "인스타 스토리": Story,
   "인스타 피드": Feed,
-  "밴드": Band,
+  "네이버 밴드": Band,
 };
 
 const titleMap = {
@@ -272,9 +272,9 @@ const MyCalendarDetail = () => {
       : rec.channel === 2
       ? "인스타 스토리"
       : rec.channel === 3
-      ? "인스타 피드"
+      ? "인스타 게시물"
       : rec.channel === 6
-      ? "네이버밴드" // 🔥 백엔드 if문이 "네이버밴드"로 비교
+      ? "네이버 밴드" // 🔥 백엔드 if문이 "네이버밴드"로 비교
       : ""; // 혹시 모를 기본값
     let subChannel = "";
     if (rec.channel === 2) subChannel = "스토리";

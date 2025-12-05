@@ -458,16 +458,16 @@ const MyPage = ({ data }) => {
                         {/* 세로 구분선 */}
                         <div className="w-px bg-border-subtle mx-2" />
 
-                        {/* 밴드 */}
+                        {/* 네이버 밴드 */}
                         <div
                             className="flex-1 cursor-pointer text-text-subtler text-c2"
                             onClick={() =>
                                 navigate("/mycalendar", {
-                                    state: { tab, from, initialChannelFilter: "밴드", },
+                                    state: { tab, from, initialChannelFilter: "네이버 밴드", },
                                 })
                             }
                         >
-                            밴드
+                            네이버 밴드
                             <p className="text-text-primary text-t3">{channelCounts.band}</p>
                         </div>
 

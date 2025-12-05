@@ -163,14 +163,14 @@ export default function EventAI2({
     if (selected === "카카오톡") {
       return { channel: "카카오톡", subChannel: "" };
     }
-    if (selected === "네이버 밴드" || selected === "네이버밴드") {
-      return { channel: "네이버밴드", subChannel: "" };
+    if (selected === "네이버 밴드") {
+      return { channel: "네이버 밴드", subChannel: "" };
     }
 
     if (selected.startsWith("인스타")) {
       return {
         channel: "인스타그램",
-        subChannel: selected.includes("스토리") ? "스토리" : "게시물 피드",
+        subChannel: selected.includes("스토리") ? "스토리" : "게시물",
       };
     }
 

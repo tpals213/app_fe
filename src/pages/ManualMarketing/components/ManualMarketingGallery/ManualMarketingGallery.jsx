@@ -47,7 +47,7 @@ export default function ManualMarketingGallery() {
     const age = localStorage.getItem("aiAge") || "3";
     const style = localStorage.getItem("aiStyle") || "1";
 
-    const channelMap = { "1": "카카오톡", "2": "인스타 스토리", "3": "인스타그램", "6": "네이버 밴드" };
+    const channelMap = { "1": "카카오톡", "2": "인스타 스토리", "3": "인스타 게시물", "6": "네이버 밴드" };
     const titleMap = { "1": "매장홍보", "2": "상품소개", "3": "이벤트" };
     const styleMap = { "7": "원본 사용", "8": "배경만 제거", "9": "배경 AI변경", "10": "필터" };
     const ageMap = { "1": "10대", "2": "20대", "3": "30대", "4": "40대", "5": "50대", "6": "60대 이상" };

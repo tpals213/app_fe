@@ -8,12 +8,12 @@ import kakao from "../../../../../assets/image/sns/kakao.png";
 import band from "../../../../../assets/image/sns/band.png";
 
 const channelOptions = [
-    { key: "3", label: "인스타그램", src: feed },
-    { key: "2", label: "인스타스토리", src: story },
+    { key: "3", label: "인스타 게시물", src: feed },
+    { key: "2", label: "인스타 스토리", src: story },
     { key: "1", label: "카카오톡", src: kakao },
     // { key: "4", label: "블로그", src: blog },
     // { key: "5", label: "문자메시지", src: sms },
-    { key: "6", label: "네이버밴드", src: band },
+    { key: "6", label: "네이버 밴드", src: band },
     // { key: "7", label: "X(트위터)", src: x },
 ];
 

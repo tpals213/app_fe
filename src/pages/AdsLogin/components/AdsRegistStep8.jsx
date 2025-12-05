@@ -3,7 +3,7 @@ import clsx from "clsx";
 import ShopIndicator from "./detailComponents/ShopIndicator";
 import axios from 'axios';
 
-const CHANNELS = ["인스타그램", "블로그", "페이스북", "X", "네이버밴드"];
+const CHANNELS = ["인스타그램", "블로그", "페이스북", "X", "네이버 밴드"];
 
 /** 공통 스타일 */
 const labelCls = "text-sm text-violet-500 font-medium mb-1 block";
