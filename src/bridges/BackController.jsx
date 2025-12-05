@@ -48,8 +48,7 @@ export default function BackController({ rootPath = "/ads/main" }) {
         const p = normalize(pathname);
         if (p === normalize(rootPath)) return true;
         if (p === "/ads/register") {
-            const params = new URLSearchParams(search || "");
-            if (params.get("step") === "0") return true;
+            return true;
         }
         return extraRootPrefixes.some((prefix) => {
             const n = normalize(prefix);
