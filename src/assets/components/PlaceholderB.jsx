@@ -4,6 +4,7 @@ import "../../styles/colorSystem.css";
 import info_red from "../icons/warning/info_red.svg";
 import cancel from "../icons/System/cancel.svg";
 import Tooltip from "./Tooltip";
+import deleteIcon from "../icons/System/delete.svg";
 
 const PlaceholderB = forwardRef(function PlaceholderB(
   {
@@ -27,6 +28,8 @@ const PlaceholderB = forwardRef(function PlaceholderB(
     pattern,
     autoComplete = "off",
 
+    /** 사이즈: 기본(md)은 기존과 동일, lg일 때 높이+텍스트 스타일 변경 */
+    size = "md", // "md" | "lg"
 
     /** 인풋 안 아이콘 */
     rightIconMode = "none", // "none" | "static" | "clear"
@@ -53,6 +56,8 @@ const PlaceholderB = forwardRef(function PlaceholderB(
   const safeValue = value ?? "";
   const length = safeValue.length;
   const isEmpty = safeValue === "";
+
+   const isLarge = size === "lg";
 
   const state =
     !focused && isEmpty
@@ -104,6 +109,12 @@ const PlaceholderB = forwardRef(function PlaceholderB(
       ? "text-text-disabled"
       : "text-text-default";
 
+  // size에 따른 높이/정렬/텍스트 스타일
+  const containerSizeClass = isLarge ? "h-[120px]" : "h-[48px]";
+  const containerAlignClass = isLarge ? "items-start" : "items-center";
+  const textSizeClass = isLarge ? "text-c2" : "text-b1"; // 기본은 b1, large는 c2
+  const containerPaddingClass = isLarge ? "px-[16px] py-[12px]" : "py-[12px] px-[20px]";
+
   /** 값 변경 핸들러 (input 모드에서만 사용) */
   const handleChange = (e) => {
     let next = e.target.value;
@@ -144,7 +155,7 @@ const PlaceholderB = forwardRef(function PlaceholderB(
       return (
         <div
           className={`
-            flex-1 min-w-0 text-b1 truncate
+            flex-1 min-w-0 ${textSizeClass} truncate
             ${isEmpty ? "text-text-disabled" : "text-text-subtle"}
           `}
         >
@@ -172,7 +183,7 @@ const PlaceholderB = forwardRef(function PlaceholderB(
         autoComplete={autoComplete} // 🔹 추가
         className={`          
           flex-1 min-w-0 bg-transparent outline-none
-          text-b1 ${inputTextClass}
+          ${textSizeClass} ${inputTextClass}
           placeholder:text-text-disabled
         `}
 
@@ -216,8 +227,8 @@ const PlaceholderB = forwardRef(function PlaceholderB(
       {/* 2. 박스 영역 (input / display / click 공용) */}
       <div
         className={`
-          flex items-center w-full h-[48px]
-          rounded-[12px] border p-[12px] pl-[20px]
+          flex ${containerAlignClass} w-full ${containerSizeClass}
+          rounded-[12px] border ${containerPaddingClass}
           ${containerBgClass} ${containerBorderClass}
           ${isClick ? "cursor-pointer" : ""}
         `}
@@ -263,12 +274,25 @@ const PlaceholderB = forwardRef(function PlaceholderB(
       {/* 하단 캡션 / 카운터 */}
       {showBottomRow && (
         <div className="flex items-center justify-between">
-          {/* 왼쪽: 메시지 영역 */}
+          {/* 왼쪽: lg일 때는 전체 삭제, 그 외에는 메시지 */}
           <div className={`flex items-center gap-[4px] text-c2 ${captionClass}`}>
-            {hasMessage && hasError && (
-              <img src={info_red} alt="info_red" />
+            {isLarge && length > 0 ? (
+              <button
+                type="button"
+                onClick={handleClear}
+                className="flex items-center gap-[4px] text-text-danger"
+              >
+                <img src={deleteIcon} alt="전체 삭제" className="w-[20px] h-[20px]" />
+                <span>전체 삭제</span>
+              </button>
+            ) : (
+              <>
+                {hasMessage && hasError && (
+                  <img src={info_red} alt="info_red" />
+                )}
+                {hasMessage && effectiveMessage}
+              </>
             )}
-            {hasMessage && effectiveMessage}
           </div>
 
           {/* 오른쪽: 카운터 */}
