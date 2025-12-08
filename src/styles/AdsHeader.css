@@ -7,9 +7,13 @@
 .mySwiper .swiper-slide-duplicate-active {
   transform: scale(1);
 }
-.mySwiper .swiper-slide-prev,
+.mySwiper .swiper-slide:not(.swiper-slide-active),
+.mySwiper .swiper-slide-duplicate:not(.swiper-slide-duplicate-active) {
+    transform: scale(.92);
+}
+/* .mySwiper .swiper-slide-prev,
 .mySwiper .swiper-slide-next,
 .mySwiper .swiper-slide-duplicate-prev,
 .mySwiper .swiper-slide-duplicate-next {
-  transform: scale(.92); /* 필요 없으면 삭제 */
-}
+  transform: scale(.92);
+} */

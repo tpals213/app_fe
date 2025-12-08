@@ -96,15 +96,31 @@ const AdsHeader = ({ imageList, data, tokenAll }) => {
             {/* Swiper 영역 */}
             <div>
                 <Swiper
+                    key={normalizedImageList.length}
                     modules={[Pagination]}
                     loop={normalizedImageList.length > 1}
                     slidesPerView={"auto"}
                     centeredSlides
-                    centeredSlidesBounds
+                    // centeredSlidesBounds
                     watchSlidesProgress
                     onSlideChange={(swiper) => setActiveIndex(swiper.realIndex)}
                     className="mySwiper w-full relative overflow-visible"
                     touchEventsTarget="container"
+                    onSwiper={(swiper) => {
+                        const slideCount = normalizedImageList.length;
+                        if (!slideCount) return;
+
+                        // DOM 계산 끝난 다음 프레임에서 실행
+                        requestAnimationFrame(() => {
+                            const targetIndex = slideCount > 1 ? 1 : 0;  // 1장이면 0, 2장 이상이면 1
+
+                            if (swiper.params.loop && slideCount > 1) {
+                                swiper.slideToLoop(targetIndex, 0, false);
+                            } else {
+                                swiper.slideTo(targetIndex, 0, false);
+                            }
+                        });
+                    }}
                 >
                     {normalizedImageList.map((img, index) => {
                         const cap = CAPTION_DEFAULT;
