@@ -78,12 +78,12 @@ const MyTokenHistory = ({ events }) => {
     }, [monthList]);
 
     // 현재 선택된 월 key
-    const currentMonthKey = monthList.length > 0 ? monthList[monthIndex] : null;
-
+    // const currentMonthKey = monthList.length > 0 ? monthList[monthIndex] : null;
     // 이번 달인지 여부 (monthList가 아예 없어도 '이번 달' 취급)
     const todayMonthKey = formatMonthKey(new Date());
-    const isCurrentMonthView =
-        !currentMonthKey || currentMonthKey === todayMonthKey;
+    const currentMonthKey =
+        monthList.length > 0 ? monthList[monthIndex] : todayMonthKey;
+    const isCurrentMonthView = currentMonthKey === todayMonthKey;
 
     // 4) 현재 월에 해당하는 이벤트들만 필터
     const currentMonthEvents = useMemo(() => {
