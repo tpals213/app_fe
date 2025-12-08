@@ -15,9 +15,9 @@ export default function AdsCallCenter() {
 
   const handleKakao = () => window.open("https://pf.kakao.com/_hAfxmn", "_blank");  
 
-  const handleHome = () => {
-    navigate("/ads/main", { state: { tab: "mypage" }});
-  }
+  // const handleHome = () => {
+  //   navigate("/ads/main", { state: { tab: "mypage" }});
+  // }
 
   return (
     <div className="flex flex-col h-dvh bg-surface-default">
@@ -39,10 +39,10 @@ export default function AdsCallCenter() {
 
         {/* 카카오톡 섹션 */}
         <section className="pt-[16px]">
-          <p className="text-t2 text-text-default pb-[24px]">카카오톡</p>
+          <p className="text-t2 text-text-subtle pb-[24px]">카카오톡</p>
 
           {/* 라벨 + 액션 버튼 */}
-          <div className="flex items-center justify-between pb-[8px]">
+          <div className="flex items-center justify-between pb-[16px]">
             <p className="text-b1 text-text-subtle">
               카카오톡 채팅 상담
             </p>
@@ -55,7 +55,7 @@ export default function AdsCallCenter() {
             </button>
           </div>
 
-          <div className="rounded-[12px] bg-surface-light-subtle px-[16px] py-[12px] flex items-start gap-[8px]">
+          <div className="rounded-[16px] bg-surface-light-subtle px-[16px] py-[12px] flex items-start gap-[6px]">
             <img src={info} alt="" />
             <p className="text-b2 text-text-subtler">
               평일 10:00 ~ 17:00 / 주말, 공휴일 휴무
@@ -65,14 +65,14 @@ export default function AdsCallCenter() {
 
         {/* 고객센터 섹션 */}
         <section className="pt-[40px]">
-          <p className="text-t2 text-text-default pb-[24px]">고객센터</p>
+          <p className="text-t2 text-text-subtle pb-[24px]">고객센터</p>
 
-          <div className="flex items-center justify-between pb-[8px]">
+          <div className="flex items-center justify-between pb-[16px]">
             <p className="text-b1 text-text-subtle">문의 전화</p>
-            <p className="text-b1 text-text-primary underline">010-5766-9604</p>
+            <p className="text-b1 text-text-primary">02-2655-9600</p>
           </div>
 
-          <div className="rounded-[12px] bg-surface-light-subtle px-[16px] py-[12px] flex items-start gap-[8px]">
+          <div className="rounded-[16px] bg-surface-light-subtle px-[16px] py-[12px] flex items-start gap-[6px]">
             <img src={info} alt="" />
             <p className="text-b2 text-text-subtler">
               평일 10:00 ~ 17:00 / 주말, 공휴일 휴무
