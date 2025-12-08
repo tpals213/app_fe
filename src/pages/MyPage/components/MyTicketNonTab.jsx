@@ -366,7 +366,7 @@ const MyTicketNonTab = () => {
 
             <div className="pt-[8px] mx-[16px] border-b-[1px] border-border-subtle" />
 
-            <div>
+            <div className="pb-[32px]">
               <TokenBizInfoPage />
             </div>
 

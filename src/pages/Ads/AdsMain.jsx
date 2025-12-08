@@ -7,7 +7,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { format } from 'date-fns';
 import axios from 'axios';
 import AdsHeader from '../../assets/components/AdsHeader';
-import Main from "../../assets/image/main/main.png";
+// import Main from "../../assets/image/main/main.png";
 import useImageListStore from '../../stores/imageList';
 import useMainAppDataStore from '../../stores/mainAppData';
 import { useRecordsStore } from '../../stores/useReordsStore';

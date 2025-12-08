@@ -107,7 +107,7 @@ const AdsSocialLogin = ({ isAuthed }) => {
             />
             <SectionTitle
                 title={"위즈마켓 로그인하기"}
-                subTitle={"서비스 이용에 사용할 소셜 계정을 선택해주세요."}
+                subTitle={"서비스 이용에 사용할 소셜 계정을 선택해 주세요."}
                 className="p-[16px]"
             />
 
