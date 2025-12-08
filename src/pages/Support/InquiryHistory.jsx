@@ -14,9 +14,9 @@ import chevronDown from "../../assets/icons/Chevron/down_black.svg"
 import checkOn from "../../assets/icons/Select/check_checked.svg";
 import checkOff from "../../assets/icons/Select/check_unchecked.svg";
 
-const API = process.env.REACT_APP_FASTAPI_ADS_URL;
+const API = process.env.REACT_APP_UPLOAD_BASE_URL;
 
-const IMAGE_BASE = API?.replace(/\/back\/?$/, "") || "";
+const IMAGE_BASE = API + "/uploads";
 
 const PERIOD_OPTIONS = [
   { value: "1m", label: "1개월" },

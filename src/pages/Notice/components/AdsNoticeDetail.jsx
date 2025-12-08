@@ -75,20 +75,23 @@ const AdsNoticeDetail = () => {
     const headerTitle = notice.notice_type === "일반" ? "공지사항" : "";
 
     const handleFileDownload = () => {
-        if (window.ReactNativeWebView) {
-            // 📲 앱에게 "이 URL 내려받아서 폰에 저장해줘" 요청
-            postToApp({
-                type: "DOWNLOAD_FILE",
-                payload: {
-                    url: fileDownloadUrl,
-                    filename: fileName || "notice-file",
-                },
-            });
-        } else {
-            // 브라우저에서 직접 열 때는 기존처럼 새 창
+        const payload = {
+            type: "DOWNLOAD_FILE",
+            payload: {
+                url: fileDownloadUrl,
+                filename: fileName || "notice-file",
+            },
+        };
+
+        // 1) 앱으로 먼저 시도
+        const sent = postToApp(payload);   // postToApp 내부에서 RNWebView 체크
+
+        // 2) 앱이 아니면 브라우저 다운로드로 fallback
+        if (!sent && fileDownloadUrl) {
             window.open(fileDownloadUrl, "_blank", "noopener,noreferrer");
         }
     };
+
 
     return (
         <div className="px-[16px]">
