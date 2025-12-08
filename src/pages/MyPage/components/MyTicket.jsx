@@ -253,8 +253,11 @@ const MyTicket = () => {
     }, []);
 
     // ===== 결제 버튼 클릭 =====
-    const onPurchase = async () => {
-        if (!selectedPlan) {
+    // ===== 요금제 선택 시 바로 결제 =====
+    const onPurchase = async (targetPlan) => {
+        const plan = targetPlan || selectedPlan;
+
+        if (!plan) {
             alert("구매할 토큰 상품을 선택해주세요.");
             return;
         }
@@ -267,8 +270,8 @@ const MyTicket = () => {
 
         const now = new Date();
 
-        const planType = String(selectedPlan.TICKET_TYPE || "").toLowerCase();
-        const ticket_id = selectedPlan.TICKET_ID;
+        const planType = String(plan.TICKET_TYPE || "").toLowerCase();
+        const ticket_id = plan.TICKET_ID;
 
         let productId;
         try {
@@ -310,6 +313,7 @@ const MyTicket = () => {
             console.warn("IAPINFO timeout/error:", e);
         }
     };
+
 
     const navMyPage = () => {
         navigate("/ads/main", { state: { tab: "mypage" } });
@@ -411,19 +415,21 @@ const MyTicket = () => {
                                         <div key={plan.TICKET_ID} className="w-full px-[16px] pb-[12px]">
                                             <button
                                                 type="button"
-                                                onClick={() =>
-                                                    setSelectedTicketId(
-                                                        plan.TICKET_ID
-                                                    )
-                                                }
+                                                onClick={() => {
+                                                    if (isPurchasing) return;         // 결제 중이면 중복 클릭 막기
+                                                    setSelectedTicketId(plan.TICKET_ID);
+                                                    onPurchase(plan);                 // ✅ 선택과 동시에 결제 시작
+                                                }}
                                                 // onClick={() => {
                                                 //     const planType = String(plan.TICKET_TYPE || "").toLowerCase();
                                                 //     console.log("[MyTicket] 선택한 요금제:", plan);
                                                 //     console.log("[MyTicket] planType =", planType);
                                                 //     setSelectedTicketId(plan.TICKET_ID);
                                                 // }}
-                                                className={`flex w-full justify-between p-[16px] border rounded-[16px]  ${selected ? "border-border-primary" : "border-border-subtle"}`}
+                                                className={`flex w-full justify-between p-[16px] border rounded-[16px] ${selected ? "border-border-primary" : "border-border-subtle"
+                                                    } ${isPurchasing ? "opacity-60 pointer-events-none" : ""}`}
                                             >
+
                                                 <div className="flex items-center gap-[8px]">
                                                     <span className="flex items-center justify-center">
                                                         <img
@@ -467,24 +473,6 @@ const MyTicket = () => {
                             </div> */}
                         </main>
 
-                        {/* 하단 고정 버튼 */}
-                        <div className="sticky bottom-0 left-0 right-0 border-t border-[#E5E8F0] bg-white px-4 pb-4 pt-2">
-                            <button
-                                onClick={onPurchase}
-                                disabled={isPurchasing || !selectedPlan}
-                                className={`h-12 w-full rounded-xl text-sm font-semibold text-white
-                            ${isPurchasing || !selectedPlan
-                                        ? "bg-[#CED3E0] opacity-70"
-                                        : "bg-[#5950FF]"
-                                    }`}
-                            >
-                                {isPurchasing
-                                    ? "처리 중..."
-                                    : selectedPlan
-                                        ? "구매하기"
-                                        : "상품을 선택해주세요"}
-                            </button>
-                        </div>
                     </>
                 )}
 
