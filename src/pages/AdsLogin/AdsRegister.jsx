@@ -193,6 +193,7 @@ export default function AdsRegister() {
       props: {
         goToMain,
         shop: step8Shop,
+        storeBusinessNumber,
       }
     },
   ];

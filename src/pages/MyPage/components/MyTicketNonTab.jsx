@@ -46,6 +46,8 @@ const MyTicketNonTab = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const origin = location.state?.origin || "home";
+  const storeBusinessNumber = location.state?.storeBusinessNumber
+    || localStorage.getItem("store_business_number");
 
   const { headerRef, headerSpace } = useFixedLayout();
 
@@ -169,6 +171,7 @@ const MyTicketNonTab = () => {
             state: {
               token: base.token_amount,
               origin,
+              storeBusinessNumber
             },
           });
 
@@ -267,7 +270,7 @@ const MyTicketNonTab = () => {
       replace: true,
       state: {
         tab: "home",
-        storeBusinessNumber: localStorage.getItem("store_business_number")
+        storeBusinessNumber
       },
     });
   };

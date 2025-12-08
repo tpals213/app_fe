@@ -39,7 +39,7 @@ const AdsRegistSelf4 = ({
         : "100dvh";
 
     // 버튼 위에 여유를 두기 위한 더미 영역 높이 (bottomSpace - 16px)
-    const spacerHeight = Math.max((bottomSpace || 0) - 16, 0);
+    // const spacerHeight = Math.max((bottomSpace || 0) - 16, 0);
 
     const PAGES_URL = "https://jyesapps.github.io/kakaomap/";
 

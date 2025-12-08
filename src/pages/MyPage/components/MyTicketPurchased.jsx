@@ -17,6 +17,7 @@ const MyTicketPurchased = () => {
   // 이전 페이지에서 넘겨준 값들
   const token = location.state?.token_amount || 10;
   const origin = location.state?.origin || "home";
+  const storeBusinessNumber = location.state.storeBusinessNumber
 
   const isFromCalendar = origin === "myCalendar";
   const buttonLabel = isFromCalendar ? "확인" : "홈 화면으로";
@@ -30,7 +31,7 @@ const MyTicketPurchased = () => {
       navigate("/ads/main", {
         state: {
           tab: "home",
-          storeBusinessNumber: localStorage.getItem("store_business_number")
+          storeBusinessNumber
         }
       })
     }

@@ -5,7 +5,7 @@ import { SplitRowHalf } from "../../../assets/components/ButtonGroup";
 import finish from "../../../assets/image/login/finish.png"
 import ListCard from "../../../assets/components/ListCard";
 
-const AdsRegistStep9 = ({ goToMain, shop }) => {
+const AdsRegistStep9 = ({ goToMain, shop, storeBusinessNumber }) => {
     const navigate = useNavigate();
     const { footerRef, bottomSpace } = useFixedLayout();
 
@@ -81,7 +81,9 @@ const AdsRegistStep9 = ({ goToMain, shop }) => {
                     leftType={"border"}
                     rightText={"토큰 구매하기"}
                     onLeft={goToMain}
-                    onRight={() => navigate("/myticket/non/tab")}
+                    onRight={() => navigate("/myticket/non/tab", {
+                        state: { storeBusinessNumber }
+                    })}
                 />
             </div>
         </div>
