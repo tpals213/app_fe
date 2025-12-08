@@ -158,7 +158,7 @@ const AdsRegistSelf6 = ({
                         <PlaceholderB
                             label="대표자 이름"
                             mode="input"
-                            placeholder="실명으로 작성해주세요."
+                            placeholder="실명으로 작성해 주세요"
                             required
                             value={bsName}
                             onChange={(e) => setBsName(e.target.value)}
