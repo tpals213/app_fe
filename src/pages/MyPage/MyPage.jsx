@@ -175,7 +175,7 @@ const MyPage = ({ data }) => {
     };
 
     const handleToNoticeList = () => {
-        saveMyPageScrollTarget("help");  
+        saveMyPageScrollTarget("help");
         navigate('/ads/notice', { state: { storeBusinessNumber, fromTab: 'mypage', noticeFilter: "normal" } });  // 목록 페이지로 이동
     };
 
@@ -184,41 +184,45 @@ const MyPage = ({ data }) => {
     // const handleEmail = () => window.location.href = "mailto:support@example.com";
 
     const handleFAQ = () => {
-        saveMyPageScrollTarget("support");  
+        saveMyPageScrollTarget("support");
         navigate('/ads/faq', { state: { storeBusinessNumber } });  // 목록 페이지로 이동
     };
     const handleInquiry = () => {
-        saveMyPageScrollTarget("support");  
+        saveMyPageScrollTarget("support");
         navigate('/ads/inquiry', { state: { info } });  // 목록 페이지로 이동
     };
     const handleCallcenter = () => {
-        saveMyPageScrollTarget("support");  
+        saveMyPageScrollTarget("support");
         navigate('/ads/callcenter', { state: { storeBusinessNumber } });  // 목록 페이지로 이동
     };
     const handleSettings = () => {
-        saveMyPageScrollTarget("help");  
+        saveMyPageScrollTarget("help");
         navigate('/setting', { state: { userId } })
     }
     // 토큰 구매 탭
     const movePurchaseToken = () => {
-        saveMyPageScrollTarget("token");  
+        saveMyPageScrollTarget("token");
         navigate("/myticket", { state: { tab: "token" } });
     };
+
+    const movePurchaseTokenNoScroll = () => {
+        navigate("/myticket", { state: { tab: "token" } });
+    };
+
     // 결제 내역 탭
     const movePurchaseHistory = () => {
-        saveMyPageScrollTarget("token");  
+        saveMyPageScrollTarget("token");
         navigate("/myticket", { state: { tab: "history" } });
     };
-    // 결제 내역 탭
+    // 토큰 사용 내역 탭
     const moveMyUsageHistory = () => {
-        saveMyPageScrollTarget("token");  
         navigate("/usage/history", { state: { tab: "history" } });
     };
 
     // const handleSettings = () => navigate("/settings");
-    const handleTerms = () => {saveMyPageScrollTarget("policy");  navigate("/ads/policy", { state: { type: "terms" } })};
-    const handlePrivacy = () => {saveMyPageScrollTarget("policy"); navigate("/ads/policy", { state: { type: "privacy" } })};
-    const handlePermission = () => {saveMyPageScrollTarget("policy"); navigate("/ads/policy", { state: { type: "permission" } })};
+    const handleTerms = () => { saveMyPageScrollTarget("policy"); navigate("/ads/policy", { state: { type: "terms" } }) };
+    const handlePrivacy = () => { saveMyPageScrollTarget("policy"); navigate("/ads/policy", { state: { type: "privacy" } }) };
+    const handlePermission = () => { saveMyPageScrollTarget("policy"); navigate("/ads/policy", { state: { type: "permission" } }) };
 
 
     const tokenPayment = [
@@ -247,7 +251,7 @@ const MyPage = ({ data }) => {
         const isTokenSection = id === "token";
 
         return (
-            <div className="pb-[16px]" id={id}>  
+            <div className="pb-[16px]" id={id}>
                 {/* 섹션 제목 */}
                 <div className={`w-full text-t4 text-text-subtle pb-[8px] ${isTokenSection ? "pt-[24px]" : "pt-[16px] border-t border-border-subtle"}`}>
                     {title}
@@ -357,7 +361,7 @@ const MyPage = ({ data }) => {
     };
 
     const moveCancelUser = () => {
-        saveMyPageScrollTarget("token");  
+        saveMyPageScrollTarget("token");
         navigate("/cancel/user", { state: { storeBusinessNumber, ticketInfo } });
     };
 
@@ -378,172 +382,184 @@ const MyPage = ({ data }) => {
                     title="마이페이지"
                 />
             </div>
-        <div className="bg-bg-white p-[16px]" style={{ paddingTop: headerSpace, paddingBottom: bottomSpace }}>
-            {/* 매장 정보 */}
-            <div className="border-b pb-[16px]">
-                <div className="flex justify-between pt-[16px]">
-                    <div className="text-t2">{business_name}님</div>
-                    <button className="underline text-b2 text-text-subtler" onClick={moveMyInfo}>내 정보 수정</button>
+            <div className="bg-bg-white p-[16px]" style={{ paddingTop: headerSpace, paddingBottom: bottomSpace }}>
+                {/* 매장 정보 */}
+                <div className="border-b pb-[16px]">
+                    <div className="flex justify-between pt-[16px]">
+                        <div className="text-t2">{business_name}님</div>
+                        <button className="underline text-b2 text-text-subtler" onClick={moveMyInfo}>내 정보 수정</button>
+                    </div>
+                    <div className="text-c2 text-text-subtler pt-[16px]">
+                        {loginIconSrc && (
+                            <img
+                                src={loginIconSrc}
+                                alt={`${loginLabel} 로그인`}
+                                className="inline-block w-[16px] h-[16px] mr-[4px]"
+                            />
+                        )}
+                        {loginLabel}(으)로 로그인
+                    </div>
                 </div>
-                <div className="text-c2 text-text-subtler pt-[16px]">
-                    {loginIconSrc && (
-                        <img
-                            src={loginIconSrc}
-                            alt={`${loginLabel} 로그인`}
-                            className="inline-block w-[16px] h-[16px] mr-[4px]"
-                        />
-                    )}
-                    {loginLabel}(으)로 로그인
-                </div>
-            </div>
 
-            <div className="py-[16px]">
-                <div className="border-b border-border-subtle pb-[32px]">
-                    <h2 className="text-t4 text-text-subtle pb-[16px]">내 가게 정보</h2>
-                    <div className="w-full rounded-[16px] border border-border-subtle bg-bg-white px-[12px]">
-                        {infoRows.map((item, idx) => (
-                            <div
-                                key={item.label}
-                                className={`flex py-3 ${idx !== infoRows.length - 1 ? "border-b border-border-subtle" : ""
-                                    }`}
-                            >
-                                {/* 왼쪽 라벨 */}
-                                <div className="w-28 shrink-0 text-sm text-gray-500">
-                                    {item.label}
+                <div className="py-[16px]">
+                    <div className="border-b border-border-subtle pb-[32px]">
+                        <h2 className="text-t4 text-text-subtle pb-[16px]">내 가게 정보</h2>
+                        <div className="w-full rounded-[16px] border border-border-subtle bg-bg-white px-[12px]">
+                            {infoRows.map((item, idx) => (
+                                <div
+                                    key={item.label}
+                                    className={`flex py-3 ${idx !== infoRows.length - 1 ? "border-b border-border-subtle" : ""
+                                        }`}
+                                >
+                                    {/* 왼쪽 라벨 */}
+                                    <div className="w-28 shrink-0 text-sm text-gray-500">
+                                        {item.label}
+                                    </div>
+
+                                    {/* 오른쪽 값 (줄바꿈 허용) */}
+                                    <div className="flex-1 text-sm text-gray-900 leading-relaxed">
+                                        {item.value}
+                                    </div>
                                 </div>
+                            ))}
+                        </div>
+                    </div>
 
-                                {/* 오른쪽 값 (줄바꿈 허용) */}
-                                <div className="flex-1 text-sm text-gray-900 leading-relaxed">
-                                    {item.value}
+                    {/* 보유 토큰 */}
+                    <div className="border-b pb-8 pt-4 " >
+                        <h2 className="text-t4 text-text-subtle pb-[16px]">내 이용권</h2>
+                        <div className="bg-surface-light-subtle border-[1px] border-border-subtle rounded-[16px] p-[16px]">
+                            <div className="flex flex-row gap-[16px] justify-between items-center cursor-pointer" onClick={moveMyUsageHistory}>
+                                <div className="flex flex-row">
+                                    <img src={coin} alt="" className="pr-2" />
+                                    <p className="text-b1 text-text-subtle">현재 보유 토큰</p>
+                                </div>
+                                <div className="flex flex-row">
+                                    <p className="text-t4 text-text-primary">{ticketInfo.token_amount}개</p>
+                                    <img src={right_gray} alt="" />
                                 </div>
                             </div>
-                        ))}
-                    </div>
-                </div>
-                
-                {/* 보유 토큰 */}
-                <div className="border-b pb-8 pt-4 cursor-pointer" onClick={moveMyUsageHistory}>
-                    <h2 className="text-t4 text-text-subtle pb-[16px]">내 이용권</h2>
-                    <div className="flex flex-row bg-surface-light-subtle border-[1px] border-border-subtle rounded-[16px] p-[16px] gap-[16px] justify-between items-center">
-                        <div className="flex flex-row">
-                            <img src={coin} alt="" className="pr-2"/>
-                            <p className="text-b1 text-text-subtle">현재 보유 토큰</p>
-                        </div>
-                        <div className="flex flex-row">
-                            <p className="text-t4 text-text-primary">{ticketInfo.token_amount}개</p>
-                            <img src={right_gray} alt="" />
+                            {Number(ticketInfo?.token_amount ?? 0) < 1 && (
+                                <button
+                                    className="text-center bg-btn-primary-fill mt-[14px] rounded-[16px] items-center justify-center flex w-full py-[8px]"
+                                    onClick={movePurchaseTokenNoScroll}
+                                >
+                                    <div className="text-text-inverse text-b2">
+                                        <span>토큰 구매하기</span>
+                                    </div>
+                                </button>
+                            )}
                         </div>
                     </div>
-                </div>
 
-                {/* 채널별 숫자 */}
-                <div className="pt-[16px] pb-[16px]">
-                    <p className="text-text-subtle text-t4 pb-[16px] flex"  onClick={handleCalendar}>공유된 채널
-                        <img src={right} alt="" />
-                    </p>                    
-                    <div className="flex justify-around text-center rounded-[16px] border border-border-subtle">
-                        <div
-                            className="flex-1 cursor-pointer text-text-subtler text-c2 py-[16px]"
-                            onClick={() =>
-                                navigate("/mycalendar", {
-                                    // state: { title: "인스타그램", recordList: records, channelType: "instagram", tab, from },
-                                    state: { tab, from, initialChannelFilter: "인스타그램", },
-                                })
-                            }
-                        >
-                            인스타그램
-                            <p className="text-text-primary text-t3">{channelCounts.instagram}</p>
-                        </div>
+                    {/* 채널별 숫자 */}
+                    <div className="pt-[16px] pb-[16px]">
+                        <p className="text-text-subtle text-t4 pb-[16px] flex" onClick={handleCalendar}>공유된 채널
+                            <img src={right} alt="" />
+                        </p>
+                        <div className="flex justify-around text-center rounded-[16px] border border-border-subtle">
+                            <div
+                                className="flex-1 cursor-pointer text-text-subtler text-c2 py-[16px]"
+                                onClick={() =>
+                                    navigate("/mycalendar", {
+                                        // state: { title: "인스타그램", recordList: records, channelType: "instagram", tab, from },
+                                        state: { tab, from, initialChannelFilter: "인스타그램", },
+                                    })
+                                }
+                            >
+                                인스타그램
+                                <p className="text-text-primary text-t3">{channelCounts.instagram}</p>
+                            </div>
 
-                        {/* 세로 구분선 */}
-                        <div className="self-stretch border-l border-border-subtle" />
+                            {/* 세로 구분선 */}
+                            <div className="self-stretch border-l border-border-subtle" />
 
-                        <div
-                            className="flex-1 cursor-pointer text-text-subtler text-c2 py-[16px]"
-                            onClick={() =>
-                                navigate("/mycalendar", {
-                                    state: { tab, from, initialChannelFilter: "카카오톡", },
-                                })
-                            }
-                        >
-                            카카오톡
-                            <p className="text-text-primary text-t3">{channelCounts.kakao}</p>
-                        </div>
+                            <div
+                                className="flex-1 cursor-pointer text-text-subtler text-c2 py-[16px]"
+                                onClick={() =>
+                                    navigate("/mycalendar", {
+                                        state: { tab, from, initialChannelFilter: "카카오톡", },
+                                    })
+                                }
+                            >
+                                카카오톡
+                                <p className="text-text-primary text-t3">{channelCounts.kakao}</p>
+                            </div>
 
-                        {/* 세로 구분선 */}
-                        <div className="self-stretch border-l border-border-subtle" />
-                        
-                        <div
-                            className="flex-1 cursor-pointer text-text-subtler text-c2 py-[16px]"
-                            onClick={() =>
-                                navigate("/mycalendar", {
-                                    state: { tab, from, initialChannelFilter: "네이버 밴드", },
-                                })
-                            }
-                        >
-                            네이버 밴드
-                            <p className="text-text-primary text-t3">{channelCounts.band}</p>
+                            {/* 세로 구분선 */}
+                            <div className="self-stretch border-l border-border-subtle" />
+
+                            <div
+                                className="flex-1 cursor-pointer text-text-subtler text-c2 py-[16px]"
+                                onClick={() =>
+                                    navigate("/mycalendar", {
+                                        state: { tab, from, initialChannelFilter: "네이버 밴드", },
+                                    })
+                                }
+                            >
+                                네이버 밴드
+                                <p className="text-text-primary text-t3">{channelCounts.band}</p>
+                            </div>
                         </div>
                     </div>
+
                 </div>
-
-            </div>
-            <div className="flex-1 bg-surface-light-subtle h-[16px] -mx-[16px]"></div>
-            {/* 이용권 정보 */}
+                <div className="flex-1 bg-surface-light-subtle h-[16px] -mx-[16px]"></div>
+                {/* 이용권 정보 */}
 
 
-            <div className="w-full">
-                <Section title="토큰 · 결제" items={tokenPayment} id="token"/>
-                <Section title="고객지원" items={supportItems} id="support"/>
-                <Section title="서비스 이용약관/동의" items={termsItems} id="policy"/>
-                <Section title="도움말" items={helpItems} id="help"/>
-            </div>
-            {/* 버전 정보 */}
-            <VersionInfo
-                currentVersion={appVersion}
-                latestVersion={LATEST_VERSION}
-            />
-
-
-
-            {/* <div className="flex-1 border-border-subtle py-1 px-6"></div> */}
-            <div ref={footerRef} className="flex justify-center items-center text-b1 text-text-subtler mb-[8px]">
-                <EmptyButton
-                    onClick={() => setLogoutOpen(true)}
-                >
-                    <span >로그아웃</span>
-                </EmptyButton>
-                <span>・</span>
-                <EmptyButton
-                    id = {"cancel"}
-                    onClick={moveCancelUser}
-                >
-                    회원 탈퇴
-                </EmptyButton>
-                <Popup
-                    isOpen={logoutOpen}
-                    onClose={() => setLogoutOpen(false)}
-                    title="로그아웃하시겠습니까?"
-                    subtitle={
-                        "서비스 첫 화면으로 이동합니다."
-                    }
-
-                    renderButtons={
-                        <>
-                            <TwinColumn
-                                topType={"fill"}
-                                topText={"네"}
-                                onTop={handleLogout}
-                                bottomType={"border"}
-                                bottomText={"아니요"}
-                                onBottom={() => setLogoutOpen(false)}
-                            />
-                        </>
-                    }
+                <div className="w-full">
+                    <Section title="토큰 · 결제" items={tokenPayment} id="token" />
+                    <Section title="고객지원" items={supportItems} id="support" />
+                    <Section title="서비스 이용약관/동의" items={termsItems} id="policy" />
+                    <Section title="도움말" items={helpItems} id="help" />
+                </div>
+                {/* 버전 정보 */}
+                <VersionInfo
+                    currentVersion={appVersion}
+                    latestVersion={LATEST_VERSION}
                 />
-            </div>
 
-        </div>
+
+
+                {/* <div className="flex-1 border-border-subtle py-1 px-6"></div> */}
+                <div ref={footerRef} className="flex justify-center items-center text-b1 text-text-subtler mb-[8px]">
+                    <EmptyButton
+                        onClick={() => setLogoutOpen(true)}
+                    >
+                        <span >로그아웃</span>
+                    </EmptyButton>
+                    <span>・</span>
+                    <EmptyButton
+                        id={"cancel"}
+                        onClick={moveCancelUser}
+                    >
+                        회원 탈퇴
+                    </EmptyButton>
+                    <Popup
+                        isOpen={logoutOpen}
+                        onClose={() => setLogoutOpen(false)}
+                        title="로그아웃하시겠습니까?"
+                        subtitle={
+                            "서비스 첫 화면으로 이동합니다."
+                        }
+
+                        renderButtons={
+                            <>
+                                <TwinColumn
+                                    topType={"fill"}
+                                    topText={"네"}
+                                    onTop={handleLogout}
+                                    bottomType={"border"}
+                                    bottomText={"아니요"}
+                                    onBottom={() => setLogoutOpen(false)}
+                                />
+                            </>
+                        }
+                    />
+                </div>
+
+            </div>
         </div>
     );
 };
