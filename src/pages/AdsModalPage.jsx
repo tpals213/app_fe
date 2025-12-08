@@ -8,6 +8,7 @@ import AdsLogin from "./AdsLogin/AdsLogin";
 import AdsSocialLogin from "./AdsLogin/AdsSocialLogin"
 import AdsRegister from "./AdsLogin/AdsRegister";
 import AdsPermission from "./AdsLogin/AdsPermission";
+import AdsSupport from "./AdsLogin/components/AdsSupport"
 
 import AdsMain from "./Ads/AdsMain";
 import AdsReserve from "./Ads/components/AdsReserve"
@@ -135,6 +136,7 @@ const AdsModalPage = ({ type }) => {
     permission: <AdsPermission />,
 
     register: <AdsRegister />,
+    support: <AdsSupport />,
 
     main: <AdsMain />,
     reserve: <AdsReserve />,

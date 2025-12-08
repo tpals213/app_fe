@@ -1,5 +1,5 @@
 // src/Router.jsx
-import React, { useEffect } from "react";
+import React from "react";
 import { BrowserRouter, MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import AdsModalPage from "./pages/AdsModalPage";
 import BackController from "./bridges/BackController";
@@ -101,6 +101,7 @@ function AppRoutes() {
         <Route path="/ads/login" element={<AdsModalPage type="appLogin" />} />
         <Route path="/ads/social/login" element={<AdsModalPage type="socialLogin" />} />
         <Route path="/ads/permission" element={<AdsModalPage type="permission" />} />
+        <Route path="/ads/support" element={<AdsModalPage type="support" />} />
 
         <Route path="/ads/register" element={<AdsModalPage type="register" />} />
         <Route path="/ads/alarm" element={<AdsModalPage type="alarmList" />} />

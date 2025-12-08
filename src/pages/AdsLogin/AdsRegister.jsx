@@ -255,6 +255,8 @@ export default function AdsRegister() {
     if (Number.isInteger(idx)) {
       setStepIndex(idx);
     }
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.search]);
 
   if (booting) return <div className="h-screen flex items-center justify-center">로딩…</div>;

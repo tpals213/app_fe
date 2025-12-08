@@ -7,7 +7,6 @@ import { HeaderIconL } from "../../assets/components/HeaderGroup";
 import left from "../../assets/icons/Arrow/left.svg";
 import { useFixedLayout } from "../../hooks/useFixedLayout";
 import info from "../../assets/icons/System/info.svg"
-import { openKakaoChannel } from "../../utils/kakao";
 
 export default function AdsCallCenter() {
   const navigate = useNavigate();

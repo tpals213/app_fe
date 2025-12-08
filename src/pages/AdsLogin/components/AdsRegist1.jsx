@@ -236,6 +236,11 @@ const AdsRegistStep1 = ({ isOK, onNext, session, isAuthed, loading, error, initi
                             <button
                                 className="h-[36px]"
                                 type="button"
+                                onClick={() =>
+                                    navigate("/ads/support", {
+                                        state: { originMode: isLoginMode ? "login" : "signup" },
+                                    })
+                                }
                             >
                                 고객지원
                             </button>
