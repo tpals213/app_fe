@@ -3,8 +3,7 @@ import axios from "axios";
 import BottomSheet from "../../../AutoMarketing/components/detailComponents/BottomSheet/BottomSheet";
 import { SplitRowQuarter } from "../../../../assets/components/ButtonGroup";
 import { Chip } from "../../../../assets/components/Chip";
-import ClearTextArea from "../../../CommonComponents/ClearTextArea";
-import trash from "../../../../assets/icons/System/delete.svg";
+import PlaceholderB from "../../../../assets/components/PlaceholderB";
 
 const THEME_OPTIONS = ["매장홍보", "상품소개", "이벤트"];
 
@@ -28,9 +27,9 @@ function mapAiToTheme(val) {
 function GuidanceByTheme({ theme }) {
   const COPY = {
     이벤트: {
-      title: "이벤트 내용(선택 작성)",
+      title: "이벤트 내용",
       required: false,
-      hint: "진행중인 이벤트를 작성해주세요.",
+      hint: "진행 중인 이벤트를 작성해 주세요.",
     },
     default: {
       title: "광고 내용",
@@ -43,9 +42,9 @@ function GuidanceByTheme({ theme }) {
     <div className="flex flex-col gap-[8px]">
       <p className="text-t4 text-text-default">
         {item.title}
-        {item.required && (
-          <span className="text-text-danger"> (필수 작성)</span>
-        )}
+        <span className="text-text-disabled">
+          (선택)
+        </span>
       </p>
       <p className="text-b1 text-text-subtler">{item.hint}</p>
     </div>
@@ -157,7 +156,7 @@ export default function EventTitleSheet({
         {/* 헤더 */}
         <div className="pb-[12px] flex flex-col gap-[8px]">
           <h2 className="text-t2 text-text-default">이벤트 내용</h2>
-          <div className="text-b1 text-text-subtler">이벤트 내용을 작성해주세요.</div>
+          <div className="text-b1 text-text-subtler">어떤 이벤트를 진행하나요?</div>
         </div>
 
 
@@ -172,33 +171,17 @@ export default function EventTitleSheet({
             />
           </div>
 
-          <ClearTextArea
+          <PlaceholderB
             maxLength={100}
             rows={5}
-            placeholder="텍스트를 입력해주세요"
+            showCounter
+            size="lg"
+            placeholder="예) 11시 전 주문 시 아메리카노 2,000원 행사 진행중!"
             value={customText}
             onChange={(e) => {
               setCustomText(e.target.value);
             }}
           />
-
-          {/* 전체 삭제 + 카운트 */}
-          <div className="flex items-center justify-between pt-[6px]">
-            <button
-              type="button"
-              className="inline-flex items-center gap-1 whitespace-nowrap disabled:opacity-50"
-              onClick={() => {
-                setCustomText("");
-              }}
-              disabled={!customText}
-            >
-              <img src={trash} alt="삭제" />
-              <span className="text-b2 text-text-danger">전체 삭제</span>
-            </button>
-            <div className="text-b2 text-text-subtler">
-              {(customText || "").length} / 100자 이내
-            </div>
-          </div>
         </div>
 
         {/* 하단 버튼 */}

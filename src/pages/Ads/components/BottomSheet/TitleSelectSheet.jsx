@@ -1,13 +1,11 @@
-// src/pages/ManualMarketing/ManualMarketingGallery/components/Step4Sheet.jsx
 import React, { useEffect, useMemo, useState } from "react";
 import axios from "axios";
 import { BottomWithButton } from "../../../../assets/components/BottomSheetGroup";
 import { SplitRowQuarter } from "../../../../assets/components/ButtonGroup";
 import { Chip } from "../../../../assets/components/Chip";
-import ClearTextArea from "../../../CommonComponents/ClearTextArea";
-import trash from "../../../../assets/icons/System/delete.svg";
+import PlaceholderB from "../../../../assets/components/PlaceholderB";
 
-const THEME_OPTIONS = ["매장홍보", "상품소개", "이벤트"];
+const THEME_OPTIONS = ["매장 홍보", "상품 소개", "이벤트"];
 
 // ── helpers ─────────────────────────────────────────────
 const norm = (s = "") => String(s).trim().replace(/\s+/g, "").toLowerCase();
@@ -25,23 +23,30 @@ function mapAiToTheme(val) {
   return hit || null;
 }
 
+const PLACEHOLDER_BY_THEME = {
+  [norm("매장 홍보")]: "예) 합정역 3번 출구 도보 3분, 깔끔한 인테리어와 아늑한 분위기!",
+  [norm("상품 소개")]: "예) 마다가스카르 바닐라빈, 향부터 다른 시그니처 바닐라 라떼",
+  [norm("이벤트")]: "예) 11시 전 주문 시 아메리카노 2,000원 행사 진행중!",
+};
+
+
 // 안내문
 function GuidanceByTheme({ theme }) {
   const COPY = {
-    매장홍보: {
-      title: "매장 홍보 내용(선택 작성)",
+    "매장 홍보": {
+      title: "매장 홍보 내용",
       required: false,
       hint: "위치/편의/특징을 작성해주세요.",
     },
-    상품소개: {
+    "상품 소개": {
       title: "상품 소개 내용",
       required: true,
-      hint: "위치/편의/특징을 작성해주세요.",
+      hint: "소개할 상품에 대한 내용을 작성해 주세요.",
     },
     이벤트: {
-      title: "이벤트 내용(선택 작성)",
+      title: "이벤트 내용",
       required: false,
-      hint: "진행중인 이벤트를 작성해주세요.",
+      hint: "진행 중인 이벤트를 작성해 주세요.",
     },
     default: {
       title: "광고 내용",
@@ -54,9 +59,9 @@ function GuidanceByTheme({ theme }) {
     <div className="flex flex-col gap-[8px]">
       <p className="text-t4 text-text-default">
         {item.title}
-        {item.required && (
-          <span className="text-text-danger"> (필수 작성)</span>
-        )}
+        <span className={`${item.required ? "text-text-danger" : "text-text-disabled"}`}>
+          {item.required ? "(필수)" : "(선택)"}
+        </span>
       </p>
       <p className="text-b1 text-text-subtler">{item.hint}</p>
     </div>
@@ -160,6 +165,10 @@ export default function TitleSelectSheet({
     }
   };
 
+  const currentPlaceholder =
+    PLACEHOLDER_BY_THEME[norm(selectedTheme)] ||
+    "예) 합정역에서 도보 3분, 바로 픽업!";
+
   return (
     <BottomWithButton
       isOpen={isOpen}
@@ -221,33 +230,14 @@ export default function TitleSelectSheet({
             />
           </div>
 
-          <ClearTextArea
+          <PlaceholderB
+            placeholder={currentPlaceholder}
+            showCounter
+            size="lg"
             maxLength={100}
-            rows={5}
-            placeholder="텍스트를 입력해주세요"
             value={customText}
-            onChange={(e) => {
-              setCustomText(e.target.value);
-            }}
+            onChange={(e) => setCustomText(e.target.value)}
           />
-
-          {/* 전체 삭제 + 카운트 */}
-          <div className="flex items-center justify-between pt-[8px]">
-            <button
-              type="button"
-              className="inline-flex items-center gap-1 whitespace-nowrap disabled:opacity-50"
-              onClick={() => {
-                setCustomText("");
-              }}
-              disabled={!customText}
-            >
-              <img src={trash} alt="삭제" />
-              <span className="text-b2 text-text-danger">전체 삭제</span>
-            </button>
-            <div className="text-b2 text-text-subtler">
-              {(customText || "").length} / 100자 이내
-            </div>
-          </div>
         </div>
       </div>
     </BottomWithButton>
