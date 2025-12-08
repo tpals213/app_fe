@@ -27,7 +27,7 @@ function isNewer(latest, current) {
 const VersionInfo = ({ currentVersion = "v0.00.00", latestVersion = "v0.00.00" }) => {
     const hasUpdate = isNewer(latestVersion, currentVersion);
 
-    console.log("[VersionInfo props]", { currentVersion, latestVersion });
+    // console.log("[VersionInfo props]", { currentVersion, latestVersion });
 
     return (
         <div className="w-full flex flex-col pt-[0px]">

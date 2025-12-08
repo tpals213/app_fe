@@ -6,11 +6,18 @@ import { useFixedLayout } from "../../hooks/useFixedLayout";
 import { HeaderIconL } from "../../assets/components/HeaderGroup";
 import left from "../../assets/icons/Arrow/left.svg";
 import { POLICY_COMPONENTS } from "./Components/policyMap";
+import PolicyVersionSelectSheet from "../Ads/components/BottomSheet/PolicyVersionSelectSheet";
+import down from "../../assets/icons/Arrow/down_tri.svg";
 
 const AdsPolicy = () => {
     const navigate = useNavigate();
     const location = useLocation();
     const { headerRef } = useFixedLayout();
+    const [versions, setVersions] = useState([]);
+    const [selected, setSelected] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [isVersionSelectOpen, setIsVersionSelectOpen] = useState(false);
+
 
     // ─────────────────────────────────────────
     // 1) state 해석 (옛날/새 형식 둘 다 지원)
@@ -45,9 +52,11 @@ const AdsPolicy = () => {
     };
     const apiType = apiTypeMap[policyType] ?? "TOS";
 
-    const [versions, setVersions] = useState([]);
-    const [selected, setSelected] = useState(null); // 선택된 row
-    const [loading, setLoading] = useState(true);
+    const selectedLabel =
+        selected
+            ? (selected.is_active ? `[현행] ${selected.version_label}` : selected.version_label)
+            : "";
+
 
     const handleHome = () => {
         navigate("/ads/main", { state: { tab: "mypage" } });
@@ -113,28 +122,33 @@ const AdsPolicy = () => {
             </div>
 
             {/* 버전 선택 셀렉트 */}
-            <div className="mt-12 mb-4">
-                <select
-                    className="w-full border border-gray-300 rounded-lg px-3 py-3 text-sm"
-                    value={selected?.policy_id || ""}
-                    onChange={(e) => {
-                        const id = Number(e.target.value);
-                        const row = versions.find((v) => v.policy_id === id);
-                        setSelected(row || null);
-                    }}
-                >
-                    {versions.map((v) => {
-                        const label = v.is_active
-                            ? `[현행] ${v.version_label}`
-                            : v.version_label;
-                        return (
-                            <option key={v.policy_id} value={v.policy_id}>
-                                {label}
-                            </option>
-                        );
-                    })}
-                </select>
-            </div>
+            {/* 버전 선택 셀렉트 (UI는 그대로, 클릭 시 바텀시트 오픈) */}
+            {versions.length > 1 && (
+                <div className="mt-12 mb-4">
+                    <button
+                        type="button"
+                        className="w-full border border-gray-300 rounded-lg px-3 py-3 text-sm flex items-center justify-between"
+                        onClick={() => {
+                            if (!loading) setIsVersionSelectOpen(true);
+                        }}
+                    >
+                        <span
+                            className={
+                                selectedLabel
+                                    ? "text-b1 text-text-default"
+                                    : "text-b1 text-text-subtler"
+                            }
+                        >
+                            {selectedLabel || "버전을 선택해 주세요"}
+                        </span>
+
+                        {/* 셀렉트 박스 오른쪽 화살표처럼 보이게 */}
+                        <img src={down} alt="열기" className="w-[16px] h-[16px]" />
+                    </button>
+                </div>
+            )}
+
+
 
             {/* 내용 영역 */}
             <div className="p-4 h-[calc(100vh-200px)] overflow-y-auto">
@@ -146,6 +160,16 @@ const AdsPolicy = () => {
                     <p className="text-sm text-gray-400">표시할 정책이 없습니다.</p>
                 )}
             </div>
+
+            <PolicyVersionSelectSheet
+                isOpen={isVersionSelectOpen}
+                onClose={() => setIsVersionSelectOpen(false)}
+                versions={versions}
+                value={selected}
+                onConfirm={(row) => {
+                    setSelected(row);
+                }}
+            />
         </div>
     );
 };

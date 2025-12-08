@@ -78,7 +78,7 @@ const MyPage = ({ data }) => {
 
 
     // 앱버전 받아오기
-    const LATEST_VERSION = "v67.0";
+    const LATEST_VERSION = "v76.0";
 
     useEffect(() => {
         // 1) RN 에게 앱 버전 요청
@@ -175,7 +175,8 @@ const MyPage = ({ data }) => {
     };
 
     const handleToNoticeList = () => {
-        navigate('/ads/notice', { state: { storeBusinessNumber, fromTab: 'mypage' } });  // 목록 페이지로 이동
+        saveMyPageScrollTarget("help");  
+        navigate('/ads/notice', { state: { storeBusinessNumber, fromTab: 'mypage', noticeFilter: "normal" } });  // 목록 페이지로 이동
     };
 
     // const handleTokenUsage = () => navigate("/token/usage", { state: { storeBusinessNumber } });
