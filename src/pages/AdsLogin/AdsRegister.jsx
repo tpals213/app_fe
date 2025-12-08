@@ -32,6 +32,7 @@ export default function AdsRegister() {
   const [booting, setBooting] = useState(true);
   const [installationId, setInstallationId] = useState("");
   const [, setIsNextEnabled] = useState(false);
+  const [step1InitialMode, setStep1InitialMode] = useState(null);
   const [step5Items, setStep5Items] = useState([]);     // [{STORE_NAME, ROAD_NAME, ...}, ...]
   const [step6Shop, setStep6Shop] = useState(null);
   const [storeBusinessNumber, setStoreBusinessNumber] = useState("")
@@ -118,8 +119,12 @@ export default function AdsRegister() {
   // { Component: Self3 },  
   // 원하는 위치에 임포트 후 추가
   const steps = [
-    { Component: Step0 },
-
+    {
+      Component: Step0,
+      props: {
+        setStep1InitialMode,
+      },
+    },
     {
       Component: Step1,
       props: {
@@ -127,7 +132,8 @@ export default function AdsRegister() {
         session: { session },
         isAuthed: { isAuthed },
         loading: { loading },
-        error: { error }
+        error: { error },
+        initialMode: step1InitialMode,
       }
     },
     { Component: Step2, props: { setIsNextEnabled, targetStep4: null } },

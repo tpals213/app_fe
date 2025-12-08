@@ -1,5 +1,4 @@
 import React, { useRef } from "react";
-import { useNavigate } from "react-router-dom";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Pagination } from "swiper/modules";
 import "swiper/css";
@@ -37,14 +36,25 @@ const slides = [
     },
 ];
 
-const AdsRegistStep0 = ({ onNext }) => {
-    const navigate = useNavigate();
+const AdsRegistStep0 = ({ onNext, setStep1InitialMode }) => {
     const swiperRef = useRef(null);
+
+    // 회원가입 분기
+    const handleSignupFlow = () => {
+        setStep1InitialMode("signup"); // 굳이 안 해도 기본은 signup이지만 명시해도 OK
+        onNext();                      // stepIndex + 1 → Step1
+    };
+
+    // 로그인 분기로 바로 가는 버튼
+    const handleLoginFlow = () => {
+        setStep1InitialMode("login");  // 다음 Step1을 로그인 모드로
+        onNext();                      // navigate 안 쓰고 step 이동만
+    };
 
     const handleNext = () => {
         const swiper = swiperRef.current?.swiper;
         if (!swiper) return;
-        if (swiper.isEnd) onNext?.();
+        if (swiper.isEnd) handleSignupFlow?.();
         else swiper.slideNext();
     };
 
@@ -112,7 +122,7 @@ const AdsRegistStep0 = ({ onNext }) => {
                         </>
                     }
                     onTop={handleNext}
-                    onBottom={()=> navigate(`/ads/social/login`)}
+                    onBottom={handleLoginFlow}
                 />
             </div>
         </div>
