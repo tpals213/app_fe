@@ -78,7 +78,7 @@ const MyPage = ({ data }) => {
 
 
     // 앱버전 받아오기
-    const LATEST_VERSION = "v76.0";
+    const LATEST_VERSION = "v77.0";
 
     useEffect(() => {
         // 1) RN 에게 앱 버전 요청

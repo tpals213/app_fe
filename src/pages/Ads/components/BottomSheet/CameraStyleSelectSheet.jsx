@@ -125,7 +125,7 @@ export default function CameraStyleOptionSheet({
         <div className="space-y-[8px]">
           <div
             className={
-              "relative h-[410px] rounded-[12px] bg-surface-light-subtle border-[2px] flex items-center justify-center " +
+              "relative h-[410px] rounded-[12px] bg-surface-light-subtle overflow-hidden border-[2px] flex items-center justify-center " +
               (isActive ? "border-border-primary" : "border-transparent")
             }
           >
