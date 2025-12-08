@@ -11,6 +11,11 @@ export default function useNativeAuthBridge({ deviceToken, installationId }) {
   const navigate = useNavigate();
   const [isOK, setIsOK] = useState(false);
 
+  // 추가: isOK를 다시 false로 리셋하는 함수
+  const resetAuthOK = () => {
+    setIsOK(false);
+  };
+
   useEffect(() => {
 
     // 네이티브가 성공 시 호출: window.googleLoginComplete(idToken)
@@ -278,5 +283,5 @@ export default function useNativeAuthBridge({ deviceToken, installationId }) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deviceToken, installationId]);
-  return { isOK };
+  return { isOK, resetAuthOK };
 }

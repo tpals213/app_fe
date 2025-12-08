@@ -33,6 +33,7 @@ export default function AdsRegister() {
   const [installationId, setInstallationId] = useState("");
   const [, setIsNextEnabled] = useState(false);
   const [step1InitialMode, setStep1InitialMode] = useState(null);
+  const [hasPassedStep1, setHasPassedStep1] = useState(false);
   const [step5Items, setStep5Items] = useState([]);     // [{STORE_NAME, ROAD_NAME, ...}, ...]
   const [step6Shop, setStep6Shop] = useState(null);
   const [storeBusinessNumber, setStoreBusinessNumber] = useState("")
@@ -41,7 +42,7 @@ export default function AdsRegister() {
 
   // 네이티브 브리지 훅 (콜백은 여기서 바인딩)
   // useNativeAuthBridge({ installationId });
-  const { isOK } = useNativeAuthBridge({ installationId });
+  const { isOK, resetAuthOK } = useNativeAuthBridge({ installationId });
 
   const getInitialStep = () => {
     try {
@@ -100,6 +101,12 @@ export default function AdsRegister() {
     setStepIndex((prev) => {
       const next = Math.min(prev + 1, steps.length - 1);
       setPrevStepIndex(prev); //  “어디서 왔는지” 저장
+
+      // Step1(1번 인덱스)에서 Step2(2번 인덱스)로 갈 때 플래그 켜기
+      if (prev === indexOf(Step1) && next === indexOf(Step2)) {
+        setHasPassedStep1(true);
+      }
+
       return next;
     });
   };
@@ -129,11 +136,13 @@ export default function AdsRegister() {
       Component: Step1,
       props: {
         isOK,
+        resetAuthOK,
         session: { session },
         isAuthed: { isAuthed },
         loading: { loading },
         error: { error },
         initialMode: step1InitialMode,
+        allowAutoNext: !hasPassedStep1,
       }
     },
     { Component: Step2, props: { setIsNextEnabled, targetStep4: null } },

@@ -15,11 +15,23 @@ import Tooltip from "../../../assets/components/Tooltip";
 
 const API = process.env.REACT_APP_FASTAPI_ADS_URL;
 
-const AdsRegistStep1 = ({ isOK, onNext, session, isAuthed, loading, error, initialMode }) => {
+const AdsRegistStep1 = ({
+    isOK,
+    resetAuthOK,
+    onNext,
+    session,
+    isAuthed,
+    loading,
+    error,
+    initialMode,
+    allowAutoNext = true,
+}) => {
     const navigate = useNavigate();
     const location = useLocation();
     const platform = localStorage.getItem("platform");
     const jumpedRef = useRef(false);
+
+    const [hasSignInStarted, setHasSignInStarted] = useState(false);
 
     // 1) 회원가입 / 로그인 모드 분기
     //    - 기본값: signup
@@ -69,11 +81,14 @@ const AdsRegistStep1 = ({ isOK, onNext, session, isAuthed, loading, error, initi
 
     // SNS 로그인 성공 시 다음 스텝으로 이동 (기존 로직 유지)
     useEffect(() => {
+        // 이미 한 번 Step1 → Step2를 거쳤다면 자동 이동 막기
+        if (!allowAutoNext) return;
+
         if (!jumpedRef.current && isOK) {
             jumpedRef.current = true;
             onNext?.();
         }
-    }, [isOK, onNext]);
+    }, [isOK, onNext, allowAutoNext]);
 
     // 로그인 모드일 때만 최근 로그인 provider 조회
     useEffect(() => {
@@ -108,6 +123,16 @@ const AdsRegistStep1 = ({ isOK, onNext, session, isAuthed, loading, error, initi
     }, [isLoginMode, installationId]);
 
     const startSignin = (provider) => {
+        // 새 로그인 시도 시작 전에 이전 성공 상태 초기화
+        if (typeof resetAuthOK === "function") {
+            resetAuthOK();
+        }
+
+        // 이번 Step1 방문에서 “로그인 시도”가 있었다는 표시
+        setHasSignInStarted(true);
+        // 새 로그인 시도이므로 이전 jump 기록 초기화
+        jumpedRef.current = false;
+
         const message = { type: "START_SIGNIN", payload: { provider } };
 
         // 디버그 이벤트(화면에 표시용)
@@ -124,6 +149,17 @@ const AdsRegistStep1 = ({ isOK, onNext, session, isAuthed, loading, error, initi
     const handleGoogleLogin = () => startSignin("google");
     const handleKakaoLogin = () => startSignin("kakao");
     const handleAppleLogin = () => startSignin("apple");
+
+
+    useEffect(() => {
+        // 이번 방문에서 로그인 시도 자체가 없었다면, isOK가 true여도 무시
+        if (!hasSignInStarted) return;
+
+        if (!jumpedRef.current && isOK) {
+            jumpedRef.current = true;
+            onNext?.();
+        }
+    }, [isOK, hasSignInStarted, onNext]);
 
     return (
         <div className="h-full relative overflow-hidden">
