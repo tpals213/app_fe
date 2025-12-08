@@ -164,6 +164,30 @@ const PlaceholderB = forwardRef(function PlaceholderB(
       );
     }
 
+    // size="lg"일 때는 여러 줄 입력 textarea
+    if (isLarge) {
+      return (
+        <textarea
+          ref={inputRef}
+          value={safeValue}
+          onChange={handleChange}
+          onFocus={() => setFocused(true)}
+          onBlur={(e) => {
+            setFocused(false);
+            onBlur?.(e);
+          }}
+          placeholder={placeholder}
+          required={required}
+          rows={4}
+          className={`
+            flex-1 min-w-0 bg-transparent outline-none resize-none
+            ${textSizeClass} ${inputTextClass}
+            placeholder:text-text-disabled
+          `}
+        />
+      );
+    }
+
     // 입력 가능한 인풋 모드
     return (
       <input

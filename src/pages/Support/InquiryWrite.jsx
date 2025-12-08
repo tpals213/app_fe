@@ -9,9 +9,9 @@ import left from "../../assets/icons/Arrow/left.svg";
 import { useFixedLayout } from "../../hooks/useFixedLayout";
 import { SelectBoxB } from "../../assets/components/SelectGroup";
 import PlaceholderB from "../../assets/components/PlaceholderB";
-import Placeholder from "../../assets/components/Placeholder";
 import img_delete from "../../assets/icons/System/delete.svg";
 import { addAppMessageListener, postToApp } from "../../bridges/appBridge"; // ⬅ 추가
+import Popup from "../../assets/components/PopupGroup";
 
 const API = process.env.REACT_APP_FASTAPI_ADS_URL;
 
@@ -50,6 +50,17 @@ export default function AdsInquiryWrite() {
   const [files, setFiles] = useState([]); // File[]
   const fileInputRef = useRef(null);
   const [submitting, setSubmitting] = useState(false);
+  const [isSizeLimitPopupOpen, setIsSizeLimitPopupOpen] = useState(false);
+
+  // 전체 파일 용량(기존 + 새로 추가)이 10MB를 넘는지 체크
+  const isOverTotalLimit = (currentFiles, newFiles) => {
+    const totalSize = [...currentFiles, ...newFiles].reduce(
+      (sum, f) => sum + (f?.size || 0),
+      0
+    );
+    const LIMIT_10MB = 10 * 1024 * 1024; // 10MB
+    return totalSize > LIMIT_10MB;
+  };
 
   // dataURL(base64) → File 변환
   const dataUrlToFile = (dataUrl, filename = "inquiry.jpg") => {
@@ -124,6 +135,12 @@ export default function AdsInquiryWrite() {
               .map((d, i) => dataUrlToFile(d, `inquiry_${prev.length + i + 1}.jpg`))
               .filter(Boolean);
 
+            // 🔸 총 용량 10MB 초과 체크
+            if (isOverTotalLimit(prev, newFiles)) {
+              setIsSizeLimitPopupOpen(true);
+              return prev; // 기존 것 유지, 새 건 버림
+            }
+
             return [...prev, ...newFiles];
           });
 
@@ -164,6 +181,12 @@ export default function AdsInquiryWrite() {
     if (!selected.length) return;
     const remain = MAX_FILES - files.length;
     const sliced = selected.slice(0, remain);
+    // 🔸 총 용량 10MB 초과 체크
+    if (isOverTotalLimit(files, sliced)) {
+      setIsSizeLimitPopupOpen(true);
+      e.target.value = "";
+      return;
+    }
     setFiles((prev) => [...prev, ...sliced]);
     e.target.value = "";
   };
@@ -174,15 +197,15 @@ export default function AdsInquiryWrite() {
 
   const validate = () => {
     if (!inquiryType) {
-      alert("문의 종류를 선택해주세요.");
+      alert("문의 종류를 선택해 주세요.");
       return false;
     }
     if (!title.trim()) {
-      alert("문의 제목을 입력해주세요.");
+      alert("문의 제목을 입력해 주세요.");
       return false;
     }
     if (!content.trim()) {
-      alert("문의 내용을 입력해주세요.");
+      alert("문의 내용을 입력해 주세요.");
       return false;
     }
     return true;
@@ -220,7 +243,7 @@ export default function AdsInquiryWrite() {
         const msg =
           res.data?.detail ||
           res.data?.message ||
-          "문의 접수에 실패했습니다. 잠시 후 다시 시도해주세요.";
+          "문의 접수에 실패했습니다. 잠시 후 다시 시도해 주세요.";
         alert(msg);
       }
     } catch (e) {
@@ -262,10 +285,13 @@ export default function AdsInquiryWrite() {
 
           {/* 문의 종류 */}
           <div className="pb-[24px]">
-            <p className="text-c2 text-text-subtle pb-[6px]">문의 종류</p>
+            <p className="flex items-center gap-[2px] text-c2 text-text-subtle pb-[6px]">
+              <span>문의 종류</span>
+              <span className="text-text-danger">*</span>
+            </p>
             <SelectBoxB
               value={inquiryType}
-              placeholder="문의 종류를 선택해주세요"
+              placeholder="문의 종류를 선택해 주세요"
               isOpen={isTypeSheetOpen}
               onClick={() => setIsTypeSheetOpen(true)}
             />
@@ -313,19 +339,21 @@ export default function AdsInquiryWrite() {
           )}
 
           {/* 내용 */}
-          <div className="">
+          <PlaceholderB
+            label="제목"
+            placeholder="제목을 입력해 주세요"
+            value={title}
+            required
+            onChange={(e) => setTitle(e.target.value)}
+            rightIconMode="static"
+          />
+          <div className="pt-[10px]">
             <PlaceholderB
-              label="제목"
-              placeholder="텍스트를 입력해주세요"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              rightIconMode="static"
-            />
-            <Placeholder
               label=""
-              size="large"
-              placeholder="문의 내용에 이메일, 주소, 휴대폰 번호 등 개인정보가 노출되지 않도록 주의해주세요."
+              size="lg"
+              placeholder="(필수)문의 내용에 이메일, 주소, 핸드폰 번호 등 개인정보가 노출되지 않도록 작성해 주세요"
               maxLength={100}
+              showCounter
               value={content}
               onChange={(e) => setContent(e.target.value)}
             />
@@ -460,9 +488,22 @@ export default function AdsInquiryWrite() {
             {submitting ? "접수 중..." : "등록하기"}
           </SingleButton>
         </div>
+
+        {/* 첨부 이미지 용량 초과 팝업 */}
+        <Popup
+            isOpen={isSizeLimitPopupOpen}
+            onClose={() => setIsSizeLimitPopupOpen(false)}
+            title="첨부 이미지"
+            subtitle={
+              "최대 10MB까지 등록이 가능합니다."
+            }
+            renderButtons={
+              <>
+                <FillButton onClick={() => setIsSizeLimitPopupOpen(false)}>확인</FillButton>
+              </>
+            }
+          />
       </div>
-
-
     </div>
 
   );
