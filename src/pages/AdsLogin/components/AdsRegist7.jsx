@@ -94,6 +94,16 @@ const AdsRegistSelf7 = ({ setStoreBusinessNumber, seed, goToStep, setStep8Shop, 
         }
     };
 
+    // 사업자등록번호 표시용 포맷터
+    const formatBizNumber = (value) => {
+        const digits = value.replace(/\D/g, "").slice(0, 10); // 숫자만 10자리까지
+        const len = digits.length;
+
+        if (len < 4) return digits;                         // 1~3: 그냥 그대로
+        if (len < 6) return `${digits.slice(0, 3)}-${digits.slice(3)}`;          // 3-2
+        return `${digits.slice(0, 3)}-${digits.slice(3, 5)}-${digits.slice(5)}`;  // 3-2-5
+    };
+
     return (
         <div className="flex flex-col">
             <div
@@ -131,9 +141,12 @@ const AdsRegistSelf7 = ({ setStoreBusinessNumber, seed, goToStep, setStep8Shop, 
                             required
                             inputMode="numeric"
                             pattern="[0-9]*"
-                            maxLength={10} // 국내 사업자번호 10자리
-                            value={bsNum}
-                            onChange={(e) => setBsNum(e.target.value.replace(/[^0-9]/g, ""))}
+                            maxLength={12}
+                            value={formatBizNumber(bsNum)}
+                            onChange={(e) => {
+                                const onlyDigits = e.target.value.replace(/[^0-9]/g, "").slice(0, 10);
+                                setBsNum(onlyDigits);
+                            }}
                             autoComplete="off"
                             placeholder="예) 123-45-67890"
                             rightIconMode="clear"
