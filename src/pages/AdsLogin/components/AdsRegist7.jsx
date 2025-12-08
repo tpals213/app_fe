@@ -27,7 +27,8 @@ const AdsRegistSelf7 = ({ setStoreBusinessNumber, seed, goToStep, setStep8Shop, 
     const isSubmitDisabled =
         !bsName.trim() ||
         !bsNum.trim() ||
-        !registerTag.trim();
+        !registerTag.trim()||
+        !category.trim();
 
     const { bottomSpace, footerRef } = useFixedLayout();
 

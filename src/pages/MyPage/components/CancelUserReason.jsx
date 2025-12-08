@@ -194,7 +194,7 @@ const CancelUserReason = () => {
                             <React.Fragment key={reason.id}>
                                 {/* ListCard 활용한 라디오 스타일 카드 */}
                                 <ListCard
-                                    mode="select"
+                                    mode="checkable"
                                     title={reason.label}
                                     selected={selected}
                                     onSelect={(next) => handleSelectReason(reason.id, next)}

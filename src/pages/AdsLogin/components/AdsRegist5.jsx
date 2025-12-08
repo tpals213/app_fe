@@ -44,7 +44,8 @@ const AdsRegistSelf5 = ({
                                 ]
                                     .filter(Boolean)
                                     .join(" ")}
-                                mode="select"
+                                mode="checkable"
+                                // chipLabel={"등록된 가게"}
                                 selected={selectedShop === idx}
                                 onSelect={() =>
                                     setSelectedShop((prev) => (prev === idx ? null : idx))

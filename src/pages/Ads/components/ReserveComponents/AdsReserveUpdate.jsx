@@ -11,8 +11,8 @@ import { STRAIGHT_OPTIONS } from "./straightOptions";
 import down from "../../../../assets/icons/Arrow/down_tri.svg"
 import { BottomWithButton } from "../../../../assets/components/BottomSheetGroup"
 import SectionTitle from "../../../../assets/components/TitleGroup";
-import checked from "../../../../assets/icons/Button/radio_checked.svg"
-import unchecked from "../../../../assets/icons/Button/radio_unchecked.svg"
+import checked from "../../../../assets/icons/Select/radio_checked_color.svg";
+import unchecked from "../../../../assets/icons/Select/radio_unchecked.svg";
 
 import Reserve1 from "./Reserve1";
 import Reserve2 from "./Reserve2";
