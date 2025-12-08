@@ -63,7 +63,6 @@ const MyUsageHistory = () => {
                         onIconClick={navMyPage}
                     />
                 </div>
-                <h1 className="text-xl font-bold">토큰 현황</h1>
             </div>
 
             {/* 토큰 사용/충전 기록 UI */}
