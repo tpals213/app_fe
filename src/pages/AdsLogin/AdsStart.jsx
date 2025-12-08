@@ -12,7 +12,7 @@ const AdsStart = () => {
 
   const [installId, setInstallId] = useState(undefined);
   const [deviceToken, setDeviceToken] = useState(undefined);
-  const [loading, setLoading] = useState(true);
+  const [loading] = useState(true);
 
   // ✅ 추가: 페이지에 머문 시작 시각 & 네비게이션 단발성/타이머
   const startedAtRef = useRef(Date.now());
@@ -36,7 +36,7 @@ const AdsStart = () => {
       } catch (e) {
         console.log("sendToApp WEB_LOADING_DONE error:", e);
       }
-      setLoading(false);
+
       navigate(path, opts || { replace: true });
     }, remain);
   };

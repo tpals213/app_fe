@@ -18,7 +18,7 @@ import loadingAnimation from "../../assets/splash_1118.json";
 
 const AdsMain = () => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(true);
     const [tokenAll, setTokenAll] = useState(0);
     const [instaInfo, setInstaInfo] = useState(null);
     const [appData, setAppData] = useState("");
@@ -74,6 +74,7 @@ const AdsMain = () => {
                 const cachedAppData = getAppData(storeBusinessNumber, today);
                 if (cachedImageList && cachedAppData) {
                     setAppData(cachedAppData);
+                    setLoading(false);
                     return;
                 }
 
