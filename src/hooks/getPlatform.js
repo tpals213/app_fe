@@ -1,6 +1,7 @@
 // src/utils/platformFromChannel.js
 const MAP = {
   '인스타그램': 'INSTAGRAM',
+  '인스타 게시물': 'INSTAGRAM',
   '인스타 스토리': 'INSTAGRAM_STORIES',
   '카카오톡': 'KAKAO',
   '네이버 밴드': 'BAND'

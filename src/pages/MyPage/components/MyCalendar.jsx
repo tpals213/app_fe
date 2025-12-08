@@ -509,7 +509,7 @@ const MyCalendar = () => {
 
   return (
     <div
-      className="min-h-dvh overflow-y-auto"
+      className="min-h-dvh overflow-y-auto bg-surface-light-white"
       style={{
         scrollbarWidth: "none",
         msOverflowStyle: "none",
@@ -692,7 +692,7 @@ const MyCalendar = () => {
           </div>
 
           {/* 선택된 날짜 / 월별 이미지 영역 */}
-          <div className="bg-surface-light-white px-[16px] py-[16px]">
+          <div className="bg-surface-light-white px-[16px] py-[16px] flex-1">
             {/* 채널 필터 */}
             <div className="flex gap-2 pb-[20px] overflow-x-auto overscroll-x-contain scrollbar-none flex-nowrap">
               <button
