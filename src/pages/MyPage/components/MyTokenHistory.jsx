@@ -7,6 +7,7 @@ import left from "../../../assets/icons/Chevron/left_black.svg";
 import coin from "../../../assets/icons/Token/Coin.svg";
 import error from "../../../assets/icons/System/error.svg";
 import { Button } from "../../../assets/components/ButtonGroup";
+import useInitAppDataStore from "../../../stores/initAppData";
 
 const formatMonthKey = (d) => {
     const y = d.getFullYear();
@@ -33,6 +34,20 @@ const formatMonthTextLabel = (key) => {
 
 const MyTokenHistory = ({ events }) => {
     const navigate = useNavigate();
+    const { getInitAppData } = useInitAppDataStore();
+    const user_id = localStorage.getItem("user_id");
+    const initAppData = getInitAppData(user_id);
+
+    const todayMonthKey = formatMonthKey(new Date());
+    const signupMonthKey = useMemo(() => {
+        if (!initAppData?.register_date) return null;
+
+        const d = new Date(initAppData.register_date);
+        if (Number.isNaN(d.getTime())) return null;
+
+        return formatMonthKey(d);
+    }, [initAppData]);
+
     // 1) 이벤트 정리 + 잔액 누적 계산
     const processedEvents = useMemo(() => {
         if (!Array.isArray(events)) return [];
@@ -59,14 +74,50 @@ const MyTokenHistory = ({ events }) => {
     }, [events]);
 
     // 2) 실제로 존재하는 월 목록 (이 월들만 이동 가능)
+    // const monthList = useMemo(() => {
+    //     const set = new Set();
+    //     processedEvents.forEach((ev) => {
+    //         if (!ev.dateObj || isNaN(ev.dateObj)) return;
+    //         set.add(formatMonthKey(ev.dateObj));
+    //     });
+    //     return Array.from(set).sort(); // 오래된 월 → 최신 월
+    // }, [processedEvents]);
+
+    // 2) 가입월 기준으로 월 목록 만들기 (가입월 ~ 오늘월)
+    const resolvedSignupMonthKey = useMemo(() => {
+        // 1순위: register_date에서 가져온 가입월
+        if (signupMonthKey) return signupMonthKey;
+
+        // 2순위: 이벤트 중 가장 오래된 월
+        if (processedEvents.length > 0) {
+            const first = processedEvents[0].dateObj; // 이미 오래된 순
+            return formatMonthKey(first);
+        }
+
+        // 3순위: 아무 정보 없으면 오늘월
+        return todayMonthKey;
+    }, [signupMonthKey, processedEvents, todayMonthKey]);
+
     const monthList = useMemo(() => {
-        const set = new Set();
-        processedEvents.forEach((ev) => {
-            if (!ev.dateObj || isNaN(ev.dateObj)) return;
-            set.add(formatMonthKey(ev.dateObj));
-        });
-        return Array.from(set).sort(); // 오래된 월 → 최신 월
-    }, [processedEvents]);
+        const [startY, startM] = resolvedSignupMonthKey.split("-").map(Number);
+        const [endY, endM] = todayMonthKey.split("-").map(Number);
+
+        const list = [];
+        let y = startY;
+        let m = startM;
+
+        // 가입월 ~ 오늘월까지 쭉 채우기
+        while (y < endY || (y === endY && m <= endM)) {
+            list.push(`${y}-${String(m).padStart(2, "0")}`);
+            m += 1;
+            if (m > 12) {
+                m = 1;
+                y += 1;
+            }
+        }
+
+        return list; // 예: ["2024-11", "2024-12", "2025-01", ...]
+    }, [resolvedSignupMonthKey, todayMonthKey]);
 
     // 3) 선택된 월 인덱스 (기본: 가장 최근 월)
     const [monthIndex, setMonthIndex] = useState(0);
@@ -80,7 +131,6 @@ const MyTokenHistory = ({ events }) => {
     // 현재 선택된 월 key
     // const currentMonthKey = monthList.length > 0 ? monthList[monthIndex] : null;
     // 이번 달인지 여부 (monthList가 아예 없어도 '이번 달' 취급)
-    const todayMonthKey = formatMonthKey(new Date());
     const currentMonthKey =
         monthList.length > 0 ? monthList[monthIndex] : todayMonthKey;
     const isCurrentMonthView = currentMonthKey === todayMonthKey;
