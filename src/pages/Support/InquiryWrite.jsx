@@ -28,7 +28,7 @@ export default function AdsInquiryWrite() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const { name, phone } = location.state.info
+  const { name, phone } = location.state
 
 
   // RN / 플랫폼 판별

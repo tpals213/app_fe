@@ -47,9 +47,6 @@ export default function AdsInquiryHistory() {
 
   const { bottomSpace } = useFixedLayout();
 
-  const user_id = localStorage.getItem("user_id");
-  const store_business_number = localStorage.getItem("store_business_number");
-
   const [period, setPeriod] = useState(PERIOD_OPTIONS[0]);
   const [type, setType] = useState(TYPE_OPTIONS[0]);
   const [sheetMode, setSheetMode] = useState(null); // 'period' | 'type' | null
@@ -151,7 +148,7 @@ export default function AdsInquiryHistory() {
   }
 
   const goInquiry = () => {
-    navigate("/ads/inquiry", { state: { user_id, store_business_number } });
+    navigate("/ads/inquiry", { state: { name, phone } });
   }
 
 
