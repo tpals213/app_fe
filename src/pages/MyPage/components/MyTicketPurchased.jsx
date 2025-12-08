@@ -47,7 +47,7 @@ const MyTicketPurchased = () => {
             구매가 완료되었어요
           </p>
           <p className="text-b1 text-text-subtler">
-            다양한 기능을 사용해 보세요!
+            다양한 기능을 사용해 보세요.
           </p>
         </div>
         {/* 축하 아이콘 */}

@@ -102,7 +102,7 @@ const AdsRegistSelf7 = ({ setStoreBusinessNumber, seed, goToStep, setStep8Shop, 
             >
                 <SectionTitle
                     title={"매장 정보 등록"}
-                    subTitle={"일치하는 매장 정보가 없어요. \n 나의 가게 정보를 등록해 주세요"}
+                    subTitle={"일치하는 매장 정보가 없어요. \n 나의 가게 정보를 등록해 주세요."}
                     className={"pb-[40px]"}
                 />
 
