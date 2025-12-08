@@ -27,7 +27,12 @@ const MyTicketPurchased = () => {
       navigate("/mycalendar");
     } else {
       // 기본: 홈으로
-      navigate("/ads/main", { state: { tab: "home" } });
+      navigate("/ads/main", {
+        state: {
+          tab: "home",
+          storeBusinessNumber: localStorage.getItem("store_business_number")
+        }
+      })
     }
   };
 
@@ -35,6 +40,16 @@ const MyTicketPurchased = () => {
     <div className="h-dvh flex flex-col">
       {/* 가운데 본문 영역 */}
       <main className="flex-1 flex flex-col items-center justify-center px-[16px]">
+
+        {/* 타이틀 / 서브타이틀 */}
+        <div className="text-center pt-[40px]">
+          <p className="text-t2 text-text-default pb-[12px]">
+            구매가 완료되었어요
+          </p>
+          <p className="text-b1 text-text-subtler">
+            다양한 기능을 사용해 보세요!
+          </p>
+        </div>
         {/* 축하 아이콘 */}
         <div className="py-[80px]">
           <img
@@ -44,17 +59,9 @@ const MyTicketPurchased = () => {
           />
         </div>
 
-        {/* 타이틀 / 서브타이틀 */}
-        <div className="text-center pb-[40px]">
-          <p className="text-t2 text-text-default pb-[12px]">
-            구매가 완료되었어요
-          </p>
-          <p className="text-b1 text-text-subtler">
-            <span className="text-text-primary text-t4">토큰 {token}개</span>{" "}
-            구독 완료!
-            <br />
-            다양한 기능을 사용해 보세요!
-          </p>
+        {/* 상품 */}
+        <div className="text-center text-t2 text-text-primary pb-[20px]">
+          토큰 {token}개 구매 완료!
         </div>
 
         {/* 혜택 리스트 카드 */}
