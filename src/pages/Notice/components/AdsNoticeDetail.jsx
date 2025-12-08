@@ -58,7 +58,7 @@ const AdsNoticeDetail = () => {
     };
 
     const fileDownloadUrl = notice.notice_no
-        ? `${process.env.REACT_APP_UPLOAD_BASE_URL}/uploads/noitce/${notice.notice_file}`
+        ? `${process.env.REACT_APP_UPLOAD_BASE_URL}/uploads/${notice.notice_file}`
         : "";
 
     const imageUrls = (notice.notice_images || []).map((p) => buildUploadUrl(p));
