@@ -12,8 +12,10 @@ const AdsNotice = () => {
 
     const location = useLocation();
     const type = location.state?.type ?? "";
+    console.log(type)
     const storeBusinessNumber = location.state.storeBusinessNumber ?? "";
     const fromTab = location.state?.fromTab;
+    console.log(fromTab)
     const noticeFilter = location.state?.noticeFilter;
     const { headerRef, headerSpace } = useFixedLayout();
 
