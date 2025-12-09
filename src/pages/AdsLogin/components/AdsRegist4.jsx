@@ -34,9 +34,9 @@ const AdsRegistSelf4 = ({
     const { footerRef, bottomSpace } = useFixedLayout();
 
     // 원래 쓰던 minHeight 계산 그대로 유지
-    const contentMinHeight = bottomSpace
-        ? `calc(100dvh - ${bottomSpace}px - 60px)`
-        : "100dvh";
+    // const contentMinHeight = bottomSpace
+    //     ? `calc(100dvh - ${bottomSpace}px - 60px)`
+    //     : "100dvh";
 
     // 버튼 위에 여유를 두기 위한 더미 영역 높이 (bottomSpace - 16px)
     // const spacerHeight = Math.max((bottomSpace || 0) - 16, 0);

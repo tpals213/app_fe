@@ -20,8 +20,6 @@ import Step6 from "./components/AdsRegist6";
 import Step7 from "./components/AdsRegist7";
 import Step8 from "./components/AdsRegist8";
 
-import Store1 from "./components/AdsRegistStore1";
-
 export default function AdsRegister() {
   const navigate = useNavigate();
   const location = useLocation();
