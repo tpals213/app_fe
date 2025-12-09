@@ -4,9 +4,9 @@ import { useNavigate, useLocation } from "react-router-dom";
 
 import StepAnimator from "./components/detailComponents/StepAnimator";
 import useNativeAuthBridge from "../../hooks/Regist/useNativeAuthBridge";
-import { sendToApp, addAppMessageListener } from "../../bridges/appBridge";
+import { sendToApp, addAppMessageListener, notifyWebLoadingDone } from "../../bridges/appBridge";
 import useAuth from "../../hooks/Regist/useAuth";
-import { HeaderIconL, HeaderIconLActionR } from "../../assets/components/HeaderGroup";
+import { HeaderIconLActionR } from "../../assets/components/HeaderGroup";
 import back from "../../assets/icons/Arrow/left.svg"
 import close from "../../assets/icons/System/close.svg"
 
@@ -29,7 +29,6 @@ export default function AdsRegister() {
   const { session, isAuthed, loading, error } = useAuth();
 
   const [registerTag, setRegisterTag] = useState("");
-  const [booting, setBooting] = useState(true);
   const [installationId, setInstallationId] = useState("");
   const [, setIsNextEnabled] = useState(false);
   const [step1InitialMode, setStep1InitialMode] = useState(null);
@@ -94,11 +93,13 @@ export default function AdsRegister() {
       } catch {
         setStepIndex(0);
       } finally {
-        setBooting(false);
+        notifyWebLoadingDone("AdsRegister");
       }
     })();
     return () => off?.();
   }, []);
+
+
 
   const goToMain = () => {
     if (storeBusinessNumber) {
@@ -283,8 +284,6 @@ export default function AdsRegister() {
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.search]);
-
-  if (booting) return <div className="h-screen flex items-center justify-center">로딩…</div>;
 
   // 렌더 가드: stepIndex를 안전 범위로 클램핑해서 사용
   const maxIndex = steps.length - 1;

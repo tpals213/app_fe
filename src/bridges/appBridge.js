@@ -24,6 +24,22 @@ export function sendToApp(type, payload = {}) {
     postToApp(msg);
 }
 
+// ✅ RN 스플래시 내리는 신호: 전역에서 딱 1번만 보냄
+export function notifyWebLoadingDone(target) {
+    try {
+        // 이미 보냈으면 무시
+        if (window.__WM_WEB_LOADING_DONE_SENT__) return;
+        window.__WM_WEB_LOADING_DONE_SENT__ = true;
+
+        sendToApp("WEB_LOADING_DONE", {
+            target,
+            ts: Date.now(),
+        });
+    } catch (e) {
+        console.log("notifyWebLoadingDone error", e);
+    }
+}
+
 export function requestPushToken() {
     sendToApp('GET_PUSH_TOKEN');
 }

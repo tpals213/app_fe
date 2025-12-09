@@ -12,7 +12,7 @@ import useImageListStore from '../../stores/imageList';
 import useMainAppDataStore from '../../stores/mainAppData';
 import { useRecordsStore } from '../../stores/useReordsStore';
 import useInitAppDataStore from '../../stores/initAppData';
-import { sendToApp } from '../../bridges/appBridge';
+import { notifyWebLoadingDone } from '../../bridges/appBridge';
 
 // 🔥 sendTextZoom 제거
 
@@ -162,15 +162,7 @@ const AdsMain = () => {
 
     useEffect(() => {
         if (!loading && !webReadySentRef.current) {
-            webReadySentRef.current = true;
-            try {
-                sendToApp("WEB_LOADING_DONE", {
-                    target: "AdsMain",
-                    ts: Date.now(),
-                });
-            } catch (e) {
-                console.log("sendToApp WEB_LOADING_DONE error in AdsMain:", e);
-            }
+            notifyWebLoadingDone("AdsMain");
         }
     }, [loading]);
 

@@ -6,7 +6,7 @@ import kakao from "../../assets/image/login/Kakaotalk.svg";
 import google from "../../assets/image/login/google_icon.svg";
 import apple from "../../assets/image/login/apple_icon.svg";
 import test from "../../assets/image/login/test_icon.svg"
-import { postToApp } from "../../bridges/appBridge";
+import { postToApp, notifyWebLoadingDone } from "../../bridges/appBridge";
 import SectionTitle from "../../assets/components/TitleGroup";
 import { HeaderIconL } from "../../assets/components/HeaderGroup";
 import back from "../../assets/icons/Arrow/left.svg"
@@ -65,6 +65,10 @@ const AdsSocialLogin = ({ isAuthed }) => {
 
         window.addEventListener("message", onMsg);
         return () => window.removeEventListener("message", onMsg);
+    }, []);
+
+    useEffect(() => {
+        notifyWebLoadingDone("AdsSocialLogin");
     }, []);
 
     useEffect(() => {
