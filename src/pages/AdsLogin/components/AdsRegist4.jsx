@@ -154,7 +154,7 @@ const AdsRegistSelf4 = ({
                         <PlaceholderB
                             ref={storeNameRef}
                             label="가게 이름"
-                            placeholder="가게 이름"
+                            placeholder="예) 서울 커피 대치점"
                             required={true}
                             value={storeName}
                             onChange={(e) => setStoreName(e.target.value)}
