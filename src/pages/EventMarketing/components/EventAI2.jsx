@@ -397,7 +397,13 @@ export default function EventAI2({
 
           <SelectCard
             label="홍보 채널"
-            value={channel}
+            value={
+              channel === "인스타그램"
+                ? subChannel
+                  ? `인스타 ${subChannel}`
+                  : "인스타그램"
+                : channel
+            }
             placeholder="채널 선택"
             onClick={() => openSheet("channel")}
           />

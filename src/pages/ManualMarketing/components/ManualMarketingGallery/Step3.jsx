@@ -15,7 +15,7 @@ import { useToast } from "../../../../hooks/useToast";
 // import bgPrompts from "../ManualMarketingCamera/components/detailComponents/bgPrompts";
 
 const ageMap = { "1": "10대", "2": "20대", "3": "30대", "4": "40대", "5": "50대", "6": "60대 이상" };
-const channelMap = { "1": "카카오톡", "2": "인스타 스토리", "3": "인스타그램", "6": "네이버 밴드" };
+const channelMap = { "1": "카카오톡", "2": "인스타 스토리", "3": "인스타 게시물", "6": "네이버 밴드" };
 const themeMap = { "1": "매장홍보", "2": "상품소개", "3": "이벤트" };
 const styleMap = {
   "7": "원본 사용",

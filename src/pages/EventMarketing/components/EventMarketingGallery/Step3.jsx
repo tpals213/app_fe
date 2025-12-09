@@ -15,7 +15,7 @@ import { useToast } from "../../../../hooks/useToast";
 // import bgPrompts from "../../../ManualMarketing/components/ManualMarketingCamera/components/detailComponents/bgPrompts";
 
 const ageMap = { "1": "10대", "2": "20대", "3": "30대", "4": "40대", "5": "50대", "6": "60대 이상" };
-const channelMap = { "1": "카카오톡", "2": "인스타 스토리", "3": "인스타그램", "6": "네이버 밴드" };
+const channelMap = { "1": "카카오톡", "2": "인스타 스토리", "3": "인스타 게시물", "6": "네이버 밴드" };
 // const themeMap = {"3": "이벤트" };
 const styleMap = {
   "7": "원본 사용",
@@ -53,12 +53,15 @@ export default function Step3({
   const openSheet = (type) => setActiveSheet(type);
   const closeSheet = () => setActiveSheet(null);
 
+  // placeholder(대상고객, 채널 선택)는 AI 추천값으로 보지 않기
+  const aiAgeValue = aiAge === "대상고객" ? "" : aiAge;
+  const aiChannelValue = aiChannel === "채널 선택" ? "" : aiChannel;
+
   // AI 선택값으로 기본값 설정
   const isAiApplied =
-    (!!aiAge && age === aiAge) ||
-    (!!aiChannel && channel === aiChannel) ||
-    (style === styleMap["7"]) ||
-    (theme === "이벤트");
+    (!!aiAgeValue && age === aiAgeValue) ||
+    (!!aiChannelValue && channel === aiChannelValue) ||
+    (!!style && style === styleMap["7"]); // "원본 사용"이 AI 기본 스타일
 
   const setField = (field, value) => {
     updateData && updateData({ [field]: value });
@@ -134,13 +137,13 @@ export default function Step3({
     if (initializedByAI) return;
 
     const hasUserSelection = !!age || !!channel || !!style;
-    const hasAI = !!aiAge || !!aiChannel || !!aiTitle;
+    const hasAI = !!aiAgeValue || !!aiChannelValue || !!aiTitle;
 
     if (!hasUserSelection && hasAI) {
       handleAIAutoSelect();
       setInitializedByAI(true);
     }
-  }, [initializedByAI, age, channel, style, aiAge, aiChannel, aiTitle, handleAIAutoSelect]);
+  }, [initializedByAI, age, channel, style, aiAgeValue, aiChannelValue, aiTitle, handleAIAutoSelect]);
 
 
 

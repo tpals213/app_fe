@@ -38,8 +38,8 @@ const titleOptions = {
 
 const channelOptions = {
     1: "카카오톡",
-    2: "인스타스토리",
-    3: "인스타그램",
+    2: "인스타 스토리",
+    3: "인스타 게시물",
     4: "블로그",
     5: "문자메시지",
     6: "네이버밴드",
@@ -615,7 +615,7 @@ const ManualMarketingAIResult = () => {
                 <div className="flex flex-col pt-[16px] gap-[8px]">
                     <h2 className="text-t2 text-text-default">완성되었습니다✨</h2>
                     <p className="text-b2 text-text-subtler">
-                        원하는 이미지 1개를 포스팅해보세요
+                        원하는 이미지 1개를 포스팅해 보세요
                     </p>
                 </div>
 
