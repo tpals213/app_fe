@@ -3,7 +3,7 @@ import React, { useRef, useState, useMemo } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
 import SupportTabs from "../MyPage/components/SupportTabs";
-import { SingleButton, BorderButton, FillButton } from "../../assets/components/ButtonGroup";
+import { SingleButton, Button, FillButton } from "../../assets/components/ButtonGroup";
 import { HeaderIconL } from "../../assets/components/HeaderGroup";
 import left from "../../assets/icons/Arrow/left.svg";
 import { useFixedLayout } from "../../hooks/useFixedLayout";
@@ -278,10 +278,12 @@ export default function AdsInquiryWrite() {
       <div className="px-[16px]" style={{ paddingTop: headerSpace }}>
 
         {/* 스크롤 영역 */}
-        <div className="flex-1 overflow-y-auto px-[16px] pb-[120px]">
+        <div className="flex-1 overflow-y-auto pb-[120px]">
           <div className="flex items-center justify-between pt-[16px] pb-[24px]">
             <h2 className="text-t2 text-text-subtle">1:1 문의</h2>
-            <button className="text-b2 text-text-subtle underline" onClick={goMyInquiry} >나의 문의 내역</button>
+            <button
+              className="text-b2 text-text-subtler underline"
+              onClick={goMyInquiry} >나의 문의 내역</button>
           </div>
 
           {/* 문의 종류 */}
@@ -348,7 +350,7 @@ export default function AdsInquiryWrite() {
             onChange={(e) => setTitle(e.target.value)}
             rightIconMode="static"
           />
-          <div className="pt-[10px]">
+          <div className="pt-[12px]">
             <PlaceholderB
               label=""
               size="lg"
@@ -366,9 +368,12 @@ export default function AdsInquiryWrite() {
               <p className="text-t4 text-text-subtle">첨부 파일</p>
             </div>
 
-            <BorderButton onClick={handleFileButtonClick}>
+            <Button
+              type="border"
+              onClick={handleFileButtonClick}
+            >
               첨부하기
-            </BorderButton>
+            </Button>
 
             <input
               ref={fileInputRef}
@@ -380,7 +385,7 @@ export default function AdsInquiryWrite() {
             />
 
             {files.length > 0 && (
-              <div className="flex gap-[8px] flex-wrap">
+              <div className="flex gap-[8px] flex-wrap  pt-[12px]">
                 {files.map((file, idx) => {
                   const url = URL.createObjectURL(file);
                   return (
@@ -406,7 +411,7 @@ export default function AdsInquiryWrite() {
               </div>
             )}
 
-            <div className="pt-[24px] text-c2 text-text-subtler">
+            <div className="pt-[24px] pb-[16px] text-c2 text-text-subtler">
               최대 3개까지 추가 가능해요.<br />
               파일 형식은 jpg,jpeg,png만 가능해요.<br />
               1개당 최대 3MB, 총 10MB 까지 등록이 가능해요.
@@ -492,18 +497,18 @@ export default function AdsInquiryWrite() {
 
         {/* 첨부 이미지 용량 초과 팝업 */}
         <Popup
-            isOpen={isSizeLimitPopupOpen}
-            onClose={() => setIsSizeLimitPopupOpen(false)}
-            title="첨부 이미지"
-            subtitle={
-              "최대 10MB까지 등록이 가능합니다."
-            }
-            renderButtons={
-              <>
-                <FillButton onClick={() => setIsSizeLimitPopupOpen(false)}>확인</FillButton>
-              </>
-            }
-          />
+          isOpen={isSizeLimitPopupOpen}
+          onClose={() => setIsSizeLimitPopupOpen(false)}
+          title="첨부 이미지"
+          subtitle={
+            "최대 10MB까지 등록이 가능합니다."
+          }
+          renderButtons={
+            <>
+              <FillButton onClick={() => setIsSizeLimitPopupOpen(false)}>확인</FillButton>
+            </>
+          }
+        />
       </div>
     </div>
 

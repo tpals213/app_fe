@@ -146,7 +146,7 @@ export function SelectBoxB({
   const defaultTextClass =
     "text-b1 " +
     (isTitleMode
-      ? "text-text-default"
+      ? "text-text-subtle"
       : hasValue
       ? "text-text-default"
       : "text-text-subtler");
@@ -166,7 +166,7 @@ export function SelectBoxB({
         onClick={handleClick}
         disabled={disabled}
         className={
-          "w-full text-left p-[16px] rounded-[16px] bg-surface-light-white border-border-default border-[1px] flex items-center justify-between " +
+          "w-full h-[48px] text-left p-[12px] pl-[16px] rounded-[16px] bg-surface-light-white border-border-default border-[1px] flex items-center justify-between " +
           (disabled ? "opacity-40 cursor-not-allowed " : "")
         }
       >
