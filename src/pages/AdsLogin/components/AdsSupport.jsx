@@ -10,7 +10,7 @@ import info from "../../../assets/icons/System/info.svg"
 export default function AdsSupport() {
   const navigate = useNavigate();
   const location = useLocation();
-  const originMode = location.state?.originMode || "signup";
+  const origin = location.state?.origin || "signup";
 
   const [entered, setEntered] = useState(false);
 
@@ -24,7 +24,16 @@ export default function AdsSupport() {
   const { headerRef, headerSpace } = useFixedLayout();
 
   const handleBackToRegister = () => {
-    if (originMode === "login") {
+    if (origin === "step5") {
+      navigate("/ads/register?step=5", {
+        replace: true,
+        state: {
+          origin: "step5",
+          items: location.state?.items,
+          seed: location.state?.seed,
+        },
+      });
+    } else if (origin === "login") {
       // 로그인 분기로 복귀
       navigate("/ads/register?step=1&auth=login", { replace: true });
     } else {

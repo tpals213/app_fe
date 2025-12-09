@@ -165,7 +165,7 @@ export function HeaderIconLActionR({
         type="button"
         onClick={actionEnabled ? onAction : undefined}
         disabled={!actionEnabled}
-        className={`text-b1 ${actionEnabled ? "text-text-primary" : "text-text-disabled"}`}
+        className={`text-b1 ${actionEnabled ? "text-text-subtler" : "text-text-disabled"}`}
       >
         {actionText}
       </button>

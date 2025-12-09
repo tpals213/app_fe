@@ -6,7 +6,7 @@ import StepAnimator from "./components/detailComponents/StepAnimator";
 import useNativeAuthBridge from "../../hooks/Regist/useNativeAuthBridge";
 import { sendToApp, addAppMessageListener } from "../../bridges/appBridge";
 import useAuth from "../../hooks/Regist/useAuth";
-import { HeaderIconL } from "../../assets/components/HeaderGroup";
+import { HeaderIconL, HeaderIconLActionR } from "../../assets/components/HeaderGroup";
 import back from "../../assets/icons/Arrow/left.svg"
 import close from "../../assets/icons/System/close.svg"
 
@@ -39,6 +39,21 @@ export default function AdsRegister() {
   const [storeBusinessNumber, setStoreBusinessNumber] = useState("")
   const [step7Seed, setStep7Seed] = useState(null);   // {storeName, zonecode, roadAddress, detailAddress}
   const [step8Shop, setStep8Shop] = useState(null);
+
+  // step5 -> AdsSupport에서 돌아올 때 step5용 데이터 복원
+  useEffect(() => {
+    // origin이 step5가 아닐 땐 무시
+    if (location.state?.origin !== "step5") return;
+
+    const { items, seed } = location.state;
+
+    if (Array.isArray(items) && items.length > 0) {
+      setStep5Items(items);
+    }
+    if (seed) {
+      setStep7Seed(seed);
+    }
+  }, [location.state]);
 
   // 네이티브 브리지 훅 (콜백은 여기서 바인딩)
   // useNativeAuthBridge({ installationId });
@@ -282,17 +297,16 @@ export default function AdsRegister() {
 
   const CurrentStep = steps[stepIndex].Component;
   const { props = {} } = steps[stepIndex];
+  const isStep5 = steps[stepIndex].Component === Step5;
 
   return (
     <div className="flex flex-col h-dvh">
       {stepIndex > 0 && (
-        <HeaderIconL
+        <HeaderIconLActionR
           title=""
           icon={stepIndex === indexOf(Step8) ? close : back}
           onIconClick={() => {
-            if (steps[stepIndex].Component === Store1) {
-              setStepIndex(indexOf(Step3));
-            } else if (steps[stepIndex].Component === Step7) {
+            if (steps[stepIndex].Component === Step7) {
               if (prevStepIndex != null) {
                 setStepIndex(prevStepIndex);  // 직전 스텝으로 복귀 (4 또는 5)
               } else {
@@ -304,6 +318,19 @@ export default function AdsRegister() {
               setStepIndex((prev) => Math.max(prev - 1, 0));
             }
           }}
+          actionText={isStep5 ? "고객지원" : ""}  // Step4일 때만 텍스트
+          onAction={
+            isStep5
+              ? () =>
+                navigate("/ads/support", {
+                  state: {
+                    origin: "step5",
+                    items: step5Items,
+                    seed: step7Seed,
+                  },
+                })
+              : undefined // 나머지 스텝에서는 액션 없음
+          }
         />
       )}
 

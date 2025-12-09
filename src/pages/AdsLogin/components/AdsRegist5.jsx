@@ -16,15 +16,26 @@ const AdsRegistSelf5 = ({
     const [selectedShop, setSelectedShop] = useState(null);
     const enabled = selectedShop !== null && items.length > 0;
     const { bottomSpace, footerRef } = useFixedLayout();
-    const zonecode = seed.zonecode;
+    const zonecode = seed?.zonecode ?? "";
+
+    const hasOnlyRegisteredStore =
+        items.length === 1 && items[0]?.user_id != null;
 
     return (
         <div className="flex flex-col h-full">
             {/* 이 영역 전체가 AdsRegister의 스크롤 대상 */}
             <div className="flex-1 flex flex-col px-[16px] pt-[16px]">
                 <SectionTitle
-                    title="매장 정보 등록"
-                    subTitle="내 가게 정보를 선택해 주세요."
+                    title={
+                        hasOnlyRegisteredStore
+                            ? "이미 등록된 매장입니다"
+                            : "매장 정보 등록"
+                    }
+                    subTitle={
+                        hasOnlyRegisteredStore
+                            ? "이미 다른 계정에 등록되어 있어요. 등록된 매장 정보 수정·확인은 고객지원으로 문의해 주세요."
+                            : "내 가게 정보를 선택해 주세요."
+                    }
                     className="pb-[40px]"
                 />
 
@@ -33,25 +44,30 @@ const AdsRegistSelf5 = ({
                     {items.length === 0 ? (
                         <div className="text-sm text-gray-500">로딩 중...</div>
                     ) : (
-                        items.map((r, idx) => (
-                            <ListCard
-                                key={idx}
-                                title={r.STORE_NAME}
-                                subtitle={[
-                                    `(${zonecode})`,
-                                    r.ROAD_NAME_ADDRESS,
-                                    r.FLOOR_INFO && `${r.FLOOR_INFO}층`,
-                                ]
-                                    .filter(Boolean)
-                                    .join(" ")}
-                                mode="checkable"
-                                // chipLabel={"등록된 가게"}
-                                selected={selectedShop === idx}
-                                onSelect={() =>
-                                    setSelectedShop((prev) => (prev === idx ? null : idx))
-                                }
-                            />
-                        ))
+                        items.map((r, idx) => {
+                            const hasUser = r.user_id != null;
+
+                            return (
+                                <ListCard
+                                    key={r.STORE_BUSINESS_NUMBER ?? idx}
+                                    title={r.STORE_NAME}
+                                    subtitle={[
+                                        `(${zonecode})`,
+                                        r.ROAD_NAME_ADDRESS,
+                                        r.FLOOR_INFO && `${r.FLOOR_INFO}층`,
+                                    ]
+                                        .filter(Boolean)
+                                        .join(" ")}
+                                    // user_id 있으면 uncheckable + Chip, 없으면 checkable
+                                    mode={hasUser ? "uncheckable" : "checkable"}
+                                    chipLabel={hasUser ? "등록된 가게" : undefined}
+                                    selected={selectedShop === idx}
+                                    onSelect={() =>
+                                        setSelectedShop((prev) => (prev === idx ? null : idx))
+                                    }
+                                />
+                            );
+                        })
                     )}
                 </div>
 

@@ -274,7 +274,7 @@ const AdsRegistStep1 = ({
                                 type="button"
                                 onClick={() =>
                                     navigate("/ads/support", {
-                                        state: { originMode: isLoginMode ? "login" : "signup" },
+                                        state: { origin: isLoginMode ? "login" : "signup" },
                                     })
                                 }
                             >

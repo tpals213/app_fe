@@ -10,7 +10,7 @@ export default function ListCard({
   icon = null,
   title,
   subtitle,
-  chipLabel,                 // ✅ subtitle 밑에 노출할 Chip 텍스트
+  chipLabel,
   className = "",
   onSelect,
   selected: selectedProp,
