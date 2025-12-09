@@ -14,6 +14,8 @@ import { HeaderIconLR } from "../../../assets/components/HeaderGroup";
 import { useFixedLayout } from "../../../hooks/useFixedLayout";
 import left from "../../../assets/icons/Chevron/left_black.svg";
 import right from "../../../assets/icons/Chevron/right_black.svg";
+import left_disabled from "../../../assets/icons/Chevron/left_disabled.svg";
+import right_disabled from "../../../assets/icons/Chevron/right_disabled.svg";
 import gridOn from "../../../assets/icons/Calendar/show_grid_default.svg";
 import gridOff from "../../../assets/icons/Calendar/show_grid_disabled.svg";
 import listOn from "../../../assets/icons/Calendar/show_list_default.svg";
@@ -109,7 +111,7 @@ const pickDate = (r) =>
   parseDate(r.start_date) ||
   new Date(0);
 
-const EmptyState = ({ isToday = false, onCreateClick = () => {} }) => {
+const EmptyState = ({ isToday = false, onCreateClick = () => { } }) => {
   return (
     <div className="flex flex-col items-center justify-center">
       <img src={error} alt="" />
@@ -146,9 +148,7 @@ const MyCalendar = () => {
   const navigate = useNavigate();
   const userId = localStorage.getItem("user_id");
   const location = useLocation();
-  // const storeBusinessNumber = location.state?.store_business_number;
   const tab = location.state?.tab;
-  // const appData = location.state?.data;
   const initialChannelFilter = location.state?.initialChannelFilter;
 
   // initAppDataStore에서 초기 스냅샷 가져오기
@@ -156,7 +156,13 @@ const MyCalendar = () => {
   const initAppData = getInitAppData(Number(userId));
   const navAppData = location.state?.data;
   const appData = initAppData || navAppData || null;
+
   const storeBusinessNumber = location.state?.store_business_number || appData?.store_business_number || localStorage.getItem("store_business_number");
+
+  const minMonth = appData?.register_date
+    ? dayjs(appData.register_date).startOf("month")
+    : null;
+  const maxMonth = dayjs();
 
   const [channelFilter, setChannelFilter] = useState("all");
   const { headerRef, headerSpace } = useFixedLayout();
@@ -169,6 +175,10 @@ const MyCalendar = () => {
   const today = dayjs();
   const [currentDate, setCurrentDate] = useState(today);
   const [selectedDay, setSelectedDay] = useState(null);
+
+  const isPrevDisabled =
+    !!minMonth && currentDate.isSame(minMonth, "month");
+  const isNextDisabled = currentDate.isSame(maxMonth, "month");
 
   const [viewMode, setViewMode] = useState("day"); // "day" | "month"
   const [layoutMode, setLayoutMode] = useState("grid"); // "grid" | "list"
@@ -227,35 +237,35 @@ const MyCalendar = () => {
   };
 
   // 👇 이 부분 추가
-    useEffect(() => {
-        try {
-            // 이 페이지에 들어왔을 때: 상태바를 원하는 색으로 요청
-            postToApp({
-                type: "SET_STATUS_BAR",             // 약속한 이름 (RN 개발자랑 맞추기)
-                payload: {
-                    backgroundColor: "#F5F6F9",       // 예: 흰색
-                    style: "dark",                    // "dark" = 어두운 아이콘, "light" = 흰 아이콘
-                },
-            });
-        } catch (e) {
-            console.warn("SET_STATUS_BAR postToApp 실패:", e);
-        }
+  useEffect(() => {
+    try {
+      // 이 페이지에 들어왔을 때: 상태바를 원하는 색으로 요청
+      postToApp({
+        type: "SET_STATUS_BAR",             // 약속한 이름 (RN 개발자랑 맞추기)
+        payload: {
+          backgroundColor: "#F5F6F9",       // 예: 흰색
+          style: "dark",                    // "dark" = 어두운 아이콘, "light" = 흰 아이콘
+        },
+      });
+    } catch (e) {
+      console.warn("SET_STATUS_BAR postToApp 실패:", e);
+    }
 
-        // 페이지 빠져나갈 때 원래 상태로 돌려달라고 요청 (옵션)
-        return () => {
-            try {
-                postToApp({
-                    type: "SET_STATUS_BAR",
-                    payload: {
-                        backgroundColor: "#FFFFFF",     // 예: 기본 보라색 같은 거
-                        style: "dark",
-                    },
-                });
-            } catch (e) {
-                console.warn("RESET_STATUS_BAR postToApp 실패:", e);
-            }
-        };
-    }, []);
+    // 페이지 빠져나갈 때 원래 상태로 돌려달라고 요청 (옵션)
+    return () => {
+      try {
+        postToApp({
+          type: "SET_STATUS_BAR",
+          payload: {
+            backgroundColor: "#FFFFFF",     // 예: 기본 보라색 같은 거
+            style: "dark",
+          },
+        });
+      } catch (e) {
+        console.warn("RESET_STATUS_BAR postToApp 실패:", e);
+      }
+    };
+  }, []);
 
   // 최초 한번: 전체 기록 + 토큰
   useEffect(() => {
@@ -319,12 +329,32 @@ const MyCalendar = () => {
   }
 
   const goPrevMonth = () => {
-    setCurrentDate((prev) => prev.subtract(1, "month"));
+    setCurrentDate((prev) => {
+      const target = prev.subtract(1, "month");
+
+      // register_date가 있고, target이 그보다 이전 달이면 막기
+      if (minMonth && target.isBefore(minMonth, "month")) {
+        return prev; // 그대로 유지 (이전 달로 안 감)
+      }
+
+      return target;
+    });
+
     setChannelFilter("all");
   };
 
   const goNextMonth = () => {
-    setCurrentDate((prev) => prev.add(1, "month"));
+    setCurrentDate((prev) => {
+      const target = prev.add(1, "month");
+
+      // 현재 월(target)이 maxMonth(현재 달)보다 이후라면 막기
+      if (target.isAfter(maxMonth, "month")) {
+        return prev; // 그대로 유지 (다음 달로 안 감)
+      }
+
+      return target;
+    });
+
     setChannelFilter("all");
   };
 
@@ -556,10 +586,9 @@ const MyCalendar = () => {
             <div className="inline-flex items-center rounded-full bg-surface-light-white border p-[4px]">
               <button
                 className={`px-[12px] py-[4px] rounded-full text-t4 leading-none transition w-[80px]
-                  ${
-                    viewMode === "day"
-                      ? "bg-surface-light-primary-light text-text-primary"
-                      : "bg-transparent text-text-disabled text-b1"
+                  ${viewMode === "day"
+                    ? "bg-surface-light-primary-light text-text-primary"
+                    : "bg-transparent text-text-disabled text-b1"
                   }
                 `}
                 onClick={() => {
@@ -571,10 +600,9 @@ const MyCalendar = () => {
               </button>
               <button
                 className={`px-[12px] py-[4px] rounded-full text-t4 leading-none transition w-[80px]
-                  ${
-                    viewMode === "month"
-                      ? "bg-surface-light-primary-light text-text-primary"
-                      : "bg-transparent text-text-disabled text-b1"
+                  ${viewMode === "month"
+                    ? "bg-surface-light-primary-light text-text-primary"
+                    : "bg-transparent text-text-disabled text-b1"
                   }
                 `}
                 onClick={() => {
@@ -593,14 +621,14 @@ const MyCalendar = () => {
               {/* 달력 헤더 */}
               <div className="flex items-center justify-between px-[8px]">
                 <div className="flex items-center gap-[8px]">
-                  <button onClick={goPrevMonth}>
-                    <img src={left} alt="헤더 왼쪽" />
+                  <button onClick={goPrevMonth} disabled={isPrevDisabled}>
+                    <img src={isPrevDisabled ? left_disabled : left} alt="헤더 왼쪽" />
                   </button>
                   <span className="text-t3 w-[120px] text-center">
                     {currentDate.format("YYYY년 M월")}
                   </span>
-                  <button onClick={goNextMonth}>
-                    <img src={right} alt="헤더 오른쪽" />
+                  <button onClick={goNextMonth} disabled={isNextDisabled}>
+                    <img src={isNextDisabled ? right_disabled : right} alt="헤더 오른쪽" />
                   </button>
                 </div>
 
@@ -659,10 +687,9 @@ const MyCalendar = () => {
                     >
                       <div
                         className={`w-[32px] h-[32px] rounded-full flex items-center justify-center
-                          ${
-                            isSelected
-                              ? "bg-surface-light-primary text-text-inverse"
-                              : "bg-surface-light-subtle text-text-default"
+                          ${isSelected
+                            ? "bg-surface-light-primary text-text-inverse"
+                            : "bg-surface-light-subtle text-text-default"
                           }`}
                       >
                         {item.date && (
@@ -699,10 +726,9 @@ const MyCalendar = () => {
                 type="button"
                 onClick={() => setChannelFilter("all")}
                 className={`flex items-center rounded-full px-4 py-2 border text-c1 whitespace-nowrap shrink-0
-                  ${
-                    channelFilter === "all"
-                      ? "bg-surface-light-primary-light border-border-primary text-text-primary"
-                      : "bg-surface-light-white border-border-default text-text-subtler text-c2"
+                  ${channelFilter === "all"
+                    ? "bg-surface-light-primary-light border-border-primary text-text-primary"
+                    : "bg-surface-light-white border-border-default text-text-subtler text-c2"
                   }
                 `}
               >
@@ -740,8 +766,8 @@ const MyCalendar = () => {
                 const stateClass = !hasPosts
                   ? "bg-surface-light-white border-border-subtle text-text-disabled text-c2"
                   : isActive
-                  ? "border-[transparent] text-text-primary"
-                  : "bg-surface-light-white border-border-default text-text-subtler text-c2";
+                    ? "border-[transparent] text-text-primary"
+                    : "bg-surface-light-white border-border-default text-text-subtler text-c2";
 
                 return (
                   <button
@@ -906,13 +932,12 @@ const MyCalendar = () => {
                             <img
                               src={rec.image_path}
                               alt="기록 이미지"
-                              className={`object-cover ${
-                                [1, 2].includes(rec.channel)
-                                  ? "w-[180px] rounded-[12px]"
-                                  : [3, 6].includes(rec.channel)
+                              className={`object-cover ${[1, 2].includes(rec.channel)
+                                ? "w-[180px] rounded-[12px]"
+                                : [3, 6].includes(rec.channel)
                                   ? "w-[200px] rounded-[16px]"
                                   : ""
-                              }`}
+                                }`}
                             />
                           </div>
                           <div className="flex-1 flex flex-col gap-[4px]">
@@ -1039,13 +1064,12 @@ const MyCalendar = () => {
                           <img
                             src={rec.image_path}
                             alt="기록 이미지"
-                            className={`object-cover ${
-                              [1, 2].includes(rec.channel)
-                                ? "w-[180px] rounded-[12px]"
-                                : [3, 6].includes(rec.channel)
+                            className={`object-cover ${[1, 2].includes(rec.channel)
+                              ? "w-[180px] rounded-[12px]"
+                              : [3, 6].includes(rec.channel)
                                 ? "w-[200px] rounded-[16px]"
                                 : ""
-                            }`}
+                              }`}
                           />
                         </div>
                         <div className="flex-1 flex flex-col gap-[4px]">
