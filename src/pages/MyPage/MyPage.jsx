@@ -190,7 +190,7 @@ const MyPage = ({ data }) => {
     const handleInquiry = () => {
         saveMyPageScrollTarget("support");
         const name = info.name
-        const phone = info.phne
+        const phone = info.phone
         navigate('/ads/inquiry', { state: { name, phone } });  // 목록 페이지로 이동
     };
     const handleCallcenter = () => {
