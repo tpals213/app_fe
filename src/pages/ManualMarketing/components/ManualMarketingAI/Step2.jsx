@@ -147,6 +147,7 @@ export default function Step2({
   const [style, setStyle] = useState(data.style || "");
   const [activeSheet, setActiveSheet] = useState(null);
   const { showToast } = useToast();
+  const [localPrompt, setLocalPrompt] = useState(data.prompt || "");
   const openSheet = (key) => setActiveSheet(key);
   const closeSheet = () => setActiveSheet(null);
 
@@ -180,6 +181,7 @@ export default function Step2({
     setSubChannel("");
     setStyle("");
     setActiveSheet(null);
+    setLocalPrompt("");
 
     updateData({
       age: "",
@@ -272,10 +274,11 @@ export default function Step2({
       const candidates = imageManualList.filter(
         (img) => String(img.design_id) === s
       );
-      if (candidates.length > 0 && !data?.prompt) {
+      if (candidates.length > 0 && !data?.prompt && !localPrompt) {
         const randomImg =
           candidates[Math.floor(Math.random() * candidates.length)];
         patch.prompt = randomImg.prompt || "";
+        setLocalPrompt(patch.prompt);
       }
     }
 
@@ -290,6 +293,7 @@ export default function Step2({
     aiStyleRaw,
     imageManualList,
     data?.prompt,
+    localPrompt,
     updateData,
   ]);
 
@@ -463,6 +467,9 @@ export default function Step2({
         onConfirm={({ style: pickedStyle, prompt }) => {
           const s = String(pickedStyle);
           setStyle(s);
+          if (prompt) {
+            setLocalPrompt(prompt); // 최종 선택 prompt 반영
+          }
           updateData({
             style: s,
             ...(prompt ? { prompt } : {}),

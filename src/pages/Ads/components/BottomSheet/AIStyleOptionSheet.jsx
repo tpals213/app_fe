@@ -81,6 +81,7 @@ const AIStyleOptionSheet = ({
     RECO || randomStyleKeyRef.current || ""
   );
   const [selectedImage, setSelectedImage] = useState(null);
+  const [didUserClickImage, setDidUserClickImage] = useState(false);
 
   const aiThumbnail = exData?.aiThumbnail;
 
@@ -130,6 +131,7 @@ const AIStyleOptionSheet = ({
 
     setSelectedStyle(baseKey);
     setSelectedImage(initialImg || null);
+    setDidUserClickImage(false);  // 🔹 "사용자가 직접 고른 건 아님" 표시
   }, [
     isOpen,
     value,
@@ -201,7 +203,8 @@ const AIStyleOptionSheet = ({
   const handleSelectStyle = (styleKey) => {
     const s = String(styleKey);
     setSelectedStyle(s);
-    setSelectedImage(null);
+    setSelectedImage(null);    
+    setDidUserClickImage(true);   // 🔹 이때만 "사용자가 선택함”
   };
 
   // ── 이미지 선택 ─────────────────────────────────
@@ -212,9 +215,42 @@ const AIStyleOptionSheet = ({
   };
 
   const handleSave = () => {
+    // 2순위: 외부(부모/AI 자동 선택)에서 넘어온 prompt
+    const externalPrompt = (exData?.prompt || "").trim();
+    const hasExternalPrompt = externalPrompt !== "";
+
+    let promptToUse = "";
+    let finalImage = selectedImage;
+
+    // 1️⃣ 사용자가 직접 고른 값 (이미지 클릭 → selectedImage.prompt)
+    if (didUserClickImage && selectedImage?.prompt?.trim()) {
+      promptToUse = selectedImage.prompt.trim();
+
+    // 2️⃣ 사용자가 선택하지 않았고, 외부 prompt(exData.prompt)가 있을 때
+    } else if (!didUserClickImage && hasExternalPrompt) {
+      promptToUse = externalPrompt;
+
+    // 3️⃣ 사용자가 선택하지 않았고, 외부 prompt도 없거나
+    //    사용자가 스타일만 선택하고 이미지 클릭은 안 했을 때
+    } else {
+      const candidates = filteredImages.filter(
+        (img) => img.prompt && img.prompt.trim() !== ""
+      );
+
+      if (candidates.length > 0) {
+        const randomIdx = Math.floor(Math.random() * candidates.length);
+        finalImage = candidates[randomIdx];
+        promptToUse = finalImage.prompt.trim();
+      } else {
+        // 해당 스타일에 prompt 가진 이미지가 하나도 없을 때
+        promptToUse = "";
+        finalImage = null;
+      }
+    }
+
     const payload = {
       style: String(selectedStyle || RECO || ""),
-      prompt: selectedImage?.prompt || "",
+      prompt: promptToUse,
       selectedImage: selectedImage || null,
       aiThumbnail: selectedImage?.path || null,
     };
@@ -233,7 +269,7 @@ const AIStyleOptionSheet = ({
       isOpen={isOpen}
       onClose={handleClose}
       title="이미지 스타일"
-      height="h-[95vh]"
+      height="h-[702px]"
     >
     <div className="flex flex-col h-full">
       <div ref={headerRef} className="shrink-0 bg-surface-default">

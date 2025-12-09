@@ -227,8 +227,9 @@ const MarketingRegen = () => {
     if (patch.theme !== undefined) setTheme(patch.theme);
     if (patch.customText !== undefined)
       setCustomText(patch.customText || "");
-    if (patch.prompt !== undefined)
-      setLocalPrompt(patch.prompt || "");
+    if (patch.prompt !== undefined && patch.prompt) {
+      setLocalPrompt(patch.prompt);
+    }
     // if (patch.aiThumbnail !== undefined)
     //   setAiThumbnail(patch.aiThumbnail);
     if (patch.style !== undefined)
@@ -341,26 +342,28 @@ const MarketingRegen = () => {
     // 스타일 코드는 이미 code string
     const styleCode = String(style || initStyle || "");
 
-    navigate("/auto/marketing/regen/loading", {
-      state: {
-        store_business_number,
-        style: styleCode,
-        title: titleCode,
-        channel: channelCode,
-        age: ageCode,
-        prompt: localPrompt || prompt || "기본 프롬프트",
-        main,
-        temp,
-        store_name,
-        detail_category_name,
-        road_name,
-        district_name,
-        register_tag,
-        custom_menu,
-        ad_text,
-        ad_text_theme: theme || null,
-        ad_text_override: customText || ad_text || "",
-      },
+    const payload = {
+      store_business_number,
+      style: styleCode,
+      title: titleCode,
+      channel: channelCode,
+      age: ageCode,
+      prompt: localPrompt || prompt || "",
+      main,
+      temp,
+      store_name,
+      detail_category_name,
+      road_name,
+      district_name,
+      register_tag,
+      custom_menu,
+      ad_text,
+      ad_text_theme: theme || null,
+      ad_text_override: customText || ad_text || "",
+    };
+
+    navigate("/manual/marketing/ai/loading", {
+      state: payload,
     });
   };
 
@@ -491,7 +494,7 @@ const MarketingRegen = () => {
         value={style}
         aiStyle={aiStyleRaw}
         updateData={updateData}
-        onConfirm={({ style: pickedStyle, prompt: nextPrompt, aiThumbnail }) => {
+        onConfirm={({ style: pickedStyle, prompt: nextPrompt }) => {
           const s = String(pickedStyle);
           setStyle(s);
           if (nextPrompt) setLocalPrompt(nextPrompt);

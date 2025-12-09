@@ -58,12 +58,15 @@ const ageOptions = {
 const themeLabelMap = { 1: "매장홍보", 2: "상품소개", 3: "이벤트" };
 
 const ManualMarketingAIResult = () => {
-    const { state } = useLocation();
+    const location = useLocation();
     const navigate = useNavigate();
     const [checkedBox] = useState(false);
 
     // 글로벌 기록 스토어 저장용
     const addRecord = useRecordsStore((s) => s.addRecord);
+
+    const rawState = location.state;
+    const base = Array.isArray(rawState) ? rawState[0] ?? {} : rawState ?? {};
 
     // 초기 값 (카메라 결과는 state[0] 구조)
     let {
@@ -85,7 +88,7 @@ const ManualMarketingAIResult = () => {
         prompt,
         customText,
         event_title,
-    } = state[0] || {};
+    } = base;
 
     if (initTitle === "3" && event_title !== "") {
         copyright = `제목 : ${event_title ?? ""} 내용 : ${copyright ?? ""}`;
@@ -165,7 +168,7 @@ const ManualMarketingAIResult = () => {
     const [selectedTitle] = useState(initTitle || "1");
 
     // 입력값 (주제별 인스타 텍스트)
-    const initialAdText = state[0]?.ad_text ?? customText ?? "";
+    const initialAdText = base?.ad_text ?? customText ?? "";
     const [adTextMap] = useState(() => ({
         1: initTitle === "1" ? initialAdText : "",
         2: initTitle === "2" ? initialAdText : "",
@@ -173,6 +176,8 @@ const ManualMarketingAIResult = () => {
     }));
     const currentAdText = adTextMap[selectedTitle] ?? "";
     const [adTextTheme] = useState(() => themeLabelMap[initTitle] || null);
+
+    const safeCopyright = (copyright || "").replace(/["']/g, "").trim();
 
     // 채널
     const [selectedChannel] = useState(initChannel || "1");
@@ -639,7 +644,7 @@ const ManualMarketingAIResult = () => {
 
                 <AdsSwiper
                     imageTemplateList={[imageSrc]}
-                    content={copyright.replace(/["']/g, "").trim()}
+                    content={safeCopyright}
                     title={initTitle}
                     useOption={initChannel}
                     checkImages={checkImages}

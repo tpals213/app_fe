@@ -56,14 +56,18 @@ const ManualMarketingAILoading = () => {
                     setStepStates(["done", "done", "done"]);
                 }, remaining)); // ✅ 마지막 문구도 응답 직전 타이밍에 맞춰 띄움
 
-                const data = [response.data]
+                // const data = [response.data]
+                const data = {
+                    ...response.data,
+                    prompt: manualData.prompt ?? null,
+                }
+
 
                 timers.push(setTimeout(() => {
                     navigate(`/manual/marketing/ai/result/`, {
                         state: data,
                     });
                 }, remaining + 800)); // ✅ 마지막 문구 잠깐 보여주고 이동
-
             } catch (error) {
                 console.error("자동화 광고 생성 중 오류:", error);
                 alert("이미지 생성에 실패하였습니다.");
