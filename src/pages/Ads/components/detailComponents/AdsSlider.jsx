@@ -111,7 +111,7 @@ const AdsSlider = ({ imageTemplateList, content, title, useOption, checkImages, 
     const normalizedTitle = String(title);
     const normalizedUseOption = String(useOption);
 
-    if (["1", "매장홍보", "상품소개", "2"].includes(normalizedTitle)) {
+    if (["1", "매장 홍보", "상품 소개", "2"].includes(normalizedTitle)) {
       titlePath = "intro";
     } else if (["3", "이벤트"].includes(normalizedTitle)) {
       titlePath = "event";

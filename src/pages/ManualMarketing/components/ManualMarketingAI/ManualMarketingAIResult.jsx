@@ -30,8 +30,8 @@ import checkOn from "../../../../assets/icons/Select/check_checked.svg"
 import checkOff from "../../../../assets/icons/Select/check_unchecked.svg"
 
 const titleOptions = {
-    1: "매장홍보",
-    2: "상품소개",
+    1: "매장 홍보",
+    2: "상품 소개",
     3: "이벤트",
     4: "감사 인사",
 };
@@ -55,7 +55,7 @@ const ageOptions = {
     6: "60대 이상",
 };
 
-const themeLabelMap = { 1: "매장홍보", 2: "상품소개", 3: "이벤트" };
+const themeLabelMap = { 1: "매장 홍보", 2: "상품 소개", 3: "이벤트" };
 
 const ManualMarketingAIResult = () => {
     const location = useLocation();

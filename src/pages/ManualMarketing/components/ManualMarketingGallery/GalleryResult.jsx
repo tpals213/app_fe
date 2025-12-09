@@ -99,8 +99,8 @@ const ManualMarketingCameraResult = () => {
     };
 
     const titleToIdMap = {
-        매장홍보: 1,
-        상품소개: 2,
+        "매장 홍보": 1,
+        "상품 소개": 2,
         이벤트: 3,
     };
     // 초기 값
@@ -218,7 +218,7 @@ const ManualMarketingCameraResult = () => {
         const normalizedTitle = String(title);
         const normalizedUseOption = String(channel);
 
-        if (["1", "매장홍보", "2", "상품소개"].includes(normalizedTitle)) {
+        if (["1", "매장 홍보", "2", "상품 소개"].includes(normalizedTitle)) {
             titlePath = "intro";
         } else if (["3", "이벤트"].includes(normalizedTitle)) {
             titlePath = "event";

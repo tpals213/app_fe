@@ -19,12 +19,12 @@ import useImageListStore from "../../../../stores/imageList"; // 🔹 추가
 import { useToast } from "../../../../hooks/useToast";
 
 // 로컬스토리지 기준으로만 aiTitle 사용
-const THEME_OPTIONS = ["매장홍보", "상품소개", "이벤트"];
+const THEME_OPTIONS = ["매장 홍보", "상품 소개", "이벤트"];
 const norm = (s = "") => String(s).trim().replace(/\s+/g, "").toLowerCase();
 const mapAiToTheme = (val) => {
   if (val == null) return null;
   const s = String(val).trim();
-  const byCode = { "1": "매장홍보", "2": "상품소개", "3": "이벤트" };
+  const byCode = { "1": "매장 홍보", "2": "상품 소개", "3": "이벤트" };
   if (byCode[s]) return byCode[s];
   const hit = THEME_OPTIONS.find((t) => norm(t) === norm(s));
   return hit || null;

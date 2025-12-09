@@ -19,20 +19,20 @@ import useFormattedDateOnce from "../../../hooks/useFormattedDate";
 const channelMap = {
   1: "카카오톡",
   2: "인스타 스토리",
-  3: "인스타 피드",
+  3: "인스타 게시물",
   6: "네이버 밴드",
 };
 
 const channelIconMap = {
   "카카오톡": Kakao,
   "인스타 스토리": Story,
-  "인스타 피드": Feed,
+  "인스타 게시물": Feed,
   "네이버 밴드": Band,
 };
 
 const titleMap = {
-  1: "매장홍보",
-  2: "상품소개",
+  1: "매장 홍보",
+  2: "상품 소개",
   3: "이벤트",
 };
 

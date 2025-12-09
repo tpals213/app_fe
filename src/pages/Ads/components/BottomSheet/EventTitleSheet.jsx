@@ -5,7 +5,7 @@ import { SplitRowQuarter } from "../../../../assets/components/ButtonGroup";
 import { Chip } from "../../../../assets/components/Chip";
 import PlaceholderB from "../../../../assets/components/PlaceholderB";
 
-const THEME_OPTIONS = ["매장홍보", "상품소개", "이벤트"];
+const THEME_OPTIONS = ["매장 홍보", "상품 소개", "이벤트"];
 
 // ── helpers ─────────────────────────────────────────────
 const norm = (s = "") => String(s).trim().replace(/\s+/g, "").toLowerCase();
@@ -17,7 +17,7 @@ const sanitize = (x) => {
 function mapAiToTheme(val) {
   if (val == null) return null;
   const s = String(val).trim();
-  const byCode = { "1": "매장홍보", "2": "상품소개", "3": "이벤트" };
+  const byCode = { "1": "매장 홍보", "2": "상품 소개", "3": "이벤트" };
   if (byCode[s]) return byCode[s];
   const hit = THEME_OPTIONS.find((t) => norm(t) === norm(s));
   return hit || null;

@@ -17,11 +17,11 @@ import AIStyleOptionSheet from "../../Ads/components/BottomSheet/AIStyleOptionSh
 // import useImageListStore from "../../../stores/imageList";
 
 // ───────── 코드 ↔ 라벨 매핑 ─────────
-const THEME_OPTIONS = ["매장홍보", "상품소개", "이벤트", "감사 인사"];
+const THEME_OPTIONS = ["매장 홍보", "상품 소개", "이벤트", "감사 인사"];
 
 const TITLE_LABEL_MAP = {
-  "1": "매장홍보",
-  "2": "상품소개",
+  "1": "매장 홍보",
+  "2": "상품 소개",
   "3": "이벤트",
   "4": "감사 인사",
 };
@@ -52,7 +52,7 @@ const norm = (s = "") => String(s).trim().replace(/\s+/g, "").toLowerCase();
 const mapAiToTheme = (val) => {
   if (val == null) return null;
   const s = String(val).trim();
-  const byCode = { "1": "매장홍보", "2": "상품소개", "3": "이벤트", "4": "감사 인사" };
+  const byCode = { "1": "매장 홍보", "2": "상품 소개", "3": "이벤트", "4": "감사 인사" };
   if (byCode[s]) return byCode[s];
   const hit = THEME_OPTIONS.find((t) => norm(t) === norm(s));
   return hit || null;

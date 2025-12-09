@@ -17,7 +17,7 @@ const Event2 = ({ data, exData, updateData, onBack, onNext, onHome }) => {
   const [attempted, setAttempted] = useState(false);
   const isValid =
     data.theme &&
-    (data.theme !== "상품소개" || (data.customText && data.customText.trim() !== ""));
+    (data.theme !== "상품 소개" || (data.customText && data.customText.trim() !== ""));
 
   const [isReloading, setIsReloading] = useState(false);
 
