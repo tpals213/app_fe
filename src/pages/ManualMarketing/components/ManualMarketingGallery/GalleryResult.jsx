@@ -62,7 +62,7 @@ const platformFromChannel = (ch) => {
 
 const ManualMarketingCameraResult = () => {
     const location = useLocation();
-    const { state, data, origin, userCopy = "" } = location.state;
+    const { state, data, origin, userCopy = "", remainingTokenTotal } = location.state;
     const storeBusinessNumber = data.store_business_number;
     const navigate = useNavigate();
     const [isLoading, setIsLoading] = useState(false);

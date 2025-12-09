@@ -4,13 +4,13 @@ import React from "react";
 export default function TermsPolicyFull() {
   return (
     <article className="prose prose-sm max-w-none leading-relaxed break-words">
-      <h1 className="text-lg font-bold">WizMarket 이용약관 (제정 v1.0)</h1>
+      <h1 className="text-lg font-bold">wizMarket 이용약관</h1>
 
       <h2 className="font-semibold">제1장 총칙</h2>
 
       <h3 className="font-semibold py-2">제1조(목적)</h3>
       <p>
-        본 약관은 WizMarket(이하 “서비스”)의 제공자인 회사가 서비스를 이용하는 회원 간의 권리·의무 및 책임사항, 서비스 이용에 관한 제반 사항을 규정함을 목적으로 합니다. 본 서비스는 생성형 AI 기능을 활용하여 광고 이미지를 제작하고, 편집·템플릿 적용, SNS(예: 인스타그램, 카카오톡 등) 채널에 업로드·공유를 지원하는 마케팅 지원 서비스입니다.
+        본 약관은 wizMarket(이하 “서비스”)의 제공자인 회사가 서비스를 이용하는 회원 간의 권리·의무 및 책임사항, 서비스 이용에 관한 제반 사항을 규정함을 목적으로 합니다. 본 서비스는 생성형 AI 기능을 활용하여 광고 이미지를 제작하고, 편집·템플릿 적용, SNS(예: 인스타그램, 카카오톡 등) 채널에 업로드·공유를 지원하는 마케팅 지원 서비스입니다.
       </p>
 
       <h3 className="font-semibold py-2">제2조(용어의 정의)</h3>

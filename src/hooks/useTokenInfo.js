@@ -53,12 +53,13 @@ const useTokenInfo = () => {
             );
 
             const { used_type, remaining_tokens } = res.data;
-            console.log("🔹 차감 결과:", used_type, remaining_tokens);
+            // console.log("🔹 차감 결과:", used_type, remaining_tokens);
 
             // 차감 후 총 토큰 다시 조회 (백엔드 기준으로 싱크)
-            await fetchTokenInfo();
+            const newTotal = await fetchTokenInfo();
 
             setIsTokenDeducted(true);
+            return newTotal;
         } catch (err) {
             console.error("토큰 차감 실패", err);
             alert("토큰 차감에 실패했습니다.");
