@@ -243,8 +243,15 @@ const AIStyleOptionSheet = ({
         promptToUse = finalImage.prompt.trim();
       } else {
         // 해당 스타일에 prompt 가진 이미지가 하나도 없을 때
-        promptToUse = "";
+        //    해당 스타일 이미지 중 하나는 랜덤으로 잡고, prompt는 빈 문자열
+      if (filteredImages.length > 0) {
+        const randomIdx = Math.floor(Math.random() * filteredImages.length);
+        finalImage = filteredImages[randomIdx];
+      } else {
         finalImage = null;
+      }
+      // 그래도 prompt 문자열은 없으니 빈 문자열
+      promptToUse = "";
       }
     }
 

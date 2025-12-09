@@ -217,6 +217,19 @@ export default function EventAI2({
     return idx >= 0 ? String(idx + 1) : "";
   }, [aiTitleLabelSafe]);
 
+  // AI 기준값들 미리 계산
+  const aiAgeLabel = mapAiAgeCodeToLabel(aiAgeRaw);
+  const aiStyleStr = aiStyleRaw != null ? String(aiStyleRaw) : "";
+  const aiChannelSheetValue =
+    aiChannelRaw != null ? mapAiChannelCodeToSheetValue(aiChannelRaw) : "";
+
+  // 지금 상태가 "AI 자동 선택이 적용된 상태인지" 판단
+  const isAIApplied =
+    (!!aiAgeLabel && age === aiAgeLabel) ||
+    (!!aiStyleStr && style === aiStyleStr) ||
+    (!!aiChannelSheetValue &&
+      aiChannelSheetValue === toSheetChannelValue(channel, subChannel));
+
   // 🔹 AI 자동 선택 (스타일 + prompt까지 세팅)
   const handleAIAutoSelect = useCallback(() => {
     const patch = {};
@@ -360,14 +373,17 @@ export default function EventAI2({
           <Chip
             chip="d"
             label="AI 자동 선택"
-            status={
-              age === mapAiAgeCodeToLabel(aiAgeRaw) ||
-              style === String(aiStyleRaw || "") ||
-              data.theme === aiTitleLabelSafe
-                ? "selected"
-                : "default"
-            }
-            onClick={handleAIAutoSelect}
+            status={isAIApplied ? "selected" : "default"}
+            onClick={() => {
+              if (isAIApplied) {
+                showToast("이미 선택되어 있습니다", {
+                  placement: "bottom",
+                  bottomOffset: "88px",
+                });
+              } else {
+                handleAIAutoSelect();
+              }
+            }}
           />
         </div>
 
