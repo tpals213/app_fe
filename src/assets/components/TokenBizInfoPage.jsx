@@ -140,7 +140,7 @@ const TokenBizInfoPage = () => {
               <div className="flex">
                 <div className="w-[92px] text-text-subtler shrink-0">문의전화</div>
                 <div className="text-text-subtle">
-                  010-5756-9604 (평일 : 10:00 ~ 17:00)
+                  02-2655-9600(평일 : 10:00 ~ 17:00)
                 </div>
               </div>
             </div>

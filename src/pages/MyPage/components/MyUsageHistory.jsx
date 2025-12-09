@@ -12,7 +12,7 @@ import { useFixedLayout } from "../../../hooks/useFixedLayout";
 const MyUsageHistory = () => {
     const navigate = useNavigate();
     const [events, setEvents] = useState([]);
-    const { headerRef, headerSpace } = useFixedLayout();
+    const { headerRef } = useFixedLayout();
 
     // 결제/사용 기록 불러오기
     const fetchPaymentList = useCallback(async () => {

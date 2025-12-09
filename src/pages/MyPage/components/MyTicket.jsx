@@ -1,4 +1,4 @@
-// src/pages/MyPage/MyTicket.jsx (예시 경로)
+// src/pages/MyPage/MyTicket.jsx
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -14,9 +14,8 @@ import { useFixedLayout } from "../../../hooks/useFixedLayout";
 import radioOn from "../../../assets/icons/Select/radio_checked_color.svg"
 import radioOff from "../../../assets/icons/Select/radio_unchecked.svg"
 import PaymentHistory from "./MyPaymentHistory";
-// import chevronUp from "../../../assets/icons/Chevron/up_black.svg";
-// import chevronDown from "../../../assets/icons/Chevron/down_black.svg";
 import TokenBizInfoPage from "../../../assets/components/TokenBizInfoPage";
+import { useToast } from "../../../hooks/useToast";
 
 const API = process.env.REACT_APP_FASTAPI_ADS_URL;
 
@@ -53,15 +52,12 @@ const MyTicket = () => {
     const { headerRef, headerSpace } = useFixedLayout();
 
     const [planList, setPlanList] = useState([]);
-    const [paymentList, setPaymentList] = useState([]);
+    const [purchaseList, setPurchaseList] = useState([]);
     const [selectedTicketId, setSelectedTicketId] = useState(null);
 
     const [isPurchasing, setIsPurchasing] = useState(false);
 
-    // const [showBizInfo, setShowBizInfo] = useState(false);
-    const [, setAppMsg] = useState(null);
-    const [, setStateMsg] = useState(null);
-
+    const { showToast } = useToast();
     // const { session, isAuthed, loading, error } = useAuth();
 
     // 서버로 보낼 마지막 결제 payload
@@ -69,20 +65,6 @@ const MyTicket = () => {
 
     // 상단 state들 아래에 추가
     const [sortOrder, setSortOrder] = useState("desc"); // "asc" | "desc"
-
-    // 결제 내역 정렬
-    const sortedPayments = useMemo(() => {
-        if (!Array.isArray(paymentList)) return [];
-        const arr = [...paymentList];
-
-        // 예시: created_at 이나 payment_date 기준 정렬
-        // 백엔드에서 어떤 필드 주는지에 맞추면 됨
-        return arr.sort((a, b) => {
-            const aTime = new Date(a.payment_date || a.created_at || 0).getTime();
-            const bTime = new Date(b.payment_date || b.created_at || 0).getTime();
-            return sortOrder === "desc" ? bTime - aTime : aTime - bTime;
-        });
-    }, [paymentList, sortOrder]);
 
     const toggleSortOrder = () => {
         setSortOrder((prev) => (prev === "desc" ? "asc" : "desc"));
@@ -128,14 +110,14 @@ const MyTicket = () => {
             });
 
             const payload = res.data ?? [];
-            const all = Array.isArray(payload)
-                ? payload
-                : (Array.isArray(payload.all) ? payload.all : []);
 
-            setPaymentList(all);
+            const purchase = Array.isArray(payload)
+                ? payload
+                : (Array.isArray(payload.purchase) ? payload.purchase : []);
+
+            setPurchaseList(purchase)
         } catch (err) {
             console.error("결제 내역 조회 실패", err);
-            setPaymentList([]);
         }
     };
 
@@ -192,7 +174,6 @@ const MyTicket = () => {
     useEffect(() => {
         const off = addAppMessageListener(async (msg) => {
             console.log("[APP_MSG]", msg);
-            setAppMsg(msg);
 
             if (
                 msg?.type !== "PURCHASE_RESULT" &&
@@ -204,7 +185,7 @@ const MyTicket = () => {
             const p = msg.payload ?? msg;
 
             if (!p.success) {
-                alert("결제가 실패했습니다.");
+                showToast("결제에 실패했습니다", { placement: "bottom", bottomOffset: "8px" });
                 setIsPurchasing(false);
                 lastPurchasePayloadRef.current = null;
                 return;
@@ -213,7 +194,7 @@ const MyTicket = () => {
             const base = lastPurchasePayloadRef.current;
             if (!base) {
                 console.error("구매 컨텍스트가 없습니다.");
-                alert("결제 정보 매핑에 실패했습니다. 다시 시도해주세요.");
+                showToast("결제에 실패했습니다", { placement: "bottom", bottomOffset: "8px" });
                 setIsPurchasing(false);
                 return;
             }
@@ -232,7 +213,9 @@ const MyTicket = () => {
                 });
 
                 if (res.data?.success) {
-                    alert("토큰 지급 완료!");
+                    await fetchPaymentList();
+                    setActiveTab("history");
+                    showToast("결제를 완료했습니다", { placement: "bottom", bottomOffset: "8px" });
                     await fetchPaymentList();
                 } else {
                     alert(
@@ -242,7 +225,7 @@ const MyTicket = () => {
                 }
             } catch (err) {
                 console.error("결제 서버 오류:", err);
-                alert("서버 오류로 인해 결제가 완료되지 않았습니다.");
+                showToast("결제에 실패했습니다", { placement: "bottom", bottomOffset: "8px" });
             } finally {
                 setIsPurchasing(false);
                 lastPurchasePayloadRef.current = null;
@@ -250,7 +233,7 @@ const MyTicket = () => {
         });
 
         return () => off?.();
-    }, []);
+    }, [showToast]);
 
     // ===== 결제 버튼 클릭 =====
     // ===== 요금제 선택 시 바로 결제 =====
@@ -301,10 +284,6 @@ const MyTicket = () => {
 
         // 앱 쪽 인앱 결제 시작
         sendToApp("START_ONE_TIME_PURCHASE", { product_id: productId });
-        setStateMsg({
-            type: "START_ONE_TIME_PURCHASE",
-            payload: { product_id: productId },
-        });
 
         try {
             const info = await requestIapInfoSimple(10000);
@@ -341,7 +320,7 @@ const MyTicket = () => {
                             relative flex-1 pb-[10px] text-t4 text-center
                         ${activeTab === "token"
                                 ? "text-text-primary"
-                                : "text-text-subtle"
+                                : "text-text-subtler"
                             }
                         `}
                     >
@@ -358,7 +337,7 @@ const MyTicket = () => {
                             relative flex-1 pb-[10px] text-t4 text-center
                         ${activeTab === "history"
                                 ? "text-text-primary"
-                                : "text-text-subtle"
+                                : "text-text-subtler"
                             }
                         `}
                     >
@@ -370,7 +349,6 @@ const MyTicket = () => {
                 </div>
             </div>
 
-            {/* ✅ 헤더+탭 높이만큼 내려온 실제 컨텐츠 영역 */}
             <div
                 className="flex-1 flex flex-col"
                 style={{ paddingTop: headerSpace }}
@@ -459,7 +437,7 @@ const MyTicket = () => {
 
                             <div className="pt-[8px] mx-[16px] border-b-[1px] border-border-subtle" />
 
-                            <div>
+                            <div className="pb-[32px]">
                                 <TokenBizInfoPage />
                             </div>
 
@@ -478,7 +456,7 @@ const MyTicket = () => {
 
                 {activeTab === "history" && (
                     <PaymentHistory
-                        payments={sortedPayments}
+                        purchased={purchaseList}
                         sortOrder={sortOrder}
                         toggleSortOrder={toggleSortOrder}
                         onClickBuyToken={() => setActiveTab("token")}

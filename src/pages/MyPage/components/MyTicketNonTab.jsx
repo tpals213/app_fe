@@ -191,7 +191,7 @@ const MyTicketNonTab = () => {
     });
 
     return () => off?.();
-  }, [navigate, origin]);
+  }, [navigate, origin, storeBusinessNumber]);
 
 
 

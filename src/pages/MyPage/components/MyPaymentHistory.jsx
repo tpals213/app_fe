@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
 import ChevronDown from "../../../assets/icons/Chevron/down_black.svg";
 import "../../../styles/scroll.css";
 import error from "../../../assets/icons/warning/error_gray.svg";
@@ -7,15 +6,44 @@ import { ThinButton } from "../../../assets/components/ButtonGroup";
 
 const PERIOD_OPTIONS = ["1개월", "3개월", "6개월"];
 
-const PaymentHistory = ({ payments, sortOrder, toggleSortOrder, onClickBuyToken }) => {
-    const navigate = useNavigate();
+const pad2 = (n) => String(n).padStart(2, "0");
+
+// 25.09.28
+const formatDateShort = (iso) => {
+    if (!iso) return "";
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return "";
+    const yy = String(d.getFullYear()).slice(-2);
+    const mm = pad2(d.getMonth() + 1);
+    const dd = pad2(d.getDate());
+    return `${yy}.${mm}.${dd}`;
+};
+
+// 18:00
+const formatTimeShort = (iso) => {
+    if (!iso) return "";
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return "";
+    
+    // UTC에서 한국 시간으로 변환 (UTC +9:00)
+    const offset = 9 * 60; // 한국 시간 (UTC +9) 오프셋, 분 단위
+    d.setMinutes(d.getMinutes() + offset);
+
+    const hh = pad2(d.getHours());
+    const mi = pad2(d.getMinutes());
+    return `${hh}:${mi}`;
+};
+
+const PaymentHistory = ({ purchased = [], sortOrder, toggleSortOrder, onClickBuyToken }) => {
     const [visibleCount, setVisibleCount] = useState(10);
     const [showLoader, setShowLoader] = useState(false);
     const loaderRef = useRef(null);
 
     const [period, setPeriod] = useState("1개월");
     const [openPeriodSheet, setOpenPeriodSheet] = useState(false);
-    // const [openStatusSheet, setOpenStatusSheet] = useState(false);
+
+    // 안전하게 소스 배열 확보
+    const source = Array.isArray(purchased) ? purchased : [];
 
     const handleObserver = useCallback((entries) => {
         const [entry] = entries;
@@ -34,7 +62,7 @@ const PaymentHistory = ({ payments, sortOrder, toggleSortOrder, onClickBuyToken 
         );
 
         const observer = new IntersectionObserver(handleObserver, {
-            root: scrollContainer, // 내부 스크롤 영역 기준으로
+            root: scrollContainer, // 내부 스크롤 영역 기준
             threshold: 0.5,
         });
 
@@ -45,9 +73,9 @@ const PaymentHistory = ({ payments, sortOrder, toggleSortOrder, onClickBuyToken 
         };
     }, [handleObserver]);
 
-    // 최신순(내림차순) 정렬
-    const sorted = [...payments].sort((a, b) => {
-        const da = new Date(a[4]); // a[4] = "2025-08-25"
+    // 1) 최신순(내림차순) 정렬 (item[4] = 결제일시 문자열)
+    const sorted = [...source].sort((a, b) => {
+        const da = new Date(a[4]);
         const db = new Date(b[4]);
         return db - da; // 최신순
     });
@@ -60,28 +88,18 @@ const PaymentHistory = ({ payments, sortOrder, toggleSortOrder, onClickBuyToken 
     startDate.setMonth(startDate.getMonth() - months);
 
     const filtered = sorted.filter((item) => {
-        const dateStr = item[4]; // "2025-08-25"
-        if (!dateStr) return true; // 값 없으면 그냥 포함
-        const d = new Date(dateStr); // 로컬 타임 기준
+        const dateStr = item[4];
+        if (!dateStr) return true;
+        const d = new Date(dateStr);
         return d >= startDate;
     });
 
-    // 3) 상태 필터 (item[6]에 "결제 완료"/"결제 실패" 들어 있다고 가정)
-    // const filtered = filteredByPeriod.filter((item) => {
-    //     const statusText = item[6] || "결제 완료";
-    //     if (status === "전체") return true;
-    //     return statusText === status;
-    // });
-
-    // 4) 반드시 filtered 기준으로!
+    // 4) 무한 스크롤용 visible 데이터
     const visiblePayments = filtered.slice(0, visibleCount);
     const hasMore = visibleCount < filtered.length;
 
-    // const visiblePayments = payments.slice(0, visibleCount);
-    // const hasMore = visibleCount < payments.length;
-
-    // ----------------- 결제 내역 없을 때 -----------------
-    if (!payments || payments.length === 0) {
+    // ----------------- 결제 내역 전혀 없을 때 (전체) -----------------
+    if (!source || source.length === 0) {
         return (
             <div className="flex flex-col items-center justify-center min-h-[50vh] px-[24px]">
                 <img
@@ -92,11 +110,13 @@ const PaymentHistory = ({ payments, sortOrder, toggleSortOrder, onClickBuyToken 
                 <div className="text-t4 text-text-default pt-[20px]">
                     결제 내역이 없어요
                 </div>
-                <div className="text-b2 text-text-subtle pt-[4px] pb-[16px]">
-                    토큰 구매 후 이용해주세요.
+                <div className="text-b2 text-text-subtler pt-[4px]">
+                    토큰을 구매한 후 이용해 주세요
                 </div>
-                <div className="text-b2 text-text-inverse w-[239px]">                    
-                    <ThinButton onClick={onClickBuyToken} >토큰 구매하기</ThinButton>
+                <div className="text-b2 text-text-inverse w-[271px]">
+                    <ThinButton onClick={onClickBuyToken} className="text-b2">
+                        토큰 구매하기
+                    </ThinButton>
                 </div>
             </div>
         );
@@ -105,7 +125,7 @@ const PaymentHistory = ({ payments, sortOrder, toggleSortOrder, onClickBuyToken 
     return (
         <div className="px-[16px] text-center">
             <div className="pt-[24px] pb-[20px] flex justify-between items-center">
-                <div className="text-t3 text-text-default">
+                <div className="text-t2 text-text-subtle">
                     전체 {filtered.length}
                 </div>
                 <div className="flex items-center gap-[8px] text-b2">
@@ -113,35 +133,17 @@ const PaymentHistory = ({ payments, sortOrder, toggleSortOrder, onClickBuyToken 
                     <button
                         type="button"
                         onClick={() => setOpenPeriodSheet(true)}
-                        className="flex items-center gap-[4px]"
+                        className="flex items-center text-b1 text-text-subtle"
                     >
                         <span>{period}</span>
-                        <img src={ChevronDown} alt="기간 선택" />
+                        <img src={ChevronDown} alt="기간 선택" className="h-[24px] w-[24px]"/>
                     </button>
                 </div>
             </div>
 
-            <div
-                id="payment-scroll-container"
-                // className="overflow-y-auto max-h-[50vh] custom-scrollbar border-4"
-            >
-                {/* <div className="flex text-sm font-semibold text-gray-500 py-2 border-b bg-gray-200
-             sticky top-0 z-10">
-                    <div style={{ width: "30%" }}>상품명</div>
-                    <div style={{ width: "18%" }}>결제 금액</div>
-                    <div style={{ width: "25%" }}>결제 일시</div>
-                    <div style={{ width: "25%" }}>다음 결제일</div>
-                </div> */}
-                {/* {visiblePayments.map((item, idx) => (
-                    <div key={idx} className="flex text-sm py-3 border-b break-keep">
-                        <div style={{ width: "30%" }}>{item[0]}</div>
-                        <div style={{ width: "18%" }}>{item[1].toLocaleString()}원</div>
-                        <div style={{ width: "25%" }}>{item[4]}</div>
-                        <div style={{ width: "25%" }}>{item[5] || "-"}</div>
-                    </div>
-                ))} */}
+            <div id="payment-scroll-container">
                 {filtered.length === 0 ? (
-                    // 기간 내 결제 내역 없음 (버튼 X, 하지만 헤더/필터는 살아 있음)
+                    // 기간 필터 기준으로는 아무 것도 없을 때
                     <div className="flex flex-col items-center justify-center min-h-[50vh] px-[24px]">
                         <img
                             src={error}
@@ -157,28 +159,41 @@ const PaymentHistory = ({ payments, sortOrder, toggleSortOrder, onClickBuyToken 
                     </div>
                 ) : (
                     <>
-                        {visiblePayments.map((item, idx) => (
-                            <div
-                                key={idx}
-                                className="rounded-[16px] bg-surface-light-subtle px-[16px] py-[12px]"
-                            >
-                                <div className="flex items-center">
-                                    <div className="text-c1 text-text-primary">
-                                        결제완료
+                        {visiblePayments.map((item, idx) => {
+                            const createdAt = item[4];                // ISO 문자열
+                            const dateStr = formatDateShort(createdAt); // 25.09.28
+                            const timeStr = formatTimeShort(createdAt); // 18:00
+
+                            return (
+                                <div
+                                    key={idx}
+                                    className="space-y-[8px] rounded-[16px] bg-surface-light-subtle px-[16px] py-[12px] mb-[12px]"
+                                >
+                                    <div className="flex items-center gap-[10px]">
+                                        <div className="text-c1 text-text-primary">
+                                            결제 완료
+                                        </div>
+                                        {createdAt && (
+                                            <div className="flex items-center text-c2 text-text-disabled gap-[8px]">
+                                                <span>·</span>
+                                                <span>{dateStr}</span>   {/* 25.09.28 */}
+                                                <span>{timeStr}</span>   {/* 18:00 */}
+                                            </div>
+                                        )}
                                     </div>
-                                    <div className="text-c2 text-text-disabled">
-                                        {" "}
-                                        ・ {item[4]}
+                                    {/* 상품명 쓰고 싶으면 아래 주석 풀어서 사용 */}
+                                    {/* <div className="text-b2 text-left text-text-subtle pt-[4px]">
+                                    {item[0]}
+                                </div> */}
+                                    <div className="text-t3 text-left text-text-default">
+                                        토큰 {item[2]}개
+                                    </div>
+                                    <div className="text-b1 text-left text-text-subtler">
+                                        {Number(item[1] || 0).toLocaleString()}원
                                     </div>
                                 </div>
-                                <div className="text-t3 text-left text-text-default pt-[8px]">
-                                    토큰 {item[3]}개
-                                </div>
-                                <div className="text-b1 text-left text-text-subtle pt-[8px]">
-                                    {item[1].toLocaleString()}원
-                                </div>
-                            </div>
-                        ))}
+                            );
+                        })}
 
                         {hasMore && (
                             <div
@@ -192,7 +207,7 @@ const PaymentHistory = ({ payments, sortOrder, toggleSortOrder, onClickBuyToken 
                 )}
             </div>
 
-            {/* 기간 바텀시트 (사진3 왼쪽) */}
+            {/* 기간 바텀시트 */}
             {openPeriodSheet && (
                 <div
                     className="fixed inset-0 z-50 flex items-end justify-center bg-black/40"
