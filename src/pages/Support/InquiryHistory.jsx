@@ -45,6 +45,8 @@ export default function AdsInquiryHistory() {
 
   const { name, phone } = location.state || {};
 
+  console.log(name, phone)
+
   const { bottomSpace } = useFixedLayout();
 
   const [period, setPeriod] = useState(PERIOD_OPTIONS[0]);
@@ -58,39 +60,20 @@ export default function AdsInquiryHistory() {
   useEffect(() => {
     const fetchList = async () => {
       setLoading(true);
+
+      const payload = {
+        name: name || undefined,
+        phone: phone || undefined,
+      }
+
       try {
-        // 1) 예전처럼 전체 목록 조회
-        const res = await axios.get(`${API}/help/`, {
-          params: {
-            limit: 200,
-            offset: 0,
-          },
-        });
+        const res = await axios.post(`${process.env.REACT_APP_FASTAPI_ADS_URL}/help/list/app`, 
+          payload
+        );
 
         let rows = res.data || [];
 
-        // 2) 이름/전화 필터 (웹 Inquiry랑 같은 방식)
-
-        // 이름: 소문자/공백 정리
-        const nm = (name || "").trim().toLowerCase();
-
-        // 전화: 숫자만 남기기 (010-4917-1768 → 01049171768)
-        const phoneNorm = (phone || "").replace(/\D/g, "");
-
-        if (nm) {
-          rows = rows.filter((item) =>
-            (item.name || "").trim().toLowerCase() === nm
-          );
-        }
-
-        if (phoneNorm) {
-          rows = rows.filter((item) => {
-            const rowPhoneNorm = (item.phone || "").replace(/\D/g, "");
-            return rowPhoneNorm === phoneNorm;
-          });
-        }
-
-        // 3) 기간 필터 (1개월 / 3개월 / 6개월)
+        // 기간 필터
         const now = new Date();
         const since = new Date(now);
 
@@ -108,7 +91,7 @@ export default function AdsInquiryHistory() {
           return !isNaN(created) && created >= since;
         });
 
-        // 4) 상태 필터 (전체 / 답변대기 / 답변완료)
+        // 상태 필터
         if (type.value !== "all") {
           rows = rows.filter((item) => item.status === type.value);
         }
@@ -122,7 +105,6 @@ export default function AdsInquiryHistory() {
     };
 
     fetchList();
-    // 🔹 name/phone/period/type 변경 시 다시 조회+필터
   }, [name, phone, period.value, type.value]);
 
   const handleToggleItem = (id) => {
@@ -264,8 +246,8 @@ export default function AdsInquiryHistory() {
                     <div className="flex items-center gap-[8px]">
                       <span
                         className={`text-c1 ${item.status === "pending"
-                            ? "text-text-default"
-                            : "text-text-primary"
+                          ? "text-text-default"
+                          : "text-text-primary"
                           }`}
                       >
                         {statusLabel}
@@ -394,8 +376,8 @@ function BottomSheetFilter({
               >
                 <span
                   className={`text-b1 ${selected
-                      ? "text-text-default"
-                      : "text-text-subtle"
+                    ? "text-text-default"
+                    : "text-text-subtle"
                     }`}
                 >
                   {opt.label}

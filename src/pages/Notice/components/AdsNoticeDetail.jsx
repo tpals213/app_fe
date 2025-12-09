@@ -5,8 +5,9 @@ import left from "../../../assets/icons/Arrow/left.svg"
 import { HeaderIconL } from '../../../assets/components/HeaderGroup';
 import { useFixedLayout } from '../../../hooks/useFixedLayout';
 import { formatRelativeTime } from '../../../utils/formatTime';
-import { postToApp } from '../../../bridges/appBridge';
+import { postToApp, addAppMessageListener } from '../../../bridges/appBridge';
 import download from "../../../assets/icons/System/downloade.svg"
+import { useToast } from '../../../hooks/useToast';
 
 
 const buildUploadUrl = (path) => {
@@ -29,10 +30,34 @@ const AdsNoticeDetail = () => {
     const location = useLocation();
     const { notice, storeBusinessNumber, fromTab, source = "notice" } = location.state || {};
     const navigate = useNavigate();
+    const { showToast } = useToast();
 
     const resolvedFromTab = fromTab;
     const { headerRef, headerSpace } = useFixedLayout();
     const sentRef = useRef(false);
+
+    useEffect(() => {
+        const unsub = addAppMessageListener((msg) => {
+            if (msg.type !== "DOWNLOAD_FILE_RESULT") return;
+
+            const { ok, path, filename, error } = msg.payload || {};
+
+            if (ok) {
+                // ✅ 성공 처리
+                showToast("파일이 기기에 저장되었어요.");
+                console.log("파일 다운로드 성공:", filename, path);
+            } else {
+                // ❌ 실패 처리
+                showToast(`파일 다운로드에 실패했어요: ${error}`);
+                console.error("파일 다운로드 실패:", error);
+            }
+        });
+
+        return () => {
+            // 컴포넌트 언마운트 시 리스너 제거
+            unsub && unsub();
+        };
+    }, []);
 
     useEffect(() => {
         if (sentRef.current) return;
@@ -49,6 +74,8 @@ const AdsNoticeDetail = () => {
     if (!notice) {
         return <div>공지사항을 찾을 수 없습니다.</div>;
     }
+
+
 
     const handleBackToList = () => {
         const listPath = source === "alarm" ? "/ads/alarm" : "/ads/notice";
