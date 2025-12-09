@@ -497,7 +497,7 @@ const AutoMarketingResult = () => {
                 <div className="flex flex-col pt-[16px] gap-[8px]">
                     <h2 className="text-t2 text-text-default">완성되었습니다✨</h2>
                     <p className="text-b2 text-text-subtler">
-                        원하는 이미지 1개를 포스팅해보세요
+                        원하는 이미지 1개를 포스팅해 보세요
                     </p>
                 </div>
 

@@ -86,7 +86,7 @@ export function SelectCard(props) {
 /** 2) 서브타이틀 있는 버전 */
 export function SelectCardWithSub({
   subLabel = "",
-  subPlaceholder = "서브타이틀을 입력하세요",
+  subPlaceholder = "작성한 내용이 없습니다.",
   ...rest
 }) {
   return (
