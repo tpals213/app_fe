@@ -24,7 +24,7 @@ const formatTimeShort = (iso) => {
     if (!iso) return "";
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return "";
-    
+
     // UTC에서 한국 시간으로 변환 (UTC +9:00)
     const offset = 9 * 60; // 한국 시간 (UTC +9) 오프셋, 분 단위
     d.setMinutes(d.getMinutes() + offset);
@@ -42,8 +42,6 @@ const PaymentHistory = ({ purchased = [], sortOrder, toggleSortOrder, onClickBuy
     const [period, setPeriod] = useState("1개월");
     const [openPeriodSheet, setOpenPeriodSheet] = useState(false);
 
-    // 안전하게 소스 배열 확보
-    const source = Array.isArray(purchased) ? purchased : [];
 
     const handleObserver = useCallback((entries) => {
         const [entry] = entries;
@@ -62,7 +60,7 @@ const PaymentHistory = ({ purchased = [], sortOrder, toggleSortOrder, onClickBuy
         );
 
         const observer = new IntersectionObserver(handleObserver, {
-            root: scrollContainer, // 내부 스크롤 영역 기준
+            root: scrollContainer,
             threshold: 0.5,
         });
 
@@ -73,16 +71,24 @@ const PaymentHistory = ({ purchased = [], sortOrder, toggleSortOrder, onClickBuy
         };
     }, [handleObserver]);
 
+    // 안전하게 소스 배열 확보
+    const isLoading = !Array.isArray(purchased);
+    const source = Array.isArray(purchased) ? purchased : [];
+
+    if (isLoading) {
+        return null; // 필요하면 스켈레톤/로딩 인디케이터 넣어도 됨
+    }
+
     // 1) 최신순(내림차순) 정렬 (item[4] = 결제일시 문자열)
     const sorted = [...source].sort((a, b) => {
         const da = new Date(a[4]);
         const db = new Date(b[4]);
-        return db - da; // 최신순
+        return db - da;
     });
 
     // 2) 기간 필터 (1/3/6개월)
     const monthsMap = { "1개월": 1, "3개월": 3, "6개월": 6 };
-    const months = monthsMap[period] ?? 1; // 기본 1개월
+    const months = monthsMap[period] ?? 1;
 
     const startDate = new Date();
     startDate.setMonth(startDate.getMonth() - months);
@@ -99,7 +105,7 @@ const PaymentHistory = ({ purchased = [], sortOrder, toggleSortOrder, onClickBuy
     const hasMore = visibleCount < filtered.length;
 
     // ----------------- 결제 내역 전혀 없을 때 (전체) -----------------
-    if (!source || source.length === 0) {
+    if (source.length === 0) {
         return (
             <div className="flex flex-col items-center justify-center min-h-[50vh] px-[24px]">
                 <img
@@ -136,7 +142,7 @@ const PaymentHistory = ({ purchased = [], sortOrder, toggleSortOrder, onClickBuy
                         className="flex items-center text-b1 text-text-subtle"
                     >
                         <span>{period}</span>
-                        <img src={ChevronDown} alt="기간 선택" className="h-[24px] w-[24px]"/>
+                        <img src={ChevronDown} alt="기간 선택" className="h-[24px] w-[24px]" />
                     </button>
                 </div>
             </div>

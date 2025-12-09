@@ -52,7 +52,7 @@ const MyTicket = () => {
     const { headerRef, headerSpace } = useFixedLayout();
 
     const [planList, setPlanList] = useState([]);
-    const [purchaseList, setPurchaseList] = useState([]);
+    const [purchaseList, setPurchaseList] = useState(null);
     const [selectedTicketId, setSelectedTicketId] = useState(null);
 
     const [isPurchasing, setIsPurchasing] = useState(false);
@@ -118,6 +118,7 @@ const MyTicket = () => {
             setPurchaseList(purchase)
         } catch (err) {
             console.error("결제 내역 조회 실패", err);
+            setPurchaseList([])
         }
     };
 
