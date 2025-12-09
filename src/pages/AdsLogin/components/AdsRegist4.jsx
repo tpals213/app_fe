@@ -138,12 +138,9 @@ const AdsRegistSelf4 = ({
     };
 
     return (
-        <div className="flex flex-col">
+        <div className="flex flex-col h-full">
             {/* 내용 영역 */}
-            <div
-                className="flex-1 px-[16px] pt-[16px] flex flex-col"
-                style={{ minHeight: contentMinHeight }}
-            >
+            <div className="flex-1 flex flex-col px-[16px] pt-[16px]">
                 <SectionTitle
                     title={"매장 정보 검색"}
                     subTitle={"wizMarket을 이용하기 위해서는 매장 정보가 필요해요."}
@@ -220,6 +217,7 @@ const AdsRegistSelf4 = ({
                                 본인과 관계 없는 사업장을 등록하는 경우 이용 제한과 법적 제재를 받을 수 있습니다.
                             </p>
                         </div>
+                        <div style={{ height: Math.max(bottomSpace, 0) }} />
                     </div>
                 </div>
             </div>
