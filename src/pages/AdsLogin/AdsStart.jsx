@@ -3,49 +3,20 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { sendToApp, addAppMessageListener } from "../../bridges/appBridge";
-import Main from "../../assets/image/main/main.png";
-import Lottie from "lottie-react";
-import loadingAnimation from "../../assets/splash_1118.json";
 
 const AdsStart = () => {
   const navigate = useNavigate();
 
   const [installId, setInstallId] = useState(undefined);
   const [deviceToken, setDeviceToken] = useState(undefined);
-  const [loading] = useState(true);
 
-  // ✅ 추가: 페이지에 머문 시작 시각 & 네비게이션 단발성/타이머
-  const startedAtRef = useRef(Date.now());
   const navigatedOnce = useRef(false);
-  const navTimeoutRef = useRef(null);
-
-  // ✅ 목적지로 '지연 이동'하는 헬퍼 (2초 보장)
   const scheduleNavigate = (path, opts) => {
     if (navigatedOnce.current) return;
     navigatedOnce.current = true;
-
-    const elapsed = Date.now() - startedAtRef.current;
-    const remain = Math.max(0, 2000 - elapsed); // 2초 보장
-
-    navTimeoutRef.current = setTimeout(() => {
-      try {
-        sendToApp("WEB_LOADING_DONE", {
-          target: path,      // 어디로 이동하는지 참고용
-          ts: Date.now(),
-        });
-      } catch (e) {
-        console.log("sendToApp WEB_LOADING_DONE error:", e);
-      }
-
-      navigate(path, opts || { replace: true });
-    }, remain);
+    // ⛔ 여기서는 WEB_LOADING_DONE 안 보냄 (AdsMain에서만 보냄)
+    navigate(path, opts || { replace: true });
   };
-
-  useEffect(() => {
-    return () => {
-      if (navTimeoutRef.current) clearTimeout(navTimeoutRef.current);
-    };
-  }, []);
 
   // === (이하 기존 로직 동일) ===
   const gotInstallIdRef = useRef(false);
@@ -194,19 +165,7 @@ const AdsStart = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [installId, deviceToken]);
 
-if (loading) {
-        return (
-            <div className="inset-0 flex flex-col items-center justify-center h-screen bg-[#272930] z-50">
-                <Lottie
-                    animationData={loadingAnimation}
-                    loop
-                    className=""  // 크기는 취향대로 조절
-                />
-            </div>
-        );
-    }
 
-  return <>start</>;
 };
 
 export default AdsStart;

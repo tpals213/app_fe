@@ -12,8 +12,8 @@ import useImageListStore from '../../stores/imageList';
 import useMainAppDataStore from '../../stores/mainAppData';
 import { useRecordsStore } from '../../stores/useReordsStore';
 import useInitAppDataStore from '../../stores/initAppData';
-import Lottie from "lottie-react";
-import loadingAnimation from "../../assets/splash_1118.json";
+import { sendToApp } from '../../bridges/appBridge';
+
 // 🔥 sendTextZoom 제거
 
 const AdsMain = () => {
@@ -35,6 +35,7 @@ const AdsMain = () => {
     const today = useMemo(() => format(new Date(), 'yyyy-MM-dd'), []);
     const { setAppData: setAppDataZustand, getAppData } = useMainAppDataStore();
     const { setInitAppDataOnce } = useInitAppDataStore();
+    const webReadySentRef = useRef(false);
 
     // 기록
     const setRecordsZ = useRecordsStore((s) => s.setRecords);
@@ -159,6 +160,20 @@ const AdsMain = () => {
         sendGenerateRequest();
     }, [setRecordsZ]);
 
+    useEffect(() => {
+        if (!loading && !webReadySentRef.current) {
+            webReadySentRef.current = true;
+            try {
+                sendToApp("WEB_LOADING_DONE", {
+                    target: "AdsMain",
+                    ts: Date.now(),
+                });
+            } catch (e) {
+                console.log("sendToApp WEB_LOADING_DONE error in AdsMain:", e);
+            }
+        }
+    }, [loading]);
+
     // ✅ location.state.tab은 "초기 1회"만 흡수하고 바로 비움
     const didHydrateTabFromState = useRef(false);
     useEffect(() => {
@@ -226,17 +241,7 @@ const AdsMain = () => {
         }
     };
 
-    if (loading) {
-        return (
-            <div className="inset-0 flex flex-col items-center justify-center h-screen bg-[#272930] z-50">
-                <Lottie
-                    animationData={loadingAnimation}
-                    loop
-                    className=""  // 크기는 취향대로 조절
-                />
-            </div>
-        );
-    }
+
 
     if (error) {
         return (
