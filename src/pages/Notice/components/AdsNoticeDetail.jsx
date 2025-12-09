@@ -6,7 +6,7 @@ import { HeaderIconL } from '../../../assets/components/HeaderGroup';
 import { useFixedLayout } from '../../../hooks/useFixedLayout';
 import { formatRelativeTime } from '../../../utils/formatTime';
 import { postToApp } from '../../../bridges/appBridge';
-
+import download from "../../../assets/icons/System/downloade.svg"
 
 
 const buildUploadUrl = (path) => {
@@ -75,19 +75,20 @@ const AdsNoticeDetail = () => {
     const headerTitle = notice.notice_type === "일반" ? "공지사항" : "";
 
     const handleFileDownload = () => {
-        const payload = {
-            type: "DOWNLOAD_FILE",
-            payload: {
-                url: fileDownloadUrl,
-                filename: fileName || "notice-file",
-            },
-        };
+        if (window.ReactNativeWebView) {
+            // 📱 앱 안일 때: RN에게 파일 저장 시키기
+            postToApp({
+                type: "DOWNLOAD_FILE",
+                payload: {
+                    url: fileDownloadUrl,
+                    filename: fileName || "notice-file",
+                },
+            });
+            return;
+        }
 
-        // 1) 앱으로 먼저 시도
-        const sent = postToApp(payload);   // postToApp 내부에서 RNWebView 체크
-
-        // 2) 앱이 아니면 브라우저 다운로드로 fallback
-        if (!sent && fileDownloadUrl) {
+        // 🌐 그냥 브라우저에서 열었을 때만 새 창으로 오픈
+        if (fileDownloadUrl) {
             window.open(fileDownloadUrl, "_blank", "noopener,noreferrer");
         }
     };
@@ -167,9 +168,9 @@ const AdsNoticeDetail = () => {
                         <button
                             type="button"
                             onClick={handleFileDownload}
-                            className="w-full flex items-center gap-2 px-4 py-3 rounded-full bg-surface-subtle border border-surface-subtle text-b2 text-text-default"
+                            className="w-full flex items-center gap-2 px-4 py-3 rounded-xl bg-surface-subtle border border-surface-subtle text-c2 text-text-default"
                         >
-                            <span className="text-[18px]">⬇️</span>
+                            <img src={download}></img>
                             <span className="truncate">
                                 {fileName || "첨부파일 다운로드"}
                             </span>
