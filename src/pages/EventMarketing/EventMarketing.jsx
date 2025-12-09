@@ -195,13 +195,13 @@ const EventMarketing = () => {
                 <img src={event} alt="이벤트" className="pb-[20px] h-[180px]" />
                 <div className="pt-[8px] text-center">
                     <p className="text-b1 text-text-subtler">
-                        홍보용, 포스트용
+                        홍보용, 포스팅용
                     </p>
                     <p className="text-t2 text-text-default">
                         <span className="text-text-primary">
                             가게 홍보 이벤트
                         </span>
-                        를 만들어봐요
+                        를 만들어 보세요
                     </p>
                 </div>
             </div>

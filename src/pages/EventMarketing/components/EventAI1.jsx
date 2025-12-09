@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { HeaderIconL } from "../../../assets/components/HeaderGroup";
 import arrowleft from "../../../assets/icons/Arrow/left.svg";
-import Placeholder from "../../../assets/components/Placeholder"
+import PlaceholderB from "../../../assets/components/PlaceholderB"
 import { FillButton, GrayButton } from "../../../assets/components/ButtonGroup";
 
 const EventAI1 = ({ data, updateData, userMenu, onNext, onHome }) => {
@@ -35,16 +35,18 @@ const EventAI1 = ({ data, updateData, userMenu, onNext, onHome }) => {
       />
 
       <div className="p-[16px] gap-[8px] flex flex-col">
-        <div className="text-t2 text-text-default">어떤 상품을<br />이미지로 생성할까요?</div>
-        <div className="text-b1 text-text-subtler">마케팅 내용에 넣고 싶은 상품명을 작성해주세요.</div>
+        <div className="text-t2 text-text-default">어떤 상품을 이미지로 생성할까요?</div>
+        <div className="text-b1 text-text-subtler">마케팅 이미지에 넣고 싶은 상품을 작성해 주세요.</div>
       </div>
 
       <div className="pt-[32px] px-[16px]">        
-        <Placeholder 
+        <PlaceholderB 
           label="상품명"
           placeholder="예) 삼겹살/아메리카노/송편"
+          showCounter
           value={data?.customMenu && data.customMenu !== "null" ? data.customMenu : ""}
           onChange={handleCustomInput}
+          rightIconMode="clear"
           maxLength={20}
         />        
       </div>

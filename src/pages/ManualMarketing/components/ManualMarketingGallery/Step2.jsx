@@ -6,7 +6,7 @@ import {
   FillButton,
   GrayButton,
 } from "../../../../assets/components/ButtonGroup";
-import Placeholder from "../../../../assets/components/Placeholder";
+import PlaceholderB from "../../../../assets/components/PlaceholderB";
 import arrowleft from "../../../../assets/icons/Arrow/left.svg";
 
 const Step2 = ({
@@ -80,22 +80,22 @@ const Step2 = ({
       {/* 컨텐츠 */}
       <main className="flex-1 px-[16px] pt-[16px]">
         <h2 className="text-t2 font-semibold text-text-default">
-          마케팅 내용에
-          <br />
-          어떤 상품을 소개할까요?
+          마케팅 내용에 어떤 상품을 소개할까요?
         </h2>
 
         <p className="mt-2 text-b2 text-text-subtle">
-          마케팅 내용에 넣고 싶은 상품명을 작성해주세요.
+          마케팅 내용에 넣고 싶은 상품명을 작성해 주세요.
         </p>
 
         <div className="mt-6">
-          <Placeholder
+          <PlaceholderB
             label="상품명"
             placeholder="예) 삼겹살/아메리카노/송편"
             maxLength={20}
+            showCounter
             value={value}
             onChange={handleChange}
+            rightIconMode="clear"
           />
         </div>
       </main>

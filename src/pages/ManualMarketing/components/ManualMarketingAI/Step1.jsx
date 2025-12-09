@@ -6,7 +6,7 @@ import {
     FillButton,
     GrayButton,
 } from "../../../../assets/components/ButtonGroup";
-import Placeholder from "../../../../assets/components/Placeholder";
+import PlaceholderB from "../../../../assets/components/PlaceholderB";
 import arrowleft from "../../../../assets/icons/Arrow/left.svg";
 
 const Step1 = ({ data, userMenu, updateData, onNext, onHome }) => {
@@ -65,7 +65,7 @@ const Step1 = ({ data, userMenu, updateData, onNext, onHome }) => {
                     어떤 상품을 이미지로 생성할까요?
                 </h2>
                 <p className="text-b1 text-text-subtler pt-2 pb-8">
-                    마케팅 이미지에 넣고 싶은 상품을 작성해주세요.
+                    마케팅 이미지에 넣고 싶은 상품을 작성해 주세요.
                 </p>
 
                 {attempted && !isValid && (
@@ -75,11 +75,13 @@ const Step1 = ({ data, userMenu, updateData, onNext, onHome }) => {
                 )}
 
                 <div className="pt-6">
-                    <Placeholder
+                    <PlaceholderB
                         label="상품명"
                         placeholder="예) 삼겹살/아메리카노/송편"
                         maxLength={20}
+                        showCounter
                         value={displayValue}
+                        rightIconMode="clear"
                         onChange={handleCustomInput}
                     />
                 </div>
