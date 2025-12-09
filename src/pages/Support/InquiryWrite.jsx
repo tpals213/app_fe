@@ -142,7 +142,7 @@ export default function AdsInquiryWrite() {
               return prev; // 기존 것 유지, 새 건 버림
             }
 
-            return [...prev, ...newFiles];
+            return [...newFiles, ...prev];
           });
 
           return;
@@ -188,7 +188,7 @@ export default function AdsInquiryWrite() {
       e.target.value = "";
       return;
     }
-    setFiles((prev) => [...prev, ...sliced]);
+    setFiles((prev) => [...sliced, ...prev]);
     e.target.value = "";
   };
 
