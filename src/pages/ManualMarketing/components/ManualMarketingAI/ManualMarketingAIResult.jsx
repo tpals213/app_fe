@@ -42,7 +42,7 @@ const channelOptions = {
     3: "인스타 게시물",
     4: "블로그",
     5: "문자메시지",
-    6: "네이버밴드",
+    6: "네이버 밴드",
     7: "X(트위터)",
 };
 
@@ -88,7 +88,12 @@ const ManualMarketingAIResult = () => {
         prompt,
         customText,
         event_title,
+        ad_text,
+        ad_text_theme,
+        ad_text_override,
     } = base;
+
+    // console.log("ai result의 base", base)
 
     if (initTitle === "3" && event_title !== "") {
         copyright = `제목 : ${event_title ?? ""} 내용 : ${copyright ?? ""}`;
@@ -168,14 +173,14 @@ const ManualMarketingAIResult = () => {
     const [selectedTitle] = useState(initTitle || "1");
 
     // 입력값 (주제별 인스타 텍스트)
-    const initialAdText = base?.ad_text ?? customText ?? "";
+    const initialAdText = ad_text_override ?? ad_text ?? customText ?? "";
     const [adTextMap] = useState(() => ({
         1: initTitle === "1" ? initialAdText : "",
         2: initTitle === "2" ? initialAdText : "",
         3: initTitle === "3" ? initialAdText : "",
     }));
     const currentAdText = adTextMap[selectedTitle] ?? "";
-    const [adTextTheme] = useState(() => themeLabelMap[initTitle] || null);
+    const [adTextTheme] = useState(() => ad_text_theme || themeLabelMap[initTitle] || null);
 
     const safeCopyright = (copyright || "").replace(/["']/g, "").trim();
 
@@ -248,6 +253,7 @@ const ManualMarketingAIResult = () => {
                     road_name,
                     district_name,
                     store_business_number: storeBusinessNumber,
+                    ad_text,
                     ad_text_override: currentAdText ?? "",
                     use_override: true,
                     ad_text_theme:

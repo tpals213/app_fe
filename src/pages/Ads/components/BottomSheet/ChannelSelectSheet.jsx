@@ -26,7 +26,7 @@ const normalize = (s = "") =>
 const LABEL_ALIASES = {
   인스타피드: "인스타 게시물",
   인스타그램피드: "인스타 게시물",
-  네이버밴드: "네이버 밴드",
+  "네이버 밴드": "네이버 밴드",
 };
 
 const sameLabel = (a, b) =>

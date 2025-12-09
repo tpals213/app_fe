@@ -59,6 +59,7 @@ const ManualMarketingAI = () => {
             store_business_number: data.store_business_number,
             main: data.main,
             temp: data.temp,
+            category: data?.category || data?.customMenu,
         }
         navigate(`/manual/marketing/ai/loading`, { state: manualData });
     };

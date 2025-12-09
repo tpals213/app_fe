@@ -114,7 +114,13 @@ export default function TitleSelectSheet({
       : recommendedTheme || "";
 
     setSelectedTheme(initial);
-    setCustomText(detailValue ?? "");
+    // setCustomText(detailValue ?? "");
+    const hasDetail =
+      typeof detailValue === "string" && detailValue.trim() !== "";
+
+    const initialDetail = 
+      hasDetail ? detailValue : exData?.ad_text_override ?? exData?.ad_text ?? "";
+    setCustomText(initialDetail);
     setIsLoading(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
@@ -135,10 +141,6 @@ export default function TitleSelectSheet({
     if (!themeToUse) {
       alert("주제를 선택해 주세요.");
       return;
-    }
-    // 부모에 theme이 없다면 먼저 동기화
-    if (!data?.theme) {
-      updateData?.({ theme: themeToUse });
     }
 
     setIsLoading(true);

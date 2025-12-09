@@ -30,9 +30,9 @@ const titleOptions = {
 
 const channelOptions = {
     1: "카카오톡",
-    2: "인스타스토리",
-    3: "인스타그램",
-    6: "네이버밴드",
+    2: "인스타 스토리",
+    3: "인스타 게시물",
+    6: "네이버 밴드",
 };
 
 const ageOptions = {
@@ -73,6 +73,7 @@ const AutoMarketingResult = () => {
         ad_text,
         event_title,
         route,
+        category,
     } = state || {};
 
     if (initTitle === "3" && event_title?.trim() && !route) {
@@ -160,7 +161,7 @@ const AutoMarketingResult = () => {
                     title: String(initTitle),
                     channel: String(initChannel),
                     age: String(core_f),
-                    prompt: prompt || "기본 프롬프트",
+                    prompt: prompt || null,
                     main,
                     temp,
                     store_name,
@@ -170,6 +171,7 @@ const AutoMarketingResult = () => {
                     district_name,
                     register_tag: localStorage.getItem("registerTag"),
                     ad_text,
+                    category,
                 },
             },
         });

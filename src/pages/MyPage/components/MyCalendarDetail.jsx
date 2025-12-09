@@ -293,7 +293,10 @@ const MyCalendarDetail = () => {
       age: ageLabel,
       channel: channelForManual,
       subChannel: subChannel,
-      customText: rec.customText ?? "",
+      customText: displayCopyright,
+      ad_text: displayCopyright,
+      ad_text_override: displayCopyright,
+      ad_text_theme: themeLabel,
       customMenu,
       theme: themeLabel,
       store_name: rec.store_name ?? (localStorage.getItem("storeName") || ""),
@@ -304,7 +307,7 @@ const MyCalendarDetail = () => {
       type: rec.type || "manual",
     };
 
-    console.log("manualData", manualData)
+    console.log("myCalendarDatail에서의 manualData", manualData)
     navigate("/manual/marketing/ai/loading", {
       state: manualData,
     });

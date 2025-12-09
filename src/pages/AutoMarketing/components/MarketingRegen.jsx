@@ -87,7 +87,7 @@ const fromSheetChannelValue = (selected) => {
     return { channel: "카카오톡", subChannel: "" };
   }
   if (selected === "네이버 밴드" || selected === "네이버밴드") {
-    return { channel: "네이버밴드", subChannel: "" };
+    return { channel: "네이버 밴드", subChannel: "" };
   }
 
   if (selected.startsWith("인스타")) {
@@ -147,6 +147,7 @@ const MarketingRegen = () => {
     register_tag,
     custom_menu,    
     ad_text,
+    ad_text_override,
   } = data || {};
 
   // 🔹 AI 추천값 (로컬스토리지 기준)
@@ -200,7 +201,7 @@ const MarketingRegen = () => {
   // 주제(테마) + 상세 텍스트
   const initialThemeLabel = TITLE_LABEL_MAP[String(initTitle)] || "";
   const [theme, setTheme] = useState(initialThemeLabel);
-  const [customText, setCustomText] = useState("");
+  const [customText, setCustomText] = useState(ad_text_override ?? ad_text ?? data?.customText ?? "");
 
   // 스타일(코드), 프롬프트, 썸네일
   const [style, setStyle] = useState(initStyle || "");
@@ -221,6 +222,9 @@ const MarketingRegen = () => {
     prompt: localPrompt,
     // aiThumbnail,
     category: data?.custom_menu ?? register_tag ?? data?.category,
+    ad_text,
+    ad_text_theme: theme,
+    ad_text_override: customText || ad_text || "",
   };
 
   const updateData = (patch) => {
@@ -333,11 +337,11 @@ const MarketingRegen = () => {
     }
 
     // 채널 코드 변환
-    const channelCode = channelToCode(
-      channel,
-      subChannel,
-      String(initChannel || "")
-    );
+    // const channelCode = channelToCode(
+    //   channel,
+    //   subChannel,
+    //   String(initChannel || "")
+    // );
 
     // 스타일 코드는 이미 code string
     const styleCode = String(style || initStyle || "");
@@ -346,13 +350,14 @@ const MarketingRegen = () => {
       store_business_number,
       style: styleCode,
       title: titleCode,
-      channel: channelCode,
+      channel,
+      subChannel,
       age: ageCode,
       prompt: localPrompt || prompt || "",
       main,
       temp,
       store_name,
-      detail_category_name,
+      category: detail_category_name,
       road_name,
       district_name,
       register_tag,
@@ -361,6 +366,7 @@ const MarketingRegen = () => {
       ad_text_theme: theme || null,
       ad_text_override: customText || ad_text || "",
     };
+    // console.log("maketingRegen의 ", payload)
 
     navigate("/manual/marketing/ai/loading", {
       state: payload,

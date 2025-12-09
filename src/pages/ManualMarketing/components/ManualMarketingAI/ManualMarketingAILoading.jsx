@@ -10,6 +10,7 @@ import checkOff from "../../../../assets/icons/Select/check_unchecked.svg"
 const ManualMarketingAILoading = () => {
     const location = useLocation();
     const manualData = location.state;
+    // console.log("manualData", manualData)
     // const aiRec = manualData.aiRec;
     const storeBusinessNumber = manualData.store_business_number
     const navigate = useNavigate();
@@ -20,9 +21,19 @@ const ManualMarketingAILoading = () => {
         deductToken,
     } = useTokenInfo();
 
+
     useEffect(() => {
-        localStorage.setItem("customMenu", manualData.customMenu)
+        localStorage.setItem("customMenu", manualData.customMenu ?? manualData.custom_menu ?? "")
         let timers = [];
+
+        const AGE_LABEL_MAP = {
+            "1": "10대",
+            "2": "20대",
+            "3": "30대",
+            "4": "40대",
+            "5": "50대",
+            "6": "60대 이상",
+        };
 
         const sendGenerateRequest = async (timers, token) => {
             setStepStates(["loading", "idle", "idle"]);
@@ -32,9 +43,45 @@ const ManualMarketingAILoading = () => {
 
             const start = Date.now();
             try {
+                const ageCode = String(manualData.age);
+                const ageLabel = AGE_LABEL_MAP[ageCode] || "30대";  // 안전 기본값 하나
+
+                const payload = {
+                    store_business_number: manualData.store_business_number,
+                    prompt: manualData.prompt ?? "",
+                    main: manualData.main ?? "",
+                    temp: Number(manualData.temp ?? 0),
+                    style: Number(manualData.style ?? 1),
+
+                    // 카테고리 계열
+                    category: manualData.category ?? manualData.detail_category_name ?? null,
+
+                    age: ageLabel,
+                    channel: manualData.channel,
+
+                    // Optional 이지만 "키는 있어야" 하는 필드들 → 없으면 null
+                    subChannel: manualData.subChannel,
+                    customText: manualData.customText ?? manualData.ad_text_override ?? null,
+                    customMenu:
+                        manualData.customMenu ??
+                        manualData.custom_menu ??
+                        manualData.register_tag ?? localStorage.register_tag ?? null,
+
+                    // ad_text_theme → theme 으로 이름 매핑
+                    theme: manualData.theme ?? manualData.ad_text_theme ?? "",
+
+                    store_name: manualData.store_name ?? "",
+                    road_name: manualData.road_name ?? "",
+                    district_name: manualData.district_name ?? "",
+                    detail_category_name:
+                        manualData.detail_category_name ?? manualData.category ?? "",
+                };
+
+                // console.log("📤 payload to /ads/manual/app:", payload);
+                
                 const response = await axios.post(
                     `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/manual/app`,
-                    manualData,
+                    payload,
                     {
                         headers: { "Content-Type": "application/json" },
                     }
@@ -57,10 +104,17 @@ const ManualMarketingAILoading = () => {
                 }, remaining)); // ✅ 마지막 문구도 응답 직전 타이밍에 맞춰 띄움
 
                 // const data = [response.data]
-                const data = {
-                    ...response.data,
-                    prompt: manualData.prompt ?? null,
-                }
+                const data = [
+                    {
+                        ...response.data,
+                        prompt: manualData.prompt ?? "",
+                        ad_text: response.data.copyright ??  manualData.customText ?? manualData.ad_text ?? manualData.ad_text_override ?? "",
+                        ad_text_theme: manualData.ad_text_theme ?? manualData.theme ?? "",
+                        ad_text_override:
+                        manualData.ad_text_override ?? manualData.customText ?? response.data.customText ?? "",
+                    },
+                ];
+                // console.log("manual/marketing/ai/result/로 보내는", data)
 
 
                 timers.push(setTimeout(() => {
@@ -70,6 +124,7 @@ const ManualMarketingAILoading = () => {
                 }, remaining + 800)); // ✅ 마지막 문구 잠깐 보여주고 이동
             } catch (error) {
                 console.error("자동화 광고 생성 중 오류:", error);
+                // console.log("ai 로딩에서 error data : ", error.response?.data)
                 alert("이미지 생성에 실패하였습니다.");
                 navigate(-1);
             }
