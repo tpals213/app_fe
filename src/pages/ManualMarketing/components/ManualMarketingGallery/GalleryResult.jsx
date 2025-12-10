@@ -15,6 +15,7 @@ import InstaTextArea from "../../../AutoMarketing/components/detailComponents/In
 import { useFixedLayout } from "../../../../hooks/useFixedLayout"
 import { useToastOffset } from "../../../../hooks/useToastOffset"
 import ResultFooter from "../ResultFooter"
+import TokenPopup from "../../../Ads/components/detailComponents/TokenPopup";
 
 // const channelMap = {
 //     "1": "카카오톡",
@@ -62,12 +63,13 @@ const platformFromChannel = (ch) => {
 
 const ManualMarketingCameraResult = () => {
     const location = useLocation();
-    const { state, data, origin, userCopy = "", remainingTokenTotal } = location.state;
+    const { state, data, origin, userCopy = "", tokenAll } = location.state;
     const storeBusinessNumber = data.store_business_number;
     const navigate = useNavigate();
     const [isLoading, setIsLoading] = useState(false);
     const [checkedBox] = useState(false);
     const [regenWithSameOption, setRegenWithSameOption] = useState(true);
+    const [showTokenModal, setShowTokenModal] = useState(false);
 
     // 1) 상하단 고정 훅
     const {
@@ -555,6 +557,10 @@ const ManualMarketingCameraResult = () => {
     }
 
     const handleRegenClick = () => {
+        if (tokenAll <= 0) {
+            setShowTokenModal(true);
+            return;
+        }
         if (regenWithSameOption) {
             onRegenStraight();
         } else {
@@ -650,6 +656,11 @@ const ManualMarketingCameraResult = () => {
                 )}
 
             </div>
+
+            <TokenPopup
+                            isOpen={showTokenModal}
+                            onClose={() => setShowTokenModal(false)}
+                        />
 
             <div className="fixed bottom-0 left-0 right-0 z-10">
                 <ResultFooter

@@ -577,7 +577,7 @@ const AdsSwiper = ({
 
                 {/* 저장 버튼 */}
                 <div
-                  className="absolute top-8 right-3 flex justify-center items-center cursor-pointer z-10"
+                  className="absolute top-3 right-3 flex justify-center items-center cursor-pointer z-10"
                   onClick={(e) => {
                     e.stopPropagation();
                     handleSaveClick(id);
@@ -647,7 +647,7 @@ const AdsSwiper = ({
             </div>
 
             <div
-              className="absolute top-8 right-3 flex justify-center items-center cursor-pointer z-10"
+              className="absolute top-3 right-3 flex justify-center items-center cursor-pointer z-10"
               onClick={(e) => {
                 e.stopPropagation();
                 handleSaveClick(0);
@@ -660,6 +660,11 @@ const AdsSwiper = ({
                   <img src={Save} alt="save" />
                 )}
               </div>
+            </div>
+            <div className="absolute bottom-[12px] right-[24px] z-10 pointer-events-none">
+              <span className="font-normal text-[12px] text-white">
+                AI Generated
+              </span>
             </div>
           </div>
         </SwiperSlide>

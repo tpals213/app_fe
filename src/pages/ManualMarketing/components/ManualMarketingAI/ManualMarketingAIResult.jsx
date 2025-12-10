@@ -28,6 +28,7 @@ import { useFixedLayout } from "../../../../hooks/useFixedLayout";
 import { useToastOffset } from "../../../../hooks/useToastOffset";
 import checkOn from "../../../../assets/icons/Select/check_checked.svg"
 import checkOff from "../../../../assets/icons/Select/check_unchecked.svg"
+import TokenPopup from "../../../Ads/components/detailComponents/TokenPopup";
 
 const titleOptions = {
     1: "매장 홍보",
@@ -66,7 +67,9 @@ const ManualMarketingAIResult = () => {
     const addRecord = useRecordsStore((s) => s.addRecord);
 
     const rawState = location.state;
+
     const base = Array.isArray(rawState) ? rawState[0] ?? {} : rawState ?? {};
+    const tokenAll = base.tokenAll
 
     // 초기 값 (카메라 결과는 state[0] 구조)
     let {
@@ -104,6 +107,7 @@ const ManualMarketingAIResult = () => {
     const [weekday, setWeekday] = useState("");
     const { fullDate, onlyDate, onlyTime } = useFormattedDateOnce();
     const [, setSharePending] = useState(false);
+    const [showTokenModal, setShowTokenModal] = useState(false);
 
     // 1) 상하단 고정 훅
     const {
@@ -294,6 +298,10 @@ const ManualMarketingAIResult = () => {
 
     // 🔹 “다시 생성하기” 버튼 클릭 시 → 팝업만 열기
     const handleRegenClick = () => {
+        if (tokenAll <= 0) {
+            setShowTokenModal(true);
+            return;
+        }
         // setShowRegenPopup(true);
         if (regenWithSameOption) {
             reGenerate();

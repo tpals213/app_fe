@@ -79,9 +79,9 @@ const ManualMarketingCameraLoading = () => {
         const remaining = elapsed < MIN_DISPLAY_TIME ? MIN_DISPLAY_TIME - elapsed : 0;
 
         // if (NEED_TOKEN_STYLES.includes(style) && response.status === 200) {
-        let remainingTokenTotal = null;
+        let tokenAll = null;
         try {
-          remainingTokenTotal = await deductToken(token);
+          tokenAll = await deductToken(token);
         } catch (err) {
           console.error("토큰 차감 실패: ", err);
         }
@@ -103,7 +103,7 @@ const ManualMarketingCameraLoading = () => {
               data: data.data,
               origin: data.imageFile,
               userCopy,
-              remainingTokenTotal
+              tokenAll
             },
           });
         }, remaining + 800)); // 0.8초 보여주고 이동

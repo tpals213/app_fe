@@ -71,9 +71,10 @@ const ManualMarketingCameraRegenLoading = () => {
         const remaining = elapsed < MIN_DISPLAY_TIME ? MIN_DISPLAY_TIME - elapsed : 0;
 
         // 토큰 차감
-        if ((style === "배경 AI변경" || style === "필터") && response.status === 200) {
+        let tokenAll = null;
+        if (response.status === 200) {
           try {
-            await deductToken(token);
+            tokenAll = await deductToken(token);
           } catch (err) {
             console.error("토큰 차감 실패: ", err);
           }
@@ -92,6 +93,7 @@ const ManualMarketingCameraRegenLoading = () => {
               data: data.data,
               origin: data.originImage,
               userCopy,
+              tokenAll
             },
           });
         }, remaining + 800)); // 0.8초 여유 후 이동

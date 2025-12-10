@@ -90,10 +90,10 @@ const ManualMarketingAILoading = () => {
                 const elapsed = end - start;
                 const minVisible = 3000; // 최소 전체 로딩 시간
                 const remaining = elapsed < minVisible ? minVisible - elapsed : 0;
-
+                let tokenAll = null;
                 if (response.status === 200) {
                     try {
-                        await deductToken(token);
+                        tokenAll = await deductToken(token);
                     } catch (err) {
                         console.error("토큰 차감 실패: ", err)
                     }
@@ -112,6 +112,7 @@ const ManualMarketingAILoading = () => {
                         ad_text_theme: manualData.ad_text_theme ?? manualData.theme ?? "",
                         ad_text_override:
                         manualData.ad_text_override ?? manualData.customText ?? response.data.customText ?? "",
+                        tokenAll
                     },
                 ];
                 // console.log("manual/marketing/ai/result/로 보내는", data)
