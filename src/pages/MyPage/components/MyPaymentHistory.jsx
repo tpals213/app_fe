@@ -36,7 +36,6 @@ const formatTimeShort = (iso) => {
 };
 
 const PaymentHistory = ({ purchased = [], onClickBuyToken }) => {
-    console.log(purchased)
     const [visibleCount, setVisibleCount] = useState(10);
     const [showLoader, setShowLoader] = useState(false);
     const loaderRef = useRef(null);
