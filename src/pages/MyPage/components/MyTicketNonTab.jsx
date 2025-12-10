@@ -55,13 +55,11 @@ const MyTicketNonTab = () => {
   const [selectedTicketId, setSelectedTicketId] = useState(null);
   const [isPurchasing, setIsPurchasing] = useState(false);
 
-  const [, setAppMsg] = useState(null);
-  const [, setStateMsg] = useState(null);
-
   // const { session, isAuthed, loading, error } = useAuth();
 
   // 서버로 보낼 마지막 결제 payload
   const lastPurchasePayloadRef = useRef(null);
+  const purchaseHandledRef = useRef(false);
 
   // ===== 웹뷰 쪽에 "IAP 준비됨" 알림 =====
   useEffect(() => {
@@ -127,7 +125,6 @@ const MyTicketNonTab = () => {
   useEffect(() => {
     const off = addAppMessageListener(async (msg) => {
       console.log("[APP_MSG]", msg);
-      setAppMsg(msg);
 
       if (
         msg?.type !== "PURCHASE_RESULT" &&
@@ -136,16 +133,22 @@ const MyTicketNonTab = () => {
         return;
       }
 
-      const p = msg.payload ?? msg;
+      // 이미 한 번 처리한 결제 결과면 무시 (안드 3번 신호 방지)
+      if (purchaseHandledRef.current) {
+        console.log("[IAP NonTab] duplicate result ignored");
+        return;
+      }
 
-      if (!p.success) {
-        alert("결제가 실패했습니다.");
+      const p = msg.payload ?? msg;
+      const base = lastPurchasePayloadRef.current;
+
+      // 0) 사용자 결제창에서 직접 취소한 경우 → 서버로 안 보냄
+      if (!p.success && (p.cancelled || p.error_code === "E_USER_CANCELLED")) {
         setIsPurchasing(false);
         lastPurchasePayloadRef.current = null;
         return;
       }
 
-      const base = lastPurchasePayloadRef.current;
       if (!base) {
         console.error("구매 컨텍스트가 없습니다.");
         alert("결제 정보 매핑에 실패했습니다. 다시 시도해주세요.");
@@ -153,28 +156,59 @@ const MyTicketNonTab = () => {
         return;
       }
 
-      const body = {
+      // 성공/실패 공통 필드
+      const commonBody = {
         ...base,
         platform: p.platform || "android",
         product_id: p.product_id || base.product_id,
-        purchase_token: p.purchase_token,
+        purchase_token: p.purchase_token || null,
         transaction_id: p.transaction_id || null,
       };
 
+      // 1) 결제 실패(취소가 아님) → type = "fail" 로 DB에 기록
+      if (!p.success) {
+        purchaseHandledRef.current = true;
+
+        const failBody = {
+          ...commonBody,
+          type: "fail",
+        };
+
+        try {
+          await axios.post(`${API}/token/purchase`, failBody, {
+            headers: { "Content-Type": "application/json" },
+          });
+          console.log("[IAP NonTab] fail logged", failBody);
+        } catch (err) {
+        } finally {
+          setIsPurchasing(false);
+          lastPurchasePayloadRef.current = null;
+        }
+        return;
+      }
+
+      // 2) 결제 성공 → 서버 검증 + 성공 시 기존대로 페이지 이동
+      purchaseHandledRef.current = true;
+
+      const successBody = {
+        ...commonBody,
+        type: base.type ?? "one_time",
+      };
+
       try {
-        const res = await axios.post(`${API}/token/purchase`, body, {
+        const res = await axios.post(`${API}/token/purchase`, successBody, {
           headers: { "Content-Type": "application/json" },
         });
 
         if (res.data?.success) {
+          // 성공 시 purchased 페이지로 이동 유지
           navigate("/myticket/purchased", {
             state: {
               token: base.token_amount,
               origin,
-              storeBusinessNumber
+              storeBusinessNumber,
             },
           });
-
         } else {
           alert(
             "서버 검증 실패: " +
@@ -182,7 +216,7 @@ const MyTicketNonTab = () => {
           );
         }
       } catch (err) {
-        console.error("결제 서버 오류:", err);
+        console.error("결제 서버 오류 (NonTab):", err);
         alert("서버 오류로 인해 결제가 완료되지 않았습니다.");
       } finally {
         setIsPurchasing(false);
@@ -238,16 +272,14 @@ const MyTicketNonTab = () => {
       token_amount: plan.TOKEN_AMOUNT
     };
 
+    purchaseHandledRef.current = false;
+
     console.log("[PURCHASE_PAYLOAD]", lastPurchasePayloadRef.current);
 
     setIsPurchasing(true);
 
     // 앱 쪽 인앱 결제 시작
     sendToApp("START_ONE_TIME_PURCHASE", { product_id: productId });
-    setStateMsg({
-      type: "START_ONE_TIME_PURCHASE",
-      payload: { product_id: productId },
-    });
 
     try {
       const info = await requestIapInfoSimple(10000);
@@ -286,7 +318,7 @@ const MyTicketNonTab = () => {
         />
       </div>
 
-      {/* ✅ 헤더 높이만큼 내려온 실제 컨텐츠 영역 */}
+      {/* 헤더 높이만큼 내려온 실제 컨텐츠 영역 */}
       <div
         className="flex-1 flex flex-col"
         style={{ paddingTop: headerSpace }}

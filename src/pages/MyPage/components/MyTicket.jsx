@@ -5,8 +5,8 @@ import { useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
 
 import { sendToApp, addAppMessageListener } from "../../../bridges/appBridge";
-import useAuth from "../../../hooks/Regist/useAuth";
-import AuthDebugPanelInline from "../../AdsLogin/components/detailComponents/AuthDebugPanelInline";
+// import useAuth from "../../../hooks/Regist/useAuth";
+// import AuthDebugPanelInline from "../../AdsLogin/components/detailComponents/AuthDebugPanelInline";
 import check from "../../../assets/icons/Select/check_checked.svg";
 import { HeaderIconL } from "../../../assets/components/HeaderGroup";
 import home from "../../../assets/icons/Arrow/left.svg";
@@ -58,7 +58,7 @@ const MyTicket = () => {
     const [isPurchasing, setIsPurchasing] = useState(false);
 
     const { showToast } = useToast();
-    const { session, isAuthed, loading, error } = useAuth();
+    // const { session, isAuthed, loading, error } = useAuth();
 
     // 서버로 보낼 마지막 결제 payload
     const lastPurchasePayloadRef = useRef(null);
@@ -233,7 +233,6 @@ const MyTicket = () => {
                     });
 
                 } catch (err) {
-                    console.error("결제 실패 로그 전송 오류:", err);
                 } finally {
                     await fetchPaymentList();
 
@@ -453,7 +452,7 @@ const MyTicket = () => {
                                                 onClick={() => {
                                                     if (isPurchasing) return;         // 결제 중이면 중복 클릭 막기
                                                     setSelectedTicketId(plan.TICKET_ID);
-                                                    onPurchase(plan);                 // ✅ 선택과 동시에 결제 시작
+                                                    onPurchase(plan);                 // 선택과 동시에 결제 시작
                                                 }}
                                                 // onClick={() => {
                                                 //     const planType = String(plan.TICKET_TYPE || "").toLowerCase();
@@ -499,12 +498,12 @@ const MyTicket = () => {
                             </div>
 
                             <div className="mt-6">
-                                <AuthDebugPanelInline
+                                {/* <AuthDebugPanelInline
                                     session={session}
                                     isAuthed={isAuthed}
                                     loading={loading}
                                     error={error}
-                                />
+                                /> */}
                             </div>
                         </main>
 
