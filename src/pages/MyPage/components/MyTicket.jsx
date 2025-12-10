@@ -63,6 +63,9 @@ const MyTicket = () => {
     // 서버로 보낼 마지막 결제 payload
     const lastPurchasePayloadRef = useRef(null);
 
+    // 이번 결제 시도에 대해 결과를 이미 처리했는지 여부
+    const purchaseHandledRef = useRef(false);
+
     // 상단 state들 아래에 추가
     const [sortOrder, setSortOrder] = useState("desc"); // "asc" | "desc"
 
@@ -183,6 +186,11 @@ const MyTicket = () => {
                 return;
             }
 
+            if (purchaseHandledRef.current) {
+                // 이미 이번 결제에 대한 결과를 한 번 처리했다면 무시
+                return;
+            }
+
             const p = msg.payload ?? msg;
             const base = lastPurchasePayloadRef.current;
 
@@ -195,10 +203,7 @@ const MyTicket = () => {
 
             // 공통적으로 필요한 컨텍스트가 없으면 실패 처리
             if (!base) {
-                showToast("결제에 실패했습니다", {
-                    placement: "bottom",
-                    bottomOffset: "8px",
-                });
+                alert("상품 정보를 받지 못함")
                 setIsPurchasing(false);
                 return;
             }
@@ -214,6 +219,9 @@ const MyTicket = () => {
 
             // 1) 결제 실패(취소 아님) → type = "fail" 로 BE에 로그 남기기
             if (!p.success) {
+                // 이 시점부터는 이번 결제 결과는 처리된 것으로 간주
+                purchaseHandledRef.current = true;
+
                 const failBody = {
                     ...commonBody,
                     type: "fail",
@@ -223,7 +231,8 @@ const MyTicket = () => {
                     await axios.post(`${API}/token/purchase`, failBody, {
                         headers: { "Content-Type": "application/json" },
                     });
-                    console.log("[IAP] fail logged to server", failBody);
+
+                    await fetchPaymentList();
                 } catch (err) {
                     console.error("결제 실패 로그 전송 오류:", err);
                 } finally {
@@ -238,6 +247,8 @@ const MyTicket = () => {
             }
 
             // 2) 결제 성공 → 기존처럼 type = "one_time" 그대로 사용
+            purchaseHandledRef.current = true;
+
             const successBody = {
                 ...commonBody,
                 type: base.type ?? "one_time", // 안전하게 기본값 one_time
@@ -266,9 +277,9 @@ const MyTicket = () => {
             } catch (err) {
                 console.error("결제 서버 오류:", err);
                 alert(
-                        "결제 서버 오류: " +
-                        (err || "알 수 없는 오류입니다.")
-                    );
+                    "결제 서버 오류: " +
+                    (err || "알 수 없는 오류입니다.")
+                );
             } finally {
                 setIsPurchasing(false);
                 lastPurchasePayloadRef.current = null;
@@ -321,6 +332,8 @@ const MyTicket = () => {
             plan_type: planType,
             product_id: productId,
         };
+
+        purchaseHandledRef.current = false;
 
         console.log("[PURCHASE_PAYLOAD]", lastPurchasePayloadRef.current);
 
