@@ -5,13 +5,29 @@ import { SplitRowHalf } from "../../../assets/components/ButtonGroup";
 import finish from "../../../assets/image/login/finish.png"
 import ListCard from "../../../assets/components/ListCard";
 
+// 사업자등록번호 표시용 포맷터
+const formatBizNumber = (value) => {
+    const digits = value.replace(/\D/g, "").slice(0, 10); // 숫자만 10자리까지
+    const len = digits.length;
+
+    if (len < 4) return digits;                         // 1~3: 그냥 그대로
+    if (len < 6) return `${digits.slice(0, 3)}-${digits.slice(3)}`;          // 3-2
+    return `${digits.slice(0, 3)}-${digits.slice(3, 5)}-${digits.slice(5)}`;  // 3-2-5
+};
+
+
 const AdsRegistStep9 = ({ goToMain, shop, storeBusinessNumber }) => {
     const navigate = useNavigate();
     const { footerRef, bottomSpace } = useFixedLayout();
 
     const infoRows = [
         { label: "대표자 이름", value: shop?.businessName || "" },
-        { label: "사업자등록번호", value: shop?.businessNumber || "" },
+        {
+            label: "사업자등록번호",
+            value: shop?.businessNumber
+                ? formatBizNumber(shop.businessNumber)
+                : "",
+        },
         { label: "업종", value: shop?.category || "" },
         { label: "세부 업종", value: shop?.registerTag || "없음" },
     ];
