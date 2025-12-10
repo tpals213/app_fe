@@ -90,8 +90,16 @@ export default function AuthDebugPanelInline({ session, isAuthed, loading, error
         setLastPreview({ payload, at: Date.now() });
       }
     };
+
+    // iOS/웹 환경: window
     window.addEventListener("message", onMsg);
-    return () => window.removeEventListener("message", onMsg);
+    // Android WebView: document로 오는 경우도 같이 받기
+    document.addEventListener("message", onMsg);
+
+    return () => {
+      window.removeEventListener("message", onMsg);
+      document.removeEventListener("message", onMsg);
+    };
   }, []);
 
   const statusText = useMemo(() => {
