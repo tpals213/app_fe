@@ -198,6 +198,7 @@ const MyTicket = () => {
             if (!p.success && (p.cancelled || p.error_code === "E_USER_CANCELLED")) {
                 setIsPurchasing(false);
                 lastPurchasePayloadRef.current = null;
+                setSelectedTicketId(null);
                 return;
             }
 
@@ -242,6 +243,7 @@ const MyTicket = () => {
                     });
                     setIsPurchasing(false);
                     lastPurchasePayloadRef.current = null;
+                    setSelectedTicketId(null);
                 }
                 return;
             }
@@ -267,6 +269,7 @@ const MyTicket = () => {
                         placement: "bottom",
                         bottomOffset: "8px",
                     });
+
                 } else {
                     alert(
                         "서버 검증 실패: " +
@@ -282,6 +285,7 @@ const MyTicket = () => {
             } finally {
                 setIsPurchasing(false);
                 lastPurchasePayloadRef.current = null;
+                setSelectedTicketId(null);
             }
         });
 

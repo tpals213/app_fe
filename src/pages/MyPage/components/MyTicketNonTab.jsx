@@ -146,6 +146,7 @@ const MyTicketNonTab = () => {
       if (!p.success && (p.cancelled || p.error_code === "E_USER_CANCELLED")) {
         setIsPurchasing(false);
         lastPurchasePayloadRef.current = null;
+        setSelectedTicketId(null);
         return;
       }
 
@@ -183,6 +184,7 @@ const MyTicketNonTab = () => {
         } finally {
           setIsPurchasing(false);
           lastPurchasePayloadRef.current = null;
+          setSelectedTicketId(null);
         }
         return;
       }
@@ -221,6 +223,7 @@ const MyTicketNonTab = () => {
       } finally {
         setIsPurchasing(false);
         lastPurchasePayloadRef.current = null;
+        setSelectedTicketId(null);
       }
     });
 
