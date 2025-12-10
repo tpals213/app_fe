@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { formatRelativeTime } from "../../../utils/formatTime";
 import ListNoti from "../../../assets/components/ListNoti";
+import error from "../../../assets/icons/System/error.svg";
 
 const AdsNoticeList = ({
     notices,
@@ -80,8 +81,11 @@ const AdsNoticeList = ({
     return (
         <div className="overflow-hidden">
             {notices.length === 0 ? (
-                <div className="p-6 text-center text-gray-500">
-                    공지사항이 없습니다.
+                <div className="flex flex-col items-center justify-center pt-[220px]">
+                    <img src={error} alt="error" />
+                    <p className="text-b2 text-text-subtler text-center pt-[16px]">
+                        최근 30일동안 받은 알림이 없어요
+                    </p>
                 </div>
             ) : (
                 <ul className="space-y-[8px]">

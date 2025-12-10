@@ -23,6 +23,9 @@ const AdsAlarmList = () => {
   const [unreadNoticeNos, setUnreadNoticeNos] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  // 탭 상태: "event" / "normal"
+  const [activeTab, setActiveTab] = useState("event");
+
   // 30일 이내
   const isWithin30Days = (dateStr) => {
   if (!dateStr) return false;
@@ -149,6 +152,41 @@ const AdsAlarmList = () => {
     });
   };
 
+  // 안 읽은 것 있는지 체크
+  const hasUnreadEvent = eventNotices.some((n) =>
+    unreadNoticeNos.includes(Number(n.notice_no))
+  );
+  const hasUnreadNormal = normalNotices.some((n) =>
+    unreadNoticeNos.includes(Number(n.notice_no))
+  );
+
+  // 탭 버튼 컴포넌트
+  const TabButton = ({ tabKey, label, hasUnread }) => {
+    const isActive = activeTab === tabKey;
+    return (
+      <button
+        type="button"
+        onClick={() => setActiveTab(tabKey)}
+        className={`flex-1 py-3 text-center text-[15px] font-medium border-b-2 ${
+          isActive
+            ? "border-border-primary text-text-primary"
+            : "border-border-subtle text-text-subtle"
+        }`}
+      >
+        <span className="inline-flex items-center justify-center gap-[5px]">
+          {label}
+          {hasUnread && (
+            <img
+              src={danger}
+              alt="새 알림"
+              className="w-[5px] h-[5px] relative -top-[6px]"
+            />
+          )}
+        </span>
+      </button>
+    );
+  };
+
   if (loading) {
     return (
       <div className="flex flex-col h-dvh bg-bg-white">
@@ -161,6 +199,10 @@ const AdsAlarmList = () => {
             icon={home}
             onIconClick={returnHome}
           />
+          <div className="flex border-b border-border-subtle px-[16px]">
+            <TabButton tabKey="event" label="이벤트" hasUnread={hasUnreadEvent} />
+            <TabButton tabKey="normal" label="공지사항" hasUnread={hasUnreadNormal} />
+          </div>
         </div>
         <div className="flex-1 flex items-center justify-center text-c2 text-text-subtle">
           불러오는 중...
@@ -168,6 +210,9 @@ const AdsAlarmList = () => {
       </div>
     );
   }
+
+  const isEventTab = activeTab === "event";
+  const currentList = isEventTab ? eventNotices : normalNotices;
 
   return (
     <div className="flex flex-col h-dvh bg-white">
@@ -181,11 +226,15 @@ const AdsAlarmList = () => {
           icon={home}
           onIconClick={returnHome}
         />
-    </div>
+        <div className="flex border-b border-border-subtle px-[16px]">
+          <TabButton tabKey="event" label="이벤트" hasUnread={hasUnreadEvent} />
+          <TabButton tabKey="normal" label="공지사항" hasUnread={hasUnreadNormal} />
+        </div>
+      </div>
 
       <div className="flex-1 overflow-y-auto" style={{ paddingTop: headerSpace }}>
         {/* --- 이벤트 섹션 --- */}
-        <section className="px-[16px] pt-[16px]">
+        {/* <section className="px-[16px] pt-[16px]">
           <div className="flex items-center justify-between pb-[8px]">
             <span className="text-t3">
               이벤트 알림
@@ -194,8 +243,9 @@ const AdsAlarmList = () => {
               전체 보기
               <img src={right} alt="오른쪽" />
             </div>
-          </div>
-
+          </div> */}
+        {isEventTab ? (
+          <>
           {eventNotices.length > 0 ? (
             <ul className="space-y-[8px] pt-[24px] pb-[32px]">
               {eventNotices.map((notice) => {
@@ -212,19 +262,19 @@ const AdsAlarmList = () => {
               })}
             </ul>
           ) : (
-            <div className="flex flex-col items-center justify-center">
+            <div className="flex flex-col items-center justify-center pt-[220px]">
               <img src={error} alt="error" />
               <p className="text-b2 text-text-subtler text-center pt-[16px]">
-                최근 30일동안 <br />받은 알림이 없어요
+                최근 30일동안 받은 알림이 없어요
               </p>
             </div>
           )}
-        </section>
+        {/* </section>
 
-        <div className="border-border-subtle bg-surface-light-subtle h-[12px]"></div>
+        <div className="border-border-subtle bg-surface-light-subtle h-[12px]"></div> */}
 
         {/* --- 공지사항 섹션 --- */}
-        <section className="px-[16px] pt-[16px]">
+        {/* <section className="px-[16px] pt-[16px]">
           <div className="flex items-center justify-between pb-[8px]">
             <span className="text-t3">
               공지사항
@@ -233,8 +283,10 @@ const AdsAlarmList = () => {
               전체 보기
               <img src={right} alt="오른쪽" />
             </div>
-          </div>
-
+          </div> */}
+        </>
+        ) : (
+        <>
           {normalNotices.length > 0 ? (
             <ul className="space-y-[8px] pt-[24px]">
               {normalNotices.map((notice) => {
@@ -251,11 +303,17 @@ const AdsAlarmList = () => {
               })}
             </ul>
           ) : (
-            <p className="mt-[16px] text-c2 text-text-subtle">
-              등록된 공지사항이 없습니다.
-            </p>
+            <div className="flex flex-col items-center justify-center pt-[220px]">
+              <img src={error} alt="error" />
+              <p className="text-b2 text-text-subtler text-center pt-[16px]">
+                등록된 공지사항이 없습니다.
+              </p>
+            </div>
           )}
-        </section>
+        {/* </section> */}
+      {/* </div> */}
+      </>
+      )}
       </div>
     </div>
   );

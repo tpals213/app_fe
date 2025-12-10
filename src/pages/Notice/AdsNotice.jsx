@@ -27,9 +27,26 @@ const AdsNotice = () => {
 
             const list = response.data || [];
 
+            const now = Date.now();
+            const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+
             const filtered = list.filter((n) => {
                 const rawType = (n.notice_type || "").toString().trim();
                 const type = rawType === "이벤트" ? "이벤트" : "일반";
+
+                // 이벤트 공지는 최근 30일 이내만 노출
+                if (type === "이벤트") {
+                    const dateStr = n.created_at || n.notice_date; 
+                    if (!dateStr) return false;
+
+                    const d = new Date(dateStr);
+                    if (Number.isNaN(d.getTime())) return false;
+
+                    const diff = now - d.getTime();
+                    if (diff > THIRTY_DAYS_MS) {
+                    return false; // 30일 초과 → 목록에서 제외
+                    }
+                }
 
                 if (noticeFilter === "event") {
                     return type === "이벤트";
@@ -44,7 +61,7 @@ const AdsNotice = () => {
         } catch (error) {
             console.error("공지사항 불러오기 실패:", error);
         }
-    }, []);
+    }, [noticeFilter]);
 
     useEffect(() => {
         fetchNotices();
