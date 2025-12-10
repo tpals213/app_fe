@@ -105,7 +105,13 @@ const EventMarketing = () => {
                     window.receiveCameraImage = originalReceive || null;
 
                     // base64 dataUrl 결과
-                    if (p?.dataUrl) {
+                    const dataUrl =
+                        p?.dataUrl ||
+                        (Array.isArray(p?.dataUrls) && p.dataUrls.length > 0
+                            ? p.dataUrls[0]
+                            : null);
+
+                    if (dataUrl) {
                         try {
                             const dataUrl = p.dataUrl;
                             const [h, b] = dataUrl.split(",");
@@ -146,7 +152,6 @@ const EventMarketing = () => {
                         return;
                     }
 
-                    alert("이미지 결과가 비어 있습니다.");
                 }
 
                 if (t === "PICK_IMAGE_CANCEL" || t === "PICK_IMAGE_ERROR") {
@@ -161,10 +166,10 @@ const EventMarketing = () => {
                         type: "OPEN_IMAGE_PICKER",
                         payload: { at: Date.now(), reason: "menu_manual" },
                     });
-                } catch (_) {}
+                } catch (_) { }
                 try {
                     window.Android?.openGallery?.();
-                } catch (_) {}
+                } catch (_) { }
             }, 300);
 
             return;

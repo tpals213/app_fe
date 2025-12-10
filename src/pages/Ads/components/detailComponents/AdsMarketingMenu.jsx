@@ -129,7 +129,13 @@ export default function AdsMarketingMenu({ data, tokenAll }) {
                     window.receiveCameraImage = originalReceive || null;
 
                     // base64 dataUrl 결과
-                    if (p?.dataUrl) {
+                    const dataUrl =
+                        p?.dataUrl ||
+                        (Array.isArray(p?.dataUrls) && p.dataUrls.length > 0
+                            ? p.dataUrls[0]
+                            : null);
+
+                    if (dataUrl) {
                         try {
                             const dataUrl = p.dataUrl;
                             const [h, b] = dataUrl.split(",");
@@ -232,7 +238,7 @@ export default function AdsMarketingMenu({ data, tokenAll }) {
             return;
         }
 
-        if (id === 1) {            
+        if (id === 1) {
             const serverSkip = !!data.popup; // 1 또는 true면 true
 
             // 2) localStorage 값
@@ -250,9 +256,9 @@ export default function AdsMarketingMenu({ data, tokenAll }) {
             setPopupOpen(true);
             return;
         }
-            // return navigate(`/auto/marketing/prompt/loading`, {
-            //     state: { data: data },
-            // });
+        // return navigate(`/auto/marketing/prompt/loading`, {
+        //     state: { data: data },
+        // });
 
         if (id === 2) return handleManual();
         // return navigate(`/manual/marketing/gallery`, { state: data });
