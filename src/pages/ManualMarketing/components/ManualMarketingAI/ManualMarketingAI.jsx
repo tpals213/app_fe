@@ -1,9 +1,6 @@
 import React, { useState } from "react";
 import Step1 from "./Step1";
 import Step2 from "./Step2";
-// import Step3 from "./Step3";
-// import Step4 from "./Step4";
-// import Step5 from "./Step5";
 import { useLocation } from "react-router-dom";
 // import axios from "axios";
 import { useNavigate } from "react-router-dom";
@@ -11,18 +8,39 @@ import { useNavigate } from "react-router-dom";
 const ManualMarketingAI = () => {
 
     const navigate = useNavigate();
+    const location = useLocation();
+    const data = location.state;
+    const userMenu = localStorage.getItem("customMenu")
+    const headerSelectedPath = data.headerSelectedPath || null; // ✅ AdsHeader에서 온 path
+    const headerSelectedPrompt = data.headerSelectedPrompt
+
+
     const [step, setStep] = useState(1);
-    const [formData, setFormData] = useState({
-        category: "",
-        age: "",
-        channel: "",
-        subChannel: "",
-        theme: "",
-        customMenu: "",
-        customText: "",
-        prompt: "",
-        style: "",
-        aiThumbnail: "",
+    const [formData, setFormData] = useState(() => {
+        const base = {
+            category: "",
+            age: "",
+            channel: "",
+            subChannel: "",
+            theme: "",
+            customMenu: "",
+            customText: "",
+            prompt: "",
+            style: "",
+            aiThumbnail: "",
+        };
+
+        // 🔹 2번 경로: 부모가 선택한 이미지 / prompt / style 을 들고 들어온 경우
+        if (headerSelectedPath) {
+            return {
+                ...base,
+                // 부모가 넘겨준 값이 있으면 그대로 세팅
+                prompt: headerSelectedPrompt || "",
+            };
+        }
+
+        // 🔹 1번 경로: 기존처럼 랜덤 선택/AI 선택으로 처리 (전부 빈 값으로 시작)
+        return base;
     });
 
     const updateFormData = (newData) => {
@@ -32,10 +50,7 @@ const ManualMarketingAI = () => {
     const goNext = () => setStep((prev) => Math.min(prev + 1, 5));
     const goBack = () => setStep((prev) => Math.max(prev - 1, 1));
 
-    const location = useLocation();
-    const data = location.state;
-    const userMenu = localStorage.getItem("customMenu")
-    const headerSelectedPath = data.headerSelectedPath || null; // ✅ AdsHeader에서 온 path
+
 
     const aiAge = localStorage.getItem("aiAge") || "3";
 
@@ -92,40 +107,6 @@ const ManualMarketingAI = () => {
                     headerSelectedPath={headerSelectedPath}
                 />
             )}
-            {/* {step === 3 && (
-                <Step3
-                    data={formData}
-                    updateData={updateFormData}
-                    aiChannel={aiChannel}
-                    onNext={goNext}
-                    onBack={goBack}
-                    onHome={navHome}
-                />
-            )}
-            {step === 4 && (
-                <Step4
-                    data={formData}
-                    exData={data}
-                    updateData={updateFormData}
-                    aiTitle={aiTitle}
-                    onBack={goBack}
-                    onNext={goNext}
-                    onHome={navHome}
-                />
-            )}
-            {step === 5 && (
-                <Step5
-                    data={formData}
-                    exData={data}
-                    updateData={updateFormData}
-                    aiStyle={aiStyle}
-                    onBack={goBack}
-                    onSubmit={() => {
-                        handleNewAdCreation()
-                    }}
-                    onHome={navHome}
-                />
-            )} */}
         </div>
     );
 };

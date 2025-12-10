@@ -62,6 +62,7 @@ export default function AdsInquiryHistory() {
       setLoading(true);
 
       const payload = {
+        user_id : Number(localStorage.getItem("user_id")),
         name: name || undefined,
         phone: phone || undefined,
       }

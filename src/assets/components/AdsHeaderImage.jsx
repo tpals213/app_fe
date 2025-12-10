@@ -72,6 +72,7 @@ const AdsHeader = ({ imageList, data, tokenAll }) => {
                 ...data,
                 image_list: normalizedImageList,          // 혹시 없을 수도 있으니 확실히 넣어줌
                 headerSelectedPath: currentImage?.path,   // ✅ 선택한 이미지 path
+                headerSelectedPrompt : currentImage?.prompt
             },
         });
     };

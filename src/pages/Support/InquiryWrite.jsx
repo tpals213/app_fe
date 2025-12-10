@@ -218,7 +218,7 @@ export default function AdsInquiryWrite() {
 
     const fd = new FormData();
 
-
+    fd.append("user_id", Number(localStorage.getItem("user_id")))
     fd.append("name", name)
     fd.append("phone", phone)
     fd.append("category", inquiryType);
