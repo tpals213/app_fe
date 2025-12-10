@@ -805,7 +805,7 @@ const Reserve2 = ({
                             />
                             {Array.from({ length: repeatCount }, (_, idx) => (
                               <div
-                                key={idx}
+                                key={`time-${idx}`} 
                                 className="flex items-center gap-[16px]"
                               >
                                 <span className="w-[40px] text-b1 text-text-subtle text-center">
@@ -956,19 +956,17 @@ const Reserve2 = ({
                             >
                               <div className="text-left">
                                 {selectedDates.length > 0 ? (
-                                  <div className={[
-                                    "flex flex-wrap gap-x-[4px]",
+                                  <div className={`flex flex-wrap gap-x-[4px] ${
                                     invalidMonthlySelection
                                       ? "text-text-danger"
-                                      : "text-text-subtle",
-                                  ].join(" ")}
+                                      : "text-text-subtle"
+                                  }`}
                                   >
                                     {selectedDates.map((dayStr, idx) => {
-                                      const isLast = idx === selectedDates.length - 1;
-                                      const label = isLast ? `${dayStr}일` : `${dayStr}일,`;
+                                      const label = `${dayStr}일${idx === selectedDates.length - 1 ? '' : ','}`;
                                       return (
                                         <span
-                                          key={dayStr}
+                                          key={`${dayStr}-${idx}`}
                                           className="inline-block"
                                         >
                                           {label}
@@ -1108,9 +1106,8 @@ const Reserve2 = ({
                           };
 
                           return (
-                            <div className="h-[52px] justify-center items-center flex">
-                              <button
-                                key={day}
+                            <div key={day} className="h-[52px] justify-center items-center flex">
+                              <button                                
                                 type="button"
                                 onClick={handleClick}
                                 disabled={!enabled}
