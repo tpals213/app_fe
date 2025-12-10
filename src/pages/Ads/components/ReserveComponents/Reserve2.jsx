@@ -1145,10 +1145,6 @@ const Reserve2 = ({
           </div>
         </div>
       )}
-
-      {hasFullRange && (
-      <div className="h-[50px]" aria-hidden="true" />
-    )}
     </div>
   );
 };
