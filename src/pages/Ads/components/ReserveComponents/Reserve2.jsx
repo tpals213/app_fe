@@ -133,12 +133,17 @@ const Reserve2 = ({
   // 시작+종료일이 모두 선택된 순간 알림 반복 영역으로 스크롤
   useEffect(() => {
     if (!autoScroll) return;
-    if (hasFullRange && bottomPanelRef.current) {
-      bottomPanelRef.current.scrollIntoView({
+    if (!hasFullRange || !bottomPanelRef.current) return;
+
+    const el = bottomPanelRef.current;
+    const frameId = requestAnimationFrame(() => {
+      el.scrollIntoView({
         behavior: "smooth",
         block: "start",
       });
-    }
+    });
+
+    return () => cancelAnimationFrame(frameId);
   }, [hasFullRange, autoScroll]);
 
   // 반복 탭(daily/weekly/monthly) 선택 시 아래 반복 영역으로 스크롤
