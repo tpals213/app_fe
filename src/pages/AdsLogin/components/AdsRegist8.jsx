@@ -70,7 +70,7 @@ const AdsRegistStep9 = ({ goToMain, shop, storeBusinessNumber }) => {
                                     }`}
                             >
                                 {/* 왼쪽 라벨 */}
-                                <div className="w-28 text-c1 text-text-subtler">
+                                <div className="w-28 text-c2 text-text-subtler">
                                     {item.label}
                                 </div>
 
@@ -78,7 +78,7 @@ const AdsRegistStep9 = ({ goToMain, shop, storeBusinessNumber }) => {
                                 <div
                                     className="
                                     flex-1 leading-relaxed
-                                    text-c2 text-text-subtle text-right
+                                    text-c1 text-text-subtle text-right
                                 ">
                                     {item.value}
                                 </div>
