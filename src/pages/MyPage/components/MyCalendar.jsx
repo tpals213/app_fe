@@ -131,7 +131,7 @@ const EmptyState = ({ isToday = false, onCreateClick = () => { } }) => {
               size="sm"
               className="text-b2"
             >
-              AI 자동 이미지 생성하기
+              AI 마케팅 하기
             </Button>
           </div>
         </>

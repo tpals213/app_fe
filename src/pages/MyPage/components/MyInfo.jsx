@@ -123,7 +123,7 @@ const MyInfo = () => {
           isOpen={open}
           onClose={() => setOpen(false)}
           title="기본 정보 수정 요청"
-          subtitle={"변경사항을 문의로 전달해주세요.\n\n문의 : 02-2655-9600"}
+          subtitle={"변경사항을 문의로 전달해 주세요.\n\n문의 : 02-2655-9600"}
      
           // 아래 버튼은 직접 구성 (ButtonGroup 아무거나 사용 가능)
           renderButtons={
