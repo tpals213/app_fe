@@ -41,8 +41,8 @@ const StraightSelect = ({ straightKey, onOpenSheet }) => {
   return (
     <div className="p-[16px]">
       <SectionTitle
-        title="바로가기"
-        subTitle="선택한 생성 화면으로 바로 이동합니다."
+        title="바로가기 설정"
+        subTitle="예약한 시간에 알림을 누르면, 선택한 화면으로 바로 이동해요."
         className="pb-[24px]"
       />
 

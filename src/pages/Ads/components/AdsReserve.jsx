@@ -13,9 +13,9 @@ import { useToast } from "../../../hooks/useToast";
 import error from "../../../assets/icons/warning/error_gray.svg";
 
 const TAB_CONFIG = [
-    { key: "running", label: "예약 실행 중", title: "실행 중인 예약" },
-    { key: "waiting", label: "예약 대기 중", title: "대기 중인 예약" },
-    { key: "expired", label: "예약 만료", title: "만료된 예약" },
+    { key: "running", label: "예약 실행 중", title: "전체" },
+    { key: "waiting", label: "예약 대기 중", title: "전체" },
+    { key: "expired", label: "예약 만료", title: "전체" },
 ];
 
 // 탭별 빈 상태 문구
@@ -335,10 +335,9 @@ const AdsReserve = () => {
             >
                 {/* 상단 안내 */}
                 <div className="p-[16px] text-text-default">
-                    <h2 className="text-t2 pb-[8px]">업로드를 잊지 않도록 도와드려요.</h2>
+                    <h2 className="text-t2 pb-[8px]">업로드를 잊지 않도록 도와드려요</h2>
                     <div className="text-b1 text-text-subtler">
-                        <p>지정한 일정에 업로드를 안내하는</p>
-                        <p>푸시 알림을 보내드립니다.</p>
+                        <p>지정한 일정에 업로드를 안내하는 푸시 알림을 보내드립니다.</p>
                     </div>
                 </div>
 
@@ -383,7 +382,7 @@ const AdsReserve = () => {
                         <div className="pt-[16px] px-[16px] flex justify-between">
                             {/* 왼쪽: 탭별 제목 */}
                             <div className="text-t3 text-text-subtle">
-                                {activeTitle}
+                                {activeTitle} {filteredList.length}
                             </div>
 
                             {/* 정렬 토글 (탭별 라벨) */}

@@ -36,6 +36,21 @@ const formatDotDate = (date) => {
   return `${y}.${m}.${d}`;
 };
 
+// "HH:MM" 이 지금 시각보다 과거인지 여부
+const isPastTimeToday = (value) => {
+  if (!value) return false;
+  const [hhStr, mmStr] = value.split(":");
+  const hh = Number(hhStr);
+  const mm = Number(mmStr);
+  if (Number.isNaN(hh) || Number.isNaN(mm)) return false;
+
+  const now = new Date();
+  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+  const valueMinutes = hh * 60 + mm;
+
+  return valueMinutes < nowMinutes;
+};
+
 // ──────────────────────────────────────────────
 // Step2 : 기간 + 반복 + 시간
 // ──────────────────────────────────────────────
@@ -61,6 +76,7 @@ const Reserve2 = ({
   autoScroll = true,
   useBlank = true,
   onMonthlyRangeValidChange,
+  onTimeValidChange,
 }) => {
 
   // 스크롤 자동화 : 알림 기간 / 알림 반복 / 반복 상세 영역 DOM 참조
@@ -85,6 +101,9 @@ const Reserve2 = ({
 
   const weeklyCount = selectedWeekdays.length;
   const monthlyCount = selectedDates.length;
+
+  const [timeErrors, setTimeErrors] = useState([]);
+  const [repeatTimeError, setRepeatTimeError] = useState(false); // weekly/monthly용 단일 에러
 
   // DayPicker가 쓸 range 상태 (from/to)
   const [range, setRange] = useState(() => {
@@ -433,6 +452,8 @@ const Reserve2 = ({
     setTimeSelections([]);    // daily 시간 배열
     setRepeatTime("");        // weekly/monthly 시간
     setWeeklyResetByRange(false);
+    setTimeErrors([]);
+    setRepeatTimeError(false);
   }, [
     setRepeatCount,
     setSelectedWeekdays,
@@ -453,14 +474,89 @@ const Reserve2 = ({
     }
   }, [repeatCycle, weeklyCount, monthlyCount, hasTimeAreaEverShown]);
 
+  const handleTimeSelectChange = useCallback(
+    (index, newValue) => {
+      const past = isPastTimeToday(newValue);
+
+      // 에러 플래그 갱신
+      setTimeErrors((prev) => {
+        const next = [...prev];
+        next[index] = past;
+        return next;
+      });
+
+      // 과거 시간이면 값은 업데이트하지 않고 에러만 표시
+      if (past) return;
+
+      // 정상 시간이면 실제 값 업데이트
+      setTimeSelections((prev) => {
+        const next = [...prev];
+        next[index] = newValue;
+        return next;
+      });
+    },
+    [setTimeSelections]
+  );
+
+  // weekly / monthly 공용 단일 시간 변경 핸들러
+  const handleRepeatTimeChange = useCallback(
+    (newValue) => {
+      const past = isPastTimeToday(newValue);
+
+      setRepeatTimeError(past);
+      if (past) return;          // 과거면 값은 그대로 두고 에러만 표시
+
+      setRepeatTime(newValue);   // 정상 값만 반영
+    },
+    [setRepeatTime]
+  );
+
+  // Step2 시간 설정 전체 유효성 부모에게 전달
+  useEffect(() => {
+    if (!onTimeValidChange) return;
+
+    let valid = true;
+
+    // 아직 탭을 안 골랐으면 시간 세팅이 안 된 상태라고 보고 false
+    if (!repeatCycle) {
+      valid = false;
+    } else if (repeatCycle === "daily") {
+      // 회차가 0이거나, 하나라도 시간 비어있거나 에러 있으면 false
+      if (repeatCount === 0) {
+        valid = false;
+      } else {
+        for (let i = 0; i < repeatCount; i += 1) {
+          if (!timeSelections[i] || timeErrors[i]) {
+            valid = false;
+            break;
+          }
+        }
+      }
+    } else if (repeatCycle === "weekly" || repeatCycle === "monthly") {
+      // weekly / monthly 는 단일 시간 + 에러 플래그 기준
+      if (!repeatTime || repeatTimeError) {
+        valid = false;
+      }
+    }
+
+    onTimeValidChange(valid);
+  }, [
+    repeatCycle,
+    repeatCount,
+    timeSelections,
+    timeErrors,
+    repeatTime,
+    repeatTimeError,
+    onTimeValidChange,
+  ]);
 
   return (
     <div className="">
       {/* 알림 기간 */}
       <section className="p-[16px]" ref={periodRef}>
-        <h2 className="text-t2 text-text-default pb-[8px]">알림 기간</h2>
-        <p className="text-b1 text-text-subtler pb-[24px]">
-          선택한 기간에만 전송됩니다. 시작 ~ 종료 날짜를 선택하세요.
+        <h2 className="text-t3 text-text-default pb-[8px]">알림 기간</h2>
+        <p className="text-b2 text-text-subtler pb-[24px]">
+          선택한 기간에만 전송돼요. 시작 - 종료 날짜를 선택하세요.
         </p>
 
         {/* 캘린더 */}
@@ -507,7 +603,7 @@ const Reserve2 = ({
                   {formatDot(start)}
                 </div>
               ) : (
-                <p className="text-t4 text-text-subtler">선택해주세요</p>
+                <p className="text-t4 text-text-subtler">선택해 주세요</p>
               )}
             </div>
             <div className="text-t4 text-text-subtle">~</div>
@@ -518,7 +614,7 @@ const Reserve2 = ({
                   {formatDot(end)}
                 </div>
               ) : (
-                <p className="text-t4 text-text-subtler">선택해주세요</p>
+                <p className="text-t4 text-text-subtler">선택해 주세요</p>
               )}
             </div>
           </div>
@@ -538,9 +634,9 @@ const Reserve2 = ({
               {/* 알림 반복 */}
               <section ref={repeatContentRef}>
                 <div className="p-[16px]">
-                  <h2 className="text-t2 text-text-default pb-[8px]">알림 반복</h2>
-                  <p className="text-b1 text-text-subtler pb-[24px]">
-                    선택한 항목으로 알림이 반복됩니다.
+                  <h2 className="text-t3 text-text-default pb-[8px]">알림 반복</h2>
+                  <p className="text-b2 text-text-subtler pb-[24px]">
+                    선택한 항목으로 알림이 반복돼요.
                   </p>
 
                   {/* 시간 / 요일 / 날짜 탭 - SimpleButton 사용 */}
@@ -665,7 +761,7 @@ const Reserve2 = ({
                           >
                             <SectionTitle
                               title="알림 시간"
-                              subTitle="선택한 항목으로 알림이 반복됩니다."
+                              subTitle="선택한 시간에 알림을 보내드려요."
                               className="pb-[4px]"
                             />
                             {Array.from({ length: repeatCount }, (_, idx) => (
@@ -676,14 +772,25 @@ const Reserve2 = ({
                                 <span className="w-[40px] text-b1 text-text-subtle text-center">
                                   {idx + 1}회
                                 </span>
-                                <TimeSelect
-                                  value={timeSelections[idx] || ""}
-                                  onChange={(newValue) => {
-                                    const newTimes = [...timeSelections];
-                                    newTimes[idx] = newValue;
-                                    setTimeSelections(newTimes);
-                                  }}
-                                />
+                                <div className="flex-1">
+                                  <TimeSelect
+                                    value={timeSelections[idx] || ""}
+                                    onChange={(newValue) => {
+                                      // const newTimes = [...timeSelections];
+                                      // newTimes[idx] = newValue;
+                                      // setTimeSelections(newTimes);
+                                      handleTimeSelectChange(idx, newValue)
+                                    }}
+                                    hasError={timeErrors[idx]} 
+                                  />
+
+                                  {timeErrors[idx] && (
+                                    <div className="flex items-start gap-[4px] pt-[8px]">
+                                      <img src={info} alt="에러" className="w-[16px] h-[16px]" />
+                                      <p className="text-c2 text-text-danger">현재 시각보다 이전 시각은 선택할 수 없습니다.</p>
+                                    </div>
+                                  )}
+                                </div>
                               </div>
                             ))}
                           </div>
@@ -747,7 +854,7 @@ const Reserve2 = ({
                               <div className="flex pt-[8px] gap-[4px]">
                                 <img src={info} alt="warning" className="h-[16px]" />
                                 <p className="text-c2 text-text-danger">
-                                  알림 기간과 일치하지 않습니다. 다시 선택해주세요.
+                                  알림 기간과 일치하지 않습니다. 다시 선택해 주세요.
                                 </p>
                               </div>
                             )}
@@ -765,16 +872,24 @@ const Reserve2 = ({
                             <div className="p-[16px]">
                               <SectionTitle
                                 title="알림 시간"
-                                subTitle="선택한 항목으로 알림이 반복됩니다."
+                                subTitle="선택한 시간에 알림을 보내드려요."
                                 className="pb-[24px]"
                               />
 
-                              <TimeSelect
-                                value={repeatTime || ""}
-                                onChange={(newValue) => {
-                                  setRepeatTime(newValue);
-                                }}
-                              />
+                              <div className="flex-1">
+                                <TimeSelect
+                                  value={repeatTime || ""}
+                                  onChange={handleRepeatTimeChange}
+                                  hasError={repeatTimeError} 
+                                />
+
+                                {repeatTimeError && (
+                                  <div className="flex items-start gap-[4px] pt-[8px]">
+                                    <img src={info} alt="에러" className="w-[16px] h-[16px]" />
+                                    <p className="text-c2 text-text-danger">현재 시각보다 이전 시각은 선택할 수 없습니다.</p>
+                                  </div>
+                                )}
+                              </div>
                             </div>
                           </div>
                         ) : (<div className={useBlank ? "p-[141px]" : ""} />)}
@@ -837,7 +952,7 @@ const Reserve2 = ({
                               <div className="flex pt-[8px] gap-[4px]">
                                 <img src={info} alt="warning" className="h-[16px]" />
                                 <p className="text-c2 text-text-danger">
-                                  알림 기간과 일치하지 않습니다. 다시 선택해주세요.
+                                  알림 기간과 일치하지 않습니다. 다시 선택해 주세요.
                                 </p>
                               </div>
                             )}
@@ -855,16 +970,24 @@ const Reserve2 = ({
                             <div className="p-[16px]">
                               <SectionTitle
                                 title="알림 시간"
-                                subTitle="선택한 항목으로 알림이 반복됩니다."
+                                subTitle="선택한 시간에 알림을 보내드려요."
                                 className="pb-[24px]"
                               />
 
-                              <TimeSelect
-                                value={repeatTime || ""}
-                                onChange={(newValue) => {
-                                  setRepeatTime(newValue);
-                                }}
-                              />
+                              <div className="flex-1">
+                                <TimeSelect
+                                  value={repeatTime || ""}
+                                  onChange={handleRepeatTimeChange}
+                                  hasError={repeatTimeError} 
+                                />
+
+                                {repeatTimeError && (
+                                  <div className="flex items-start gap-[4px] pt-[8px]">
+                                    <img src={info} alt="에러" className="w-[16px] h-[16px]" />
+                                    <p className="text-c2 text-text-danger">현재 시각보다 이전 시각은 선택할 수 없습니다.</p>
+                                  </div>
+                                )}
+                              </div>
                             </div>
                           </div>
                         ) : (<div className={useBlank ? "p-[135px]" : ""} />)}
@@ -887,7 +1010,7 @@ const Reserve2 = ({
                     <>
                       {`설정기간: ${formatDotDate(start)} ~ ${formatDotDate(end)}`}
                       <br />
-                      설정한 기간 동안의 날짜만 선택할 수 있어요.
+                      설정한 기간의 날짜만 선택할 수 있어요.
                       <br />
                       <span className="text-text-danger">
                         (최대 7개 선택 가능)

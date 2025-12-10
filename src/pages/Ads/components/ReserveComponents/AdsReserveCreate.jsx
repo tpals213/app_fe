@@ -51,6 +51,7 @@ const AdsReserveCreate = () => {
   const [title, setTitle] = useState(initialData?.title ?? "");
 
   // step2
+  const [isTimeValid, setIsTimeValid] = useState(false);
   const [repeatCycle, setRepeatCycle] = useState(
     initialData?.repeat_type ?? ""
   );
@@ -155,6 +156,8 @@ const AdsReserveCreate = () => {
       if (arr.length < rc) return false;
       if (arr.some((t) => !t)) return false;
 
+      if (!isTimeValid) return false; // 시간 유효성(현재 시각 이전 선택 여부)까지 반영
+
       return true;
     }
 
@@ -170,6 +173,7 @@ const AdsReserveCreate = () => {
       if (selectedDates.length < 1) return false;
       if (!repeatTime) return false;
       if (!monthlyRangeValid) return false;
+      if (!isTimeValid) return false;
       return true;
     }
 
@@ -305,6 +309,7 @@ const AdsReserveCreate = () => {
             openMonthlyCalendar={openMonthlyCalendar}
             setOpenMonthlyCalendar={setOpenMonthlyCalendar}
             onMonthlyRangeValidChange={setMonthlyRangeValid}
+            onTimeValidChange={setIsTimeValid}
           />
         )}
 
