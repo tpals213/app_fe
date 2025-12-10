@@ -5,6 +5,7 @@ import error from "../../../assets/icons/warning/error_gray.svg";
 import { ThinButton } from "../../../assets/components/ButtonGroup";
 
 const PERIOD_OPTIONS = ["1개월", "3개월", "6개월"];
+const TYPE_OPTIONS = ["전체", "결제 완료", "결제 실패"];
 
 const pad2 = (n) => String(n).padStart(2, "0");
 
@@ -34,13 +35,17 @@ const formatTimeShort = (iso) => {
     return `${hh}:${mi}`;
 };
 
-const PaymentHistory = ({ purchased = [], sortOrder, toggleSortOrder, onClickBuyToken }) => {
+const PaymentHistory = ({ purchased = [], onClickBuyToken }) => {
+    console.log(purchased)
     const [visibleCount, setVisibleCount] = useState(10);
     const [showLoader, setShowLoader] = useState(false);
     const loaderRef = useRef(null);
 
     const [period, setPeriod] = useState("1개월");
     const [openPeriodSheet, setOpenPeriodSheet] = useState(false);
+
+    const [typeFilter, setTypeFilter] = useState("전체");
+    const [openTypeSheet, setOpenTypeSheet] = useState(false);
 
 
     const handleObserver = useCallback((entries) => {
@@ -93,16 +98,33 @@ const PaymentHistory = ({ purchased = [], sortOrder, toggleSortOrder, onClickBuy
     const startDate = new Date();
     startDate.setMonth(startDate.getMonth() - months);
 
-    const filtered = sorted.filter((item) => {
+    const filteredByPeriod = sorted.filter((item) => {
         const dateStr = item[4];
         if (!dateStr) return true;
         const d = new Date(dateStr);
         return d >= startDate;
     });
 
+
+    // 3) 결제 여부 필터 (item[3] === "fail")
+    const filtered = filteredByPeriod.filter((item) => {
+        const isFail = String(item[3]).toLowerCase() === "fail";
+
+        if (typeFilter === "결제 완료") {
+            return !isFail;
+        }
+        if (typeFilter === "결제 실패") {
+            return isFail;
+        }
+        // "전체"
+        return true;
+    });
+
+
     // 4) 무한 스크롤용 visible 데이터
     const visiblePayments = filtered.slice(0, visibleCount);
     const hasMore = visibleCount < filtered.length;
+
 
     // ----------------- 결제 내역 전혀 없을 때 (전체) -----------------
     if (source.length === 0) {
@@ -144,12 +166,22 @@ const PaymentHistory = ({ purchased = [], sortOrder, toggleSortOrder, onClickBuy
                         <span>{period}</span>
                         <img src={ChevronDown} alt="기간 선택" className="h-[24px] w-[24px]" />
                     </button>
+
+                    {/* 결제 여부 필터 버튼 */}
+                    <button
+                        type="button"
+                        onClick={() => setOpenTypeSheet(true)}
+                        className="flex items-center text-b1 text-text-subtle"
+                    >
+                        <span>{typeFilter}</span>
+                        <img src={ChevronDown} alt="결제 여부 선택" className="h-[24px] w-[24px]" />
+                    </button>
                 </div>
             </div>
 
             <div id="payment-scroll-container">
                 {filtered.length === 0 ? (
-                    // 기간 필터 기준으로는 아무 것도 없을 때
+                    // 기간 + 결제 여부 필터 기준으로는 아무 것도 없을 때
                     <div className="flex flex-col items-center justify-center min-h-[50vh] px-[24px]">
                         <img
                             src={error}
@@ -159,8 +191,13 @@ const PaymentHistory = ({ purchased = [], sortOrder, toggleSortOrder, onClickBuy
                         <div className="text-t4 text-text-default pt-[20px]">
                             결제 내역이 없어요
                         </div>
-                        <div className="text-b2 text-text-subtle pt-[4px]">
-                            토큰 구매 후 이용해주세요.
+                        <div className="text-b2 text-text-subtler pt-[4px]">
+                            토큰을 구매한 후 이용해 주세요
+                        </div>
+                        <div className="text-b2 text-text-inverse w-[271px]">
+                            <ThinButton onClick={onClickBuyToken} className="text-b2">
+                                토큰 구매하기
+                            </ThinButton>
                         </div>
                     </div>
                 ) : (
@@ -170,14 +207,18 @@ const PaymentHistory = ({ purchased = [], sortOrder, toggleSortOrder, onClickBuy
                             const dateStr = formatDateShort(createdAt); // 25.09.28
                             const timeStr = formatTimeShort(createdAt); // 18:00
 
+                            const isFail = String(item[3]).toLowerCase() === "fail";
+
+
                             return (
                                 <div
                                     key={idx}
                                     className="space-y-[8px] rounded-[16px] bg-surface-light-subtle px-[16px] py-[12px] mb-[12px]"
                                 >
                                     <div className="flex items-center gap-[10px]">
-                                        <div className="text-c1 text-text-primary">
-                                            결제 완료
+                                        <div className={
+                                            `text-c1 ` + (isFail ? `text-text-subtle` : `text-text-primary`)}>
+                                            {isFail ? "결제 실패" : "결제 완료"}
                                         </div>
                                         {createdAt && (
                                             <div className="flex items-center text-c2 text-text-disabled gap-[8px]">
@@ -191,10 +232,22 @@ const PaymentHistory = ({ purchased = [], sortOrder, toggleSortOrder, onClickBuy
                                     {/* <div className="text-b2 text-left text-text-subtle pt-[4px]">
                                     {item[0]}
                                 </div> */}
-                                    <div className="text-t3 text-left text-text-default">
+                                    <div
+                                        className={
+                                            `text-t3 text-left ` +
+                                            (isFail ? "text-text-disabled" : "text-text-default")
+                                        }
+                                    >
                                         토큰 {item[2]}개
                                     </div>
-                                    <div className="text-b1 text-left text-text-subtler">
+                                    <div
+                                        className={
+                                            `text-b1 text-left ` +
+                                            (isFail
+                                                ? "text-text-disabled line-through"
+                                                : "text-text-subtler")
+                                        }
+                                    >
                                         {Number(item[1] || 0).toLocaleString()}원
                                     </div>
                                 </div>
@@ -220,19 +273,19 @@ const PaymentHistory = ({ purchased = [], sortOrder, toggleSortOrder, onClickBuy
                     onClick={() => setOpenPeriodSheet(false)}
                 >
                     <div
-                        className="w-full max-w-[480px] bg-white rounded-t-[16px] px-[20px] py-[20px]"
+                        className="w-full max-w-[480px] bg-white rounded-t-[30px] p-[20px] pb-[8px]"
                         onClick={(e) => e.stopPropagation()}
                     >
-                        <div className="text-t3 text-text-default mb-[12px]">
+                        <div className="text-left text-t2 text-text-default pb-[24px]">
                             기간
                         </div>
-                        <div className="space-y-[12px]">
+                        <div className="space-y-[22px]">
                             {PERIOD_OPTIONS.map((label) => (
                                 <button
                                     key={label}
                                     type="button"
                                     className={
-                                        "w-full text-left text-b1 py-[4px] " +
+                                        "w-full text-left text-b1 " +
                                         (period === label
                                             ? "text-primary-main"
                                             : "text-text-default")
@@ -240,6 +293,44 @@ const PaymentHistory = ({ purchased = [], sortOrder, toggleSortOrder, onClickBuy
                                     onClick={() => {
                                         setPeriod(label);
                                         setOpenPeriodSheet(false);
+                                    }}
+                                >
+                                    {label}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* 결제 여부 바텀시트 */}
+            {openTypeSheet && (
+                <div
+                    className="fixed inset-0 z-50 flex items-end justify-center bg-black/40"
+                    onClick={() => setOpenTypeSheet(false)}
+                >
+                    <div
+                        className="w-full max-w-[480px] bg-white rounded-t-[30px] p-[20px] pb-[8px]"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <div className="text-left text-t2 text-text-default pb-[24px]">
+                            결제 여부
+                        </div>
+                        <div className="space-y-[22px]">
+                            {TYPE_OPTIONS.map((label) => (
+                                <button
+                                    key={label}
+                                    type="button"
+                                    className={
+                                        "w-full text-left text-b1 " +
+                                        (typeFilter === label
+                                            ? "text-primary-main"
+                                            : "text-text-default")
+                                    }
+                                    onClick={() => {
+                                        setTypeFilter(label);
+                                        setOpenTypeSheet(false);
+                                        setVisibleCount(10);
                                     }}
                                 >
                                     {label}

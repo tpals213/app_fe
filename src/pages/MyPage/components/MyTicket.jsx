@@ -66,12 +66,12 @@ const MyTicket = () => {
     // 이번 결제 시도에 대해 결과를 이미 처리했는지 여부
     const purchaseHandledRef = useRef(false);
 
-    // 상단 state들 아래에 추가
-    const [sortOrder, setSortOrder] = useState("desc"); // "asc" | "desc"
+    // // 상단 state들 아래에 추가
+    // const [sortOrder, setSortOrder] = useState("desc"); // "asc" | "desc"
 
-    const toggleSortOrder = () => {
-        setSortOrder((prev) => (prev === "desc" ? "asc" : "desc"));
-    };
+    // const toggleSortOrder = () => {
+    //     setSortOrder((prev) => (prev === "desc" ? "asc" : "desc"));
+    // };
 
     // ===== 웹뷰 쪽에 "IAP 준비됨" 알림 =====
     useEffect(() => {
@@ -232,10 +232,11 @@ const MyTicket = () => {
                         headers: { "Content-Type": "application/json" },
                     });
 
-                    await fetchPaymentList();
                 } catch (err) {
                     console.error("결제 실패 로그 전송 오류:", err);
                 } finally {
+                    await fetchPaymentList();
+
                     showToast("결제에 실패했습니다", {
                         placement: "bottom",
                         bottomOffset: "8px",
@@ -251,7 +252,7 @@ const MyTicket = () => {
 
             const successBody = {
                 ...commonBody,
-                type: base.type ?? "one_time", // 안전하게 기본값 one_time
+                type: base.type ?? "one_time",
             };
 
             try {
@@ -267,7 +268,6 @@ const MyTicket = () => {
                         placement: "bottom",
                         bottomOffset: "8px",
                     });
-                    await fetchPaymentList();
                 } else {
                     alert(
                         "서버 검증 실패: " +
@@ -514,8 +514,8 @@ const MyTicket = () => {
                 {activeTab === "history" && (
                     <PaymentHistory
                         purchased={purchaseList}
-                        sortOrder={sortOrder}
-                        toggleSortOrder={toggleSortOrder}
+                        // sortOrder={sortOrder}
+                        // toggleSortOrder={toggleSortOrder}
                         onClickBuyToken={() => setActiveTab("token")}
                     />
                 )}
