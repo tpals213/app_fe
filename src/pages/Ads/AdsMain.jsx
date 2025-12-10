@@ -17,6 +17,7 @@ import { notifyWebLoadingDone } from '../../bridges/appBridge';
 // 🔥 sendTextZoom 제거
 
 const AdsMain = () => {
+    const scrollContainerRef = useRef(null);
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [loading, setLoading] = useState(true);
     const [tokenAll, setTokenAll] = useState(0);
@@ -208,6 +209,14 @@ const AdsMain = () => {
             }
         } else {
             setTab(newTab);
+
+            if (scrollContainerRef.current) {
+                scrollContainerRef.current.scrollTo({
+                    top: 0,
+                    left: 0,
+                    behavior: "auto",   // 필요하면 "smooth"로 바꿔도 됨
+                });
+            }
         }
     };
 
@@ -245,6 +254,7 @@ const AdsMain = () => {
 
     return (
         <div
+            ref={scrollContainerRef}
             onClick={closeMenu}
             className='min-h-0 overflow-y-auto overscroll-contain h-dvh'
             // 보수적으로 한 번 더 방어

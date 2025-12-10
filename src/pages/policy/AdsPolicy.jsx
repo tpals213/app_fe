@@ -74,6 +74,7 @@ const AdsPolicy = () => {
 
                 const list = res.data || [];
                 setVersions(list);
+                console.log(res.data)
 
                 // 기본 선택: is_active == true 인 것 또는 첫 번째
                 const active = list.find((v) => v.is_active) || list[0];
@@ -151,7 +152,7 @@ const AdsPolicy = () => {
 
 
             {/* 내용 영역 */}
-            <div className="p-4 h-[calc(100vh-200px)] overflow-y-auto">
+            <div className="p-4  overflow-y-auto">
                 {loading ? (
                     <p className="text-sm text-gray-400">불러오는 중…</p>
                 ) : SelectedComponent ? (

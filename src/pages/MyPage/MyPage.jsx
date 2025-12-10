@@ -29,10 +29,10 @@ const MyPage = ({ data }) => {
     const from = "direct"
 
     const loginLabel = ({
-        local: "로컬",
-        apple: "애플",
-        kakao: "카카오",
-        google: "구글",
+        local: "로컬로",
+        apple: "애플로",
+        kakao: "카카오톡으로",
+        google: "구글로",
     })[login_provider];
 
     const loginIcons = {
@@ -399,7 +399,7 @@ const MyPage = ({ data }) => {
                                 className="inline-block w-[16px] h-[16px] mr-[4px]"
                             />
                         )}
-                        {loginLabel}(으)로 로그인
+                        {loginLabel} 로그인
                     </div>
                 </div>
 
