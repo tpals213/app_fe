@@ -59,6 +59,8 @@ const MyTicket = () => {
 
     const { showToast } = useToast();
     const { session, isAuthed, loading, error } = useAuth();
+    const debugSeqRef = useRef(0);
+
 
     // 서버로 보낼 마지막 결제 payload
     const lastPurchasePayloadRef = useRef(null);
@@ -69,6 +71,32 @@ const MyTicket = () => {
     const toggleSortOrder = () => {
         setSortOrder((prev) => (prev === "desc" ? "asc" : "desc"));
     };
+
+    // ===== RN → Web 모든 메시지 디버깅용 (임시) =====
+    useEffect(() => {
+        const off = addAppMessageListener((msg) => {
+            // 순번 찍기
+            debugSeqRef.current += 1;
+            const no = debugSeqRef.current;
+
+            // 보기 쉽게 문자열로 변환
+            let pretty = "";
+            try {
+                pretty = JSON.stringify(msg, null, 2);
+            } catch (e) {
+                pretty = String(msg);
+            }
+
+            // 너무 길면 alert 폭주하니까 앞부분만 잘라서 표시
+            const short = pretty.length > 700 ? pretty.slice(0, 700) + "\n...(truncated)" : pretty;
+
+            // 필요할 때만 주석 풀어서 사용
+            alert(`[IAP_DEBUG #${no}]\n${short}`);
+        });
+
+        return () => off?.();
+    }, []);
+
 
     // ===== 웹뷰 쪽에 "IAP 준비됨" 알림 =====
     useEffect(() => {
