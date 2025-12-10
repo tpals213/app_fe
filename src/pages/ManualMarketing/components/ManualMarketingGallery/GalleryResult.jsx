@@ -658,9 +658,9 @@ const ManualMarketingCameraResult = () => {
             </div>
 
             <TokenPopup
-                            isOpen={showTokenModal}
-                            onClose={() => setShowTokenModal(false)}
-                        />
+                isOpen={showTokenModal}
+                onClose={() => setShowTokenModal(false)}
+            />
 
             <div className="fixed bottom-0 left-0 right-0 z-10">
                 <ResultFooter

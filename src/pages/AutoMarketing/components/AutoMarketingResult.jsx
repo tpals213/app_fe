@@ -20,6 +20,7 @@ import { useFixedLayout } from "../../../hooks/useFixedLayout";
 import { useToastOffset } from "../../../hooks/useToastOffset";
 import checkOn from "../../../assets/icons/Select/check_checked.svg"
 import checkOff from "../../../assets/icons/Select/check_unchecked.svg"
+import TokenPopup from "../../Ads/components/detailComponents/TokenPopup";
 
 const titleOptions = {
     1: "매장 홍보",
@@ -45,11 +46,13 @@ const ageOptions = {
 };
 
 const AutoMarketingResult = () => {
-    const { state } = useLocation();
+    const location = useLocation();
     const navigate = useNavigate();
 
     // 글로벌 기록 스토어 저장용
     const addRecord = useRecordsStore((s) => s.addRecord);
+
+    const { tokenAll, ...state } = location.state || {};
 
     // 초기 값
     let {
@@ -95,6 +98,7 @@ const AutoMarketingResult = () => {
         checked: checkedBox,
         couponImg,
     });
+    const [showTokenModal, setShowTokenModal] = useState(false);
 
     // 1) 상하단 고정 훅
     const {
@@ -236,6 +240,10 @@ const AutoMarketingResult = () => {
 
     // 🔹 “다시 생성하기” 버튼 클릭 시 → 팝업만 열기
     const handleRegenClick = () => {
+        if (tokenAll <= 0) {
+            setShowTokenModal(true);
+            return;
+        }
         if (regenWithSameOption) {
             reGenerate();
         } else {
@@ -574,6 +582,10 @@ const AutoMarketingResult = () => {
                     disabled={isLoading || sharePending}
                 />
             </div>
+            <TokenPopup
+                isOpen={showTokenModal}
+                onClose={() => setShowTokenModal(false)}
+            />
         </div >
     );
 };

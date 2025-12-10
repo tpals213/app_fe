@@ -28,7 +28,7 @@ import { useFixedLayout } from "../../../../hooks/useFixedLayout";
 import { useToastOffset } from "../../../../hooks/useToastOffset";
 import checkOn from "../../../../assets/icons/Select/check_checked.svg"
 import checkOff from "../../../../assets/icons/Select/check_unchecked.svg"
-// import TokenPopup from "../../../Ads/components/detailComponents/TokenPopup";
+import TokenPopup from "../../../Ads/components/detailComponents/TokenPopup";
 
 const titleOptions = {
     1: "매장 홍보",
@@ -107,7 +107,7 @@ const ManualMarketingAIResult = () => {
     const [weekday, setWeekday] = useState("");
     const { fullDate, onlyDate, onlyTime } = useFormattedDateOnce();
     const [, setSharePending] = useState(false);
-    const [, setShowTokenModal] = useState(false);
+    const [showTokenModal, setShowTokenModal] = useState(false);
 
     // 1) 상하단 고정 훅
     const {
@@ -204,10 +204,10 @@ const ManualMarketingAIResult = () => {
 
     // 팝업창
     const [, setShowRegenPopup] = useState(false);
-    
+
     // 체크박스
-    const [regenWithSameOption, setRegenWithSameOption] = useState(true);    
-    
+    const [regenWithSameOption, setRegenWithSameOption] = useState(true);
+
 
     // 옵션 태그 표시용
     const selectedTags = [
@@ -710,6 +710,11 @@ const ManualMarketingAIResult = () => {
                     rightType={onUpload ? "fill" : "gray"}
                 />
             </div>
+
+            <TokenPopup
+                isOpen={showTokenModal}
+                onClose={() => setShowTokenModal(false)}
+            />
 
             {/* {showRegenPopup && (
                 <div

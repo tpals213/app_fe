@@ -41,9 +41,10 @@ const AutoMarketingLoading = () => {
         const MIN_DISPLAY_TIME = 3000;
         const remaining = elapsed < MIN_DISPLAY_TIME ? MIN_DISPLAY_TIME - elapsed : 0;
 
+        let tokenAll = null;
         if (response.status === 200) {
           try {
-            await deductToken(total);
+            tokenAll = await deductToken(total);
           } catch (err) {
             console.error("토큰 차감 실패: ", err)
           }
@@ -59,6 +60,7 @@ const AutoMarketingLoading = () => {
 
           navigate(`/auto/marketing/result`, {
             state: response.data,
+            tokenAll
           });
         }, remaining + 800)); // 약간 여유 시간
 
