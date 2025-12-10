@@ -206,7 +206,7 @@ const AdsReserveCreate = () => {
 
   const handleSubmit = async () => {
     if (!hasStep1() || !hasStep2() || !hasStep3()) {
-      alert("모든 예약 정보를 입력해주세요.");
+      alert("모든 예약 정보를 입력해 주세요.");
       return;
     }
 
@@ -229,7 +229,7 @@ const AdsReserveCreate = () => {
           ...payloadBase,
           reserve_id: initialData.reserve_id,
         };
-        const res = await axios.post(
+        await axios.post(
           `${process.env.REACT_APP_FASTAPI_ADS_URL}/reserve/update`,
           payload,
           {
@@ -239,7 +239,7 @@ const AdsReserveCreate = () => {
         alert("예약이 수정되었습니다.");
         // 필요하면 location.state 등으로 리스트 리프레시 처리
       } else {
-        const res = await axios.post(
+        await axios.post(
           `${process.env.REACT_APP_FASTAPI_ADS_URL}/reserve/insert`,
           payloadBase,
           {

@@ -28,7 +28,7 @@ import { useFixedLayout } from "../../../../hooks/useFixedLayout";
 import { useToastOffset } from "../../../../hooks/useToastOffset";
 import checkOn from "../../../../assets/icons/Select/check_checked.svg"
 import checkOff from "../../../../assets/icons/Select/check_unchecked.svg"
-import TokenPopup from "../../../Ads/components/detailComponents/TokenPopup";
+// import TokenPopup from "../../../Ads/components/detailComponents/TokenPopup";
 
 const titleOptions = {
     1: "매장 홍보",
@@ -107,7 +107,7 @@ const ManualMarketingAIResult = () => {
     const [weekday, setWeekday] = useState("");
     const { fullDate, onlyDate, onlyTime } = useFormattedDateOnce();
     const [, setSharePending] = useState(false);
-    const [showTokenModal, setShowTokenModal] = useState(false);
+    const [, setShowTokenModal] = useState(false);
 
     // 1) 상하단 고정 훅
     const {
@@ -569,7 +569,7 @@ const ManualMarketingAIResult = () => {
                 const ok = msg?.payload?.success === true;
                 if (!ok) {
                     alert(
-                        "해당 앱이 존재하지 않습니다. 앱 설치 후 다시 시도해주세요."
+                        "해당 앱이 존재하지 않습니다. 앱 설치 후 다시 시도해 주세요."
                     );
                     return;
                 }
@@ -629,7 +629,7 @@ const ManualMarketingAIResult = () => {
                 <div className="flex flex-col pt-[16px] gap-[8px]">
                     <h2 className="text-t2 text-text-default">완성되었습니다✨</h2>
                     <p className="text-b2 text-text-subtler">
-                        원하는 이미지 1개를 포스팅해 보세요
+                        원하는 이미지 1개를 포스팅해 보세요.
                     </p>
                 </div>
 

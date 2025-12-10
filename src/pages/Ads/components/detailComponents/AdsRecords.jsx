@@ -89,7 +89,7 @@ const AdsRecords = ({ tokenAll, onCreateClick = () => { } }) => {
         <div className="flex flex-col items-center justify-center pt-[20px]">
           <img src={error} alt="주의" className="w-[48px] h-[48px]" />
           <p className="text-t4 text-text-default pt-[20px]">이미지 생성 내역이 없어요</p>
-          <p className="text-b2 text-text-subtler pt-[4px]">AI가 추천하는 이미지를 생성해보세요</p>
+          <p className="text-b2 text-text-subtler pt-[4px]">AI가 추천하는 이미지를 생성해 보세요</p>
           <div className="w-[239px] pt-[16px]">
             <Button
               onClick={handleCreateClick}

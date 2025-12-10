@@ -34,7 +34,7 @@ export default function AdsMarketingMenu({ data, tokenAll }) {
     const [showTokenModal, setShowTokenModal] = useState(false);
     const [popupOpen, setPopupOpen] = useState(false);
     const [noPopup, setNoPopup] = useState(true); // 기본: 체크 ON
-    const popupLocal = localStorage.getItem("popup");
+    // const popupLocal = localStorage.getItem("popup");
 
     const NoPopup = () => {
         setNoPopup((prev) => !prev);

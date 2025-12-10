@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 // import { X } from "lucide-react";
-import ClearInput from "../../../CommonComponents/ClearInput";
+// import ClearInput from "../../../CommonComponents/ClearInput";
 import { HeaderIconLIconsR } from "../../../../assets/components/HeaderGroup";
 import {
     FillButton,
@@ -10,7 +10,7 @@ import PlaceholderB from "../../../../assets/components/PlaceholderB";
 import arrowleft from "../../../../assets/icons/Arrow/left.svg";
 
 const Step1 = ({ data, userMenu, updateData, onNext, onHome }) => {
-    const [attempted, setAttempted] = useState(false);
+    const [, setAttempted] = useState(false);
     // const isValid = !!data.category || !!data.customMenu?.trim();
     const customMenu = (data?.customMenu ?? "").trim();
     const isValid = customMenu.length > 0 && customMenu !== "null";
@@ -68,11 +68,11 @@ const Step1 = ({ data, userMenu, updateData, onNext, onHome }) => {
                     마케팅 이미지에 넣고 싶은 상품을 작성해 주세요.
                 </p>
 
-                {attempted && !isValid && (
+                {/* {attempted && !isValid && (
                     <p className="text-lg text-red-500 pt-2">
                         업종을 입력해주세요.
                     </p>
-                )}
+                )} */}
 
                 <div className="pt-6">
                     <PlaceholderB

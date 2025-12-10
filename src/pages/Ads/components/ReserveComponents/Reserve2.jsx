@@ -589,13 +589,17 @@ const Reserve2 = ({
               rangeMonthLast: "rdp-range-month-last",
             }}
             navLayout="around"
-            initialFocus={false}
+            initialFocus={false}            
+            formatters={{
+              formatCaption: (month) =>
+                `${month.getFullYear()}년 ${month.getMonth() + 1}월`,
+            }}
           />
         </div>
 
         {/* 선택된 날짜 요약 */}
         <div className="pt-[16px]">
-          <div className="flex justify-between items-center py-[12px] px-[16px] border border-border-default rounded-[16px]">
+          {/* <div className="flex justify-between items-center py-[12px] px-[16px] border border-border-default rounded-[16px]">
             <div className="flex-1 text-center">
               <div className="text-text-subtler pb-[4px] text-b2">시작일</div>
               {start ? (
@@ -616,6 +620,41 @@ const Reserve2 = ({
               ) : (
                 <p className="text-t4 text-text-subtler">선택해 주세요</p>
               )}
+            </div>
+          </div> */}
+          <div className="py-[12px] px-[16px] border border-border-default rounded-[16px]">
+            <div className="flex justify-between items-center pb-[4px]">
+              <div className="flex-1 text-center text-text-subtler text-b2">
+                시작일
+              </div>
+              <div className="w-[24px]" />
+              <div className="flex-1 text-center text-text-subtler text-b2">
+                종료일
+              </div>
+            </div>
+
+            <div className="flex justify-between items-center">
+              <div className="flex-1 text-center">
+                {start ? (
+                  <div className="text-text-primary text-t4">
+                    {formatDot(start)}
+                  </div>
+                ) : (
+                  <p className="text-t4 text-text-subtler">선택해 주세요</p>
+                )}
+              </div>
+
+              <div className="px-[8px] text-t4 text-text-subtle">~</div>
+
+              <div className="flex-1 text-center">
+                {end ? (
+                  <div className="text-text-primary text-t4">
+                    {formatDot(end)}
+                  </div>
+                ) : (
+                  <p className="text-t4 text-text-subtler">선택해 주세요</p>
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -939,7 +978,7 @@ const Reserve2 = ({
                                   </div>
                                 ) : (
                                   <span className="text-b1 text-text-subtle">
-                                    날짜를 선택해주세요
+                                    날짜를 선택해 주세요
                                   </span>
                                 )}
                               </div>

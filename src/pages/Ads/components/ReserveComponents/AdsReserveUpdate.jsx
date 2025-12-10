@@ -53,7 +53,7 @@ const StraightSelect = ({ straightKey, onOpenSheet }) => {
         onClick={onOpenSheet}
       >
         <span className="truncate">
-          {selected ? selected.title : "생성 화면을 선택해주세요"}
+          {selected ? selected.title : "생성 화면을 선택해 주세요"}
         </span>
         <img src={down} alt="선택" className="w-[16px] h-[16px]" />
       </button>

@@ -36,7 +36,7 @@ function GuidanceByTheme({ theme }) {
     "매장 홍보": {
       title: "매장 홍보 내용",
       required: false,
-      hint: "위치/편의/특징을 작성해주세요.",
+      hint: "위치/편의/특징을 작성해 주세요.",
     },
     "상품 소개": {
       title: "상품 소개 내용",
@@ -51,7 +51,7 @@ function GuidanceByTheme({ theme }) {
     default: {
       title: "광고 내용",
       required: false,
-      hint: "위치/편의/특징을 작성해주세요.",
+      hint: "위치/편의/특징을 작성해 주세요.",
     },
   };
   const item = COPY[theme] ?? COPY.default;

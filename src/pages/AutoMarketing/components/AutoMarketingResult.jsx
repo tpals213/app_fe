@@ -438,7 +438,7 @@ const AutoMarketingResult = () => {
                     if (!ok) {
                         // 실패/취소면 이동하지 않음 (필요 시 안내만)
                         alert(
-                            "해당 앱이 존재하지 않습니다. 앱 설치 후 다시 시도해주세요."
+                            "해당 앱이 존재하지 않습니다. 앱 설치 후 다시 시도해 주세요."
                         );
                         return;
                     }
@@ -499,7 +499,7 @@ const AutoMarketingResult = () => {
                 <div className="flex flex-col pt-[16px] gap-[8px]">
                     <h2 className="text-t2 text-text-default">완성되었습니다✨</h2>
                     <p className="text-b2 text-text-subtler">
-                        원하는 이미지 1개를 포스팅해 보세요
+                        원하는 이미지 1개를 포스팅해 보세요.
                     </p>
                 </div>
 

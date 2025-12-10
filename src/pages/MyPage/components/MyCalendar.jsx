@@ -122,7 +122,7 @@ const EmptyState = ({ isToday = false, onCreateClick = () => { } }) => {
       {isToday && (
         <>
           <p className="pt-[4px] text-b2 text-text-subtler">
-            AI가 추천하는 이미지를 생성해보세요
+            AI가 추천하는 이미지를 생성해 보세요
           </p>
           <div className="pt-[16px] w-[239px]">
             <Button

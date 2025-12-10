@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Pagination } from "swiper/modules";
 import "swiper/css";
@@ -61,7 +61,7 @@ const AdsSwiper = ({
 
   const originalSlideIndex = templates.length;
   const isActiveOriginal = activeIndex === originalSlideIndex;
-  const isNeighborOriginal = Math.abs(activeIndex - originalSlideIndex) === 1;
+  // const isNeighborOriginal = Math.abs(activeIndex - originalSlideIndex) === 1;
 
 
   // title, useOption 값을 변환하여 템플릿 경로 결정
@@ -123,113 +123,11 @@ const AdsSwiper = ({
     const id = isOriginal ? 0 : templates[real]?.id;
     handleImageClick(id);
     setActiveIndex(real);
-  }, [templates]); // templates 로드 완료 시 1회 보정
+  }, [templates, handleImageClick]); // templates 로드 완료 시 1회 보정
 
-  // 🔥 자동 업로드: 템플릿 중 하나를 랜덤으로 골라 캡처 후 onAutoUpload 호출
-  useEffect(() => {
-    if (!autoUpload) return;           // 자동 업로드 모드가 아니면 패스
-    if (autoUploaded) return;          // 이미 한 번 업로드했으면 재실행 방지
-    if (!templates || templates.length === 0) return;
-    if (!onAutoUpload) return;
-    if (!imageTemplateList || imageTemplateList.length === 0) return;
-
-    // 원본 슬라이드는 templates에 포함 X → 템플릿들 중에서만 랜덤
-    const randomIndex = Math.floor(Math.random() * templates.length);
-    const randomTemplateId = templates[randomIndex].id;
-
-    (async () => {
-      try {
-        const dataUrl = await captureTemplateToDataUrl(randomTemplateId);
-        if (!dataUrl) return;
-
-        setAutoUploaded(true); // 중복 실행 방지
-
-        // 부모(ConciergeSystemList)로 콜백
-        onAutoUpload({
-          templateId: randomTemplateId,
-          imageDataUrl: dataUrl,
-          // 텍스트는 content prop 그대로 사용
-          copyrightText: content,
-        });
-      } catch (e) {
-        console.error("autoUpload failed:", e);
-      }
-    })();
-  }, [autoUpload, autoUploaded, templates, onAutoUpload, content, imageTemplateList]);
-
-
-  const handleSaveClick = async (id) => {
-    setPendingSaveId(id);
-    setSaveLoading(true);
-
-    try {
-      await onSave(id);  // 실제 이미지 저장
-
-      setSavedMap((prev) => ({
-        ...prev,
-        [id]: true,
-      }));
-
-      // 저장 성공 토스트
-      showToast("이미지를 저장했습니다.", {
-        placement: "bottom",
-        bottomOffset: toastBottomOffset,
-      });
-    } catch (e) {
-      console.error("이미지 저장 실패:", e);
-      // 필요하면 실패 토스트도 추가 가능
-      // showToast("이미지 저장에 실패했습니다.");
-    } finally {
-      setSaveLoading(false);
-    }
-  };
-
-
-
-  // 유틸: 이미지 URL → base64 (fetch 시도 후 실패하면 canvas로 폴백)
-  async function imageUrlToBase64(src) {
-    // 이미 data URL이면 그대로 반환
-    if (typeof src === "string" && src.startsWith("data:")) return src;
-    // 1) fetch -> blob -> FileReader
-    try {
-      const res = await fetch(src, { cache: "no-store" });
-      const blob = await res.blob();
-      const base64 = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onloadend = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(blob);
-      });
-      return base64; // "data:image/...;base64,...."
-    } catch (_) {
-      // 2) canvas 폴백 (서버가 CORS 허용해야 동작)
-      await new Promise((r) => setTimeout(r, 0));
-      const img = new Image();
-      img.crossOrigin = "anonymous";
-      img.decoding = "async";
-      img.referrerPolicy = "no-referrer";
-      const base64 = await new Promise((resolve, reject) => {
-        img.onload = () => {
-          try {
-            const canvas = document.createElement("canvas");
-            canvas.width = img.naturalWidth;
-            canvas.height = img.naturalHeight;
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0);
-            resolve(canvas.toDataURL("image/png", 1.0));
-          } catch (e) {
-            reject(e);
-          }
-        };
-        img.onerror = reject;
-        img.src = src;
-      });
-      return base64;
-    }
-  }
-
+  
   // 특정 템플릿 ID를 캡처해서 dataURL(JPEG) 반환
-  const captureTemplateToDataUrl = async (id) => {
+  const captureTemplateToDataUrl = useCallback(async (id) => {
     let dataUrl = null;
 
     // 🔹 원본(id === 0)은 여기서는 안 쓸 예정 (자동업로드는 템플릿만)
@@ -320,7 +218,110 @@ const AdsSwiper = ({
         });
       }
     }
+  }, [title, useOption]);
+
+  // 🔥 자동 업로드: 템플릿 중 하나를 랜덤으로 골라 캡처 후 onAutoUpload 호출
+  useEffect(() => {
+    if (!autoUpload) return;           // 자동 업로드 모드가 아니면 패스
+    if (autoUploaded) return;          // 이미 한 번 업로드했으면 재실행 방지
+    if (!templates || templates.length === 0) return;
+    if (!onAutoUpload) return;
+    if (!imageTemplateList || imageTemplateList.length === 0) return;
+
+    // 원본 슬라이드는 templates에 포함 X → 템플릿들 중에서만 랜덤
+    const randomIndex = Math.floor(Math.random() * templates.length);
+    const randomTemplateId = templates[randomIndex].id;
+
+    (async () => {
+      try {
+        const dataUrl = await captureTemplateToDataUrl(randomTemplateId);
+        if (!dataUrl) return;
+
+        setAutoUploaded(true); // 중복 실행 방지
+
+        // 부모(ConciergeSystemList)로 콜백
+        onAutoUpload({
+          templateId: randomTemplateId,
+          imageDataUrl: dataUrl,
+          // 텍스트는 content prop 그대로 사용
+          copyrightText: content,
+        });
+      } catch (e) {
+        console.error("autoUpload failed:", e);
+      }
+    })();
+  }, [autoUpload, autoUploaded, templates, onAutoUpload, content, imageTemplateList, captureTemplateToDataUrl]);
+
+
+  const handleSaveClick = async (id) => {
+    setPendingSaveId(id);
+    setSaveLoading(true);
+
+    try {
+      await onSave(id);  // 실제 이미지 저장
+
+      setSavedMap((prev) => ({
+        ...prev,
+        [id]: true,
+      }));
+
+      // 저장 성공 토스트
+      showToast("이미지를 저장했습니다.", {
+        placement: "bottom",
+        bottomOffset: toastBottomOffset,
+      });
+    } catch (e) {
+      console.error("이미지 저장 실패:", e);
+      // 필요하면 실패 토스트도 추가 가능
+      // showToast("이미지 저장에 실패했습니다.");
+    } finally {
+      setSaveLoading(false);
+    }
   };
+
+
+
+  // 유틸: 이미지 URL → base64 (fetch 시도 후 실패하면 canvas로 폴백)
+  async function imageUrlToBase64(src) {
+    // 이미 data URL이면 그대로 반환
+    if (typeof src === "string" && src.startsWith("data:")) return src;
+    // 1) fetch -> blob -> FileReader
+    try {
+      const res = await fetch(src, { cache: "no-store" });
+      const blob = await res.blob();
+      const base64 = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+      return base64; // "data:image/...;base64,...."
+    } catch (_) {
+      // 2) canvas 폴백 (서버가 CORS 허용해야 동작)
+      await new Promise((r) => setTimeout(r, 0));
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.decoding = "async";
+      img.referrerPolicy = "no-referrer";
+      const base64 = await new Promise((resolve, reject) => {
+        img.onload = () => {
+          try {
+            const canvas = document.createElement("canvas");
+            canvas.width = img.naturalWidth;
+            canvas.height = img.naturalHeight;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0);
+            resolve(canvas.toDataURL("image/png", 1.0));
+          } catch (e) {
+            reject(e);
+          }
+        };
+        img.onerror = reject;
+        img.src = src;
+      });
+      return base64;
+    }
+  }
 
 
   const onSave = async (id) => {

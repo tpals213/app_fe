@@ -124,7 +124,7 @@ const AutoMarketingFinal = () => {
             >
                 <div className="flex flex-col pt-[16px] gap-[8px]">
                     <h2 className="text-t2 text-text-default">포스팅을 완료했어요✨</h2>
-                    <p className="text-b2 text-text-subtler">다른 스타일의 이미지도 생성해보세요.</p>
+                    <p className="text-b2 text-text-subtler">다른 스타일의 이미지도 생성해 보세요.</p>
                 </div>
 
                 <div className="flex flex-row items-start rounded-xl">

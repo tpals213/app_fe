@@ -46,13 +46,13 @@ const useTokenInfo = () => {
 
         try {
             const user_id = parseInt(localStorage.getItem("user_id"));
-            const res = await axios.post(
+            await axios.post(
                 `${process.env.REACT_APP_FASTAPI_ADS_URL}/ticket/token/deduct`,
                 { user_id },
                 { headers: { "Content-Type": "application/json" } }
             );
 
-            const { used_type, remaining_tokens } = res.data;
+            // const { used_type, remaining_tokens } = res.data;
             // console.log("🔹 차감 결과:", used_type, remaining_tokens);
 
             // 차감 후 총 토큰 다시 조회 (백엔드 기준으로 싱크)

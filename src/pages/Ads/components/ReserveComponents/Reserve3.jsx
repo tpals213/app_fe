@@ -10,8 +10,8 @@ import radioOff from "../../../../assets/icons/Select/radio_unchecked.svg"
 const Reserve3 = ({ straightKey, setStraightKey }) => {
   return (
     <div className="space-y-[16px] p-[16px]">
-      <h2 className="text-t2">바로가기를 설정해보세요</h2>
-      <p className="text-b2 text-text-subtler">
+      <h2 className="text-t2">바로가기를 설정해 보세요</h2>
+      <p className="text-b1 text-text-subtler">
         예약한 시간에 알림을 누르면, 선택한 화면으로 바로 이동해요.
       </p>
 

@@ -87,7 +87,7 @@ const formatKoreanTimeLabel = (value) => {
   return `${period} ${hour12}:${String(mm).padStart(2, "0")}`;
 };
 
-const TimeSelect = ({ value, onChange, placeholder = "시간을 선택해주세요", hasError = false, }) => {
+const TimeSelect = ({ value, onChange, placeholder = "시간을 선택해 주세요", hasError = false, }) => {
   const [open, setOpen] = useState(false);
   const [{ hour, minute, period }, setLocalTime] = useState(() =>
     parseValueToState(value)
@@ -146,7 +146,7 @@ const TimeSelect = ({ value, onChange, placeholder = "시간을 선택해주세�
         onClose={() => setOpen(false)}
         height="h-[505px]"
         title="시간 선택"
-        subtitle="알림 시간을 설정해주세요."
+        subtitle="알림 시간을 설정해 주세요."
         buttonDisabled={false}
         onSubmit={handleConfirm}
         renderButton={({ onClick, disabled }) => (
