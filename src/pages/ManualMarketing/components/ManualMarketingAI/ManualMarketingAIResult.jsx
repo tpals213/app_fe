@@ -29,6 +29,8 @@ import { useToastOffset } from "../../../../hooks/useToastOffset";
 import checkOn from "../../../../assets/icons/Select/check_checked.svg"
 import checkOff from "../../../../assets/icons/Select/check_unchecked.svg"
 import TokenPopup from "../../../Ads/components/detailComponents/TokenPopup";
+import { TwinColumn } from "../../../../assets/components/ButtonGroup";
+import Popup from "../../../../assets/components/PopupGroup";
 
 const titleOptions = {
     1: "매장 홍보",
@@ -108,6 +110,19 @@ const ManualMarketingAIResult = () => {
     const { fullDate, onlyDate, onlyTime } = useFormattedDateOnce();
     const [, setSharePending] = useState(false);
     const [showTokenModal, setShowTokenModal] = useState(false);
+
+
+    // 팝업창
+    const [popupOpen, setPopupOpen] = useState(false);
+    const onOut = () => {
+        setPopupOpen(false);
+    }
+    const [noPopup, setNoPopup] = useState(true); // 기본: 체크 ON
+    const popupLocal = localStorage.getItem("popup");
+    const NoPopup = () => {
+        setNoPopup((prev) => !prev);
+    };
+
 
     // 1) 상하단 고정 훅
     const {
@@ -206,7 +221,15 @@ const ManualMarketingAIResult = () => {
     const [, setShowRegenPopup] = useState(false);
 
     // 체크박스
-    const [regenWithSameOption, setRegenWithSameOption] = useState(true);
+    const [regenWithSameOption, setRegenWithSameOption] = useState(() => {
+        // 최초 진입 시 localStorage 값 사용 (없으면 false)
+        try {
+            const v = localStorage.getItem("regenWithSameOption");
+            return v === "1";
+        } catch {
+            return true;
+        }
+    });
 
 
     // 옵션 태그 표시용
@@ -688,7 +711,13 @@ const ManualMarketingAIResult = () => {
                         <input
                             type="checkbox"
                             checked={regenWithSameOption}
-                            onChange={(e) => setRegenWithSameOption(e.target.checked)}
+                            onChange={(e) => {
+                                const checked = e.target.checked;
+                                setRegenWithSameOption(checked);
+                                try {
+                                    localStorage.setItem("regenWithSameOption", checked ? "1" : "0");
+                                } catch { }
+                            }}
                             className="sr-only"
                         />
                         <img
@@ -714,6 +743,42 @@ const ManualMarketingAIResult = () => {
             <TokenPopup
                 isOpen={showTokenModal}
                 onClose={() => setShowTokenModal(false)}
+            />
+
+            <Popup
+                isOpen={popupOpen}
+                onClose={onOut}
+                title="앞으로도 즉시 생성하시겠어요?"
+                subtitle={
+                    "즉시 생성은 AI가 추천한 옵션으로 이미지를 즉시 생성하며, 토큰이 한 개 차감됩니다."
+                }
+
+                renderButtons={
+                    <>
+                        <button
+                            type="button"
+                            className="flex items-center p-[24px] pb-[16px]"
+                            onClick={NoPopup}
+                        >
+                            <img
+                                src={noPopup ? checkOn : checkOff}
+                                alt=""
+                                className="pr-[8px]"
+                            />
+                            <span className="text-b1 text-text-default">
+                                다음에 묻지 않고 진행하기
+                            </span>
+                        </button>
+                        <TwinColumn
+                            topType={"fill"}
+                            topText={"즉시 생성하기"}
+                            // onTop={handlePopupConfirm}
+                            bottomType={"empty"}
+                            bottomText={"나가기"}
+                            onBottom={onOut}
+                        />
+                    </>
+                }
             />
 
             {/* {showRegenPopup && (

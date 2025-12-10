@@ -15,6 +15,10 @@ import ChannelOptionSheetWithImage from "../../Ads/components/BottomSheet/Channe
 import TitleSelectSheet from "../../Ads/components/BottomSheet/TitleSelectSheet";
 import AIStyleOptionSheet from "../../Ads/components/BottomSheet/AIStyleOptionSheet";
 // import useImageListStore from "../../../stores/imageList";
+import Popup from "../../../assets/components/PopupGroup";
+import { TwinColumn } from "../../../assets/components/ButtonGroup";
+import checkOn from "../../../assets/icons/Select/check_checked.svg"
+import checkOff from "../../../assets/icons/Select/check_unchecked.svg"
 
 // ───────── 코드 ↔ 라벨 매핑 ─────────
 const THEME_OPTIONS = ["매장 홍보", "상품 소개", "이벤트", "감사 인사"];
@@ -114,22 +118,44 @@ const toSheetChannelValue = (channel, subChannel) => {
   return "";
 };
 
-// (channel, subChannel) → 코드
-const channelToCode = (channel, subChannel, fallback) => {
-  if (channel === "카카오톡") return "1";
-  if (channel === "인스타그램") {
-    if (subChannel === "스토리") return "2";
-    if (subChannel === "게시물") return "3";
-  }
-  if (channel === "네이버밴드" || channel === "네이버 밴드") return "6";
-  return fallback || "";
-};
+
 
 const MarketingRegen = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const rawState = location.state || {};
   const data = rawState.data || rawState;
+
+
+  // 팝업창
+  const [popupOpen, setPopupOpen] = useState(false);
+  const onOut = () => {
+    setPopupOpen(false);
+  }
+  const [noPopup, setNoPopup] = useState(true); // 기본: 체크 ON
+  // const popupLocal = localStorage.getItem("popup");
+  const NoPopup = () => {
+    setNoPopup((prev) => !prev);
+  };
+
+  // 🔹 “다시 생성하기” 버튼 클릭 시 → 팝업만 열기
+  const handleRegenClick = () => {
+    setPopupOpen(true);
+  };
+
+  const handleRegenConfirm = () => {
+    handleNext();
+    setPopupOpen(false);
+  };
+
+  const popupSubtitle = (
+    <div className="space-y-1 text-b2">
+      <p className="text-text-danger text-b2">
+        * 이미지를 재생성할 경우 토큰이 차감됩니다.
+      </p>
+    </div>
+  );
+
 
   const {
     store_business_number,
@@ -145,7 +171,7 @@ const MarketingRegen = () => {
     road_name,
     district_name,
     register_tag,
-    custom_menu,    
+    custom_menu,
     ad_text,
     ad_text_override,
   } = data || {};
@@ -436,15 +462,15 @@ const MarketingRegen = () => {
             label="이미지 스타일"
             value={STYLE_LABEL[String(style)] || ""}
             placeholder="스타일 선택"
-            onClick={() => setActiveSheet("style")} 
+            onClick={() => setActiveSheet("style")}
           />
         </div>
       </div>
 
       {/* 하단 버튼 */}
       <div className="fixed bottom-0 left-0 right-0 bg-surface-default">
-        <SingleButton type="fill" disabled={!canGoNext} onClick={handleNext}>
-          이미지 재생성하기
+        <SingleButton type="fill" disabled={!canGoNext} onClick={handleRegenClick}>
+          이미지 생성하기
         </SingleButton>
       </div>
 
@@ -507,6 +533,39 @@ const MarketingRegen = () => {
           // if (aiThumbnail) setAiThumbnail(aiThumbnail);
           closeSheet();
         }}
+      />
+
+      <Popup
+        isOpen={popupOpen}
+        onClose={onOut}
+        title={"다시 생성하기"}        // ✅ 동적 타이틀
+        subtitle={popupSubtitle}  // ✅ 동적 서브텍스트
+        renderButtons={
+          <>
+            <button
+              type="button"
+              className="flex items-center p-[24px] pb-[16px]"
+              onClick={NoPopup}
+            >
+              <img
+                src={noPopup ? checkOn : checkOff}
+                alt=""
+                className="pr-[8px]"
+              />
+              <span className="text-b1 text-text-default">
+                다시 보지 않기
+              </span>
+            </button>
+            <TwinColumn
+              topType={"fill"}
+              topText={"다시 생성하기"}   // ✅ 버튼 텍스트도 분기
+              onTop={handleRegenConfirm}   // ✅ 위에서 만든 함수 사용
+              bottomType={"empty"}
+              bottomText={"취소"}
+              onBottom={onOut}
+            />
+          </>
+        }
       />
     </div>
   );

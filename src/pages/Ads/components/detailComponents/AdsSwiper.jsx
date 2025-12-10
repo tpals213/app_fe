@@ -9,7 +9,7 @@ import { toCanvas } from "html-to-image";
 import Save from "../../../../assets/icons/System/download_inversed.svg"
 import Saved from "../../../../assets/icons/System/download_inversed.svg"
 import { useToast } from "../../../../hooks/useToast";
-
+import { useAddAIGeneratedWatermark  } from "../../../../hooks/useAddAIGeneratedWatermark"
 
 // title, useOption 값에 따라 폴더명을 변환하는 매핑 객체
 const titleMap = {
@@ -75,6 +75,8 @@ const AdsSwiper = ({
   const templateBoxRef = useRef(null);
   const [templateBoxSize, setTemplateBoxSize] = useState(null);
 
+  const addWatermark = useAddAIGeneratedWatermark();
+
   useEffect(() => {
     if (!templateBoxRef.current) return;
     const rect = templateBoxRef.current.getBoundingClientRect();
@@ -125,7 +127,7 @@ const AdsSwiper = ({
     setActiveIndex(real);
   }, [templates, handleImageClick]); // templates 로드 완료 시 1회 보정
 
-  
+
   // 특정 템플릿 ID를 캡처해서 dataURL(JPEG) 반환
   const captureTemplateToDataUrl = useCallback(async (id) => {
     let dataUrl = null;
@@ -324,6 +326,7 @@ const AdsSwiper = ({
   }
 
 
+
   const onSave = async (id) => {
     const index = id;
 
@@ -352,6 +355,7 @@ const AdsSwiper = ({
         // ✅ 원본도 템플릿과 동일하게: Base64로 네이티브에 전달
         const imageUrl = imageTemplateList[0];
         const base64 = await imageUrlToBase64(imageUrl);
+        const watermarkedBase64 = await addWatermark(base64);
         const filename = `original_image_${Date.now()}.png`;
         if (window.ReactNativeWebView?.postMessage) {
           // 네이티브에서 MediaStore에 저장
@@ -360,18 +364,18 @@ const AdsSwiper = ({
             window.ReactNativeWebView.postMessage(
               JSON.stringify({
                 type: "DOWNLOAD_IMAGE",
-                payload: { dataUrl: base64, filename },
+                payload: { dataUrl: watermarkedBase64, filename },
               })
             );
           } catch {
             alert("이미지 저장 실패")
             // 구 시그니처(파라미터 1개) 호환
-            window.Android.saveCapturedImageBase64(base64);
+            window.Android.saveCapturedImageBase64(watermarkedBase64);
           }
         } else {
           // 브라우저 환경 폴백: 다운로드
           const a = document.createElement("a");
-          a.href = base64;
+          a.href = watermarkedBase64;
           a.download = filename;
           document.body.appendChild(a);
           a.click();
@@ -437,18 +441,19 @@ const AdsSwiper = ({
           });
           dataUrl = canvas.toDataURL("image/jpeg", 0.9);
         }
+        const watermarkedDataUrl = await addWatermark(dataUrl);
 
         // 🔸 2) RN(WebView)로 전송 또는 브라우저 저장 (기존 그대로)
         if (window.ReactNativeWebView?.postMessage) {
           window.ReactNativeWebView.postMessage(
             JSON.stringify({
               type: "DOWNLOAD_IMAGE",
-              payload: { dataUrl, filename },
+              payload: { watermarkedDataUrl, filename },
             })
           );
         } else {
           const a = document.createElement("a");
-          a.href = dataUrl;
+          a.href = watermarkedDataUrl;
           a.download = filename;
           document.body.appendChild(a);
           a.click();
@@ -661,11 +666,6 @@ const AdsSwiper = ({
                   <img src={Save} alt="save" />
                 )}
               </div>
-            </div>
-            <div className="absolute bottom-[12px] right-[24px] z-10 pointer-events-none">
-              <span className="font-normal text-[12px] text-white">
-                AI Generated
-              </span>
             </div>
           </div>
         </SwiperSlide>

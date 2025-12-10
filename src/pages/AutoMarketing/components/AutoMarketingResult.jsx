@@ -21,6 +21,8 @@ import { useToastOffset } from "../../../hooks/useToastOffset";
 import checkOn from "../../../assets/icons/Select/check_checked.svg"
 import checkOff from "../../../assets/icons/Select/check_unchecked.svg"
 import TokenPopup from "../../Ads/components/detailComponents/TokenPopup";
+import Popup from "../../../assets/components/PopupGroup";
+import { TwinColumn } from "../../../assets/components/ButtonGroup";
 
 const titleOptions = {
     1: "매장 홍보",
@@ -100,6 +102,8 @@ const AutoMarketingResult = () => {
     });
     const [showTokenModal, setShowTokenModal] = useState(false);
 
+    
+
     // 1) 상하단 고정 훅
     const {
         headerRef,
@@ -153,7 +157,16 @@ const AutoMarketingResult = () => {
 
 
     // 체크박스
-    const [regenWithSameOption, setRegenWithSameOption] = useState(true);
+    const [regenWithSameOption, setRegenWithSameOption] = useState(() => {
+        // 최초 진입 시 localStorage 값 사용 (없으면 false)
+        try {
+            const v = localStorage.getItem("regenWithSameOption");
+            return v === "1";
+        } catch {
+            return true;
+        }
+    });
+
 
 
     const handleEdit = () => {
@@ -238,18 +251,58 @@ const AutoMarketingResult = () => {
         });
     };
 
+    // 팝업창
+    const [popupOpen, setPopupOpen] = useState(false);
+    const onOut = () => {
+        setPopupOpen(false);
+    }
+    const [noPopup, setNoPopup] = useState(true); // 기본: 체크 ON
+    // const popupLocal = localStorage.getItem("popup");
+    const NoPopup = () => {
+        setNoPopup((prev) => !prev);
+    };
+
     // 🔹 “다시 생성하기” 버튼 클릭 시 → 팝업만 열기
     const handleRegenClick = () => {
         if (tokenAll <= 0) {
             setShowTokenModal(true);
             return;
         }
+
+        // ✅ 옵션 그대로 다시 생성 체크 O → 팝업 열기
+        if (regenWithSameOption) {
+            setPopupOpen(true);
+            return;
+        }
+
+        // ✅ 체크 X → 바로 기존 edit 페이지로 이동
+        handleEdit();
+    };
+
+
+    const handleRegenConfirm = () => {
         if (regenWithSameOption) {
             reGenerate();
         } else {
             handleEdit();
         }
+        setPopupOpen(false);
     };
+
+
+    const popupSubtitle = (
+        <div className="space-y-1 text-b2">
+            <p>이전 옵션 그대로 생성하시겠습니까? 옵션을 변경할 수 있어요.</p>
+            <p className="text-text-danger text-b2">
+                * 이미지를 재생성할 경우 토큰이 차감됩니다.
+            </p>
+        </div>
+    );
+
+
+
+
+
 
 
     // 업로드
@@ -559,9 +612,16 @@ const AutoMarketingResult = () => {
                         <input
                             type="checkbox"
                             checked={regenWithSameOption}
-                            onChange={(e) => setRegenWithSameOption(e.target.checked)}
+                            onChange={(e) => {
+                                const checked = e.target.checked;
+                                setRegenWithSameOption(checked);
+                                try {
+                                    localStorage.setItem("regenWithSameOption", checked ? "1" : "0");
+                                } catch { }
+                            }}
                             className="sr-only"
                         />
+
                         <img
                             src={regenWithSameOption ? checkOn : checkOff}
                             alt={regenWithSameOption ? "옵션 그대로 다시 생성: 켜짐" : "옵션 그대로 다시 생성: 꺼짐"}
@@ -586,6 +646,39 @@ const AutoMarketingResult = () => {
                 isOpen={showTokenModal}
                 onClose={() => setShowTokenModal(false)}
             />
+            <Popup
+                isOpen={popupOpen}
+                onClose={onOut}
+                title={"다시 생성하기"}        // ✅ 동적 타이틀
+                subtitle={popupSubtitle}  // ✅ 동적 서브텍스트
+                renderButtons={
+                    <>
+                        <button
+                            type="button"
+                            className="flex items-center p-[24px] pb-[16px]"
+                            onClick={NoPopup}
+                        >
+                            <img
+                                src={noPopup ? checkOn : checkOff}
+                                alt=""
+                                className="pr-[8px]"
+                            />
+                            <span className="text-b1 text-text-default">
+                                다시 보지 않기
+                            </span>
+                        </button>
+                        <TwinColumn
+                            topType={"fill"}
+                            topText={"다시 생성하기"}   // ✅ 버튼 텍스트도 분기
+                            onTop={handleRegenConfirm}   // ✅ 위에서 만든 함수 사용
+                            bottomType={"empty"}
+                            bottomText={"취소"}
+                            onBottom={onOut}
+                        />
+                    </>
+                }
+            />
+
         </div >
     );
 };
