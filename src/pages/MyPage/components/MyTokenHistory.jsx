@@ -267,7 +267,7 @@ const MyTokenHistory = ({ events }) => {
                 {/* 보유 토큰 수 */}
                 <div className="flex items-center justify-between bg-surface-light-primary px-4 py-3">
                     <div className="flex items-center gap-2 ">
-                        <img src={coin} />
+                        <img src={coin} alt="coin" />
                         <span className="text-text-inverse text-t4">
                             {currentMonthKey
                                 ? `${formatMonthTextLabel(

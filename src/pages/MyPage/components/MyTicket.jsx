@@ -59,8 +59,6 @@ const MyTicket = () => {
 
     const { showToast } = useToast();
     const { session, isAuthed, loading, error } = useAuth();
-    const debugSeqRef = useRef(0);
-
 
     // 서버로 보낼 마지막 결제 payload
     const lastPurchasePayloadRef = useRef(null);
@@ -71,32 +69,6 @@ const MyTicket = () => {
     const toggleSortOrder = () => {
         setSortOrder((prev) => (prev === "desc" ? "asc" : "desc"));
     };
-
-    // ===== RN → Web 모든 메시지 디버깅용 (임시) =====
-    useEffect(() => {
-        const off = addAppMessageListener((msg) => {
-            // 순번 찍기
-            debugSeqRef.current += 1;
-            const no = debugSeqRef.current;
-
-            // 보기 쉽게 문자열로 변환
-            let pretty = "";
-            try {
-                pretty = JSON.stringify(msg, null, 2);
-            } catch (e) {
-                pretty = String(msg);
-            }
-
-            // 너무 길면 alert 폭주하니까 앞부분만 잘라서 표시
-            const short = pretty.length > 700 ? pretty.slice(0, 700) + "\n...(truncated)" : pretty;
-
-            // 필요할 때만 주석 풀어서 사용
-            alert(`[IAP_DEBUG #${no}]\n${short}`);
-        });
-
-        return () => off?.();
-    }, []);
-
 
     // ===== 웹뷰 쪽에 "IAP 준비됨" 알림 =====
     useEffect(() => {
@@ -212,52 +184,78 @@ const MyTicket = () => {
             }
 
             const p = msg.payload ?? msg;
+            const base = lastPurchasePayloadRef.current;
 
-            if (!p.success) {
-                // 1) 사용자가 결제창에서 취소한 경우: cancelled === true
-                if (p.cancelled) {
-                    console.log("[IAP] user cancelled purchase", p);
-                    // 결제 진행 상태만 해제, 토스트는 띄우지 않음
-                    setIsPurchasing(false);
-                    lastPurchasePayloadRef.current = null;
-                    return;
-                }
-
-                // 2) 그 외 진짜 에러인 경우에만 실패 토스트
-                showToast("결제에 실패했습니다", {
-                    placement: "bottom",
-                    bottomOffset: "8px",
-                });
+            // 0) 사용자 결제창 취소 → BE 전송 X
+            if (!p.success && (p.cancelled || p.error_code === "E_USER_CANCELLED")) {
                 setIsPurchasing(false);
                 lastPurchasePayloadRef.current = null;
                 return;
             }
 
-            const base = lastPurchasePayloadRef.current;
+            // 공통적으로 필요한 컨텍스트가 없으면 실패 처리
             if (!base) {
-                console.error("구매 컨텍스트가 없습니다.");
-                showToast("결제에 실패했습니다", { placement: "bottom", bottomOffset: "8px" });
+                showToast("결제에 실패했습니다", {
+                    placement: "bottom",
+                    bottomOffset: "8px",
+                });
                 setIsPurchasing(false);
                 return;
             }
 
-            const body = {
+            // 성공/실패 공통으로 묶을 필드
+            const commonBody = {
                 ...base,
                 platform: p.platform || "android",
                 product_id: p.product_id || base.product_id,
-                purchase_token: p.purchase_token,
+                purchase_token: p.purchase_token || null,
                 transaction_id: p.transaction_id || null,
             };
 
+            // 1) 결제 실패(취소 아님) → type = "fail" 로 BE에 로그 남기기
+            if (!p.success) {
+                const failBody = {
+                    ...commonBody,
+                    type: "fail",
+                };
+
+                try {
+                    await axios.post(`${API}/token/purchase`, failBody, {
+                        headers: { "Content-Type": "application/json" },
+                    });
+                    console.log("[IAP] fail logged to server", failBody);
+                } catch (err) {
+                    console.error("결제 실패 로그 전송 오류:", err);
+                } finally {
+                    showToast("결제에 실패했습니다", {
+                        placement: "bottom",
+                        bottomOffset: "8px",
+                    });
+                    setIsPurchasing(false);
+                    lastPurchasePayloadRef.current = null;
+                }
+                return;
+            }
+
+            // 2) 결제 성공 → 기존처럼 type = "one_time" 그대로 사용
+            const successBody = {
+                ...commonBody,
+                type: base.type ?? "one_time", // 안전하게 기본값 one_time
+            };
+
             try {
-                const res = await axios.post(`${API}/token/purchase`, body, {
+                const res = await axios.post(`${API}/token/purchase`, successBody, {
                     headers: { "Content-Type": "application/json" },
                 });
+                console.log("[IAP] success body", successBody);
 
                 if (res.data?.success) {
                     await fetchPaymentList();
                     setActiveTab("history");
-                    showToast("결제를 완료했습니다", { placement: "bottom", bottomOffset: "8px" });
+                    showToast("결제를 완료했습니다", {
+                        placement: "bottom",
+                        bottomOffset: "8px",
+                    });
                     await fetchPaymentList();
                 } else {
                     alert(
@@ -267,7 +265,10 @@ const MyTicket = () => {
                 }
             } catch (err) {
                 console.error("결제 서버 오류:", err);
-                showToast("결제에 실패했습니다", { placement: "bottom", bottomOffset: "8px" });
+                alert(
+                        "결제 서버 오류: " +
+                        (err || "알 수 없는 오류입니다.")
+                    );
             } finally {
                 setIsPurchasing(false);
                 lastPurchasePayloadRef.current = null;
@@ -276,6 +277,7 @@ const MyTicket = () => {
 
         return () => off?.();
     }, [showToast]);
+
 
     // ===== 결제 버튼 클릭 =====
     // ===== 요금제 선택 시 바로 결제 =====
