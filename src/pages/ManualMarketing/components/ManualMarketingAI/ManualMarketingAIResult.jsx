@@ -118,7 +118,7 @@ const ManualMarketingAIResult = () => {
         setPopupOpen(false);
     }
     const [noPopup, setNoPopup] = useState(true); // 기본: 체크 ON
-    const popupLocal = localStorage.getItem("popup");
+    // const popupLocal = localStorage.getItem("popup");
     const NoPopup = () => {
         setNoPopup((prev) => !prev);
     };
@@ -264,6 +264,11 @@ const ManualMarketingAIResult = () => {
 
     // 🔹 옵션 편집 페이지로 이동 (AutoMarketingResult의 handleEdit 패턴)
     const handleEdit = () => {
+        if (tokenAll <= 0) {
+            setShowTokenModal(true);
+            return;
+        }
+
         navigate(`/auto/marketing/regen`, {
             state: {
                 data: {

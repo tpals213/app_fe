@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { SingleButton } from "../../../../assets/components/ButtonGroup";
+import { SingleButton, TwinColumn } from "../../../../assets/components/ButtonGroup";
 import {
   SelectCard,
   SelectCardWithSub,
@@ -12,6 +12,9 @@ import { HeaderIconLActionR } from "../../../../assets/components/HeaderGroup";
 import { Chip } from "../../../../assets/components/Chip";
 import arrowleft from "../../../../assets/icons/Arrow/left.svg";
 import { useToast } from "../../../../hooks/useToast";
+import Popup from "../../../../assets/components/PopupGroup";
+import checkOn from "../../../../assets/icons/Select/check_checked.svg"
+import checkOff from "../../../../assets/icons/Select/check_unchecked.svg"
 // import bgPrompts from "../ManualMarketingCamera/components/detailComponents/bgPrompts";
 
 const ageMap = { "1": "10대", "2": "20대", "3": "30대", "4": "40대", "5": "50대", "6": "60대 이상" };
@@ -52,6 +55,25 @@ export default function Step3({
 
   const openSheet = (type) => setActiveSheet(type);
   const closeSheet = () => setActiveSheet(null);
+
+  // 팝업창
+  const [popupOpen, setPopupOpen] = useState(false);
+  const onOut = () => {
+    setPopupOpen(false);
+  }
+  const [noPopup, setNoPopup] = useState(true); // 기본: 체크 ON
+  // const popupLocal = localStorage.getItem("popup");
+  const NoPopup = () => {
+    setNoPopup((prev) => !prev);
+  };
+
+  const popupSubtitle = (
+    <div className="space-y-1 text-b2">
+      <p className="text-text-danger text-b2">
+        * 이미지를 재생성할 경우 토큰이 차감됩니다.
+      </p>
+    </div>
+  );
 
   // AI 선택값으로 기본값 설정
   const isAiApplied =
@@ -98,6 +120,12 @@ export default function Step3({
   const handleNext = () => {
     if (!canGoNext) return;
     onSubmit && onSubmit(); // Gallery에서 navigate 처리
+    setPopupOpen(false);
+  };
+
+  const handleRegenClick  = () => {
+    if (!canGoNext) return;
+    setPopupOpen(true);
   };
 
 
@@ -216,7 +244,7 @@ export default function Step3({
         <SingleButton
           type="fill"
           disabled={!canGoNext}
-          onClick={handleNext}
+          onClick={handleRegenClick}
         >
           이미지 생성하기
         </SingleButton>
@@ -273,6 +301,40 @@ export default function Step3({
           setField("filter", filter);
         }}
         image={imagePreview}
+      />
+
+      
+      <Popup
+        isOpen={popupOpen}
+        onClose={onOut}
+        title={"다시 생성하기"}        // ✅ 동적 타이틀
+        subtitle={popupSubtitle}  // ✅ 동적 서브텍스트
+        renderButtons={
+          <>
+            <button
+              type="button"
+              className="flex items-center p-[24px] pb-[16px]"
+              onClick={NoPopup}
+            >
+              <img
+                src={noPopup ? checkOn : checkOff}
+                alt=""
+                className="pr-[8px]"
+              />
+              <span className="text-b1 text-text-default">
+                다시 보지 않기
+              </span>
+            </button>
+            <TwinColumn
+              topType={"fill"}
+              topText={"다시 생성하기"}
+              onTop={handleNext}
+              bottomType={"empty"}
+              bottomText={"취소"}
+              onBottom={onOut}
+            />
+          </>
+        }
       />
     </div>
   );
