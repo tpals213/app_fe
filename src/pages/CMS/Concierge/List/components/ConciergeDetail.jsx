@@ -73,7 +73,6 @@ const ConciergeDetail = () => {
                 );
                 setDetail(data);
                 setServerImages(data.images || []);
-                console.log(data)
             } catch (err) {
                 console.error("[admin/concierge/detail] error:", err);
                 setError(
@@ -185,9 +184,9 @@ const ConciergeDetail = () => {
                 ? `${base}/concierge/approve/${id}` // 최초 승인
                 : `${base}/concierge/update/${id}`; // 이후 수정
 
-            await axios.post(url, formData, {
-                headers: { "Content-Type": "multipart/form-data" },
-            });
+            // await axios.post(url, formData, {
+            //     headers: { "Content-Type": "multipart/form-data" },
+            // });
 
             alert(
                 isApprovedStatus
@@ -301,24 +300,43 @@ const ConciergeDetail = () => {
 
     // 🔹 업종 3가지 선택 여부
     const isCategorySelected = (cat, placeholderLabel) => {
-        if (!cat) return false;
+        if (cat == null) return false; // null / undefined
+
+        // 숫자 타입인 경우
+        if (typeof cat === "number") {
+            // 0 은 선택 안 된 것으로 간주
+            if (cat === 0) return false;
+            return true;
+        }
 
         // 문자열로 직접 관리하는 경우
         if (typeof cat === "string") {
-            // 값이 비었거나 플레이스홀더면 선택 안 된 것으로 처리
-            if (!cat.trim()) return false;
-            if (cat === placeholderLabel) return false;
+            const v = cat.trim();
+            // 값이 비었거나, 0 이거나, 플레이스홀더면 선택 안 된 것으로 처리
+            if (!v) return false;
+            if (v === "0") return false;
+            if (v === placeholderLabel) return false;
             return true;
         }
 
         // 객체 형태인 경우 (value / label 기반)
         if (typeof cat === "object") {
-            if (cat.value === "" || cat.value == null) return false;
-            if (cat.label === placeholderLabel || cat.name === placeholderLabel) return false;
+            const value = cat.value;
+            const label = cat.label ?? cat.name;
+
+            // value 가 비었거나 0 이면 X
+            if (value === "" || value == null) return false;
+            if (value === 0 || value === "0") return false;
+
+            // label 이 플레이스홀더면 X
+            if (label === placeholderLabel) return false;
         }
 
         return true;
     };
+
+    // 🔹 업종 3가지 선택 여부 (플
+
 
     // 🔹 업종 3가지 선택 여부 (플레이스홀더 제외)
     const hasAllCategoriesSelected =
@@ -418,6 +436,19 @@ const ConciergeDetail = () => {
                                             </div>
                                             <div className="flex-1 h-9 flex items-center px-3 bg-white text-sm text-black">
                                                 {applyDate}
+                                            </div>
+                                        </div>
+                                        <div className="w-1/2" />
+                                    </div>
+
+                                    {/* 3행: 신청 일시 (좌측만 사용, 우측은 비워둠) */}
+                                    <div className="flex w-full py-2">
+                                        <div className="flex w-1/2">
+                                            <div className="w-32 h-9 flex items-center px-3 bg-[#F9FAFB] text-xs text-[#8B8B8B]">
+                                                업로드 일정
+                                            </div>
+                                            <div className="flex-1 h-9 flex items-center px-3 bg-white text-sm text-black">
+                                                {detail.weekday} / {detail.sendtime}
                                             </div>
                                         </div>
                                         <div className="w-1/2" />
@@ -553,6 +584,79 @@ const ConciergeDetail = () => {
                                                     />
                                                 </div>
                                             </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+
+                    {/* SNS 정보 */}
+                    <h2 className="text-sm font-semibold text-neutral-900 mb-3">
+                        SNS 정보
+                    </h2>
+
+                    <div className="bg-white  shadow-sm border border-neutral-100 p-6 space-y-8">
+                        <section>
+                            <div className="border border-neutral-200  bg-neutral-50/60 px-5 py-4 text-sm">
+                                <div className="divide-y divide-neutral-100">
+                                    {/* 1행: 회원 상태 / 승인 상태 */}
+                                    <div className="flex w-full py-2">
+                                        {/* 좌측: 회원 상태 */}
+                                        <div className="flex w-1/2">
+                                            <div className="w-32 h-9 flex items-center px-3 bg-[#F9FAFB] text-xs text-[#8B8B8B]">
+                                                블로그
+                                            </div>
+                                            <div className="flex-1 h-9 flex items-center px-3 bg-white text-sm text-black">
+                                                {detail.blog}
+                                            </div>
+                                        </div>
+                                        {/* 우측: 승인 상태 */}
+                                        <div className="flex w-1/2">
+                                            <div className="w-32 h-9 flex items-center px-3 bg-[#F9FAFB] text-xs text-[#8B8B8B]">
+                                                인스타그램
+                                            </div>
+                                            <div className="flex-1 h-9 flex items-center px-3 bg-white text-sm text-black">
+                                                {detail.instagram}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* 4행: 메모 (전체 사용) */}
+                                    <div className="flex w-full py-2 items-center">
+                                        <div className="w-32 h-9 flex items-center px-3 bg-[#F9FAFB] text-xs text-[#8B8B8B]">
+                                            추천 상품
+                                        </div>
+                                        <div className="flex-1 h-9 flex items-center bg-white rounded-md">
+                                            {detail.reco_product}
+                                        </div>
+                                    </div>
+
+                                    <div className="flex w-full py-2 items-center">
+                                        <div className="w-32 h-9 flex items-center px-3 bg-[#F9FAFB] text-xs text-[#8B8B8B]">
+                                            추천 이유
+                                        </div>
+                                        <div className="flex-1 h-9 flex items-center bg-white rounded-md">
+                                            {detail.reco_reason}
+                                        </div>
+                                    </div>
+
+                                    <div className="flex w-full py-2 items-center">
+                                        <div className="w-32 h-9 flex items-center px-3 bg-[#F9FAFB] text-xs text-[#8B8B8B]">
+                                            기대 효과
+                                        </div>
+                                        <div className="flex-1 h-9 flex items-center bg-white rounded-md">
+                                            {detail.expect_effect}
+                                        </div>
+                                    </div>
+
+                                    <div className="flex w-full py-2 items-center">
+                                        <div className="w-32 h-9 flex items-center px-3 bg-[#F9FAFB] text-xs text-[#8B8B8B]">
+                                            추가 제안
+                                        </div>
+                                        <div className="flex-1 h-9 flex items-center bg-white rounded-md">
+                                            {detail.additional_suggest}
                                         </div>
                                     </div>
 

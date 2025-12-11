@@ -185,13 +185,19 @@ const ConciergeExcelUploadModal = ({
         };
 
         return {
-            name: pick(["점주이름"]),
+            name: pick(["점주이름", "이름"]),
             phone: pick(["휴대폰 번호", "휴대폰번호", "전화번호", "연락처", "phone"]),
             storeName: pick(["가게명", "가게 이름"]),
             roadName: pick(["도로명 주소", "주소", "road_name"]),
             menu1: pick(["주요 메뉴 1", "메뉴1", "대표메뉴1"]),
             menu2: pick(["주요 메뉴 2", "메뉴2", "대표메뉴2"]),
             menu3: pick(["주요 메뉴 3", "메뉴3", "대표메뉴3"]),
+            blog: pick(["블로그"]),
+            instagram : pick(["인스타"]),
+            recoProduct : pick(["추천 상품 1"]),
+            recoReason : pick(["추천이유 1"]),
+            expectEffect : pick(["기대효과 1"]),
+            additionalSuggest : pick(["추가제안 1"])
         };
     };
 
@@ -329,6 +335,12 @@ const ConciergeExcelUploadModal = ({
                     menu_1: mapped.menu1 ?? "",
                     menu_2: mapped.menu2 ?? "",
                     menu_3: mapped.menu3 ?? "",
+                    blog : mapped.blog ?? "",
+                    instagram : mapped.instagram ?? "",
+                    reco_product : mapped.recoProduct ?? "",
+                    reco_reason : mapped.recoReason ?? "",
+                    expect_effect : mapped.expectEffect ?? "",
+                    additional_suggest : mapped.additionalSuggest ?? "",
                 });
             });
         });
@@ -618,6 +630,12 @@ const ConciergeExcelUploadModal = ({
                                                 <th className="px-3 py-2 text-left">주요 메뉴 1</th>
                                                 <th className="px-3 py-2 text-left">주요 메뉴 2</th>
                                                 <th className="px-3 py-2 text-left">주요 메뉴 3</th>
+                                                <th className="px-3 py-2 text-left">블로그</th>
+                                                <th className="px-3 py-2 text-left">인스타</th>
+                                                <th className="px-3 py-2 text-left">추천 상품 1</th>
+                                                <th className="px-3 py-2 text-left">추천이유 1</th>
+                                                <th className="px-3 py-2 text-left">기대효과 1</th>
+                                                <th className="px-3 py-2 text-left">추가제안 1</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -654,6 +672,12 @@ const ConciergeExcelUploadModal = ({
                                                             <td className="px-3 py-2">{row.menu1}</td>
                                                             <td className="px-3 py-2">{row.menu2}</td>
                                                             <td className="px-3 py-2">{row.menu3}</td>
+                                                            <td className="px-3 py-2">{row.blog}</td>
+                                                            <td className="px-3 py-2">{row.instagram}</td>
+                                                            <td className="px-3 py-2">{row.recoProduct}</td>
+                                                            <td className="px-3 py-2">{row.recoReason}</td>
+                                                            <td className="px-3 py-2">{row.expectEffect}</td>
+                                                            <td className="px-3 py-2">{row.additionalSuggest}</td>
                                                         </tr>
                                                     );
                                                 })

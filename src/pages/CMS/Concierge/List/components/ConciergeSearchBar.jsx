@@ -30,7 +30,7 @@ const ConciergeSearchBar = ({ title, onSearch, fetchList }) => {
 
     const handleFilesSelected = (files) => {
         // TODO: 업로드 로직
-        console.log("선택된 파일들:", files);
+
     };
 
     // 신청일 범위를 KST ISO로 변환해서 가져오기
@@ -74,10 +74,7 @@ const ConciergeSearchBar = ({ title, onSearch, fetchList }) => {
         // rows: [{ mapped: {...}}, ...]
 
         const payload = { rows }; // 🔹 그대로 감싸서 보내기
-
-        console.log("payload", payload);
-
-        const { data } = await axios.post(
+        await axios.post(
             `${process.env.REACT_APP_FASTAPI_ADS_URL}/concierge/submit/excel`,
             payload
         );

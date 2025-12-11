@@ -12,6 +12,8 @@ const ConciergeList = () => {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const [selectedIds, setSelectedIds] = useState([]); // 체크박스 선택용
+    const [currentPage, setCurrentPage] = useState(1);
+    const PAGE_SIZE = 20;
 
     const navigate = useNavigate();
     const lastFiltersRef = useRef({});
@@ -33,6 +35,7 @@ const ConciergeList = () => {
             );
 
             setItems(data.items || []);
+            setCurrentPage(1);
         } catch (err) {
             console.error("[admin/concierge/list] error:", err);
             setError(
@@ -81,7 +84,7 @@ const ConciergeList = () => {
         }
     };
 
-    // 삭제
+
     // 삭제
     const handleDeleteSelected = async () => {
         if (selectedIds.length === 0) {
@@ -117,6 +120,8 @@ const ConciergeList = () => {
     };
 
 
+    // 페이징 처리
+
     const renderStatusBadge = (v) => {
         const base = "inline-flex items-center px-2 py-1 rounded-full text-xs";
         if (v === "APPROVED")
@@ -125,6 +130,29 @@ const ConciergeList = () => {
             return <span className={`${base} bg-red-50 text-red-700`}>반려</span>;
         return <span className={`${base} bg-amber-50 text-amber-700`}>대기</span>;
     };
+
+    const totalPages = useMemo(
+        () => Math.max(1, Math.ceil((items?.length || 0) / PAGE_SIZE)),
+        [items, PAGE_SIZE]
+    );
+
+    const pagedItems = useMemo(() => {
+        const start = (currentPage - 1) * PAGE_SIZE;
+        return items.slice(start, start + PAGE_SIZE);
+    }, [items, currentPage, PAGE_SIZE]);
+
+    const PAGE_BLOCK = 10; // 1~10, 11~20 이런 단위
+
+    const blockStart = useMemo(
+        () => Math.floor((currentPage - 1) / PAGE_BLOCK) * PAGE_BLOCK + 1,
+        [currentPage]
+    );
+
+    const blockEnd = useMemo(
+        () => Math.min(blockStart + PAGE_BLOCK - 1, totalPages),
+        [blockStart, totalPages]
+    );
+
 
 
     const columns = useMemo(
@@ -232,7 +260,7 @@ const ConciergeList = () => {
                     <div className="flex-1 min-w-0 bg-neutral-50/70">
                         <main className="pt-6 flex flex-col p-4  w-full">
                             {/* 검색 폼 영역 */}
-                            <ConciergeSearchBar title = "컨시어지 목록" onSearch={handleSearchFilters} fetchList={fetchList} />
+                            <ConciergeSearchBar title="컨시어지 목록" onSearch={handleSearchFilters} fetchList={fetchList} />
 
 
                             <section className="px-4 py-3 w-full overflow-x-hidden flex justify-between items-center">
@@ -242,7 +270,7 @@ const ConciergeList = () => {
                                 <div className="flex gap-2">
                                     <button
                                         type="button"
-                                        onClick={handleDeleteSelected }
+                                        onClick={handleDeleteSelected}
                                         className="px-3 py-2 rounded-lg bg-emerald-600 text-white text-xs font-medium hover:bg-emerald-700"
                                     >
                                         선택 삭제
@@ -268,18 +296,76 @@ const ConciergeList = () => {
                                         조회된 컨시어지 신청이 없습니다.
                                     </div>
                                 ) : (
-                                    <SortableTable
-                                        data={items}
-                                        columns={columns}
-                                        rowKey="id"
-                                        tableClassName="min-w-full text-sm border-t border-neutral-200"
-                                        headClassName="bg-neutral-50"
-                                        bodyClassName="divide-y divide-neutral-100"
-                                        bodyCellClassName="whitespace-nowrap" // 이미 기본값이지만 명시해둬도 OK
-                                        // striped
-                                        onRowClick={(row) => navigate(`/concierge/${row.id}`)}
-                                    />
+                                    <>
+                                        <SortableTable
+                                            data={pagedItems}
+                                            columns={columns}
+                                            rowKey="id"
+                                            tableClassName="min-w-full text-sm border-t border-neutral-200"
+                                            headClassName="bg-neutral-50"
+                                            bodyClassName="divide-y divide-neutral-100"
+                                            bodyCellClassName="whitespace-nowrap"
+                                            onRowClick={(row) => navigate(`/concierge/${row.id}`)}
+                                        />
+                                        {/* 페이징 영역 */}
+                                        {totalPages > 1 && (
+                                            <div className="mt-4 flex justify-center items-center gap-2 text-xs text-neutral-700">
+
+                                                {/* 🔹 블록 단위 이전: 1, 11, 21 ... 로 점프 */}
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        setCurrentPage((prev) =>
+                                                            Math.max(1, blockStart - PAGE_BLOCK) // 예: 11블록 → 1페이지, 21블록 → 11페이지
+                                                        )
+                                                    }
+                                                    disabled={blockStart === 1}
+                                                    className="px-2 py-1 border rounded disabled:opacity-40"
+                                                >
+                                                    이전
+                                                </button>
+
+                                                {/* 🔹 현재 블록의 페이지 번호들 (1 2 3 ... 10 / 11 12 ... 20 이런 식) */}
+                                                <div className="flex items-center gap-1">
+                                                    {Array.from({ length: blockEnd - blockStart + 1 }).map((_, idx) => {
+                                                        const page = blockStart + idx;
+                                                        return (
+                                                            <button
+                                                                key={page}
+                                                                type="button"
+                                                                onClick={() => setCurrentPage(page)}
+                                                                className={
+                                                                    "min-w-[28px] px-2 py-1 border rounded text-xs " +
+                                                                    (page === currentPage
+                                                                        ? "bg-neutral-900 text-white"
+                                                                        : "bg-white text-neutral-800 hover:bg-neutral-100")
+                                                                }
+                                                            >
+                                                                {page}
+                                                            </button>
+                                                        );
+                                                    })}
+                                                </div>
+
+                                                {/* 🔹 블록 단위 다음: 11, 21, 31 ... 로 점프 */}
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        setCurrentPage((prev) =>
+                                                            Math.min(totalPages, blockStart + PAGE_BLOCK) // 예: 1블록 → 11페이지, 11블록 → 21페이지
+                                                        )
+                                                    }
+                                                    disabled={blockEnd === totalPages}
+                                                    className="px-2 py-1 border rounded disabled:opacity-40"
+                                                >
+                                                    다음
+                                                </button>
+                                            </div>
+                                        )}
+
+                                    </>
                                 )}
+
                             </section>
 
                         </main>
