@@ -223,6 +223,23 @@ const AdsReserveCreate = () => {
       straight: straightKey,
     };
 
+    // start_date 기준으로 이동할 탭 결정
+    //   - 오늘 또는 과거 → running(예약 실행 중)
+    //   - 내일 이후     → waiting(예약 대기 중)
+    const today = new Date();
+    const startOfToday = new Date(
+      today.getFullYear(),
+      today.getMonth(),
+      today.getDate()
+    );
+
+    const startDateOnly = start
+      ? new Date(start.getFullYear(), start.getMonth(), start.getDate())
+      : startOfToday;
+
+    const initialTab =
+      startDateOnly.getTime() > startOfToday.getTime() ? "waiting" : "running";
+
     try {
       if (mode === "edit") {
         const payload = {
@@ -248,7 +265,13 @@ const AdsReserveCreate = () => {
         );
       }
 
-      navigate("/ads/main", { state: { tab: "reserve", toast: "생성되었습니다." } });
+      navigate("/ads/main", {
+        state: {
+          tab: "reserve",
+          toast: "예약되었습니다.",
+          initialTab
+        }
+      });
     } catch (err) {
       console.error("예약 저장/수정 실패:", err);
       alert("예약 저장에 실패했습니다.");
@@ -361,130 +384,5 @@ const AdsReserveCreate = () => {
     </div>
   );
 };
-
-// // ──────────────────────────────────────────────
-// // 요일/날짜 선택용 하단 시트 (weekly/monthly)
-// // ──────────────────────────────────────────────
-// const RepeatOptionSheets = ({
-//   repeatCycle,
-//   repeatCount,
-//   selectedWeekdays,
-//   setSelectedWeekdays,
-//   selectedDates,
-//   setSelectedDates,
-//   openRepeatOptionSheet,
-//   setOpenRepeatOptionSheet,
-//   openMonthlyCalendar,
-//   setOpenMonthlyCalendar,
-//   start,
-//   end,
-// }) => {
-//   // weekly 요일 선택
-//   const handleToggleWeekday = (day) => {
-//     setSelectedWeekdays((prev) => {
-//       const exists = prev.includes(day);
-//       let next;
-//       if (exists) {
-//         next = prev.filter((d) => d !== day);
-//       } else {
-//         if (repeatCount && prev.length >= repeatCount) return prev;
-//         next = [...prev, day];
-//       }
-//       if (repeatCount && next.length === repeatCount) {
-//         setTimeout(() => setOpenRepeatOptionSheet(false), 120);
-//       }
-//       return next;
-//     });
-//   };
-
-//   // monthly 날짜 DayPicker onSelect
-//   const handleMonthlySelect = (dates) => {
-//     if (!Array.isArray(dates)) {
-//       setSelectedDates([]);
-//       return;
-//     }
-//     const prevStrings = new Set(selectedDates);
-//     const nextStrings = dates.map(formatDate);
-//     const added = nextStrings.filter((d) => !prevStrings.has(d));
-
-//     if (repeatCount && added.length > 0 && nextStrings.length > repeatCount) {
-//       return; // 최대 개수 초과 시 추가만 막기
-//     }
-
-//     setSelectedDates(nextStrings);
-//     if (repeatCount && nextStrings.length === repeatCount) {
-//       setTimeout(() => setOpenMonthlyCalendar(false), 120);
-//     }
-//   };
-
-//   return (
-//     <>
-//       {/* 요일 선택용 시트 */}
-//       <BottomSheet
-//         isOpen={openRepeatOptionSheet && repeatCycle === "weekly"}
-//         onClose={() => setOpenRepeatOptionSheet(false)}
-//         height="h-[28vh]"
-//       >
-//         <div className="flex flex-wrap justify-center gap-2 pt-[8px]">
-//           {["월", "화", "수", "목", "금", "토", "일"].map((day) => {
-//             const selected = selectedWeekdays.includes(day);
-//             return (
-//               <button
-//                 key={day}
-//                 type="button"
-//                 className={`min-w-[40px] px-[12px] py-[6px] rounded-full text-b2 border ${selected
-//                   ? "bg-[#7864F9] text-white border-[#7864F9]"
-//                   : "border-border-default text-text-default"
-//                   }`}
-//                 onClick={() => handleToggleWeekday(day)}
-//               >
-//                 {day}
-//               </button>
-//             );
-//           })}
-//         </div>
-//       </BottomSheet>
-
-//       {/* 날짜 선택용 시트 */}
-//       <BottomSheet
-//         isOpen={openRepeatOptionSheet && repeatCycle === "monthly"}
-//         onClose={() => setOpenRepeatOptionSheet(false)}
-//         height="h-[70vh]"
-//       >
-//         <DayPicker
-//           mode="multiple"
-//           selected={selectedDates.map(parseIsoDate)}
-//           onSelect={handleMonthlySelect}
-//           disabled={(date) => {
-//             if (!start || !end) return true;
-//             return date < start || date > end;
-//           }}
-//           showOutsideDays
-//           numberOfMonths={1}
-//           locale={ko}
-//           modifiersClassNames={{
-//             selected: "bg-[#7864F9] text-white rounded-full",
-//           }}
-//         />
-//       </BottomSheet>
-
-//       {/* 요일 / 날짜 선택용 바텀시트 (기존 로직 재활용) */}
-//       <RepeatOptionSheets
-//         repeatCycle={repeatCycle}
-//         repeatCount={repeatCount}
-//         selectedWeekdays={selectedWeekdays}
-//         setSelectedWeekdays={setSelectedWeekdays}
-//         selectedDates={selectedDates}
-//         setSelectedDates={setSelectedDates}
-//         openRepeatOptionSheet={openRepeatOptionSheet}
-//         setOpenRepeatOptionSheet={setOpenRepeatOptionSheet}
-//         openMonthlyCalendar={openMonthlyCalendar}
-//         setOpenMonthlyCalendar={setOpenMonthlyCalendar}
-//         start={start}
-//         end={end}
-//       />
-//     </>
-//   );
-// };
 
 export default AdsReserveCreate;

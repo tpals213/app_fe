@@ -5,7 +5,7 @@ import axios from "axios";
 
 import { HeaderIconL } from "../../../../assets/components/HeaderGroup";
 import left from "../../../../assets/icons/Arrow/left.svg";
-import { SplitRowHalf, SplitRowQuarter } from "../../../../assets/components/ButtonGroup";
+import { SplitRowHalf, SplitRowQuarter, TwinColumn } from "../../../../assets/components/ButtonGroup";
 import { useFixedLayout } from "../../../../hooks/useFixedLayout";
 import { STRAIGHT_OPTIONS } from "./straightOptions";
 import down from "../../../../assets/icons/Arrow/down_tri.svg"
@@ -13,6 +13,7 @@ import { BottomWithButton } from "../../../../assets/components/BottomSheetGroup
 import SectionTitle from "../../../../assets/components/TitleGroup";
 import checked from "../../../../assets/icons/Select/radio_checked_color.svg";
 import unchecked from "../../../../assets/icons/Select/radio_unchecked.svg";
+import Popup from "../../../../assets/components/PopupGroup";
 
 import Reserve1 from "./Reserve1";
 import Reserve2 from "./Reserve2";
@@ -66,6 +67,9 @@ const AdsReserveUpdate = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const initialData = location.state?.initialData ?? null;
+
+  // 삭제 팝업 상태
+  const [openDelete, setOpenDelete] = useState(false);
 
   const { headerRef, footerRef, headerSpace, bottomSpace } = useFixedLayout();
 
@@ -229,6 +233,25 @@ const AdsReserveUpdate = () => {
       straight: straightKey,
     };
 
+
+    // start_date 기준으로 이동할 탭 결정
+    //   - 오늘 또는 과거 → running(예약 실행 중)
+    //   - 내일 이후     → waiting(예약 대기 중)
+    const today = new Date();
+    const startOfToday = new Date(
+      today.getFullYear(),
+      today.getMonth(),
+      today.getDate()
+    );
+
+    const startDateOnly = start
+      ? new Date(start.getFullYear(), start.getMonth(), start.getDate())
+      : startOfToday;
+
+    const initialTab =
+      startDateOnly.getTime() > startOfToday.getTime() ? "waiting" : "running";
+
+
     try {
       await axios.post(
         `${process.env.REACT_APP_FASTAPI_ADS_URL}/reserve/update`,
@@ -236,15 +259,32 @@ const AdsReserveUpdate = () => {
         { headers: { "Content-Type": "application/json" } }
       );
 
-      navigate("/ads/main", { state: { tab: "reserve", toast: "수정되었습니다." } });
+      navigate("/ads/main", {
+        state: {
+          tab: "reserve",
+          toast: "예약이 수정되었습니다.",
+          initialTab
+        }
+      });
     } catch (err) {
       console.error("예약 수정 실패:", err);
       alert("예약 수정에 실패했습니다.");
     }
   };
 
-  const handleDelete = async () => {
-    if (!window.confirm("해당 예약을 삭제하시겠습니까?")) return;
+  // 삭제 버튼 클릭 → 팝업만 열기
+  const handleDelete = () => {
+    setOpenDelete(true);
+  };
+
+  // 삭제 팝업 닫기
+  const handleCloseDeletePopup = () => {
+    setOpenDelete(false);
+  };
+
+  // 삭제 팝업에서 "네, 삭제할래요" 눌렀을 때 실제 삭제
+  const handleConfirmDelete = async () => {
+    if (!initialData) return;
 
     try {
       await axios.post(
@@ -252,11 +292,19 @@ const AdsReserveUpdate = () => {
         { reserve_id: initialData.reserve_id },
         { headers: { "Content-Type": "application/json" } }
       );
-      alert("예약이 삭제되었습니다.");
-      navigate("/ads/main", { state: { tab: "reserve" } });
+
+      // 삭제 후 예약 탭으로 이동  토스트 메시지 전달
+      navigate("/ads/main", {
+        state: {
+          tab: "reserve",
+          toast: "예약이 삭제되었습니다.",
+        },
+      });
     } catch (err) {
       console.error("예약 삭제 실패:", err);
       alert("예약 삭제에 실패했습니다.");
+    } finally {
+      setOpenDelete(false);
     }
   };
 
@@ -410,6 +458,24 @@ const AdsReserveUpdate = () => {
           })}
         </div>
       </BottomWithButton>
+
+      {/* 삭제 팝업 */}
+      <Popup
+        isOpen={openDelete}
+        onClose={handleCloseDeletePopup}
+        title="예약 알림을 삭제하시겠습니까?"
+        subtitle={`${initialData.title} 알림을 삭제합니다.`}
+        renderButtons={
+          <TwinColumn
+            topType="alert"
+            topText="네, 삭제할래요"
+            bottomType="empty"
+            bottomText="아니요"
+            onTop={handleConfirmDelete}
+            onBottom={handleCloseDeletePopup}
+          />
+        }
+      />
     </div>
   );
 };

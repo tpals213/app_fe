@@ -112,7 +112,13 @@ const AdsReserve = () => {
     const { headerRef, headerSpace } = useFixedLayout();
 
     // 탭 / 정렬 상태
-    const [activeTab, setActiveTab] = useState("running"); // running | waiting | expired
+    const [activeTab, setActiveTab] = useState(() => {  // running | waiting | expired
+        const initialTab = location.state?.initialTab;
+        if (initialTab === "running" || initialTab === "waiting" || initialTab === "expired") {
+            return initialTab;
+        }
+        return "running"; // 기본값
+    });
     const [sortOrder, setSortOrder] = useState("desc"); // desc=시작일 최근순, asc=시작일 오래된순
 
     // 현재 탭에 해당하는 제목
@@ -176,7 +182,7 @@ const AdsReserve = () => {
             );
 
             // 삭제 성공 토스트
-            showToast("삭제되었습니다.", {
+            showToast("예약이 삭제되었습니다.", {
                 placement: "bottom",
                 bottomOffset: "68px",
             });
