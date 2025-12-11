@@ -93,6 +93,11 @@ const TimeSelect = ({ value, onChange, placeholder = "시간을 선택해 주세
     parseValueToState(value)
   );
 
+  //  picker 드래그 시 뒤 화면 스크롤 막기
+  const blockScroll = (e) => {
+    e.preventDefault();
+  };
+
   const selectedLabel = useMemo(
     () => (value ? formatKoreanTimeLabel(value) : ""),
     [value]
@@ -161,7 +166,11 @@ const TimeSelect = ({ value, onChange, placeholder = "시간을 선택해 주세
         )}
       >
         {/* 휠 영역 */}
-        <div className="">
+        <div
+          onTouchMove={blockScroll}
+          onWheel={blockScroll}
+          style={{ touchAction: "none" }}
+        >
           <div className="relative w-full">
             {/* 가운데 선택 영역 가이드라인 (스크린샷의 얇은 선) */}
             <div
