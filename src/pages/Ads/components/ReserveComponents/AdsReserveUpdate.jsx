@@ -264,7 +264,7 @@ const AdsReserveUpdate = () => {
       navigate("/ads/main", {
         state: {
           tab: "reserve",
-          toast: "예약이 수정되었습니다.",
+          toast: "예약이 수정되었습니다",
           initialTab
         }
       });
@@ -299,7 +299,7 @@ const AdsReserveUpdate = () => {
       navigate("/ads/main", {
         state: {
           tab: "reserve",
-          toast: "예약이 삭제되었습니다.",
+          toast: "예약이 삭제되었습니다",
         },
       });
     } catch (err) {

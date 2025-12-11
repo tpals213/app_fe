@@ -182,7 +182,7 @@ const AdsReserve = () => {
             );
 
             // 삭제 성공 토스트
-            showToast("예약이 삭제되었습니다.", {
+            showToast("예약이 삭제되었습니다", {
                 placement: "bottom",
                 bottomOffset: "68px",
             });

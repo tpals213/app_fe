@@ -255,7 +255,7 @@ const AdsReserveCreate = () => {
             headers: { "Content-Type": "application/json" },
           }
         );
-        alert("예약이 수정되었습니다.");
+        alert("예약이 수정되었습니다");
         // 필요하면 location.state 등으로 리스트 리프레시 처리
       } else {
         await axios.post(
@@ -270,7 +270,7 @@ const AdsReserveCreate = () => {
       navigate("/ads/main", {
         state: {
           tab: "reserve",
-          toast: "예약되었습니다.",
+          toast: "예약되었습니다",
           initialTab
         }
       });
