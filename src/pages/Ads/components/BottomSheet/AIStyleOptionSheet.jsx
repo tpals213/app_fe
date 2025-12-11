@@ -329,16 +329,12 @@ const AIStyleOptionSheet = ({
             <div
               key={idx}
               onClick={() => handleSelectImage(img)}
-              className={`relative rounded-[12px] w-full overflow-hidden border-[2px] transition ${
-                selectedImage?.path === img.path
-                  ? "border-border-primary"
-                  : "border-transparent"
-              }`}
+              className={`relative rounded-[12px] w-full overflow-hidden  transition `}
             >
               <img
                 src={img.path}
                 alt={`스타일 이미지 ${idx + 1}`}
-                className="w-full h-full rounded-[12px] object-cover cursor-pointer"
+                className={`w-full h-full rounded-[12px] object-cover border-[2px] cursor-pointer ${selectedImage?.path === img.path  ? "border-border-primary" : "border-transparent"}`}
               />
 
               {selectedImage && selectedImage.path !== img.path && (
