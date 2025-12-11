@@ -51,7 +51,7 @@ const fromSheetChannelValue = (selected) => {
     return { channel: "카카오톡", subChannel: "" };
   }
   if (selected === "네이버 밴드" || selected === "네이버밴드") {
-    return { channel: "네이버밴드", subChannel: "" };
+    return { channel: "네이버 밴드", subChannel: "" };
   }
 
   if (selected.startsWith("인스타")) {
