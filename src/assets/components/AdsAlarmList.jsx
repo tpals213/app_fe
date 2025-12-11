@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
 import danger from "../icons/warning/danger.svg";
-import right from "../icons/Chevron/right_black.svg"
+// import right from "../icons/Chevron/right_black.svg"
 import home from "../icons/System/close.svg"
 import error from "../icons/System/error.svg"
 import { HeaderIconL } from "./HeaderGroup";

@@ -44,7 +44,6 @@ export function requestPushToken() {
     sendToApp('GET_PUSH_TOKEN');
 }
 
-const sendReady = () => sendToApp('WEB_READY', { ts: Date.now() });
 
 // NAV_STATE 송신 (context를 포함할 수 있음)
 export function notifyNavState({
