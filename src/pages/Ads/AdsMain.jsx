@@ -110,6 +110,7 @@ const AdsMain = () => {
                 localStorage.setItem("roadName", response.data.road_name);
                 localStorage.setItem("storeName", response.data.store_name);
                 localStorage.setItem("popup", response.data.popup);
+                localStorage.setItem("re_popup", response.data.re_popup);
 
             } catch (err) {
                 console.error("❌ 초기 데이터 로드 실패:", err);

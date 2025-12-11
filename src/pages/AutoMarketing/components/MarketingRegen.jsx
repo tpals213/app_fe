@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
+import axios from "axios";
 import { SingleButton } from "../../../assets/components/ButtonGroup";
 import {
   SelectCard,
@@ -138,12 +139,51 @@ const MarketingRegen = () => {
     setNoPopup((prev) => !prev);
   };
 
+  const [skipRegenPopup, setSkipRegenPopup] = useState(() => {
+    try {
+      const v = localStorage.getItem("re_popup");      
+      console.log("repopup true", v)
+      return v === "true";
+    } catch {
+      alert("popup 감지 못함")
+      return false;
+    }
+  });
+
   // 🔹 “다시 생성하기” 버튼 클릭 시 → 팝업만 열기
   const handleRegenClick = () => {
+    if (!canGoNext) return;
+
+    // 이미 re_popup == true면 팝업 없이 바로 다음 단계
+    if (skipRegenPopup) {
+      handleNext();
+      return;
+    }
+    // 아직 설정 안 됐으면 안내 팝업 한 번 띄움
     setPopupOpen(true);
   };
 
-  const handleRegenConfirm = () => {
+  const handleRegenConfirm = async () => {
+    const userId = localStorage.getItem("user_id");
+
+    // "다시 보지 않기" 체크 + 아직 re_popup 안 저장된 상태이면 서버/로컬에 저장
+    if (noPopup && !skipRegenPopup && userId) {
+      try {
+        const res = await axios.post(`${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/re_popup`,
+          {
+            user_id: userId,
+            re_popup: true,
+          }
+        );
+        console.log("res", res);
+      } catch (err) {
+        console.log("re_popup save error", err);
+      }
+      localStorage.setItem("re_popup", "true");
+      setSkipRegenPopup(true);
+    }
+
+    // 실제 재생성 진행
     handleNext();
     setPopupOpen(false);
   };

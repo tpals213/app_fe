@@ -218,18 +218,19 @@ const ManualMarketingAIResult = () => {
     });
 
     // 팝업창
-    const [, setShowRegenPopup] = useState(false);
+    // const [, setShowRegenPopup] = useState(false);
+    const [skipRegenPopup, setSkipRegenPopup] = useState(() => {
+        try {
+          const v = localStorage.getItem("re_popup");
+          // 서버에서 bool → localStorage 저장 시 "true" / "false" 문자열이라고 가정
+          return v === "true";
+        } catch {
+          return false;
+        }
+      });
 
     // 체크박스
-    const [regenWithSameOption, setRegenWithSameOption] = useState(() => {
-        // 최초 진입 시 localStorage 값 사용 (없으면 false)
-        try {
-            const v = localStorage.getItem("regenWithSameOption");
-            return v === "1";
-        } catch {
-            return true;
-        }
-    });
+    const [regenWithSameOption, setRegenWithSameOption] = useState(true);
 
 
     // 옵션 태그 표시용
@@ -299,8 +300,6 @@ const ManualMarketingAIResult = () => {
 
     // 🔹 다시 생성하기 (기존 reGenerate 유지 – flat state)
     const reGenerate = () => {
-        setShowRegenPopup(false);
-
         navigate(`/auto/marketing/regen/loading`, {
             state: {
                 style: selectedStyle,
@@ -330,12 +329,21 @@ const ManualMarketingAIResult = () => {
             setShowTokenModal(true);
             return;
         }
-        // setShowRegenPopup(true);
-        if (regenWithSameOption) {
-            reGenerate();
-        } else {
+        // 옵션 변경 모드면 바로 옵션 설정 화면으로 이동
+        if (!regenWithSameOption) {
             handleEdit();
+            return;
         }
+
+        // 옵션 그대로 재생성 + 토큰 차감 모드
+        if (skipRegenPopup) {
+            // 이미 re_popup == true → 팝업 없이 바로 재생성
+            reGenerate();
+            return;
+        }
+
+        // 처음 또는 아직 re_popup 저장 안 된 상태 → 안내 팝업
+        setPopupOpen(true);
     };
 
     // 🔹 팝업 > 옵션 변경하기
@@ -631,6 +639,30 @@ const ManualMarketingAIResult = () => {
         }
     };
 
+    const handlePopupConfirm = async () => {
+        const userId = localStorage.getItem("user_id");
+
+        // "다음에 묻지 않고 진행하기" 체크되어 있고, 아직 re_popup 안 저장된 경우
+        if (noPopup && !skipRegenPopup && userId) {
+            try {
+            await axios.post(
+                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/re_popup`,
+                {
+                user_id: userId,
+                re_popup: true,
+                }
+            );
+            localStorage.setItem("re_popup", "true");
+            setSkipRegenPopup(true);
+            } catch (err) {
+            console.log("re_popup save error", err);
+            }
+        }
+
+        setPopupOpen(false);
+        reGenerate(); // 실제 즉시 생성
+    };
+
     const hasChanged =
         selections.title !== initTitle || selections.channel !== initChannel;
 
@@ -717,11 +749,7 @@ const ManualMarketingAIResult = () => {
                             type="checkbox"
                             checked={regenWithSameOption}
                             onChange={(e) => {
-                                const checked = e.target.checked;
-                                setRegenWithSameOption(checked);
-                                try {
-                                    localStorage.setItem("regenWithSameOption", checked ? "1" : "0");
-                                } catch { }
+                                setRegenWithSameOption(e.target.checked);
                             }}
                             className="sr-only"
                         />
@@ -777,7 +805,7 @@ const ManualMarketingAIResult = () => {
                         <TwinColumn
                             topType={"fill"}
                             topText={"즉시 생성하기"}
-                            // onTop={handlePopupConfirm}
+                            onTop={handlePopupConfirm}
                             bottomType={"empty"}
                             bottomText={"나가기"}
                             onBottom={onOut}

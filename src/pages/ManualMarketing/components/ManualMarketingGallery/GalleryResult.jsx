@@ -72,14 +72,14 @@ const ManualMarketingCameraResult = () => {
     const navigate = useNavigate();
     const [isLoading, setIsLoading] = useState(false);
     const [checkedBox] = useState(false);
-    // const [regenWithSameOption, setRegenWithSameOption] = useState(true);
+    const [regenWithSameOption, setRegenWithSameOption] = useState(true);
     const [showTokenModal, setShowTokenModal] = useState(false);
-    const [regenWithSameOption, setRegenWithSameOption] = useState(() => {
+    const [skipRegenPopup, setSkipRegenPopup] = useState(() => {
         try {
-            const v = localStorage.getItem("regenWithSameOption");
-            return v === "1";
+            const v = localStorage.getItem("re_popup");
+            return v === "true";
         } catch {
-            return true;
+            return false;
         }
     });
 
@@ -570,6 +570,7 @@ const ManualMarketingCameraResult = () => {
                 state,
                 origin,
                 userCopy,
+                isRegen: true,
             },
         });
     }
@@ -590,12 +591,20 @@ const ManualMarketingCameraResult = () => {
             return;
         }
 
-        if (regenWithSameOption) {
-            setPopupOpen(true);
-        return;
+        // 옵션 변경 모드면 바로 옵션 설정 화면으로 이동
+        if (!regenWithSameOption) {
+            onRegenOption();
+            return;
         }
 
-        onRegenOption();
+        // 옵션 그대로 재생성 + 토큰 차감 모드
+        if (skipRegenPopup) {
+            // 이미 re_popup == true → 팝업 없이 바로 재생성
+            onRegenStraight();
+            return;
+        }
+
+        setPopupOpen(true);
     };
 
     // 옵션 태그 표시용
@@ -618,9 +627,6 @@ const ManualMarketingCameraResult = () => {
 
     const handleChangeRegenOption = (checked) => {
         setRegenWithSameOption(checked);
-        try {
-            localStorage.setItem("regenWithSameOption", checked ? "1" : "0");
-        } catch { }
     };
 
     const popupSubtitle = (
@@ -633,7 +639,27 @@ const ManualMarketingCameraResult = () => {
     );
 
     // 팝업에서 "다시 생성하기" 버튼 눌렀을 때
-    const handleRegenConfirm = () => {
+    const handleRegenConfirm = async () => {
+        // "다시 보지 않기" 체크 + 아직 re_popup 저장 안 됐을 때만 서버/로컬 반영
+        if (noPopup && !skipRegenPopup) {
+            const userId = localStorage.getItem("user_id");
+        if (userId) {
+            try {
+                await axios.post(
+                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/re_popup`,
+                {
+                    user_id: userId,
+                    re_popup: true,
+                }
+                );
+                localStorage.setItem("re_popup", "true");
+                setSkipRegenPopup(true);
+            } catch (err) {
+                console.log("re_popup save error", err);
+            }
+        }
+    }
+
         if (regenWithSameOption) {
             onRegenStraight();   // 옵션 그대로 다시 생성
         } else {

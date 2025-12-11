@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
+import { useLocation } from "react-router-dom";
+import axios from "axios";
 import { SingleButton, TwinColumn } from "../../../../assets/components/ButtonGroup";
 import {
   SelectCard,
@@ -34,6 +36,9 @@ export default function Step3({
   onSubmit,
   image,
 }) {
+  const location = useLocation();
+  const isRegen = location.state?.isRegen === true; // 재생성 플로우 여부
+
   const {
     age = "",
     channel = "",
@@ -55,6 +60,16 @@ export default function Step3({
 
   const openSheet = (type) => setActiveSheet(type);
   const closeSheet = () => setActiveSheet(null);
+
+  const [skipRegenPopup, setSkipRegenPopup] = useState(() => {
+    if (!isRegen) return false;
+    try {
+      const v = localStorage.getItem("re_popup");
+      return v === "true";
+    } catch {
+      return false;
+    }
+  });
 
   // 팝업창
   const [popupOpen, setPopupOpen] = useState(false);
@@ -117,14 +132,42 @@ export default function Step3({
 
   const canGoNext = !!(age && channel && style);
 
-  const handleNext = () => {
+  const handleNext = async () => {
     if (!canGoNext) return;
+
+    const userId = localStorage.getItem("user_id");
+
+    // 이번에 "다시 보지 않기" 체크했고, 아직 서버에 저장 안 되어 있으면
+    if (noPopup && !skipRegenPopup && userId) {
+      try {
+        await axios.post(`${ process.env.REACT_APP_FASTAPI_ADS_URL}/ads/re_popup`, {
+          user_id: userId,
+          re_popup: true,
+        });
+        localStorage.setItem("re_popup", "true");
+        setSkipRegenPopup(true);
+      } catch (err) {
+        console.log("re_popup save error", err);
+      }
+    }
+
+    
     onSubmit && onSubmit(); // Gallery에서 navigate 처리
     setPopupOpen(false);
   };
 
   const handleRegenClick  = () => {
     if (!canGoNext) return;
+    
+    if (!isRegen) {
+      onSubmit && onSubmit();
+      return;
+    }
+
+    if (skipRegenPopup) {
+      handleNext();
+      return;
+    }
     setPopupOpen(true);
   };
 
