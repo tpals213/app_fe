@@ -4,7 +4,7 @@ import arrowleft from "../../../assets/icons/Arrow/left.svg";
 import PlaceholderB from "../../../assets/components/PlaceholderB"
 import { FillButton, GrayButton } from "../../../assets/components/ButtonGroup";
 
-const EventAI1 = ({ data, updateData, userMenu, onNext, onHome }) => {
+const EventAI1 = ({ data, updateData, userMenu, onNext, onBack }) => {
   const [attempted, setAttempted] = useState(false);
   // const isValid = !!data.category || !!data.customMenu?.trim();
   const customMenu = (data?.customMenu ?? "").trim();
@@ -31,7 +31,7 @@ const EventAI1 = ({ data, updateData, userMenu, onNext, onHome }) => {
       <HeaderIconL
         title="AI 이미지 생성"
         icon={arrowleft}
-        onIconClick={onHome}
+        onIconClick={onBack}
       />
 
       <div className="p-[16px] gap-[8px] flex flex-col">

@@ -81,6 +81,7 @@ const EventMarketingAI = () => {
                     updateData={updateFormData}
                     userMenu={userMenu}
                     onNext={goNext}
+                    onBack={() => navigate(-1)}
                     onHome={navHome}
                 />
             )}
