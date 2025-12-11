@@ -1,5 +1,5 @@
 // src/components/TimeSelect.jsx
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState, useRef, useEffect } from "react";
 import Picker from "react-mobile-picker";
 
 import down from "../icons/Arrow/down_tri.svg";
@@ -93,10 +93,28 @@ const TimeSelect = ({ value, onChange, placeholder = "시간을 선택해 주세
     parseValueToState(value)
   );
 
-  //  picker 드래그 시 뒤 화면 스크롤 막기
-  const blockScroll = (e) => {
-    e.preventDefault();
-  };
+  // picker 영역 DOM 참조
+  const scrollBlockRef = useRef(null);
+
+  // 바텀시트가 열려 있을 때만 터치/휠 스크롤을 막는 네이티브 리스너 등록
+  useEffect(() => {
+    if (!open) return;
+    const el = scrollBlockRef.current;
+    if (!el) return;
+
+    const handler = (e) => {
+      // 여기서는 passive: false 로 등록했기 때문에 에러 없이 preventDefault 가능
+      e.preventDefault();
+    };
+
+    el.addEventListener("touchmove", handler, { passive: false });
+    el.addEventListener("wheel", handler, { passive: false });
+
+    return () => {
+      el.removeEventListener("touchmove", handler);
+      el.removeEventListener("wheel", handler);
+    };
+  }, [open]);
 
   const selectedLabel = useMemo(
     () => (value ? formatKoreanTimeLabel(value) : ""),
@@ -165,10 +183,10 @@ const TimeSelect = ({ value, onChange, placeholder = "시간을 선택해 주세
           />
         )}
       >
-        {/* 휠 영역 */}
+        {/* 휠 영역 (여기서 터치/휠의 기본 스크롤을 막음) */}
         <div
-          onTouchMove={blockScroll}
-          onWheel={blockScroll}
+          ref={scrollBlockRef}
+          className=""
           style={{ touchAction: "none" }}
         >
           <div className="relative w-full">
