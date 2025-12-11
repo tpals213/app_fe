@@ -46,6 +46,12 @@
   border-bottom-right-radius: 999px;
 }
 
+/* 오늘 날짜가 시작/종료일인 경우에도 글자색 흰색으로 강제 */
+.rdp-day.rdp-range-start,
+.rdp-day.rdp-range-end {
+  color: #ffffff !important;
+}
+
 /* ───────── 시작/종료일 동그라미 칩 (#5950FF) ───────── */
 .rdp-range-start,
 .rdp-range-end {
