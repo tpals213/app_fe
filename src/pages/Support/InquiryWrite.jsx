@@ -348,7 +348,7 @@ export default function AdsInquiryWrite() {
             value={title}
             required
             onChange={(e) => setTitle(e.target.value)}
-            rightIconMode="static"
+            rightIconMode="clear"
           />
           <div className="pt-[12px]">
             <PlaceholderB

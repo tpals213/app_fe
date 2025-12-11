@@ -11,8 +11,7 @@ import left from "../../assets/icons/Arrow/left.svg";
 import home from "../../assets/icons/TabBar/home_active.svg";
 import chevronUp from "../../assets/icons/Chevron/up_black.svg"
 import chevronDown from "../../assets/icons/Chevron/down_black.svg"
-import checkOn from "../../assets/icons/Select/check_checked.svg";
-import checkOff from "../../assets/icons/Select/check_unchecked.svg";
+import { Bottom } from "../../assets/components/BottomSheetGroup";
 
 const API = process.env.REACT_APP_UPLOAD_BASE_URL;
 
@@ -54,7 +53,7 @@ export default function AdsInquiryHistory() {
   const [sheetMode, setSheetMode] = useState(null); // 'period' | 'type' | null
   const [items, setItems] = useState([]);
   const [openId, setOpenId] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(false);  
 
   // 문의 리스트 불러오기 (기간/종류 변경 시)
   useEffect(() => {
@@ -342,62 +341,30 @@ function BottomSheetFilter({
   const options = mode === "period" ? PERIOD_OPTIONS : TYPE_OPTIONS;
   const selectedValue =
     mode === "period" ? period.value : type.value;
-  const title = mode === "period" ? "기간" : "문의 종류";
 
   return (
-    <div className="fixed inset-0 z-[50] flex items-end">
-      {/* dimmed 영역 */}
-      <button
-        type="button"
-        className="absolute inset-0 bg-[rgba(0,0,0,0.35)]"
-        onClick={onClose}
-      />
-
-      {/* 시트 본체 */}
-      <div className="relative w-full rounded-t-[20px] bg-white px-[24px] pt-[20px] pb-[24px]">
-        <div className="flex flex-col pb-[16px]">
-          <span className="text-b1 text-text-default">
-            {title}
-          </span>
-        </div>
-
-        <div className="flex flex-col gap-[12px] pb-[12px]">
-          {options.map((opt) => {
-            const selected = opt.value === selectedValue;
-            return (
-              <button
-                key={opt.value}
-                type="button"
-                onClick={() =>
-                  mode === "period"
-                    ? onSelectPeriod(opt)
-                    : onSelectType(opt)
-                }
-                className="flex items-center justify-between py-[6px]"
-              >
-                <span
-                  className={`text-b1 ${selected
-                    ? "text-text-default"
-                    : "text-text-subtle"
-                    }`}
-                >
-                  {opt.label}
-                </span>
-                <img
-                  src={selected ? checkOn : checkOff}
-                  alt={selected ? "선택됨" : "미선택"}
-                  className="w-[20px] h-[20px]"
-                />
-              </button>
-            );
-          })}
-        </div>
-
-        {/* 하단 홈 인디케이터 비슷한 라인 */}
-        <div className="flex justify-center pt-[10px]">
-          <div className="w-[36px] h-[4px] rounded-[999px] bg-[#D1D5E1]" />
-        </div>
+    <Bottom
+      isOpen={true}
+      onClose={onClose}
+      title=""
+      height="h-64"
+    >
+      <div className="flex flex-col gap-[8px] pt-[8px]">
+        {options.map((opt) => (
+          <button
+            key={opt.value}
+            type="button"
+            onClick={() =>
+              mode === "period"
+                ? onSelectPeriod(opt)
+                : onSelectType(opt)
+            }
+            className="w-full px-[16px] py-[12px] rounded-[12px] bg-surface-light-white text-left text-b1 text-text-default"
+          >
+            {opt.label}
+          </button>
+        ))}
       </div>
-    </div>
+    </Bottom>
   );
 }

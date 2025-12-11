@@ -104,6 +104,9 @@ export function SelectBoxB({
   title,
   titleClassName = "",
 
+  status = "default",   // "default" | "error"
+  errorText = "",       // 에러 문구
+
   isOpen = false,
   useToggleIcon = false,
   rightIcon,
@@ -117,6 +120,7 @@ export function SelectBoxB({
   const hasValue = value != null && String(value).trim() !== "";
 
   const isTitleMode = hasTitle;
+  const isError = status === "error";
 
   const mainTitle = isTitleMode
     ? title
@@ -145,11 +149,13 @@ export function SelectBoxB({
   // 🔸 기본 타이포 + 색
   const defaultTextClass =
     "text-b1 " +
-    (isTitleMode
+    (isError
+      ? "text-text-danger"
+      : isTitleMode
       ? "text-text-subtle"
       : hasValue
-      ? "text-text-default"
-      : "text-text-subtler");
+      ? "text-text-subtle"
+      : "text-text-disabled");
 
   // 🔸 titleClassName이 있으면 통째로 오버라이드
   const textClass = titleClassName || defaultTextClass;
@@ -175,6 +181,12 @@ export function SelectBoxB({
         </span>
         {iconNode}
       </button>
+
+       {isError && errorText && (
+        <p className="mt-[4px] text-c2 text-status-error">
+          {errorText}
+        </p>
+      )}
 
       {isOpen && !!children && (
         <div
