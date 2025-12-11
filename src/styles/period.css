@@ -46,11 +46,6 @@
   border-bottom-right-radius: 999px;
 }
 
-/* 오늘 날짜가 시작/종료일인 경우에도 글자색 흰색으로 강제 */
-.rdp-day.rdp-range-start,
-.rdp-day.rdp-range-end {
-  color: #ffffff !important;
-}
 
 /* ───────── 시작/종료일 동그라미 칩 (#5950FF) ───────── */
 .rdp-range-start,
@@ -107,3 +102,25 @@
   border-radius: 999px;
 }
 
+
+/* ───────── 오늘 ───────── */
+/* 기본: 오늘이면 무조건 밑줄 */
+.rdp-today {
+  text-decoration: underline !important;
+  text-underline-offset: 0.18em;
+}
+
+/* 오늘이면서 선택(시작/끝/범위 안)된 날이면 밑줄 제거 */
+.rdp-day_today:not(.rdp-range-start):not(.rdp-range-end):not(.rdp-selected-range),
+.rdp-today:not(.rdp-range-start):not(.rdp-range-end):not(.rdp-selected-range) {
+  color: #5950FF !important;
+  text-decoration: underline;
+  text-decoration-color: #5950FF;   /* 밑줄 색도 보라 */
+  text-underline-offset: 0.18em;
+}
+
+/* 이미 적용해둔 시작/종료일 텍스트 흰색 */
+.rdp-day.rdp-range-start,
+.rdp-day.rdp-range-end {
+  color: #ffffff !important;
+}
