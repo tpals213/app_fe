@@ -1,14 +1,17 @@
 import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
-import danger from "../icons/warning/danger.svg";
-// import right from "../icons/Chevron/right_black.svg"
+// import danger from "../icons/warning/danger.svg";
 import home from "../icons/System/close.svg"
 import error from "../icons/System/error.svg"
+import info from "../icons/System/info.svg"
 import { HeaderIconL } from "./HeaderGroup";
 import { useFixedLayout } from "../../hooks/useFixedLayout";
 import { formatRelativeTime } from "../../utils/formatTime";
 import ListNoti from "./ListNoti";
+import { HeaderTab } from "./HeaderTab";
+
+
 
 
 
@@ -17,7 +20,7 @@ const AdsAlarmList = () => {
   const location = useLocation();
   const { storeBusinessNumber, fromTab } = location.state || {};
 
-  const { headerRef, headerSpace } = useFixedLayout();
+  const { headerRef, headerSpace, footerRef, bottomSpace } = useFixedLayout();
   const [eventNotices, setEventNotices] = useState([]);
   const [normalNotices, setNormalNotices] = useState([]);
   const [unreadNoticeNos, setUnreadNoticeNos] = useState([]);
@@ -28,17 +31,17 @@ const AdsAlarmList = () => {
 
   // 30일 이내
   const isWithin30Days = (dateStr) => {
-  if (!dateStr) return false;
-  const d = new Date(dateStr);
-  if (Number.isNaN(d.getTime())) return false;
+    if (!dateStr) return false;
+    const d = new Date(dateStr);
+    if (Number.isNaN(d.getTime())) return false;
 
-  const now = new Date();
-  const diffMs = now.getTime() - d.getTime();
-  const DAY = 24 * 60 * 60 * 1000;
+    const now = new Date();
+    const diffMs = now.getTime() - d.getTime();
+    const DAY = 24 * 60 * 60 * 1000;
 
-  // 미래 시간 제외 + 30일 이내만
-  return diffMs >= 0 && diffMs < 31 * DAY;
-};
+    // 미래 시간 제외 + 30일 이내만
+    return diffMs >= 0 && diffMs < 31 * DAY;
+  };
 
   useEffect(() => {
     const fetchNotices = async () => {
@@ -135,22 +138,10 @@ const AdsAlarmList = () => {
       state: { notice, storeBusinessNumber, fromTab, source: "alarm" },
     });
   };
-  
+
   const returnHome = () => {
     navigate("/ads/main", { state: { storeBusinessNumber } });
   }
-
-  const goEventList = () => {
-    navigate("/ads/notice", {
-      state: { storeBusinessNumber, fromTab, noticeFilter: "event", },
-    });
-  };
-
-  const goNoticeList = () => {
-    navigate("/ads/notice", {
-      state: { storeBusinessNumber, fromTab, noticeFilter: "normal" },
-    });
-  };
 
   // 안 읽은 것 있는지 체크
   const hasUnreadEvent = eventNotices.some((n) =>
@@ -160,32 +151,14 @@ const AdsAlarmList = () => {
     unreadNoticeNos.includes(Number(n.notice_no))
   );
 
-  // 탭 버튼 컴포넌트
-  const TabButton = ({ tabKey, label, hasUnread }) => {
-    const isActive = activeTab === tabKey;
-    return (
-      <button
-        type="button"
-        onClick={() => setActiveTab(tabKey)}
-        className={`flex-1 py-3 text-center text-[15px] font-medium border-b-2 ${
-          isActive
-            ? "border-border-primary text-text-primary"
-            : "border-border-subtle text-text-subtle"
-        }`}
-      >
-        <span className="inline-flex items-center justify-center gap-[5px]">
-          {label}
-          {hasUnread && (
-            <img
-              src={danger}
-              alt="새 알림"
-              className="w-[5px] h-[5px] relative -top-[6px]"
-            />
-          )}
-        </span>
-      </button>
-    );
-  };
+  const tabs = [
+    { key: "event", label: "이벤트 알림", hasIcon: hasUnreadEvent },
+    { key: "normal", label: "공지사항", hasIcon: hasUnreadNormal },
+  ];
+
+  const isEventTab = activeTab === "event";
+  const showEventInfo = isEventTab && eventNotices.length > 0;
+
 
   if (loading) {
     return (
@@ -199,122 +172,118 @@ const AdsAlarmList = () => {
             icon={home}
             onIconClick={returnHome}
           />
-          <div className="flex border-b border-border-subtle px-[16px]">
-            <TabButton tabKey="event" label="이벤트" hasUnread={hasUnreadEvent} />
-            <TabButton tabKey="normal" label="공지사항" hasUnread={hasUnreadNormal} />
-          </div>
-        </div>
-        <div className="flex-1 flex items-center justify-center text-c2 text-text-subtle">
-          불러오는 중...
+          <HeaderTab
+            tabs={tabs}
+            activeTab={activeTab}
+            onChange={setActiveTab}
+          />
         </div>
       </div>
     );
   }
 
-  const isEventTab = activeTab === "event";
-  const currentList = isEventTab ? eventNotices : normalNotices;
 
   return (
-    <div className="flex flex-col h-dvh bg-white">
+    <div className="flex flex-col h-dvh bg-surface-light-white">
       {/* 상단 헤더 */}
-      <div
-        ref={headerRef}
-        className="fixed top-0 left-0 right-0 z-10"
-      >
+      <div ref={headerRef} className="fixed top-0 left-0 right-0 z-10">
         <HeaderIconL className=""
           title="알림"
           icon={home}
           onIconClick={returnHome}
         />
-        <div className="flex border-b border-border-subtle px-[16px]">
-          <TabButton tabKey="event" label="이벤트" hasUnread={hasUnreadEvent} />
-          <TabButton tabKey="normal" label="공지사항" hasUnread={hasUnreadNormal} />
-        </div>
+        <HeaderTab
+          tabs={tabs}
+          activeTab={activeTab}
+          onChange={setActiveTab}
+        />
       </div>
 
-      <div className="flex-1 overflow-y-auto" style={{ paddingTop: headerSpace }}>
-        {/* --- 이벤트 섹션 --- */}
-        {/* <section className="px-[16px] pt-[16px]">
-          <div className="flex items-center justify-between pb-[8px]">
-            <span className="text-t3">
-              이벤트 알림
-            </span>
-            <div className="flex items-end text-b1 text-text-subtle cursor-pointer" onClick={goEventList}>
-              전체 보기
-              <img src={right} alt="오른쪽" />
-            </div>
-          </div> */}
+      <div
+        className="flex-1 overflow-y-auto"
+        style={{
+          paddingTop: headerSpace,
+          paddingBottom: showEventInfo ? bottomSpace : 0,
+        }}
+      >
         {isEventTab ? (
           <>
-          {eventNotices.length > 0 ? (
-            <ul className="space-y-[8px] pt-[24px] pb-[32px]">
-              {eventNotices.map((notice) => {
-                const isUnread = unreadNoticeNos.includes(Number(notice.notice_no)); //읽음 여부
-                return (
-                  <ListNoti
-                    key={notice.notice_no}
-                    notice={notice}
-                    isUnread={isUnread}
-                    onClick={handleClickNotice}
-                    formatRelativeTime={formatRelativeTime}
-                  />
-                );
-              })}
-            </ul>
-          ) : (
-            <div className="flex flex-col items-center justify-center pt-[220px]">
-              <img src={error} alt="error" />
-              <p className="text-b2 text-text-subtler text-center pt-[16px]">
-                최근 30일동안 받은 알림이 없어요
-              </p>
-            </div>
-          )}
-        {/* </section>
+            {eventNotices.length > 0 ? (
+              <ul className="space-y-[8px] py-[20px] px-[16px]">
+                {eventNotices.map((notice) => {
+                  const isUnread = unreadNoticeNos.includes(
+                    Number(notice.notice_no)
+                  ); // 읽음 여부
+                  return (
+                    <ListNoti
+                      key={notice.notice_no}
+                      notice={notice}
+                      isUnread={isUnread}
+                      onClick={handleClickNotice}
+                      formatRelativeTime={formatRelativeTime}
+                    />
+                  );
+                })}
+              </ul>
+            ) : (
+              <div className="flex h-full items-center justify-center">
+                <div className="flex flex-col items-center transform translate-y-[-5vh]">
+                  <img src={error} alt="error" />
 
-        <div className="border-border-subtle bg-surface-light-subtle h-[12px]"></div> */}
-
-        {/* --- 공지사항 섹션 --- */}
-        {/* <section className="px-[16px] pt-[16px]">
-          <div className="flex items-center justify-between pb-[8px]">
-            <span className="text-t3">
-              공지사항
-            </span>
-            <div className="flex items-end text-b1 text-text-subtle cursor-pointer" onClick={goNoticeList}>
-              전체 보기
-              <img src={right} alt="오른쪽" />
-            </div>
-          </div> */}
-        </>
+                  <p className="text-b2 text-text-subtler text-center pt-[16px]">
+                    최근 30일동안
+                    <br />
+                    받은 알림이 없어요
+                  </p>
+                </div>
+              </div>
+            )}
+          </>
         ) : (
-        <>
-          {normalNotices.length > 0 ? (
-            <ul className="space-y-[8px] pt-[24px]">
-              {normalNotices.map((notice) => {
-                const isUnread = unreadNoticeNos.includes(Number(notice.notice_no)); //읽음 여부
-                return (
-                  <ListNoti
-                    key={notice.notice_no}
-                    notice={notice}
-                    isUnread={isUnread}
-                    onClick={handleClickNotice}
-                    formatRelativeTime={formatRelativeTime}
-                  />
-                );
-              })}
-            </ul>
-          ) : (
-            <div className="flex flex-col items-center justify-center pt-[220px]">
-              <img src={error} alt="error" />
-              <p className="text-b2 text-text-subtler text-center pt-[16px]">
-                등록된 공지사항이 없습니다.
-              </p>
-            </div>
-          )}
-        {/* </section> */}
-      {/* </div> */}
-      </>
-      )}
+          <>
+            {normalNotices.length > 0 ? (
+              <ul className="space-y-[8px] py-[20px] px-[16px]">
+                {normalNotices.map((notice) => {
+                  const isUnread = unreadNoticeNos.includes(
+                    Number(notice.notice_no)
+                  ); //읽음 여부
+                  return (
+                    <ListNoti
+                      key={notice.notice_no}
+                      notice={notice}
+                      isUnread={isUnread}
+                      onClick={handleClickNotice}
+                      formatRelativeTime={formatRelativeTime}
+                    />
+                  );
+                })}
+              </ul>
+            ) : (
+              <div className="flex h-full items-center justify-center">
+                <div className="flex flex-col items-center transform translate-y-[-5vh]">
+                  <img src={error} alt="error" />
+                  <p className="text-b2 text-text-subtler text-center pt-[16px]">
+                    공지사항이 없어요
+                  </p>
+                </div>
+              </div>
+            )}
+          </>
+        )}
       </div>
+
+      {showEventInfo && (
+        <div
+          ref={footerRef}
+          className="fixed left-0 right-0 bottom-0 z-10 px-[16px] py-[21px] bg-surface-light-white">
+          <div className="flex items-center justify-center gap-[4px]">
+            <img src={info} alt="" className="w-[20px] h-[20px]" />
+            <p className="text-c1 text-text-subtler">
+              30일 전 알림까지 확인할 수 있어요
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
