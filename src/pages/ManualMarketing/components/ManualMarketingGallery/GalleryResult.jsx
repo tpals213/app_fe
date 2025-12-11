@@ -16,6 +16,10 @@ import { useFixedLayout } from "../../../../hooks/useFixedLayout"
 import { useToastOffset } from "../../../../hooks/useToastOffset"
 import ResultFooter from "../ResultFooter"
 import TokenPopup from "../../../Ads/components/detailComponents/TokenPopup";
+import Popup from "../../../../assets/components/PopupGroup";
+import { TwinColumn } from "../../../../assets/components/ButtonGroup";
+import checkOn from "../../../../assets/icons/Select/check_checked.svg";
+import checkOff from "../../../../assets/icons/Select/check_unchecked.svg";
 
 // const channelMap = {
 //     "1": "카카오톡",
@@ -68,8 +72,17 @@ const ManualMarketingCameraResult = () => {
     const navigate = useNavigate();
     const [isLoading, setIsLoading] = useState(false);
     const [checkedBox] = useState(false);
-    const [regenWithSameOption, setRegenWithSameOption] = useState(true);
+    // const [regenWithSameOption, setRegenWithSameOption] = useState(true);
     const [showTokenModal, setShowTokenModal] = useState(false);
+    const [regenWithSameOption, setRegenWithSameOption] = useState(() => {
+        try {
+            const v = localStorage.getItem("regenWithSameOption");
+            return v === "1";
+        } catch {
+            return true;
+        }
+    });
+
 
     // 1) 상하단 고정 훅
     const {
@@ -534,6 +547,11 @@ const ManualMarketingCameraResult = () => {
     }
 
     const onRegenOption = () => {
+        if (tokenAll <= 0) {
+            setShowTokenModal(true);
+            return;
+        }
+        
         const prev = {
             custom_menu,
             age: core_f,
@@ -556,16 +574,28 @@ const ManualMarketingCameraResult = () => {
         });
     }
 
+    // 팝업창
+    const [popupOpen, setPopupOpen] = useState(false);
+    const onOut = () => {
+        setPopupOpen(false);
+    }
+    const [noPopup, setNoPopup] = useState(true); // 기본: 체크 ON
+    const NoPopup = () => {
+        setNoPopup((prev) => !prev);
+    };
+
     const handleRegenClick = () => {
         if (tokenAll <= 0) {
             setShowTokenModal(true);
             return;
         }
+
         if (regenWithSameOption) {
-            onRegenStraight();
-        } else {
-            onRegenOption();
+            setPopupOpen(true);
+        return;
         }
+
+        onRegenOption();
     };
 
     // 옵션 태그 표시용
@@ -585,6 +615,32 @@ const ManualMarketingCameraResult = () => {
     ];
 
     useStrictBackBlock(true);
+
+    const handleChangeRegenOption = (checked) => {
+        setRegenWithSameOption(checked);
+        try {
+            localStorage.setItem("regenWithSameOption", checked ? "1" : "0");
+        } catch { }
+    };
+
+    const popupSubtitle = (
+        <div className="space-y-1 text-b2">
+            <p>이전 옵션 그대로 생성하시겠습니까? 옵션을 변경할 수 있어요.</p>
+            <p className="text-text-danger text-b2">
+                * 이미지를 재생성할 경우 토큰이 차감됩니다.
+            </p>
+        </div>
+    );
+
+    // 팝업에서 "다시 생성하기" 버튼 눌렀을 때
+    const handleRegenConfirm = () => {
+        if (regenWithSameOption) {
+            onRegenStraight();   // 옵션 그대로 다시 생성
+        } else {
+            onRegenOption();     // 옵션 변경 화면으로 이동
+        }
+        setPopupOpen(false);
+    };
 
 
     return (
@@ -666,7 +722,7 @@ const ManualMarketingCameraResult = () => {
                 <ResultFooter
                     ref={footerRef}
                     checked={regenWithSameOption}
-                    onChangeChecked={setRegenWithSameOption}
+                    onChangeChecked={handleChangeRegenOption}
                     leftText="다시 생성하기"
                     rightText="포스팅하기"
                     onLeft={handleRegenClick}
@@ -674,7 +730,39 @@ const ManualMarketingCameraResult = () => {
                     leftType="border"
                     rightType={isLoading || sharePending ? "gray" : "fill"}
                 />
-            </div>
+            </div>            
+            <Popup
+                isOpen={popupOpen}
+                onClose={onOut}
+                title={"다시 생성하기"}        // ✅ 동적 타이틀
+                subtitle={popupSubtitle}  // ✅ 동적 서브텍스트
+                renderButtons={
+                    <>
+                        <button
+                            type="button"
+                            className="flex items-center p-[24px] pb-[16px]"
+                            onClick={NoPopup}
+                        >
+                            <img
+                                src={noPopup ? checkOn : checkOff}
+                                alt=""
+                                className="pr-[8px]"
+                            />
+                            <span className="text-b1 text-text-default">
+                                다시 보지 않기
+                            </span>
+                        </button>
+                        <TwinColumn
+                            topType={"fill"}
+                            topText={"다시 생성하기"}   // ✅ 버튼 텍스트도 분기
+                            onTop={handleRegenConfirm}   // ✅ 위에서 만든 함수 사용
+                            bottomType={"empty"}
+                            bottomText={"취소"}
+                            onBottom={onOut}
+                        />
+                    </>
+                }
+            />
         </div >
     );
 };

@@ -170,6 +170,11 @@ const AutoMarketingResult = () => {
 
 
     const handleEdit = () => {
+        if (tokenAll <= 0) {
+            setShowTokenModal(true);
+            return;
+        }
+        
         navigate("/auto/marketing/regen", {
             state: {
                 data: {
