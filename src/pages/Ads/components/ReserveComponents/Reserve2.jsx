@@ -102,6 +102,16 @@ const Reserve2 = ({
   const weeklyCount = selectedWeekdays.length;
   const monthlyCount = selectedDates.length;
 
+  // 알림 기간이 "오늘 하루(시작일 = 종료일 = 오늘)" 인지 여부
+  const isPeriodTodayOnly = useMemo(() => {
+    if (!start || !end) return false;
+    const baseToday = stripTime(new Date());
+    return (
+      isSameDay(stripTime(start), baseToday) &&
+      isSameDay(stripTime(end), baseToday)
+    );
+  }, [start, end]);
+
   const [timeErrors, setTimeErrors] = useState([]);
   const [repeatTimeError, setRepeatTimeError] = useState(false); // weekly/monthly용 단일 에러
 
@@ -174,6 +184,43 @@ const Reserve2 = ({
 
     prevRepeatCycleRef.current = repeatCycle;
   }, [repeatCycle, hasFullRange, autoScroll]);
+
+
+  useEffect(() => {
+    // 알림 기간이 오늘 하루가 아닌 경우: 과거 시간 제한 없음 → 에러 초기화
+    if (!isPeriodTodayOnly) {
+      setTimeErrors([]);
+      setRepeatTimeError(false);
+      return;
+    }
+
+    // 오늘 하루일 때: 이미 선택된 시간들 다시 검사
+
+    if (repeatCycle === "daily") {
+      // daily: 여러 개 시간 배열 검사
+      const nextErrors = Array.from({ length: repeatCount }, (_, i) => {
+        const val = timeSelections[i];
+        return !!(val && isPastTimeToday(val));
+      });
+      setTimeErrors(nextErrors);
+      setRepeatTimeError(false); // daily에서는 단일 시간 에러는 사용 X
+    } else if (repeatCycle === "weekly" || repeatCycle === "monthly") {
+      // weekly / monthly: 단일 repeatTime만 검사
+      const isPast = !!(repeatTime && isPastTimeToday(repeatTime));
+      setRepeatTimeError(isPast);
+      setTimeErrors([]); // 안전하게 초기화
+    } else {
+      // 탭 선택 안 된 상태
+      setTimeErrors([]);
+      setRepeatTimeError(false);
+    }
+  }, [
+    isPeriodTodayOnly,
+    repeatCycle,
+    repeatCount,
+    timeSelections,
+    repeatTime,
+  ]);
 
 
   // 새 알림 기간 때문에 반복 요일이 초기화됐는지 여부
@@ -481,7 +528,8 @@ const Reserve2 = ({
 
   const handleTimeSelectChange = useCallback(
     (index, newValue) => {
-      const past = isPastTimeToday(newValue);
+      // 알림 기간이 오늘 하루일 때만 과거 시간 검사
+      const past = isPeriodTodayOnly ? isPastTimeToday(newValue) : false;
 
       // 에러 플래그 갱신
       setTimeErrors((prev) => {
@@ -490,30 +538,28 @@ const Reserve2 = ({
         return next;
       });
 
-      // 과거 시간이면 값은 업데이트하지 않고 에러만 표시
-      if (past) return;
-
-      // 정상 시간이면 실제 값 업데이트
+      // 과거 시간이든 아니든 값은 항상 저장 (바텀시트에서 "저장"은 항상 동작)
       setTimeSelections((prev) => {
         const next = [...prev];
         next[index] = newValue;
         return next;
       });
     },
-    [setTimeSelections]
+    [setTimeSelections, isPeriodTodayOnly]
   );
 
   // weekly / monthly 공용 단일 시간 변경 핸들러
   const handleRepeatTimeChange = useCallback(
     (newValue) => {
-      const past = isPastTimeToday(newValue);
+      // 알림 기간이 오늘 하루일 때만 과거 시간 검사
+      const past = isPeriodTodayOnly ? isPastTimeToday(newValue) : false;
 
       setRepeatTimeError(past);
-      if (past) return;          // 과거면 값은 그대로 두고 에러만 표시
 
-      setRepeatTime(newValue);   // 정상 값만 반영
+      // 과거 시간이더라도 값은 항상 저장
+      setRepeatTime(newValue);
     },
-    [setRepeatTime]
+    [setRepeatTime, isPeriodTodayOnly]
   );
 
   // Step2 시간 설정 전체 유효성 부모에게 전달
@@ -594,7 +640,7 @@ const Reserve2 = ({
               rangeMonthLast: "rdp-range-month-last",
             }}
             navLayout="around"
-            initialFocus={false}            
+            initialFocus={false}
             formatters={{
               formatCaption: (month) =>
                 `${month.getFullYear()}년 ${month.getMonth() + 1}월`,
@@ -810,28 +856,29 @@ const Reserve2 = ({
                             />
                             {Array.from({ length: repeatCount }, (_, idx) => (
                               <div
-                                key={`time-${idx}`} 
-                                className="flex items-center gap-[16px]"
+                                key={`time-${idx}`}
+                                className="flex items-start gap-[16px]"  // items-center → items-start
                               >
-                                <span className="w-[40px] text-b1 text-text-subtle text-center">
+                                <span className="w-[40px] pt-[8px] text-b1 text-text-subtle text-center">
+                                  {/* 살짝 위 여백 줘서 타임셀렉트와 수평 맞추기 */}
                                   {idx + 1}회
                                 </span>
+
                                 <div className="flex-1">
                                   <TimeSelect
                                     value={timeSelections[idx] || ""}
                                     onChange={(newValue) => {
-                                      // const newTimes = [...timeSelections];
-                                      // newTimes[idx] = newValue;
-                                      // setTimeSelections(newTimes);
-                                      handleTimeSelectChange(idx, newValue)
+                                      handleTimeSelectChange(idx, newValue);
                                     }}
-                                    hasError={timeErrors[idx]} 
+                                    hasError={timeErrors[idx]}
                                   />
 
                                   {timeErrors[idx] && (
                                     <div className="flex items-start gap-[4px] pt-[8px]">
                                       <img src={info} alt="에러" className="w-[16px] h-[16px]" />
-                                      <p className="text-c2 text-text-danger">현재 시각보다 이전 시각은 선택할 수 없습니다.</p>
+                                      <p className="text-c2 text-text-danger">
+                                        현재 시각보다 이전 시각은 선택할 수 없습니다.
+                                      </p>
                                     </div>
                                   )}
                                 </div>
@@ -924,7 +971,7 @@ const Reserve2 = ({
                                 <TimeSelect
                                   value={repeatTime || ""}
                                   onChange={handleRepeatTimeChange}
-                                  hasError={repeatTimeError} 
+                                  hasError={repeatTimeError}
                                 />
 
                                 {repeatTimeError && (
@@ -961,11 +1008,10 @@ const Reserve2 = ({
                             >
                               <div className="text-left">
                                 {selectedDates.length > 0 ? (
-                                  <div className={`flex flex-wrap gap-x-[4px] ${
-                                    invalidMonthlySelection
-                                      ? "text-text-danger"
-                                      : "text-text-subtle"
-                                  }`}
+                                  <div className={`flex flex-wrap gap-x-[4px] ${invalidMonthlySelection
+                                    ? "text-text-danger"
+                                    : "text-text-subtle"
+                                    }`}
                                   >
                                     {selectedDates.map((dayStr, idx) => {
                                       const label = `${dayStr}일${idx === selectedDates.length - 1 ? '' : ','}`;
@@ -1020,7 +1066,7 @@ const Reserve2 = ({
                                 <TimeSelect
                                   value={repeatTime || ""}
                                   onChange={handleRepeatTimeChange}
-                                  hasError={repeatTimeError} 
+                                  hasError={repeatTimeError}
                                 />
 
                                 {repeatTimeError && (
@@ -1112,7 +1158,7 @@ const Reserve2 = ({
 
                           return (
                             <div key={day} className="h-[52px] justify-center items-center flex">
-                              <button                                
+                              <button
                                 type="button"
                                 onClick={handleClick}
                                 disabled={!enabled}

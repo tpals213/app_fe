@@ -398,7 +398,7 @@ const AdsReserve = () => {
                                             className={"flex items-center"}
                                         >
                                             <span
-                                                className={"text-b1 text-subtle flex"}
+                                                className={"text-b1 text-text-subtle flex"}
                                             >
                                                 {activeLabel}
                                             </span>
