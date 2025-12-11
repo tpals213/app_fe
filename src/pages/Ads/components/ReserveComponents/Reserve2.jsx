@@ -99,6 +99,28 @@ const Reserve2 = ({
   const today = stripTime(new Date());
   const minMonth = new Date(today.getFullYear(), today.getMonth(), 1);
 
+  // 엘리먼트의 실제 스크롤 부모 찾기
+  const getScrollParent = (node) => {
+    if (!node) return null;
+
+    let parent = node.parentElement;
+    const overflowRegex = /(auto|scroll)/;
+
+    while (parent) {
+      const style = window.getComputedStyle(parent);
+      const oy = style.overflowY;
+      const o = style.overflow;
+
+      if (overflowRegex.test(oy) || overflowRegex.test(o)) {
+        return parent;
+      }
+      parent = parent.parentElement;
+    }
+
+    // 못 찾으면 window 기준으로 처리
+    return window;
+  };
+
   const weeklyCount = selectedWeekdays.length;
   const monthlyCount = selectedDates.length;
 
@@ -146,29 +168,61 @@ const Reserve2 = ({
     if (!hasFullRange || !bottomPanelRef.current) return;
 
     const el = bottomPanelRef.current;
-    const frameId = requestAnimationFrame(() => {
-      el.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
-    });
+    const scrollEl = getScrollParent(el);
 
-    return () => cancelAnimationFrame(frameId);
+    const rect = el.getBoundingClientRect();
+
+    // 스크롤 대상이 window 인 경우
+    if (scrollEl === window) {
+      const targetTop = window.scrollY + rect.top - 16;
+
+      window.scrollTo({
+        top: targetTop,
+        behavior: "smooth",
+      });
+    } else {
+      // 스크롤 대상이 div 같은 컨테이너인 경우
+      const parentRect = scrollEl.getBoundingClientRect();
+      const targetTop =
+        scrollEl.scrollTop + (rect.top - parentRect.top) - 16;
+
+      scrollEl.scrollTo({
+        top: targetTop,
+        behavior: "smooth",
+      });
+    }
   }, [hasFullRange, autoScroll]);
+
 
   // 반복 탭(daily/weekly/monthly) 선택 시 아래 반복 영역으로 스크롤
   useEffect(() => {
     if (!autoScroll) return;
-    if (!hasFullRange) return;      // 기간이 완성되어 있어야 함
-    if (!repeatCycle) return;       // 탭이 선택된 상태만
+    if (!hasFullRange) return;
+    if (!repeatCycle) return;
+    if (!repeatContentRef.current) return;
 
-    if (repeatContentRef.current) {
-      repeatContentRef.current.scrollIntoView({
+    const el = repeatContentRef.current;
+    const scrollEl = getScrollParent(el);
+    const rect = el.getBoundingClientRect();
+
+    if (scrollEl === window) {
+      const targetTop = window.scrollY + rect.top - 16;
+      window.scrollTo({
+        top: targetTop,
         behavior: "smooth",
-        block: "start",
+      });
+    } else {
+      const parentRect = scrollEl.getBoundingClientRect();
+      const targetTop =
+        scrollEl.scrollTop + (rect.top - parentRect.top) - 16;
+
+      scrollEl.scrollTo({
+        top: targetTop,
+        behavior: "smooth",
       });
     }
   }, [repeatCycle, hasFullRange, autoScroll]);
+
 
   // 반복 주기 선택이 끝났을 때(선택된 탭이 해제될 때) 알림 기간으로 스크롤
   useEffect(() => {
