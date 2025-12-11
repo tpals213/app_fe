@@ -50,10 +50,10 @@ const EventMarketingAILoading = () => {
                 const elapsed = end - start;
                 const minVisible = 3000; // 최소 전체 로딩 시간
                 const remaining = elapsed < minVisible ? minVisible - elapsed : 0;
-
+                let tokenAll = null;
                 if (response.status === 200) {
                     try {
-                        await deductToken(token);
+                        tokenAll = await deductToken(token);
                     } catch (err) {
                         console.error("토큰 차감 실패: ", err)
                     }
@@ -63,7 +63,7 @@ const EventMarketingAILoading = () => {
                     setStepStates(["done", "done", "done"]);
                 }, remaining)); // ✅ 마지막 문구도 응답 직전 타이밍에 맞춰 띄움
 
-                const data = [response.data]
+                const data = [{ ...response.data, tokenAll }];
 
                 timers.push(setTimeout(() => {
                     navigate(`/manual/marketing/ai/result/`, {

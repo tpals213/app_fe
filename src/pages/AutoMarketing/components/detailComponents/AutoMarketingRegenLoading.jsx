@@ -96,11 +96,12 @@ const AutoMarketingRegenLoading = () => {
                 const MIN_DISPLAY_TIME = 3000;
                 const remaining =
                     elapsed < MIN_DISPLAY_TIME ? MIN_DISPLAY_TIME - elapsed : 0;
-
+                
+                let tokenAll = null;
                 // token 차감
                 if (response.status === 200) {
                     try {
-                        await deductToken(token);
+                        tokenAll = await deductToken(token);
                     } catch (err) {
                         console.error("토큰 차감 실패: ", err)
                     }
@@ -118,6 +119,7 @@ const AutoMarketingRegenLoading = () => {
                     setTimeout(() => {
                         navigate(`/auto/marketing/result`, {
                             state: response.data,
+                            tokenAll,
                         });
                     }, remaining + 800)
                 );
