@@ -448,7 +448,7 @@ const AdsSwiper = ({
           window.ReactNativeWebView.postMessage(
             JSON.stringify({
               type: "DOWNLOAD_IMAGE",
-              payload: { watermarkedDataUrl, filename },
+              payload: { dataUrl : watermarkedDataUrl, filename },
             })
           );
         } else {
