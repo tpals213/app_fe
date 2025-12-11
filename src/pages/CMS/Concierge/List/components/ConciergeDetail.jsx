@@ -184,9 +184,9 @@ const ConciergeDetail = () => {
                 ? `${base}/concierge/approve/${id}` // 최초 승인
                 : `${base}/concierge/update/${id}`; // 이후 수정
 
-            // await axios.post(url, formData, {
-            //     headers: { "Content-Type": "multipart/form-data" },
-            // });
+            await axios.post(url, formData, {
+                headers: { "Content-Type": "multipart/form-data" },
+            });
 
             alert(
                 isApprovedStatus
@@ -448,7 +448,7 @@ const ConciergeDetail = () => {
                                                 업로드 일정
                                             </div>
                                             <div className="flex-1 h-9 flex items-center px-3 bg-white text-sm text-black">
-                                                {detail.weekday} / {detail.sendtime}
+                                                {detail.schedule_text || "등록된 일정 없음"}
                                             </div>
                                         </div>
                                         <div className="w-1/2" />
@@ -594,7 +594,7 @@ const ConciergeDetail = () => {
 
                     {/* SNS 정보 */}
                     <h2 className="text-sm font-semibold text-neutral-900 mb-3">
-                        SNS 정보
+                        매장 마케팅 분석
                     </h2>
 
                     <div className="bg-white  shadow-sm border border-neutral-100 p-6 space-y-8">
