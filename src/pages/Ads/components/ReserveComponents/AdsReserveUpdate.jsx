@@ -83,6 +83,7 @@ const AdsReserveUpdate = () => {
 
   // ───────── state (항상 훅 먼저!) ─────────
   const [title, setTitle] = useState(() => initialData?.title ?? "");
+  const [weeklyRangeValid, setWeeklyRangeValid] = useState(true);
   const [monthlyRangeValid, setMonthlyRangeValid] = useState(true);
 
   const [repeatCycle, setRepeatCycle] = useState(
@@ -180,6 +181,7 @@ const AdsReserveUpdate = () => {
     if (repeatCycle === "weekly") {
       if (selectedWeekdays.length < 1) return false;
       if (!repeatTime) return false;
+      if (!weeklyRangeValid) return false;
       return true;
     }
 
@@ -377,6 +379,7 @@ const AdsReserveUpdate = () => {
           setOpenMonthlyCalendar={setOpenMonthlyCalendar}
           autoScroll={false}
           useBlank={false}
+          onWeeklyRangeValidChange={setWeeklyRangeValid}
           onMonthlyRangeValidChange={setMonthlyRangeValid}
         />
 
