@@ -339,8 +339,8 @@ function BottomSheetFilter({
   onSelectType,
 }) {
   const options = mode === "period" ? PERIOD_OPTIONS : TYPE_OPTIONS;
-  const selectedValue =
-    mode === "period" ? period.value : type.value;
+  // const selectedValue =
+  //   mode === "period" ? period.value : type.value;
 
   return (
     <Bottom

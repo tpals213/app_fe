@@ -197,7 +197,7 @@ const AdsNoticeDetail = () => {
                             onClick={handleFileDownload}
                             className="w-full flex items-center gap-2 px-4 py-3 rounded-xl bg-surface-subtle border border-surface-subtle text-c2 text-text-default"
                         >
-                            <img src={download}></img>
+                            <img src={download} alt="다운로드"></img>
                             <span className="truncate">
                                 {fileName || "첨부파일 다운로드"}
                             </span>

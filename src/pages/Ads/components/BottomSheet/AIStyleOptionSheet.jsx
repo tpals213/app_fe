@@ -46,7 +46,7 @@ const AIStyleOptionSheet = ({
   headerSelectedPath,
 }) => {
   const { getImageList } = useImageListStore();
-  const { headerRef, footerRef, headerSpace, bottomSpace } = useFixedLayout(isOpen);
+  const { headerRef, footerRef, bottomSpace } = useFixedLayout(isOpen);
 
   // 매장 번호 기준으로 이미지 리스트 가져오기
   const storeBusinessNumber =
