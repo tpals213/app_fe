@@ -75,6 +75,7 @@ const Reserve2 = ({
   setOpenMonthlyCalendar,
   autoScroll = true,
   useBlank = true,
+  onWeeklyRangeValidChange,
   onMonthlyRangeValidChange,
   onTimeValidChange,
 }) => {
@@ -136,6 +137,12 @@ const Reserve2 = ({
 
   const [timeErrors, setTimeErrors] = useState([]);
   const [repeatTimeError, setRepeatTimeError] = useState(false); // weekly/monthly용 단일 에러
+
+  // 주간 반복 요일 경고 상태
+  const [weeklyWarning, setWeeklyWarning] = useState(false);        // 경고 문구 노출 여부
+  const [weeklyConflictDays, setWeeklyConflictDays] = useState([]); // 기간 밖으로 밀려난 요일들
+  const prevRangeRef = useRef({ start, end });                       // 이전 알림 기간 기억
+
 
   // DayPicker가 쓸 range 상태 (from/to)
   const [range, setRange] = useState(() => {
@@ -277,14 +284,6 @@ const Reserve2 = ({
   ]);
 
 
-  // 새 알림 기간 때문에 반복 요일이 초기화됐는지 여부
-  const [weeklyResetByRange, setWeeklyResetByRange] = useState(false);
-
-  // 기준이 되는 "사용자가 마지막으로 유효하게 선택한 요일들"
-  const [baseWeekdays] = useState(
-    selectedWeekdays && selectedWeekdays.length > 0 ? selectedWeekdays : []
-  );
-
   // DayPicker month 상태 (화살표 이동용)
   const [month, setMonth] = useState(() => {
     const base = start ?? today;
@@ -424,7 +423,6 @@ const Reserve2 = ({
     const set = new Set();
     const cur = new Date(s);
 
-    // s~e 구간에 포함되는 요일만 Set에 추가
     while (cur <= e) {
       const weekdayIndex = cur.getDay(); // 0(일)~6(토)
       set.add(WEEK_LABELS[weekdayIndex]); // "일","월",...,"토"
@@ -433,6 +431,90 @@ const Reserve2 = ({
 
     return set; // 예: {"화","수"}
   }, [start, end]);
+
+  // 알림 기간을 다시 선택했을 때 요일과의 충돌 검사
+  useEffect(() => {
+    const prev = prevRangeRef.current;
+    const prevStart = prev.start;
+    const prevEnd = prev.end;
+
+    const changed =
+      (!!prevStart !== !!start) ||
+      (!!prevEnd !== !!end) ||
+      (prevStart && start && prevStart.getTime() !== start.getTime()) ||
+      (prevEnd && end && prevEnd.getTime() !== end.getTime());
+
+    if (!changed) return;
+
+    // 현재 기간을 다음 비교를 위한 기준으로 저장
+    prevRangeRef.current = { start, end };
+
+    // 기간이 아직 완성되지 않았으면(시작/종료 둘 다 있어야) 검사 안 함
+    if (!start || !end) {
+      setWeeklyWarning(false);
+      setWeeklyConflictDays([]);
+      onWeeklyRangeValidChange && onWeeklyRangeValidChange(true);
+      return;
+    }
+
+    // weekly가 아닌 탭일 땐 경고 상태 초기화만
+    if (repeatCycle !== "weekly") {
+      setWeeklyWarning(false);
+      setWeeklyConflictDays([]);
+      onWeeklyRangeValidChange && onWeeklyRangeValidChange(true);
+      return;
+    }
+
+    // [규칙 2] 이미 경고 상태에서 기간을 한 번 더 바꾸면 → 무조건 초기화
+    if (weeklyWarning) {
+      setWeeklyWarning(false);
+      setWeeklyConflictDays([]);
+      setSelectedWeekdays([]);
+      onWeeklyRangeValidChange && onWeeklyRangeValidChange(true);
+      return;
+    }
+
+    // 이전에 선택해 둔 요일이 없으면 검사 의미 없음
+    if (!selectedWeekdays || selectedWeekdays.length === 0) {
+      onWeeklyRangeValidChange && onWeeklyRangeValidChange(true);
+      return;
+    }
+
+    // 이번 기간에 포함되는 요일 집합
+    const periodWeekdays =
+      allowedWeekdays ?? new Set(WEEK_LABELS); // 7일 이상이면 모든 요일이 포함된다고 간주
+
+    // 이번 기간에 포함되지 않는(=기간 밖으로 밀려난) 기존 선택 요일
+    const invalid = selectedWeekdays.filter(
+      (label) => !periodWeekdays.has(label)
+    );
+
+    if (invalid.length > 0) {
+      // [규칙 1] 일부 요일이 새 기간에 포함되지 않음 → 경고 + 다음 버튼 비활성화
+      setWeeklyWarning(true);
+      setWeeklyConflictDays(invalid);
+
+      // "포함된 요일은 초기화" → 기존 선택은 전부 해제
+      setSelectedWeekdays([]);
+
+      onWeeklyRangeValidChange && onWeeklyRangeValidChange(false);
+    } else {
+      // 전부 새 기간에 포함됨 → 경고 해제, 그대로 사용 가능
+      setWeeklyWarning(false);
+      setWeeklyConflictDays([]);
+      onWeeklyRangeValidChange && onWeeklyRangeValidChange(true);
+    }
+  }, [
+    start,
+    end,
+    repeatCycle,
+    selectedWeekdays,
+    weeklyWarning,
+    allowedWeekdays,
+    onWeeklyRangeValidChange,
+    setSelectedWeekdays,
+  ]);
+
 
 
   const allowedDays = useMemo(() => {
@@ -495,32 +577,7 @@ const Reserve2 = ({
   }, [selectedDates, allowedDays]);
 
 
-  // 기간 변경될 때, "기준 요일(baseWeekdays)"과 새 기간의 allowedWeekdays를 비교해서 경고 제어
-  useEffect(() => {
-    // 아직 기간이 없거나(또는 7일 초과라 제한 없음) / 기준 요일이 없다면 → 경고 없음
-    if (!allowedWeekdays || baseWeekdays.length === 0) {
-      setWeeklyResetByRange(false);
-      return;
-    }
 
-    // 기준 요일 중, 이번 기간에 포함되지 않는 요일이 하나라도 있으면 충돌
-    const hasConflict = baseWeekdays.some((label) => !allowedWeekdays.has(label));
-
-    if (hasConflict) {
-      //   충돌 발생:
-      // - UI 상 요일은 비워서 "다시 선택해야 함"을 보여주고
-      // - 경고는 켜둔다
-      setSelectedWeekdays((prev) => {
-        if (prev.length === 0) return prev; // 이미 비어 있으면 그대로
-        return [];
-      });
-      setWeeklyResetByRange(true);
-    } else {
-      // 새로 선택한 기간이 기준 요일들과 모두 일치함 → 경고 끔
-      setWeeklyResetByRange(false);
-      // (selectedWeekdays는 자동으로 복구하지 않고, 그냥 경고만 사라지게 둔다)
-    }
-  }, [allowedWeekdays, baseWeekdays, setSelectedWeekdays]);
 
   // monthly: 현재 선택된 날짜들이 "알림 기간"과 일치하는지 여부를 부모에게 전달
   useEffect(() => {
@@ -557,15 +614,19 @@ const Reserve2 = ({
     setSelectedDates([]);     // monthly 날짜
     setTimeSelections([]);    // daily 시간 배열
     setRepeatTime("");        // weekly/monthly 시간
-    setWeeklyResetByRange(false);
+    setWeeklyWarning(false);  // 주간 경고 상태 초기화
+    setWeeklyConflictDays([]);
     setTimeErrors([]);
     setRepeatTimeError(false);
+    // 상위 hasStep2 에서 "다음" 버튼 다시 활성화
+    onWeeklyRangeValidChange && onWeeklyRangeValidChange(true);
   }, [
     setRepeatCount,
     setSelectedWeekdays,
     setSelectedDates,
     setTimeSelections,
     setRepeatTime,
+    onWeeklyRangeValidChange,
   ]);
 
   // 요일/날짜 선택으로 처음 알림 시간 섹션이 등장하는 경우도 플래그 켜기
@@ -955,15 +1016,28 @@ const Reserve2 = ({
                             <div className="flex justify-between gap-[8px] flex-wrap">
                               {WEEK_LABELS.map((label) => {
                                 const selected = selectedWeekdays.includes(label);
-                                const isDisabled =
-                                  allowedWeekdays && !allowedWeekdays.has(label); // 허용되지 않는 요일이면 disabled
+                                const isConflict = weeklyConflictDays.includes(label); // 기간 밖으로 밀려난 요일인지
+                                const isDisabledByRange =
+                                  allowedWeekdays && !allowedWeekdays.has(label);      // 7일 이하 구간에서 애초에 선택이 불가능한 요일
+
+                                const isOutOfRange = isDisabledByRange || isConflict;
 
                                 const handleClick = () => {
-                                  if (isDisabled) return;
+                                  // 완전히 선택 불가능한 요일(기간에 전혀 안 들어오는 요일)은 무시
+                                  if (isOutOfRange) return;
 
-                                  // 사용자가 다시 요일을 선택하기 시작했으니 경고 플래그는 내려줌
-                                  setWeeklyResetByRange(false);
+                                  // 경고가 떠 있는 상태에서 새 요일 선택
+                                  // → 기간 밖으로 표시되던 요일들 초기화 + 새 요일만 selected
+                                  if (weeklyWarning) {
+                                    setWeeklyWarning(false);
+                                    setWeeklyConflictDays([]);
+                                    setSelectedWeekdays([label]); // 새 선택만 유지
 
+                                    onWeeklyRangeValidChange && onWeeklyRangeValidChange(true);
+                                    return;
+                                  }
+
+                                  // 평소 토글 동작
                                   if (selected) {
                                     setSelectedWeekdays((prev) => prev.filter((v) => v !== label));
                                   } else {
@@ -974,19 +1048,31 @@ const Reserve2 = ({
                                   }
                                 };
 
+                                // 상태별 스타일
+                                let stateClasses = "";
+                                if (isConflict) {
+                                  stateClasses =
+                                    "text-c1 border-border-subtle bg-surface-light-subtle text-text-danger cursor-not-allowed";
+                                } else if (isDisabledByRange) {
+                                  stateClasses =
+                                    "text-c2 border-border-subtle bg-surface-light-subtle text-text-disabled cursor-not-allowed";
+                                } else if (selected) {
+                                  stateClasses =
+                                    "text-c1 border-border-primary bg-surface-light-primary-light text-text-primary";
+                                } else {
+                                  stateClasses =
+                                    "text-c2 border-border-subtle bg-surface-light-white text-text-subtler";
+                                }
+
                                 return (
                                   <button
                                     key={label}
                                     type="button"
                                     onClick={handleClick}
-                                    disabled={isDisabled}
+                                    disabled={isOutOfRange}
                                     className={[
-                                      "w-[36px] h-[36px] rounded-full border text-c2",
-                                      isDisabled
-                                        ? "border-border-subtle bg-surface-light-white text-text-subtlest opacity-40 cursor-not-allowed"
-                                        : selected
-                                          ? "border-border-primary bg-surface-light-primary-light text-text-primary"
-                                          : "border-border-subtle bg-surface-light-white text-text-subtler",
+                                      "w-[36px] h-[36px] rounded-full border ",
+                                      stateClasses,
                                     ].join(" ")}
                                   >
                                     {label}
@@ -995,7 +1081,7 @@ const Reserve2 = ({
                               })}
                             </div>
 
-                            {weeklyResetByRange && (
+                            {weeklyWarning && (
                               <div className="flex pt-[8px] gap-[4px]">
                                 <img src={info} alt="warning" className="h-[16px]" />
                                 <p className="text-c2 text-text-danger">

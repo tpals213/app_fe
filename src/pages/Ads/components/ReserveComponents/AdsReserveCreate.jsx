@@ -45,6 +45,7 @@ const AdsReserveCreate = () => {
   const { headerRef, footerRef, headerSpace, bottomSpace } = useFixedLayout();
 
   const [step, setStep] = useState(1);
+  const [weeklyRangeValid, setWeeklyRangeValid] = useState(true);
   const [monthlyRangeValid, setMonthlyRangeValid] = useState(true);
 
   // step1
@@ -165,6 +166,7 @@ const AdsReserveCreate = () => {
     if (repeatCycle === "weekly") {
       if (selectedWeekdays.length < 1) return false;
       if (!repeatTime) return false;
+      if (!weeklyRangeValid) return false;
       return true;
     }
 
@@ -331,6 +333,7 @@ const AdsReserveCreate = () => {
             setOpenRepeatOptionSheet={setOpenRepeatOptionSheet}
             openMonthlyCalendar={openMonthlyCalendar}
             setOpenMonthlyCalendar={setOpenMonthlyCalendar}
+            onWeeklyRangeValidChange={setWeeklyRangeValid}
             onMonthlyRangeValidChange={setMonthlyRangeValid}
             onTimeValidChange={setIsTimeValid}
           />
