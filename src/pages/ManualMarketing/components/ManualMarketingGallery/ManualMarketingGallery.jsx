@@ -13,7 +13,9 @@ import { addAppMessageListener, postToApp } from "../../../../bridges/appBridge"
 export default function ManualMarketingGallery() {
     const navigate = useNavigate();
     const { state: data } = useLocation();
-    const initialFromMenu = data?.__initialImageFromMenu;
+    const initialFromMenu = data?.initialImageFromMenu;
+    const initialImageFile = data?.imageFile ?? null;
+    const initialImagePreview = data?.imageDataUrl || data?.imageUri || undefined;
 
     // ── 환경 판별 ─────────────────────────────────────────────
     const ua = typeof navigator !== "undefined" ? navigator.userAgent || "" : "";
@@ -23,8 +25,8 @@ export default function ManualMarketingGallery() {
 
     // ── 이미지 상태 ───────────────────────────────────────────
     const fileInputRef = useRef(null);
-    const [imageFile, setImageFile] = useState(null);
-    const [imagePreview, setImagePreview] = useState();
+    const [imageFile, setImageFile] = useState(initialImageFile);
+    const [imagePreview, setImagePreview] = useState(initialImagePreview);
 
     // ── 옵션/시트 ────────────────────────────────────────────
     const [selectedChannel, setSelectedChannel] = useState("홍보채널");
@@ -88,6 +90,9 @@ export default function ManualMarketingGallery() {
                     goNext({ imageUri: p.uri });
                     return;
                 }
+                if (imageFile || imagePreview) {
+                    return;
+                }
                 alert("이미지 결과가 비어 있습니다.");
                 navigate(-1);
             }
@@ -128,6 +133,11 @@ export default function ManualMarketingGallery() {
     // ── 진입 트리거: 안드로이드RN은 즉시/폴백, 그 외는 파일창 ─────────
     useEffect(() => {
         if (triggeredRef.current) return;
+
+        if (initialFromMenu || initialImageFile || initialImagePreview) return;
+
+        triggeredRef.current = true;
+
         triggeredRef.current = true;
 
         if (isAndroidRN) {

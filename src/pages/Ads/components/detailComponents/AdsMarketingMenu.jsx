@@ -155,6 +155,7 @@ export default function AdsMarketingMenu({ data, tokenAll }) {
                                     ...data,
                                     imageFile: file,
                                     imageDataUrl: dataUrl,
+                                    initialImageFromMenu: true,
                                 },
                             });
                         } catch (e) {
@@ -169,6 +170,7 @@ export default function AdsMarketingMenu({ data, tokenAll }) {
                             state: {
                                 ...data,
                                 imageUri: p.uri,
+                                initialImageFromMenu: true,
                             },
                         });
                         return;
