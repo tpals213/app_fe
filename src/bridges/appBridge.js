@@ -28,8 +28,8 @@ export function sendToApp(type, payload = {}) {
 export function notifyWebLoadingDone(target) {
     try {
         // 이미 보냈으면 무시
-        if (window.__WM_WEB_LOADING_DONE_SENT__) return;
-        window.__WM_WEB_LOADING_DONE_SENT__ = true;
+        // if (window.__WM_WEB_LOADING_DONE_SENT__) return;
+        // window.__WM_WEB_LOADING_DONE_SENT__ = true;
 
         sendToApp("WEB_LOADING_DONE", {
             target,
