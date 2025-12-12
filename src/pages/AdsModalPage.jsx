@@ -26,7 +26,6 @@ import AdsPolicy from "./policy/AdsPolicy"
 
 import AutoMarketingPromptLoading from "./AutoMarketing/components/AutoMarketingPromptLoading";
 import AutoMarketing from "./AutoMarketing/AutoMarketing";
-import AutoMarketingLoading from "./AutoMarketing/components/AutoMarketingLoading";
 import AutoMarketingResult from "./AutoMarketing/components/AutoMarketingResult";
 import AutoMarketingRegenLoading from "./AutoMarketing/components/detailComponents/AutoMarketingRegenLoading";
 import AutoMarketingFinal from "./AutoMarketing/components/AutoMarketingFinal";
@@ -40,7 +39,6 @@ import ManualMarketingAIResult from "./ManualMarketing/components/ManualMarketin
 import ManualMarketingFinal from "./ManualMarketing/ManualMarketingFinal";
 
 import ManualMarketingCameraLoading from "./ManualMarketing/components/ManualMarketingCamera/ManualMarketingCameraLoading";
-import ManualMarketingCameraRegenLoading from "./ManualMarketing/components/ManualMarketingCamera/ManualMarketingCameraRegenLoading";
 import ManualMarketingCameraUpload from "./ManualMarketing/components/ManualMarketingCamera/ManualMarketingCameraUpload";
 import ManualMarketingCameraFinal from "./ManualMarketing/components/ManualMarketingCamera/ManualMarketingCameraFinal";
 import Gallery from "./ManualMarketing/components/ManualMarketingGallery/Gallery"
@@ -50,9 +48,7 @@ import GalleryRegen from "./ManualMarketing/components/ManualMarketingGallery/Ga
 import EventMarketing from "./EventMarketing/EventMarketing";
 import EventMarketingAI from "./EventMarketing/EventMarketingAI";
 import EventMarketingAILoading from "./EventMarketing/components/EventMarketingAILoading";
-import EventMarketingCamera from "./EventMarketing/components/EventMarketingCamera";
 import EventMarketingGallery from "./EventMarketing/components/EventMarketingGallery";
-import EventMarketingCameraLoading from "./EventMarketing/components/EventMarketingCameraLoading";
 
 import KatalkMarketing from "./KatalkMarketing/KatalkMarketing";
 import KatalkMarketingLoading from "./KatalkMarketing/components/KatalkMarketingCameraLoading";
@@ -161,7 +157,6 @@ const AdsModalPage = ({ type }) => {
 
     autoPrompt: <AutoMarketingPromptLoading />,
     auto: <AutoMarketing />,
-    autoLoading: <AutoMarketingLoading />,
     autoResult: <AutoMarketingResult />,
     autoRegenLoading: <AutoMarketingRegenLoading />,
     autoUpdate: <AutoMarketingUpdate />,
@@ -175,7 +170,6 @@ const AdsModalPage = ({ type }) => {
     manualFinal: <ManualMarketingFinal />,
 
     cameraLoading: <ManualMarketingCameraLoading />,
-    cameraRegenLoading: <ManualMarketingCameraRegenLoading />,
     cameraUpload: <ManualMarketingCameraUpload />,
     cameraFinal: <ManualMarketingCameraFinal />,
     // gallery: <ManualMarketingGallery />,
@@ -187,8 +181,6 @@ const AdsModalPage = ({ type }) => {
     eventAI: <EventMarketingAI />,
     eventAILoading: <EventMarketingAILoading />,
     eventGallery: <EventMarketingGallery />,
-    eventCamera: <EventMarketingCamera />,
-    eventCameraLoading: <EventMarketingCameraLoading />,
 
     katalk: <KatalkMarketing />,
     katalkLoading: <KatalkMarketingLoading />,

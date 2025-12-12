@@ -122,7 +122,6 @@ function AppRoutes() {
 
         <Route path="/auto/marketing/prompt/loading" element={<AdsModalPage type="autoPrompt" />} />
         <Route path="/auto/marketing" element={<AdsModalPage type="auto" />} />
-        <Route path="/auto/marketing/loading" element={<AdsModalPage type="autoLoading" />} />
         <Route path="/auto/marketing/result" element={<AdsModalPage type="autoResult" />} />
         <Route path="/auto/marketing/regen/loading" element={<AdsModalPage type="autoRegenLoading" />} />
         <Route path="/auto/marketing/final" element={<AdsModalPage type="autoFinal" />} />
@@ -134,7 +133,6 @@ function AppRoutes() {
         <Route path="/manual/marketing/ai/result" element={<AdsModalPage type="manualAIResult" />} />
         <Route path="/manual/marketing/final" element={<AdsModalPage type="manualFinal" />} />
         <Route path="/manual/marketing/camera/loading" element={<AdsModalPage type="cameraLoading" />} />
-        <Route path="/manual/marketing/camera/regen/loading" element={<AdsModalPage type="cameraRegenLoading" />} />
         <Route path="/manual/marketing/camera/upload" element={<AdsModalPage type="cameraUpload" />} />
         <Route path="/manual/marketing/camera/final" element={<AdsModalPage type="cameraFinal" />} />
         <Route path="/manual/marketing/gallery" element={<AdsModalPage type="gallery" />} />
@@ -146,7 +144,6 @@ function AppRoutes() {
         <Route path="/event/marketing/ai/loading" element={<AdsModalPage type="eventAILoading" />} />
         <Route path="/event/marketing/gallery" element={<AdsModalPage type="eventGallery" />} />
         <Route path="/event/marketing/camera" element={<AdsModalPage type="eventCamera" />} />
-        <Route path="/event/marketing/camera/loading" element={<AdsModalPage type="eventCameraLoading" />} />
         <Route path="/katalk/marketing" element={<AdsModalPage type="katalk" />} />
         <Route path="/katalk/marketing/loading" element={<AdsModalPage type="katalkLoading" />} />
         <Route path="/katalk/marketing/gallery" element={<AdsModalPage type="katalkGallery" />} />
