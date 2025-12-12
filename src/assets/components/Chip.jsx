@@ -64,7 +64,7 @@ const CHIP_PRESET = {
     base: "inline-flex items-center gap-1 h-8 px-[12px] rounded-[12px] border",
     status: {
       default:
-        "bg-surface-light-primary-light border-border-primary text-text-primary text-c1",
+        "bg-surface-light-white border-border-default text-text-disabled text-c2",
       selected:
         "bg-surface-light-primary-light border-border-primary text-text-primary text-c1", //default
       disabled:
@@ -79,6 +79,16 @@ const CHIP_PRESET = {
     status: {
       default:
         "bg-surface-dark-absolute-dimmed_80 border-wite_absolute text-text-white-absolute text-c3",
+    },
+    badgeMode: "none",
+  },
+
+  // ai 자동 생성용
+  f: {
+    base: "inline-flex items-center gap-1 h-8 px-[12px] rounded-[12px] border",
+    status: {
+      default:
+        "bg-surface-light-white border-border-primary text-text-primary text-c1",
     },
     badgeMode: "none",
   },

@@ -263,7 +263,7 @@ const MyTokenHistory = ({ events }) => {
             </div>
 
             {/* 상단 요약 카드 */}
-            <div className="rounded-2xl overflow-hidden shadow-[0_4px_12px_rgba(0,0,0,0.06)] border border-border-default">
+            <div className="rounded-[16px] overflow-hidden border border-border-default">
                 {/* 보유 토큰 수 */}
                 <div className="flex items-center justify-between bg-surface-light-primary px-4 py-3">
                     <div className="flex items-center gap-2 ">

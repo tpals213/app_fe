@@ -4,6 +4,7 @@ import BottomSheet from "../../../AutoMarketing/components/detailComponents/Bott
 import { SplitRowQuarter } from "../../../../assets/components/ButtonGroup";
 import { Chip } from "../../../../assets/components/Chip";
 import PlaceholderB from "../../../../assets/components/PlaceholderB";
+import { BottomWithButton } from "../../../../assets/components/BottomSheetGroup";
 
 const THEME_OPTIONS = ["매장 홍보", "상품 소개", "이벤트"];
 
@@ -24,7 +25,7 @@ function mapAiToTheme(val) {
 }
 
 // 안내문
-function GuidanceByTheme({ theme }) {
+function GuidanceByTheme({ theme, rightNode }) {
   const COPY = {
     이벤트: {
       title: "이벤트 내용",
@@ -40,12 +41,15 @@ function GuidanceByTheme({ theme }) {
   const item = COPY[theme] ?? COPY.default;
   return (
     <div className="flex flex-col gap-[8px]">
-      <p className="text-t4 text-text-default">
-        {item.title}
-        <span className="text-text-disabled">
-          (선택)
-        </span>
-      </p>
+      <div className="flex items-center justify-between gap-[8px]">
+        <p className="text-t4 text-text-default flex-1">
+          {item.title}
+          <span className={`${item.required ? "text-text-danger" : "text-text-disabled"}`}>
+            {item.required ? "(필수)" : "(선택)"}
+          </span>
+        </p>
+        {rightNode && <div className="shrink-0">{rightNode}</div>}
+      </div>
       <p className="text-b1 text-text-subtler">{item.hint}</p>
     </div>
   );
@@ -70,6 +74,7 @@ export default function EventTitleSheet({
   exData,
   updateData,
   onConfirm,
+  height = "h-[70%]",
 }) {
   // 🔹 AgeSelectSheet처럼: AI 추천값 계산 (props 기반)
   const recommendedTheme = useMemo(
@@ -151,51 +156,53 @@ export default function EventTitleSheet({
   };
 
   return (
-    <BottomSheet isOpen={isOpen} onClose={onClose} height="h-[92%]">
-      <div className="pb-[96px]">
-        {/* 헤더 */}
-        <div className="pb-[12px] flex flex-col gap-[8px]">
-          <h2 className="text-t2 text-text-default">이벤트 내용</h2>
-          <div className="text-b1 text-text-subtler">어떤 이벤트를 진행하나요?</div>
-        </div>
-
-
-        {/* 안내 + 입력 + 작은 'AI 자동 생성' 버튼 */}
-        <div className="mt-[20px] flex flex-col gap-[12px]">
-          <div className="flex items-center justify-between">
-            <GuidanceByTheme theme={selectedTheme || "default"} />
-            <Chip
-              chip="d"
-              label="AI 자동 생성"
-              onClick={isLoading ? undefined : genMarketingCopy}
-            />
-          </div>
-
-          <PlaceholderB
-            maxLength={100}
-            rows={5}
-            showCounter
-            size="lg"
-            placeholder="예) 11시 전 주문 시 아메리카노 2,000원 행사 진행중!"
-            value={customText}
-            onChange={(e) => {
-              setCustomText(e.target.value);
-            }}
+    <BottomWithButton isOpen={isOpen} onClose={onClose}
+      title="이벤트 내용"
+      subtitle="어떤 이벤트를 진행하나요?"
+      // height={height}
+      onSubmit={handleSave}
+      buttonLabel="저장"
+      height={height}
+      // buttonDisabled={!isValid}
+      // 하단 버튼을 SplitRowQuarter로 커스터마이즈
+      renderButton={({ onClick, disabled }) => (
+        <SplitRowQuarter
+          leftText="닫기"
+          onLeft={onClose}
+          rightType="fill"
+          rightText="저장"
+          onRight={onClick}
+          rightDisabled={disabled}
+        />
+      )}
+    >
+      {/* 안내 + 입력 + 작은 'AI 자동 생성' 버튼 */}
+      <div className="flex flex-col gap-[16px]">
+        <div className="">
+          <GuidanceByTheme
+            theme={selectedTheme || "default"}
+            rightNode={                
+              <Chip
+                chip="f"
+                label="AI 자동 생성"
+                onClick={isLoading ? undefined : genMarketingCopy}
+              />
+            }
           />
         </div>
 
-        {/* 하단 버튼 */}
-        <div className="fixed bottom-0 left-0 right-0">
-          <SplitRowQuarter
-            leftText="닫기"
-            onLeft={onClose}
-            rightType="fill"
-            rightText="저장"
-            onRight={handleSave}
-            // rightDisabled={!isValid}
-          />
-        </div>
+        <PlaceholderB
+          maxLength={100}
+          rows={5}
+          showCounter
+          size="lg"
+          placeholder="예) 11시 전 주문 시 아메리카노 2,000원 행사 진행중!"
+          value={customText}
+          onChange={(e) => {
+            setCustomText(e.target.value);
+          }}
+        />
       </div>
-    </BottomSheet>
+    </BottomWithButton>
   );
 }

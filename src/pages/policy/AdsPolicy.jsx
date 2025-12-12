@@ -98,7 +98,7 @@ const AdsPolicy = () => {
     const pageTitleMap = {
         terms: "서비스 이용약관",
         privacy: "개인정보처리방침",
-        permission: "접근 권한 안내",
+        permission: "접근 권한",
     };
     const pageTitle = pageTitleMap[policyType] ?? "정책 안내";
 
@@ -109,7 +109,7 @@ const AdsPolicy = () => {
             : null;
 
     return (
-        <div className="max-w-[720px] mx-auto px-4 pt-4 pb-8">
+        <div className="max-w-[720px] mx-auto pt-4 pb-8">
             {/* 상단 헤더 */}
             <div className="flex items-center min-w-0 pb-8">
                 <div ref={headerRef} className="fixed top-0 left-0 right-0 z-10">

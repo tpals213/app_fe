@@ -31,7 +31,7 @@ const PLACEHOLDER_BY_THEME = {
 
 
 // 안내문
-function GuidanceByTheme({ theme }) {
+function GuidanceByTheme({ theme, rightNode }) {
   const COPY = {
     "매장 홍보": {
       title: "매장 홍보 내용",
@@ -57,12 +57,15 @@ function GuidanceByTheme({ theme }) {
   const item = COPY[theme] ?? COPY.default;
   return (
     <div className="flex flex-col gap-[8px]">
-      <p className="text-t4 text-text-default">
-        {item.title}
-        <span className={`${item.required ? "text-text-danger" : "text-text-disabled"}`}>
-          {item.required ? "(필수)" : "(선택)"}
-        </span>
-      </p>
+      <div className="flex items-center justify-between gap-[8px]">
+        <p className="text-t4 text-text-default flex-1">
+          {item.title}
+          <span className={`${item.required ? "text-text-danger" : "text-text-disabled"}`}>
+            {item.required ? "(필수)" : "(선택)"}
+          </span>
+        </p>
+        {rightNode && <div className="shrink-0">{rightNode}</div>}
+      </div>
       <p className="text-b1 text-text-subtler">{item.hint}</p>
     </div>
   );
@@ -222,15 +225,17 @@ export default function TitleSelectSheet({
         </div>
 
         {/* 안내 + 입력 + 작은 'AI 자동 생성' 버튼 */}
-        <div className="flex flex-col">
-          <div className="flex items-center justify-between pb-[16px]">
-            <GuidanceByTheme theme={selectedTheme || "default"} />
-            <Chip
-              chip="d"
-              label="AI 자동 생성"
-              onClick={isLoading ? undefined : genMarketingCopy}
-            />
-          </div>
+        <div className="flex flex-col gap-[16px]">          
+          <GuidanceByTheme
+            theme={selectedTheme || "default"}
+            rightNode={              
+              <Chip
+                chip="f"
+                label="AI 자동 생성"
+                onClick={isLoading ? undefined : genMarketingCopy}
+              />
+            }
+          />
 
           <PlaceholderB
             placeholder={currentPlaceholder}

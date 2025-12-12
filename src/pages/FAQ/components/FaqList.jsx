@@ -65,17 +65,18 @@ const FaqList = ({ faqList, setFaqList, type, storeBusinessNumber }) => {
     };
 
     return (
-        <div className="max-w-xl mx-auto">
+        <div className="flex flex-col h-dvh bg-surface-default">
             {/* 카테고리 필터 버튼 */}
             <div className="py-[24px] flex flex-col items-center gap-[8px]">
-                <div className="relative w-full max-w-xl">
-                    <div className="flex flex-wrap justify-left gap-2 pr-[40px]">
-                        {(isCategoryOpen ? categories : categories.slice(0, 3)).map((cat) => (
+                <div className="relative w-full">
+                    <div className={"flex flex-wrap justify-start gap-2 pr-[40px] "+
+                        (isCategoryOpen ? "max-h-[120px] overflow-y-auto" : "max-h-[32px] overflow-hidden")}>
+                        {categories.map((cat) => (
                             <Chip
                                 chip="d"
                                 key={cat}
                                 label={cat}
-                                status={selectedCategory === cat ? "selected" : "disabled"}
+                                status={selectedCategory === cat ? "selected" : "default"}
                                 onClick={() => setSelectedCategory(cat)}
                                 className="min-w-0 w-auto"
                             >
