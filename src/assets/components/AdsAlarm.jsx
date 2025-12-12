@@ -28,16 +28,43 @@ const AdsAlarm = ({ data, currentTab }) => {
                 const list = noticeRes.data || [];
                 setNotices(list);
 
+                // 노출 가능한 공지(id 집합)
                 const visibleIds = new Set(
-                    list.filter((n) => n.notice_post === "Y").map((n) => Number(n.notice_no))
+                    list
+                        .filter((n) => n.notice_post === "Y")
+                        .map((n) => Number(n.notice_no))
                 );
 
-                const unreadIds = (readRes.data?.unread_notices ?? [])
-                    .map((n) => Number(n.notice_no ?? n))
-                    .filter((id) => visibleIds.has(id));
+                const unreadList = readRes.data?.unread_notices ?? [];
+
+                // 30일 기준
+                const now = new Date();
+                const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+                const thirtyDaysAgo = new Date(now.getTime() - THIRTY_DAYS_MS);
+
+                // 1) 노출 가능한 공지 중에서
+                // 2) 이벤트는 최근 30일, 일반은 전부 포함
+                const filteredUnread = unreadList.filter((n) => {
+                    const id = Number(n.notice_no);
+                    if (!visibleIds.has(id)) return false;
+
+                    const type = n.notice_type;
+                    const createdAt = new Date(n.created_at);
+
+                    if (type === "이벤트") {
+                        return createdAt >= thirtyDaysAgo;
+                    }
+                    if (type === "일반") {
+                        return true;
+                    }
+                    // 그 외 타입은 카운트 안 함 (원하면 true로 바꿔도 됨)
+                    return false;
+                });
+
+                const unreadIds = filteredUnread.map((n) => Number(n.notice_no));
 
                 setUnreadNoticeNos(unreadIds);
-                setUnreadCount(unreadIds.length);
+                setUnreadCount(filteredUnread.length);
             } catch (error) {
                 console.error("데이터 불러오기 실패:", error);
             }
