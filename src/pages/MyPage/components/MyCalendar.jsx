@@ -12,6 +12,8 @@ import { Chip } from "../../../assets/components/Chip";
 import close from "../../../assets/icons/System/close.svg";
 import { HeaderIconLR } from "../../../assets/components/HeaderGroup";
 import { useFixedLayout } from "../../../hooks/useFixedLayout";
+import up from "../../../assets/icons/Chevron/up_black.svg";
+import down from "../../../assets/icons/Chevron/down_black.svg";
 import left from "../../../assets/icons/Chevron/left_black.svg";
 import right from "../../../assets/icons/Chevron/right_black.svg";
 import left_disabled from "../../../assets/icons/Chevron/left_disabled.svg";
@@ -183,6 +185,8 @@ const MyCalendar = () => {
   const [viewMode, setViewMode] = useState("day"); // "day" | "month"
   const [layoutMode, setLayoutMode] = useState("grid"); // "grid" | "list"
   const [sortOrder, setSortOrder] = useState("desc"); // "desc" | "asc"
+  const [isFolded, setIsFolded] = useState(false); // false = 전체, true = 한 줄만
+  const isTodayChipDisabled = viewMode === "month" || isFolded;
 
   const isSelectedDayToday = selectedDay && selectedDay.isSame(dayjs(), "day");
   const isCurrentMonthToday = currentDate.isSame(dayjs(), "month");
@@ -363,6 +367,30 @@ const MyCalendar = () => {
     setSelectedDay(dateObj);
     setChannelFilter("all");
   };
+
+  // daysArray를 주(week) 단위로 자르기
+  const weeks = []
+  for (let i = 0; i < daysArray.length; i += 7) {
+    weeks.push(daysArray.slice(i, i + 7));
+  }
+
+  const visibleWeeks = (() => {
+    if (!isFolded) return weeks; // 전체 달 보기
+
+    if (viewMode === "month") {
+      return [weeks[0]];
+    }
+
+    // 접힌 상태: selectedDay가 포함된 주 찾기
+    const selectedWeek = weeks.find((week) =>
+      week.some((item) => item.date && selectedDay && item.date.isSame(selectedDay, "day"))
+    );
+
+    if (selectedWeek) return [selectedWeek];
+
+    // 만약 이번 달에 오늘이 없다면(다른 달 보고 있는 경우) 첫 주만 보여주기
+    return [weeks[0]];
+  })();
 
   // 특정 날짜에 표시할 채널 점들
   const getChannelsForDay = (dateObj) => {
@@ -617,7 +645,7 @@ const MyCalendar = () => {
 
           {/* 달력 카드 */}
           <div className="px-[16px] pt-[8px] pb-[16px]">
-            <div className="rounded-[24px] bg-surface-light-white border border-border-subtle px-[4px] pt-[12px] pb-[16px]">
+            <div className="rounded-[24px] bg-surface-light-white border border-border-subtle px-[4px] pt-[12px]">
               {/* 달력 헤더 */}
               <div className="flex items-center justify-between px-[8px]">
                 <div className="flex items-center gap-[8px]">
@@ -634,9 +662,10 @@ const MyCalendar = () => {
 
                 <Chip
                   chip="c"
-                  status="default"
+                  status={isTodayChipDisabled ? "disabled" : "default"}
                   label="오늘"
                   onClick={() => {
+                    if (isTodayChipDisabled) return; // 비활성일 땐 아무 것도 안 함
                     setCurrentDate(today);
                     setSelectedDay(today);
                     setViewMode("day");
@@ -658,62 +687,83 @@ const MyCalendar = () => {
               </div>
 
               {/* 날짜 셀 */}
-              <div className="grid grid-cols-7 text-c3 text-text-default">
-                {daysArray.map((item, idx) => {
-                  const isSelected =
-                    viewMode === "day" &&
-                    item.date &&
-                    selectedDay &&
-                    item.date.isSame(selectedDay, "day");
+              <div className="space-y-[4px]">
+                {visibleWeeks.map((week, weekIdx) => (
+                  <div
+                    key={weekIdx}
+                    className="grid grid-cols-7 text-c3 text-text-default"
+                  >
+                    {week.map((item, idx) => {
+                      const isToday = item.date && item.date.isSame(today, "day");
 
-                  const dayChannels = item.date
-                    ? getChannelsForDay(item.date)
-                    : [];
-                  const displayChannels = dayChannels;
-
-                  if (item.type === "empty") {
-                    return <div key={idx} />;
-                  }
-
-                  return (
-                    <div
-                      key={idx}
-                      className="flex flex-col items-center justify-start pt-[12px] pb-[4px] cursor-pointer"
-                      onClick={() =>
+                      const isSelected =
+                        item.date &&
                         viewMode === "day" &&
-                        item.type === "current" &&
-                        handleDayClick(item.date)
-                      }
-                    >
-                      <div
-                        className={`w-[32px] h-[32px] rounded-full flex items-center justify-center
-                          ${isSelected
-                            ? "bg-surface-light-primary text-text-inverse"
-                            : "bg-surface-light-subtle text-text-default"
-                          }`}
-                      >
-                        {item.date && (
-                          <span className="text-c3">
-                            {item.date.date()}
-                          </span>
-                        )}
-                      </div>
+                        selectedDay &&
+                        item.date.isSame(selectedDay, "day");
 
-                      <div className="mt-[4px] flex items-center justify-center gap-[4px]">
-                        {displayChannels.map((channel, i) => (
-                          <span
-                            key={i}
-                            className="w-[4px] h-[4px] rounded-full"
-                            style={{
-                              backgroundColor:
-                                channelColorMap[channel] || "#ccc",
-                            }}
-                          />
-                        ))}
-                      </div>
-                    </div>
-                  );
-                })}
+                      const dayChannels = item.date ? getChannelsForDay(item.date) : [];
+                      const displayChannels = dayChannels;
+
+                      if (item.type === "empty") {
+                        return <div key={idx} />;
+                      }
+
+                      let dayBgClass = "bg-surface-light-subtle text-text-default";
+                      if (isSelected) {
+                        dayBgClass = "bg-surface-light-primary text-text-inverse";
+                      } else if (isToday && viewMode === "day") {
+                        dayBgClass = "bg-surface-light-primary-light text-text-primary"; // 오늘이지만 선택은 안 됐을 때
+                      }
+
+                      return (
+                        <div
+                          key={idx}
+                          className="flex flex-col items-center justify-start pt-[12px] pb-[4px] cursor-pointer"
+                          onClick={() =>
+                            viewMode === "day" &&
+                            item.type === "current" &&
+                            handleDayClick(item.date)
+                          }
+                        >
+                          <div
+                            className={`w-[32px] h-[32px] rounded-full flex items-center justify-center
+                              ${dayBgClass}`}
+                          >
+                            {item.date && (
+                              <span className="text-c3">
+                                {item.date.date()}
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="mt-[4px] flex items-center justify-center gap-[4px]">
+                            {displayChannels.map((channel, i) => (
+                              <span
+                                key={i}
+                                className="w-[4px] h-[4px] rounded-full"
+                                style={{
+                                  backgroundColor:
+                                    channelColorMap[channel] || "#ccc",
+                                }}
+                              />
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
+
+              <div className="w-full">
+                <button
+                  type="button"
+                  onClick={() => setIsFolded((prev) => !prev)}
+                  className="w-full h-[36px] flex items-center justify-center"
+                >
+                  <img src={isFolded ? down : up} alt="달력 접기/열기" />
+                </button>
               </div>
             </div>
           </div>

@@ -65,8 +65,8 @@ const FaqList = ({ faqList, setFaqList, type, storeBusinessNumber }) => {
     return (
         <div className="flex flex-col h-dvh bg-surface-default">
             {/* 카테고리 필터 버튼 */}
-            <div className="py-[24px] flex flex-col items-center gap-[8px]">
-                <div className="relative w-full">
+            <div className="flex flex-col items-center gap-[8px]">
+                <div className="py-[24px] relative w-full">
                     <div className={"flex flex-wrap justify-start gap-2 pr-[40px] "+
                         (isCategoryOpen ? "max-h-[120px] overflow-y-auto" : "max-h-[32px] overflow-hidden")}>
                         {categories.map((cat) => (
@@ -86,30 +86,32 @@ const FaqList = ({ faqList, setFaqList, type, storeBusinessNumber }) => {
                         <button
                             type="button"
                             onClick={() => setIsCategoryOpen((prev) => !prev)}
-                            className="absolute right-0 top-[2px] p-0 inline-flex items-center justify-center shrink-0"
+                            className="py-[24px] absolute right-0 top-[2px] p-0 inline-flex items-center justify-center shrink-0"
                         >
                             <img
                                 src={isCategoryOpen ? up_circle : down_circle}
                                 alt="카테고리 펼치기/접기"
-                                // className="w-[24px] h-[24px]" // 이미지 실제 사이즈에 맞게 조정
+                                className="w-[28px] h-[28px]"
                             />
                         </button>
                     )}
                 </div>
+
+                <div className="mb-[12px] w-full h-[18px] bg-surface-light-subtle"></div>
             </div>
 
-            <div className="h-[18px] bg-surface-light-subtle"></div>
+            {/* <div className="h-[18px] bg-surface-light-subtle"></div> */}
 
             {/* FAQ 목록 */}
-            <div className="pt-[24px]">
+            <div className="">
                 {filteredFaqs.length === 0 ? (
                     <div className="text-center text-gray-500 py-6">
                         FAQ가 없습니다.
                     </div>
                 ) : (
                     filteredFaqs.map((faq, index) => (
-                        <div key={faq.faq_id} className="gap-[8px] pt-[12px]">
-                            <div className="text-c2 text-text-subtler">
+                        <div key={faq.faq_id} className="gap-[8px]">
+                            <div className="text-c2 text-text-subtler pt-[12px]">
                                 {faq.category_name}
                             </div>
                             <div className="pt-[8px]">
