@@ -57,7 +57,7 @@ export default function PolicyVersionSelectSheet({
         >
             <div className="flex flex-col h-full">
                 {/* 리스트 영역 */}
-                <div className="flex-1 flex flex-col gap-[8px] overflow-y-auto pb-[8px]">
+                <div className="flex-1 flex flex-col gap-[8px] overflow-y-auto">
                     {versions.length === 0 && (
                         <p className="text-c2 text-text-subtler py-[8px]">
                             선택할 수 있는 버전이 없습니다.

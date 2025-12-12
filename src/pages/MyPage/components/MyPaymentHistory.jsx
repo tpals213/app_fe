@@ -3,6 +3,7 @@ import ChevronDown from "../../../assets/icons/Chevron/down_black.svg";
 import "../../../styles/scroll.css";
 import error from "../../../assets/icons/warning/error_gray.svg";
 import { ThinButton } from "../../../assets/components/ButtonGroup";
+import { Bottom } from "../../../assets/components/BottomSheetGroup";
 
 const PERIOD_OPTIONS = ["1개월", "3개월", "6개월"];
 const TYPE_OPTIONS = ["전체", "결제 완료", "결제 실패"];
@@ -41,10 +42,10 @@ const PaymentHistory = ({ purchased = [], onClickBuyToken }) => {
     const loaderRef = useRef(null);
 
     const [period, setPeriod] = useState("1개월");
-    const [openPeriodSheet, setOpenPeriodSheet] = useState(false);
-
     const [typeFilter, setTypeFilter] = useState("전체");
-    const [openTypeSheet, setOpenTypeSheet] = useState(false);
+
+    // "period" | "type" | null
+    const [activeSheet, setActiveSheet] = useState(null);
 
 
     const handleObserver = useCallback((entries) => {
@@ -58,30 +59,9 @@ const PaymentHistory = ({ purchased = [], onClickBuyToken }) => {
         }
     }, []);
 
-    useEffect(() => {
-        const scrollContainer = document.getElementById(
-            "payment-scroll-container"
-        );
-
-        const observer = new IntersectionObserver(handleObserver, {
-            root: scrollContainer,
-            threshold: 0.5,
-        });
-
-        const target = loaderRef.current;
-        if (target && scrollContainer) observer.observe(target);
-        return () => {
-            if (target && scrollContainer) observer.unobserve(target);
-        };
-    }, [handleObserver]);
 
     // 안전하게 소스 배열 확보
-    const isLoading = !Array.isArray(purchased);
     const source = Array.isArray(purchased) ? purchased : [];
-
-    if (isLoading) {
-        return null; // 필요하면 스켈레톤/로딩 인디케이터 넣어도 됨
-    }
 
     // 1) 최신순(내림차순) 정렬 (item[4] = 결제일시 문자열)
     const sorted = [...source].sort((a, b) => {
@@ -124,6 +104,24 @@ const PaymentHistory = ({ purchased = [], onClickBuyToken }) => {
     const visiblePayments = filtered.slice(0, visibleCount);
     const hasMore = visibleCount < filtered.length;
 
+    useEffect(() => {
+        if (!hasMore) return; // 더 불러올 게 없으면 옵저버 안 붙임
+
+        const target = loaderRef.current;
+        if (!target) return;  // 아직 로더가 안 그려졌다면 패스
+
+        const observer = new IntersectionObserver(handleObserver, {
+            root: null, // viewport 기준
+            threshold: 0.1,
+        });
+
+        observer.observe(target);
+
+        return () => {
+            observer.unobserve(target);
+        };
+    }, [handleObserver, hasMore, filtered.length]);
+
 
     // ----------------- 결제 내역 전혀 없을 때 (전체) -----------------
     if (source.length === 0) {
@@ -159,17 +157,16 @@ const PaymentHistory = ({ purchased = [], onClickBuyToken }) => {
                     {/* 기간 필터 버튼 */}
                     <button
                         type="button"
-                        onClick={() => setOpenPeriodSheet(true)}
+                        onClick={() => setActiveSheet("period")}
                         className="flex items-center text-b1 text-text-subtle"
                     >
                         <span>{period}</span>
                         <img src={ChevronDown} alt="기간 선택" className="h-[24px] w-[24px]" />
                     </button>
 
-                    {/* 결제 여부 필터 버튼 */}
                     <button
                         type="button"
-                        onClick={() => setOpenTypeSheet(true)}
+                        onClick={() => setActiveSheet("type")}
                         className="flex items-center text-b1 text-text-subtle"
                     >
                         <span>{typeFilter}</span>
@@ -265,80 +262,49 @@ const PaymentHistory = ({ purchased = [], onClickBuyToken }) => {
                 )}
             </div>
 
-            {/* 기간 바텀시트 */}
-            {openPeriodSheet && (
-                <div
-                    className="fixed inset-0 z-50 flex items-end justify-center bg-black/40"
-                    onClick={() => setOpenPeriodSheet(false)}
-                >
-                    <div
-                        className="w-full max-w-[480px] bg-white rounded-t-[30px] p-[20px] pb-[8px]"
-                        onClick={(e) => e.stopPropagation()}
-                    >
-                        <div className="text-left text-t2 text-text-default pb-[24px]">
-                            기간
-                        </div>
-                        <div className="space-y-[22px]">
-                            {PERIOD_OPTIONS.map((label) => (
-                                <button
-                                    key={label}
-                                    type="button"
-                                    className={
-                                        "w-full text-left text-b1 " +
-                                        (period === label
-                                            ? "text-primary-main"
-                                            : "text-text-default")
-                                    }
-                                    onClick={() => {
-                                        setPeriod(label);
-                                        setOpenPeriodSheet(false);
-                                    }}
-                                >
-                                    {label}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-            )}
 
-            {/* 결제 여부 바텀시트 */}
-            {openTypeSheet && (
-                <div
-                    className="fixed inset-0 z-50 flex items-end justify-center bg-black/40"
-                    onClick={() => setOpenTypeSheet(false)}
-                >
-                    <div
-                        className="w-full max-w-[480px] bg-white rounded-t-[30px] p-[20px] pb-[8px]"
-                        onClick={(e) => e.stopPropagation()}
-                    >
-                        <div className="text-left text-t2 text-text-default pb-[24px]">
-                            결제 여부
-                        </div>
-                        <div className="space-y-[22px]">
-                            {TYPE_OPTIONS.map((label) => (
-                                <button
-                                    key={label}
-                                    type="button"
-                                    className={
-                                        "w-full text-left text-b1 " +
-                                        (typeFilter === label
+            {/* 공통 BottomSheet */}
+            <Bottom
+                isOpen={activeSheet !== null}
+                onClose={() => setActiveSheet(null)}
+                title={activeSheet === "period" ? "기간" : "결제 여부"}
+            >
+                <div className="space-y-[22px]">
+                    {(activeSheet === "period" ? PERIOD_OPTIONS : TYPE_OPTIONS).map(
+                        (label) => (
+                            <button
+                                key={label}
+                                type="button"
+                                className={
+                                    "w-full text-left text-b1 " +
+                                    (activeSheet === "period"
+                                        ? period === label
+                                            ? "text-primary-main"
+                                            : "text-text-default"
+                                        : typeFilter === label
                                             ? "text-primary-main"
                                             : "text-text-default")
-                                    }
-                                    onClick={() => {
+                                }
+                                onClick={() => {
+                                    if (activeSheet === "period") {
+                                        setPeriod(label);
+                                    } else if (activeSheet === "type") {
                                         setTypeFilter(label);
-                                        setOpenTypeSheet(false);
-                                        setVisibleCount(10);
-                                    }}
-                                >
-                                    {label}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
+                                    }
+
+                                    // 목록 리셋하고
+                                    setVisibleCount(10);
+                                    // 바텀시트 닫기
+                                    setActiveSheet(null);
+                                }}
+                            >
+                                {label}
+                            </button>
+                        )
+                    )}
                 </div>
-            )}
+            </Bottom>
+
         </div>
     );
 };
