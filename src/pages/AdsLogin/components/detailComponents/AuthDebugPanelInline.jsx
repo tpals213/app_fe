@@ -83,8 +83,11 @@ export default function AuthDebugPanelInline({ session, isAuthed, loading, error
       try { if (typeof data === "string") data = JSON.parse(data); } catch { }
       if (!data || typeof data !== "object") return;
       const { type, payload } = data;
-      if (type === "SIGNIN_RESULT" || type === "SIGNOUT_RESULT" ||
-        type === "SUBSCRIPTION_RESULT" || type === "PURCHASE_RESULT") {
+      if ([
+        "SIGNIN_RESULT", "SIGNOUT_RESULT",
+        "SUBSCRIPTION_RESULT", "PURCHASE_RESULT",
+        "SHARE_RESULT"
+      ].includes(type)) {
         setLastResult({ type, payload, at: Date.now() });
       } else if (type === "SEND_DEBUG") {
         setLastPreview({ payload, at: Date.now() });

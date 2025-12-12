@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import AdsSwiper from "../../../Ads/components/detailComponents/AdsSwiper";
 import { toCanvas } from "html-to-image";
-import couponImg from "../../../../assets/image/icon/coupon.png";
+// import couponImg from "../../../../assets/image/icon/coupon.png";
 import { addAppMessageListener, postToApp } from "../../../../bridges/appBridge";
 import axios from "axios";
 import useStrictBackBlock from "../../../../bridges/useStrictBackBlock";
@@ -20,38 +20,9 @@ import Popup from "../../../../assets/components/PopupGroup";
 import { TwinColumn } from "../../../../assets/components/ButtonGroup";
 import checkOn from "../../../../assets/icons/Select/check_checked.svg";
 import checkOff from "../../../../assets/icons/Select/check_unchecked.svg";
+import useAuth from "../../../../hooks/Regist/useAuth";
+import AuthDebugPanelInline from "../../../AdsLogin/components/detailComponents/AuthDebugPanelInline";
 
-// const channelMap = {
-//     "1": "카카오톡",
-//     "2": "인스타 스토리",
-//     "3": "인스타그램",
-//     "4": "블로그",
-//     "5": "문자메시지",
-//     "6": "네이버밴드",
-//     "7": "X(트위터)",
-// };
-
-// const titleMap = {
-//     "1": "매장홍보",
-//     "2": "상품소개",
-//     "3": "이벤트",
-// };
-
-// const styleMap = {
-//     "7": "원본 사용",
-//     "8": "배경만 제거",
-//     "9": "배경 AI변경",
-//     "10": "필터"
-// };
-
-// const ageMap = {
-//     "1": "10대",
-//     "2": "20대",
-//     "3": "30대",
-//     "4": "40대",
-//     "5": "50대",
-//     "6": "60대 이상",
-// };
 
 const platformFromChannel = (ch) => {
     switch ((ch || "").trim()) {
@@ -66,12 +37,13 @@ const platformFromChannel = (ch) => {
 };
 
 const ManualMarketingCameraResult = () => {
+    const { session, isAuthed, loading, error } = useAuth();
     const location = useLocation();
     const { state, data, origin, userCopy = "", tokenAll } = location.state;
     const storeBusinessNumber = data.store_business_number;
     const navigate = useNavigate();
     const [isLoading, setIsLoading] = useState(false);
-    const [checkedBox] = useState(false);
+    // const [checkedBox] = useState(false);
     const [regenWithSameOption, setRegenWithSameOption] = useState(true);
     const [showTokenModal, setShowTokenModal] = useState(false);
     const [skipRegenPopup, setSkipRegenPopup] = useState(() => {
@@ -165,22 +137,22 @@ const ManualMarketingCameraResult = () => {
 
     const [sharePending, setSharePending] = useState(false);
 
-    useEffect(() => {
-        const off = addAppMessageListener((msg) => {
-            if (!msg || typeof msg !== "object") return;
-            const { type = {} } = msg;
-            // const { type, payload = {} } = msg;
-            if (type === "SHARE_RESULT") {
-                setSharePending(false);
-                // if (payload.success) {
-                //     console.log(`ok platform=${payload.platform} post=${payload.post_id || "-"}`);
-                // } else {
-                //     alert(`공유 실패: ${payload.error_code || ""} ${payload.message || ""}`);
-                // }
-            }
-        });
-        return off;
-    }, []);
+    // useEffect(() => {
+    //     const off = addAppMessageListener((msg) => {
+    //         if (!msg || typeof msg !== "object") return;
+    //         const { type = {} } = msg;
+    //         // const { type, payload = {} } = msg;
+    //         if (type === "SHARE_RESULT") {
+    //             setSharePending(false);
+    //             // if (payload.success) {
+    //             //     console.log(`ok platform=${payload.platform} post=${payload.post_id || "-"}`);
+    //             // } else {
+    //             //     alert(`공유 실패: ${payload.error_code || ""} ${payload.message || ""}`);
+    //             // }
+    //         }
+    //     });
+    //     return off;
+    // }, []);
 
     const [instaText, setInstaText] = useState(insta_copyright || "");
 
@@ -188,25 +160,6 @@ const ManualMarketingCameraResult = () => {
         setInstaText(e.target.value);
     };
 
-    function loadReadyImage(src) {
-        return new Promise((resolve, reject) => {
-            const img = new Image();
-            img.crossOrigin = "anonymous";
-            img.onload = () => {
-                if (img.decode) {
-                    img.decode().then(() => resolve(img)).catch(() => resolve(img));
-                } else {
-                    resolve(img);
-                }
-            };
-            img.onerror = reject;
-            img.src = src;
-        });
-    }
-
-    function nextFrame() {
-        return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-    }
 
     // 생성된 이미지 처리
     const [checkImages, setCheckImages] = useState([]); // 선택된 이미지들의 인덱스
@@ -225,8 +178,6 @@ const ManualMarketingCameraResult = () => {
         setIsLoading(true);
 
         const platform = platformFromChannel(channel);
-        console.log(channel)
-        console.log(platform)
 
         let useOptionPath = "";
         let titlePath = "";
@@ -294,24 +245,6 @@ const ManualMarketingCameraResult = () => {
                     el.setAttribute("data-prev-border", el.style.border || "");
                     el.style.border = "none";
                 });
-
-                // 쿠폰 아이콘 (onSave와 동일 좌표)
-                if (checkedBox) {
-                    await loadReadyImage(couponImg); // 로드 보장
-                    couponEl = document.createElement("img");
-                    couponEl.src = couponImg;
-                    couponEl.alt = "쿠폰";
-                    couponEl.className = "w-16 h-16 object-contain";
-                    couponEl.style.position = "absolute";
-                    couponEl.style.bottom = "28px";
-                    couponEl.style.right = "20px";
-                    couponEl.style.zIndex = "99";
-                    if (getComputedStyle(templateElement).position === "static") {
-                        templateElement.style.position = "relative";
-                    }
-                    templateElement.appendChild(couponEl);
-                    await nextFrame();
-                }
 
                 // ==== 핵심 변경: 특정 키에서만 캔버스 직접 합성 ====
                 const exporter = window.__templateExports?.[key];
@@ -551,7 +484,7 @@ const ManualMarketingCameraResult = () => {
             setShowTokenModal(true);
             return;
         }
-        
+
         const prev = {
             custom_menu,
             age: core_f,
@@ -643,22 +576,22 @@ const ManualMarketingCameraResult = () => {
         // "다시 보지 않기" 체크 + 아직 re_popup 저장 안 됐을 때만 서버/로컬 반영
         if (noPopup && !skipRegenPopup) {
             const userId = localStorage.getItem("user_id");
-        if (userId) {
-            try {
-                await axios.post(
-                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/re_popup`,
-                {
-                    user_id: userId,
-                    re_popup: true,
+            if (userId) {
+                try {
+                    await axios.post(
+                        `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/re_popup`,
+                        {
+                            user_id: userId,
+                            re_popup: true,
+                        }
+                    );
+                    localStorage.setItem("re_popup", "true");
+                    setSkipRegenPopup(true);
+                } catch (err) {
+                    console.log("re_popup save error", err);
                 }
-                );
-                localStorage.setItem("re_popup", "true");
-                setSkipRegenPopup(true);
-            } catch (err) {
-                console.log("re_popup save error", err);
             }
         }
-    }
 
         if (regenWithSameOption) {
             onRegenStraight();   // 옵션 그대로 다시 생성
@@ -671,6 +604,14 @@ const ManualMarketingCameraResult = () => {
 
     return (
         <div className="h-dvh flex flex-col">
+            <div className="mt-6">
+                <AuthDebugPanelInline
+                    session={session}
+                    isAuthed={isAuthed}
+                    loading={loading}
+                    error={error}
+                />
+            </div>
             <div
                 ref={headerRef}
                 className="fixed top-0 left-0 right-0 z-10"
@@ -724,7 +665,7 @@ const ManualMarketingCameraResult = () => {
                     weather={main}
                     tag={detail_category_name}
                     weekday={weekday}
-                    checkedBox={checkedBox}
+                    // checkedBox={checkedBox}
                     toastBottomOffset={toastOffset}
                 />
 
@@ -756,7 +697,7 @@ const ManualMarketingCameraResult = () => {
                     leftType="border"
                     rightType={isLoading || sharePending ? "gray" : "fill"}
                 />
-            </div>            
+            </div>
             <Popup
                 isOpen={popupOpen}
                 onClose={onOut}

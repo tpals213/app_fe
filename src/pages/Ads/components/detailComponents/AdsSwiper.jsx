@@ -36,8 +36,8 @@ const AdsSwiper = ({
   content,
   title,
   useOption,
-  checkImages,
-  checkedBox,
+  // checkImages,
+  // checkedBox,
   handleImageClick,
   storeName,
   roadName,
@@ -632,7 +632,7 @@ const AdsSwiper = ({
                 )}
 
                 {/* 쿠폰 프리뷰 */}
-                {checkedBox && (
+                {/* {checkedBox && (
                   <div className="absolute bottom-11 right-5 flex items-center justify-center">
                     <img
                       src={require("../../../../assets/image/icon/coupon.png")}
@@ -640,7 +640,7 @@ const AdsSwiper = ({
                       className="w-16 h-16"
                     />
                   </div>
-                )}
+                )} */}
               </div>
             </SwiperSlide>
           );
