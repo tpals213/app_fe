@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 // import { FiChevronRight } from "react-icons/fi";
@@ -23,6 +23,7 @@ const MyPage = ({ data }) => {
     const userId = localStorage.getItem("user_id")
     const login_provider = localStorage.getItem("login_provider")
 
+    const scrollRef = useRef(null);
     const { headerRef, headerSpace } = useFixedLayout();
 
     const tab = "mypage"
@@ -375,7 +376,9 @@ const MyPage = ({ data }) => {
     ];
 
     return (
-        <div className="h-dvh flex flex-col">
+        <div
+            ref={scrollRef}
+            className="h-dvh flex flex-col">
             <div
                 ref={headerRef}
                 className="fixed top-0 left-0 right-0 z-10"
