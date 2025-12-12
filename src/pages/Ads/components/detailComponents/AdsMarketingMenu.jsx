@@ -113,6 +113,7 @@ export default function AdsMarketingMenu({ data, tokenAll }) {
                             ...data,
                             imageFile: file,
                             imageDataUrl: dataUri,
+                            initialImageFromMenu: true,
                         },
                     });
                 } catch (e) {
@@ -137,7 +138,6 @@ export default function AdsMarketingMenu({ data, tokenAll }) {
 
                     if (dataUrl) {
                         try {
-                            const dataUrl = p.dataUrl;
                             const [h, b] = dataUrl.split(",");
                             const mime = h.match(/:(.*?);/)?.[1] || "image/jpeg";
                             const bin = atob(b);
