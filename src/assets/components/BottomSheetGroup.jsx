@@ -104,7 +104,7 @@ export const Bottom = ({
       </h2>
 
       {/* 점선 영역 등을 children으로 */}
-      <div className="flex-1">{children}</div>
+      <div className="flex-1 pb-[8px]">{children}</div>
     </div>
   </BaseBottomSheet>
 );
