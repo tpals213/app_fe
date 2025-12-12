@@ -52,6 +52,7 @@ export default function AdsInquiryWrite() {
   const fileInputRef = useRef(null);
   const [submitting, setSubmitting] = useState(false);
   const [isSizeLimitPopupOpen, setIsSizeLimitPopupOpen] = useState(false);
+  const isFormComplete = !!inquiryType && !!title.trim() && !!content.trim();
 
   // 전체 파일 용량(기존 + 새로 추가)이 10MB를 넘는지 체크
   const isOverTotalLimit = (currentFiles, newFiles) => {
@@ -490,8 +491,8 @@ export default function AdsInquiryWrite() {
 
         {/* 하단 고정 버튼 */}
         <div className="fixed left-0 right-0 bottom-0">
-          <SingleButton onClick={handleSubmit} disabled={submitting}>
-            {submitting ? "접수 중..." : "등록하기"}
+          <SingleButton onClick={handleSubmit} disabled={submitting || !isFormComplete} type={isFormComplete ? "fill" : "gray"}>
+            등록하기
           </SingleButton>
         </div>
 

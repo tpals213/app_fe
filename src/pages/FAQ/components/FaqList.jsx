@@ -12,19 +12,19 @@ import up_circle from "../../../assets/icons/System/circle_up_primary.svg";
 
 const FaqList = ({ faqList, setFaqList, type, storeBusinessNumber }) => {
     const navigate = useNavigate(); // useNavigate 훅 사용
-    const [selectedCategory, setSelectedCategory] = useState("All");
+    const [selectedCategory, setSelectedCategory] = useState("전체");
     const [openIndex, setOpenIndex] = useState(null);
     const [isCategoryOpen, setIsCategoryOpen] = useState(false);
 
     // 카테고리 목록 추출
     const categories = [
-        "All",
+        "전체",
         ...new Set(faqList.map((faq) => faq.category_name)),
     ];
 
     // 필터링된 FAQ
     const filteredFaqs =
-        selectedCategory === "All"
+        selectedCategory === "전체"
             ? faqList
             : faqList.filter((faq) => faq.category_name === selectedCategory);
 
