@@ -20,8 +20,8 @@ import Popup from "../../../../assets/components/PopupGroup";
 import { TwinColumn } from "../../../../assets/components/ButtonGroup";
 import checkOn from "../../../../assets/icons/Select/check_checked.svg";
 import checkOff from "../../../../assets/icons/Select/check_unchecked.svg";
-import useAuth from "../../../../hooks/Regist/useAuth";
-import AuthDebugPanelInline from "../../../AdsLogin/components/detailComponents/AuthDebugPanelInline";
+// import useAuth from "../../../../hooks/Regist/useAuth";
+// import AuthDebugPanelInline from "../../../AdsLogin/components/detailComponents/AuthDebugPanelInline";
 
 
 const platformFromChannel = (ch) => {
@@ -37,7 +37,7 @@ const platformFromChannel = (ch) => {
 };
 
 const ManualMarketingCameraResult = () => {
-    const { session, isAuthed, loading, error } = useAuth();
+    // const { session, isAuthed, loading, error } = useAuth();
     const location = useLocation();
     const { state, data, origin, userCopy = "", tokenAll } = location.state;
     const storeBusinessNumber = data.store_business_number;
@@ -604,14 +604,14 @@ const ManualMarketingCameraResult = () => {
 
     return (
         <div className="h-dvh flex flex-col">
-            <div className="mt-6">
+            {/* <div className="mt-6">
                 <AuthDebugPanelInline
                     session={session}
                     isAuthed={isAuthed}
                     loading={loading}
                     error={error}
                 />
-            </div>
+            </div> */}
             <div
                 ref={headerRef}
                 className="fixed top-0 left-0 right-0 z-10"
