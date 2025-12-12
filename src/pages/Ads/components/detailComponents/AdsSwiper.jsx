@@ -9,7 +9,7 @@ import { toCanvas } from "html-to-image";
 import Save from "../../../../assets/icons/System/download_inversed.svg"
 import Saved from "../../../../assets/icons/System/download_inversed.svg"
 import { useToast } from "../../../../hooks/useToast";
-import { useAddAIGeneratedWatermark  } from "../../../../hooks/useAddAIGeneratedWatermark"
+import { useAddAIGeneratedWatermark } from "../../../../hooks/useAddAIGeneratedWatermark"
 
 // title, useOption 값에 따라 폴더명을 변환하는 매핑 객체
 const titleMap = {
@@ -70,6 +70,7 @@ const AdsSwiper = ({
   // const couponImgUrl = require("../../../../assets/image/icon/coupon.png");
 
   const swiperRef = useRef(null);
+  const initialSyncedRef = useRef(false); // 🔹 맨 위 useRef 하나 추가
 
   // 템플릿 박스 크기 기록
   const templateBoxRef = useRef(null);
@@ -86,20 +87,20 @@ const AdsSwiper = ({
     });
   }, [templates.length]);
 
-   // 🔹 미리보기용 워터마크 스타일 (저장용 캔버스와 비슷하게 스케일)
+  // 🔹 미리보기용 워터마크 스타일 (저장용 캔버스와 비슷하게 스케일)
   const watermarkStyle = templateBoxSize
     ? (() => {
-        const scale = templateBoxSize.width / 1080; // 저장용과 동일 기준
-        const fontSize = 24 * scale;
-        const margin = 44 * scale;
+      const scale = templateBoxSize.width / 1080; // 저장용과 동일 기준
+      const fontSize = 24 * scale;
+      const margin = 44 * scale;
 
-        return {
-          fontSize: `${fontSize}px`,
-          right: `${margin}px`,
-          bottom: `${margin}px`,
-          textShadow: "0 0 4px rgba(0,0,0,0.6)",
-        };
-      })()
+      return {
+        fontSize: `${fontSize}px`,
+        right: `${margin}px`,
+        bottom: `${margin}px`,
+        textShadow: "0 0 4px rgba(0,0,0,0.6)",
+      };
+    })()
     : undefined;
 
 
@@ -133,14 +134,18 @@ const AdsSwiper = ({
   // ✅ 추가: 템플릿이 늦게 로드될 때 초기 선택 보정
   useEffect(() => {
     if (!swiperRef.current || templates.length === 0) return;
+    if (initialSyncedRef.current) return; // 이미 한 번 돌았으면 종료
+
     const s = swiperRef.current;
     const total = templates.length + 1;      // 템플릿 N + 원본 1
     const real = s.realIndex % total;        // loop와 무관한 실제 인덱스
     const isOriginal = real === templates.length;
     const id = isOriginal ? 0 : templates[real]?.id;
+
     handleImageClick(id);
     setActiveIndex(real);
-  }, [templates, handleImageClick]); // templates 로드 완료 시 1회 보정
+    initialSyncedRef.current = true; // 다시는 안 돌게
+  }, [templates]); // 🔥 handleImageClick 의존성 제거
 
 
   // 특정 템플릿 ID를 캡처해서 dataURL(JPEG) 반환
@@ -464,7 +469,7 @@ const AdsSwiper = ({
           window.ReactNativeWebView.postMessage(
             JSON.stringify({
               type: "DOWNLOAD_IMAGE",
-              payload: { dataUrl : watermarkedDataUrl, filename },
+              payload: { dataUrl: watermarkedDataUrl, filename },
             })
           );
         } else {

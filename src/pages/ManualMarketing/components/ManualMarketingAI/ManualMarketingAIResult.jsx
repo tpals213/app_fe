@@ -222,13 +222,13 @@ const ManualMarketingAIResult = () => {
     // const [, setShowRegenPopup] = useState(false);
     const [skipRegenPopup, setSkipRegenPopup] = useState(() => {
         try {
-          const v = localStorage.getItem("re_popup");
-          // 서버에서 bool → localStorage 저장 시 "true" / "false" 문자열이라고 가정
-          return v === "true";
+            const v = localStorage.getItem("re_popup");
+            // 서버에서 bool → localStorage 저장 시 "true" / "false" 문자열이라고 가정
+            return v === "true";
         } catch {
-          return false;
+            return false;
         }
-      });
+    });
 
     // 체크박스
     const [regenWithSameOption, setRegenWithSameOption] = useState(true);
@@ -599,36 +599,54 @@ const ManualMarketingAIResult = () => {
 
             const off = addAppMessageListener((msg) => {
                 if (msg?.type !== "SHARE_RESULT") return;
-                if (msg?.payload?.platform && msg.payload.platform !== platform)
-                    return;
+                if (msg?.payload?.platform && msg.payload.platform !== platform) return;
 
                 off?.();
                 setSharePending(false);
 
-                const ok = msg?.payload?.success === true;
-                if (!ok) {
-                    alert(
-                        "해당 앱이 존재하지 않습니다. 앱 설치 후 다시 시도해 주세요."
-                    );
+                const payload = msg.payload || {};
+                const ok = payload.success === true;
+                const errorCode = payload.error_code;
+                const openedStore = payload.openedStore;
+                const cancelled = payload.cancelled;
+
+                // 1) 성공 → 최종 페이지로 이동
+                if (ok) {
+                    navigate("/manual/marketing/final", {
+                        state: {
+                            image: imageData,
+                            selections: {
+                                title: initTitle,
+                                age: core_f + "0",
+                                channel: initChannel,
+                                style: initStyle,
+                            },
+                            instaText: instaText || "",
+                            storeBusinessNumber,
+                            type: "manual",
+                            time: fullDate,
+                        },
+                    });
                     return;
                 }
 
-                navigate("/manual/marketing/final", {
-                    state: {
-                        image: watermarkedImageData,
-                        selections: {
-                            title: initTitle,
-                            age: core_f + "0",
-                            channel: initChannel,
-                            style: initStyle,
-                        },
-                        instaText: instaText || "",
-                        storeBusinessNumber,
-                        type: "manual",
-                        time: fullDate,
-                    },
-                });
+                // 2) 앱 미설치 + 스토어로 보낸 케이스 → 아무 알럿도 안 띄우고 조용히 종료
+                if (errorCode === "app_not_installed") {
+                    // 필요하면 토스트 정도는 가능
+                    // showToast("앱 설치 후 다시 시도해 주세요.");
+                    return;
+                }
+
+                // 3) 사용자가 네이티브에서 취소한 경우 → 조용히 종료 (원하면 토스트)
+                if (cancelled) {
+                    // showToast("공유가 취소되었어요.");
+                    return;
+                }
+
+                // 4) 그 외 진짜 에러일 때만 알럿
+                alert("공유 중 오류가 발생했습니다. 다시 시도해 주세요.");
             });
+
 
             setTimeout(() => {
                 off?.();
@@ -648,17 +666,17 @@ const ManualMarketingAIResult = () => {
         // "다음에 묻지 않고 진행하기" 체크되어 있고, 아직 re_popup 안 저장된 경우
         if (noPopup && !skipRegenPopup && userId) {
             try {
-            await axios.post(
-                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/re_popup`,
-                {
-                user_id: userId,
-                re_popup: true,
-                }
-            );
-            localStorage.setItem("re_popup", "true");
-            setSkipRegenPopup(true);
+                await axios.post(
+                    `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/re_popup`,
+                    {
+                        user_id: userId,
+                        re_popup: true,
+                    }
+                );
+                localStorage.setItem("re_popup", "true");
+                setSkipRegenPopup(true);
             } catch (err) {
-            console.log("re_popup save error", err);
+                console.log("re_popup save error", err);
             }
         }
 
