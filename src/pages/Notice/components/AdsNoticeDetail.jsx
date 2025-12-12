@@ -126,7 +126,7 @@ const AdsNoticeDetail = () => {
         (notice.notice_file ? notice.notice_file.split("/").pop() : "");
 
 
-    const headerTitle = notice.notice_type === "일반" ? "공지사항" : "";
+    const headerTitle = notice.notice_type === "일반" ? "공지사항" : "이벤트";
 
     const handleFileDownload = () => {
         if (window.ReactNativeWebView) {
@@ -172,12 +172,12 @@ const AdsNoticeDetail = () => {
             </div>
 
             {/* 첨부 이미지 / 본문 / 파일 영역 */}
-            <section className="space-y-[24px]">
+            <section className="pt-[24px] space-y-[24px]">
                 {/* 🔹 첨부 이미지 */}
                 {hasImages && (
                     isSingleImage ? (
                         // 이미지 1장일 때: 가운데 큰 카드
-                        <div className="pt-[24px] flex justify-center">
+                        <div className=" flex justify-center">
                             <div className="w-full max-w-[360px] aspect-[4/3] rounded-[12px] bg-surface-subtle border border-surface-subtle overflow-hidden">
                                 <img
                                     src={imageUrls[0]}
@@ -189,7 +189,7 @@ const AdsNoticeDetail = () => {
                     ) : (
                         // 이미지 여러 장일 때: 가로 스크롤 카드
 
-                        <div className="pt-[24px] ">
+                        <div className=" ">
                             <div className="flex gap-[10px] overflow-x-auto no-scrollbar">
                                 {imageUrls.map((url, idx) => (
                                     <div
