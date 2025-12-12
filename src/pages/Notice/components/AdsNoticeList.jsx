@@ -11,6 +11,7 @@ const AdsNoticeList = ({
     type,
     fromTab: propFromTab,
     userId,
+    isLoaded,
 }) => {
     const navigate = useNavigate();
     const location = useLocation();
@@ -74,39 +75,41 @@ const AdsNoticeList = ({
                 storeBusinessNumber,
                 type,
                 fromTab: resolvedFromTab,
+                source: "notice"
             }, // 공지사항 정보를 state로 전달
         });
     };
 
     return (
         <div className="overflow-hidden">
-            {notices.length === 0 ? (
-                <div className="flex flex-col items-center justify-center pt-[220px]">
-                    <img src={error} alt="error" />
-                    <p className="text-b2 text-text-subtler text-center pt-[16px]">
-                        최근 30일동안 받은 알림이 없어요
-                    </p>
-                </div>
-            ) : (
-                <ul className="space-y-[8px]">
-                    {notices.map((notice, index) => {
-                        const id = Number(notice.notice_no);
-                        const isRead = readSet.has(id) || !unreadSet.has(id); // 서버 기준 + 로컬 클릭 반영
-                        const isUnread = !isRead;
-                        // const isUnread = unreadNoticeNos.includes(notice.notice_no);
+            {!isLoaded ? null :
+                !notices || notices.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center pt-[220px]">
+                        <img src={error} alt="error" />
+                        <p className="text-b2 text-text-subtler text-center pt-[16px]">
+                            공지사항이 없어요
+                        </p>
+                    </div>
+                ) : (
+                    <ul className="space-y-[8px]">
+                        {notices.map((notice) => {
+                            const id = Number(notice.notice_no);
+                            const isRead = readSet.has(id) || !unreadSet.has(id); // 서버 기준 + 로컬 클릭 반영
+                            const isUnread = !isRead;
+                            // const isUnread = unreadNoticeNos.includes(notice.notice_no);
 
-                        return (
-                            <ListNoti
-                                key={notice.notice_no}
-                                notice={notice}
-                                isUnread={isUnread}
-                                onClick={handleNoticeClick}
-                                formatRelativeTime={formatRelativeTime}
-                            />
-                        );
-                    })}
-                </ul>
-            )}
+                            return (
+                                <ListNoti
+                                    key={notice.notice_no}
+                                    notice={notice}
+                                    isUnread={isUnread}
+                                    onClick={handleNoticeClick}
+                                    formatRelativeTime={formatRelativeTime}
+                                />
+                            );
+                        })}
+                    </ul>
+                )}
         </div>
     );
 };

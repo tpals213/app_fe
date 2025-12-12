@@ -7,15 +7,13 @@ import { HeaderIconL } from '../../assets/components/HeaderGroup';
 import left from "../../assets/icons/Arrow/left.svg"
 
 const AdsNotice = () => {
-    const [notices, setNotices] = useState([]);
+    const [notices, setNotices] = useState(null);
     const navigate = useNavigate(); // useNavigate 훅 사용
 
     const location = useLocation();
     const type = location.state?.type ?? "";
-    console.log(type)
     const storeBusinessNumber = location.state.storeBusinessNumber ?? "";
     const fromTab = location.state?.fromTab;
-    console.log(fromTab)
     const noticeFilter = location.state?.noticeFilter;
     const { headerRef, headerSpace } = useFixedLayout();
 
@@ -36,7 +34,7 @@ const AdsNotice = () => {
 
                 // 이벤트 공지는 최근 30일 이내만 노출
                 if (type === "이벤트") {
-                    const dateStr = n.created_at || n.notice_date; 
+                    const dateStr = n.created_at || n.notice_date;
                     if (!dateStr) return false;
 
                     const d = new Date(dateStr);
@@ -44,7 +42,7 @@ const AdsNotice = () => {
 
                     const diff = now - d.getTime();
                     if (diff > THIRTY_DAYS_MS) {
-                    return false; // 30일 초과 → 목록에서 제외
+                        return false; // 30일 초과 → 목록에서 제외
                     }
                 }
 
@@ -90,7 +88,7 @@ const AdsNotice = () => {
     const headerTitle = noticeFilter === "event" ? "이벤트 알림" : "공지사항";
 
     return (
-        <div className="mx-auto">            
+        <div className="mx-auto">
             <div ref={headerRef} className="fixed top-0 left-0 right-0 z-10">
                 <HeaderIconL
                     className=""
@@ -104,6 +102,7 @@ const AdsNotice = () => {
             <div className="px-[16px]" style={{ paddingTop: headerSpace }}>
                 <AdsNoticeList
                     notices={notices}
+                    isLoaded={notices !== null}
                     storeBusinessNumber={storeBusinessNumber}
                     type={type}
                     fromTab={fromTab}

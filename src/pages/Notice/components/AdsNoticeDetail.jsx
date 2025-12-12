@@ -28,7 +28,12 @@ const buildUploadUrl = (path) => {
 
 const AdsNoticeDetail = () => {
     const location = useLocation();
-    const { notice, storeBusinessNumber, fromTab, source = "notice" } = location.state || {};
+    const {
+        notice,
+        storeBusinessNumber,
+        fromTab,
+        source = "notice",
+    } = location.state || {};
     const navigate = useNavigate();
     const { showToast } = useToast();
 
@@ -44,7 +49,10 @@ const AdsNoticeDetail = () => {
 
             if (ok) {
                 // ✅ 성공 처리
-                showToast("파일이 기기에 저장되었어요.");
+                showToast("파일이 기기에 저장되었어요", {
+                    placement: "bottom",
+                    bottomOffset: "8px",
+                });
                 console.log("파일 다운로드 성공:", filename, path);
             } else {
                 // ❌ 실패 처리
@@ -78,9 +86,27 @@ const AdsNoticeDetail = () => {
 
 
     const handleBackToList = () => {
-        const listPath = source === "alarm" ? "/ads/alarm" : "/ads/notice";
-        navigate(listPath, {
-            state: { storeBusinessNumber, fromTab: resolvedFromTab },
+        // 1) 알림(AdsAlarmList)에서 온 경우 → 탭 유지해서 /ads/alarm 으로
+        const initFilter = notice.notice_type === "이벤트" ? "event" : "normal";
+        if (source === "alarm") {
+
+            navigate("/ads/alarm", {
+                state: {
+                    storeBusinessNumber,
+                    fromTab: resolvedFromTab,
+                    alarmTab: initFilter,        // AdsAlarmList 초기 탭
+                },
+            });
+            return;
+        }
+
+        // 2) /ads/notice 에서 온 경우 → 필터 유지해서 /ads/notice 로
+        navigate("/ads/notice", {
+            state: {
+                storeBusinessNumber,
+                fromTab: resolvedFromTab,
+                noticeFilter: initFilter,  // AdsNotice에서 필터 유지
+            },
         });
     };
 

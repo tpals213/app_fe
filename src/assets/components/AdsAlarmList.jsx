@@ -18,7 +18,7 @@ import { HeaderTab } from "./HeaderTab";
 const AdsAlarmList = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { storeBusinessNumber, fromTab } = location.state || {};
+  const { storeBusinessNumber, fromTab, alarmTab } = location.state || {};
 
   const { headerRef, headerSpace, footerRef, bottomSpace } = useFixedLayout();
   const [eventNotices, setEventNotices] = useState([]);
@@ -27,7 +27,12 @@ const AdsAlarmList = () => {
   const [loading, setLoading] = useState(true);
 
   // 탭 상태: "event" / "normal"
-  const [activeTab, setActiveTab] = useState("event");
+  const [activeTab, setActiveTab] = useState(() => {
+    if (alarmTab === "event" || alarmTab === "normal") {
+      return alarmTab;
+    }
+    return "event";
+  });
 
   // 30일 이내
   const isWithin30Days = (dateStr) => {
@@ -79,22 +84,22 @@ const AdsAlarmList = () => {
           }
         });
 
-        // 🔹 이벤트: created_at 기준 최신순 정렬 후 상위 2개
+        // 이벤트: created_at 기준 최신순 정렬
         const sortedEvents = [...events].sort((a, b) => {
           const da = new Date(a.created_at).getTime() || 0;
           const db = new Date(b.created_at).getTime() || 0;
           return db - da; // 최신 먼저
         });
 
-        // 🔹 공지사항: created_at 기준 최신순 정렬 후 상위 3개만
+        // 공지사항: created_at 기준 최신순 정렬
         const sortedNormals = [...normals].sort((a, b) => {
           const da = new Date(a.created_at).getTime() || 0;
           const db = new Date(b.created_at).getTime() || 0;
           return db - da; // 최신 먼저
         });
 
-        setEventNotices(sortedEvents.slice(0, 2));   // ✅ 최근 30일 + 최신 2
-        setNormalNotices(sortedNormals.slice(0, 3)); // 최신 3개만
+        setEventNotices(sortedEvents);   // 최근 30일
+        setNormalNotices(sortedNormals); // 최신 3개만
         // setEventNotices(events);
         // setNormalNotices(normals);
 
