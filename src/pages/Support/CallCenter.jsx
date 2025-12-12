@@ -14,9 +14,9 @@ export default function AdsCallCenter() {
 
   const handleKakao = () => window.open("https://pf.kakao.com/_hAfxmn", "_blank");  
 
-  // const handleHome = () => {
-  //   navigate("/ads/main", { state: { tab: "mypage" }});
-  // }
+  const handleHome = () => {
+    navigate("/ads/main", { state: { tab: "mypage" }});
+  }
 
   return (
     <div className="flex flex-col h-dvh bg-surface-default">
@@ -24,7 +24,7 @@ export default function AdsCallCenter() {
       <div ref={headerRef} className="fixed top-0 left-0 right-0 z-10">
         <HeaderIconL
           icon={left}
-          onIconClick={() => navigate(-1)}
+          onIconClick={handleHome}
           title="고객지원"
         />
         <SupportTabs />

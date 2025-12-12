@@ -314,8 +314,8 @@ const MyTokenHistory = ({ events }) => {
             </div>
 
             {/* 토큰 내역 헤더 */}
-            <div className="flex items-center justify-between px-1 pt-8 pb-4">
-                <span className="text-t2 text-[#31353F]">토큰 내역</span>
+            <div className="flex items-center justify-between px-1 pt-8 pb-[4px]">
+                <span className="text-t2 text-text-subtle">토큰 내역</span>
 
                 {/* 오른쪽: "사용/충전" | "보유 토큰" 사이 간격 넓게 */}
                 <div className="flex items-center gap-6 text-c2 text-text-subtler">
@@ -329,7 +329,7 @@ const MyTokenHistory = ({ events }) => {
                 <div className="space-y-4 px-1">
                     {groupedByDay.map(({ dayLabel, events }) => (
                         <div key={dayLabel}>
-                            <div className="text-b2 text-text-subtler pb-2">
+                            <div className="text-b2 text-text-subtler pt-[20px] pb-[4px]">
                                 {dayLabel}
                             </div>
 
@@ -349,7 +349,7 @@ const MyTokenHistory = ({ events }) => {
                                         key={`${dayLabel}-${idx}-${
                                             ev.purchase_id ?? ""
                                         }-${ev.event_time}`}
-                                        className="flex items-center justify-between rounded-2xl bg-[#F5F6F9] px-4 py-3 mb-2"
+                                        className="flex items-center justify-between rounded-2xl bg-[#F5F6F9] px-4 py-3 mb-[12px]"
                                     >
                                         <div className="text-b1 text-text-subtle">
                                             {title}
