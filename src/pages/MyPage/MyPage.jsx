@@ -23,7 +23,7 @@ const MyPage = ({ data }) => {
     const userId = localStorage.getItem("user_id")
     const login_provider = localStorage.getItem("login_provider")
 
-    const { headerRef, footerRef, headerSpace, bottomSpace } = useFixedLayout();
+    const { headerRef, headerSpace } = useFixedLayout();
 
     const tab = "mypage"
     const from = "direct"
@@ -253,9 +253,9 @@ const MyPage = ({ data }) => {
         const isTokenSection = id === "token";
 
         return (
-            <div className="pb-[16px]" id={id}>
+            <div className="pb-[24px]" id={id}>
                 {/* 섹션 제목 */}
-                <div className={`w-full text-t4 text-text-subtle pb-[8px] ${isTokenSection ? "pt-[24px]" : "pt-[16px] border-t border-border-subtle"}`}>
+                <div className={`w-full text-t4 text-text-subtle pt-[24px] pb-[8px]  ${isTokenSection ? "" : "border-t border-border-subtle"}`}>
                     {title}
                 </div>
 
@@ -384,14 +384,14 @@ const MyPage = ({ data }) => {
                     title="마이페이지"
                 />
             </div>
-            <div className="bg-bg-white p-[16px]" style={{ paddingTop: headerSpace, paddingBottom: bottomSpace }}>
+            <div className="bg-bg-white p-[16px]" style={{ paddingTop: headerSpace, paddingBottom: "61px" }}>
                 {/* 매장 정보 */}
-                <div className="border-b pb-[16px]">
+                <div className="border-b border-border-subtle pb-[16px]">
                     <div className="flex justify-between pt-[16px]">
                         <div className="text-t2">{business_name}님</div>
                         <button className="underline text-b2 text-text-subtler" onClick={moveMyInfo}>내 정보 수정</button>
                     </div>
-                    <div className="text-c2 text-text-subtler pt-[16px]">
+                    <div className="text-c2 text-text-subtler py-[16px]">
                         {loginIconSrc && (
                             <img
                                 src={loginIconSrc}
@@ -403,7 +403,7 @@ const MyPage = ({ data }) => {
                     </div>
                 </div>
 
-                <div className="py-[16px]">
+                <div className="pt-[16px] pb-[8px]">
                     <div className="border-b border-border-subtle pb-[32px]">
                         <h2 className="text-t4 text-text-subtle pb-[16px]">내 가게 정보</h2>
                         <div className="w-full rounded-[16px] border border-border-subtle bg-bg-white px-[12px]">
@@ -506,10 +506,10 @@ const MyPage = ({ data }) => {
                     </div>
 
                 </div>
+
                 <div className="flex-1 bg-surface-light-subtle h-[16px] -mx-[16px]"></div>
+
                 {/* 이용권 정보 */}
-
-
                 <div className="w-full">
                     <Section title="토큰 · 결제" items={tokenPayment} id="token" />
                     <Section title="고객지원" items={supportItems} id="support" />
@@ -517,27 +517,36 @@ const MyPage = ({ data }) => {
                     <Section title="도움말" items={helpItems} id="help" />
                 </div>
                 {/* 버전 정보 */}
-                <VersionInfo
-                    currentVersion={appVersion}
-                    latestVersion={LATEST_VERSION}
-                />
+                <div className="-my-[8px]">
+                    <VersionInfo
+                        currentVersion={appVersion}
+                        latestVersion={LATEST_VERSION}
+                    />
+                </div>
 
 
 
                 {/* <div className="flex-1 border-border-subtle py-1 px-6"></div> */}
-                <div ref={footerRef} className="flex justify-center items-center text-b1 text-text-subtler mb-[8px]">
-                    <EmptyButton
+                <div
+                    className="flex justify-center items-center text-b1 text-text-subtler py-[24px] gap-[8px]">
+                    <button
+                        type="button"
+                        className="px-[2px] py-[6px] border-none bg-transparent"
                         onClick={() => setLogoutOpen(true)}
                     >
-                        <span >로그아웃</span>
-                    </EmptyButton>
-                    <span>・</span>
-                    <EmptyButton
-                        id={"cancel"}
+                        로그아웃
+                    </button>
+
+                    <span className="">・</span>
+
+                    <button
+                        type="button"
+                        id="cancel"
+                        className="py-[6px] border-none bg-transparent"
                         onClick={moveCancelUser}
                     >
                         회원 탈퇴
-                    </EmptyButton>
+                    </button>
                     <Popup
                         isOpen={logoutOpen}
                         onClose={() => setLogoutOpen(false)}

@@ -30,20 +30,20 @@ const VersionInfo = ({ currentVersion = "v0.00.00", latestVersion = "v0.00.00" }
     // console.log("[VersionInfo props]", { currentVersion, latestVersion });
 
     return (
-        <div className="w-full flex flex-col pt-[0px]">
+        <div className="w-full flex flex-col">
             <span className="text-b1 text-text-subtle">
                 버전 정보
             </span>
 
             {/* 현재 버전 */}
             <span className="pt-[8px]">
-                <span className="text-text-disabled text-c2">현재 버전 </span>
+                <span className="text-text-disabled text-c2 pr-[8px]">현재 버전</span>
                 <span className="text-text-subtler text-c1">{currentVersion}</span>
             </span>
 
 
             {/* 최신 버전 + 업데이트 문구 */}
-            <div className="flex items-center gap-[6px] mt-[4px] border-b border-border-subtle pb-[40px]">
+            <div className="flex items-center gap-[8px] pt-[4px] border-b border-border-subtle pb-[40px]">
                 <span className="text-text-disabled text-c2">
                     최신 버전
                 </span>
