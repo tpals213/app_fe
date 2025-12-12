@@ -124,7 +124,7 @@ export default function Step3({
     setActiveSheet(null);
     setInitializedByAI(true); // 초기화 후에는 AI 자동 적용 막기
 
-    showToast("초기화 되었습니다", {
+    showToast("초기화되었습니다", {
       placement: "bottom",
       bottomOffset: "88px",
     });

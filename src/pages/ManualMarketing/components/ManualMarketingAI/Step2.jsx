@@ -194,7 +194,7 @@ export default function Step2({
       prompt: null,
     });
 
-    showToast("초기화 되었습니다", {
+    showToast("초기화되었습니다", {
       placement: "bottom",
       bottomOffset: "88px",
     });
