@@ -359,15 +359,14 @@ const ManualMarketingCameraResult = () => {
                     setSharePending(true);
                     postToApp({
                         type: "share.toChannel",
-                        requestId,
-                        social: platform,
-                        data: {
-                            imageUrl,
-                            caption: instaText || "",
-                            // hashtags: "#wizmarket",
-                            couponEnabled: false,
-                            // link: link,
-                            ...(platform === "KAKAO" && link && { link }),
+                        payload: {
+                            requestId,
+                            social: platform,
+                            data: {
+                                imageUrl,
+                                caption: instaText || "",
+                                ...(platform === "KAKAO" && link && { link }),
+                            },
                         },
                     });
 
