@@ -145,6 +145,7 @@ const AdsSwiper = ({
     handleImageClick(id);
     setActiveIndex(real);
     initialSyncedRef.current = true; // 다시는 안 돌게
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [templates]); // 🔥 handleImageClick 의존성 제거
 
 

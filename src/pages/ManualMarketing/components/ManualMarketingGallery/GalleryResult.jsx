@@ -177,7 +177,7 @@ const ManualMarketingCameraResult = () => {
     const onUpload = async () => {
         setIsLoading(true);
 
-        const platform = platformFromChannel(channel);
+        // const platform = platformFromChannel(channel);
 
         let useOptionPath = "";
         let titlePath = "";
