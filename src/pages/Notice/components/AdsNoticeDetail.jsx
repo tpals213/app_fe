@@ -8,6 +8,7 @@ import { formatRelativeTime } from '../../../utils/formatTime';
 import { postToApp, addAppMessageListener } from '../../../bridges/appBridge';
 import download from "../../../assets/icons/System/downloade.svg"
 import { useToast } from '../../../hooks/useToast';
+import SectionTitle from '../../../assets/components/TitleGroup';
 
 
 const buildUploadUrl = (path) => {
@@ -159,27 +160,25 @@ const AdsNoticeDetail = () => {
                 />
             </div>
 
-            <h2
-                className="mt-[24px] flex-1 text-t3 text-text-default break-keep leading-snug line-clamp-2"
-                style={{ paddingTop: headerSpace }}
-            >
-                {notice.notice_title}
-            </h2>
+            <div 
 
-            <p className="text-b2 text-text-subtler pt-[8px] pb-[16px]">
-                {formatRelativeTime(notice.created_at)}
-            </p>
-
-            <hr />
+            className='border-b border-border-subtle'
+            style={{ paddingTop: headerSpace }}>
+                <SectionTitle
+                    title={notice.notice_title}
+                    subTitle={formatRelativeTime(notice.created_at)}
+                    className={"pt-[24px] pb-[16px]"}
+                />
+            </div>
 
             {/* 첨부 이미지 / 본문 / 파일 영역 */}
-            <section className="mt-[24px] space-y-4">
+            <section className="space-y-[24px]">
                 {/* 🔹 첨부 이미지 */}
                 {hasImages && (
                     isSingleImage ? (
                         // 이미지 1장일 때: 가운데 큰 카드
-                        <div className="flex justify-center">
-                            <div className="w-full max-w-[360px] aspect-[4/3] rounded-2xl bg-surface-subtle border border-surface-subtle overflow-hidden">
+                        <div className="pt-[24px] flex justify-center">
+                            <div className="w-full max-w-[360px] aspect-[4/3] rounded-[12px] bg-surface-subtle border border-surface-subtle overflow-hidden">
                                 <img
                                     src={imageUrls[0]}
                                     alt="첨부 이미지"
@@ -190,12 +189,12 @@ const AdsNoticeDetail = () => {
                     ) : (
                         // 이미지 여러 장일 때: 가로 스크롤 카드
 
-                        <div className="-mx-4 px-4">
-                            <div className="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
+                        <div className="pt-[24px] ">
+                            <div className="flex gap-[10px] overflow-x-auto no-scrollbar">
                                 {imageUrls.map((url, idx) => (
                                     <div
                                         key={idx}
-                                        className="flex-none w-[220px] h-[220px] rounded-2xl bg-surface-subtle border border-surface-subtle overflow-hidden"
+                                        className="flex-none w-[220px] h-[220px] rounded-[12px] bg-surface-subtle border border-surface-subtle overflow-hidden"
                                     >
                                         <img
                                             src={url}
@@ -211,17 +210,17 @@ const AdsNoticeDetail = () => {
                 )}
 
                 {/* 본문 */}
-                <p className="text-b2 text-text-subtle pt-[24px] whitespace-pre-line">
+                <p className="text-b2 text-text-subtle whitespace-pre-line">
                     {notice.notice_content}
                 </p>
 
                 {/* 🔹 첨부파일 */}
                 {hasFile && (
-                    <div className="pt-2">
+                    <div className="">
                         <button
                             type="button"
                             onClick={handleFileDownload}
-                            className="w-full flex items-center gap-2 px-4 py-3 rounded-xl bg-surface-subtle border border-surface-subtle text-c2 text-text-default"
+                            className="w-full flex items-center gap-[4px] px-[12px] py-[11px] rounded-[12px] bg-surface-subtle border border-border-default text-c2 text-text-default"
                         >
                             <img src={download} alt="다운로드"></img>
                             <span className="truncate">
