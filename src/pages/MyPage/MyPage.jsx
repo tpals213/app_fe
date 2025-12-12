@@ -4,7 +4,7 @@ import axios from "axios";
 // import { FiChevronRight } from "react-icons/fi";
 import { postToApp, addAppMessageListener } from "../../bridges/appBridge";
 import Popup from "../../assets/components/PopupGroup";
-import { EmptyButton, TwinColumn } from "../../assets/components/ButtonGroup";
+import { TwinColumn } from "../../assets/components/ButtonGroup";
 import right_gray from "../../assets/icons/Chevron/right_disabled.svg";
 import right from "../../assets/icons/Chevron/right_black.svg";
 import VersionInfo from "./components/VersionComponents/VersionInfo";
@@ -328,7 +328,7 @@ const MyPage = ({ data }) => {
 
 
                 // 3) 라우팅 복귀
-                navigate("/ads/social/login", { replace: true });
+                navigate("/ads/register?step=1&auth=login", { replace: true });
             }
             else {
                 const msg = response?.data?.message || "로그아웃 처리에 실패했습니다. 잠시 후 다시 시도해주세요.";

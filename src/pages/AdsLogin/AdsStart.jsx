@@ -140,7 +140,7 @@ const AdsStart = () => {
               state: { storeBusinessNumber },
             });
           } else if (status === "logout" || status === "auto_off") {
-            scheduleNavigate("/ads/social/login", { replace: true, installId });
+            scheduleNavigate("/ads/register?step=1&auth=login", { replace: true, installId });
           } else if (status === "approved") {
             scheduleNavigate("/ads/register?step=2", { replace: true });
           } else if (status === "agreed") {
