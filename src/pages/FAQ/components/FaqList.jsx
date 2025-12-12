@@ -1,8 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom"; // 페이지 이동을 위해 useNavigate 사용
 import axios from "axios";
-import up from "../../../assets/image/faq/chevron-up.png";
-import down from "../../../assets/image/faq/chevron-down.png";
 import { Chip } from "../../../assets/components/Chip";
 import { SelectBoxB } from "../../../assets/components/SelectGroup";
 import down_tri from "../../../assets/icons/Arrow/down_tri.svg";
@@ -125,6 +123,7 @@ const FaqList = ({ faqList, setFaqList, type, storeBusinessNumber }) => {
                                                     ? up_tri
                                                     : down_tri
                                             }
+                                            alt="업 다운"
                                         />
                                     }
                                 />

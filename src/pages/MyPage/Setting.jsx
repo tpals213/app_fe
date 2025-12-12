@@ -100,7 +100,7 @@ const Setting = () => {
 
             const today = new Date();
             showToast(
-                `마케팅 정보 수신에 동의했습니다. (${formatKoreanDate(today)})`,
+                `마케팅 정보 수신에 동의했습니다 (${formatKoreanDate(today)})`,
                 { placement: "bottom", bottomOffset: "8px" }
             );
         } else {
@@ -132,7 +132,7 @@ const Setting = () => {
 
         const today = new Date();
         showToast(
-            `마케팅 정보 수신을 거부했습니다. (${formatKoreanDate(today)})`,
+            `마케팅 정보 수신을 거부했습니다 (${formatKoreanDate(today)})`,
             { placement: "bottom", bottomOffset: "8px" }
         );
     };
