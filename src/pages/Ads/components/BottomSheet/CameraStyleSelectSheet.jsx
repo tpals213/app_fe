@@ -1,7 +1,8 @@
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useRef, useState, useMemo } from "react";
 import { BottomWithButton } from "../../../../assets/components/BottomSheetGroup";
 import { SplitRowQuarter } from "../../../../assets/components/ButtonGroup";
 import { Chip } from "../../../../assets/components/Chip";
+import { useFixedLayout } from "../../../../hooks/useFixedLayout";
 import bgElim from "../../../../assets/image/myPic/bgElim.png";
 import Cafe from "../../../../assets/image/bgExImage/cafe.png";
 import Clothes from "../../../../assets/image/bgExImage/clothes.png";
@@ -51,6 +52,7 @@ export default function CameraStyleOptionSheet({
   onConfirm,
   image,
 }) {
+  const { headerRef, bottomSpace } = useFixedLayout(isOpen);
   const recommendedStyle = useMemo(() => mapStyle(aiStyle), [aiStyle]);
 
   const [selectedStyle, setSelectedStyle] = useState("원본 사용");
@@ -116,6 +118,29 @@ export default function CameraStyleOptionSheet({
   const handleClose = () => {
     onClose && onClose();
   };
+
+  // 칩 영역: 자동 포커스용 ref
+  const containerRef = useRef(null);
+  const chipRefs = useRef({}); // key별 chip DOM 저장
+
+  useEffect(() => {
+    if (!isOpen || !containerRef.current || !selectedStyle) return;
+    const container = containerRef.current;
+    const targetEl = chipRefs.current[selectedStyle];
+    if (!targetEl) return;
+
+    const chipLeft = targetEl.offsetLeft;
+    const chipWidth = targetEl.offsetWidth;
+    const containerWidth = container.clientWidth;
+
+    // 칩이 대략 가운데 오도록
+    const scrollLeft = Math.max(
+      chipLeft - (containerWidth - chipWidth) / 2,
+      0
+    );
+
+    container.scrollTo({ left: scrollLeft, behavior: "smooth" });
+  }, [isOpen, selectedStyle]);
 
   // 선택된 chip에 따라 아래 내용 바꾸기
   const renderStyleContent = () => {
@@ -260,32 +285,39 @@ export default function CameraStyleOptionSheet({
       )}
     >
       <div className="flex flex-col h-full">
-        {/* Chip 영역 */}
-        <div
-          className="flex overflow-x-auto space-x-[8px] pb-[16px] no-scrollbar cursor-grab active:cursor-grabbing"
-          style={{ WebkitOverflowScrolling: "touch" }}
-        >
-          {STYLE_OPTIONS.map((option) => {
-            const isSelected = selectedStyle === option;
-            const isReco = recommendedStyle === option;
+        <div ref={headerRef} className="shrink-0 bg-surface-default">
+          {/* Chip 영역 */}
+          <div
+            ref={containerRef}
+            className="flex overflow-x-auto space-x-[8px] pb-[16px] no-scrollbar cursor-grab active:cursor-grabbing"
+            style={{ WebkitOverflowScrolling: "touch" }}
+          >
+            {STYLE_OPTIONS.map((option) => {
+              const isSelected = selectedStyle === option;
+              const isReco = recommendedStyle === option;
 
-            return (
-              <div key={option} className="flex-shrink-0">
-                <Chip
-                  onClick={() => handleSelectStyle(option)}
-                  chip="a"
-                  status={isSelected ? "selected" : "default"}
-                  label={option}
-                  allowBadge
-                  badgeLabel={isReco ? "AI 추천" : undefined}
-                />
-              </div>
-            );
-          })}
+              return (
+                <div key={option} className="flex-shrink-0"
+                  ref={(el) => {
+                      if (el) chipRefs.current[option] = el;
+                    }}
+                >
+                  <Chip
+                    onClick={() => handleSelectStyle(option)}
+                    chip="a"
+                    status={isSelected ? "selected" : "default"}
+                    label={option}
+                    allowBadge
+                    badgeLabel={isReco ? "AI 추천" : undefined}
+                  />
+                </div>
+              );
+            })}
+          </div>
         </div>
 
         {/* Chip에 따라 바뀌는 내용 영역 */}
-        <div className="flex-1">{renderStyleContent()}</div>
+        <div className="flex-1 overflow-y-auto no-scrollbar" style={{ paddingBottom: bottomSpace }}>{renderStyleContent()}</div>
       </div>
     </BottomWithButton>
   );

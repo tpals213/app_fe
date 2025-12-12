@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect, useMemo } from "react";
 import useImageListStore from "../../../../stores/imageList";
-import BottomSheet from "../../../AutoMarketing/components/detailComponents/BottomSheet/BottomSheet";
+import { BottomWithButton } from "../../../../assets/components/BottomSheetGroup";
 import { SplitRowQuarter } from "../../../../assets/components/ButtonGroup";
 import { Chip } from "../../../../assets/components/Chip";
 import { useFixedLayout } from "../../../../hooks/useFixedLayout";
@@ -46,7 +46,7 @@ const AIStyleOptionSheet = ({
   headerSelectedPath,
 }) => {
   const { getImageList } = useImageListStore();
-  const { headerRef, footerRef, bottomSpace } = useFixedLayout(isOpen);
+  const { headerRef, bottomSpace } = useFixedLayout(isOpen);
 
   // 매장 번호 기준으로 이미지 리스트 가져오기
   const storeBusinessNumber =
@@ -155,6 +155,8 @@ const AIStyleOptionSheet = ({
   const containerRef = useRef(null);
   const chipRefs = useRef({}); // key별 chip DOM 저장
   const drag = useRef({ isDragging: false, startX: 0, scrollLeft: 0 });
+  const imageContainerRef = useRef(null); // 이미지 전체 스크롤 영역
+  const imageRefs = useRef({}); // 각 이미지 DOM 저장용
 
   const handleMouseDown = (e) => {
     if (!containerRef.current) return;
@@ -198,6 +200,27 @@ const AIStyleOptionSheet = ({
 
     container.scrollTo({ left: scrollLeft, behavior: "smooth" });
   }, [isOpen, RECO]);
+
+  // 상하 스크롤
+  useEffect(() => {
+    if (!isOpen || !selectedImage || !imageContainerRef.current) return;
+
+    const container = imageContainerRef.current;
+    const targetEl = imageRefs.current[selectedImage.path];
+    if (!targetEl) return;
+
+    const elTop = targetEl.offsetTop;
+    const elHeight = targetEl.offsetHeight;
+    const containerHeight = container.clientHeight;
+
+    // 선택된 이미지가 컨테이너 안에서 대략 가운데쯤 오도록
+    const scrollTop = Math.max(
+      elTop - (containerHeight - elHeight),
+      0
+    );
+
+    container.scrollTo({ top: scrollTop, behavior: "smooth" });
+  }, [isOpen, selectedImage]);
 
   // ── 스타일 칩 선택 ───────────────────────────────
   const handleSelectStyle = (styleKey) => {
@@ -272,24 +295,28 @@ const AIStyleOptionSheet = ({
   };
 
   return (
-    <BottomSheet
+    <BottomWithButton
       isOpen={isOpen}
       onClose={handleClose}
       title="이미지 스타일"
+      subtitle="어떤 스타일로 변경하고 싶나요? (이미지 선택 1개)"
       height="h-[702px]"
+      renderButton={({ onClick }) => (
+        <SplitRowQuarter
+          leftText="닫기"
+          onLeft={handleClose}
+          rightType="fill"
+          rightText="저장"
+          onRight={handleSave}
+        />
+      )}
     >
     <div className="flex flex-col h-full">
       <div ref={headerRef} className="shrink-0 bg-surface-default">
-        {/* 타이틀 */}
-        <h2 className="text-t2 text-text-default pb-[8px]">이미지 스타일</h2>
-        <h2 className="text-b1 text-text-subtler">
-          어떤 스타일로 변경하고 싶나요? (이미지 선택 1개)
-        </h2>
-
         {/* 스타일 Chip 리스트 */}
         <div
           ref={containerRef}
-          className="flex overflow-x-auto space-x-[8px] no-scrollbar cursor-grab active:cursor-grabbing py-[24px]"
+          className="flex overflow-x-auto space-x-[8px] no-scrollbar cursor-grab active:cursor-grabbing pb-[24px]"
           onMouseDown={handleMouseDown}
           onMouseLeave={handleMouseLeave}
           onMouseUp={handleMouseUp}
@@ -321,13 +348,18 @@ const AIStyleOptionSheet = ({
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto"
-        style={{ paddingBottom: bottomSpace }}>
+      <div className="flex-1 overflow-y-auto no-scrollbar"
+        style={{ paddingBottom: bottomSpace }}
+        ref={imageContainerRef}>
         {/* 이미지 리스트 */}
-        <div className="grid grid-cols-2 gap-[8px]">
+        <div className="grid grid-cols-2 gap-[8px]"
+        >
           {filteredImages.map((img, idx) => (
             <div
               key={idx}
+              ref={(el) => {
+                if (el) imageRefs.current[img.path] = el;
+              }}
               onClick={() => handleSelectImage(img)}
               className={`relative rounded-[12px] w-full overflow-hidden  transition `}
             >
@@ -344,19 +376,8 @@ const AIStyleOptionSheet = ({
           ))}
         </div>
       </div>
-
-      {/* 하단 버튼 영역 */}
-      <div ref={footerRef} className="fixed bottom-0 left-0 right-0 z-10">
-        <SplitRowQuarter
-          leftText="닫기"
-          onLeft={handleClose}
-          rightType="fill"
-          rightText="저장"
-          onRight={handleSave}
-        />
-      </div>
     </div>
-    </BottomSheet>
+    </BottomWithButton>
   );
 };
 

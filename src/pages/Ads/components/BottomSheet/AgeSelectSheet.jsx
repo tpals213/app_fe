@@ -1,7 +1,6 @@
 // src/pages/ManualMarketing/ManualMarketingGallery/AgeSelectSheet.jsx
 
 import React, { useEffect, useState, useMemo } from "react";
-import BottomSheet from "../../../AutoMarketing/components/detailComponents/BottomSheet/BottomSheet";
 import { BottomWithButton } from "../../../../assets/components/BottomSheetGroup";
 import { SplitRowQuarter } from "../../../../assets/components/ButtonGroup";
 import { Badge } from "../../../../assets/components/Badge";
@@ -86,7 +85,7 @@ export default function AgeSelectSheet({
       onClose={handleClose}
       title="홍보 고객"
       subtitle="어떤 고객에게 홍보하고 싶나요?"
-      height={"h-[532px]"}
+      // height={"h-[532px]"}
       onSubmit={handleSave}
       buttonLabel="저장"
       buttonDisabled={!selectedAge}
@@ -106,7 +105,7 @@ export default function AgeSelectSheet({
       <div className="flex flex-col pb-[8px]">
 
         {/* 연령 옵션 리스트 */}
-        <div className="flex flex-col gap-[8px]">
+        <div className="flex flex-col gap-[12px]">
           {AGE_OPTIONS.map((age) => {
             const isSelected = selectedAge === age;
             const isReco = recommendedAge === age;
@@ -129,6 +128,7 @@ export default function AgeSelectSheet({
                     <img
                       src={isSelected ? radio_checked : radio_unchecked}
                       alt="radio"
+                      className="w-[24px] h-[24px]"
                     />
                   </span>
                   <span

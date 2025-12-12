@@ -115,6 +115,7 @@ export default function ChannelOptionSheetWithImage({
 
   // 가로 드래그 스크롤
   const containerRef = useRef(null);
+  const chipRefs = useRef({}); // 각 채널 칩 DOM 저장
   const isDraggingRef = useRef(false);
   const startXRef = useRef(0);
   const scrollLeftRef = useRef(0);
@@ -138,6 +139,29 @@ export default function ChannelOptionSheetWithImage({
     containerRef.current.scrollLeft =
       scrollLeftRef.current - (x - startXRef.current);
   };
+
+  // ✅ 시트 열릴 때 + 선택 변경 시, 해당 칩이 가운데로 오도록 스크롤
+  useEffect(() => {
+    if (!isOpen || !containerRef.current || !selected) return;
+
+    const container = containerRef.current;
+
+    // selected가 alias일 수도 있으니 options에서 실제 키를 다시 찾음
+    const key = options.find((o) => sameLabel(o, selected)) || selected;
+    const targetEl = chipRefs.current[key];
+    if (!targetEl) return;
+
+    const chipLeft = targetEl.offsetLeft;
+    const chipWidth = targetEl.offsetWidth;
+    const containerWidth = container.clientWidth;
+
+    const scrollLeft = Math.max(
+      chipLeft - (containerWidth - chipWidth) / 2,
+      0
+    );
+
+    container.scrollTo({ left: scrollLeft, behavior: "smooth" });
+  }, [isOpen, selected, options]);
 
   const handleClose = () => onClose && onClose();
   const handleSave = () => {
@@ -187,7 +211,11 @@ export default function ChannelOptionSheetWithImage({
                 aiRecommendedLabel && sameLabel(opt, aiRecommendedLabel); // ✅ AI 추천 칩만 배지
 
               return (
-                <div key={opt} className="flex-shrink-0">
+                <div key={opt} className="flex-shrink-0"
+                  ref={(el) => {
+                    if (el) chipRefs.current[opt] = el;
+                  }}
+                >
                   <Chip
                     chip="a"
                     status={isSelected ? "selected" : "default"}
