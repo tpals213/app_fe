@@ -8,9 +8,16 @@ import disk from "../../assets/icons/Permission/disk_subtle.svg";
 import camera from "../../assets/icons/Permission/camera_subtle.svg";
 import gallery from "../../assets/icons/Permission/photo_subtle.svg";
 import { SingleButton } from "../../assets/components/ButtonGroup"
+import { notifyWebLoadingDone } from "../../bridges/appBridge";
 
 const AdsPermission = () => {
     const navigate = useNavigate();
+
+    // ✅ 이 페이지가 화면에 뜬 순간, 앱 스플래시 종료
+    useEffect(() => {
+        notifyWebLoadingDone("AdsPermission");
+    }, []);
+
 
     useEffect(() => {
         const off = addAppMessageListener((msg) => {

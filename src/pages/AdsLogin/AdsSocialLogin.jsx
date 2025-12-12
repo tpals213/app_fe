@@ -1,7 +1,6 @@
 import React, { useEffect, useState, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
-
 import kakao from "../../assets/image/login/Kakaotalk.svg";
 import google from "../../assets/image/login/google_icon.svg";
 import apple from "../../assets/image/login/apple_icon.svg";
@@ -26,11 +25,16 @@ const AdsSocialLogin = ({ isAuthed }) => {
     const { isOK } = useNativeAuthBridge({ installationId });
 
     const [recentProvider, setRecentProvider] = useState(null);
+    const [pageLoading, setPageLoading] = useState(true);
+
 
     // 페이지 진입 시 /ads/recent/login 호출
     useEffect(() => {
         const fetchRecentLoginProvider = async () => {
-            if (!installationId) return;
+            if (!installationId) {
+                setPageLoading(false);
+                return
+            };
 
             try {
                 const { data } = await axios.get(
@@ -45,6 +49,8 @@ const AdsSocialLogin = ({ isAuthed }) => {
                 console.log("최근 로그인 provider:", data?.login_provider);
             } catch (e) {
                 console.error("최근 로그인 provider 조회 실패:", e);
+            } finally {
+                setPageLoading(false);
             }
         };
 
@@ -68,8 +74,10 @@ const AdsSocialLogin = ({ isAuthed }) => {
     }, []);
 
     useEffect(() => {
-        notifyWebLoadingDone("AdsSocialLogin");
-    }, []);
+        if (!pageLoading) {
+            notifyWebLoadingDone("AdsSocialLogin");
+        }
+    }, [pageLoading]);
 
     useEffect(() => {
         if (isAuthed) {
