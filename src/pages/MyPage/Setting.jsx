@@ -10,6 +10,7 @@ import { TwinColumn } from "../../assets/components/ButtonGroup"
 import Popup from "../../assets/components/PopupGroup";
 import { useToast } from "../../hooks/useToast";
 import { sendToApp } from "../../bridges/appBridge";
+import right from "../../assets/icons/Chevron/right_black.svg"
 
 const API = process.env.REACT_APP_FASTAPI_ADS_URL;
 
@@ -200,11 +201,11 @@ const Setting = () => {
 
             {/* 내용 영역 */}
             <div
-                className="p-[16px] flex-1 overflow-y-auto space-y-[24px]"
+                className=" flex-1 overflow-y-auto space-y-[24px]"
                 style={{ paddingTop: (headerSpace ?? 0) + 16 }}
             >
                 {/* 마케팅 정보 수신 설정 */}
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between p-[16px]">
                     <span className="text-b1 text-text-default">마케팅 정보 수신 설정</span>
                     {marketingOptIn !== null && (
                         <Toggle checked={marketingOptIn} onChange={handleToggleMarketing} />
@@ -212,25 +213,28 @@ const Setting = () => {
                 </div>
 
                 {/* 자동 로그인 설정 */}
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between px-[16px]">
                     <span className="text-b1 text-text-default">자동 로그인 설정</span>
                     {autoLogin !== null && (
                         <Toggle checked={autoLogin} onChange={handleToggleAutoLogin} />
                     )}
                 </div>
 
+                <div
+                    className="bg-surface-light-subtle h-[8px]"
+                />
+
                 {/* 🔧 테스트용: 안드로이드 앱 알림 설정 화면 열기 */}
-                <div className="flex items-center justify-between pt-[8px]">
-                    <span className="text-b1 text-text-default">
-                        알림 설정 화면 열기 (테스트)
+                <div className="flex items-center justify-between cursor-pointer px-[16px]">
+                    <span className="text-b1 text-text-default ">
+                        시스템 알림 수신 설정
                     </span>
-                    <button
-                        type="button"
+                    <img
+                        className=""
+                        src={right}
                         onClick={handleOpenNotificationSettings}
-                        className="px-[12px] py-[6px] rounded-full border border-border-default text-b3 text-text-default"
-                    >
-                        열기
-                    </button>
+                        alt="이동"
+                    />
                 </div>
 
 

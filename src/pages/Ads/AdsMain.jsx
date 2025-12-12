@@ -163,9 +163,14 @@ const AdsMain = () => {
     }, [setRecordsZ]);
 
     useEffect(() => {
-        if (!loading && !webReadySentRef.current) {
-            notifyWebLoadingDone("AdsMain");
-        }
+        // 아직 로딩 중이면 아무 것도 하지 않음
+        if (loading) return;
+
+        // 이미 보낸 적 있으면 또 보내지 않음
+        if (webReadySentRef.current) return;
+
+        webReadySentRef.current = true;
+        notifyWebLoadingDone("AdsMain");   // ← RN이 여기 기준으로 splash 내리게 만들면 됨
     }, [loading]);
 
     // ✅ location.state.tab은 "초기 1회"만 흡수하고 바로 비움
