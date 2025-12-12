@@ -31,6 +31,7 @@ import checkOff from "../../../../assets/icons/Select/check_unchecked.svg"
 import TokenPopup from "../../../Ads/components/detailComponents/TokenPopup";
 import { TwinColumn } from "../../../../assets/components/ButtonGroup";
 import Popup from "../../../../assets/components/PopupGroup";
+import { useAddAIGeneratedWatermark } from "../../../../hooks/useAddAIGeneratedWatermark";
 
 const titleOptions = {
     1: "매장 홍보",
@@ -64,6 +65,7 @@ const ManualMarketingAIResult = () => {
     const location = useLocation();
     const navigate = useNavigate();
     const [checkedBox] = useState(false);
+    const addWatermark = useAddAIGeneratedWatermark();
 
     // 글로벌 기록 스토어 저장용
     const addRecord = useRecordsStore((s) => s.addRecord);
@@ -110,7 +112,6 @@ const ManualMarketingAIResult = () => {
     const { fullDate, onlyDate, onlyTime } = useFormattedDateOnce();
     const [, setSharePending] = useState(false);
     const [showTokenModal, setShowTokenModal] = useState(false);
-
 
     // 팝업창
     const [popupOpen, setPopupOpen] = useState(false);
@@ -484,6 +485,8 @@ const ManualMarketingAIResult = () => {
                 return;
             }
 
+            const watermarkedImageData = await addWatermark(imageData);
+
             const manualDateRange = [onlyDate, onlyDate];
             const userId = localStorage.getItem("user_id");
             const data = {
@@ -496,7 +499,7 @@ const ManualMarketingAIResult = () => {
                 upload_time: onlyTime,
                 alert_check: false,
                 user_id: userId,
-                image: imageData,
+                image: watermarkedImageData,
                 type: "manual",
                 prompt: rePrompt,
                 insta_copyright: instaText || "",
@@ -579,7 +582,7 @@ const ManualMarketingAIResult = () => {
 
                 navigate("/manual/marketing/final", {
                     state: {
-                        image: imageData,
+                        image: watermarkedImageData,
                         selections: {
                             title: initTitle,
                             age: core_f + "0",
@@ -612,7 +615,7 @@ const ManualMarketingAIResult = () => {
 
                 navigate("/manual/marketing/final", {
                     state: {
-                        image: imageData,
+                        image: watermarkedImageData,
                         selections: {
                             title: initTitle,
                             age: core_f + "0",

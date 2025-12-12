@@ -23,6 +23,7 @@ import checkOff from "../../../assets/icons/Select/check_unchecked.svg"
 import TokenPopup from "../../Ads/components/detailComponents/TokenPopup";
 import Popup from "../../../assets/components/PopupGroup";
 import { TwinColumn } from "../../../assets/components/ButtonGroup";
+import { useAddAIGeneratedWatermark } from "../../../hooks/useAddAIGeneratedWatermark";
 
 const titleOptions = {
     1: "매장 홍보",
@@ -50,6 +51,7 @@ const ageOptions = {
 const AutoMarketingResult = () => {
     const location = useLocation();
     const navigate = useNavigate();
+    const addWatermark = useAddAIGeneratedWatermark();
 
     // 글로벌 기록 스토어 저장용
     const addRecord = useRecordsStore((s) => s.addRecord);
@@ -374,6 +376,7 @@ const AutoMarketingResult = () => {
             imageData = imageSrc; // 이미 data:image/png;base64, ... 형식
         }
 
+        const watermarkedImageData = await addWatermark(imageData);
 
         const data = {
             title: initTitle + "",
@@ -385,7 +388,7 @@ const AutoMarketingResult = () => {
             upload_time: onlyTime,
             alert_check: false,
             user_id: localStorage.getItem("user_id"),
-            image: imageData,
+            image: watermarkedImageData,
             type: "auto",
             insta_copyright: instaText || "",
             copyright: copyright,
@@ -472,7 +475,7 @@ const AutoMarketingResult = () => {
 
                     navigate("/auto/marketing/final", {
                         state: {
-                            image: imageData,
+                            image: watermarkedImageData,
                             selections: {
                                 title: initTitle,
                                 age: core_f + "0",
@@ -511,7 +514,7 @@ const AutoMarketingResult = () => {
 
                     navigate("/auto/marketing/final", {
                         state: {
-                            image: imageData,
+                            image: watermarkedImageData,
                             selections: {
                                 title: initTitle,
                                 age: core_f + "0",

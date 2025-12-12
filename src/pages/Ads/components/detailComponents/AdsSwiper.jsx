@@ -86,6 +86,21 @@ const AdsSwiper = ({
     });
   }, [templates.length]);
 
+   // 🔹 미리보기용 워터마크 스타일 (저장용 캔버스와 비슷하게 스케일)
+  const watermarkStyle = templateBoxSize
+    ? (() => {
+        const scale = templateBoxSize.width / 1080; // 저장용과 동일 기준
+        const fontSize = 24 * scale;
+        const margin = 44 * scale;
+
+        return {
+          fontSize: `${fontSize}px`,
+          right: `${margin}px`,
+          bottom: `${margin}px`,
+          textShadow: "0 0 4px rgba(0,0,0,0.6)",
+        };
+      })()
+    : undefined;
 
 
   useEffect(() => {
@@ -239,12 +254,13 @@ const AdsSwiper = ({
         const dataUrl = await captureTemplateToDataUrl(randomTemplateId);
         if (!dataUrl) return;
 
+        const watermarkedDataUrl = await addWatermark(dataUrl);
         setAutoUploaded(true); // 중복 실행 방지
 
         // 부모(ConciergeSystemList)로 콜백
         onAutoUpload({
           templateId: randomTemplateId,
-          imageDataUrl: dataUrl,
+          imageDataUrl: watermarkedDataUrl,
           // 텍스트는 content prop 그대로 사용
           copyrightText: content,
         });
@@ -252,7 +268,7 @@ const AdsSwiper = ({
         console.error("autoUpload failed:", e);
       }
     })();
-  }, [autoUpload, autoUploaded, templates, onAutoUpload, content, imageTemplateList, captureTemplateToDataUrl]);
+  }, [autoUpload, autoUploaded, templates, onAutoUpload, content, imageTemplateList, captureTemplateToDataUrl, addWatermark]);
 
 
   const handleSaveClick = async (id) => {
@@ -600,6 +616,16 @@ const AdsSwiper = ({
                   </div>
                 </div>
 
+                {/* 🔹 미리보기용 워터마크 (저장 시 캔버스 워터마크와 위치/크기 맞춤) */}
+                {watermarkStyle && (
+                  <div
+                    className="pointer-events-none absolute text-white z-0"
+                    style={watermarkStyle}
+                  >
+                    AI Generated
+                  </div>
+                )}
+
                 {/* 쿠폰 프리뷰 */}
                 {checkedBox && (
                   <div className="absolute bottom-11 right-5 flex items-center justify-center">
@@ -667,6 +693,16 @@ const AdsSwiper = ({
                 )}
               </div>
             </div>
+
+            {/* 🔹 원본에도 미리보기용 워터마크 */}
+            {watermarkStyle && (
+              <div
+                className="pointer-events-none absolute text-white z-0"
+                style={watermarkStyle}
+              >
+                AI Generated
+              </div>
+            )}
           </div>
         </SwiperSlide>
 
