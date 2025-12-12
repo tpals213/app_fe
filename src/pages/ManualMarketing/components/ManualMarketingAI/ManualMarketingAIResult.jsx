@@ -252,7 +252,7 @@ const ManualMarketingAIResult = () => {
 
     // 생성된 이미지 처리
     const [checkImages, setCheckImages] = useState([]);
-    const [, setIsLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
 
     const returnHome = () => {
         navigate(`/ads/main`, { state: { storeBusinessNumber } });
@@ -785,12 +785,13 @@ const ManualMarketingAIResult = () => {
                 </div>
                 <SplitRowHalf
                     leftText="다시 생성하기"
-                    rightText="포스팅하기"
+                    rightText={isLoading ? "업로드 중" : "포스팅하기"}
                     leftLeftIcon={retry}
                     onLeft={handleRegenClick}
-                    onRight={onUpload}
+                    onRight={isLoading ? undefined : onUpload}   // 업로드 중엔 클릭 막기
                     leftType="border"
-                    rightType={onUpload ? "fill" : "gray"}
+                    rightType={isLoading ? "gray" : "fill"}      // 🔥 여기!
+                    rightDisabled={isLoading}                   // 버튼 자체도 disabled
                 />
             </div>
 
