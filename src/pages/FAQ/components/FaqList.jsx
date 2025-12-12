@@ -14,11 +14,30 @@ const FaqList = ({ faqList, setFaqList, type, storeBusinessNumber }) => {
     const [openIndex, setOpenIndex] = useState(null);
     const [isCategoryOpen, setIsCategoryOpen] = useState(false);
 
+    // 내가 원하는 카테고리 순서 그대로 정의
+    const CATEGORY_ORDER = ["전체", "회원가입", "소셜 채널 업로드", "AI 마케팅 이미지 생성", "광고 예약", "마이페이지"];
+
     // 카테고리 목록 추출
-    const categories = [
-        "전체",
-        ...new Set(faqList.map((faq) => faq.category_name)),
-    ];
+    const categories = (() => {
+        const raw = [
+            "전체",
+            ...new Set(faqList.map((faq) => faq.category_name)),
+        ];
+
+        // 중복 제거
+        const unique = [...new Set(raw)];
+
+        // CATEGORY_ORDER 기준으로 정렬
+        return unique.sort((a, b) => {
+            const ia = CATEGORY_ORDER.indexOf(a);
+            const ib = CATEGORY_ORDER.indexOf(b);
+
+            const sa = ia === -1 ? Number.MAX_SAFE_INTEGER : ia;
+            const sb = ib === -1 ? Number.MAX_SAFE_INTEGER : ib;
+
+            return sa - sb;
+        });
+    })();
 
     // 필터링된 FAQ
     const filteredFaqs =
