@@ -607,7 +607,6 @@ const ManualMarketingAIResult = () => {
                 const payload = msg.payload || {};
                 const ok = payload.success === true;
                 const errorCode = payload.error_code;
-                const openedStore = payload.openedStore;
                 const cancelled = payload.cancelled;
 
                 // 1) 성공 → 최종 페이지로 이동
@@ -785,7 +784,7 @@ const ManualMarketingAIResult = () => {
                 </div>
                 <SplitRowHalf
                     leftText="다시 생성하기"
-                    rightText={isLoading ? "업로드 중" : "포스팅하기"}
+                    rightText={isLoading ? "포스팅하기" : "포스팅하기"}
                     leftLeftIcon={retry}
                     onLeft={handleRegenClick}
                     onRight={isLoading ? undefined : onUpload}   // 업로드 중엔 클릭 막기

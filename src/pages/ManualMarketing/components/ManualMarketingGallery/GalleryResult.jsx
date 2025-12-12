@@ -397,35 +397,45 @@ const ManualMarketingCameraResult = () => {
                         off?.();
                         setSharePending(false);
 
-                        const ok = msg?.payload?.success === true;
-                        // const errorCode = msg?.payload?.error_code;
+                        const payload = msg.payload || {};
+                        const ok = payload.success === true;
+                        const errorCode = payload.error_code;
+                        const cancelled = payload.cancelled;
 
-                        if (!ok) {
-                            // 인스타 쪽은 조용히 무시 (result 화면 유지)
-                            if (platform === "INSTAGRAM" || platform === "INSTAGRAM_STORIES") {
-                                // 필요하면 alert("공유가 취소되었거나 열리지 않았습니다."); 정도만
-                                return;
-                            }
-
-                            alert("해당 앱이 존재하지 않거나 공유 중 오류가 발생했습니다.");
+                        if (ok) {
+                            navigate("/manual/marketing/final", {
+                                state: {
+                                    image: imageData,
+                                    selections: {
+                                        title: defaultTitle + "",
+                                        age: ageStr,
+                                        channel: defaultChannel + "",
+                                        style: styleMap[style] + "",
+                                    },
+                                    instaText: instaText || "",
+                                    storeBusinessNumber,
+                                    type: "manual",
+                                    time: ManualDateTime,
+                                },
+                            });
+                            return
+                        }
+                        // 2) 앱 미설치 + 스토어로 보낸 케이스 → 아무 알럿도 안 띄우고 조용히 종료
+                        if (errorCode === "app_not_installed") {
+                            // 필요하면 토스트 정도는 가능
+                            // showToast("앱 설치 후 다시 시도해 주세요.");
                             return;
                         }
 
-                        navigate("/manual/marketing/final", {
-                            state: {
-                                image: imageData,
-                                selections: {
-                                    title: defaultTitle + "",
-                                    age: ageStr,
-                                    channel: defaultChannel + "",
-                                    style: styleMap[style] + "",
-                                },
-                                instaText: instaText || "",
-                                storeBusinessNumber,
-                                type: "manual",
-                                time: ManualDateTime,
-                            },
-                        });
+                        // 3) 사용자가 네이티브에서 취소한 경우 → 조용히 종료 (원하면 토스트)
+                        if (cancelled) {
+                            // showToast("공유가 취소되었어요.");
+                            return;
+                        }
+
+                        // 4) 그 외 진짜 에러일 때만 알럿
+                        alert("공유 중 오류가 발생했습니다. 다시 시도해 주세요.");
+
                     });
 
                     setTimeout(() => { off?.(); setSharePending(false); }, 150000);

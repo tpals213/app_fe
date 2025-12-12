@@ -104,7 +104,7 @@ const AutoMarketingResult = () => {
     });
     const [showTokenModal, setShowTokenModal] = useState(false);
 
-    
+
 
     // 1) 상하단 고정 훅
     const {
@@ -176,7 +176,7 @@ const AutoMarketingResult = () => {
             setShowTokenModal(true);
             return;
         }
-        
+
         navigate("/auto/marketing/regen", {
             state: {
                 data: {
@@ -503,30 +503,45 @@ const AutoMarketingResult = () => {
                     off?.();
                     setSharePending(false);
 
-                    const ok = msg?.payload?.success === true;
-                    if (!ok) {
-                        // 실패/취소면 이동하지 않음 (필요 시 안내만)
-                        alert(
-                            "해당 앱이 존재하지 않습니다. 앱 설치 후 다시 시도해 주세요."
-                        );
+                    const payload = msg.payload || {};
+                    const ok = payload.success === true;
+                    const errorCode = payload.error_code;
+                    const cancelled = payload.cancelled;
+
+
+                    if (ok) {
+                        navigate("/auto/marketing/final", {
+                            state: {
+                                image: watermarkedImageData,
+                                selections: {
+                                    title: initTitle,
+                                    age: core_f + "0",
+                                    channel: initChannel,
+                                    style: initStyle,
+                                },
+                                instaText: instaText || "",
+                                storeBusinessNumber,
+                                type: "auto",
+                                time: fullDate,
+                            },
+                        });
+                        return
+                    }
+                    // 2) 앱 미설치 + 스토어로 보낸 케이스 → 아무 알럿도 안 띄우고 조용히 종료
+                    if (errorCode === "app_not_installed") {
+                        // 필요하면 토스트 정도는 가능
+                        // showToast("앱 설치 후 다시 시도해 주세요.");
                         return;
                     }
 
-                    navigate("/auto/marketing/final", {
-                        state: {
-                            image: watermarkedImageData,
-                            selections: {
-                                title: initTitle,
-                                age: core_f + "0",
-                                channel: initChannel,
-                                style: initStyle,
-                            },
-                            instaText: instaText || "",
-                            storeBusinessNumber,
-                            type: "auto",
-                            time: fullDate,
-                        },
-                    });
+                    // 3) 사용자가 네이티브에서 취소한 경우 → 조용히 종료 (원하면 토스트)
+                    if (cancelled) {
+                        // showToast("공유가 취소되었어요.");
+                        return;
+                    }
+
+                    // 4) 그 외 진짜 에러일 때만 알럿
+                    alert("공유 중 오류가 발생했습니다. 다시 시도해 주세요.");
                 });
 
                 // 응답 없으면 아무것도 하지 않기 — 타임아웃 콜백만 정리
@@ -646,7 +661,7 @@ const AutoMarketingResult = () => {
                     onLeft={handleRegenClick}
                     onRight={onUpload}
                     leftType="border"
-                    rightType={onUpload ? "fill" : "gray"}
+                    rightType={isLoading ? "gray" : "fill"}
                     disabled={isLoading || sharePending}
                 />
             </div>
