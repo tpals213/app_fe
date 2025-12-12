@@ -9,6 +9,7 @@ import { useFixedLayout } from "../../hooks/useFixedLayout";
 import { TwinColumn } from "../../assets/components/ButtonGroup"
 import Popup from "../../assets/components/PopupGroup";
 import { useToast } from "../../hooks/useToast";
+import { sendToApp } from "../../bridges/appBridge";
 
 const API = process.env.REACT_APP_FASTAPI_ADS_URL;
 
@@ -171,6 +172,20 @@ const Setting = () => {
         }
     };
 
+    // ✅ 테스트용: 앱 알림 설정 화면 열기
+    const handleOpenNotificationSettings = () => {
+        try {
+            // RN 쪽으로 "OPEN_NOTIFICATION_SETTINGS" 메시지 전송
+            sendToApp("OPEN_NOTIFICATION_SETTINGS");
+        } catch (e) {
+            console.error(e);
+            showToast("앱 환경설정을 열 수 없습니다.", {
+                placement: "bottom",
+                bottomOffset: "8px",
+            });
+        }
+    };
+
 
     return (
         <div className="flex flex-col h-dvh bg-surface-default">
@@ -203,6 +218,22 @@ const Setting = () => {
                         <Toggle checked={autoLogin} onChange={handleToggleAutoLogin} />
                     )}
                 </div>
+
+                {/* 🔧 테스트용: 안드로이드 앱 알림 설정 화면 열기 */}
+                <div className="flex items-center justify-between pt-[8px]">
+                    <span className="text-b1 text-text-default">
+                        알림 설정 화면 열기 (테스트)
+                    </span>
+                    <button
+                        type="button"
+                        onClick={handleOpenNotificationSettings}
+                        className="px-[12px] py-[6px] rounded-full border border-border-default text-b3 text-text-default"
+                    >
+                        열기
+                    </button>
+                </div>
+
+
             </div>
 
             {/* 마케팅 수신 거부 팝업 */}
