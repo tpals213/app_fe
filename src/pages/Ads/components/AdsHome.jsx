@@ -10,7 +10,7 @@ import { useNavigate } from "react-router-dom";
 import PortalModal from "./detailComponents/PortalModal"
 import AdsRecords from "./detailComponents/AdsRecords";
 
-const AdsHome = ({ appData, instaInfo, tokenAll, showSheet, setShowSheet }) => {
+const AdsHome = ({ appData, tokenAll }) => {
 
     const navigate = useNavigate();
     const [popupImage, setPopupImage] = useState(null);
@@ -19,7 +19,22 @@ const AdsHome = ({ appData, instaInfo, tokenAll, showSheet, setShowSheet }) => {
     const unregisterModalCloserRef = useRef(null);
     const unregisterBackHandlerRef = useRef(null);
 
+    const autoCreateOnceRef = useRef(false);
 
+
+    useEffect(() => {
+        if (autoCreateOnceRef.current) return;
+        if (!appData) return;
+        if (popupImage) return; // 팝업 떠있을 때는 방해하지 않게
+
+        const a = localStorage.getItem("pending_home_action");
+        if (a !== "onCreate") return;
+
+        autoCreateOnceRef.current = true;
+        localStorage.removeItem("pending_home_action");
+
+        onCreate(); // ✅ 기존 버튼 클릭과 동일하게 state: appData로 이동
+    }, [appData, popupImage]);
 
     const cleanupModalRegs = () => {
         if (unregisterModalCloserRef.current) {
@@ -68,7 +83,7 @@ const AdsHome = ({ appData, instaInfo, tokenAll, showSheet, setShowSheet }) => {
 
     return (
         <div className="flex h-full "
-        style={{paddingBottom: "61px"}}
+            style={{ paddingBottom: "61px" }}
         >
             {appData && (
                 <div className="bg-white  w-full overflow-y-auto overflow-x-visible" >

@@ -37,6 +37,9 @@ const AdsMain = () => {
     const { setAppData: setAppDataZustand, getAppData } = useMainAppDataStore();
     const { setInitAppDataOnce } = useInitAppDataStore();
     const webReadySentRef = useRef(false);
+    const pendingPushHandledRef = useRef(false);
+
+
 
     // 기록
     const setRecordsZ = useRecordsStore((s) => s.setRecords);
@@ -172,6 +175,37 @@ const AdsMain = () => {
         webReadySentRef.current = true;
         notifyWebLoadingDone("AdsMain");   // ← RN이 여기 기준으로 splash 내리게 만들면 됨
     }, [loading]);
+
+    useEffect(() => {
+        if (loading) return;
+        if (!appData) return;
+        if (pendingPushHandledRef.current) return;
+
+        const raw = localStorage.getItem("pending_push");
+        if (!raw) return;
+
+        pendingPushHandledRef.current = true;
+        localStorage.removeItem("pending_push");
+
+        let cmd = {};
+        try { cmd = JSON.parse(raw) || {}; } catch { }
+
+        // ✅ 홈의 onCreate를 타야 하는 케이스
+        if (cmd.action === "HOME_ONCREATE" || cmd.route === "/manual/marketing/ai") {
+            // 홈 탭으로 전환(홈 컴포넌트가 마운트되게)
+            setTab("home");
+
+            // 홈이 마운트되면 onCreate 실행하도록 플래그 남김
+            localStorage.setItem("pending_home_action", "onCreate");
+            return;
+        }
+
+        // 그 외는 일반 라우트 이동(원하면)
+        if (cmd.route) {
+            navigate(cmd.route, { replace: true });
+        }
+    }, [loading, appData, navigate]);
+
 
     // ✅ location.state.tab은 "초기 1회"만 흡수하고 바로 비움
     const didHydrateTabFromState = useRef(false);

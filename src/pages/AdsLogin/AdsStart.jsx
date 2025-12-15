@@ -53,6 +53,11 @@ const AdsStart = () => {
         gotDeviceTokenRef.current = true;
         if (toPush) clearTimeout(toPush);
       }
+      if (t === "PUSH_NAVIGATE") {
+        const route = p.route;
+        if (route) localStorage.setItem("pending_route", route);
+      }
+
     });
 
     sendToApp("WEB_READY", { ts: Date.now() });
