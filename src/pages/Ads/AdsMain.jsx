@@ -282,8 +282,15 @@ const AdsMain = () => {
                 {renderPage()}
             </div>
 
-            <div className="fixed bottom-0 left-0 w-full flex gap-4 bg-white border-t">
-                <AdsMenuBar tab={tab} setTab={handleTabChange} data={appData} />
+            <div className="fixed bottom-0 left-0 w-full z-50">
+                <div
+                    className="
+                    bg-surface-light-white rounded-t-[30px] overflow-hidden
+                    shadow-[0_-4px_4px_rgba(0,0,0,0.06)]
+                    "
+                >
+                    <AdsMenuBar tab={tab} setTab={handleTabChange} data={appData} />
+                </div>
             </div>
         </div>
     );

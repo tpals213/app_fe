@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 // import { FiChevronRight } from "react-icons/fi";
@@ -47,6 +47,7 @@ const MyPage = ({ data }) => {
     const [info, setInfo] = useState({})
     const [, setRecords] = useState([]);
     const [ticketInfo, setTicketInfo] = useState([]);
+    const [mypageReady, setMypageReady] = useState(false);
     const [logoutOpen, setLogoutOpen] = useState(false);
     const [appVersion, setAppVersion] = useState("v0.00.00");
     const [registerTag, setRegisterTag] = useState("")
@@ -92,7 +93,30 @@ const MyPage = ({ data }) => {
         sessionStorage.removeItem("mypage_scroll_target");
     }, [headerSpace]);
 
+    useLayoutEffect(() => {
+        const targetId = sessionStorage.getItem("mypage_scroll_target");
+        if (!targetId) return;
 
+        // ✅ 레이아웃(헤더 높이 + 데이터)이 확정된 뒤에만 실행
+        if (!mypageReady || !headerSpace || headerSpace <= 0) return;
+
+        const container = scrollRef.current;
+        if (!container) return;
+
+        const el = container.querySelector(`#${CSS.escape(targetId)}`);
+        if (!el) return;
+
+        // ✅ iOS/Android 동일하게 “타이틀이 딱 보이게” 상단 여백 확보
+        const topGap = headerSpace + 4;
+        el.style.scrollMarginTop = `${topGap}px`;
+
+        // ✅ iOS에서 1프레임 늦게 먹는 경우가 있어 rAF로 한번 감싸기
+        requestAnimationFrame(() => {
+            el.scrollIntoView({ block: "start", behavior: "auto" });
+        });
+
+        sessionStorage.removeItem("mypage_scroll_target");
+    }, [mypageReady, headerSpace]);
 
     // 앱버전 받아오기
     const LATEST_VERSION = "v79.0";
@@ -179,11 +203,13 @@ const MyPage = ({ data }) => {
                     }
                 });
                 setChannelCounts(counts);
-            } catch (error) {
-                console.error("자동화 광고 생성 중 오류:", error);
-                alert("광고 생성에 실패했습니다. 다시 시도해주세요.");
+            } catch (e) {
+                console.error(e);
+            } finally {
+                setMypageReady(true);
             }
         };
+
         sendGenerateRequest();
     }, [userId]);
 
@@ -403,7 +429,7 @@ const MyPage = ({ data }) => {
             </div>
             <div
                 ref={scrollRef}
-                className="h-full overflow-y-auto px-[16px] box-border overscroll-contain"
+                className="relative h-full overflow-y-auto px-[16px] box-border overscroll-contain"
                 style={{
                     boxSizing: "border-box",
                     paddingTop: headerSpace,
