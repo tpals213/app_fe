@@ -55,7 +55,7 @@ const AdsStart = () => {
       }
       if (t === "PUSH_NAVIGATE") {
         const route = p.route;
-        alert(route)
+        // alert(route)
         if (route) localStorage.setItem("pending_route", route);
       }
 
