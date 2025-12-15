@@ -102,8 +102,10 @@ const ManualMarketingAIResult = () => {
 
     // console.log("ai result의 base", base)
 
-    if (initTitle === "3" && event_title !== "") {
-        copyright = `제목 : ${event_title ?? ""} 내용 : ${copyright ?? ""}`;
+    if (initTitle === "3" && event_title?.trim()) {
+        if (!(copyright || "").includes("제목")) {
+            copyright = `제목 : ${event_title}\n내용 : ${(copyright ?? "").trim()}`;
+        }
     }
 
     const [rePrompt] = useState(prompt);
@@ -212,7 +214,7 @@ const ManualMarketingAIResult = () => {
     const [selectedStyle] = useState(defaultStyle);
 
     const [selections] = useState({
-        style: initStyle,
+        style: String(initStyle),
         title: initTitle,
         channel: initChannel,
         age: core_f,
