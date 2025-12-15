@@ -24,6 +24,7 @@ const MyPage = ({ data }) => {
     const login_provider = localStorage.getItem("login_provider")
 
     const scrollRef = useRef(null);
+    const didScrollRef = useRef(false);
     const { headerRef, headerSpace } = useFixedLayout();
 
     const tab = "mypage"
@@ -72,51 +73,63 @@ const MyPage = ({ data }) => {
         };
     }, []);
 
-    useEffect(() => {
-        const targetId = sessionStorage.getItem("mypage_scroll_target");
-        if (!targetId) return;
-
-        // headerSpace가 아직 준비 안 된 경우(0)에는 기다렸다가 다음 렌더에서 실행
-        if (!headerSpace || headerSpace <= 0) return;
-
-        const container = scrollRef.current;
-        if (!container) return;
-
-        const el = container.querySelector(`#${targetId}`);
-        if (!el) return;
-
-        const y = el.offsetTop - headerSpace - 4;
-
-        container.scrollTo({ top: y < 0 ? 0 : y, behavior: "auto" });
-
-        // 성공 후에만 제거
-        sessionStorage.removeItem("mypage_scroll_target");
-    }, [headerSpace]);
 
     useLayoutEffect(() => {
         const targetId = sessionStorage.getItem("mypage_scroll_target");
         if (!targetId) return;
+        if (!mypageReady) return;
+        if (!headerRef.current || !scrollRef.current) return;
+        if (didScrollRef.current) return;
 
-        // headerSpace 준비 안 됐으면 대기
-        if (!headerSpace || headerSpace <= 0) return;
+        // WebView가 뒤로가기에서 스크롤 복원하는 걸 막기
+        try {
+            if ("scrollRestoration" in window.history) {
+                window.history.scrollRestoration = "manual";
+            }
+        } catch { }
 
         const container = scrollRef.current;
-        if (!container) return;
 
-        const el = container.querySelector(`#${CSS.escape(targetId)}`);
-        if (!el) return;
+        let raf = 0;
+        let stable = 0;
+        const start = performance.now();
+        const MAX_MS = 800;   // 필요하면 1200까지
 
-        // iOS/Android 동일하게 “타이틀이 딱 보이게” 상단 여백 확보
-        const topGap = headerSpace + 4;
-        el.style.scrollMarginTop = `${topGap}px`;
+        const tick = () => {
+            const el = container.querySelector(`#${targetId}`);
+            if (!el) {
+                if (performance.now() - start < MAX_MS) raf = requestAnimationFrame(tick);
+                return;
+            }
 
-        // iOS에서 1프레임 늦게 먹는 경우가 있어 rAF로 한번 감싸기
-        requestAnimationFrame(() => {
-            el.scrollIntoView({ block: "start", behavior: "auto" });
-        });
+            const headerRect = headerRef.current.getBoundingClientRect();
+            const elRect = el.getBoundingClientRect();
 
-        sessionStorage.removeItem("mypage_scroll_target");
+            // ✅ 목표: 섹션이 "헤더 바로 아래 + 4px" 위치에 오도록
+            const desiredTop = headerRect.bottom + 4;
+            const delta = elRect.top - desiredTop;
+
+            if (Math.abs(delta) <= 2) stable += 1;
+            else stable = 0;
+
+            if (stable >= 2 || performance.now() - start > MAX_MS) {
+                didScrollRef.current = true;
+                sessionStorage.removeItem("mypage_scroll_target");
+                return;
+            }
+
+            // ✅ 보정: element가 아래에 있으면(delta>0) 더 내려서 올리고, 위면 올림
+            container.scrollTop += delta;
+            raf = requestAnimationFrame(tick);
+        };
+
+        raf = requestAnimationFrame(tick);
+
+        return () => cancelAnimationFrame(raf);
     }, [mypageReady, headerSpace]);
+
+
+
 
     // 앱버전 받아오기
     const LATEST_VERSION = "v79.0";
@@ -433,12 +446,8 @@ const MyPage = ({ data }) => {
             </div>
             <div
                 ref={scrollRef}
-                className="relative h-full overflow-y-auto px-[16px] box-border overscroll-contain"
-                style={{
-                    boxSizing: "border-box",
-                    paddingTop: headerSpace,
-                    paddingBottom: "61px",
-                }}
+                className="relative h-full overflow-y-auto px-[16px] box-border overscroll-contain scroll-smooth"
+                style={{ paddingTop: headerSpace, paddingBottom: "61px" }}
             >
                 {/* 매장 정보 */}
                 <div className="border-b border-border-subtle pb-[16px]">
