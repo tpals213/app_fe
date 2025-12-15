@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 // import { X } from "lucide-react";
 // import ClearInput from "../../../CommonComponents/ClearInput";
-import { HeaderIconLIconsR } from "../../../../assets/components/HeaderGroup";
+import { HeaderIconL } from "../../../../assets/components/HeaderGroup";
 import {
     FillButton,
     GrayButton,
@@ -54,10 +54,10 @@ const Step1 = ({ data, userMenu, updateData, onNext, onHome }) => {
 
     return (
         <div className="min-h-screen">
-            <HeaderIconLIconsR
+            <HeaderIconL
                 title="AI 이미지 생성"
-                leftIcon={arrowleft}
-                onLeftClick={onHome}
+                icon={arrowleft}
+                onIconClick={onHome}
             />
 
             <div className="flex flex-col py-[24px] px-[16px] gap-[6px]">
