@@ -47,7 +47,6 @@ const typeRankAsc = (ev) => (ev.event_type === "purchase" ? 0 : 1); // 같은 �
 
 
 const MyTokenHistory = ({ events }) => {
-    console.log(events)
     const navigate = useNavigate();
     const { getInitAppData } = useInitAppDataStore();
     const user_id = localStorage.getItem("user_id");
