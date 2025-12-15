@@ -14,12 +14,13 @@ import SelectOptionButton from "../../../AutoMarketing/components/detailComponen
 import InstaTextArea from "../../../AutoMarketing/components/detailComponents/InstaTextArea";
 import { useFixedLayout } from "../../../../hooks/useFixedLayout"
 import { useToastOffset } from "../../../../hooks/useToastOffset"
-import ResultFooter from "../ResultFooter"
 import TokenPopup from "../../../Ads/components/detailComponents/TokenPopup";
 import Popup from "../../../../assets/components/PopupGroup";
 import { TwinColumn } from "../../../../assets/components/ButtonGroup";
 import checkOn from "../../../../assets/icons/Select/check_checked.svg";
 import checkOff from "../../../../assets/icons/Select/check_unchecked.svg";
+import { SplitRowHalf } from "../../../../assets/components/ButtonGroup";
+import retry from "../../../../assets/icons/System/repeat_primary.svg";
 // import useAuth from "../../../../hooks/Regist/useAuth";
 // import AuthDebugPanelInline from "../../../AdsLogin/components/detailComponents/AuthDebugPanelInline";
 
@@ -44,7 +45,6 @@ const ManualMarketingCameraResult = () => {
     const navigate = useNavigate();
     const [isLoading, setIsLoading] = useState(false);
     // const [checkedBox] = useState(false);
-    const [regenWithSameOption, setRegenWithSameOption] = useState(true);
     const [showTokenModal, setShowTokenModal] = useState(false);
     const [skipRegenPopup, setSkipRegenPopup] = useState(() => {
         try {
@@ -135,24 +135,8 @@ const ManualMarketingCameraResult = () => {
         setWeekday(daysOfWeek[today]);
     }, []);
 
-    const [sharePending, setSharePending] = useState(false);
+    const [, setSharePending] = useState(false);
 
-    // useEffect(() => {
-    //     const off = addAppMessageListener((msg) => {
-    //         if (!msg || typeof msg !== "object") return;
-    //         const { type = {} } = msg;
-    //         // const { type, payload = {} } = msg;
-    //         if (type === "SHARE_RESULT") {
-    //             setSharePending(false);
-    //             // if (payload.success) {
-    //             //     console.log(`ok platform=${payload.platform} post=${payload.post_id || "-"}`);
-    //             // } else {
-    //             //     alert(`공유 실패: ${payload.error_code || ""} ${payload.message || ""}`);
-    //             // }
-    //         }
-    //     });
-    //     return off;
-    // }, []);
 
     const [instaText, setInstaText] = useState(insta_copyright || "");
 
@@ -173,6 +157,26 @@ const ManualMarketingCameraResult = () => {
     const returnHome = () => {
         navigate("/ads/main", { state: { storeBusinessNumber } });
     };
+
+    // ✅ 키 (유저별로 분리 추천)
+        const REGEN_SAME_OPTION_KEY = `regen_same_option:${localStorage.getItem("user_id") || "guest"}`;
+    
+        // ✅ 체크박스 state: localStorage 값으로 초기화
+        const [regenWithSameOption, setRegenWithSameOption] = useState(() => {
+            try {
+                const v = localStorage.getItem(REGEN_SAME_OPTION_KEY);
+                return v === null ? true : v === "true"; // 없으면 기본 true
+            } catch {
+                return true;
+            }
+        });
+    
+        // ✅ 값이 바뀔 때마다 저장
+        useEffect(() => {
+            try {
+                localStorage.setItem(REGEN_SAME_OPTION_KEY, String(regenWithSameOption));
+            } catch { }
+        }, [regenWithSameOption, REGEN_SAME_OPTION_KEY]);
 
     const onUpload = async () => {
         setIsLoading(true);
@@ -568,9 +572,6 @@ const ManualMarketingCameraResult = () => {
 
     useStrictBackBlock(true);
 
-    const handleChangeRegenOption = (checked) => {
-        setRegenWithSameOption(checked);
-    };
 
     const popupSubtitle = (
         <div className="space-y-1 text-b2">
@@ -690,22 +691,45 @@ const ManualMarketingCameraResult = () => {
 
             </div>
 
+            
+
             <TokenPopup
                 isOpen={showTokenModal}
                 onClose={() => setShowTokenModal(false)}
             />
 
-            <div className="fixed bottom-0 left-0 right-0 z-10">
-                <ResultFooter
-                    ref={footerRef}
-                    checked={regenWithSameOption}
-                    onChangeChecked={handleChangeRegenOption}
+            <div ref={footerRef} className="fixed bottom-0 left-0 right-0 z-10">
+                <div className="px-[16px] pt-[12px] bg-surface-light-white">
+                    <label className="inline-flex items-center">
+                        <input
+                            type="checkbox"
+                            checked={regenWithSameOption}
+                            onChange={(e) => {
+                                setRegenWithSameOption(e.target.checked);
+                            }}
+                            className="sr-only"
+                        />
+                        <img
+                            src={regenWithSameOption ? checkOn : checkOff}
+                            alt={regenWithSameOption ? "옵션 그대로 다시 생성: 켜짐" : "옵션 그대로 다시 생성: 꺼짐"}
+                        />
+                        <span
+                            className={`pl-[4px] text-b1 ${regenWithSameOption ? "text-text-subtle" : "text-text-disabled"
+                                }`}
+                        >
+                            옵션 그대로 다시 생성
+                        </span>
+                    </label>
+                </div>
+                <SplitRowHalf
                     leftText="다시 생성하기"
-                    rightText="포스팅하기"
+                    rightText={isLoading ? "포스팅하기" : "포스팅하기"}
+                    leftLeftIcon={retry}
                     onLeft={handleRegenClick}
-                    onRight={onUpload}
+                    onRight={isLoading ? undefined : onUpload}   // 업로드 중엔 클릭 막기
                     leftType="border"
-                    rightType={isLoading || sharePending ? "gray" : "fill"}
+                    rightType={isLoading ? "gray" : "fill"}      // 🔥 여기!
+                    rightDisabled={isLoading}                   // 버튼 자체도 disabled
                 />
             </div>
             <Popup
@@ -725,7 +749,10 @@ const ManualMarketingCameraResult = () => {
                                 alt=""
                                 className="pr-[8px]"
                             />
-                            <span className="text-b1 text-text-default">
+                            <span
+                                data-nopopup={String(noPopup)}
+                                className={`text-b1 ${noPopup ? "text-text-default" : "text-text-disabled"}`}
+                            >
                                 다시 보지 않기
                             </span>
                         </button>

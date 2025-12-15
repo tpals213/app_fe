@@ -108,6 +108,10 @@ const ManualMarketingAIResult = () => {
         }
     }
 
+    if (initTitle === "3" && event_title !== "") {
+        copyright = `제목 : ${event_title ?? ""} 내용 : ${copyright ?? ""}`;
+    }
+
     const [rePrompt] = useState(prompt);
     const imageSrc = `data:image/png;base64,${origin_image?.[0]}`;
     const [weekday, setWeekday] = useState("");
@@ -232,8 +236,25 @@ const ManualMarketingAIResult = () => {
         }
     });
 
-    // 체크박스
-    const [regenWithSameOption, setRegenWithSameOption] = useState(true);
+    // ✅ 키 (유저별로 분리 추천)
+    const REGEN_SAME_OPTION_KEY = `regen_same_option:${localStorage.getItem("user_id") || "guest"}`;
+
+    // ✅ 체크박스 state: localStorage 값으로 초기화
+    const [regenWithSameOption, setRegenWithSameOption] = useState(() => {
+        try {
+            const v = localStorage.getItem(REGEN_SAME_OPTION_KEY);
+            return v === null ? true : v === "true"; // 없으면 기본 true
+        } catch {
+            return true;
+        }
+    });
+
+    // ✅ 값이 바뀔 때마다 저장
+    useEffect(() => {
+        try {
+            localStorage.setItem(REGEN_SAME_OPTION_KEY, String(regenWithSameOption));
+        } catch { }
+    }, [REGEN_SAME_OPTION_KEY, regenWithSameOption]);
 
 
     // 옵션 태그 표시용
@@ -779,7 +800,10 @@ const ManualMarketingAIResult = () => {
                             src={regenWithSameOption ? checkOn : checkOff}
                             alt={regenWithSameOption ? "옵션 그대로 다시 생성: 켜짐" : "옵션 그대로 다시 생성: 꺼짐"}
                         />
-                        <span className="pl-[4px] text-b1 text-text-subtle">
+                        <span
+                            className={`pl-[4px] text-b1 ${regenWithSameOption ? "text-text-subtle" : "text-text-disabled"
+                                }`}
+                        >
                             옵션 그대로 다시 생성
                         </span>
                     </label>
@@ -804,9 +828,15 @@ const ManualMarketingAIResult = () => {
             <Popup
                 isOpen={popupOpen}
                 onClose={onOut}
-                title="앞으로도 즉시 생성하시겠어요?"
+                title="다시 생성하기"
                 subtitle={
-                    "즉시 생성은 AI가 추천한 옵션으로 이미지를 즉시 생성하며, 토큰이 한 개 차감됩니다."
+                    <>
+                        이전 옵션 그대로 생성하시겠습니까?<br />
+                        옵션을 변경할 수 있어요.<br />
+                        <span className="text-text-danger">
+                            * 이미지를 재생성할 경우 토큰이 차감됩니다.
+                        </span>
+                    </>
                 }
 
                 renderButtons={
@@ -821,16 +851,20 @@ const ManualMarketingAIResult = () => {
                                 alt=""
                                 className="pr-[8px]"
                             />
-                            <span className="text-b1 text-text-default">
-                                다음에 묻지 않고 진행하기
+                            <span
+                                data-nopopup={String(noPopup)}
+                                className={`text-b1 ${noPopup ? "text-text-default" : "text-text-disabled"}`}
+                            >
+                                다시 보지 않기
                             </span>
+
                         </button>
                         <TwinColumn
                             topType={"fill"}
-                            topText={"즉시 생성하기"}
+                            topText={"다시 생성하기"}
                             onTop={handlePopupConfirm}
                             bottomType={"empty"}
-                            bottomText={"나가기"}
+                            bottomText={"취소"}
                             onBottom={onOut}
                         />
                     </>

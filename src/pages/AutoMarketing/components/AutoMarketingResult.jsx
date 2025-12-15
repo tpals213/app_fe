@@ -166,8 +166,25 @@ const AutoMarketingResult = () => {
         }
     });
 
-    // 체크박스
-    const [regenWithSameOption, setRegenWithSameOption] = useState(true);
+    // ✅ 키 (유저별로 분리 추천)
+    const REGEN_SAME_OPTION_KEY = `regen_same_option:${localStorage.getItem("user_id") || "guest"}`;
+
+    // ✅ 체크박스 state: localStorage 값으로 초기화
+    const [regenWithSameOption, setRegenWithSameOption] = useState(() => {
+        try {
+            const v = localStorage.getItem(REGEN_SAME_OPTION_KEY);
+            return v === null ? true : v === "true"; // 없으면 기본 true
+        } catch {
+            return true;
+        }
+    });
+
+    // ✅ 값이 바뀔 때마다 저장
+    useEffect(() => {
+        try {
+            localStorage.setItem(REGEN_SAME_OPTION_KEY, String(regenWithSameOption));
+        } catch { }
+    }, [REGEN_SAME_OPTION_KEY, regenWithSameOption]);
 
 
     const handleEdit = () => {
@@ -655,7 +672,10 @@ const AutoMarketingResult = () => {
                             src={regenWithSameOption ? checkOn : checkOff}
                             alt={regenWithSameOption ? "옵션 그대로 다시 생성: 켜짐" : "옵션 그대로 다시 생성: 꺼짐"}
                         />
-                        <span className="pl-[4px] text-b1 text-text-subtle">
+                        <span
+                            className={`pl-[4px] text-b1 ${regenWithSameOption ? "text-text-subtle" : "text-text-disabled"
+                                }`}
+                        >
                             옵션 그대로 다시 생성
                         </span>
                     </label>
@@ -692,7 +712,7 @@ const AutoMarketingResult = () => {
                                 alt=""
                                 className="pr-[8px]"
                             />
-                            <span className="text-b1 text-text-default">
+                            <span className={`text-b1 ${noPopup ? "text-text-default" : "text-text-disabled"}`}>
                                 다시 보지 않기
                             </span>
                         </button>

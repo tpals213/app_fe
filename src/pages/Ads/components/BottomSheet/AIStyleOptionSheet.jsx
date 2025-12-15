@@ -82,7 +82,7 @@ const AIStyleOptionSheet = ({
   );
   const [selectedImage, setSelectedImage] = useState(null);
   const [didUserPickImage, setDidUserPickImage] = useState(false);
-  const [didUserChangeStyle, setDidUserChangeStyle] = useState(false);
+  const [, setDidUserChangeStyle] = useState(false);
   const pickedPathByStyleRef = useRef({});   // { [styleKey]: imagePath }
   const lastInitKeyRef = useRef("");
 
