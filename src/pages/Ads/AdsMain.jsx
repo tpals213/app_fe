@@ -13,6 +13,7 @@ import useMainAppDataStore from '../../stores/mainAppData';
 import { useRecordsStore } from '../../stores/useReordsStore';
 import useInitAppDataStore from '../../stores/initAppData';
 import { notifyWebLoadingDone } from '../../bridges/appBridge';
+import retry from "../../assets/icons/System/repeat_primary.svg"
 
 // 🔥 sendTextZoom 제거
 
@@ -38,6 +39,17 @@ const AdsMain = () => {
     const { setInitAppDataOnce } = useInitAppDataStore();
     const webReadySentRef = useRef(false);
     const pendingPushHandledRef = useRef(false);
+
+    // ✅ Pull-to-refresh
+    const [pullY, setPullY] = useState(0);
+    const [isPulling, setIsPulling] = useState(false);
+    const [isRefreshing, setIsRefreshing] = useState(false);
+    const pullStartYRef = useRef(0);
+    const pullingRef = useRef(false);
+
+    const PULL_MAX = 110;
+    const PULL_THRESHOLD = 70;
+    const REFRESH_HOLD = 56;
 
 
 
@@ -282,6 +294,133 @@ const AdsMain = () => {
         }
     };
 
+    const refreshDataOnly = async () => {
+        try {
+            setIsRefreshing(true);
+
+            // 1) init/info (캐시 무시하고 강제 갱신)
+            const response = await axios.post(
+                `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/select/init/info`,
+                null,
+                { params: { store_business_number: storeBusinessNumber } }
+            );
+
+            setInitAppDataOnce(response.data.user_id, response.data);
+
+            const { all_image_list, insta_info, ...newAppData } = response.data;
+
+            setImageList(storeBusinessNumber, all_image_list);
+            setAppData(newAppData);
+            setAppDataZustand(storeBusinessNumber, today, newAppData);
+            setInstaInfo(insta_info);
+
+            // (원래 하던 localStorage 저장도 그대로)
+            const ageDigit = response.data.ai_age?.[0];
+            const aiReco = response.data.ai_data || [];
+            localStorage.setItem("aiAge", ageDigit);
+            localStorage.setItem("aiStyle", aiReco[0]);
+            localStorage.setItem("aiCopy", aiReco[1]);
+            localStorage.setItem("aiChannel", aiReco[2]);
+            localStorage.setItem("aiTitle", aiReco[3]);
+            localStorage.setItem("aiDay", aiReco[4]);
+            localStorage.setItem("aiTime", aiReco[5]);
+            localStorage.setItem("registerTag", response.data.register_tag);
+            localStorage.setItem("customMenu", response.data.custom_menu);
+            localStorage.setItem("store_business_number", storeBusinessNumber);
+            localStorage.setItem("user_id", response.data.user_id);
+            localStorage.setItem("login_provider", response.data.login_provider);
+            localStorage.setItem("roadName", response.data.road_name);
+            localStorage.setItem("storeName", response.data.store_name);
+            localStorage.setItem("popup", response.data.popup);
+            localStorage.setItem("re_popup", response.data.re_popup);
+
+            // 2) token 갱신
+            const user_id = localStorage.getItem("user_id");
+            if (user_id) {
+                const tokenResponse = await axios.get(
+                    `${process.env.REACT_APP_FASTAPI_ADS_URL}/ticket/token`,
+                    { params: { user_id } }
+                );
+                setTokenAll(tokenResponse.data.remaining_tokens_total);
+            }
+
+            // 3) records 갱신
+            if (user_id) {
+                const recoRes = await axios.post(
+                    `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/get/user/reco`,
+                    { userId: user_id },
+                    { headers: { "Content-Type": "application/json" } }
+                );
+                const rawRecords = recoRes.data.record || [];
+                const normalized = Array.isArray(rawRecords) ? rawRecords : [rawRecords];
+                setRecordsZ(normalized);
+            }
+        } catch (e) {
+            console.error("❌ refreshDataOnly failed:", e);
+            // 여기서 alert는 취향인데, 인스타 느낌이면 조용히 실패해도 됨
+        } finally {
+            setIsRefreshing(false);
+            setPullY(0);
+        }
+    };
+
+    useEffect(() => {
+        const el = scrollContainerRef.current;
+        if (!el) return;
+
+        const onStart = (e) => {
+            if (isRefreshing) return;
+            if (el.scrollTop !== 0) return;
+
+            pullingRef.current = true;
+            setIsPulling(true);
+            pullStartYRef.current = e.touches[0].clientY;
+        };
+
+        const onMove = (e) => {
+            if (!pullingRef.current) return;
+
+            const dy = e.touches[0].clientY - pullStartYRef.current;
+            if (dy <= 0) {
+                setPullY(0);
+                return;
+            }
+
+            // ✅ iOS 바운스 대신 우리가 당김 UI 처리
+            e.preventDefault();
+
+            // 살짝 저항감
+            const next = Math.min(dy * 0.55, PULL_MAX);
+            setPullY(next);
+        };
+
+        const onEnd = async () => {
+            if (!pullingRef.current) return;
+
+            pullingRef.current = false;
+            setIsPulling(false);
+
+            if (pullY >= PULL_THRESHOLD) {
+                setPullY(REFRESH_HOLD);     // ✅ “표시 유지”
+                await refreshDataOnly();     // ✅ 데이터만 갱신
+                return;
+            }
+
+            setPullY(0);
+        };
+
+        el.addEventListener("touchstart", onStart, { passive: true });
+        el.addEventListener("touchmove", onMove, { passive: false });
+        el.addEventListener("touchend", onEnd);
+        el.addEventListener("touchcancel", onEnd);
+
+        return () => {
+            el.removeEventListener("touchstart", onStart);
+            el.removeEventListener("touchmove", onMove);
+            el.removeEventListener("touchend", onEnd);
+            el.removeEventListener("touchcancel", onEnd);
+        };
+    }, [pullY, isRefreshing, storeBusinessNumber]); // storeBusinessNumber는 안전용
 
 
     if (error) {
@@ -296,7 +435,7 @@ const AdsMain = () => {
         <div
             ref={scrollContainerRef}
             onClick={closeMenu}
-            className='min-h-0 overflow-y-auto overscroll-contain h-dvh'
+            className='relative min-h-0 overflow-y-auto overscroll-contain h-dvh'
             // 보수적으로 한 번 더 방어
             style={{
                 WebkitTextSizeAdjust: '100%',
@@ -305,16 +444,46 @@ const AdsMain = () => {
                 // WebkitTextSizeAdjust: 'none',
             }}
         >
-            <div className="flex justify-between items-center relative z-100">
-                <AdsHeader
-                    data={appData}
-                    tab={tab}
-                />
+
+            {/* ✅ Pull-to-refresh Indicator */}
+            <div
+                className="absolute top-0 left-0 right-0 flex justify-center pointer-events-none"
+                style={{ height: isRefreshing ? REFRESH_HOLD : pullY }}
+            >
+                {(pullY > 0 || isRefreshing) && (
+                    <div className="flex items-center gap-[6px] pt-[10px]">
+                        <img
+                            src={/* 이미 import된 retry 아이콘 사용 */ retry}
+                            alt=""
+                            className={`w-[16px] h-[16px] ${isRefreshing ? "animate-spin" : ""}`}
+                        />
+                        <span className="text-c2 text-text-subtle">
+                            {isRefreshing
+                                ? "새로고침 중..."
+                                : pullY >= PULL_THRESHOLD
+                                    ? "놓으면 새로고침"
+                                    : "당겨서 새로고침"}
+                        </span>
+                    </div>
+                )}
             </div>
 
-            <div className=''>
-                {renderPage()}
+
+            <div
+                style={{
+                    transform: `translateY(${isRefreshing ? REFRESH_HOLD : pullY}px)`,
+                    transition: isPulling ? "none" : "transform 200ms ease",
+                }}
+            >
+                <div className="flex justify-between items-center relative z-100">
+                    <AdsHeader data={appData} tab={tab} />
+                </div>
+
+                <div className=''>
+                    {renderPage()}
+                </div>
             </div>
+
 
             <div className="fixed bottom-0 left-0 w-full z-50">
                 <div
