@@ -22,8 +22,8 @@ const ageNameMap = {
 }
 const channelNameMap = {
     "1": "카카오톡",
-    "2": "인스타그램 스토리",
-    "3": "인스타그램 피드",
+    "2": "인스타 스토리",
+    "3": "인스타 게시물",
     "4": "네이버 블로그",
     "6": "네이버 밴드"
 };
@@ -78,7 +78,7 @@ const ManualMarketingFinal = () => {
         };
     };
 
-    const { fullDate: ManualDateTime } = getFormattedDate();
+    const { onlyDate: ManualDate } = getFormattedDate();
     // const manualDateRange = [onlyDate, onlyDate]
 
     // const onSave = async () => {
@@ -169,7 +169,7 @@ const ManualMarketingFinal = () => {
                 <div className="inline-grid w-full grid-cols-2 rounded-[12px] bg-surface-light-subtle text-text-subtle overflow-hidden border border-border-subtle">
                     <div className="flex flex-col items-center justify-center py-[12px] border-b border-r border-border-subtle">
                         <span className="pb-[4px] text-c3 text-text-subtler">포스팅 날짜</span>
-                        <span className="text-c1 text-text-subtle">{ManualDateTime}</span>
+                        <span className="text-c1 text-text-subtle">{ManualDate}</span>
                     </div>
                     <div className="flex flex-col items-center justify-center py-[12px] border-b border-border-subtle">
                         <span className="pb-[4px] text-c3 text-text-subtler">홍보 채널</span>
