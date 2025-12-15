@@ -254,7 +254,11 @@ const MyPage = ({ data }) => {
         const isTokenSection = id === "token";
 
         return (
-            <div className="pb-[24px]" id={id}>
+            <div
+                className="pb-[24px]"
+                id={id}
+                style={{ scrollMarginTop: `${headerSpace}` }}
+            >
                 {/* 섹션 제목 */}
                 <div className={`w-full text-t4 text-text-subtle pt-[24px] pb-[8px]  ${isTokenSection ? "" : "border-t border-border-subtle"}`}>
                     {title}
