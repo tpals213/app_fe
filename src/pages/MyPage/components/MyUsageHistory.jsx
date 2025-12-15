@@ -12,7 +12,7 @@ import { useFixedLayout } from "../../../hooks/useFixedLayout";
 const MyUsageHistory = () => {
     const navigate = useNavigate();
     const [events, setEvents] = useState([]);
-    const { headerRef } = useFixedLayout();
+    const { headerRef, headerSpace } = useFixedLayout();
 
     // 결제/사용 기록 불러오기
     const fetchPaymentList = useCallback(async () => {
@@ -50,9 +50,9 @@ const MyUsageHistory = () => {
     };
 
     return (
-        <div className="bg-white h-dvh px-3 pt-6">
+        <div className="bg-white h-dvh">
             {/* 상단 헤더 */}
-            <div className="flex items-center justify-start pb-12">
+            <div className="flex items-center justify-start">
                 <div
                     className="fixed top-0 left-0 right-0 z-20"
                     ref={headerRef}
@@ -65,8 +65,11 @@ const MyUsageHistory = () => {
                 </div>
             </div>
 
-            {/* 토큰 사용/충전 기록 UI */}
-            <MyTokenHistory events={events} />
+            <div style={{ paddingTop: headerSpace }}>
+                {/* 토큰 사용/충전 기록 UI */}
+                <MyTokenHistory events={events} />
+            </div>
+
         </div>
     );
 };

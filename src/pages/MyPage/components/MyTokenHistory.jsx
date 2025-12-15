@@ -241,20 +241,10 @@ const MyTokenHistory = ({ events }) => {
         navigate("/myticket", { state: { tab: "token" } });
     };
 
-    // if (!monthList.length) {
-    //     return (
-    //         <div className="px-2">
-    //             <p className="text-center text-sm text-gray-500">
-    //                 아직 토큰 사용/충전 기록이 없습니다.
-    //             </p>
-    //         </div>
-    //     );
-    // }
-
     return (
-        <div className="px-2 pb-6">
+        <div className="py-[24px] px-[16px]">
             {/* 월 네비게이션 */}
-            <div className="flex items-center justify-center gap-6 pb-4">
+            <div className="flex items-center justify-center gap-[8px] pb-[20px]">
                 <button
                     type="button"
                     onClick={handlePrevMonth}
@@ -264,12 +254,12 @@ const MyTokenHistory = ({ events }) => {
                     <img
                         src={left}
                         alt="이전 달"
-                        className={` ${monthIndex <= 0 ? "opacity-30" : "opacity-100"
+                        className={` ${monthIndex <= 0 ? "opacity-20" : "opacity-100"
                             }`}
                     />
                 </button>
 
-                <div className="text-t3 text-text-subtle">
+                <div className="text-t3 text-text-subtle w-[120px] text-center">
                     {currentMonthKey ? formatMonthLabel(currentMonthKey) : ""}
                 </div>
 
@@ -283,7 +273,7 @@ const MyTokenHistory = ({ events }) => {
                         src={right}
                         alt="다음 달"
                         className={` ${monthIndex >= monthList.length - 1
-                            ? "opacity-30"
+                            ? "opacity-20"
                             : "opacity-100"
                             }`}
                     />
@@ -291,10 +281,10 @@ const MyTokenHistory = ({ events }) => {
             </div>
 
             {/* 상단 요약 카드 */}
-            <div className="rounded-[16px] overflow-hidden border border-border-default">
+            <div className="overflow-hidden pb-[40px]">
                 {/* 보유 토큰 수 */}
-                <div className="flex items-center justify-between bg-surface-light-primary px-4 py-3">
-                    <div className="flex items-center gap-2 ">
+                <div className="flex items-center justify-between bg-surface-light-primary p-[16px] rounded-t-[16px] ">
+                    <div className="flex items-center gap-[6px] ">
                         <img src={coin} alt="coin" />
                         <span className="text-text-inverse text-t4">
                             {currentMonthKey
@@ -307,32 +297,30 @@ const MyTokenHistory = ({ events }) => {
                 </div>
 
                 {/* 총 사용 / 총 충전 */}
-                <div className="bg-white ">
-                    <div className="flex items-center justify-between px-4 py-3 text-sm">
-                        <span className="text-b2 text-text-subtle">
+                <div className="bg-surface-light-white-layered border border-border-default rounded-b-[16px]">
+                    <div className="flex items-center justify-between border-b border-border-default">
+                        <span className="text-b2 text-text-subtle px-[16px] py-[17px] ">
                             보유 토큰 수
                         </span>
-                        <span className="text-t4 text-text-primary">
+                        <span className="text-t4 text-text-primary p-[16px]">
                             {summary.currentBalance}개
                         </span>
                     </div>
-                    <div className="border-t border-[#C6CCDD]" />
-                    <div className="flex items-center justify-between px-4 py-3 text-sm">
-                        <span className="text-b2 text-text-subtle">
+                    <div className="flex items-center justify-between border-b border-border-default">
+                        <span className="text-b2 text-text-subtle px-[16px] py-[17px]">
                             총 사용 토큰
                         </span>
-                        <span className="text-t4 text-text-subtler">
+                        <span className="text-t4 text-text-subtler p-[16px]">
                             {summary.totalUsed
                                 ? `-${summary.totalUsed}개`
                                 : "0개"}
                         </span>
                     </div>
-                    <div className="border-t border-[#C6CCDD]" />
-                    <div className="flex items-center justify-between px-4 py-3 text-sm">
-                        <span className="text-b2 text-text-subtle">
+                    <div className="flex items-center justify-between">
+                        <span className="text-b2 text-text-subtle px-[16px] py-[17px] ">
                             총 충전 토큰
                         </span>
-                        <span className="text-t4 text-text-subtler">
+                        <span className="text-t4 text-text-subtler p-[16px]">
                             {summary.totalPurchased
                                 ? `+${summary.totalPurchased}개`
                                 : "0개"}
@@ -342,62 +330,67 @@ const MyTokenHistory = ({ events }) => {
             </div>
 
             {/* 토큰 내역 헤더 */}
-            <div className="flex items-center justify-between px-1 pt-8 pb-[4px]">
+            <div className="flex items-center justify-between pb-[24px]">
                 <span className="text-t2 text-text-subtle">토큰 내역</span>
 
                 {/* 오른쪽: "사용/충전" | "보유 토큰" 사이 간격 넓게 */}
-                <div className="flex items-center gap-6 text-c2 text-text-subtler">
-                    <span>사용 / 충전</span>
-                    <span>보유 토큰</span>
+                <div className="flex items-center gap-[16px] text-c2 text-text-subtler text-center">
+                    <span className="w-[60px]">사용 / 충전</span>
+                    <span className="w-[60px]">보유 토큰</span>
                 </div>
             </div>
 
             {/* 날짜별 그룹 리스트 */}
             {groupedByDay.length > 0 ? (
-                <div className="space-y-4 px-1">
+                <div className="space-y-[32px]">
                     {groupedByDay.map(({ dayLabel, events }) => (
                         <div key={dayLabel}>
-                            <div className="text-b2 text-text-subtler pt-[20px] pb-[4px]">
+                            <div className="text-b2 text-text-subtler pl-[4px] pb-[4px]">
                                 {dayLabel}
                             </div>
 
-                            {events.map((ev, idx) => {
-                                const isPurchase = ev.event_type === "purchase";
-                                const amount = isPurchase
-                                    ? ev.purchased_tokens
-                                    : ev.used_tokens;
-                                const sign = isPurchase ? "+" : "-";
+                            <div className="space-y-[12px]">
+                                {events.map((ev, idx) => {
+                                    const isPurchase = ev.event_type === "purchase";
+                                    const amount = isPurchase
+                                        ? ev.purchased_tokens
+                                        : ev.used_tokens;
+                                    const sign = isPurchase ? "+" : "-";
 
-                                const title = isPurchase
-                                    ? `토큰 ${amount}개 구매`
-                                    : "이미지 생성";
+                                    const title = isPurchase
+                                        ? `토큰 ${amount}개 구매`
+                                        : "이미지 생성";
 
-                                return (
-                                    <div
-                                        key={`${dayLabel}-${idx}-${ev.purchase_id ?? ""
-                                            }-${ev.event_time}`}
-                                        className="flex items-center justify-between rounded-2xl bg-[#F5F6F9] px-4 py-3 mb-[12px]"
-                                    >
-                                        <div className="text-b1 text-text-subtle">
-                                            {title}
+                                    return (
+                                        <div
+                                            key={`${dayLabel}-${idx}-${ev.purchase_id ?? ""
+                                                }-${ev.event_time}`}
+                                            className="
+                                            text-b1 text-text-subtle flex items-center justify-between 
+                                            rounded-[16px] bg-surface-light-subtle pl-[16px] py-[12px]
+                                        "
+                                        >
+                                            <div className="">
+                                                {title}
+                                            </div>
+
+                                            {/* 오른쪽 숫자 두 칸도 동일한 간격 + 정렬 */}
+                                            <div className="flex items-center gap-[16px]">
+                                                {/* 사용/충전 토큰 수 */}
+                                                <span className="w-[60px] text-center">
+                                                    {sign}
+                                                    {amount}
+                                                </span>
+
+                                                {/* 보유 토큰 수 */}
+                                                <span className="w-[60px] text-center">
+                                                    {ev.balanceAfter}
+                                                </span>
+                                            </div>
                                         </div>
-
-                                        {/* 오른쪽 숫자 두 칸도 동일한 간격 + 정렬 */}
-                                        <div className="flex items-center gap-5 text-b1 text-text-subtle">
-                                            {/* 사용/충전 토큰 수 */}
-                                            <span className="w-[72px] text-right">
-                                                {sign}
-                                                {amount}
-                                            </span>
-
-                                            {/* 보유 토큰 수 */}
-                                            <span className="w-[72px] text-right">
-                                                {ev.balanceAfter}
-                                            </span>
-                                        </div>
-                                    </div>
-                                );
-                            })}
+                                    );
+                                })}
+                            </div>
                         </div>
                     ))}
                 </div>
