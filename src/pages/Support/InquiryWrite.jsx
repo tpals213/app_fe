@@ -22,6 +22,8 @@ const INQUIRY_TYPES = [
   "기타 문의",
 ];
 
+const DEFAULT_TYPE_MYINFO = "회원 정보 문의 / 수정 요청";
+
 const MAX_FILES = 3;
 
 export default function AdsInquiryWrite() {
@@ -42,7 +44,10 @@ export default function AdsInquiryWrite() {
   const { headerRef, headerSpace } = useFixedLayout();
 
   // 기본값은 로그인 정보/스토어 정보에서 가져오면 더 좋음
-  const [inquiryType, setInquiryType] = useState("");
+  const initialInquiryType =
+    from?.pathname?.toLowerCase().includes("myinfo") ? DEFAULT_TYPE_MYINFO : "";
+
+  const [inquiryType, setInquiryType] = useState(initialInquiryType);
   const [isTypeSheetOpen, setIsTypeSheetOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
