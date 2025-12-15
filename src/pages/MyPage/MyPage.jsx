@@ -61,20 +61,36 @@ const MyPage = ({ data }) => {
     };
 
     useEffect(() => {
-        try {
-            const targetId = sessionStorage.getItem("mypage_scroll_target");
-            if (!targetId) return;
-
-            const el = document.getElementById(targetId);
-            if (!el) return;
-
-            // 스크롤 실제로 이동
-            el.scrollIntoView({ block: "start", behavior: "auto" });
-        } catch (e) {
-            console.warn("restore scroll 실패:", e);
-        }
-        sessionStorage.removeItem("mypage_scroll_target");
+        const prevHtml = document.documentElement.style.overflow;
+        const prevBody = document.body.style.overflow;
+        document.documentElement.style.overflow = "hidden";
+        document.body.style.overflow = "hidden";
+        return () => {
+            document.documentElement.style.overflow = prevHtml;
+            document.body.style.overflow = prevBody;
+        };
     }, []);
+
+    useEffect(() => {
+        const targetId = sessionStorage.getItem("mypage_scroll_target");
+        if (!targetId) return;
+
+        // headerSpace가 아직 준비 안 된 경우(0)에는 기다렸다가 다음 렌더에서 실행
+        if (!headerSpace || headerSpace <= 0) return;
+
+        const container = scrollRef.current;
+        if (!container) return;
+
+        const el = container.querySelector(`#${targetId}`);
+        if (!el) return;
+
+        const y = el.offsetTop - headerSpace - 4;
+
+        container.scrollTo({ top: y < 0 ? 0 : y, behavior: "auto" });
+
+        // 성공 후에만 제거
+        sessionStorage.removeItem("mypage_scroll_target");
+    }, [headerSpace]);
 
 
 
@@ -254,11 +270,7 @@ const MyPage = ({ data }) => {
         const isTokenSection = id === "token";
 
         return (
-            <div
-                className="pb-[24px]"
-                id={id}
-                style={{ scrollMarginTop: `${headerSpace}` }}
-            >
+            <div className="pb-[24px]" id={id}>
                 {/* 섹션 제목 */}
                 <div className={`w-full text-t4 text-text-subtle pt-[24px] pb-[8px]  ${isTokenSection ? "" : "border-t border-border-subtle"}`}>
                     {title}
@@ -380,9 +392,7 @@ const MyPage = ({ data }) => {
     ];
 
     return (
-        <div
-            ref={scrollRef}
-            className="h-dvh flex flex-col">
+        <div className="h-dvh overflow-hidden">
             <div
                 ref={headerRef}
                 className="fixed top-0 left-0 right-0 z-10"
@@ -391,7 +401,15 @@ const MyPage = ({ data }) => {
                     title="마이페이지"
                 />
             </div>
-            <div className="bg-bg-white p-[16px]" style={{ paddingTop: headerSpace, paddingBottom: "61px" }}>
+            <div
+                ref={scrollRef}
+                className="h-full overflow-y-auto px-[16px] box-border overscroll-contain"
+                style={{
+                    boxSizing: "border-box",
+                    paddingTop: headerSpace,
+                    paddingBottom: "61px",
+                }}
+            >
                 {/* 매장 정보 */}
                 <div className="border-b border-border-subtle pb-[16px]">
                     <div className="flex justify-between pt-[16px]">

@@ -67,7 +67,9 @@ const AdsHome = ({ appData, instaInfo, tokenAll, showSheet, setShowSheet }) => {
     }
 
     return (
-        <div className="flex h-full ">
+        <div className="flex h-full "
+        style={{paddingBottom: "61px"}}
+        >
             {appData && (
                 <div className="bg-white  w-full overflow-y-auto overflow-x-visible" >
                     <div className=''>
