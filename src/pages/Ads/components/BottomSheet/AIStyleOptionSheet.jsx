@@ -167,6 +167,12 @@ const AIStyleOptionSheet = ({
     headerSelectedPath,
   ]);
 
+  useEffect(() => {
+    if (!isOpen) {
+      lastInitKeyRef.current = "";   // ✅ 다음 open 때 초기화(useEffect) 다시 타게
+    }
+  }, [isOpen]);
+
   // 현재 선택된 스타일 기준 이미지 리스트
   const filteredImages = useMemo(
     () =>
@@ -207,49 +213,74 @@ const AIStyleOptionSheet = ({
   };
 
   // ✅ 시트 열릴 때 AI 추천 Chip 이 보이도록 스크롤
-  const chipFocusKey = useMemo(() => {
-    return String(selectedImage?.design_id ?? selectedStyle ?? RECO ?? "");
-  }, [selectedImage, selectedStyle, RECO]);
-
   useEffect(() => {
-    if (!isOpen || !containerRef.current || !chipFocusKey) return;
-    const container = containerRef.current;
-    const targetEl = chipRefs.current[chipFocusKey];
-    if (!targetEl) return;
+    if (!isOpen) return;
+    requestAnimationFrame(() => scrollChipIntoView(String(selectedStyle || RECO || ""), "smooth"));
+  }, [isOpen, selectedStyle, RECO]);
 
-    const chipLeft = targetEl.offsetLeft;
-    const chipWidth = targetEl.offsetWidth;
-    const containerWidth = container.clientWidth;
 
-    // 칩이 대략 가운데 오도록
-    const scrollLeft = Math.max(
-      chipLeft - (containerWidth - chipWidth) / 2,
-      0
-    );
 
-    container.scrollTo({ left: scrollLeft, behavior: "smooth" });
-  }, [isOpen, chipFocusKey]);
 
   // 상하 스크롤
   useEffect(() => {
     if (!isOpen || !selectedImage || !imageContainerRef.current) return;
 
-    const container = imageContainerRef.current;
-    const targetEl = imageRefs.current[selectedImage.path];
-    if (!targetEl) return;
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        scrollImageFullyIntoView(selectedImage.path, "smooth", 12);
+      });
+    });
+  }, [isOpen, selectedImage]);
 
-    const elTop = targetEl.offsetTop;
-    const elHeight = targetEl.offsetHeight;
-    const containerHeight = container.clientHeight;
 
-    // 선택된 이미지가 컨테이너 안에서 대략 가운데쯤 오도록
-    const scrollTop = Math.max(
-      elTop - (containerHeight - elHeight),
-      0
+  // 스타일 선택 시 스크롤 헬퍼
+  const scrollChipIntoView = (key, behavior = "smooth") => {
+    if (!containerRef.current) return;
+    const container = containerRef.current;
+    const el = chipRefs.current[key];
+    if (!el) return;
+
+    const chipLeft = el.offsetLeft;
+    const chipWidth = el.offsetWidth;
+    const containerWidth = container.clientWidth;
+
+    const nextLeft = Math.max(
+      0,
+      Math.min(
+        chipLeft - (containerWidth - chipWidth) / 2,
+        container.scrollWidth - containerWidth
+      )
     );
 
-    container.scrollTo({ top: scrollTop, behavior: "smooth" });
-  }, [isOpen, selectedImage]);
+    container.scrollTo({ left: nextLeft, behavior });
+  };
+  // 이미지 선택 헬퍼
+  const scrollImageFullyIntoView = (path, behavior = "smooth", margin = 12) => {
+    const container = imageContainerRef.current;
+    const el = imageRefs.current[path];
+    if (!container || !el) return;
+
+    const c = container.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+
+    // el이 컨테이너 위로 잘렸으면 위쪽으로, 아래로 잘렸으면 아래쪽으로 이동
+    const topOverflow = r.top - c.top - margin;        // 음수면 위로 잘림
+    const bottomOverflow = r.bottom - c.bottom + margin; // 양수면 아래로 잘림
+
+    let nextTop = container.scrollTop;
+
+    if (topOverflow < 0) nextTop += topOverflow;          // 위로 올림
+    else if (bottomOverflow > 0) nextTop += bottomOverflow; // 아래로 내림
+    else return; // 이미 완전히 보이는 상태면 종료
+
+    const maxTop = container.scrollHeight - container.clientHeight;
+    nextTop = Math.max(0, Math.min(nextTop, maxTop));
+
+    container.scrollTo({ top: nextTop, behavior });
+  };
+
+
+
 
   // ── 스타일 칩 선택 ───────────────────────────────
   const handleSelectStyle = (styleKey) => {
@@ -259,8 +290,8 @@ const AIStyleOptionSheet = ({
 
     setSelectedStyle(s);
     setDidUserChangeStyle(true);
-    setDidUserPickImage(false);
 
+    requestAnimationFrame(() => scrollChipIntoView(s));
   };
 
   // ── 이미지 선택 ─────────────────────────────────
@@ -270,6 +301,15 @@ const AIStyleOptionSheet = ({
     setSelectedImage(next);
     setDidUserPickImage(!!next);
     if (next) pickedPathByStyleRef.current[String(selectedStyle)] = next.path;
+
+    if (next) {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          scrollImageFullyIntoView(next.path, "smooth", 12);
+        });
+      });
+    }
+
   };
 
   const handleSave = () => {
@@ -280,20 +320,21 @@ const AIStyleOptionSheet = ({
     let promptToUse = "";
     let finalImage = selectedImage;
 
-    // 1️⃣ 사용자가 직접 고른 값 (이미지 클릭 → selectedImage.prompt)
+    // 1) 사용자가 이미지 직접 클릭한 경우
     if (didUserPickImage && finalImage?.prompt?.trim()) {
-      promptToUse = selectedImage.prompt.trim();
+      promptToUse = finalImage.prompt.trim();
 
-      // 2️⃣ 사용자가 선택하지 않았고, 외부 prompt(exData.prompt)가 있을 때
-    } else if (!didUserChangeStyle && !didUserPickImage && hasExternalPrompt) {
+      // 2) 이미지 클릭 안 했어도, 현재 선택된 이미지가 있으면 그걸 그대로 사용 (✅ 네가 원하는 동작)
+    } else if (finalImage?.prompt?.trim()) {
+      promptToUse = finalImage.prompt.trim();
+
+      // 3) 선택된 이미지가 없을 때만 외부 prompt
+    } else if (hasExternalPrompt) {
       promptToUse = externalPrompt;
 
-      // 3️⃣ 사용자가 선택하지 않았고, 외부 prompt도 없거나
-      //    사용자가 스타일만 선택하고 이미지 클릭은 안 했을 때
+      // 4) 그 외에만 랜덤 fallback
     } else {
-      const candidates = filteredImages.filter(
-        (img) => img.prompt?.trim());
-
+      const candidates = filteredImages.filter((img) => img.prompt?.trim());
       if (candidates.length > 0) {
         finalImage = candidates[Math.floor(Math.random() * candidates.length)];
         promptToUse = finalImage.prompt.trim();
@@ -304,13 +345,15 @@ const AIStyleOptionSheet = ({
         promptToUse = "";
       }
     }
+    const finalStyle = String(finalImage?.design_id ?? selectedStyle ?? RECO ?? "");
 
     const payload = {
-      style: String(selectedStyle || RECO || ""),
+      style: finalStyle,
       prompt: promptToUse,
       selectedImage: finalImage || null,
       aiThumbnail: finalImage?.path || null,
     };
+    setSelectedStyle(finalStyle);
     updateData?.(payload);
     onConfirm?.(payload);
     onClose?.();
