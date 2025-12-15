@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 // import { FiChevronRight } from "react-icons/fi";
@@ -23,8 +23,6 @@ const MyPage = ({ data }) => {
     const userId = localStorage.getItem("user_id")
     const login_provider = localStorage.getItem("login_provider")
 
-    const scrollRef = useRef(null);
-    const didScrollRef = useRef(false);
     const { headerRef, headerSpace } = useFixedLayout();
 
     const tab = "mypage"
@@ -48,7 +46,6 @@ const MyPage = ({ data }) => {
     const [info, setInfo] = useState({})
     const [, setRecords] = useState([]);
     const [ticketInfo, setTicketInfo] = useState([]);
-    const [mypageReady, setMypageReady] = useState(false);
     const [logoutOpen, setLogoutOpen] = useState(false);
     const [appVersion, setAppVersion] = useState("v0.00.00");
     const [registerTag, setRegisterTag] = useState("")
@@ -63,71 +60,43 @@ const MyPage = ({ data }) => {
     };
 
     useEffect(() => {
-        const prevHtml = document.documentElement.style.overflow;
-        const prevBody = document.body.style.overflow;
-        document.documentElement.style.overflow = "hidden";
-        document.body.style.overflow = "hidden";
-        return () => {
-            document.documentElement.style.overflow = prevHtml;
-            document.body.style.overflow = prevBody;
-        };
-    }, []);
+        const key = "mypage_scroll_target";
 
-
-    useLayoutEffect(() => {
-        const targetId = sessionStorage.getItem("mypage_scroll_target");
-        if (!targetId) return;
-        if (!mypageReady) return;
-        if (!headerRef.current || !scrollRef.current) return;
-        if (didScrollRef.current) return;
-
-        // WebView가 뒤로가기에서 스크롤 복원하는 걸 막기
         try {
-            if ("scrollRestoration" in window.history) {
-                window.history.scrollRestoration = "manual";
-            }
-        } catch { }
+            const targetId = sessionStorage.getItem(key);
+            if (!targetId) return;
 
-        const container = scrollRef.current;
+            const el = document.getElementById(targetId);
+            if (!el) return;
 
-        let raf = 0;
-        let stable = 0;
-        const start = performance.now();
-        const MAX_MS = 800;   // 필요하면 1200까지
+            const isIOS =
+                /iP(hone|od|ad)/.test(navigator.userAgent) ||
+                (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
-        const tick = () => {
-            const el = container.querySelector(`#${targetId}`);
-            if (!el) {
-                if (performance.now() - start < MAX_MS) raf = requestAnimationFrame(tick);
-                return;
-            }
+            // 헤더 실제 높이(없으면 64 fallback)
+            const headerH = headerRef.current?.getBoundingClientRect().height ?? 64;
 
-            const headerRect = headerRef.current.getBoundingClientRect();
-            const elRect = el.getBoundingClientRect();
+            // iOS에서만 헤더만큼 “덜” 스크롤해서(= top - headerH) 타이틀이 보이게
+            const offset = isIOS ? headerH : 0;
 
-            // ✅ 목표: 섹션이 "헤더 바로 아래 + 4px" 위치에 오도록
-            const desiredTop = headerRect.bottom + 4;
-            const delta = elRect.top - desiredTop;
+            const scroller = document.scrollingElement || document.documentElement;
 
-            if (Math.abs(delta) <= 2) stable += 1;
-            else stable = 0;
+            const run = () => {
+                const y = el.getBoundingClientRect().top + scroller.scrollTop;
+                scroller.scrollTo({
+                    top: Math.max(y - offset, 0),
+                    behavior: "auto",
+                });
+            };
 
-            if (stable >= 2 || performance.now() - start > MAX_MS) {
-                didScrollRef.current = true;
-                sessionStorage.removeItem("mypage_scroll_target");
-                return;
-            }
-
-            // ✅ 보정: element가 아래에 있으면(delta>0) 더 내려서 올리고, 위면 올림
-            container.scrollTop += delta;
-            raf = requestAnimationFrame(tick);
-        };
-
-        raf = requestAnimationFrame(tick);
-
-        return () => cancelAnimationFrame(raf);
-    }, [mypageReady, headerSpace]);
-
+            // iOS는 레이아웃 확정 타이밍 이슈가 있어 2프레임 지연이 가장 안정적
+            requestAnimationFrame(() => requestAnimationFrame(run));
+        } catch (e) {
+            console.warn("restore scroll 실패:", e);
+        } finally {
+            sessionStorage.removeItem(key);
+        }
+    }, []); // eslint 경고 뜨면 headerRef는 ref라 deps에 안 넣어도 OK
 
 
 
@@ -216,13 +185,11 @@ const MyPage = ({ data }) => {
                     }
                 });
                 setChannelCounts(counts);
-            } catch (e) {
-                console.error(e);
-            } finally {
-                setMypageReady(true);
+            } catch (error) {
+                console.error("자동화 광고 생성 중 오류:", error);
+                alert("광고 생성에 실패했습니다. 다시 시도해주세요.");
             }
         };
-
         sendGenerateRequest();
     }, [userId]);
 
@@ -312,10 +279,8 @@ const MyPage = ({ data }) => {
             <div className="pb-[24px]">
                 {/* 섹션 제목 */}
                 <div
-                    className={`w-full text-t4 text-text-subtle pt-[24px] pb-[8px]  
-                        ${isTokenSection ? "" : "border-t border-border-subtle"}`}
                     id={id}
-                >
+                    className={`w-full text-t4 text-text-subtle pt-[24px] pb-[8px]  ${isTokenSection ? "" : "border-t border-border-subtle"}`}>
                     {title}
                 </div>
 
@@ -435,7 +400,7 @@ const MyPage = ({ data }) => {
     ];
 
     return (
-        <div className="h-dvh overflow-hidden">
+        <div className="h-dvh flex flex-col">
             <div
                 ref={headerRef}
                 className="fixed top-0 left-0 right-0 z-10"
@@ -444,11 +409,7 @@ const MyPage = ({ data }) => {
                     title="마이페이지"
                 />
             </div>
-            <div
-                ref={scrollRef}
-                className="relative h-full overflow-y-auto px-[16px] box-border overscroll-contain scroll-smooth"
-                style={{ paddingTop: headerSpace, paddingBottom: "61px" }}
-            >
+            <div className="bg-bg-white p-[16px]" style={{ paddingTop: headerSpace, paddingBottom: "61px" }}>
                 {/* 매장 정보 */}
                 <div className="border-b border-border-subtle pb-[16px]">
                     <div className="flex justify-between pt-[16px]">
