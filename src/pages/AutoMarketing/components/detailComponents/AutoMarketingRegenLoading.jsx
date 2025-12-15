@@ -63,7 +63,7 @@ const AutoMarketingRegenLoading = () => {
 
             const payload = {
                 store_business_number,
-                style,
+                style: String(style),
                 title,
                 channel,
                 age,

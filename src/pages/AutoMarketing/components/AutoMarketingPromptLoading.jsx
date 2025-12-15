@@ -108,11 +108,28 @@ const AutoMarketingPromptLoading = () => {
                 // ✅ 결과 페이지 이동
                 timers.push(setTimeout(() => {
 
-                    navigate(`/auto/marketing/result`, {
-                        state: {
-                            ...response.data, // 또는 data: response.data,
-                            tokenAll,         // 여기에 같이 넣어야 함
+                    const resultData = [
+                        {
+                            ...response.data,
+                            // manual/marketing/ai/result 쪽에서 기대하는 형태로 맞춤
+                            menu: latestTag ?? data.register_tag ?? "",
+                            prompt: pickedImage?.prompt ?? "",
+                            ad_text:
+                                response.data?.copyright ??
+                                response.data?.ad_text ??
+                                response.data?.ad_text_override ??
+                                "",
+                            ad_text_theme: response.data?.ad_text_theme ?? "",
+                            ad_text_override:
+                                response.data?.ad_text_override ??
+                                response.data?.customText ??
+                                "",
+                            tokenAll,
                         },
+                    ];
+
+                    navigate(`/manual/marketing/ai/result/`, {
+                        state: resultData,
                     });
                 }, remaining + 800)); // 문구 약간 보여준 후 이동
 
