@@ -19,13 +19,13 @@ const AdsMenuBar = ({ tab, setTab }) => {
     return (
         <div
             className="
-        ui-textlock         /* ← 이 영역만 글자 자동확대 차단 */
-        bg-white
-        w-full
-        px-4 py-[8px]       /* px 고정 */
-        flex items-center justify-between
-        select-none
-      "
+                ui-textlock
+                bg-white
+                w-full
+                px-4 py-[10px]     
+                flex items-center justify-between
+                select-none
+            "
         >
             {menuList.map((item) => {
                 const isActive = item.key === tab;
@@ -34,33 +34,32 @@ const AdsMenuBar = ({ tab, setTab }) => {
                         key={item.key}
                         onClick={() => setTab(item.key)}
                         className="
-              flex flex-col items-center justify-center
-              flex-1 min-w-0
-              cursor-pointer
-              gap-[2px]               /* px 고정 */
-              leading-[14px]          /* 라인 고정 */
-            "
+                            flex flex-col items-center justify-center
+                            flex-1 min-w-0
+                            cursor-pointer
+                            gap-[6px]   
+                            leading-[18px]  
+                        "
                         type="button"
                     >
                         <img
                             src={isActive && item.activeIcon ? item.activeIcon : item.icon}
                             alt={`${item.label} 아이콘`}
                             className="
-                w-[24px] h-[24px]     /* 아이콘 절대 크기 */
-                shrink-0
-                object-contain
-                pointer-events-none
-              "
+                                w-[24px] h-[24px]
+                                shrink-0
+                                object-contain
+                                pointer-events-none
+                            "
                             draggable={false}
                         />
                         <span
                             className={`
-                pt-[4px]              /* 간격 px 고정 */
-                text-[11px]           /* 폰트 px 고정 */
-                font-medium
-                ${isActive ? "text-[#7864F9]" : "text-[#475569]"}
-                truncate              /* 혹시 모를 긴 문자열 대비 */
-              `}
+                                ${isActive ?
+                                    "text-text-primary text-c1" :
+                                    "text-text-disabled text-c2"}
+                                truncate             
+                            `}
                             style={{ letterSpacing: 0 }} /* 일부 단말 문자폭 보정 */
                         >
                             {item.label}

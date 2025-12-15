@@ -97,8 +97,8 @@ const MyPage = ({ data }) => {
         const targetId = sessionStorage.getItem("mypage_scroll_target");
         if (!targetId) return;
 
-        // ✅ 레이아웃(헤더 높이 + 데이터)이 확정된 뒤에만 실행
-        if (!mypageReady || !headerSpace || headerSpace <= 0) return;
+        // headerSpace 준비 안 됐으면 대기
+        if (!headerSpace || headerSpace <= 0) return;
 
         const container = scrollRef.current;
         if (!container) return;
@@ -106,11 +106,11 @@ const MyPage = ({ data }) => {
         const el = container.querySelector(`#${CSS.escape(targetId)}`);
         if (!el) return;
 
-        // ✅ iOS/Android 동일하게 “타이틀이 딱 보이게” 상단 여백 확보
+        // iOS/Android 동일하게 “타이틀이 딱 보이게” 상단 여백 확보
         const topGap = headerSpace + 4;
         el.style.scrollMarginTop = `${topGap}px`;
 
-        // ✅ iOS에서 1프레임 늦게 먹는 경우가 있어 rAF로 한번 감싸기
+        // iOS에서 1프레임 늦게 먹는 경우가 있어 rAF로 한번 감싸기
         requestAnimationFrame(() => {
             el.scrollIntoView({ block: "start", behavior: "auto" });
         });
@@ -296,9 +296,13 @@ const MyPage = ({ data }) => {
         const isTokenSection = id === "token";
 
         return (
-            <div className="pb-[24px]" id={id}>
+            <div className="pb-[24px]">
                 {/* 섹션 제목 */}
-                <div className={`w-full text-t4 text-text-subtle pt-[24px] pb-[8px]  ${isTokenSection ? "" : "border-t border-border-subtle"}`}>
+                <div
+                    className={`w-full text-t4 text-text-subtle pt-[24px] pb-[8px]  
+                        ${isTokenSection ? "" : "border-t border-border-subtle"}`}
+                    id={id}
+                >
                     {title}
                 </div>
 
