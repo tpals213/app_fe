@@ -55,8 +55,18 @@ const AdsStart = () => {
       }
       if (t === "PUSH_NAVIGATE") {
         const route = p.route;
-        // alert(route)
-        if (route) localStorage.setItem("pending_route", route);
+
+        if (route) {
+          localStorage.setItem(
+            "pending_push",
+            JSON.stringify({
+              action: p.action || "navigate",
+              route,
+              source: p.source || "unknown",
+              at: p.at || Date.now(),
+            })
+          );
+        }
       }
 
     });

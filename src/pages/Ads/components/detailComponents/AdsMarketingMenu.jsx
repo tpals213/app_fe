@@ -33,7 +33,7 @@ export default function AdsMarketingMenu({ data, tokenAll }) {
     const fileInputRef = useRef(null);
     const [showTokenModal, setShowTokenModal] = useState(false);
     const [popupOpen, setPopupOpen] = useState(false);
-    const [noPopup, setNoPopup] = useState(true); // 기본: 체크 ON
+    const [noPopup, setNoPopup] = useState(false); // 기본: 체크 ON
     // const popupLocal = localStorage.getItem("popup");
 
     const NoPopup = () => {

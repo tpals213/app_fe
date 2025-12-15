@@ -205,10 +205,11 @@ const AdsMain = () => {
         // ✅ 홈의 onCreate를 타야 하는 케이스
         if (cmd.action === "HOME_ONCREATE" || cmd.route === "/manual/marketing/ai") {
             // 홈 탭으로 전환(홈 컴포넌트가 마운트되게)
+            localStorage.setItem("pending_home_action", "onCreate");
             setTab("home");
 
             // 홈이 마운트되면 onCreate 실행하도록 플래그 남김
-            localStorage.setItem("pending_home_action", "onCreate");
+            
             return;
         }
 

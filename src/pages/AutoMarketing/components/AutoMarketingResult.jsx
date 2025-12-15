@@ -279,7 +279,7 @@ const AutoMarketingResult = () => {
     const onOut = () => {
         setPopupOpen(false);
     }
-    const [noPopup, setNoPopup] = useState(true); // 기본: 체크 ON
+    const [noPopup, setNoPopup] = useState(false); // 기본: 체크 ON
     // const popupLocal = localStorage.getItem("popup");
     const NoPopup = () => {
         setNoPopup((prev) => !prev);
