@@ -81,12 +81,6 @@ const AutoMarketingFinal = () => {
         return `${yyyy}.${mm}.${dd}`;
     };
 
-    // 날짜, 시간 표시
-    const formatDateTime = (date) => {
-        if (!date) return "";
-        // return `${formatDate(date)} ${formatTime(date)}`;
-        return `${formatDate(date)}`;
-    };
     const now = new Date();
 
 
@@ -163,7 +157,7 @@ const AutoMarketingFinal = () => {
                 <div className="mt-[24px] inline-grid w-full grid-cols-2 rounded-[12px] bg-surface-light-subtle text-[11px] text-text-subtle overflow-hidden border border-border-subtle">
                     <div className="flex flex-col items-center justify-center py-[12px] border-b border-r border-border-subtle">
                         <span className="pb-[4px] text-c3 text-text-subtler">포스팅 날짜</span>
-                        <span className="text-c1 text-text-subtle">{formatDateTime(now)}</span>
+                        <span className="text-c1 text-text-subtle">{formatDate(now)}</span>
                     </div>
                     <div className="flex flex-col items-center justify-center py-[12px] border-b border-border-subtle">
                         <span className="pb-[4px] text-c3 text-text-subtler">홍보 채널</span>
