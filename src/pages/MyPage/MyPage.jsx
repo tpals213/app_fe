@@ -60,43 +60,20 @@ const MyPage = ({ data }) => {
     };
 
     useEffect(() => {
-        const key = "mypage_scroll_target";
-
         try {
-            const targetId = sessionStorage.getItem(key);
+            const targetId = sessionStorage.getItem("mypage_scroll_target");
             if (!targetId) return;
 
             const el = document.getElementById(targetId);
             if (!el) return;
 
-            const isIOS =
-                /iP(hone|od|ad)/.test(navigator.userAgent) ||
-                (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-
-            // 헤더 실제 높이(없으면 64 fallback)
-            const headerH = headerRef.current?.getBoundingClientRect().height ?? 64;
-
-            // iOS에서만 헤더만큼 “덜” 스크롤해서(= top - headerH) 타이틀이 보이게
-            const offset = isIOS ? headerH : 0;
-
-            const scroller = document.scrollingElement || document.documentElement;
-
-            const run = () => {
-                const y = el.getBoundingClientRect().top + scroller.scrollTop;
-                scroller.scrollTo({
-                    top: Math.max(y - offset, 0),
-                    behavior: "auto",
-                });
-            };
-
-            // iOS는 레이아웃 확정 타이밍 이슈가 있어 2프레임 지연이 가장 안정적
-            requestAnimationFrame(() => requestAnimationFrame(run));
+            // 스크롤 실제로 이동
+            el.scrollIntoView({ block: "start", behavior: "auto" });
         } catch (e) {
             console.warn("restore scroll 실패:", e);
-        } finally {
-            sessionStorage.removeItem(key);
         }
-    }, []); // eslint 경고 뜨면 headerRef는 ref라 deps에 안 넣어도 OK
+        sessionStorage.removeItem("mypage_scroll_target");
+    }, []);
 
 
 
@@ -276,11 +253,9 @@ const MyPage = ({ data }) => {
         const isTokenSection = id === "token";
 
         return (
-            <div className="pb-[24px]">
+            <div className="pb-[24px]" id={id}>
                 {/* 섹션 제목 */}
-                <div
-                    id={id}
-                    className={`w-full text-t4 text-text-subtle pt-[24px] pb-[8px]  ${isTokenSection ? "" : "border-t border-border-subtle"}`}>
+                <div className={`w-full text-t4 text-text-subtle pt-[24px] pb-[8px]  ${isTokenSection ? "" : "border-t border-border-subtle"}`}>
                     {title}
                 </div>
 
