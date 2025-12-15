@@ -278,6 +278,7 @@ export default function Step2({
         const randomImg =
           candidates[Math.floor(Math.random() * candidates.length)];
         patch.prompt = randomImg.prompt || "";
+        patch.aiThumbnail = randomImg.path || null;
         setLocalPrompt(patch.prompt);
       }
     }
@@ -342,7 +343,7 @@ export default function Step2({
       style,
       aiAge: aiAgeRaw ?? null,
       aiChannel: aiChannelRaw ?? null,
-      prompt: data.prompt || null,
+      prompt: (data.prompt || localPrompt || "").trim() || null,
       // aiStyle / aiThumbnail 은 이미 updateData 에 반영돼 있음
     };
 

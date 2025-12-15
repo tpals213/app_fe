@@ -81,13 +81,27 @@ const AIStyleOptionSheet = ({
     RECO || randomStyleKeyRef.current || ""
   );
   const [selectedImage, setSelectedImage] = useState(null);
-  const [didUserClickImage, setDidUserClickImage] = useState(false);
+  const [didUserPickImage, setDidUserPickImage] = useState(false);
+  const [didUserChangeStyle, setDidUserChangeStyle] = useState(false);
+  const pickedPathByStyleRef = useRef({});   // { [styleKey]: imagePath }
+  const lastInitKeyRef = useRef("");
 
   const aiThumbnail = exData?.aiThumbnail;
 
   // ── 시트 열릴 때: "보기용" 선택 상태만 세팅 ──
   useEffect(() => {
     if (!isOpen) return;
+
+    // ✅ 외부 입력이 동일하면 재초기화 금지 (열고/닫고로 랜덤 바뀌는 문제 해결)
+    const initKey = [
+      String(value || ""),
+      String(aiStyle || ""),
+      normalizePath(aiThumbnail || ""),
+      normalizePath(headerSelectedPath || ""),
+      String(imageManualList.length),
+    ].join("|");
+    if (lastInitKeyRef.current === initKey) return;
+    lastInitKeyRef.current = initKey;
 
     let baseKey = String(
       value || aiStyle || RECO || randomStyleKeyRef.current || ""
@@ -118,6 +132,15 @@ const AIStyleOptionSheet = ({
       }
     }
 
+    // ✅ 2.5) 이전에 뽑아둔(혹은 사용자가 골랐던) 이미지가 있으면 재사용
+    if (!initialImg && baseKey) {
+      const savedPath = pickedPathByStyleRef.current[String(baseKey)];
+      if (savedPath) {
+        const saved = imageManualList.find((img) => img.path === savedPath);
+        if (saved) initialImg = saved;
+      }
+    }
+
     // ✅ 3순위: baseKey 스타일 내 랜덤
     if (!initialImg && baseKey) {
       const candidates = imageManualList.filter(
@@ -126,12 +149,14 @@ const AIStyleOptionSheet = ({
       if (candidates.length > 0) {
         initialImg =
           candidates[Math.floor(Math.random() * candidates.length)];
+        pickedPathByStyleRef.current[String(baseKey)] = initialImg.path; // ✅ 고정
       }
     }
 
     setSelectedStyle(baseKey);
     setSelectedImage(initialImg || null);
-    setDidUserClickImage(false);  // 🔹 "사용자가 직접 고른 건 아님" 표시
+    setDidUserPickImage(false);
+    setDidUserChangeStyle(false);
   }, [
     isOpen,
     value,
@@ -229,16 +254,22 @@ const AIStyleOptionSheet = ({
   // ── 스타일 칩 선택 ───────────────────────────────
   const handleSelectStyle = (styleKey) => {
     const s = String(styleKey);
+
+    if (s === String(selectedStyle)) return;
+
     setSelectedStyle(s);
-    setSelectedImage(null);    
-    setDidUserClickImage(true);   // 🔹 이때만 "사용자가 선택함”
+    setDidUserChangeStyle(true);
+    setDidUserPickImage(false);
+
   };
 
   // ── 이미지 선택 ─────────────────────────────────
   const handleSelectImage = (img) => {
-    setSelectedImage((prev) =>
-      prev?.path === img.path ? null : img // 같은 거 한 번 더 누르면 해제
-    );
+    const isSame = selectedImage?.path === img.path;
+    const next = isSame ? null : img;
+    setSelectedImage(next);
+    setDidUserPickImage(!!next);
+    if (next) pickedPathByStyleRef.current[String(selectedStyle)] = next.path;
   };
 
   const handleSave = () => {
@@ -250,15 +281,15 @@ const AIStyleOptionSheet = ({
     let finalImage = selectedImage;
 
     // 1️⃣ 사용자가 직접 고른 값 (이미지 클릭 → selectedImage.prompt)
-    if (didUserClickImage && selectedImage?.prompt?.trim()) {
+    if (didUserPickImage && finalImage?.prompt?.trim()) {
       promptToUse = selectedImage.prompt.trim();
 
-    // 2️⃣ 사용자가 선택하지 않았고, 외부 prompt(exData.prompt)가 있을 때
-    } else if (!didUserClickImage && hasExternalPrompt) {
+      // 2️⃣ 사용자가 선택하지 않았고, 외부 prompt(exData.prompt)가 있을 때
+    } else if (!didUserChangeStyle && !didUserPickImage && hasExternalPrompt) {
       promptToUse = externalPrompt;
 
-    // 3️⃣ 사용자가 선택하지 않았고, 외부 prompt도 없거나
-    //    사용자가 스타일만 선택하고 이미지 클릭은 안 했을 때
+      // 3️⃣ 사용자가 선택하지 않았고, 외부 prompt도 없거나
+      //    사용자가 스타일만 선택하고 이미지 클릭은 안 했을 때
     } else {
       const candidates = filteredImages.filter(
         (img) => img.prompt?.trim());
@@ -268,8 +299,8 @@ const AIStyleOptionSheet = ({
         promptToUse = finalImage.prompt.trim();
       } else {
         finalImage = filteredImages.length > 0
-        ? filteredImages[Math.floor(Math.random() * filteredImages.length)]
-        : null;
+          ? filteredImages[Math.floor(Math.random() * filteredImages.length)]
+          : null;
         promptToUse = "";
       }
     }
@@ -307,72 +338,72 @@ const AIStyleOptionSheet = ({
         />
       )}
     >
-    <div className="flex flex-col h-full">
-      <div ref={headerRef} className="shrink-0 bg-surface-default">
-        {/* 스타일 Chip 리스트 */}
-        <div
-          ref={containerRef}
-          className="flex overflow-x-auto space-x-[8px] no-scrollbar cursor-grab active:cursor-grabbing pb-[24px]"
-          onMouseDown={handleMouseDown}
-          onMouseLeave={handleMouseLeave}
-          onMouseUp={handleMouseUp}
-          onMouseMove={handleMouseMove}
-        >
-          {styleOptions.map((option) => {
-            const isSelected = String(selectedStyle) === String(option.key);
-            const isRecommended = RECO === String(option.key);
+      <div className="flex flex-col h-full">
+        <div ref={headerRef} className="shrink-0 bg-surface-default">
+          {/* 스타일 Chip 리스트 */}
+          <div
+            ref={containerRef}
+            className="flex overflow-x-auto space-x-[8px] no-scrollbar cursor-grab active:cursor-grabbing pb-[24px]"
+            onMouseDown={handleMouseDown}
+            onMouseLeave={handleMouseLeave}
+            onMouseUp={handleMouseUp}
+            onMouseMove={handleMouseMove}
+          >
+            {styleOptions.map((option) => {
+              const isSelected = String(selectedStyle) === String(option.key);
+              const isRecommended = RECO === String(option.key);
 
-            return (
+              return (
+                <div
+                  key={option.key}
+                  ref={(el) => {
+                    if (el) chipRefs.current[option.key] = el;
+                  }}
+                  className="flex-shrink-0"
+                >
+                  <Chip
+                    onClick={() => handleSelectStyle(option.key)}
+                    chip="a"
+                    status={isSelected ? "selected" : "default"}
+                    label={option.label}
+                    allowBadge
+                    badgeLabel={isRecommended ? "AI 추천" : undefined}
+                  />
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="flex-1 overflow-y-auto no-scrollbar"
+          style={{ paddingBottom: bottomSpace }}
+          ref={imageContainerRef}>
+          {/* 이미지 리스트 */}
+          <div className="grid grid-cols-2 gap-[8px]"
+          >
+            {filteredImages.map((img, idx) => (
               <div
-                key={option.key}
+                key={idx}
                 ref={(el) => {
-                  if (el) chipRefs.current[option.key] = el;
+                  if (el) imageRefs.current[img.path] = el;
                 }}
-                className="flex-shrink-0"
+                onClick={() => handleSelectImage(img)}
+                className={`relative rounded-[12px] w-full overflow-hidden  transition `}
               >
-                <Chip
-                  onClick={() => handleSelectStyle(option.key)}
-                  chip="a"
-                  status={isSelected ? "selected" : "default"}
-                  label={option.label}
-                  allowBadge
-                  badgeLabel={isRecommended ? "AI 추천" : undefined}
+                <img
+                  src={img.path}
+                  alt={`스타일 이미지 ${idx + 1}`}
+                  className={`w-full h-full rounded-[12px] object-cover border-[2px] cursor-pointer ${selectedImage?.path === img.path ? "border-border-primary" : "border-transparent"}`}
                 />
+
+                {selectedImage && selectedImage.path !== img.path && (
+                  <div className="absolute inset-0 bg-surface-white-dimmed_80 pointer-events-none" />
+                )}
               </div>
-            );
-          })}
+            ))}
+          </div>
         </div>
       </div>
-
-      <div className="flex-1 overflow-y-auto no-scrollbar"
-        style={{ paddingBottom: bottomSpace }}
-        ref={imageContainerRef}>
-        {/* 이미지 리스트 */}
-        <div className="grid grid-cols-2 gap-[8px]"
-        >
-          {filteredImages.map((img, idx) => (
-            <div
-              key={idx}
-              ref={(el) => {
-                if (el) imageRefs.current[img.path] = el;
-              }}
-              onClick={() => handleSelectImage(img)}
-              className={`relative rounded-[12px] w-full overflow-hidden  transition `}
-            >
-              <img
-                src={img.path}
-                alt={`스타일 이미지 ${idx + 1}`}
-                className={`w-full h-full rounded-[12px] object-cover border-[2px] cursor-pointer ${selectedImage?.path === img.path  ? "border-border-primary" : "border-transparent"}`}
-              />
-
-              {selectedImage && selectedImage.path !== img.path && (
-                <div className="absolute inset-0 bg-surface-white-dimmed_80 pointer-events-none" />
-              )}
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
     </BottomWithButton>
   );
 };
