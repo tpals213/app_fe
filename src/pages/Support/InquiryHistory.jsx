@@ -346,10 +346,10 @@ function BottomSheetFilter({
     <Bottom
       isOpen={true}
       onClose={onClose}
-      title=""
+      title={mode === "period" ? "기간" : "답변 여부"}
       height="h-64"
     >
-      <div className="flex flex-col gap-[8px] pt-[8px]">
+      <div className="flex flex-col gap-[22px]">
         {options.map((opt) => (
           <button
             key={opt.value}
@@ -359,7 +359,7 @@ function BottomSheetFilter({
                 ? onSelectPeriod(opt)
                 : onSelectType(opt)
             }
-            className="w-full px-[16px] py-[12px] rounded-[12px] bg-surface-light-white text-left text-b1 text-text-default"
+            className="w-full rounded-[12px] bg-surface-light-white text-left text-b1 text-text-default"
           >
             {opt.label}
           </button>

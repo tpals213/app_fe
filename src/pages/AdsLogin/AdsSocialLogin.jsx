@@ -138,7 +138,7 @@ const AdsSocialLogin = ({ isAuthed }) => {
                     <button
                         type="button"
                         onClick={handleKakaoLogin}
-                        className="w-full h-[48px] rounded-[8px] bg-[#FFE812] py-[12px]"
+                        className="w-full h-[48px] rounded-[16px] bg-[#FFE812] py-[12px]"
                     >
                         <div className="flex items-center justify-center gap-[8px] ">
                             <img src={kakao} alt="Kakao" className="w-[24px] h-[24px]" />
@@ -167,7 +167,7 @@ const AdsSocialLogin = ({ isAuthed }) => {
                     <button
                         type="button"
                         onClick={handleGoogleLogin}
-                        className="w-full h-[48px] border border-border-default rounded-[8px] py-[12px]"
+                        className="w-full h-[48px] border border-border-default rounded-[16px] py-[12px]"
                     >
                         <div className="flex items-center justify-center gap-[8px]">
                             <img src={google} alt="Google" className="w-[24px] h-[24px]" />
@@ -188,7 +188,7 @@ const AdsSocialLogin = ({ isAuthed }) => {
                         <button
                             type="button"
                             onClick={handleAppleLogin}
-                            className="w-full h-[48px] border border-border-default rounded-[8px] py-[12px]"
+                            className="w-full h-[48px] border border-border-default rounded-[16px] py-[12px]"
                         >
                             <div className="flex items-center justify-center gap-[8px]">
                                 <img src={apple} alt="Apple" className="w-[24px] h-[24px]" />
@@ -203,7 +203,7 @@ const AdsSocialLogin = ({ isAuthed }) => {
                 <button
                     type="button"
                     onClick={() => navigate(`/ads/login/MA010120220808570604`)}
-                    className="w-full h-[48px] border border-border-default rounded-[8px] py-[12px]"
+                    className="w-full h-[48px] border border-border-default rounded-[16px] py-[12px]"
                 >
                     <div className="flex items-center justify-center gap-[8px]">
                         <img src={test} alt="Kakao" className="w-[24px] h-[24px]" />
