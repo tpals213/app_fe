@@ -156,19 +156,18 @@ const AutoMarketingResult = () => {
         setWeekday(daysOfWeek[today]);
     }, []);
 
-
-
-    // 체크박스
-    const [regenWithSameOption, setRegenWithSameOption] = useState(() => {
-        // 최초 진입 시 localStorage 값 사용 (없으면 false)
+    const [skipRegenPopup, setSkipRegenPopup] = useState(() => {
         try {
-            const v = localStorage.getItem("regenWithSameOption");
-            return v === "1";
+            const v = localStorage.getItem("re_popup");
+            // 서버에서 bool → localStorage 저장 시 "true" / "false" 문자열이라고 가정
+            return v === "true";
         } catch {
-            return true;
+            return false;
         }
     });
 
+    // 체크박스
+    const [regenWithSameOption, setRegenWithSameOption] = useState(true);
 
 
     const handleEdit = () => {
@@ -278,7 +277,11 @@ const AutoMarketingResult = () => {
 
         // ✅ 옵션 그대로 다시 생성 체크 O → 팝업 열기
         if (regenWithSameOption) {
-            setPopupOpen(true);
+            if (skipRegenPopup) {
+                reGenerate();     // ✅ 팝업 없이 바로 재생성
+                return;
+            }
+            setPopupOpen(true); // ✅ 팝업 표시
             return;
         }
 
@@ -286,16 +289,25 @@ const AutoMarketingResult = () => {
         handleEdit();
     };
 
+    const handlePopupConfirm = async () => {
+        const userId = localStorage.getItem("user_id");
 
-    const handleRegenConfirm = () => {
-        if (regenWithSameOption) {
-            reGenerate();
-        } else {
-            handleEdit();
+        if (noPopup && !skipRegenPopup && userId) {
+            try {
+                await axios.post(`${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/re_popup`, {
+                    user_id: userId,
+                    re_popup: true,
+                });
+                localStorage.setItem("re_popup", "true");
+                setSkipRegenPopup(true);
+            } catch (err) {
+                console.log("re_popup save error", err);
+            }
         }
-        setPopupOpen(false);
-    };
 
+        setPopupOpen(false);
+        reGenerate();
+    };
 
     const popupSubtitle = (
         <div className="space-y-1 text-b2">
@@ -635,13 +647,7 @@ const AutoMarketingResult = () => {
                         <input
                             type="checkbox"
                             checked={regenWithSameOption}
-                            onChange={(e) => {
-                                const checked = e.target.checked;
-                                setRegenWithSameOption(checked);
-                                try {
-                                    localStorage.setItem("regenWithSameOption", checked ? "1" : "0");
-                                } catch { }
-                            }}
+                            onChange={(e) => setRegenWithSameOption(e.target.checked)}
                             className="sr-only"
                         />
 
@@ -693,7 +699,7 @@ const AutoMarketingResult = () => {
                         <TwinColumn
                             topType={"fill"}
                             topText={"다시 생성하기"}   // ✅ 버튼 텍스트도 분기
-                            onTop={handleRegenConfirm}   // ✅ 위에서 만든 함수 사용
+                            onTop={handlePopupConfirm}   // ✅ 위에서 만든 함수 사용
                             bottomType={"empty"}
                             bottomText={"취소"}
                             onBottom={onOut}
