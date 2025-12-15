@@ -14,7 +14,8 @@ import { useToast } from "../../../hooks/useToast";
 
 const MyInfo = () => {
   const navigate = useNavigate();
-  const { state } = useLocation();
+  const location = useLocation();
+  const state = location.state;
   const { showToast } = useToast(); 
   
   const info = state?.info || {};
@@ -28,7 +29,6 @@ const MyInfo = () => {
     (info.register_tag ?? "").trim()
   );
   const [registerTag, setRegisterTag] = useState(info.register_tag || "");
-  const [user_id] = localStorage.getItem("user_id")
 
   // 추가: 로딩/토스트 상태
   const [loading, setLoading] = useState(false);
@@ -85,7 +85,11 @@ const MyInfo = () => {
   };
 
   const goInquiry = () => {
-    navigate("/ads/inquiry", { state: user_id});
+    navigate("/ads/inquiry", { state: { 
+      name: data.business_name || "",     // 필요하면 맞는 값으로 교체
+      phone: info.phone || "",            // 필요하면 맞는 값으로 교체
+      from: { pathname: location.pathname, state: location.state ?? null },  
+    } });
   };
 
   const infoRows = [

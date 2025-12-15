@@ -1,5 +1,5 @@
 // src/pages/AdsSupport/AdsInquiryWrite.jsx
-import React, { useRef, useState, useMemo } from "react";
+import React, { useRef, useEffect, useState, useMemo } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
 import SupportTabs from "../MyPage/components/SupportTabs";
@@ -28,7 +28,7 @@ export default function AdsInquiryWrite() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const { name, phone } = location.state
+  const { name, phone, from } = location.state || {};
 
 
   // RN / 플랫폼 판별
@@ -240,7 +240,7 @@ export default function AdsInquiryWrite() {
 
       if (res.status >= 200 && res.status < 300) {
         alert("문의가 접수되었습니다. 빠른 시일 내에 답변드리겠습니다.");
-        navigate(-1); // 뒤로가기 or 나의 문의 내역으로 변경 가능
+        navigate("/ads/inquiry/history", { state: { name, phone, from } });
       } else {
         const msg =
           res.data?.detail ||
@@ -256,8 +256,20 @@ export default function AdsInquiryWrite() {
   };
 
   const handleHome = () => {
-    navigate("/ads/main", { state: { tab: "mypage" } });
-  }
+    const fromPath = from?.pathname || "";
+    const isFromMyInfo = fromPath === "/myInfo";
+
+    if (isFromMyInfo) {
+      navigate(fromPath, { state: from?.state ?? null, replace: true });
+    } else {
+      navigate("/ads/main", { state: { tab: "mypage" } });
+    }
+  };
+
+  React.useEffect(() => {
+    if (name) localStorage.setItem("inq_name", name);
+    if (phone) localStorage.setItem("inq_phone", phone);
+  }, [name, phone]);
 
   const goMyInquiry = () => {
     navigate("/ads/inquiry/history", { state: { name, phone } });

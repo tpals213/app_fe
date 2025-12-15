@@ -42,9 +42,9 @@ export default function AdsInquiryHistory() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const { name, phone } = location.state || {};
+  const { name, phone, from } = location.state || {};
 
-  console.log(name, phone)
+  // console.log(name, phone, from)
 
   const { bottomSpace } = useFixedLayout();
 
@@ -130,7 +130,7 @@ export default function AdsInquiryHistory() {
   }
 
   const goInquiry = () => {
-    navigate("/ads/inquiry", { state: { name, phone } });
+    navigate("/ads/inquiry", { state: { name, phone, from } });
   }
 
 
