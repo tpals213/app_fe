@@ -108,10 +108,6 @@ const ManualMarketingAIResult = () => {
         }
     }
 
-    if (initTitle === "3" && event_title !== "") {
-        copyright = `제목 : ${event_title ?? ""} 내용 : ${copyright ?? ""}`;
-    }
-
     const [rePrompt] = useState(prompt);
     const imageSrc = `data:image/png;base64,${origin_image?.[0]}`;
     const [weekday, setWeekday] = useState("");
