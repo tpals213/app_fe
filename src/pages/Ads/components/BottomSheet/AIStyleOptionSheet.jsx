@@ -182,10 +182,14 @@ const AIStyleOptionSheet = ({
   };
 
   // ✅ 시트 열릴 때 AI 추천 Chip 이 보이도록 스크롤
+  const chipFocusKey = useMemo(() => {
+    return String(selectedImage?.design_id ?? selectedStyle ?? RECO ?? "");
+  }, [selectedImage, selectedStyle, RECO]);
+
   useEffect(() => {
-    if (!isOpen || !containerRef.current || !RECO) return;
+    if (!isOpen || !containerRef.current || !chipFocusKey) return;
     const container = containerRef.current;
-    const targetEl = chipRefs.current[RECO];
+    const targetEl = chipRefs.current[chipFocusKey];
     if (!targetEl) return;
 
     const chipLeft = targetEl.offsetLeft;
@@ -199,7 +203,7 @@ const AIStyleOptionSheet = ({
     );
 
     container.scrollTo({ left: scrollLeft, behavior: "smooth" });
-  }, [isOpen, RECO]);
+  }, [isOpen, chipFocusKey]);
 
   // 상하 스크롤
   useEffect(() => {
@@ -257,32 +261,24 @@ const AIStyleOptionSheet = ({
     //    사용자가 스타일만 선택하고 이미지 클릭은 안 했을 때
     } else {
       const candidates = filteredImages.filter(
-        (img) => img.prompt && img.prompt.trim() !== ""
-      );
+        (img) => img.prompt?.trim());
 
       if (candidates.length > 0) {
-        const randomIdx = Math.floor(Math.random() * candidates.length);
-        finalImage = candidates[randomIdx];
+        finalImage = candidates[Math.floor(Math.random() * candidates.length)];
         promptToUse = finalImage.prompt.trim();
       } else {
-        // 해당 스타일에 prompt 가진 이미지가 하나도 없을 때
-        //    해당 스타일 이미지 중 하나는 랜덤으로 잡고, prompt는 빈 문자열
-      if (filteredImages.length > 0) {
-        const randomIdx = Math.floor(Math.random() * filteredImages.length);
-        finalImage = filteredImages[randomIdx];
-      } else {
-        finalImage = null;
-      }
-      // 그래도 prompt 문자열은 없으니 빈 문자열
-      promptToUse = "";
+        finalImage = filteredImages.length > 0
+        ? filteredImages[Math.floor(Math.random() * filteredImages.length)]
+        : null;
+        promptToUse = "";
       }
     }
 
     const payload = {
       style: String(selectedStyle || RECO || ""),
       prompt: promptToUse,
-      selectedImage: selectedImage || null,
-      aiThumbnail: selectedImage?.path || null,
+      selectedImage: finalImage || null,
+      aiThumbnail: finalImage?.path || null,
     };
     updateData?.(payload);
     onConfirm?.(payload);
