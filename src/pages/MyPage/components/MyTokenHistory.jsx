@@ -20,11 +20,6 @@ const formatMonthLabel = (key) => {
     return `${y}. ${m}.`;
 };
 
-const formatDayLabel = (d) => {
-    const mm = String(d.getMonth() + 1).padStart(2, "0");
-    const dd = String(d.getDate()).padStart(2, "0");
-    return `${mm}.${dd}`;
-};
 
 const formatMonthTextLabel = (key) => {
     if (!key) return "";
@@ -32,7 +27,27 @@ const formatMonthTextLabel = (key) => {
     return `${Number(m)}월`;
 };
 
+
+// iOS 포함 안전 파싱 (타임존 없는 문자열은 KST로 고정)
+const toKstDate = (s) => {
+    if (!s) return new Date(NaN);
+    let t = String(s).trim();
+
+    // "YYYY-MM-DD HH:mm:ss" -> "YYYY-MM-DDTHH:mm:ss"
+    if (t.includes(" ") && !t.includes("T")) t = t.replace(" ", "T");
+
+    // 뒤에 Z / +09:00 같은 타임존이 없으면 KST를 붙임
+    const hasTZ = /Z$|[+-]\d\d:\d\d$/.test(t);
+    if (!hasTZ) t += "+09:00";
+
+    return new Date(t);
+};
+
+const typeRankAsc = (ev) => (ev.event_type === "purchase" ? 0 : 1); // 같은 시각이면 구매 먼저
+
+
 const MyTokenHistory = ({ events }) => {
+    console.log(events)
     const navigate = useNavigate();
     const { getInitAppData } = useInitAppDataStore();
     const user_id = localStorage.getItem("user_id");
@@ -52,26 +67,46 @@ const MyTokenHistory = ({ events }) => {
     const processedEvents = useMemo(() => {
         if (!Array.isArray(events)) return [];
 
-        // 시간 오름차순으로 정렬 후 누적 잔액 계산
-        const sortedAsc = [...events].sort(
-            (a, b) => new Date(a.event_time) - new Date(b.event_time)
-        );
+        const withDate = events.map((ev) => ({
+            ...ev,
+            dateObj: toKstDate(ev.event_time),
+        }));
+
+        const sortedAsc = [...withDate].sort((a, b) => {
+            const ta = a.dateObj?.getTime?.() ?? NaN;
+            const tb = b.dateObj?.getTime?.() ?? NaN;
+
+            // Invalid Date는 뒤로
+            if (Number.isNaN(ta) && Number.isNaN(tb)) return 0;
+            if (Number.isNaN(ta)) return 1;
+            if (Number.isNaN(tb)) return -1;
+
+            if (ta !== tb) return ta - tb;
+
+            // 같은 timestamp면 purchase 먼저
+            const ra = typeRankAsc(a);
+            const rb = typeRankAsc(b);
+            if (ra !== rb) return ra - rb;
+
+            // 그 다음은 purchase_id로 안정화
+            return Number(a.purchase_id || 0) - Number(b.purchase_id || 0);
+        });
 
         let balance = 0;
         return sortedAsc.map((ev) => {
             const purchased = Number(ev.purchased_tokens || 0);
             const used = Number(ev.used_tokens || 0);
-            const delta = purchased - used; // 구매 + / 사용 -
+            const delta = purchased - used;
             balance += delta;
 
             return {
                 ...ev,
                 delta,
                 balanceAfter: balance,
-                dateObj: new Date(ev.event_time),
             };
         });
     }, [events]);
+
 
     // 2) 실제로 존재하는 월 목록 (이 월들만 이동 가능)
     // const monthList = useMemo(() => {
@@ -149,7 +184,6 @@ const MyTokenHistory = ({ events }) => {
         });
     }, [processedEvents, currentMonthKey]);
 
-    // 5) 현재 월 요약 (총 충전 / 총 사용 / 순 잔액)
     // 5) 현재 월 요약 (총 충전 / 총 사용 / 보유 토큰 = 월 마지막날 기준 전체 잔액)
     const summary = useMemo(() => {
         let totalPurchased = 0;
@@ -160,42 +194,38 @@ const MyTokenHistory = ({ events }) => {
             totalUsed += Number(ev.used_tokens || 0);
         });
 
-        // 🔹 해당 월 이벤트들을 시간 순으로 정렬해서, 마지막 이벤트의 balanceAfter를 가져옴
-        const sortedByTime = [...currentMonthEvents].sort(
-            (a, b) => a.dateObj - b.dateObj
-        );
-        const lastBalance =
-            sortedByTime.length > 0
-                ? sortedByTime[sortedByTime.length - 1].balanceAfter
-                : 0;
+        // 최신 이벤트(내림차순) 1개
+        const latestEv = [...currentMonthEvents].sort((a, b) => b.dateObj - a.dateObj)[0];
+        const currentBalance = latestEv ? latestEv.balanceAfter : 0;
 
-        return {
-            totalPurchased,
-            totalUsed,
-            // 월 기준 순이익이 아니라, "그 달 마지막 시점 전체 보유 토큰 수"
-            currentBalance: lastBalance,
-        };
+        return { totalPurchased, totalUsed, currentBalance };
     }, [currentMonthEvents]);
 
     // 6) UI용: 날짜별 그룹 (09.30 밑에 여러 줄)
     const groupedByDay = useMemo(() => {
         const groups = {};
+
         currentMonthEvents.forEach((ev) => {
-            const label = formatDayLabel(ev.dateObj);
-            if (!groups[label]) groups[label] = [];
-            groups[label].push(ev);
+            const d = ev.dateObj;
+            const y = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, "0");
+            const dd = String(d.getDate()).padStart(2, "0");
+
+            const dayKey = `${y}-${mm}-${dd}`;      // 정렬용
+            const dayLabel = `${mm}.${dd}`;         // 표시용
+
+            if (!groups[dayKey]) groups[dayKey] = { dayLabel, list: [] };
+            groups[dayKey].list.push(ev);
         });
 
-        // 날짜 역순으로 정렬, 그 안의 이벤트는 최신이 아래쪽으로
-        const entries = Object.entries(groups).sort(([dayA], [dayB]) =>
-            dayA > dayB ? -1 : 1
-        );
-
-        return entries.map(([dayLabel, list]) => ({
-            dayLabel,
-            events: list.sort((a, b) => a.dateObj - b.dateObj),
-        }));
+        return Object.entries(groups)
+            .sort(([a], [b]) => (a > b ? -1 : 1)) // ✅ 날짜 최신순
+            .map(([, v]) => ({
+                dayLabel: v.dayLabel,
+                events: v.list.sort((a, b) => b.dateObj - a.dateObj), // ✅ 이벤트 최신순
+            }));
     }, [currentMonthEvents]);
+
 
     const handlePrevMonth = () => {
         if (monthIndex <= 0) return;
@@ -234,9 +264,8 @@ const MyTokenHistory = ({ events }) => {
                     <img
                         src={left}
                         alt="이전 달"
-                        className={` ${
-                            monthIndex <= 0 ? "opacity-30" : "opacity-100"
-                        }`}
+                        className={` ${monthIndex <= 0 ? "opacity-30" : "opacity-100"
+                            }`}
                     />
                 </button>
 
@@ -253,11 +282,10 @@ const MyTokenHistory = ({ events }) => {
                     <img
                         src={right}
                         alt="다음 달"
-                        className={` ${
-                            monthIndex >= monthList.length - 1
-                                ? "opacity-30"
-                                : "opacity-100"
-                        }`}
+                        className={` ${monthIndex >= monthList.length - 1
+                            ? "opacity-30"
+                            : "opacity-100"
+                            }`}
                     />
                 </button>
             </div>
@@ -271,8 +299,8 @@ const MyTokenHistory = ({ events }) => {
                         <span className="text-text-inverse text-t4">
                             {currentMonthKey
                                 ? `${formatMonthTextLabel(
-                                      currentMonthKey
-                                  )} 토큰 현황`
+                                    currentMonthKey
+                                )} 토큰 현황`
                                 : "토큰 현황"}
                         </span>
                     </div>
@@ -346,9 +374,8 @@ const MyTokenHistory = ({ events }) => {
 
                                 return (
                                     <div
-                                        key={`${dayLabel}-${idx}-${
-                                            ev.purchase_id ?? ""
-                                        }-${ev.event_time}`}
+                                        key={`${dayLabel}-${idx}-${ev.purchase_id ?? ""
+                                            }-${ev.event_time}`}
                                         className="flex items-center justify-between rounded-2xl bg-[#F5F6F9] px-4 py-3 mb-[12px]"
                                     >
                                         <div className="text-b1 text-text-subtle">
