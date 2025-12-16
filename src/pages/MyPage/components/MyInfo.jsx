@@ -65,7 +65,7 @@ const MyInfo = () => {
         if (tag) localStorage.setItem("registerTag", tag);
         else localStorage.removeItem("registerTag");
 
-        showToast("수정되었습니다.", {
+        showToast("수정되었습니다", {
           placement: "bottom",
           bottomOffset: "88px",
         });

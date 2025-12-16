@@ -290,7 +290,7 @@ const AdsSwiper = ({
       }));
 
       // 저장 성공 토스트
-      showToast("이미지를 저장했습니다.", {
+      showToast("이미지를 저장했습니다", {
         placement: "bottom",
         bottomOffset: toastBottomOffset,
       });

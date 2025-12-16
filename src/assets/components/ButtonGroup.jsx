@@ -404,10 +404,9 @@ export const CopyButton = ({
     if (typeof window !== "undefined" && window.ReactNativeWebView) {
       try {
         postToApp("COPY_TO_CLIPBOARD", { text: value });
-        showToast("텍스트를 복사했습니다.", toastOptions);
+        showToast("텍스트를 복사했습니다", toastOptions);
       } catch (e) {
         console.error("RN copy postMessage error:", e);
-        showToast("복사에 실패했습니다. 직접 길게 눌러 복사해주세요.", toastOptions);
       }
       return;
     }
@@ -416,12 +415,7 @@ export const CopyButton = ({
     const ok = await copy(value);
 
     if (ok) {
-      showToast("텍스트를 복사했습니다.", toastOptions);
-    } else {
-      showToast(
-        "복사에 실패했습니다. 직접 길게 눌러 복사해주세요.",
-        toastOptions
-      );
+      showToast("텍스트를 복사했습니다", toastOptions);
     }
   };
 

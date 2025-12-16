@@ -158,7 +158,7 @@ const Setting = () => {
             // 자동 로그인 ON일 땐 토스트 안 띄움
             if (!newValue) {
                 showToast(
-                    "자동 로그인 설정을 해제했습니다.",
+                    "자동 로그인 설정을 해제했습니다",
                     { placement: "bottom", bottomOffset: "8px" }
                 );
             }
@@ -180,7 +180,7 @@ const Setting = () => {
             sendToApp("OPEN_NOTIFICATION_SETTINGS");
         } catch (e) {
             console.error(e);
-            showToast("앱 환경설정을 열 수 없습니다.", {
+            showToast("앱 환경설정을 열 수 없습니다", {
                 placement: "bottom",
                 bottomOffset: "8px",
             });
