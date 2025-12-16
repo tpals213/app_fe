@@ -117,7 +117,7 @@ const AutoMarketingRegenLoading = () => {
                 // ✅ 결과 페이지 이동은 0.8초 정도 후
                 timers.push(
                     setTimeout(() => {
-                        navigate(`/auto/marketing/result`, {
+                        navigate(`/manual/marketing/ai/result`, {
                             state: response.data,
                             tokenAll,
                         });

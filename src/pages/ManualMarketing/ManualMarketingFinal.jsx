@@ -73,7 +73,7 @@ const ManualMarketingFinal = () => {
 
         return {
             fullDate: `${year}-${month}-${date} ${hours}:${minutes}`, // 전체 문자열
-            onlyDate: `${year}-${month}-${date}`, // 날짜만
+            onlyDate: `${year}.${month}.${date}`, // 날짜만
             onlyTime: `${hours}:${minutes}`      // 시간만
         };
     };
