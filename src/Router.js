@@ -124,7 +124,6 @@ function AppRoutes() {
         <Route path="/auto/marketing" element={<AdsModalPage type="auto" />} />
         <Route path="/auto/marketing/result" element={<AdsModalPage type="autoResult" />} />
         <Route path="/auto/marketing/regen/loading" element={<AdsModalPage type="autoRegenLoading" />} />
-        <Route path="/auto/marketing/final" element={<AdsModalPage type="autoFinal" />} />
         <Route path="/auto/marketing/update" element={<AdsModalPage type="autoUpdate" />} />
         <Route path="/auto/marketing/regen" element={<AdsModalPage type="marketingRegen" />} />
         <Route path="/manual/marketing" element={<AdsModalPage type="manual" />} />
@@ -134,7 +133,6 @@ function AppRoutes() {
         <Route path="/manual/marketing/final" element={<AdsModalPage type="manualFinal" />} />
         <Route path="/manual/marketing/camera/loading" element={<AdsModalPage type="cameraLoading" />} />
         <Route path="/manual/marketing/camera/upload" element={<AdsModalPage type="cameraUpload" />} />
-        <Route path="/manual/marketing/camera/final" element={<AdsModalPage type="cameraFinal" />} />
         <Route path="/manual/marketing/gallery" element={<AdsModalPage type="gallery" />} />
         <Route path="/manual/marketing/gallery/result" element={<AdsModalPage type="galleryResult" />} />
         <Route path="/manual/marketing/gallery/regen" element={<AdsModalPage type="galleryRegen" />} />
