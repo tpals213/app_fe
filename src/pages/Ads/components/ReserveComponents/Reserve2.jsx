@@ -162,7 +162,7 @@ const Reserve2 = ({
   const isRangeSelecting =
     hasRangeEverCompleted && range.from && !range.to;
 
-
+  const isOnlyStartSelected = !!(range.from && !range.to);
 
   // from/to가 둘 다 있는지
   const hasFullRange = !!(range.from && range.to);
@@ -726,7 +726,7 @@ const Reserve2 = ({
         </p>
 
         {/* 캘린더 */}
-        <div className="w-full rounded-[20px] border border-border-default p-[8px] flex justify-center">
+        <div className={`w-full rounded-[20px] border border-border-default p-[8px] flex justify-center ${isOnlyStartSelected ? "only-start" : ""}`}>
           <DayPicker
             mode="default"
             locale={ko}

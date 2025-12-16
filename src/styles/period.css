@@ -124,3 +124,13 @@
 .rdp-day.rdp-range-end {
   color: #ffffff !important;
 }
+
+/* ✅ start만 선택된 상태: 시작일 원을 #ECF0FF로 */
+.only-start .rdp-range-start::before {
+  background-color: #ECF0FF !important;
+}
+
+/* start만일 때는 글자색도 흰색 말고 보라로(원 배경이 연해서) */
+.only-start .rdp-range-start {
+  color: #5950FF !important;
+}
