@@ -42,6 +42,7 @@ const CmsNotice = ( {type = "admin"} ) => {
     const [field, setField] = useState("all");      // all | title | content | writer
     const [keyword, setKeyword] = useState("");
     const [post, setPost] = useState("all");
+    const [noticeType, setNoticeType] = useState("all");
     const [showJoinPicker, setShowJoinPicker] = useState(false);
     const [joinMode, setJoinMode] = useState("single"); // 'single' | 'range'
     const [joinSingle, setJoinSingle] = useState(null); // Date | null
@@ -56,6 +57,7 @@ const CmsNotice = ( {type = "admin"} ) => {
         field: "all",
         keyword: "",
         post: "all",
+        noticeType: "all",
         joinStart: "",
         joinEnd: "",
     });
@@ -79,6 +81,7 @@ const CmsNotice = ( {type = "admin"} ) => {
             const { data } = await axios.get(`${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/get/notice`,
                 {params: {include_hidden: isAdmin, ...params,},}
             );
+            console.log("Fetched notices:", data);
             setNotices(Array.isArray(data) ? data : []);
             setSelectedIds(new Set());
         } catch (e) {
@@ -90,7 +93,7 @@ const CmsNotice = ( {type = "admin"} ) => {
     }, [isAdmin]);
 
     const filteredNotices = useMemo(() => {
-        const { field: f, keyword: kw, post: p, joinStart: js, joinEnd: je } = applied;
+        const { field: f, keyword: kw, post: p, noticeType: t, joinStart: js, joinEnd: je } = applied;
         const q = (kw ?? "").trim().toLowerCase();
 
         const hasRange = Boolean(js && je);
@@ -102,6 +105,11 @@ const CmsNotice = ( {type = "admin"} ) => {
             if (p !== "all") {
             const status = n.notice_post === "Y" ? "Y" : "N";
             if (status !== p) return false;
+            }
+
+            if (t !== "all") {
+            const category = n.notice_type === "이벤트" ? "이벤트" : "일반";
+            if (category !== t) return false;
             }
 
             // 기간(등록/수정일) 필터
@@ -133,6 +141,7 @@ const CmsNotice = ( {type = "admin"} ) => {
             title: n.notice_title ?? "",
             // writer: n.create_user ?? n.writer ?? "admin",
             status: n.notice_post === "Y" ? "Y" : "N",
+            category: n.notice_type === "이벤트" ? "이벤트" : "일반",
             created_at: n.updated_at ?? n.created_at,
             views: n.views ?? 0,
             selectable: n.notice_post !== "Y",
@@ -180,6 +189,7 @@ const CmsNotice = ( {type = "admin"} ) => {
             field,
             keyword,
             post,
+            noticeType,
             joinStart: cur.join_start || "",
             joinEnd: cur.join_end || "",
         });
@@ -203,11 +213,12 @@ const CmsNotice = ( {type = "admin"} ) => {
         setField("all");
         setKeyword("");
         setPost("all");
+        setNoticeType("all");
         setShowJoinPicker(false);
         setJoinMode("single");
         setJoinSingle(null);
         setJoinRange({ from: null, to: null });   
-        setApplied({ field: "all", keyword: "", post: "all", joinStart: "", joinEnd: "" });
+        setApplied({ field: "all", keyword: "", post: "all", noticeType:"all", joinStart: "", joinEnd: "" });
         fetchNotices();
         setSelectedIds(new Set());
     };
@@ -293,7 +304,7 @@ const CmsNotice = ( {type = "admin"} ) => {
         const mm = String(d.getMinutes()).padStart(2, "0");
         const ss = String(d.getSeconds()).padStart(2, "0");
         const tip = `${y}.${m}.${dd} ${hh}:${mm}:${ss}`;
-        return <time dateTime={d.toISOString()} title={tip}>{`${y}-${m}-${dd}`}</time>;
+        return <time dateTime={d.toISOString()} title={tip}>{`${y}.${m}.${dd}`}</time>;
     }, []);
 
     const columns = useMemo(() => ([
@@ -326,10 +337,11 @@ const CmsNotice = ( {type = "admin"} ) => {
     },
         // { key: "_rownum", header: "번호", type: "number", sortable: true, render: (_v, _r, index) => index + 1, },
         { key: "status", header: "노출여부", type: "string", align: "center", render: (v) => (v) },
+        { key: "category", header: "카테고리", type: "string", align: "center", render: (v) => (v) },
         { key: "title", header: "제목", type: "string", render: (v) => <span className="line-clamp-1">{v}</span> },
         { key: "views", header: "조회수", type: "number", align: "center"},
         { key: "writer", header: "등록(수정)자", type: "string", align: "center", render: () => "admin" },
-        { key: "created_at", header: "등록(수정)일시", type: "date", align: "center", render: withDateTooltip }
+        { key: "created_at", header: "등록(수정)일", type: "date", align: "center", render: withDateTooltip }
     ]), [allChecked, selectableTotal, selectedIds, toggleAll, toggleOne, withDateTooltip]);
 
 
@@ -390,6 +402,18 @@ const CmsNotice = ( {type = "admin"} ) => {
                                                 <option value="all">전체</option>
                                                 <option value="Y">Yes</option>
                                                 <option value="N">No</option>
+                                            </select>
+                                        </div>
+                                        <div className="flex flex-col gap-1">
+                                            <span className="text-sm text-neutral-500">카테고리</span>
+                                            <select
+                                                value={noticeType}
+                                                onChange={(e) => setNoticeType(e.target.value)}
+                                                className="h-9 w-24 rounded-md border border-neutral-300 bg-white px-2 text-sm"
+                                            >
+                                                <option value="all">전체</option>
+                                                <option value="일반">일반</option>
+                                                <option value="이벤트">이벤트</option>
                                             </select>
                                         </div>
                                         {/* <div className="hidden h-6 w-px bg-neutral-200 md:block" /> */}
