@@ -375,7 +375,7 @@ const MyPage = ({ data }) => {
     ];
 
     return (
-        <div className="h-dvh flex flex-col">
+        <div className="h-dvh flex flex-col overflow-hidden">
             <div
                 ref={headerRef}
                 className="fixed top-0 left-0 right-0 z-10"
@@ -384,7 +384,10 @@ const MyPage = ({ data }) => {
                     title="마이페이지"
                 />
             </div>
-            <div className="bg-bg-white p-[16px]" style={{ paddingTop: headerSpace, paddingBottom: "61px" }}>
+            <div
+                className="flex-1 min-h-0 overflow-y-auto bg-bg-white p-[16px]"
+                style={{ paddingTop: headerSpace, paddingBottom: "61px" }}
+            >
                 {/* 매장 정보 */}
                 <div className="border-b border-border-subtle pb-[16px]">
                     <div className="flex justify-between pt-[16px]">
@@ -547,27 +550,29 @@ const MyPage = ({ data }) => {
                     >
                         회원 탈퇴
                     </button>
-                    <Popup
-                        isOpen={logoutOpen}
-                        onClose={() => setLogoutOpen(false)}
-                        title="로그아웃하시겠습니까?"
-                        subtitle={
-                            "서비스 첫 화면으로 이동합니다."
-                        }
+                    {logoutOpen &&
+                        (<Popup
+                            isOpen={logoutOpen}
+                            onClose={() => setLogoutOpen(false)}
+                            title="로그아웃하시겠습니까?"
+                            subtitle={
+                                "서비스 첫 화면으로 이동합니다."
+                            }
 
-                        renderButtons={
-                            <>
-                                <TwinColumn
-                                    topType={"fill"}
-                                    topText={"네"}
-                                    onTop={handleLogout}
-                                    bottomType={"border"}
-                                    bottomText={"아니요"}
-                                    onBottom={() => setLogoutOpen(false)}
-                                />
-                            </>
-                        }
-                    />
+                            renderButtons={
+                                <>
+                                    <TwinColumn
+                                        topType={"fill"}
+                                        topText={"네"}
+                                        onTop={handleLogout}
+                                        bottomType={"border"}
+                                        bottomText={"아니요"}
+                                        onBottom={() => setLogoutOpen(false)}
+                                    />
+                                </>
+                            }
+                        />)
+                    }
                 </div>
 
             </div>
