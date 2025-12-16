@@ -48,12 +48,6 @@ import EventMarketingAI from "./EventMarketing/EventMarketingAI";
 import EventMarketingAILoading from "./EventMarketing/components/EventMarketingAILoading";
 import EventMarketingGallery from "./EventMarketing/components/EventMarketingGallery";
 
-import KatalkMarketing from "./KatalkMarketing/KatalkMarketing";
-import KatalkMarketingLoading from "./KatalkMarketing/components/KatalkMarketingCameraLoading";
-import KatalkMarketingGallery from "./KatalkMarketing/components/KatalkMarketingGallery/KatalkMarketingGallery";
-import KatalkMarketingCamera from "./KatalkMarketing/components/KatalkMarketingCamera";
-import KatalkMarketingCameraLoading from "./KatalkMarketing/components/KatalkMarketingCameraLoading";
-
 import MyPage from "./MyPage/MyPage";
 import MyRecord from "./MyPage/components/MyRecord";
 import MyTicket from "./MyPage/components/MyTicket";
@@ -177,12 +171,6 @@ const AdsModalPage = ({ type }) => {
     eventAI: <EventMarketingAI />,
     eventAILoading: <EventMarketingAILoading />,
     eventGallery: <EventMarketingGallery />,
-
-    katalk: <KatalkMarketing />,
-    katalkLoading: <KatalkMarketingLoading />,
-    katalkGallery: <KatalkMarketingGallery />,
-    katalkCamera: <KatalkMarketingCamera />,
-    katalkCameraLoading: <KatalkMarketingCameraLoading />,
 
     mypage: <MyPage />,
     myrecord: <MyRecord />,
