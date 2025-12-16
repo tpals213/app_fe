@@ -189,11 +189,9 @@ const MarketingRegen = () => {
   };
 
   const popupSubtitle = (
-    <div className="space-y-1 text-b2">
-      <p className="text-text-danger text-b2">
-        * 이미지를 재생성할 경우 토큰이 차감됩니다.
-      </p>
-    </div>
+    <span  className="text-text-danger text-b2">
+      * 이미지를 재생성할 경우 토큰이 차감됩니다.
+    </span >
   );
 
 
