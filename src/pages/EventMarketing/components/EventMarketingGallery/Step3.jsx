@@ -165,7 +165,7 @@ export default function Step3({
             chip="d"
             label="AI 자동 선택"
             // status="default"
-            status={isAiApplied ? "selected" : "default"}
+            status={"selected"}
             onClick={() => {
               if (isAiApplied) {
                 showToast("이미 선택되어 있습니다", {

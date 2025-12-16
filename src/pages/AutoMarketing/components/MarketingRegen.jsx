@@ -20,6 +20,7 @@ import Popup from "../../../assets/components/PopupGroup";
 import { TwinColumn } from "../../../assets/components/ButtonGroup";
 import checkOn from "../../../assets/icons/Select/check_checked.svg"
 import checkOff from "../../../assets/icons/Select/check_unchecked.svg"
+import { useToast } from "../../../hooks/useToast";
 
 // ───────── 코드 ↔ 라벨 매핑 ─────────
 const THEME_OPTIONS = ["매장 홍보", "상품 소개", "이벤트", "감사 인사"];
@@ -126,6 +127,7 @@ const MarketingRegen = () => {
   const location = useLocation();
   const rawState = location.state || {};
   const data = rawState.data || rawState;
+  const { showToast } = useToast();
 
 
   // 팝업창
@@ -400,7 +402,7 @@ const MarketingRegen = () => {
   const aiChannelSheetVal = mapAiChannelCodeToSheetValue(aiChannelRaw);
   const aiChannelObj = fromSheetChannelValue(aiChannelSheetVal);
 
-  const isAiSelected =
+  const isAIApplied =
     (age && age === aiAgeLabel) ||
     (channel &&
       channel === aiChannelObj.channel &&
@@ -408,7 +410,6 @@ const MarketingRegen = () => {
     (style && String(style) === String(aiStyleRaw || "")) ||
     (theme && theme === aiTitleLabelSafe);
 
-  const chipStatus = isAiSelected ? "selected" : "default";
 
   // 버튼 활성 조건
   const isChannelValid =
@@ -501,8 +502,17 @@ const MarketingRegen = () => {
           <Chip
             chip="d"
             label="AI 자동 선택"
-            status={chipStatus}
-            onClick={handleAIAutoSelect}
+            status={"selected"}
+            onClick={() => {
+              if (isAIApplied) {
+                showToast("이미 선택되어 있습니다", {
+                  placement: "bottom",
+                  bottomOffset: "88px",
+                });
+              } else {
+                handleAIAutoSelect();
+              }
+            }}
           />
         </div>
 
