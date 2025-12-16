@@ -28,7 +28,6 @@ const AdsHome = ({ appData, tokenAll }) => {
         if (popupImage) return; // 팝업 떠있을 때는 방해하지 않게
 
         const a = localStorage.getItem("pending_home_action");
-        alert("홈", a)
         if (a !== "onCreate") return;
 
         autoCreateOnceRef.current = true;
