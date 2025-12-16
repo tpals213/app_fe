@@ -374,17 +374,22 @@ const MyPage = ({ data }) => {
         { label: "세부 업종", value: registerTag || "없음" },
     ];
 
+    useEffect(() => {
+        const onClick = (e) => alert("CLICK: " + (e.target?.tagName || "unknown"));
+        document.addEventListener("click", onClick, true);
+        return () => document.removeEventListener("click", onClick, true);
+    }, []);
+
     return (
-        <div className="h-dvh flex flex-col">
+        <div className="w-full">
             <div
-                ref={headerRef}
-                className="fixed top-0 left-0 right-0 z-10"
+                className="sticky top-0 z-50 bg-bg-white"
             >
                 <HeaderIconL
                     title="마이페이지"
                 />
             </div>
-            <div className="bg-bg-white p-[16px]" style={{ paddingTop: headerSpace, paddingBottom: "61px" }}>
+            <div className="bg-bg-white p-[16px]" style={{ paddingBottom: "61px" }}>
                 {/* 매장 정보 */}
                 <div className="border-b border-border-subtle pb-[16px]">
                     <div className="flex justify-between pt-[16px]">
