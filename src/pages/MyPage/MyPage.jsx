@@ -378,7 +378,7 @@ const MyPage = ({ data }) => {
         <div className="h-dvh flex flex-col overflow-hidden">
             <div
                 ref={headerRef}
-                className="fixed top-0 left-0 right-0 z-10"
+                className="fixed top-0 left-0 right-0 z-10 h-[64px] pointer-events-none"
             >
                 <HeaderIconL
                     title="마이페이지"
@@ -386,7 +386,11 @@ const MyPage = ({ data }) => {
             </div>
             <div
                 className="flex-1 min-h-0 overflow-y-auto bg-bg-white p-[16px]"
-                style={{ paddingTop: headerSpace, paddingBottom: "61px" }}
+                style={{
+                    paddingTop: headerSpace,
+                    paddingBottom: "61px",
+                    WebkitOverflowScrolling: "touch",
+                }}
             >
                 {/* 매장 정보 */}
                 <div className="border-b border-border-subtle pb-[16px]">
