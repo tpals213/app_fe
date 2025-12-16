@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useNavigate, useLocation } from "react-router-dom";  // 페이지 이동을 위해 useNavigate 사용
 import FaqList from "./components/FaqList";
-import { FiArrowLeft } from 'react-icons/fi';
 import SupportTabs from "../MyPage/components/SupportTabs";
 import left from "../../assets/icons/Arrow/left.svg"
 import { useFixedLayout } from "../../hooks/useFixedLayout";

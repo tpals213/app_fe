@@ -12,7 +12,7 @@ import arrowleft from "../../../assets/icons/Arrow/left.svg";
 import { Chip } from "../../../assets/components/Chip";
 
 import AgeSelectSheet from "../../Ads/components/BottomSheet/AgeSelectSheet";
-import ChannelOptionSheetWithImage from "../../Ads/components/BottomSheet/ChannelSelectSheet";
+import ChannelSelectSheet from "../../Ads/components/BottomSheet/ChannelSelectSheet";
 import EventTitleSheet from "../../Ads/components/BottomSheet/EventTitleSheet";
 import AIStyleOptionSheet from "../../Ads/components/BottomSheet/AIStyleOptionSheet";
 import useImageListStore from "../../../stores/imageList";
@@ -437,7 +437,7 @@ export default function EventAI2({
         }}
       />
 
-      <ChannelOptionSheetWithImage
+      <ChannelSelectSheet
         isOpen={activeSheet === "channel"}
         onClose={closeSheet}
         value={toSheetChannelValue(channel, subChannel)}
