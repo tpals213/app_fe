@@ -12,6 +12,7 @@ import home from "../../assets/icons/TabBar/home_active.svg";
 import chevronUp from "../../assets/icons/Chevron/up_black.svg"
 import chevronDown from "../../assets/icons/Chevron/down_black.svg"
 import { Bottom } from "../../assets/components/BottomSheetGroup";
+import { useToast } from "../../hooks/useToast";
 
 const API = process.env.REACT_APP_UPLOAD_BASE_URL;
 
@@ -42,11 +43,12 @@ export default function AdsInquiryHistory() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const { name, phone, from } = location.state || {};
+  const { name, phone, from, __toast } = location.state || {};
 
   // console.log(name, phone, from)
 
   const { bottomSpace } = useFixedLayout();
+  const { showToast } = useToast();
 
   const [period, setPeriod] = useState(PERIOD_OPTIONS[0]);
   const [type, setType] = useState(TYPE_OPTIONS[0]);
@@ -54,6 +56,17 @@ export default function AdsInquiryHistory() {
   const [items, setItems] = useState([]);
   const [openId, setOpenId] = useState(null);
   const [loading, setLoading] = useState(false);  
+
+  // 토스트
+  useEffect(() => {
+    if (__toast?.key !== "inquiry_registered") return;
+
+    showToast(__toast.msg || "등록되었습니다", {
+      placement: "bottom",
+      bottomOffset: "8px",
+    });
+    navigate(".", { replace: true, state: { ...location.state, __toast: null } });
+  }, [__toast, navigate, showToast, location.state]);
 
   // 문의 리스트 불러오기 (기간/종류 변경 시)
   useEffect(() => {

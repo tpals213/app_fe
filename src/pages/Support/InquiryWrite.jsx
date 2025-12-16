@@ -1,5 +1,5 @@
 // src/pages/AdsSupport/AdsInquiryWrite.jsx
-import React, { useRef, useEffect, useState, useMemo } from "react";
+import React, { useRef, useState, useMemo } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
 import SupportTabs from "../MyPage/components/SupportTabs";
@@ -244,8 +244,8 @@ export default function AdsInquiryWrite() {
       });
 
       if (res.status >= 200 && res.status < 300) {
-        alert("문의가 접수되었습니다. 빠른 시일 내에 답변드리겠습니다.");
-        navigate("/ads/inquiry/history", { state: { name, phone, from } });
+        // alert("문의가 접수되었습니다. 빠른 시일 내에 답변드리겠습니다.");
+        navigate("/ads/inquiry/history", { state: { name, phone, from, __toast: { key: "inquiry_registered", msg: "등록되었습니다" }, } });
       } else {
         const msg =
           res.data?.detail ||
