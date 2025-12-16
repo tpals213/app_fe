@@ -172,7 +172,7 @@ export function SelectBoxB({
         onClick={handleClick}
         disabled={disabled}
         className={
-          "w-full h-[48px] text-left p-[12px] pl-[16px] rounded-[16px] bg-surface-light-white border-border-default border-[1px] flex items-center justify-between " +
+          "w-full h-[48px] text-left p-[12px] pl-[16px] rounded-[12px] bg-surface-light-white border-border-default border-[1px] flex items-center justify-between " +
           (disabled ? "opacity-40 cursor-not-allowed " : "")
         }
       >
@@ -192,7 +192,7 @@ export function SelectBoxB({
         <div
           className="
             mt-[8px]
-            rounded-[16px]
+            rounded-[12px]
             border-border-default border-[1px]
             bg-surface-light-white
           "

@@ -41,7 +41,7 @@ export default function AdsInquiryWrite() {
   const isAndroidRN = isAndroid && isRN;
   const isIOSRN = isRN && !isAndroidRN;
 
-  const { headerRef, headerSpace } = useFixedLayout();
+  const { headerRef, headerSpace, footerRef, bottomSpace } = useFixedLayout();
 
   // 기본값은 로그인 정보/스토어 정보에서 가져오면 더 좋음
   const initialInquiryType =
@@ -288,10 +288,12 @@ export default function AdsInquiryWrite() {
       </div>
 
       {/* 상단 탭 (자주묻는질문 / 1:1문의 / 고객센터) */}
-      <div className="px-[16px]" style={{ paddingTop: headerSpace }}>
+      <div
+        className="px-[16px]"
+        style={{ paddingTop: headerSpace, paddingBottom: bottomSpace }}>
 
         {/* 스크롤 영역 */}
-        <div className="flex-1 overflow-y-auto pb-[120px]">
+        <div className="flex-1 overflow-y-auto pb-[16px]">
           <div className="flex items-center justify-between pt-[16px] pb-[24px]">
             <h2 className="text-t2 text-text-subtle">1:1 문의</h2>
             <button
@@ -502,8 +504,14 @@ export default function AdsInquiryWrite() {
         )}
 
         {/* 하단 고정 버튼 */}
-        <div className="fixed left-0 right-0 bottom-0">
-          <SingleButton onClick={handleSubmit} disabled={submitting || !isFormComplete} type={isFormComplete ? "fill" : "gray"}>
+        <div
+          className="fixed left-0 right-0 bottom-0"
+          ref={footerRef}>
+          <SingleButton
+            onClick={handleSubmit}
+            disabled={submitting || !isFormComplete}
+            type={isFormComplete ? "fill" : "gray"}
+          >
             등록하기
           </SingleButton>
         </div>
