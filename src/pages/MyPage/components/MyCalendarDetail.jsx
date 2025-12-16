@@ -485,7 +485,7 @@ const MyCalendarDetail = () => {
             rightText="다시 생성하기"
             onRight={() => {
               if (skipRegenPopup) handleRegenerate();
-              else handleRegenClick();
+              else setPopupOpen(true);
             }}              
             rightRightIcon={retry}
           />
