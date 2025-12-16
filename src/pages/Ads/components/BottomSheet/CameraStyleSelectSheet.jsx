@@ -147,9 +147,9 @@ export default function CameraStyleOptionSheet({
     if (selectedStyle === "원본 사용") {
       const isActive = selectedStyle === "원본 사용";
       return (
-        <div className="relative h-[460px] flex items-center justify-center">
+        <div className="relative h-[460px] flex items-center justify-center bg-surface-light-subtle rounded-[16px]">
           {/* 상단 중앙 칩 */}
-          <div className="absolute top-3 left-1/2 -translate-x-1/2 z-10">
+          <div className="absolute top-[16px] left-1/2 -translate-x-1/2 z-10">
             <Chip chip="e" label="원본 예시" />
           </div>
 
@@ -181,22 +181,18 @@ export default function CameraStyleOptionSheet({
 
     if (selectedStyle === "배경 AI 변경") {
       return (
-        <div className="grid grid-cols-2 gap-x-3 gap-y-6">
+        <div className="grid grid-cols-2 gap-[8px]">
           {bgOptions.map((option) => {
             const isSelected = bgAiOption === option.key;
+
             return (
-              <div
-                key={option.key}
-                className="relative flex flex-col items-center w-full"
-              >
+              <div key={option.key} className="relative flex flex-col items-center w-full">
                 <button
                   type="button"
                   onClick={() => handleBgOptionClick(option.key)}
                   className={
-                    "w-full aspect-square rounded-[12px] overflow-hidden border-[2px] " +
-                    (isSelected
-                      ? "border-border-primary"
-                      : "border-transparent")
+                    "relative w-full aspect-square rounded-[12px] overflow-hidden border-[2px] " +
+                    (isSelected ? "border-border-primary" : "border-transparent")
                   }
                 >
                   <img
@@ -204,10 +200,12 @@ export default function CameraStyleOptionSheet({
                     alt={option.label}
                     className="w-full h-full object-cover"
                   />
+
+                  {/* 선택된 게 있고, 이 카드는 선택 안 됐으면 흰 레이어 */}
+                  {bgAiOption && !isSelected && (
+                    <div className="absolute inset-0 bg-surface-white-dimmed_80 pointer-events-none" />
+                  )}
                 </button>
-                <span className="mt-2 text-[13px] text-gray-800">
-                  {option.label}
-                </span>
               </div>
             );
           })}
@@ -217,22 +215,18 @@ export default function CameraStyleOptionSheet({
 
     if (selectedStyle === "이미지 필터") {
       return (
-        <div className="grid grid-cols-2 gap-x-3 gap-y-6">
+        <div className="grid grid-cols-2 gap-[8px]">
           {fiOptions.map((option) => {
             const isSelected = filterOption === option.key;
+
             return (
-              <div
-                key={option.key}
-                className="relative flex flex-col items-center w-full"
-              >
+              <div key={option.key} className="relative flex flex-col items-center w-full">
                 <button
                   type="button"
                   onClick={() => handleFilterClick(option.key)}
                   className={
-                    "w-full aspect-square rounded-[12px] overflow-hidden border-[2px] " +
-                    (isSelected
-                      ? "border-border-primary"
-                      : "border-transparent")
+                    "relative w-full aspect-square rounded-[12px] overflow-hidden border-[2px] " +
+                    (isSelected ? "border-border-primary" : "border-transparent")
                   }
                 >
                   <img
@@ -240,16 +234,19 @@ export default function CameraStyleOptionSheet({
                     alt={option.label}
                     className="w-full h-full object-cover"
                   />
+
+                  {/* 선택된 게 있고, 이 카드는 선택 안 됐으면 흰 레이어 */}
+                  {filterOption !== null && !isSelected && (
+                    <div className="absolute inset-0 bg-surface-white-dimmed_80 pointer-events-none" />
+                  )}
                 </button>
-                <span className="mt-2 text-[13px] text-gray-800">
-                  {option.label}
-                </span>
               </div>
             );
           })}
         </div>
       );
     }
+
 
     return null;
   };

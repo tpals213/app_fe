@@ -3,8 +3,10 @@ import { DayPicker } from "react-day-picker";
 import { ko } from "date-fns/locale";
 
 import SectionTitle from "../../../../assets/components/TitleGroup";
-import add from "../../../../assets/icons/add.svg";
-import remove from "../../../../assets/icons/remove.svg";
+import add from "../../../../assets/icons/System/add.svg";
+import remove from "../../../../assets/icons/System/remove.svg";
+import add_dis from "../../../../assets/icons/System/add_disabled.svg";
+import remove_dis from "../../../../assets/icons/System/remove_disabled.svg";
 import down from "../../../../assets/icons/Arrow/down_tri.svg"
 import { SimpleButton, SplitRowQuarter } from "../../../../assets/components/ButtonGroup";
 import { BottomWithButton } from "../../../../assets/components/BottomSheetGroup";
@@ -921,7 +923,7 @@ const Reserve2 = ({
                                         setRepeatCount((c) => (c > 1 ? c - 1 : 1));
                                       }}
                                     >
-                                      <img src={remove} alt="remove" />
+                                      <img src={!canDecrement ? remove_dis : remove} alt="remove" />
                                     </button>
 
                                     <span className="w-[16px] text-center text-t4 text-text-primary">
@@ -943,7 +945,7 @@ const Reserve2 = ({
                                         setRepeatCount((c) => (c < 7 ? c + 1 : c));
                                       }}
                                     >
-                                      <img src={add} alt="add" />
+                                      <img src={!canIncrement ? add_dis : add} alt="add" />
                                     </button>
                                   </>
                                 );

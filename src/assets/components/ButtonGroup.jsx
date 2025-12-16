@@ -2,7 +2,7 @@ import React, { forwardRef, isValidElement } from "react";
 import "../../styles/colorSystem.css"
 import { useCopy } from "../../hooks/useCopy";
 import { useToast } from "../../hooks/useToast";
-import copyIcon from "../icons/copyIcon.svg"
+import copyIcon from "../icons/System/copy.svg"
 import { postToApp } from "../../bridges/appBridge";
 
 /* ----------------------------- 내부 유틸 ----------------------------- */
