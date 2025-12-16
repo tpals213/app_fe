@@ -13,7 +13,7 @@ import google from "../../assets/image/login/google_icon.svg";
 import apple from "../../assets/image/login/apple_icon.svg";
 import coin from "../../assets/icons/Token/Coin.svg"
 import { HeaderIconL } from "../../assets/components/HeaderGroup";
-import { useFixedLayout } from "../../hooks/useFixedLayout";
+// import { useFixedLayout } from "../../hooks/useFixedLayout";
 
 const MyPage = ({ data }) => {
     const navigate = useNavigate();
@@ -23,7 +23,6 @@ const MyPage = ({ data }) => {
     const userId = localStorage.getItem("user_id")
     const login_provider = localStorage.getItem("login_provider")
 
-    const { headerRef, headerSpace } = useFixedLayout();
 
     const tab = "mypage"
     const from = "direct"
