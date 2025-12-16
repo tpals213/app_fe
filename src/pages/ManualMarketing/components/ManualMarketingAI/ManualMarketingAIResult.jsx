@@ -313,6 +313,7 @@ const ManualMarketingAIResult = () => {
                         adTextTheme ??
                         themeLabelMap[String(selectedTitle)] ??
                         null,
+                    copyright: copyright ?? "",
                 },
             },
         });

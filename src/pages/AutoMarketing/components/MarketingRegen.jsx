@@ -1,6 +1,6 @@
 // src/pages/AutoMarketing/components/MarketingRegen.jsx
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
 import { SingleButton } from "../../../assets/components/ButtonGroup";
@@ -214,7 +214,28 @@ const MarketingRegen = () => {
     custom_menu,
     ad_text,
     ad_text_override,
+    copyright,
   } = data || {};
+  
+  const extractContentOnly = (copyright = "") => {
+    if (!copyright) return "";
+
+    const idx = copyright.indexOf("내용");
+    if (idx === -1) return copyright.trim();
+
+    return copyright
+      .slice(idx)
+      .replace(/^내용\s*:\s*/i, "")
+      .trim();
+  };
+
+  // 즉시 생성에서 넘어온 텍스트
+  const incomingText = useMemo(() => {
+    if (copyright) {
+      return extractContentOnly(copyright);
+    }
+    return (ad_text_override ?? ad_text ?? data?.customText ?? "").trim();
+  }, [copyright, ad_text_override, ad_text, data?.customText]);
 
   // 🔹 AI 추천값 (로컬스토리지 기준)
   const readLS = (key) => {
@@ -265,9 +286,9 @@ const MarketingRegen = () => {
   const [subChannel, setSubChannel] = useState(initChannelObj.subChannel || "");
 
   // 주제(테마) + 상세 텍스트
-  const initialThemeLabel = TITLE_LABEL_MAP[String(initTitle)] || "";
+  const initialThemeLabel = (data?.ad_text_theme ?? TITLE_LABEL_MAP[String(initTitle)]) || "";
   const [theme, setTheme] = useState(initialThemeLabel);
-  const [customText, setCustomText] = useState(ad_text_override ?? ad_text ?? data?.customText ?? "");
+  const [customText, setCustomText] = useState(copyright ?? ad_text_override ?? ad_text ?? data?.customText ?? "");
 
   // 스타일(코드), 프롬프트, 썸네일
   const [style, setStyle] = useState(initStyle || "");
@@ -278,6 +299,28 @@ const MarketingRegen = () => {
   const [activeSheet, setActiveSheet] = useState(null);
   // const openSheet = (key) => setActiveSheet(key);
   const closeSheet = () => setActiveSheet(null);
+
+  // 즉시 생성에서 들어온 값을 customText에 반영
+  const userEditedRef = useRef(false); // 사용자가 수정했는지 여부(자동 덮어쓰기 방지)
+
+  useEffect(() => {
+    if (!incomingText) return;
+
+    // 사용자가 아직 편집 안 했을 때만 자동 반영
+    if (!userEditedRef.current) {
+      setCustomText(incomingText);
+    }
+  }, [incomingText]);
+
+  const incomingTheme = useMemo(() => {
+    return (data?.ad_text_theme ?? TITLE_LABEL_MAP[String(initTitle)] ?? "").trim();
+  }, [data?.ad_text_theme, initTitle]);
+
+  useEffect(() => {
+    if (!incomingTheme) return;
+    // theme이 비어있을 때만 채우기(사용자 선택 덮어쓰기 방지)
+    setTheme((prev) => (prev ? prev : incomingTheme));
+  }, [incomingTheme]);
 
   // data 형태로도 넘겨야 하는 부분 (TitleSelectSheet, AIStyleOptionSheet용)
   const mergedData = {
@@ -375,6 +418,7 @@ const MarketingRegen = () => {
   const canGoNext = !!(age && isChannelValid && style);
 
   const handleReset = () => {
+    userEditedRef.current = false;
     setAge("");
     setChannel("");
     setSubChannel("");
@@ -552,6 +596,7 @@ const MarketingRegen = () => {
         exData={mergedData}
         updateData={updateData}
         onConfirm={({ theme: nextTheme, customText: nextText }) => {
+          userEditedRef.current = true;
           setTheme(nextTheme);
           setCustomText(nextText || "");
           closeSheet();

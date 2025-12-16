@@ -271,11 +271,6 @@ export default function AdsInquiryWrite() {
     }
   };
 
-  React.useEffect(() => {
-    if (name) localStorage.setItem("inq_name", name);
-    if (phone) localStorage.setItem("inq_phone", phone);
-  }, [name, phone]);
-
   const goMyInquiry = () => {
     navigate("/ads/inquiry/history", { state: { name, phone } });
   }
