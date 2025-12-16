@@ -214,6 +214,7 @@ const AdsMain = () => {
 
         let cmd = {};
         try { cmd = JSON.parse(raw) || {}; } catch { }
+        alert(cmd.route)
 
         // ✅ 홈의 onCreate를 타야 하는 케이스
         if (cmd.action === "HOME_ONCREATE" || cmd.route === "/manual/marketing/ai") {
