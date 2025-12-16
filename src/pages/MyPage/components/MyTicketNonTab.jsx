@@ -46,6 +46,10 @@ const MyTicketNonTab = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const origin = location.state?.origin || "home";
+  const returnTo = location.state?.returnTo;
+  const returnState = location.state?.returnState;
+  const record = location.state?.record;
+  const manualData = location.state?.manualData;
   const storeBusinessNumber = location.state?.storeBusinessNumber
     || localStorage.getItem("store_business_number");
 
@@ -206,9 +210,13 @@ const MyTicketNonTab = () => {
           // 성공 시 purchased 페이지로 이동 유지
           navigate("/myticket/purchased", {
             state: {
-              token: base.token_amount,
+              token_amount: base.token_amount,
               origin,
               storeBusinessNumber,
+              record,
+              manualData,
+              returnTo,
+              returnState,
             },
           });
         } else {
@@ -228,7 +236,7 @@ const MyTicketNonTab = () => {
     });
 
     return () => off?.();
-  }, [navigate, origin, storeBusinessNumber]);
+  }, [navigate, origin, storeBusinessNumber, record, manualData, returnTo, returnState]);
 
 
 
@@ -293,6 +301,16 @@ const MyTicketNonTab = () => {
   };
 
   const navMyPage = () => {
+    if (returnTo) {
+      navigate(returnTo, { state: returnState, replace: true });
+      return;
+    }    
+
+    // myCalendarDetail에서 들어온 경우 → 다시 생성하기로 복귀
+    if (origin === "myCalendarDetail") {
+      navigate("/mycalendar/detail", { state: { ...location.state } });
+      return;
+    }
 
     // myCalendar에서 들어온 경우 → 캘린더로 복귀
     if (origin === "myCalendar") {

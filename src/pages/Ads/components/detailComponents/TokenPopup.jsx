@@ -4,14 +4,14 @@ import { useNavigate } from "react-router-dom";
 import Popup from "../../../../assets/components/PopupGroup";
 import { TwinColumn } from "../../../../assets/components/ButtonGroup";
 
-export default function TokenPopup({ isOpen, onClose, origin = "home" }) {
+export default function TokenPopup({ isOpen, onClose, origin = "home", returnTo, returnState }) {
   const navigate = useNavigate();
 
   if (!isOpen) return null;
 
   const handleGoBuy = () => {
     navigate("/myticket/non/tab", {
-      state: { origin },
+      state: { origin, returnTo, returnState },
     });
   };
 

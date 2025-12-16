@@ -9,12 +9,16 @@ import Feed from "../../../assets/icons/Channel/feed_mini.svg";
 import Story from "../../../assets/icons/Channel/story_mini.svg";
 import Band from "../../../assets/image/sns/band_mini.png";
 import useTextExtraction from "../../../hooks/useTextExtraction";
-import { SplitRowHalf, FillButton } from "../../../assets/components/ButtonGroup";
+import { SplitRowHalf, FillButton, TwinColumn } from "../../../assets/components/ButtonGroup";
 import { useFixedLayout } from "../../../hooks/useFixedLayout";
 import retry from "../../../assets/icons/System/repeat_inversed.svg";
 import { addAppMessageListener, postToApp } from "../../../bridges/appBridge";
 import platformFromChannel from "../../../hooks/getPlatform";
 import useFormattedDateOnce from "../../../hooks/useFormattedDate";
+import Popup from "../../../assets/components/PopupGroup";
+import TokenPopup from "../../Ads/components/detailComponents/TokenPopup";
+import checkOn from "../../../assets/icons/Select/check_checked.svg";
+import checkOff from "../../../assets/icons/Select/check_unchecked.svg";
 
 const channelMap = {
   1: "카카오톡",
@@ -70,6 +74,28 @@ const MyCalendarDetail = () => {
   const { fullDate, onlyDate, onlyTime } = useFormattedDateOnce();
   const [, setSharePending] = useState(false);
   const [, setIsLoading] = useState(false);
+  const [showTokenModal, setShowTokenModal] = useState(false);
+  const tokenAll = Number(location.state?.tokenAll ?? 0);
+
+  // 팝업창
+  const [popupOpen, setPopupOpen] = useState(false);
+  const onOut = () => {
+    setPopupOpen(false);
+  }
+  const [noPopup, setNoPopup] = useState(false); // 기본: 체크 ON
+  const NoPopup = () => {
+    setNoPopup((prev) => !prev);
+  };
+
+  const [skipRegenPopup, setSkipRegenPopup] = useState(() => {
+    try {
+      const v = localStorage.getItem("re_popup");
+      // 서버에서 bool → localStorage 저장 시 "true" / "false" 문자열이라고 가정
+      return v === "true";
+    } catch {
+      return false;
+    }
+  });  
 
   // rec 없어도 안전하게 텍스트 준비
   const rawCopyright = rec?.copyright ?? "";
@@ -256,6 +282,11 @@ const MyCalendarDetail = () => {
   };
 
   const handleRegenerate = () => {
+    if (tokenAll <= 0) {
+      setShowTokenModal(true);
+      return;
+    }
+
     if (!rec) {
       alert("다시 생성에 필요한 데이터가 없습니다.");
       return;
@@ -307,10 +338,31 @@ const MyCalendarDetail = () => {
       type: rec.type || "manual",
     };
 
-    console.log("myCalendarDatail에서의 manualData", manualData)
+    // console.log("myCalendarDatail에서의 manualData", manualData)
     navigate("/manual/marketing/ai/loading", {
       state: manualData,
     });
+  };
+
+  const handleRegenClick = async () => {
+    const userId = localStorage.getItem("user_id");
+
+    // ✅ 다시 보지 않기 체크 시: 서버 + localStorage 저장
+    if (noPopup && !skipRegenPopup && userId) {
+      try {
+        await axios.post(`${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/re_popup`,
+          { user_id: userId, re_popup: true }
+        );
+      } catch (err) {
+        console.log("re_popup save error", err);
+      }
+
+      localStorage.setItem("re_popup", "true");
+      setSkipRegenPopup(true);
+    }
+
+    setPopupOpen(false);
+    handleRegenerate(); // ✅ 실제 재생성 진행
   };
 
   return (
@@ -421,7 +473,10 @@ const MyCalendarDetail = () => {
             leftType="border"
             onLeft={onUpload}
             rightText="다시 생성하기"
-            onRight={handleRegenerate}
+            onRight={() => {
+              if (skipRegenPopup) handleRegenerate();
+              else handleRegenClick();
+            }}              
             rightRightIcon={retry}
           />
         ) : (
@@ -432,6 +487,55 @@ const MyCalendarDetail = () => {
           </FillButton>
         )}
       </div>
+
+      <Popup
+        isOpen={popupOpen}
+        onClose={onOut}
+        title="다시 생성하기"
+        subtitle={
+          <>
+            <span className="text-text-danger">
+              * 이미지를 재생성할 경우 토큰이 차감됩니다.
+            </span>
+          </>
+        }
+
+        renderButtons={
+          <>
+            <button
+              type="button"
+              className="flex items-center p-[24px] pb-[16px]"
+              onClick={NoPopup}
+            >
+              <img
+                src={noPopup ? checkOn : checkOff}
+                alt=""
+                className="pr-[8px]"
+              />
+              <span
+                className={`text-b1 ${noPopup ? "text-text-default" : "text-text-disabled"}`}
+              >
+                다시 보지 않기
+              </span>
+            </button>
+            <TwinColumn
+              topType={"fill"}
+              topText={"다시 생성하기"}
+              onTop={handleRegenClick}
+              bottomType={"empty"}
+              bottomText={"취소"}
+              onBottom={onOut}
+            />
+          </>
+          }
+      />
+      <TokenPopup
+        isOpen={showTokenModal}
+        onClose={() => setShowTokenModal(false)}
+        origin="myCalendarDetail"
+        returnTo="/mycalendar/detail"
+        returnState={{ ...location.state }}
+      />
     </div>
   );
 };

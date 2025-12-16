@@ -17,12 +17,21 @@ const MyTicketPurchased = () => {
   // 이전 페이지에서 넘겨준 값들
   const token = location.state?.token_amount || 10;
   const origin = location.state?.origin || "home";
-  const storeBusinessNumber = location.state.storeBusinessNumber
+  const storeBusinessNumber = location.state?.storeBusinessNumber
 
   const isFromCalendar = origin === "myCalendar";
-  const buttonLabel = isFromCalendar ? "확인" : "홈 화면으로";
+  const isFromCalendarDetail = origin === "myCalendarDetail";
+  const buttonLabel = (isFromCalendar || isFromCalendarDetail) ? "확인" : "홈 화면으로";
 
   const handleButtonClick = () => {
+    if (isFromCalendarDetail) {
+      navigate("/mycalendar/datail", { state: {
+        record: location.state?.record,
+        manualData: location.state?.manualData,
+        storeBusinessNumber: location.state?.storeBusinessNumber,
+        from: "calendarDetail",
+      }});
+    }
     if (isFromCalendar) {
       // 캘린더에서 진입한 경우
       navigate("/mycalendar");
