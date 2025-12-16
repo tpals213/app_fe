@@ -337,7 +337,7 @@ const AdsReserve = () => {
 
             <div
                 className="w-full scrollbar-none"
-                style={{ paddingTop: headerSpace, paddingBottom:"61px" }}
+                style={{ paddingTop: headerSpace, paddingBottom:"68px" }}
             >
                 {/* 상단 안내 */}
                 <div className="p-[16px] text-text-default">
@@ -426,7 +426,7 @@ const AdsReserve = () => {
 
 
                 {/* 탭/정렬 적용된 목록 */}
-                <div className="py-[8px] px-[16px] space-y-[24px]">
+                <div className="py-[8px] px-[16px] pb-[32px] space-y-[24px]">
                     {!hasData ? (
                         // 데이터 없을 때: 가운데 정렬
                         <div className="flex flex-col items-center justify-center py-[24px] gap-[16px]">

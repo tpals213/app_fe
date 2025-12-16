@@ -171,7 +171,12 @@ const MyPage = ({ data }) => {
     }, [userId]);
 
     const handleCalendar = () => {
-        navigate('/mycalendar', { state: { storeBusinessNumber } });  // 캘린더로 이동
+        navigate("/mycalendar", {
+            state: {
+                storeBusinessNumber,
+                tab, from
+            },
+        })// 캘린더로 이동
     };
 
     const handleToNoticeList = () => {
@@ -384,7 +389,7 @@ const MyPage = ({ data }) => {
                     title="마이페이지"
                 />
             </div>
-            <div className="bg-bg-white p-[16px]" style={{ paddingBottom: "61px" }}>
+            <div className="bg-bg-white p-[16px]" style={{ paddingBottom: "68px" }}>
                 {/* 매장 정보 */}
                 <div className="border-b border-border-subtle pb-[16px]">
                     <div className="flex justify-between pt-[16px]">

@@ -66,7 +66,7 @@ const AdsHome = ({ appData, tokenAll }) => {
 
     return (
         <div className="flex h-full "
-            style={{ paddingBottom: "61px" }}
+            style={{ paddingBottom: "68px" }}
         >
             {appData && (
                 <div className="bg-white  w-full overflow-y-auto overflow-x-visible" >
@@ -125,7 +125,7 @@ const AdsHome = ({ appData, tokenAll }) => {
                         </div>
 
                         {/* 최근 7일 업로드 이미지 */}
-                        <div className="w-full pt-[48px] p-[16px]">
+                        <div className="w-full pt-[48px] px-[16px] pb-[32px]">
                             <AdsRecords
                                 onCreateClick={onCreate}
                                 tokenAll={tokenAll}

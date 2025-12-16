@@ -25,7 +25,7 @@ function Toggle({ checked, onChange }) {
         >
             <span
                 className={`
-          w-[24px] h-[24px] rounded-full bg-surface-light-white-absolute shadow-sm transition-transform
+          w-[24px] h-[24px] rounded-full bg-surface-light-white-absolute transition-transform
           ${checked ? "translate-x-[20px]" : "translate-x-0"}
         `}
             />
@@ -205,7 +205,7 @@ const Setting = () => {
                 style={{ paddingTop: (headerSpace ?? 0) + 16 }}
             >
                 {/* 마케팅 정보 수신 설정 */}
-                <div className="flex items-center justify-between p-[16px]">
+                <div className="flex items-center justify-between p-[16px] pb-0">
                     <span className="text-b1 text-text-default">마케팅 정보 수신 설정</span>
                     {marketingOptIn !== null && (
                         <Toggle checked={marketingOptIn} onChange={handleToggleMarketing} />
@@ -236,8 +236,6 @@ const Setting = () => {
                         alt="이동"
                     />
                 </div>
-
-
             </div>
 
             {/* 마케팅 수신 거부 팝업 */}
