@@ -289,6 +289,9 @@ const AIStyleOptionSheet = ({
     if (s === String(selectedStyle)) return;
 
     setSelectedStyle(s);
+    // ✅ 스타일 바꾸면 이전 스타일 이미지 선택 즉시 해제
+    setSelectedImage(null);
+    setDidUserPickImage(false);
     setDidUserChangeStyle(true);
 
     requestAnimationFrame(() => scrollChipIntoView(s));
