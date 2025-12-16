@@ -75,7 +75,17 @@ const MyCalendarDetail = () => {
   const [, setSharePending] = useState(false);
   const [, setIsLoading] = useState(false);
   const [showTokenModal, setShowTokenModal] = useState(false);
-  const tokenAll = Number(location.state?.tokenAll ?? 0);
+  const [tokenAll, setTokenAll] = useState(0);
+
+  useEffect(() => {
+    const fetchToken = async () => {
+      const userId = localStorage.getItem("user_id");
+      const res = await axios.post(`${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/get/user/info`, { userId });
+      setTokenAll(Number(res.data?.ticket_info?.token_amount ?? 0));
+    };
+
+    fetchToken();
+  }, []);
 
   // 팝업창
   const [popupOpen, setPopupOpen] = useState(false);
