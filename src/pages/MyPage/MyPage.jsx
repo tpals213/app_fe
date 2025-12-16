@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 // import { FiChevronRight } from "react-icons/fi";
@@ -373,6 +373,56 @@ const MyPage = ({ data }) => {
         { label: "대표자 이름", value: data.business_name || "" },
         { label: "세부 업종", value: registerTag || "없음" },
     ];
+
+    const alertCoolRef = useRef(0);
+
+    useEffect(() => {
+        const COOLDOWN_MS = 1200;
+
+        const handler = (e) => {
+            const now = Date.now();
+            if (now - alertCoolRef.current < COOLDOWN_MS) return;
+            alertCoolRef.current = now;
+
+            const t = e.touches?.[0];
+            if (!t) return;
+
+            // 화면을 상/중/하로 나눠서, 하단탭 눌렀을 때도 잡히는지 보기
+            const h = window.innerHeight || 1;
+            const zone =
+                t.clientY < h * 0.25 ? "TOP" : t.clientY > h * 0.75 ? "BOTTOM" : "MID";
+
+            const el = document.elementFromPoint(t.clientX, t.clientY);
+
+            const describe = (node) => {
+                if (!node) return "null";
+                const tag = node.tagName || "unknown";
+                const id = node.id ? `#${node.id}` : "";
+                const cls =
+                    typeof node.className === "string" && node.className
+                        ? "." + node.className.trim().split(/\s+/).slice(0, 4).join(".")
+                        : "";
+                return `${tag}${id}${cls}`;
+            };
+
+            const msg =
+                `[${zone}] touchstart\n` +
+                `target: ${describe(e.target)}\n` +
+                `fromPoint: ${describe(el)}\n` +
+                `x=${Math.round(t.clientX)}, y=${Math.round(t.clientY)}`;
+
+            alert(msg);
+        };
+
+        // capture=true 로 “제일 위에서” 먼저 잡음 (overlay가 먹는지 확인용)
+        document.addEventListener("touchstart", handler, true);
+
+        return () => {
+            document.removeEventListener("touchstart", handler, true);
+        };
+    }, []);
+
+
 
     return (
         <div className="h-dvh flex flex-col overflow-hidden">
