@@ -46,6 +46,19 @@ const AdsMain = () => {
     const [isRefreshing, setIsRefreshing] = useState(false);
     const pullStartYRef = useRef(0);
     const pullingRef = useRef(false);
+    const isHomeTab = tab === "home";
+    const y = isHomeTab ? (isRefreshing ? REFRESH_HOLD : pullY) : 0;
+
+    useEffect(() => {
+        if (isHomeTab) return;
+
+        pullingRef.current = false;
+        setIsPulling(false);
+        setPullY(0);
+        // 새로고침 중이었다면(탭 이동 중) 표시도 꺼줌
+        if (isRefreshing) setIsRefreshing(false);
+    }, [isHomeTab]);
+
 
     const PULL_MAX = 110;
     const PULL_THRESHOLD = 70;
@@ -209,7 +222,7 @@ const AdsMain = () => {
             setTab("home");
 
             // 홈이 마운트되면 onCreate 실행하도록 플래그 남김
-            
+
             return;
         }
 
@@ -366,6 +379,8 @@ const AdsMain = () => {
     };
 
     useEffect(() => {
+        if (!isHomeTab) return; // ✅ 홈 탭에서만 동작
+
         const el = scrollContainerRef.current;
         if (!el) return;
 
@@ -447,33 +462,35 @@ const AdsMain = () => {
         >
 
             {/* ✅ Pull-to-refresh Indicator */}
-            <div
-                className="absolute top-0 left-0 right-0 flex justify-center pointer-events-none"
-                style={{ height: isRefreshing ? REFRESH_HOLD : pullY }}
-            >
-                {(pullY > 0 || isRefreshing) && (
-                    <div className="flex items-center gap-[6px] pt-[10px]">
-                        <img
-                            src={/* 이미 import된 retry 아이콘 사용 */ retry}
-                            alt=""
-                            className={`w-[16px] h-[16px] ${isRefreshing ? "animate-spin" : ""}`}
-                        />
-                        <span className="text-c2 text-text-subtle">
-                            {isRefreshing
-                                ? "새로고침 중..."
-                                : pullY >= PULL_THRESHOLD
-                                    ? "놓으면 새로고침"
-                                    : "당겨서 새로고침"}
-                        </span>
-                    </div>
-                )}
-            </div>
+            {isHomeTab && (
+                <div
+                    className="absolute top-0 left-0 right-0 flex justify-center pointer-events-none"
+                    style={{ height: isRefreshing ? REFRESH_HOLD : pullY }}
+                >
+                    {(pullY > 0 || isRefreshing) && (
+                        <div className="flex items-center gap-[6px] pt-[10px]">
+                            <img
+                                src={/* 이미 import된 retry 아이콘 사용 */ retry}
+                                alt=""
+                                className={`w-[16px] h-[16px] ${isRefreshing ? "animate-spin" : ""}`}
+                            />
+                            <span className="text-c2 text-text-subtle">
+                                {isRefreshing
+                                    ? "새로고침 중..."
+                                    : pullY >= PULL_THRESHOLD
+                                        ? "놓으면 새로고침"
+                                        : "당겨서 새로고침"}
+                            </span>
+                        </div>
+                    )}
+                </div>
+            )}
 
 
             <div
                 style={{
-                    transform: `translateY(${isRefreshing ? REFRESH_HOLD : pullY}px)`,
-                    transition: isPulling ? "none" : "transform 200ms ease",
+                    transform: `translateY(${y}px)`,
+                    transition: isHomeTab && isPulling ? "none" : "transform 200ms ease",
                 }}
             >
                 <div className="flex justify-between items-center relative z-100">
