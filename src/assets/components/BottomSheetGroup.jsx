@@ -4,6 +4,7 @@ import React, { useLayoutEffect, useRef, useCallback } from "react";
 import ReactDOM from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useUIState } from "../../bridges/uiStateContext";
+import useKeyboardInset from "../../hooks/useKeyboardInset";
 import { SingleButton, TwinColumn, SplitRowHalf, SplitRowQuarter } from "./ButtonGroup";
 
 const Backdrop = ({ onClick }) => (
@@ -23,6 +24,7 @@ const BaseBottomSheet = ({
   height,
   topOffset = "",
 }) => {
+  useKeyboardInset();
   const { registerBottomSheetCloser } = useUIState();
   const unregisterRef = useRef(null);
 
@@ -38,10 +40,12 @@ const BaseBottomSheet = ({
   }, [isOpen, registerBottomSheetCloser, handleBackClose]);
 
   // height가 없고 topOffset 있을 때만 maxHeight 적용
-  const style =
-    !height && topOffset
+  const style = {
+    bottom: "var(--kb, 0px)",
+    ...(!height && topOffset
       ? { maxHeight: `calc(100vh - ${topOffset})` }
-      : undefined;
+      : {}),
+    };
 
   const sheet = (
     <AnimatePresence>
