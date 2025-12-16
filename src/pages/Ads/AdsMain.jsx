@@ -44,21 +44,6 @@ const AdsMain = () => {
     const [pullY, setPullY] = useState(0);
     const [isPulling, setIsPulling] = useState(false);
     const [isRefreshing, setIsRefreshing] = useState(false);
-    const pullStartYRef = useRef(0);
-    const pullingRef = useRef(false);
-    const isHomeTab = tab === "home";
-    const y = isHomeTab ? (isRefreshing ? REFRESH_HOLD : pullY) : 0;
-
-    useEffect(() => {
-        if (isHomeTab) return;
-
-        pullingRef.current = false;
-        setIsPulling(false);
-        setPullY(0);
-        // 새로고침 중이었다면(탭 이동 중) 표시도 꺼줌
-        if (isRefreshing) setIsRefreshing(false);
-    }, [isHomeTab]);
-
 
     const PULL_MAX = 110;
     const PULL_THRESHOLD = 70;
@@ -378,57 +363,79 @@ const AdsMain = () => {
         }
     };
 
-    useEffect(() => {
-        if (!isHomeTab) return; // ✅ 홈 탭에서만 동작
+    const PULL_ACTIVATE = 12; // iOS 미세 움직임 무시 임계값
+    const startYRef = useRef(0);
+    const pullActiveRef = useRef(false);
+    const pullYRef = useRef(0);
 
+    useEffect(() => {
+        pullYRef.current = pullY;
+    }, [pullY]);
+
+
+    useEffect(() => {
         const el = scrollContainerRef.current;
         if (!el) return;
+
+        const NO_PULL_SEL =
+            'button,a,input,textarea,select,[role="button"],[data-no-pull]';
 
         const onStart = (e) => {
             if (isRefreshing) return;
             if (el.scrollTop !== 0) return;
 
-            pullingRef.current = true;
-            setIsPulling(true);
-            pullStartYRef.current = e.touches[0].clientY;
+            // ✅ 버튼/하단메뉴 같은 “탭 영역”은 pull 후보에서 제외
+            if (e.target?.closest?.(NO_PULL_SEL)) return;
+
+            pullActiveRef.current = false;
+            startYRef.current = e.touches[0].clientY;
         };
 
         const onMove = (e) => {
-            if (!pullingRef.current) return;
+            if (isRefreshing) return;
+            if (el.scrollTop !== 0) return;
 
-            const dy = e.touches[0].clientY - pullStartYRef.current;
-            if (dy <= 0) {
-                setPullY(0);
-                return;
+            const dy = e.touches[0].clientY - startYRef.current;
+            if (dy <= 0) return;
+
+            // ✅ 임계값 넘기 전엔 아무것도 막지 않음(= 클릭 살림)
+            if (!pullActiveRef.current) {
+                if (dy < PULL_ACTIVATE) return;
+                pullActiveRef.current = true;
+                setIsPulling(true);
             }
 
-            // ✅ iOS 바운스 대신 우리가 당김 UI 처리
+            // ✅ pull 활성화된 경우에만 preventDefault (iOS click 살리기 핵심)
             e.preventDefault();
 
-            // 살짝 저항감
-            const next = Math.min(dy * 0.55, PULL_MAX);
+            const next = Math.min((dy - PULL_ACTIVATE) * 0.55, PULL_MAX);
+            pullYRef.current = next;
             setPullY(next);
         };
 
         const onEnd = async () => {
-            if (!pullingRef.current) return;
+            if (!pullActiveRef.current) return;
 
-            pullingRef.current = false;
+            pullActiveRef.current = false;
             setIsPulling(false);
 
-            if (pullY >= PULL_THRESHOLD) {
-                setPullY(REFRESH_HOLD);     // ✅ “표시 유지”
-                await refreshDataOnly();     // ✅ 데이터만 갱신
+            const currentY = pullYRef.current;
+
+            if (currentY >= PULL_THRESHOLD) {
+                setPullY(REFRESH_HOLD);
+                pullYRef.current = REFRESH_HOLD;
+                await refreshDataOnly();
                 return;
             }
 
             setPullY(0);
+            pullYRef.current = 0;
         };
 
         el.addEventListener("touchstart", onStart, { passive: true });
         el.addEventListener("touchmove", onMove, { passive: false });
-        el.addEventListener("touchend", onEnd);
-        el.addEventListener("touchcancel", onEnd);
+        el.addEventListener("touchend", onEnd, { passive: true });
+        el.addEventListener("touchcancel", onEnd, { passive: true });
 
         return () => {
             el.removeEventListener("touchstart", onStart);
@@ -436,7 +443,8 @@ const AdsMain = () => {
             el.removeEventListener("touchend", onEnd);
             el.removeEventListener("touchcancel", onEnd);
         };
-    }, [pullY, isRefreshing, storeBusinessNumber]); // storeBusinessNumber는 안전용
+    }, [isRefreshing, storeBusinessNumber]);
+
 
 
     if (error) {
@@ -451,7 +459,7 @@ const AdsMain = () => {
         <div
             ref={scrollContainerRef}
             onClick={closeMenu}
-            className='relative min-h-0 overflow-y-auto overscroll-contain h-dvh'
+            className="relative min-h-0 overflow-y-auto overscroll-contain h-dvh"
             // 보수적으로 한 번 더 방어
             style={{
                 WebkitTextSizeAdjust: '100%',
@@ -462,48 +470,40 @@ const AdsMain = () => {
         >
 
             {/* ✅ Pull-to-refresh Indicator */}
-            {isHomeTab && (
-                <div
-                    className="absolute top-0 left-0 right-0 flex justify-center pointer-events-none"
-                    style={{ height: isRefreshing ? REFRESH_HOLD : pullY }}
-                >
-                    {(pullY > 0 || isRefreshing) && (
-                        <div className="flex items-center gap-[6px] pt-[10px]">
-                            <img
-                                src={/* 이미 import된 retry 아이콘 사용 */ retry}
-                                alt=""
-                                className={`w-[16px] h-[16px] ${isRefreshing ? "animate-spin" : ""}`}
-                            />
-                            <span className="text-c2 text-text-subtle">
-                                {isRefreshing
-                                    ? "새로고침 중..."
-                                    : pullY >= PULL_THRESHOLD
-                                        ? "놓으면 새로고침"
-                                        : "당겨서 새로고침"}
-                            </span>
-                        </div>
-                    )}
-                </div>
-            )}
-
-
             <div
-                style={{
-                    transform: `translateY(${y}px)`,
-                    transition: isHomeTab && isPulling ? "none" : "transform 200ms ease",
-                }}
+                className="absolute top-0 left-0 right-0 flex justify-center pointer-events-none"
+                style={{ height: isRefreshing ? REFRESH_HOLD : pullY }}
             >
-                <div className="flex justify-between items-center relative z-100">
-                    <AdsHeader data={appData} tab={tab} />
-                </div>
-
-                <div className=''>
-                    {renderPage()}
-                </div>
+                {(pullY > 0 || isRefreshing) && (
+                    <div className="flex items-center gap-[6px] pt-[10px]">
+                        <img
+                            src={/* 이미 import된 retry 아이콘 사용 */ retry}
+                            alt=""
+                            className={`w-[16px] h-[16px] ${isRefreshing ? "animate-spin" : ""}`}
+                        />
+                        <span className="text-c2 text-text-subtle">
+                            {isRefreshing
+                                ? "새로고침 중..."
+                                : pullY >= PULL_THRESHOLD
+                                    ? "놓으면 새로고침"
+                                    : "당겨서 새로고침"}
+                        </span>
+                    </div>
+                )}
             </div>
 
 
-            <div className="fixed bottom-0 left-0 w-full z-50">
+            <div style={{
+                transform: `translateY(${isRefreshing ? REFRESH_HOLD : pullY}px)`,
+                transition: isPulling ? "none" : "transform 200ms ease"
+            }}>
+                <div data-no-pull>
+                    <AdsHeader data={appData} tab={tab} />
+                </div>
+                <div>{renderPage()}</div>
+            </div>
+
+            <div className="fixed bottom-0 left-0 w-full z-50" data-no-pull>
                 <div
                     className="
                     bg-surface-light-white rounded-t-[30px] overflow-hidden
