@@ -45,7 +45,7 @@ const Faq = () => {
     
 
     return (
-        <div className="mx-auto px-[16px]">
+        <div className="mx-auto ">
             {/* <div className="flex text-2xl">
                 {type === "admin" ? (
                     <button
@@ -81,7 +81,7 @@ const Faq = () => {
 
                 {/* 글쓰기 버튼 */}
                 {type === "admin" && (
-                    <div className="py-4">
+                    <div className="p-4">
                         <button
                             onClick={handleCreateFaq}
                             className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"

@@ -85,8 +85,8 @@ const FaqList = ({ faqList, setFaqList, type, storeBusinessNumber }) => {
         <div className="flex flex-col h-dvh bg-surface-default">
             {/* 카테고리 필터 버튼 */}
             <div className="flex flex-col items-center gap-[8px]">
-                <div className="py-[24px] relative w-full">
-                    <div className={"flex flex-wrap justify-start gap-2 pr-[40px] "+
+                <div className="px-[16px] pt-[24px] pb-[16px] relative w-full">
+                    <div className={"flex flex-wrap justify-start gap-[12px] pr-[40px] "+
                         (isCategoryOpen ? "max-h-[120px] overflow-y-auto" : "max-h-[32px] overflow-hidden")}>
                         {categories.map((cat) => (
                             <Chip
@@ -116,13 +116,13 @@ const FaqList = ({ faqList, setFaqList, type, storeBusinessNumber }) => {
                     )}
                 </div>
 
-                <div className="mb-[12px] w-full h-[18px] bg-surface-light-subtle"></div>
+                <div className="mb-[12px] w-full h-[16px] bg-surface-light-subtle"></div>
             </div>
 
             {/* <div className="h-[18px] bg-surface-light-subtle"></div> */}
 
             {/* FAQ 목록 */}
-            <div className="">
+            <div className="px-[16px] pb-[32px]">
                 {filteredFaqs.length === 0 ? (
                     <div className="text-center text-gray-500 py-6">
                         FAQ가 없습니다.

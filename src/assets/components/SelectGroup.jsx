@@ -172,7 +172,7 @@ export function SelectBoxB({
         onClick={handleClick}
         disabled={disabled}
         className={
-          "w-full h-[48px] text-left p-[12px] pl-[16px] rounded-[12px] bg-surface-light-white border-border-default border-[1px] flex items-center justify-between " +
+          "w-full min-h-[48px] text-left p-[12px] pl-[16px] rounded-[12px] bg-surface-light-white border-border-default border-[1px] flex items-center justify-between " +
           (disabled ? "opacity-40 cursor-not-allowed " : "")
         }
       >
