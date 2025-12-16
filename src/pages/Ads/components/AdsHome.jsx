@@ -10,7 +10,7 @@ import { useNavigate } from "react-router-dom";
 import PortalModal from "./detailComponents/PortalModal"
 import AdsRecords from "./detailComponents/AdsRecords";
 
-const AdsHome = ({ appData, tokenAll, scrollRef }) => {
+const AdsHome = ({ appData, tokenAll }) => {
 
     const navigate = useNavigate();
     const [popupImage, setPopupImage] = useState(null);
@@ -69,7 +69,7 @@ const AdsHome = ({ appData, tokenAll, scrollRef }) => {
             style={{ paddingBottom: "61px" }}
         >
             {appData && (
-                <div ref = {scrollRef} className="bg-white  w-full overflow-y-auto overflow-x-visible" >
+                <div className="bg-white  w-full overflow-y-auto overflow-x-visible" >
                     <div className=''>
                         <AdsHeaderImage
                             imageList={appData.image_list}
