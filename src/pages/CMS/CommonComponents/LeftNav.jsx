@@ -13,15 +13,7 @@ const ALL_GROUPS = [
     items: [
       { key: "users", label: "회원정보", to: "/admin/users" },               // SUPER 전용 라우트 (라우터에서도 보호됨)
       { key: "users-dormant", label: "휴면 회원관리", to: "/admin/sleep/users", disable: true },
-      { key: "users-withdrawn", label: "탈퇴 회원관리", to: "/admin/deleted/users", disable: true },
-    ],
-  },
-  {
-    header: "구독 관리",
-    items: [
-      { key: "sub-products", label: "구독 상품 관리", to: "/admin/subscription/products", disable: true },
-      { key: "sub-payments", label: "구독 결제 관리", to: "/admin/subscription/payments", disable: true },
-      { key: "sub-refunds", label: "구독 환불 관리", to: "/admin/subscription/refunds", disable: true },
+      { key: "users-withdrawn", label: "탈퇴 회원관리", to: "/admin/deleted/users" },
     ],
   },
   {
