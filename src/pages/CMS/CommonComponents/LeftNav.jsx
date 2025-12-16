@@ -17,6 +17,13 @@ const ALL_GROUPS = [
     ],
   },
   {
+    header: "구독 관리",
+    items: [
+      { key: "sub-products", label: "결제 내역", to: "/admin/subscription/products", disable: true },
+      { key: "sub-payments", label: "환불 내역", to: "/admin/subscription/payments", disable: true },
+    ],
+  },
+  {
     header: "콘텐츠 관리",
     items: [
       { key: "notice", label: "공지사항", to: "/cms/notice" },
@@ -118,10 +125,6 @@ const LeftNav = ({
     isPathActive(target)
       ? { color: ACCENT, backgroundColor: `${ACCENT}1A` }
       : {};
-
-  // 🔹 비활성(회색) 섹션용 클래스
-  const disabledSectionClass =
-    "inline-flex items-center h-8 px-3 rounded-lg text-sm font-semibold min-w-0 select-none text-gray-400 bg-gray-50/50 cursor-not-allowed pointer-events-none";
 
 
   // (2) Item: disable이면 div로, active 판단은 activeTo로

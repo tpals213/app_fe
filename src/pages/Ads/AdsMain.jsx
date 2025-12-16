@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import Home from "./components/AdsHome";
 import Reserve from "./components/AdsReserve";
 import Mypage from "../MyPage/MyPage";
@@ -48,7 +48,10 @@ const AdsMain = () => {
     const PULL_MAX = 110;
     const PULL_THRESHOLD = 70;
     const REFRESH_HOLD = 56;
-
+    const isHomeTab = tab === "home";
+    const isAtTop = (el) => (el?.scrollTop ?? 0) <= 1; // iOS 바운스/반올림 대응
+    const y = isHomeTab ? (isRefreshing ? REFRESH_HOLD : pullY) : 0;
+    const homeScrollRef = useRef(null);
 
 
     // 기록
@@ -279,6 +282,7 @@ const AdsMain = () => {
                         tokenAll={tokenAll}
                         showSheet={showSheet}
                         setShowSheet={setShowSheet}
+                        scrollRef={homeScrollRef}
                     />
                 );
             case "reserve":
@@ -290,11 +294,22 @@ const AdsMain = () => {
         }
     };
 
-    const refreshDataOnly = async () => {
+    useEffect(() => {
+        if (isHomeTab) return;
+
+        pullActiveRef.current = false;
+        pullYRef.current = 0;
+        setIsPulling(false);
+        setPullY(0);
+        // 새로고침 중이면 표시도 꺼주기
+        if (isRefreshing) setIsRefreshing(false);
+    }, [isHomeTab]); // eslint-disable-line react-hooks/exhaustive-deps
+
+
+    const refreshDataOnly = useCallback(async () => {
         try {
             setIsRefreshing(true);
 
-            // 1) init/info (캐시 무시하고 강제 갱신)
             const response = await axios.post(
                 `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/select/init/info`,
                 null,
@@ -310,7 +325,6 @@ const AdsMain = () => {
             setAppDataZustand(storeBusinessNumber, today, newAppData);
             setInstaInfo(insta_info);
 
-            // (원래 하던 localStorage 저장도 그대로)
             const ageDigit = response.data.ai_age?.[0];
             const aiReco = response.data.ai_data || [];
             localStorage.setItem("aiAge", ageDigit);
@@ -330,7 +344,6 @@ const AdsMain = () => {
             localStorage.setItem("popup", response.data.popup);
             localStorage.setItem("re_popup", response.data.re_popup);
 
-            // 2) token 갱신
             const user_id = localStorage.getItem("user_id");
             if (user_id) {
                 const tokenResponse = await axios.get(
@@ -340,7 +353,6 @@ const AdsMain = () => {
                 setTokenAll(tokenResponse.data.remaining_tokens_total);
             }
 
-            // 3) records 갱신
             if (user_id) {
                 const recoRes = await axios.post(
                     `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/get/user/reco`,
@@ -353,12 +365,20 @@ const AdsMain = () => {
             }
         } catch (e) {
             console.error("❌ refreshDataOnly failed:", e);
-            // 여기서 alert는 취향인데, 인스타 느낌이면 조용히 실패해도 됨
         } finally {
             setIsRefreshing(false);
             setPullY(0);
+            pullYRef.current = 0;
         }
-    };
+    }, [
+        storeBusinessNumber,
+        today,
+        setInitAppDataOnce,
+        setImageList,
+        setAppDataZustand,
+        setRecordsZ,
+    ]);
+
 
     const PULL_ACTIVATE = 12; // iOS 미세 움직임 무시 임계값
     const startYRef = useRef(0);
@@ -371,7 +391,8 @@ const AdsMain = () => {
 
 
     useEffect(() => {
-        const el = scrollContainerRef.current;
+        if (!isHomeTab) return;
+        const el = homeScrollRef.current || scrollContainerRef.current;
         if (!el) return;
 
         const NO_PULL_SEL =
@@ -379,9 +400,8 @@ const AdsMain = () => {
 
         const onStart = (e) => {
             if (isRefreshing) return;
-            if (el.scrollTop !== 0) return;
+            if (!isAtTop(el)) return;
 
-            // ✅ 버튼/하단메뉴 같은 “탭 영역”은 pull 후보에서 제외
             if (e.target?.closest?.(NO_PULL_SEL)) return;
 
             pullActiveRef.current = false;
@@ -390,25 +410,34 @@ const AdsMain = () => {
 
         const onMove = (e) => {
             if (isRefreshing) return;
-            if (el.scrollTop !== 0) return;
+
+            // ✅ 중간 스크롤에서 손가락 내려도 pull 안 뜨게
+            if (!isAtTop(el)) {
+                if (pullActiveRef.current) {
+                    pullActiveRef.current = false;
+                    setIsPulling(false);
+                    setPullY(0);
+                    pullYRef.current = 0;
+                }
+                return;
+            }
 
             const dy = e.touches[0].clientY - startYRef.current;
             if (dy <= 0) return;
 
-            // ✅ 임계값 넘기 전엔 아무것도 막지 않음(= 클릭 살림)
             if (!pullActiveRef.current) {
                 if (dy < PULL_ACTIVATE) return;
                 pullActiveRef.current = true;
                 setIsPulling(true);
             }
 
-            // ✅ pull 활성화된 경우에만 preventDefault (iOS click 살리기 핵심)
             e.preventDefault();
 
             const next = Math.min((dy - PULL_ACTIVATE) * 0.55, PULL_MAX);
             pullYRef.current = next;
             setPullY(next);
         };
+
 
         const onEnd = async () => {
             if (!pullActiveRef.current) return;
@@ -440,7 +469,7 @@ const AdsMain = () => {
             el.removeEventListener("touchend", onEnd);
             el.removeEventListener("touchcancel", onEnd);
         };
-    }, [isRefreshing, storeBusinessNumber]);
+    }, [isRefreshing, isRefreshing, refreshDataOnly]);
 
 
 
@@ -491,8 +520,8 @@ const AdsMain = () => {
 
 
             <div style={{
-                transform: `translateY(${isRefreshing ? REFRESH_HOLD : pullY}px)`,
-                transition: isPulling ? "none" : "transform 200ms ease"
+                transform: `translateY(${y}px)`,
+                transition: isHomeTab && isPulling ? "none" : "transform 200ms ease"
             }}>
                 <div data-no-pull>
                     <AdsHeader data={appData} tab={tab} />
