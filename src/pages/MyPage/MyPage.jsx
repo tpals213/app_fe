@@ -374,11 +374,6 @@ const MyPage = ({ data }) => {
         { label: "세부 업종", value: registerTag || "없음" },
     ];
 
-    useEffect(() => {
-        const onClick = (e) => alert("CLICK: " + (e.target?.tagName || "unknown"));
-        document.addEventListener("click", onClick, true);
-        return () => document.removeEventListener("click", onClick, true);
-    }, []);
 
     return (
         <div className="w-full">

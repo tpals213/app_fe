@@ -147,24 +147,18 @@ export default function CameraStyleOptionSheet({
     if (selectedStyle === "원본 사용") {
       const isActive = selectedStyle === "원본 사용";
       return (
-        <div className="space-y-[8px]">
-          <div
-            className={
-              "relative h-[410px] rounded-[12px] bg-surface-light-subtle overflow-hidden border-[2px] flex items-center justify-center " +
-              (isActive ? "border-border-primary" : "border-transparent")
-            }
-          >
-            {/* 상단 중앙 칩 */}
-            <div className="absolute top-3 left-1/2 -translate-x-1/2 z-10">
-              <Chip chip="e" label="원본 예시" />
-            </div>
-
-            <img
-              src={image}
-              alt="원본 사용 예시"
-              className="max-w-full max-h-full object-contain rounded-[12px]"
-            />
+        <div className="relative h-[460px] flex items-center justify-center">
+          {/* 상단 중앙 칩 */}
+          <div className="absolute top-3 left-1/2 -translate-x-1/2 z-10">
+            <Chip chip="e" label="원본 예시" />
           </div>
+
+          <img
+            src={image}
+            alt="원본 사용 예시"
+            className={"max-w-full max-h-full object-contain rounded-[12px] border-2 " +
+              (isActive ? "border-border-primary" : "border-transparent")}
+          />
         </div>
       );
     }
@@ -172,20 +166,14 @@ export default function CameraStyleOptionSheet({
     if (selectedStyle === "배경 제거") {
       const isActive = selectedStyle === "배경 제거";
       return (
-        <div className="space-y-[8px]">
-          <div
-            className={
-              "relative h-[410px] rounded-[12px] bg-surface-light-subtle border-[2px] flex items-center justify-center " +
+        <div className="relative h-[460px] flex items-center justify-center">
+          <img
+            src={bgElim}
+            alt="배경 제거 예시"
+            className={"bg-surface-light-subtle max-w-full max-h-full object-contain rounded-[12px] border-2 " +
               (isActive ? "border-border-primary" : "border-transparent")
             }
-          >
-
-            <img
-              src={bgElim}
-              alt="배경 제거 예시"
-              className="max-w-full max-h-full object-contain rounded-[12px]"
-            />
-          </div>
+          />
         </div>
       );
     }
@@ -299,8 +287,8 @@ export default function CameraStyleOptionSheet({
               return (
                 <div key={option} className="flex-shrink-0"
                   ref={(el) => {
-                      if (el) chipRefs.current[option] = el;
-                    }}
+                    if (el) chipRefs.current[option] = el;
+                  }}
                 >
                   <Chip
                     onClick={() => handleSelectStyle(option)}
