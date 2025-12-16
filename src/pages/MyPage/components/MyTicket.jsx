@@ -73,6 +73,14 @@ const MyTicket = () => {
     //     setSortOrder((prev) => (prev === "desc" ? "asc" : "desc"));
     // };
 
+    useEffect(() => {
+        window.scrollTo({
+            top: 0,
+            left: 0,
+            behavior: "auto",
+        });
+    }, [activeTab]);
+
     // ===== 웹뷰 쪽에 "IAP 준비됨" 알림 =====
     useEffect(() => {
         const sendReady = () => {
