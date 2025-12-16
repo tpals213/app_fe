@@ -448,6 +448,7 @@ export default function EventAI2({
           setSubChannel(nextSub);
           updateData({ channel: nextChannel, subChannel: nextSub });
         }}
+        height="h-[702px]"
       />
 
       <EventTitleSheet
@@ -464,6 +465,7 @@ export default function EventAI2({
           updateData({ theme, customText });
           closeSheet();
         }}
+        height="h-[702px]"
       />
 
       {/* 🔻 이미지 스타일 (스타일 + prompt 선택) */}

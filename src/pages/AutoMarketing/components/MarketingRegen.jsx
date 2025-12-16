@@ -12,7 +12,7 @@ import { HeaderIconLActionR } from "../../../assets/components/HeaderGroup";
 import arrowleft from "../..//../assets/icons/Arrow/left.svg";
 import { Chip } from "../../../assets/components/Chip";
 import AgeSelectSheet from "../../Ads/components/BottomSheet/AgeSelectSheet";
-import ChannelOptionSheetWithImage from "../../Ads/components/BottomSheet/ChannelSelectSheet";
+import ChannelSelectSheet from "../../Ads/components/BottomSheet/ChannelSelectSheet";
 import TitleSelectSheet from "../../Ads/components/BottomSheet/TitleSelectSheet";
 import AIStyleOptionSheet from "../../Ads/components/BottomSheet/AIStyleOptionSheet";
 // import useImageListStore from "../../../stores/imageList";
@@ -580,7 +580,7 @@ const MarketingRegen = () => {
       />
 
       {/* 채널 시트 */}
-      <ChannelOptionSheetWithImage
+      <ChannelSelectSheet
         isOpen={activeSheet === "channel"}
         onClose={closeSheet}
         value={toSheetChannelValue(channel, subChannel)}
@@ -590,6 +590,7 @@ const MarketingRegen = () => {
           setChannel(nextChannel);
           setSubChannel(nextSub);
         }}
+        height="h-[702px]"
       />
 
       {/* 맞춤 주제 시트 */}
@@ -609,6 +610,7 @@ const MarketingRegen = () => {
           setCustomText(nextText || "");
           closeSheet();
         }}
+        height="h-[702px]"
       />
 
       {/* 스타일 시트 */}
