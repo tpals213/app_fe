@@ -12,7 +12,7 @@ import arrowleft from "../../../../assets/icons/Arrow/left.svg";
 import { Chip } from "../../../../assets/components/Chip";
 
 import AgeSelectSheet from "../../../Ads/components/BottomSheet/AgeSelectSheet";
-import ChannelOptionSheetWithImage from "../../../Ads/components/BottomSheet/ChannelSelectSheet";
+import ChanneSelectSheet from "../../../Ads/components/BottomSheet/ChannelSelectSheet";
 import TitleSelectSheet from "../../../Ads/components/BottomSheet/TitleSelectSheet";
 import AIStyleOptionSheet from "../../../Ads/components/BottomSheet/AIStyleOptionSheet";
 import useImageListStore from "../../../../stores/imageList"; // 🔹 추가
@@ -431,7 +431,7 @@ export default function Step2({
         }}
       />
 
-      <ChannelOptionSheetWithImage
+      <ChanneSelectSheet
         isOpen={activeSheet === "channel"}
         onClose={closeSheet}
         value={toSheetChannelValue(channel, subChannel)}
@@ -442,6 +442,7 @@ export default function Step2({
           setSubChannel(nextSub);
           updateData({ channel: nextChannel, subChannel: nextSub });
         }}
+        height="h-[702px]"
       />
 
       <TitleSelectSheet
@@ -458,6 +459,7 @@ export default function Step2({
           updateData({ theme, customText });
           closeSheet();
         }}
+        height="h-[702px]"
       />
 
       {/* 🔻 이미지 스타일 (aiThumbnail 포함) */}

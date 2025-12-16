@@ -1,4 +1,4 @@
-// src/pages/ManualMarketing/ManualMarketingGallery/ChannelOptionSheetWithImage.jsx
+// src/pages/ManualMarketing/ManualMarketingGallery/ChannelSelectSheet.jsx
 import React, { useMemo, useRef, useState, useEffect } from "react";
 import { BottomWithButton } from "../../../../assets/components/BottomSheetGroup";
 import { SplitRowQuarter } from "../../../../assets/components/ButtonGroup";
@@ -42,7 +42,7 @@ const getCropAspect = (label) =>
         ? 1
         : null;
 
-export default function ChannelOptionSheetWithImage({
+export default function ChannelSelectSheet({
   isOpen,
   onClose,
   value,
