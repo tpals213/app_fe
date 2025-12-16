@@ -17,7 +17,6 @@ import { useToast } from "../../../../hooks/useToast";
 import Popup from "../../../../assets/components/PopupGroup";
 import checkOn from "../../../../assets/icons/Select/check_checked.svg"
 import checkOff from "../../../../assets/icons/Select/check_unchecked.svg"
-// import bgPrompts from "../ManualMarketingCamera/components/detailComponents/bgPrompts";
 
 const ageMap = { "1": "10대", "2": "20대", "3": "30대", "4": "40대", "5": "50대", "6": "60대 이상" };
 const channelMap = { "1": "카카오톡", "2": "인스타 스토리", "3": "인스타 게시물", "6": "네이버 밴드" };

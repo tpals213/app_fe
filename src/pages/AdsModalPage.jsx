@@ -31,14 +31,12 @@ import AutoMarketingRegenLoading from "./AutoMarketing/components/detailComponen
 import AutoMarketingUpdate from "./AutoMarketing/components/AutoMarketingUpdate";
 import MarketignRegen from "./AutoMarketing/components/MarketingRegen";
 
-import ManualMarketing from "./ManualMarketing/ManualMarketing";
 import ManualMarketingAI from "./ManualMarketing/components/ManualMarketingAI/ManualMarketingAI";
 import ManualMarketingAILoading from "./ManualMarketing/components/ManualMarketingAI/ManualMarketingAILoading";
 import ManualMarketingAIResult from "./ManualMarketing/components/ManualMarketingAI/ManualMarketingAIResult";
 import ManualMarketingFinal from "./ManualMarketing/ManualMarketingFinal";
 
-import ManualMarketingCameraLoading from "./ManualMarketing/components/ManualMarketingCamera/ManualMarketingCameraLoading";
-import ManualMarketingCameraUpload from "./ManualMarketing/components/ManualMarketingCamera/ManualMarketingCameraUpload";
+import GalleryLoading from "./ManualMarketing/components/ManualMarketingGallery/GalleryLoading";
 import Gallery from "./ManualMarketing/components/ManualMarketingGallery/Gallery"
 import GalleryResult from "./ManualMarketing/components/ManualMarketingGallery/GalleryResult";
 import GalleryRegen from "./ManualMarketing/components/ManualMarketingGallery/GalleryRegen"
@@ -154,15 +152,12 @@ const AdsModalPage = ({ type }) => {
     autoUpdate: <AutoMarketingUpdate />,
     marketingRegen: <MarketignRegen />,
 
-    manual: <ManualMarketing />,
     manualAI: <ManualMarketingAI />,
     manualAILoading: <ManualMarketingAILoading />,
     manualAIResult: <ManualMarketingAIResult />,
     manualFinal: <ManualMarketingFinal />,
 
-    cameraLoading: <ManualMarketingCameraLoading />,
-    cameraUpload: <ManualMarketingCameraUpload />,
-    // gallery: <ManualMarketingGallery />,
+    cameraLoading: <GalleryLoading />,
     gallery: <Gallery />,
     galleryResult: <GalleryResult />,
     galleryRegen: <GalleryRegen />,

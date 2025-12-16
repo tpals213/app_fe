@@ -11,7 +11,7 @@ import WizLoadingCircle from "../../../../assets/components/WizLoadingCircle";
 
 // const NEED_TOKEN_STYLES = ["배경 AI변경", "배경 AI 변경", "이미지 필터", "필터"];
 
-const ManualMarketingCameraLoading = () => {
+const GalleryLoading = () => {
   const location = useLocation();
   const data = location.state;
   const navigate = useNavigate();
@@ -154,28 +154,28 @@ const ManualMarketingCameraLoading = () => {
 
   // ✅ JSX 밖에 renderStep 함수 선언    
   const renderStep = (status, label) => {
-      if (status === "loading") {
-          return (
-              <div className="flex items-center space-x-2 text-text-subtler text-b1">
-              <img src={checkOff} alt="" />
-              <span>{label} 분석 중</span>
-              </div>
-          );
-      } else if (status === "done") {
-          return (
-              <div className="flex items-center space-x-2 text-text-primary text-b1">
-              <img src={checkOn} alt="" />
-              <span>{label} 분석 완료</span>
-              </div>
-          );
-      }
-
+    if (status === "loading") {
       return (
         <div className="flex items-center space-x-2 text-text-subtler text-b1">
-          <img src={checkOff} alt="" className="opacity-40" />
-          <span>{label} 분석 예정</span>
+          <img src={checkOff} alt="" />
+          <span>{label} 분석 중</span>
         </div>
       );
+    } else if (status === "done") {
+      return (
+        <div className="flex items-center space-x-2 text-text-primary text-b1">
+          <img src={checkOn} alt="" />
+          <span>{label} 분석 완료</span>
+        </div>
+      );
+    }
+
+    return (
+      <div className="flex items-center space-x-2 text-text-subtler text-b1">
+        <img src={checkOff} alt="" className="opacity-40" />
+        <span>{label} 분석 예정</span>
+      </div>
+    );
   };
 
   useStrictBackBlock(true);
@@ -203,7 +203,7 @@ const ManualMarketingCameraLoading = () => {
       <div className="fixed bottom-[64px]">
         <p className="text-c2 text-text-subtle pb-[4px]">1개의 토큰을 사용하고 있어요</p>
         <div className="text-center text-c1 text-text-primary">
-        {/* {NEED_TOKEN_STYLES.includes(style) && (
+          {/* {NEED_TOKEN_STYLES.includes(style) && (
           <> */}
           잔여 토큰
           <div className="inline-flex">
@@ -227,4 +227,4 @@ const ManualMarketingCameraLoading = () => {
   );
 };
 
-export default ManualMarketingCameraLoading;
+export default GalleryLoading;
