@@ -203,7 +203,6 @@ const MarketingRegen = () => {
     title: initTitle,
     channel: initChannel,
     age: initAge,
-    aiThumbnail,
     prompt,
     main,
     temp,
