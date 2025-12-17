@@ -358,26 +358,28 @@ const AdsReserve = () => {
 
                 {/* 탭 영역 */}
                 <div
-                    style={{ top: headerSpace, transform: "translateZ(0)" }}
-                    className="sticky z-10 bg-surface-light-white"
+                    style={{ top: headerSpace }}
+                    className="sticky top-0 z-10 bg-transparent"
                 >
-                    <div className="pt-[8px] flex w-full">
-                        {TAB_CONFIG.map((t) => {
-                            const selected = activeTab === t.key;
-                            return (
-                                <button
-                                    key={t.key}
-                                    type="button"
-                                    onClick={() => setActiveTab(t.key)}
-                                    className={`pb-[8px] flex-1 ${selected
-                                        ? "text-t4 text-text-primary border-border-primary border-b-2"
-                                        : "text-b1 text-text-subtler border-border-subtle border-b"
-                                        }`}
-                                >
-                                    {t.label}
-                                </button>
-                            );
-                        })}
+                    <div className="bg-surface-light-white mr-[8px]">
+                        <div className="pt-[8px] flex w-full">
+                            {TAB_CONFIG.map((t) => {
+                                const selected = activeTab === t.key;
+                                return (
+                                    <button
+                                        key={t.key}
+                                        type="button"
+                                        onClick={() => setActiveTab(t.key)}
+                                        className={`pb-[8px] flex-1 ${selected
+                                            ? "text-t4 text-text-primary border-border-primary border-b-2"
+                                            : "text-b1 text-text-subtler border-border-subtle border-b"
+                                            }`}
+                                    >
+                                        {t.label}
+                                    </button>
+                                );
+                            })}
+                        </div>
                     </div>
                 </div>
 
