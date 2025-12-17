@@ -93,6 +93,7 @@ const ManualMarketingAIResult = () => {
         menu,
         detail_category_name,
         prompt,
+        aiThumbnail,
         customText,
         event_title,
         ad_text,
@@ -100,7 +101,7 @@ const ManualMarketingAIResult = () => {
         ad_text_override,
     } = base;
 
-    // console.log("ai result의 base", base)
+    // console.log("ai result의 base", aiThumbnail)
 
     if (initTitle === "3" && event_title?.trim()) {
         if (!(copyright || "").includes("제목")) {
@@ -297,6 +298,7 @@ const ManualMarketingAIResult = () => {
                     title: String(selectedTitle),
                     channel: String(selectedChannel),
                     age: String(selectedAge),
+                    aiThumbnail : aiThumbnail,
                     prompt: rePrompt,
                     main,
                     temp,

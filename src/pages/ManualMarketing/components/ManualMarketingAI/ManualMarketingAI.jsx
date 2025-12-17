@@ -35,6 +35,7 @@ const ManualMarketingAI = () => {
             return {
                 ...base,
                 // 부모가 넘겨준 값이 있으면 그대로 세팅
+                aiThumbnail : headerSelectedPath || "",
                 prompt: headerSelectedPrompt || "",
             };
         }
@@ -76,6 +77,7 @@ const ManualMarketingAI = () => {
             temp: data.temp,
             category: data?.category || data?.customMenu,
         }
+        console.log(manualData)
         navigate(`/manual/marketing/ai/loading`, { state: manualData });
     };
 

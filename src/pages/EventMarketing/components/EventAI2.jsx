@@ -481,6 +481,7 @@ export default function EventAI2({
           });
           closeSheet();
         }}
+        height="h-[720px]"
       />
 
       <div className="fixed bottom-0 left-0 right-0 bg-surface-default">

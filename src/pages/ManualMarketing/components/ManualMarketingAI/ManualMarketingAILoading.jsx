@@ -108,6 +108,7 @@ const ManualMarketingAILoading = () => {
                     {
                         ...response.data,
                         prompt: manualData.prompt ?? "",
+                        aiThumbnail : manualData.aiThumbnail ?? "",
                         ad_text: response.data.copyright ??  manualData.customText ?? manualData.ad_text ?? manualData.ad_text_override ?? "",
                         ad_text_theme: manualData.ad_text_theme ?? manualData.theme ?? "",
                         ad_text_override:

@@ -148,6 +148,7 @@ export default function Step2({
   const [activeSheet, setActiveSheet] = useState(null);
   const { showToast } = useToast();
   const [localPrompt, setLocalPrompt] = useState(data.prompt || "");
+  const [aiThumbnail, setAiThumbnail] = useState(data?.aiThumbnail || null);
   const openSheet = (key) => setActiveSheet(key);
   const closeSheet = () => setActiveSheet(null);
 
@@ -182,6 +183,7 @@ export default function Step2({
     setStyle("");
     setActiveSheet(null);
     setLocalPrompt("");
+    setAiThumbnail(null);
 
     updateData({
       age: "",
@@ -192,6 +194,7 @@ export default function Step2({
       customText: "",
       aiStyle: null,
       prompt: null,
+      aiThumbnail: null,
     });
 
     showToast("초기화되었습니다", {
@@ -299,6 +302,10 @@ export default function Step2({
     if (aiAutoPatch.prompt != null) {
       setLocalPrompt(aiAutoPatch.prompt);
     }
+    if (aiAutoPatch.aiThumbnail !== undefined) {
+      setAiThumbnail(aiAutoPatch.aiThumbnail);
+    }
+
 
     updateData(aiAutoPatch);
   }, [aiAutoPatch, updateData]);
@@ -350,9 +357,10 @@ export default function Step2({
       aiAge: aiAgeRaw ?? null,
       aiChannel: aiChannelRaw ?? null,
       prompt: (data.prompt || localPrompt || "").trim() || null,
+      aiThumbnail: aiThumbnail
       // aiStyle / aiThumbnail 은 이미 updateData 에 반영돼 있음
     };
-
+    console.log(patch)
     updateData(patch);
     onNext?.(patch);
   };
@@ -472,25 +480,31 @@ export default function Step2({
       <AIStyleOptionSheet
         isOpen={activeSheet === "style"}
         onClose={closeSheet}
-        exData={data} // ✅ 여기 안에 aiThumbnail 들어 있음
+        exData={{ ...data, aiThumbnail }}   // ✅ data 대신 이걸로
         value={style}
         aiStyle={aiStyleRaw}
         updateData={(patch) => {
           updateData(patch);
           if (patch?.style != null) setStyle(String(patch.style));
+          if (patch?.aiThumbnail !== undefined) setAiThumbnail(patch.aiThumbnail);
         }}
-        onConfirm={({ style: pickedStyle, prompt }) => {
+        onConfirm={({ style: pickedStyle, prompt, aiThumbnail: nextThumb }) => {
           const s = String(pickedStyle);
           setStyle(s);
-          if (prompt) {
-            setLocalPrompt(prompt); // 최종 선택 prompt 반영
-          }
+
+          if (prompt) setLocalPrompt(prompt);
+
+          if (nextThumb !== undefined) setAiThumbnail(nextThumb);
+
           updateData({
             style: s,
             ...(prompt ? { prompt } : {}),
+            ...(nextThumb !== undefined ? { aiThumbnail: nextThumb } : {}),
           });
+
           closeSheet();
         }}
+
         headerSelectedPath={headerSelectedPath}
       />
 

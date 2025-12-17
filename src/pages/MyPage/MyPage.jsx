@@ -156,7 +156,7 @@ const MyPage = ({ data }) => {
                         case 4:
                             counts.blog += 1;
                             break;
-                        case 6:
+                        case 5:
                             counts.mms += 1;
                             break;
                         case 6:
