@@ -1,6 +1,6 @@
 // src/.../BottomSheet.jsx
 
-import React, { useLayoutEffect, useRef, useCallback, useEffect } from "react";
+import React, { useLayoutEffect, useRef, useCallback } from "react";
 import ReactDOM from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useUIState } from "../../bridges/uiStateContext";

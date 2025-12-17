@@ -1,5 +1,5 @@
 // src/assets/components/PlaceholderB.jsx
-import React, { useState, forwardRef } from "react";
+import React, { useState, useRef, useEffect, forwardRef } from "react";
 import "../../styles/colorSystem.css";
 import info_red from "../icons/warning/info_red.svg";
 import cancel from "../icons/System/cancel.svg";
@@ -53,20 +53,71 @@ const PlaceholderB = forwardRef(function PlaceholderB(
   const [focused, setFocused] = useState(false);
   const [showLabelTooltip, setShowLabelTooltip] = useState(false);
 
-  let scrollY = 0;
+  // ✅ iOS 판별 (iPadOS 13+ 포함)
+  const isIOS =
+    typeof navigator !== "undefined" &&
+    (/iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
+
+  // ✅ 스크롤 잠금/복원용 ref
+  const scrollYRef = useRef(0);
+  const lockedRef = useRef(false);
+  const prevBodyStyleRef = useRef(null);
+  const unlockTimerRef = useRef(null);
 
   const lockPageScroll = () => {
-    scrollY = window.scrollY;
+    if (!isIOS) return;
+
+    // blur 타이머가 남아있으면 취소 (포커스 이동 시 꼬임 방지)
+    if (unlockTimerRef.current) {
+      clearTimeout(unlockTimerRef.current);
+      unlockTimerRef.current = null;
+    }
+
+    if (lockedRef.current) return;
+    lockedRef.current = true;
+
+    scrollYRef.current = window.scrollY || 0;
+
+    // 기존 body 스타일 백업
+    prevBodyStyleRef.current = {
+      position: document.body.style.position,
+      top: document.body.style.top,
+      left: document.body.style.left,
+      right: document.body.style.right,
+      width: document.body.style.width,
+      overflow: document.body.style.overflow,
+    };
+
+    // ✅ body를 fixed로 잠가서 iOS가 window scroll을 못 움직이게 막음
     document.body.style.position = "fixed";
-    document.body.style.top = `-${scrollY}px`;
+    document.body.style.top = `-${scrollYRef.current}px`;
+    document.body.style.left = "0";
+    document.body.style.right = "0";
     document.body.style.width = "100%";
+    document.body.style.overflow = "hidden";
+
+    // iOS가 포커스 직후 살짝 흔들 때 1회 보정
+    requestAnimationFrame(() => {
+      window.scrollTo(0, scrollYRef.current || 0);
+    });
   };
 
   const unlockPageScroll = () => {
-    document.body.style.position = "";
-    document.body.style.top = "";
-    document.body.style.width = "";
-    window.scrollTo(0, scrollY);
+    if (!isIOS) return;
+    if (!lockedRef.current) return;
+
+    lockedRef.current = false;
+
+    const prev = prevBodyStyleRef.current || {};
+    document.body.style.position = prev.position ?? "";
+    document.body.style.top = prev.top ?? "";
+    document.body.style.left = prev.left ?? "";
+    document.body.style.right = prev.right ?? "";
+    document.body.style.width = prev.width ?? "";
+    document.body.style.overflow = prev.overflow ?? "";
+
+    window.scrollTo(0, scrollYRef.current || 0);
   };
 
   const handleFocus = () => {
@@ -77,13 +128,23 @@ const PlaceholderB = forwardRef(function PlaceholderB(
   const handleBlur = (e) => {
     setFocused(false);
 
-    // iOS blur 타이밍 보정
-    setTimeout(() => {
+    // iOS blur 타이밍 보정 (키보드 내려가는 순간 레이아웃 흔들림 방지)
+    unlockTimerRef.current = setTimeout(() => {
       unlockPageScroll();
+      unlockTimerRef.current = null;
     }, 50);
 
     onBlur?.(e);
   };
+
+  // 언마운트/페이지 전환 시 잠금 남는 것 방지
+  useEffect(() => {
+    return () => {
+      if (unlockTimerRef.current) clearTimeout(unlockTimerRef.current);
+      unlockPageScroll();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const safeValue = value ?? "";
   const length = safeValue.length;
@@ -246,7 +307,6 @@ const PlaceholderB = forwardRef(function PlaceholderB(
           ${textSizeClass} ${inputTextClass}
           placeholder:text-text-disabled
         `}
-
       />
     );
   };
