@@ -358,8 +358,8 @@ const AdsReserve = () => {
 
                 {/* 탭 영역 */}
                 <div
-                    style={{ top: headerSpace }}
-                    className="sticky top-0 z-10 bg-surface-light-white"
+                    style={{ top: headerSpace, transform: "translateZ(0)" }}
+                    className="sticky z-10 bg-surface-light-white"
                 >
                     <div className="pt-[8px] flex w-full">
                         {TAB_CONFIG.map((t) => {
