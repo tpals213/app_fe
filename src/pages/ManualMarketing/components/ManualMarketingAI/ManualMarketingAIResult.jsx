@@ -459,7 +459,8 @@ const ManualMarketingAIResult = () => {
             } else if (
                 selections.channel === "3" ||
                 selections.channel === "4" ||
-                selections.channel === "6"
+                selections.channel === "6" ||
+                selections.channel === "7"
             ) {
                 useOptionPath = "1to1";
             }
