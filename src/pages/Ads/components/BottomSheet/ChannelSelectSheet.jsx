@@ -1,5 +1,5 @@
 // src/pages/ManualMarketing/ManualMarketingGallery/ChannelSelectSheet.jsx
-import React, { useMemo, useRef, useState, useEffect } from "react";
+import React, { useMemo, useRef, useState, useEffect, useLayoutEffect  } from "react";
 import { BottomWithButton } from "../../../../assets/components/BottomSheetGroup";
 import { SplitRowQuarter } from "../../../../assets/components/ButtonGroup";
 import { Chip } from "../../../../assets/components/Chip";
@@ -101,18 +101,38 @@ export default function ChannelSelectSheet({
   }, [isOpen, options, value, aiRecommendedLabel]);
 
   // ★ 고정 프레임 크기
-  const FRAME_W = 360;
+
   const FRAME_H = 410;
+  const frameRef = useRef(null);
+  const [frameW, setFrameW] = useState(360);
+
+  // ✅ 실제 프레임 폭(= 화면에서 보이는 폭) 기준으로 crop 계산
+  useLayoutEffect(() => {
+    if (!isOpen) return;
+    const el = frameRef.current;
+    if (!el) return;
+
+    const update = () => {
+      const w = el.clientWidth || 0;
+      setFrameW(Math.min(360, w)); // 최대 360, 좁으면 자동 축소
+    };
+
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [isOpen]);
+
 
   // 선택 채널 비율에 맞는 중앙 뷰포트 크기 계산
   const cropAspect = getCropAspect(selected); // 9/16 or 1
   const cropRect = useMemo(() => {
-    if (!cropAspect) return { w: FRAME_W, h: FRAME_H };
-    if (FRAME_W / FRAME_H < cropAspect) {
-      return { w: FRAME_W, h: Math.round(FRAME_W / cropAspect) };
+    if (!cropAspect) return { w: frameW , h: FRAME_H };
+    if (frameW / FRAME_H < cropAspect) {
+      return { w: frameW, h: Math.round(frameW / cropAspect) };
     }
     return { w: Math.round(FRAME_H * cropAspect), h: FRAME_H };
-  }, [cropAspect]);
+  }, [cropAspect, frameW]);
 
   const ratioText =
     cropAspect === 9 / 16 ? "9:16" : cropAspect === 1 ? "1:1" : "";
@@ -236,12 +256,13 @@ export default function ChannelSelectSheet({
 
         {/* 프리뷰 */}
         <div
-          className="w-full rounded-[24px] mx-auto bg-surface-light-subtle"
-          style={{ height: 410 }}
+          ref={frameRef}
+          className="w-full max-w-[360px] rounded-[24px] mx-auto bg-surface-light-subtle"
+          style={{ height: FRAME_H }}
         >
           <div
             className="w-full relative mx-auto rounded-[24px] overflow-hidden bg-[var(--coolgrey-25)]"
-            style={{ height: 410 }}
+            style={{ height: FRAME_H }}
           >
             {!!ratioText && (
               <Chip
