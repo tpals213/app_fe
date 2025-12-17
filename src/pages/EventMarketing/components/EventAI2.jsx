@@ -153,7 +153,7 @@ export default function EventAI2({
 
     if (channel === "인스타그램") {
       if (subChannel === "스토리") return "인스타 스토리";
-      if (subChannel === "게시물 피드") return "인스타 게시물";
+      if (subChannel === "게시물") return "인스타 게시물";
     }
     return "";
   };
@@ -217,94 +217,87 @@ export default function EventAI2({
     return idx >= 0 ? String(idx + 1) : "";
   }, [aiTitleLabelSafe]);
 
-  // AI 기준값들 미리 계산
-  const aiAgeLabel = mapAiAgeCodeToLabel(aiAgeRaw);
-  const aiStyleStr = aiStyleRaw != null ? String(aiStyleRaw) : "";
-  const aiChannelSheetValue =
-    aiChannelRaw != null ? mapAiChannelCodeToSheetValue(aiChannelRaw) : "";
-
-  // 지금 상태가 "AI 자동 선택이 적용된 상태인지" 판단
-  const isAIApplied =
-    (!!aiAgeLabel && age === aiAgeLabel) ||
-    (!!aiStyleStr && style === aiStyleStr) ||
-    (!!aiChannelSheetValue &&
-      aiChannelSheetValue === toSheetChannelValue(channel, subChannel));
-
-  // 🔹 AI 자동 선택 (스타일 + prompt까지 세팅)
-  const handleAIAutoSelect = useCallback(() => {
+  // "비어있는 것만" AI로 채우는 patch
+  const aiAutoPatch = useMemo(() => {
     const patch = {};
 
-    // 1) 연령 AI
-    if (aiAgeRaw) {
-      const ageLabel = mapAiAgeCodeToLabel(aiAgeRaw);
-      if (ageLabel) {
-        setAge(ageLabel);
-        patch.age = ageLabel;
-        patch.aiAge = aiAgeRaw;
-      }
+    // 1) 연령: 비어있을 때만
+    const nextAge = mapAiAgeCodeToLabel(aiAgeRaw);
+    if (!age && nextAge) {
+      patch.age = nextAge;
+      patch.aiAge = aiAgeRaw;
     }
 
-    // 2) 채널 AI
-    if (aiChannelRaw) {
-      const selectedForSheet = mapAiChannelCodeToSheetValue(aiChannelRaw);
-      if (selectedForSheet) {
-        const { channel: nextChannel, subChannel: nextSub } =
-          fromSheetChannelValue(selectedForSheet);
+    // 2) 채널: 비어있을 때만(인스타그램인데 subChannel 비어도 비어있음으로 취급)
+    const channelMissing = !channel || (channel === "인스타그램" && !subChannel);
+    const aiSheet =
+      aiChannelRaw != null ? mapAiChannelCodeToSheetValue(aiChannelRaw) : "";
 
-        setChannel(nextChannel);
-        setSubChannel(nextSub);
+    if (channelMissing && aiSheet) {
+      const { channel: nextCh, subChannel: nextSub } =
+        fromSheetChannelValue(aiSheet);
 
-        patch.channel = nextChannel;
-        patch.subChannel = nextSub;
-        patch.aiChannel = String(aiChannelRaw);
-      }
+      patch.channel = nextCh;
+      patch.subChannel = nextSub;
+      patch.aiChannel = String(aiChannelRaw);
     }
 
-    // 3) 주제 AI
-    if (aiTitleLabelSafe) {
+    // 3) 주제(이벤트): 비어있을 때만
+    const themeNow = (data?.theme ?? "").trim();
+    if (!themeNow && aiTitleLabelSafe) {
       patch.theme = aiTitleLabelSafe;
       patch.aiTitle = String(aiTitleRaw);
     }
 
-    // 4) 스타일 + 썸네일 AI
-    if (aiStyleRaw) {
-      const s = String(aiStyleRaw);
-      setStyle(s);
-      patch.style = s;
-      patch.aiStyle = s;
+    // 4) 스타일: 비어있을 때만
+    const nextStyle = aiStyleRaw != null ? String(aiStyleRaw) : "";
+    if (!style && nextStyle) {
+      patch.style = nextStyle;
+      patch.aiStyle = nextStyle;
+    }
 
-      try {
-        if (typeof localStorage !== "undefined") {
-          localStorage.setItem("aiStyle", s);
-        }
-      } catch (e) {
-        console.warn("aiStyle localStorage set 실패", e);
-      }
-
-      // 이 스타일에 해당하는 이미지들 중 랜덤 1개 → aiThumbnail
+    // 5) prompt: "이번에 스타일을 AI로 채운 경우" + "prompt가 비어있는 경우"만
+    const promptNow = (data?.prompt ?? "").trim();
+    if (!promptNow && patch.style) {
       const candidates = imageManualList.filter(
-        (img) => String(img.design_id) === s
+        (img) => String(img.design_id) === String(patch.style)
       );
-      if (candidates.length > 0 && !data?.prompt) {
-        const randomImg =
-          candidates[Math.floor(Math.random() * candidates.length)];
+      if (candidates.length > 0) {
+        const randomImg = candidates[Math.floor(Math.random() * candidates.length)];
         patch.prompt = randomImg.prompt || "";
       }
     }
 
-    if (Object.keys(patch).length > 0) {
-      updateData(patch);
+    return patch;
+  }, [age, channel, subChannel, style, data?.theme, data?.prompt, aiAgeRaw, aiChannelRaw, aiTitleLabelSafe, aiTitleRaw, aiStyleRaw, imageManualList]);
+
+  // "이미 선택됨" = 이번에 채울 게 없음
+  const isAIApplied = Object.keys(aiAutoPatch).length === 0;
+
+  // 비어있는 값만” aiAutoPatch 적용
+  const handleAIAutoSelect = useCallback(() => {
+    if (Object.keys(aiAutoPatch).length === 0) return;
+
+    if (aiAutoPatch.age != null) setAge(aiAutoPatch.age);
+
+    if (aiAutoPatch.channel != null) {
+      setChannel(aiAutoPatch.channel);
+      setSubChannel(aiAutoPatch.subChannel || "");
     }
-  }, [
-    aiAgeRaw,
-    aiChannelRaw,
-    aiTitleLabelSafe,
-    aiTitleRaw,
-    aiStyleRaw,
-    imageManualList,
-    data?.prompt,
-    updateData,
-  ]);
+
+    if (aiAutoPatch.style != null) {
+      const s = String(aiAutoPatch.style);
+      setStyle(s);
+
+      try {
+        if (typeof localStorage !== "undefined") localStorage.setItem("aiStyle", s);
+      } catch (e) {
+        console.warn("aiStyle localStorage set 실패", e);
+      }
+    }
+
+    updateData(aiAutoPatch);
+  }, [aiAutoPatch, updateData]);
 
   // "기본값을 ai 선택값으로 설정" 기능
   useEffect(() => {

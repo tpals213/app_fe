@@ -216,34 +216,25 @@ export default function Step2({
     return idx >= 0 ? String(idx + 1) : "";
   }, [aiTitleLabelSafe]);
 
-  const isAIApplied =
-    age === mapAiAgeCodeToLabel(aiAgeRaw) ||
-    style === String(aiStyleRaw || "") ||
-    data.theme === aiTitleLabelSafe;
-
-  // 🔹 AI 자동 선택 (여기서 aiThumbnail까지 선택)
-  const handleAIAutoSelect = useCallback(() => {
+  const aiAutoPatch = useMemo(() => {
     const patch = {};
 
-    // 1) 연령 AI
-    if (aiAgeRaw) {
+    // 1) 연령: 비어있을 때만
+    if (!age && aiAgeRaw) {
       const ageLabel = mapAiAgeCodeToLabel(aiAgeRaw);
       if (ageLabel) {
-        setAge(ageLabel);
         patch.age = ageLabel;
         patch.aiAge = aiAgeRaw;
       }
     }
 
-    // 2) 채널 AI
-    if (aiChannelRaw) {
+    // 2) 채널: 비어있을 때만 (인스타그램인데 subChannel 비어도 비어있음으로 취급)
+    const channelMissing = !channel || (channel === "인스타그램" && !subChannel);
+    if (channelMissing && aiChannelRaw) {
       const selectedForSheet = mapAiChannelCodeToSheetValue(aiChannelRaw);
       if (selectedForSheet) {
         const { channel: nextChannel, subChannel: nextSub } =
           fromSheetChannelValue(selectedForSheet);
-
-        setChannel(nextChannel);
-        setSubChannel(nextSub);
 
         patch.channel = nextChannel;
         patch.subChannel = nextSub;
@@ -251,52 +242,66 @@ export default function Step2({
       }
     }
 
-    // 3) 주제 AI
-    if (aiTitleLabelSafe) {
+    // 3) 주제: 비어있을 때만 (data.theme 기준)
+    const themeNow = (data?.theme ?? "").trim();
+    if (!themeNow && aiTitleLabelSafe) {
       patch.theme = aiTitleLabelSafe;
       patch.aiTitle = String(aiTitleRaw);
     }
 
-    // 4) 스타일 + 썸네일 AI
-    if (aiStyleRaw) {
+    // 4) 스타일: 비어있을 때만
+    if (!style && aiStyleRaw != null) {
       const s = String(aiStyleRaw);
-      setStyle(s);
       patch.style = s;
       patch.aiStyle = s;
+
+      // 스타일을 AI로 채우는 경우에만 prompt/thumbnail도 같이(기존 로직 유지)
+      const hasPrompt = Boolean((data?.prompt ?? "").trim()) || Boolean((localPrompt ?? "").trim());
+      if (!hasPrompt) {
+        const candidates = imageManualList.filter((img) => String(img.design_id) === s);
+        if (candidates.length > 0) {
+          const randomImg = candidates[Math.floor(Math.random() * candidates.length)];
+          patch.prompt = randomImg.prompt || "";
+          patch.aiThumbnail = randomImg.path || null;
+        }
+      }
+    }
+
+    return patch;
+  }, [age, channel, subChannel, style, data?.theme, data?.prompt, localPrompt, aiAgeRaw, aiChannelRaw, aiTitleLabelSafe, aiTitleRaw, aiStyleRaw, imageManualList]);
+
+  // "이미 선택됨" = 이번에 채울 게 없음
+  const isAIApplied = Object.keys(aiAutoPatch).length === 0;
+
+  // 🔹 AI 자동 선택 (여기서 aiThumbnail까지 선택)
+  const handleAIAutoSelect = useCallback(() => {
+    if (Object.keys(aiAutoPatch).length === 0) return;
+
+    // 로컬 state도 patch에 있는 것만 반영
+    if (aiAutoPatch.age != null) setAge(aiAutoPatch.age);
+
+    if (aiAutoPatch.channel != null) {
+      setChannel(aiAutoPatch.channel);
+      setSubChannel(aiAutoPatch.subChannel || "");
+    }
+
+    if (aiAutoPatch.style != null) {
+      const s = String(aiAutoPatch.style);
+      setStyle(s);
 
       try {
         localStorage.setItem("aiStyle", s);
       } catch (e) {
         console.warn("aiStyle localStorage set 실패", e);
       }
-
-      // 🔹 이 스타일에 해당하는 이미지들 중 랜덤 1개 → aiThumbnail
-      const candidates = imageManualList.filter(
-        (img) => String(img.design_id) === s
-      );
-      if (candidates.length > 0 && !data?.prompt && !localPrompt) {
-        const randomImg =
-          candidates[Math.floor(Math.random() * candidates.length)];
-        patch.prompt = randomImg.prompt || "";
-        patch.aiThumbnail = randomImg.path || null;
-        setLocalPrompt(patch.prompt);
-      }
     }
 
-    if (Object.keys(patch).length > 0) {
-      updateData(patch);
+    if (aiAutoPatch.prompt != null) {
+      setLocalPrompt(aiAutoPatch.prompt);
     }
-  }, [
-    aiAgeRaw,
-    aiChannelRaw,
-    aiTitleLabelSafe,
-    aiTitleRaw,
-    aiStyleRaw,
-    imageManualList,
-    data?.prompt,
-    localPrompt,
-    updateData,
-  ]);
+
+    updateData(aiAutoPatch);
+  }, [aiAutoPatch, updateData]);
 
   // "기본값을 ai 선택값으로 설정" 기능
   useEffect(() => {
@@ -311,7 +316,7 @@ export default function Step2({
       aiTitleRaw != null ||
       aiStyleRaw != null;
 
-    if (!hasUserSelection && hasAI) {
+    if (!hasUserSelection && hasAI && !isAIApplied) {
       handleAIAutoSelect();
       setInitializedByAI(true);
     }
@@ -326,6 +331,7 @@ export default function Step2({
     aiTitleRaw,
     aiStyleRaw,
     handleAIAutoSelect,
+    isAIApplied,
   ]);
 
   const isChannelValid =
@@ -367,7 +373,7 @@ export default function Step2({
           <Chip
             chip="d"
             label="AI 자동 선택"
-            status={"selected"}
+            status="selected"
             onClick={() => {
               if (isAIApplied) {
                 showToast("이미 선택되어 있습니다", {

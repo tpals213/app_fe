@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { SingleButton } from "../../../../assets/components/ButtonGroup";
 import {
   SelectCard,
@@ -56,11 +56,37 @@ export default function Step3({
   const aiAgeValue = aiAge === "대상고객" ? "" : aiAge;
   const aiChannelValue = aiChannel === "채널 선택" ? "" : aiChannel;
 
-  // AI 선택값으로 기본값 설정
-  const isAiApplied =
-    (!!aiAgeValue && age === aiAgeValue) ||
-    (!!aiChannelValue && channel === aiChannelValue) ||
-    (!!style && style === styleMap["7"]); // "원본 사용"이 AI 기본 스타일
+  // "비어있는 것만" AI로 채우는 patch
+  const aiAutoPatch = useMemo(() => {
+    const patch = {};
+
+    // 1) 연령: 비어있을 때만
+    if (!age && aiAgeValue) {
+      patch.age = aiAgeValue;
+    }
+
+    // 2) 채널: 비어있을 때만
+    if (!channel && aiChannelValue) {
+      patch.channel = aiChannelValue;
+    }
+
+    // 3) 주제(이벤트): 비어있을 때만
+    if (!theme) {
+      patch.theme = "이벤트";
+    }
+
+    // 4) 스타일: 비어있을 때만 ("원본 사용"이 기본)
+    if (!style) {
+      patch.style = styleMap["7"];
+      patch.bg_prompt = "";
+      patch.filter = "";
+    }
+
+    return patch;
+  }, [age, channel, theme, style, aiAgeValue, aiChannelValue]);
+
+  // "이미 선택됨" = 이번에 채울 게 없음
+  const isAiApplied = Object.keys(aiAutoPatch).length === 0;
 
   const setField = (field, value) => {
     updateData && updateData({ [field]: value });
@@ -103,46 +129,22 @@ export default function Step3({
 
 
   const handleAIAutoSelect = useCallback(() => {
-    const patch = {};
-
-    // 1) 연령
-    if (aiAge && aiAge !== "대상고객") {
-      patch.age = aiAge
-    }
-
-    // 2) 채널
-    if (aiChannel && aiChannel !== "채널 선택") {
-      patch.channel = aiChannel;
-    }
-
-    // 3) 주제(테마)
-    if (aiTitle && aiTitle !== "맞춤주제") {
-      patch.theme = aiTitle;
-    }
-
-    // 4) 스타일
-    patch.style = styleMap["7"];
-    patch.bg_prompt = ""
-    // patch.bg_prompt = bgPrompts["cafe"] ?? ""
-    patch.filter = "";
-
-    if (Object.keys(patch).length > 0) {
-      updateData && updateData(patch);
-    }
-  }, [aiAge, aiChannel, aiTitle, updateData]);
+    if (Object.keys(aiAutoPatch).length === 0) return;
+    updateData && updateData(aiAutoPatch);
+  }, [aiAutoPatch, updateData]);
   
   // 🔹 처음 진입 시, 유저 선택이 없고 AI 값이 있으면 자동 적용
   useEffect(() => {
     if (initializedByAI) return;
 
     const hasUserSelection = !!age || !!channel || !!style;
-    const hasAI = !!aiAgeValue || !!aiChannelValue || !!aiTitle;
+    const hasAI = !!aiAgeValue || !!aiChannelValue;
 
-    if (!hasUserSelection && hasAI) {
+    if (!hasUserSelection && hasAI && !isAiApplied) {
       handleAIAutoSelect();
       setInitializedByAI(true);
     }
-  }, [initializedByAI, age, channel, style, aiAgeValue, aiChannelValue, aiTitle, handleAIAutoSelect]);
+  }, [initializedByAI, age, channel, style, aiAgeValue, aiChannelValue, isAiApplied, handleAIAutoSelect]);
 
 
 

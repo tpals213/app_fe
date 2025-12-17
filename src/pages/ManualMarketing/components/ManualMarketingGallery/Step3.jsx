@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { useLocation } from "react-router-dom";
 import axios from "axios";
 import { SingleButton, TwinColumn } from "../../../../assets/components/ButtonGroup";
@@ -89,11 +89,36 @@ export default function Step3({
     </div>
   );
 
-  // AI 선택값으로 기본값 설정
-  const isAiApplied =
-    (!!aiAge && age === aiAge) ||
-    (!!aiChannel && channel === aiChannel) ||
-    (style === styleMap["7"]);
+  // placeholder는 AI 추천값으로 보지 않기
+  const aiAgeValue = aiAge === "대상고객" ? "" : aiAge;
+  const aiChannelValue = aiChannel === "채널 선택" ? "" : aiChannel;
+  const aiTitleValue = aiTitle === "맞춤주제" ? "" : aiTitle;
+
+  // "AI 자동 선택" = 비어있는 값만 채우는 patch
+  const aiAutoPatch = useMemo(() => {
+    const patch = {};
+
+    // 1) 연령: 비어있을 때만
+    if (!age && aiAgeValue) patch.age = aiAgeValue;
+
+    // 2) 채널: 비어있을 때만
+    if (!channel && aiChannelValue) patch.channel = aiChannelValue;
+
+    // 3) 주제: 비어있을 때만
+    if (!theme && aiTitleValue) patch.theme = aiTitleValue;
+
+    // 4) 스타일: 비어있을 때만(기본 "원본 사용")
+    if (!style) {
+      patch.style = styleMap["7"];
+      patch.bg_prompt = "";
+      patch.filter = "";
+    }
+
+    return patch;
+  }, [age, channel, theme, style, aiAgeValue, aiChannelValue, aiTitleValue]);
+
+  // "이미 선택됨" = 이번에 채울 게 없음
+  const isAiApplied = Object.keys(aiAutoPatch).length === 0;
 
   const setField = (field, value) => {
     updateData && updateData({ [field]: value });
@@ -157,7 +182,7 @@ export default function Step3({
 
   const handleRegenClick  = () => {
     if (!canGoNext) return;
-    
+
     if (!isRegen) {
       onSubmit && onSubmit();
       return;
@@ -172,51 +197,22 @@ export default function Step3({
 
 
   const handleAIAutoSelect = useCallback(() => {
-    const patch = {};
-
-    // 1) 연령
-    if (aiAge) {
-      patch.age = aiAge
-    }
-
-    // 2) 채널
-    if (aiChannel) {
-      patch.channel = aiChannel;
-    }
-
-    // 3) 주제(테마)
-    if (aiTitle) {
-      patch.theme = aiTitle;
-    }
-
-    // 4) 스타일
-    patch.style = styleMap["7"];
-    patch.bg_prompt = ""
-    // patch.bg_prompt = bgPrompts["cafe"] ?? ""
-    patch.filter = "";
-
-    if (Object.keys(patch).length > 0) {
-      updateData && updateData(patch);
-    }
-  }, [aiAge, aiChannel, aiTitle, updateData]);
+    if (Object.keys(aiAutoPatch).length === 0) return;
+    updateData && updateData(aiAutoPatch);
+  }, [aiAutoPatch, updateData]);
 
   // 🔹 처음 진입 시, 유저 선택이 없고 AI 값이 있으면 자동 적용
   useEffect(() => {
     if (initializedByAI) return;
 
     const hasUserSelection = !!age || !!channel || !!style || !!theme;
-    const hasAI =
-      (aiAge && aiAge !== "대상고객") ||
-      (aiChannel && aiChannel !== "채널 선택") ||
-      (aiTitle && aiTitle !== "맞춤주제");
+    const hasAI = !!aiAgeValue || !!aiChannelValue || !!aiTitleValue;
 
-    if (!hasUserSelection && hasAI) {
+    if (!hasUserSelection && hasAI && !isAiApplied) {
       handleAIAutoSelect();
       setInitializedByAI(true);
     }
-  }, [initializedByAI, age, channel, style, theme, aiAge, aiChannel, aiTitle, handleAIAutoSelect]);
-
-
+  }, [initializedByAI, age, channel, style, theme, aiAgeValue, aiChannelValue, aiTitleValue, isAiApplied, handleAIAutoSelect]);
 
   return (
     <div className="relative flex flex-col min-h-dvh bg-surface-default">
@@ -234,8 +230,7 @@ export default function Step3({
           <Chip
             chip="d"
             label="AI 자동 선택"
-            // status="default"
-            status={"selected"}
+            status="selected"
             onClick={() => {
               if (isAiApplied) {
                 showToast("이미 선택되어 있습니다", {
@@ -292,7 +287,6 @@ export default function Step3({
         </SingleButton>
       </div>
 
-      {/* 고객 */}
       <AgeSelectSheet
         isOpen={activeSheet === "age"}
         value={age}
@@ -303,8 +297,6 @@ export default function Step3({
         }}
       />
 
-
-      {/* 채널 */}
       <ChanneSelectSheet
         isOpen={activeSheet === "channel"}
         onClose={closeSheet}
@@ -313,7 +305,6 @@ export default function Step3({
         height="h-[702px]"
       />
 
-      {/* 주제 */}
       <TitleSelectSheet
         isOpen={activeSheet === "theme"}
         onClose={closeSheet}
@@ -330,8 +321,6 @@ export default function Step3({
         height="h-[702px]"
       />
 
-
-      {/* 스타일 */}
       <CameraStyleSelectSheet
         isOpen={activeSheet === "style"}
         onClose={closeSheet}
