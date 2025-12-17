@@ -9,6 +9,7 @@ import Feed from "../../../assets/icons/Channel/feed_mini.svg";
 import Story from "../../../assets/icons/Channel/story_mini.svg";
 import Band from "../../../assets/icons/Channel/band_mini.svg";
 import X from "../../../assets/icons/Channel/x_mini.svg"
+import MMS from "../../../assets/icons/Channel/mms_mini.svg"
 import useTextExtraction from "../../../hooks/useTextExtraction";
 import { SplitRowHalf, FillButton, TwinColumn } from "../../../assets/components/ButtonGroup";
 import { useFixedLayout } from "../../../hooks/useFixedLayout";
@@ -25,6 +26,7 @@ const channelMap = {
   1: "카카오톡",
   2: "인스타 스토리",
   3: "인스타 게시물",
+  5: "MMS(문자)",
   6: "네이버 밴드",
   7: "X(트위터)"
 };
@@ -33,6 +35,7 @@ const channelIconMap = {
   "카카오톡": Kakao,
   "인스타 스토리": Story,
   "인스타 게시물": Feed,
+  "MMS(문자)": MMS, 
   "네이버 밴드": Band,
   "X(트위터)": X,
 };

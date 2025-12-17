@@ -51,6 +51,7 @@ export default function CameraStyleOptionSheet({
   aiStyle,
   onConfirm,
   image,
+  height = "h-[70%]",
 }) {
   const { headerRef, bottomSpace } = useFixedLayout(isOpen);
   const recommendedStyle = useMemo(() => mapStyle(aiStyle), [aiStyle]);
@@ -147,7 +148,7 @@ export default function CameraStyleOptionSheet({
     if (selectedStyle === "원본 사용") {
       const isActive = selectedStyle === "원본 사용";
       return (
-        <div className="relative h-[460px] flex items-center justify-center bg-surface-light-subtle rounded-[16px]">
+        <div className="relative w-full flex items-center justify-center bg-surface-light-subtle rounded-[16px]">
           {/* 상단 중앙 칩 */}
           <div className="absolute top-[16px] left-1/2 -translate-x-1/2 z-10">
             <Chip chip="e" label="원본 예시" />
@@ -156,7 +157,7 @@ export default function CameraStyleOptionSheet({
           <img
             src={image}
             alt="원본 사용 예시"
-            className={"max-w-full max-h-full object-contain rounded-[12px] border-2 " +
+            className={"w-full h-[480px] object-contain rounded-[12px] border-2 " +
               (isActive ? "border-border-primary" : "border-transparent")}
           />
         </div>
@@ -166,11 +167,11 @@ export default function CameraStyleOptionSheet({
     if (selectedStyle === "배경 제거") {
       const isActive = selectedStyle === "배경 제거";
       return (
-        <div className="relative h-[460px] flex items-center justify-center">
+        <div className="relative w-full flex items-center justify-center bg-surface-light-subtle rounded-[16px]">
           <img
             src={bgElim}
             alt="배경 제거 예시"
-            className={"bg-surface-light-subtle max-w-full max-h-full object-contain rounded-[12px] border-2 " +
+            className={" max-w-full max-h-full object-contain rounded-[12px] border-2 " +
               (isActive ? "border-border-primary" : "border-transparent")
             }
           />
@@ -253,7 +254,7 @@ export default function CameraStyleOptionSheet({
 
   return (
     <BottomWithButton
-      height={"h-[702px]"}
+      height={height}
       isOpen={isOpen}
       onClose={handleClose}
       title="이미지 스타일"

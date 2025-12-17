@@ -9,6 +9,7 @@ import Blog from "../../../assets/icons/Channel/blog_mini.svg";
 import Feed from "../../../assets/icons/Channel/feed_mini.svg";
 import Kakao from "../../../assets/icons/Channel/kakao_mini.svg";
 import X from "../../../assets/icons/Channel/x_mini.svg"
+import MMS from "../../../assets/icons/Channel/mms_mini.svg"
 import { Chip } from "../../../assets/components/Chip";
 import close from "../../../assets/icons/System/close.svg";
 import { HeaderIconLR } from "../../../assets/components/HeaderGroup";
@@ -45,6 +46,7 @@ const channelMap = {
   2: "인스타그램",
   3: "인스타그램",
   4: "블로그",
+  5: "MMS(문자)",
   6: "네이버 밴드",
   7: "X(트위터)"
 };
@@ -53,6 +55,7 @@ const channelIconMap = {
   카카오톡: Kakao,
   인스타그램: Feed,
   블로그: Blog,
+  "MMS(문자)": MMS,
   "네이버 밴드": Band,
   "X(트위터)": X
 };
@@ -76,6 +79,10 @@ const filterColorMap = {
   },
   카카오톡: {
     main: channelColorMap["카카오톡"],
+    bg: "rgba(239, 216, 0, 0.12)",
+  },
+  "MMS(문지)": {
+    main: channelColorMap["MMS(문자)"],
     bg: "rgba(239, 216, 0, 0.12)",
   },
   "X(트위터)": {
@@ -541,6 +548,9 @@ const MyCalendar = () => {
         case 3:
           counts.instagram += 1;
           break;
+        case 5:
+          counts.mms += 1;
+          break;
         case 6:
           counts.band += 1;
           break;
@@ -570,6 +580,8 @@ const MyCalendar = () => {
       if (channelFilter === "인스타그램") return chName === "인스타그램";
       if (channelFilter === "네이버 밴드") return chName === "네이버 밴드";
       if (channelFilter === "카카오톡") return chName === "카카오톡";
+      if (channelFilter === "MMS(문자)") return chName === "MMS(문자)";
+      if (channelFilter === "X(트위터)") return chName === "X(트위터)";
       return true;
     });
 
@@ -817,6 +829,11 @@ const MyCalendar = () => {
                   key: "X(트위터)",
                   label: "X(트위터)",
                   count: viewChannelCounts.x,
+                },
+                {
+                  key: "MMS(문자)",
+                  label: "MMS(문자)",
+                  count: viewChannelCounts.mms,
                 },
               ].map((opt) => {
                 const hasPosts = opt.count > 0;

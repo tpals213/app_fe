@@ -342,6 +342,7 @@ export default function Step3({
           setField("bg_prompt", bg_prompt);
           setField("filter", filter);
         }}
+        height="h-[720px]"
         image={imagePreview}
       />
 
