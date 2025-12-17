@@ -112,6 +112,7 @@ const MyPage = ({ data }) => {
         kakao: 0,
         instagram: 0,
         blog: 0,
+        mms:0,
         band: 0,
         x:0,
     });
@@ -154,6 +155,9 @@ const MyPage = ({ data }) => {
                             break;
                         case 4:
                             counts.blog += 1;
+                            break;
+                        case 6:
+                            counts.mms += 1;
                             break;
                         case 6:
                             counts.band += 1;
@@ -530,6 +534,19 @@ const MyPage = ({ data }) => {
                                     }
                                 >
                                     X(트위터)
+                                    <p className="text-text-primary text-t3">{channelCounts.x}</p>
+                                </div>
+                                <div className="self-stretch border-l border-border-subtle" />
+
+                                <div
+                                    className="flex-1 cursor-pointer text-text-subtler text-c2 py-[16px]"
+                                    onClick={() =>
+                                        navigate("/mycalendar", {
+                                            state: { tab, from, initialChannelFilter: "MMS(문자))", },
+                                        })
+                                    }
+                                >
+                                    MMS(문자)
                                     <p className="text-text-primary text-t3">{channelCounts.x}</p>
                                 </div>
                             </div>
