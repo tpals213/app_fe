@@ -53,130 +53,6 @@ const PlaceholderB = forwardRef(function PlaceholderB(
   const [focused, setFocused] = useState(false);
   const [showLabelTooltip, setShowLabelTooltip] = useState(false);
 
-  // iOS 판별 (iPadOS 13+ 포함)
-  const isIOS =
-    typeof navigator !== "undefined" &&
-    (/iPad|iPhone|iPod/.test(navigator.userAgent) ||
-      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
-
-  // 포커스 직전 스크롤 스냅샷(윈도우 + 스크롤 가능한 부모들)
-  const snapRef = useRef(null);
-
-  const getScrollParents = (el) => {
-    const parents = [];
-    let node = el?.parentElement;
-
-    while (node && node !== document.body && node !== document.documentElement) {
-      const st = window.getComputedStyle(node);
-      const oy = st.overflowY;
-      const canScroll =
-        (oy === "auto" || oy === "scroll") && node.scrollHeight > node.clientHeight + 1;
-
-      if (canScroll) parents.push(node);
-      node = node.parentElement;
-    }
-    return parents;
-  };
-
-  const snapshotScroll = (el) => {
-    if (!isIOS) return;
-    const parents = getScrollParents(el);
-    snapRef.current = {
-      winY: window.scrollY || 0,
-      docTop: (document.scrollingElement?.scrollTop ?? 0),
-      parents: parents.map((p) => ({ el: p, top: p.scrollTop })),
-    };
-  };
-
-  const restoreLoopRef = useRef({ running: false, raf: 0, stable: 0, prevSB: "", prevBodySB: "", });
-
-  const restoreIfNeeded = () => {
-    if (!isIOS) return false;
-    const s = snapRef.current;
-    if (!s) return false;
-
-    let changed = false;
-
-    // parents (내부 스크롤 div)
-    for (const p of s.parents) {
-      if (!p?.el) continue;
-      if (Math.abs(p.el.scrollTop - p.top) > 1) {
-        p.el.scrollTop = p.top;
-        changed = true;
-      }
-    }
-
-    // document
-    const se = document.scrollingElement;
-    if (se && Math.abs(se.scrollTop - s.docTop) > 1) {
-      se.scrollTop = s.docTop;
-      changed = true;
-    }
-
-    // window
-    if (Math.abs((window.scrollY || 0) - s.winY) > 1) {
-      window.scrollTo(0, s.winY);
-      changed = true;
-    }
-
-    return changed;
-  };
-  
-  const startRestoreLoop = () => {
-    if (!isIOS) return;
-    if (restoreLoopRef.current.running) return;
-
-    restoreLoopRef.current.running = true;
-    restoreLoopRef.current.stable = 0;
-
-    // 혹시 전역 scroll-smooth가 있으면 흔들리므로 포커스 동안만 auto로 강제
-    restoreLoopRef.current.prevSB = document.documentElement.style.scrollBehavior;
-    restoreLoopRef.current.prevBodySB = document.body.style.scrollBehavior;
-
-    document.documentElement.style.scrollBehavior = "auto";
-    document.body.style.scrollBehavior = "auto";
-
-    const tick = () => {
-      if (!restoreLoopRef.current.running) return;
-
-      const changed = restoreIfNeeded();
-      restoreLoopRef.current.stable = changed ? 0 : restoreLoopRef.current.stable + 1;
-
-      // ✅ 2프레임 연속으로 “안 바뀌면” 종료 (필요 이상으로 안 건드림)
-      if (restoreLoopRef.current.stable >= 2) {
-        stopRestoreLoop();
-        return;
-      }
-
-      restoreLoopRef.current.raf = requestAnimationFrame(tick);
-    };
-
-    // 시작 즉시 1회
-    restoreLoopRef.current.raf = requestAnimationFrame(() => {
-      restoreIfNeeded();
-      tick();
-    });
-
-    // 안전망: 350ms 뒤 무조건 종료
-    restoreLoopRef.current.tm = setTimeout(() => {
-      if (!restoreLoopRef.current.running) return;
-      stopRestoreLoop();
-    }, 350);
-  };
-
-  const stopRestoreLoop = () => {
-    restoreLoopRef.current.running = false;
-
-    if (restoreLoopRef.current.raf) cancelAnimationFrame(restoreLoopRef.current.raf);
-    if (restoreLoopRef.current.tm) clearTimeout(restoreLoopRef.current.tm);
-
-    document.documentElement.style.scrollBehavior = restoreLoopRef.current.prevSB || "";
-    document.body.style.scrollBehavior = restoreLoopRef.current.prevBodySB || "";
-
-    restoreLoopRef.current.raf = 0;
-    restoreLoopRef.current.tm = 0;
-  };
-
   const safeValue = value ?? "";
   const length = safeValue.length;
   const isEmpty = safeValue === "";
@@ -295,17 +171,9 @@ const PlaceholderB = forwardRef(function PlaceholderB(
           ref={inputRef}
           value={safeValue}
           onChange={handleChange}
-          onTouchStartCapture={() => snapshotScroll(inputRef?.current)}
-          onFocus={() => {
-            // 터치가 아닌 '다음' 버튼 이동 같은 케이스 대비: 스냅샷 없으면 여기서라도 저장
-            if (!snapRef.current) snapshotScroll(inputRef?.current);
-            setFocused(true);
-            startRestoreLoop();
-          }}
+          onFocus={() => setFocused(true)}
           onBlur={(e) => {
             setFocused(false);
-            stopRestoreLoop();
-            snapRef.current = null;
             onBlur?.(e);
           }}
           placeholder={placeholder}
@@ -326,16 +194,9 @@ const PlaceholderB = forwardRef(function PlaceholderB(
         ref={inputRef}
         value={safeValue}
         onChange={handleChange}        
-        onTouchStartCapture={() => snapshotScroll(inputRef?.current)}
-        onFocus={() => {
-          if (!snapRef.current) snapshotScroll(inputRef?.current);
-          setFocused(true);
-          startRestoreLoop();
-        }}
+        onFocus={() => setFocused(true)}
         onBlur={(e) => {
           setFocused(false);
-          stopRestoreLoop();
-          snapRef.current = null;
           onBlur?.(e);
         }}
         placeholder={placeholder}
