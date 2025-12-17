@@ -8,6 +8,7 @@ import Band from "../../../assets/icons/Channel/band_mini.svg";
 import Blog from "../../../assets/icons/Channel/blog_mini.svg";
 import Feed from "../../../assets/icons/Channel/feed_mini.svg";
 import Kakao from "../../../assets/icons/Channel/kakao_mini.svg";
+import X from "../../../assets/icons/Channel/x_mini.svg"
 import { Chip } from "../../../assets/components/Chip";
 import close from "../../../assets/icons/System/close.svg";
 import { HeaderIconLR } from "../../../assets/components/HeaderGroup";
@@ -45,6 +46,7 @@ const channelMap = {
   3: "인스타그램",
   4: "블로그",
   6: "네이버 밴드",
+  7: "X(트위터)"
 };
 
 const channelIconMap = {
@@ -52,6 +54,7 @@ const channelIconMap = {
   인스타그램: Feed,
   블로그: Blog,
   "네이버 밴드": Band,
+  "X(트위터)": X
 };
 
 const channelColorMap = {
@@ -59,6 +62,7 @@ const channelColorMap = {
   블로그: "#00EE65",
   "네이버 밴드": "#00EE65",
   카카오톡: "#EFD800",
+  "X(트위터)": "#000000"
 };
 
 const filterColorMap = {
@@ -72,6 +76,10 @@ const filterColorMap = {
   },
   카카오톡: {
     main: channelColorMap["카카오톡"],
+    bg: "rgba(239, 216, 0, 0.12)",
+  },
+  "X(트위터)": {
+    main: channelColorMap["X(트위터)"],
     bg: "rgba(239, 216, 0, 0.12)",
   },
 };
@@ -522,7 +530,7 @@ const MyCalendar = () => {
   const dayRecords = getRecordsForSelectedDay();
 
   const getChannelCountsForList = (list) => {
-    const counts = { kakao: 0, instagram: 0, band: 0 };
+    const counts = { kakao: 0, instagram: 0, band: 0, x:0 };
 
     list.forEach((rec) => {
       switch (rec.channel) {
@@ -535,6 +543,9 @@ const MyCalendar = () => {
           break;
         case 6:
           counts.band += 1;
+          break;
+        case 7:
+          counts.x += 1;
           break;
         default:
           break;
@@ -801,6 +812,11 @@ const MyCalendar = () => {
                   key: "네이버 밴드",
                   label: "네이버 밴드",
                   count: viewChannelCounts.band,
+                },
+                {
+                  key: "X(트위터)",
+                  label: "X(트위터)",
+                  count: viewChannelCounts.x,
                 },
               ].map((opt) => {
                 const hasPosts = opt.count > 0;

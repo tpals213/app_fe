@@ -113,6 +113,7 @@ const MyPage = ({ data }) => {
         instagram: 0,
         blog: 0,
         band: 0,
+        x:0,
     });
 
 
@@ -141,7 +142,7 @@ const MyPage = ({ data }) => {
                 const normalized = Array.isArray(rawRecords) ? rawRecords : [rawRecords];
                 setRecords(normalized);
 
-                const counts = { kakao: 0, instagram: 0, blog: 0, band: 0 };
+                const counts = { kakao: 0, instagram: 0, blog: 0, band: 0, x:0 };
                 normalized.forEach((rec) => {
                     switch (rec.channel) {
                         case 1:
@@ -156,6 +157,9 @@ const MyPage = ({ data }) => {
                             break;
                         case 6:
                             counts.band += 1;
+                            break;
+                        case 7:
+                            counts.x += 1;
                             break;
                         default:
                             console.warn("알 수 없는 채널 값:", rec.channel);
@@ -513,6 +517,20 @@ const MyPage = ({ data }) => {
                                 >
                                     네이버 밴드
                                     <p className="text-text-primary text-t3">{channelCounts.band}</p>
+                                </div>
+                                {/* 세로 구분선 */}
+                                <div className="self-stretch border-l border-border-subtle" />
+
+                                <div
+                                    className="flex-1 cursor-pointer text-text-subtler text-c2 py-[16px]"
+                                    onClick={() =>
+                                        navigate("/mycalendar", {
+                                            state: { tab, from, initialChannelFilter: "X(트위터)", },
+                                        })
+                                    }
+                                >
+                                    X(트위터)
+                                    <p className="text-text-primary text-t3">{channelCounts.x}</p>
                                 </div>
                             </div>
                         </div>

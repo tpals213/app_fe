@@ -4,7 +4,8 @@ import { useRecordsStore } from "../../../../stores/useReordsStore";
 import kakao_mini from "../../../../assets/icons/Channel/kakao_mini.svg";
 import feed_mini from "../../../../assets/icons/Channel/feed_mini.svg";
 import story_mini from "../../../../assets/icons/Channel/story_mini.svg";
-import band_mini from "../../../../assets/image/sns/band_mini.png";
+import band_mini from "../../../../assets/icons/Channel/band_mini.svg";
+import x_mini from "../../../../assets/icons/Channel/x_mini.svg"
 import { useNavigate } from "react-router-dom";
 import TokenPopup from "./TokenPopup";
 import error from "../../../../assets/icons/warning/error_gray.svg";
@@ -23,6 +24,7 @@ const channelBadge = {
   3: { label: "인스타 피드", icon: feed_mini },
   4: { label: "블로그", icon: null },
   6: { label: "네이버 밴드", icon: band_mini },
+  7: { label: "X(트위터)", icon: x_mini },
 };
 
 // 날짜 파싱 유틸

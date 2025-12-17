@@ -21,21 +21,11 @@ import checkOn from "../../../../assets/icons/Select/check_checked.svg";
 import checkOff from "../../../../assets/icons/Select/check_unchecked.svg";
 import { SplitRowHalf } from "../../../../assets/components/ButtonGroup";
 import retry from "../../../../assets/icons/System/repeat_primary.svg";
+import platformFromChannel from "../../../../hooks/getPlatform";
 // import useAuth from "../../../../hooks/Regist/useAuth";
 // import AuthDebugPanelInline from "../../../AdsLogin/components/detailComponents/AuthDebugPanelInline";
 
 
-const platformFromChannel = (ch) => {
-    switch ((ch || "").trim()) {
-        case "인스타그램": return "INSTAGRAM";
-        case "인스타 게시물": return "INSTAGRAM";
-        case "인스타 스토리": return "INSTAGRAM_STORIES";
-        case "카카오톡": return "KAKAO";
-        case "네이버밴드": return "BAND"
-        case "X(트위터)": return "TWITTER";
-        default: return "SYSTEM"; // OS 공유 시트 등 폴백
-    }
-};
 
 const ManualMarketingCameraResult = () => {
     // const { session, isAuthed, loading, error } = useAuth();
