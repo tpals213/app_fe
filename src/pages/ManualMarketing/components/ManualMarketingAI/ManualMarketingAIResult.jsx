@@ -454,7 +454,7 @@ const ManualMarketingAIResult = () => {
                 titlePath = "event";
             }
 
-            if (selections.channel === "1" || selections.channel === "2") {
+            if (selections.channel === "1" || selections.channel === "2" || selections.channel === "5") {
                 useOptionPath = "4to7";
             } else if (
                 selections.channel === "3" ||

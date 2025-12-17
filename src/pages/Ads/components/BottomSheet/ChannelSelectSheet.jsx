@@ -11,13 +11,15 @@ const CHANNEL_SHEET_OPTIONS = [
   "인스타 게시물",
   "카카오톡",
   "네이버 밴드",
-  "X(트위터)"
+  "X(트위터)",
+  "MMS(문자)"
 ];
 
 const AI_CODE_TO_LABEL = {
   "1": "카카오톡",
   "2": "인스타 스토리",
   "3": "인스타 게시물",
+  "5": "MMS(문자)",
   "6": "네이버 밴드",
   "7": "X(트위터)"
 };
@@ -38,7 +40,7 @@ const sameLabel = (a, b) =>
 const getCropAspect = (label) =>
   !label
     ? null
-    : sameLabel(label, "카카오톡") || sameLabel(label, "인스타 스토리")
+    : sameLabel(label, "카카오톡") || sameLabel(label, "인스타 스토리") || sameLabel(label, "MMS(문자)")
       ? 9 / 16
       : sameLabel(label, "인스타 게시물") || sameLabel(label, "네이버 밴드") || sameLabel(label, "X(트위터)")
         ? 1
