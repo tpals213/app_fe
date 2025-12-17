@@ -88,7 +88,7 @@ const PlaceholderB = forwardRef(function PlaceholderB(
     };
   };
 
-  const restoreLoopRef = useRef({ running: false, raf: 0, stable: 0, prevSB: "" });
+  const restoreLoopRef = useRef({ running: false, raf: 0, stable: 0, prevSB: "", prevBodySB: "", });
 
   const restoreIfNeeded = () => {
     if (!isIOS) return false;
@@ -144,8 +144,7 @@ const PlaceholderB = forwardRef(function PlaceholderB(
 
       // ✅ 2프레임 연속으로 “안 바뀌면” 종료 (필요 이상으로 안 건드림)
       if (restoreLoopRef.current.stable >= 2) {
-        restoreLoopRef.current.running = false;
-        document.documentElement.style.scrollBehavior = restoreLoopRef.current.prevSB || "";
+        stopRestoreLoop();
         return;
       }
 
@@ -158,18 +157,24 @@ const PlaceholderB = forwardRef(function PlaceholderB(
       tick();
     });
 
-    // 안전망: 250ms 뒤 무조건 종료
-    setTimeout(() => {
+    // 안전망: 350ms 뒤 무조건 종료
+    restoreLoopRef.current.tm = setTimeout(() => {
       if (!restoreLoopRef.current.running) return;
-      restoreLoopRef.current.running = false;
-      document.documentElement.style.scrollBehavior = restoreLoopRef.current.prevSB || "";
+      stopRestoreLoop();
     }, 350);
   };
 
   const stopRestoreLoop = () => {
     restoreLoopRef.current.running = false;
+
     if (restoreLoopRef.current.raf) cancelAnimationFrame(restoreLoopRef.current.raf);
+    if (restoreLoopRef.current.tm) clearTimeout(restoreLoopRef.current.tm);
+
     document.documentElement.style.scrollBehavior = restoreLoopRef.current.prevSB || "";
+    document.body.style.scrollBehavior = restoreLoopRef.current.prevBodySB || "";
+
+    restoreLoopRef.current.raf = 0;
+    restoreLoopRef.current.tm = 0;
   };
 
   const safeValue = value ?? "";
@@ -299,7 +304,7 @@ const PlaceholderB = forwardRef(function PlaceholderB(
           }}
           onBlur={(e) => {
             setFocused(false);
-            startRestoreLoop();
+            stopRestoreLoop();
             snapRef.current = null;
             onBlur?.(e);
           }}
@@ -329,7 +334,7 @@ const PlaceholderB = forwardRef(function PlaceholderB(
         }}
         onBlur={(e) => {
           setFocused(false);
-          startRestoreLoop();
+          stopRestoreLoop();
           snapRef.current = null;
           onBlur?.(e);
         }}
