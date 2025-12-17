@@ -53,6 +53,38 @@ const PlaceholderB = forwardRef(function PlaceholderB(
   const [focused, setFocused] = useState(false);
   const [showLabelTooltip, setShowLabelTooltip] = useState(false);
 
+  let scrollY = 0;
+
+  const lockPageScroll = () => {
+    scrollY = window.scrollY;
+    document.body.style.position = "fixed";
+    document.body.style.top = `-${scrollY}px`;
+    document.body.style.width = "100%";
+  };
+
+  const unlockPageScroll = () => {
+    document.body.style.position = "";
+    document.body.style.top = "";
+    document.body.style.width = "";
+    window.scrollTo(0, scrollY);
+  };
+
+  const handleFocus = () => {
+    setFocused(true);
+    lockPageScroll();
+  };
+
+  const handleBlur = (e) => {
+    setFocused(false);
+
+    // iOS blur 타이밍 보정
+    setTimeout(() => {
+      unlockPageScroll();
+    }, 50);
+
+    onBlur?.(e);
+  };
+
   const safeValue = value ?? "";
   const length = safeValue.length;
   const isEmpty = safeValue === "";
@@ -171,11 +203,13 @@ const PlaceholderB = forwardRef(function PlaceholderB(
           ref={inputRef}
           value={safeValue}
           onChange={handleChange}
-          onFocus={() => setFocused(true)}
-          onBlur={(e) => {
-            setFocused(false);
-            onBlur?.(e);
-          }}
+          // onFocus={() => setFocused(true)}
+          onFocus={handleFocus}
+          onBlur={handleBlur}
+          // onBlur={(e) => {
+          //   setFocused(false);
+          //   onBlur?.(e);
+          // }}
           placeholder={placeholder}
           required={required}
           rows={4}
@@ -194,11 +228,13 @@ const PlaceholderB = forwardRef(function PlaceholderB(
         ref={inputRef}
         value={safeValue}
         onChange={handleChange}
-        onFocus={() => setFocused(true)}
-        onBlur={(e) => {
-          setFocused(false);
-          onBlur?.(e);
-        }}
+        // onFocus={() => setFocused(true)}
+        onFocus={handleFocus}
+        onBlur={handleBlur}
+        // onBlur={(e) => {
+        //   setFocused(false);
+        //   onBlur?.(e);
+        // }}
         placeholder={placeholder}
         required={required}
         type={type}               // 🔹 추가
