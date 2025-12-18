@@ -130,7 +130,7 @@ export default function TitleSelectSheet({
 
   const isValid =
     !!selectedTheme &&
-    (selectedTheme !== "상품소개" || (customText && customText.trim() !== ""));
+    (selectedTheme !== "상품 소개" || (customText && customText.trim() !== ""));
 
   const handleSave = () => {
     if (!isValid) return;

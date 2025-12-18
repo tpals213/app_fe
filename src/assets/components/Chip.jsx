@@ -75,10 +75,10 @@ const CHIP_PRESET = {
 
   // 검정 칩 (배지 없음)
   e: {
-    base: "inline-flex items-center gap-1 h-8 px-3 rounded-full border",
+    base: "inline-flex items-center justify-center gap-1 h-[22px] min-w-[40px] px-[8px] py-[4px] rounded-full border",
     status: {
       default:
-        "bg-surface-dark-absolute-dimmed_80 border-wite_absolute text-text-white-absolute text-c3",
+        "bg-surface-dark-absolute-dimmed_80 border-white_absolute text-text-white-absolute text-c3",
     },
     badgeMode: "none",
   },
