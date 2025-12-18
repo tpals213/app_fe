@@ -61,36 +61,32 @@ const channelIconMap = {
 };
 
 const channelColorMap = {
+  인스타그램: "#D62976",
+  블로그: "#03C75A",
+  "네이버 밴드": "#03C75A",
+  카카오톡: "#CEBB05",
+  "MMS(문자)": "#4E79E5",
+  "X(트위터)": "#7E7E7E"
+};
+
+const withAlphaHex = (hex, alphaHex = "1F") =>
+  `${hex}${alphaHex}`; // "#RRGGBB" -> "#RRGGBBAA"
+
+const dotColorOverrideMap = {
   인스타그램: "#FB4897",
   블로그: "#00EE65",
   "네이버 밴드": "#00EE65",
   카카오톡: "#EFD800",
-  "MMS(문자)": "#A7D3FF",
-  "X(트위터)": "#000000"
+  "MMS(문자)": "#4E79E5",
+  "X(트위터)": "#7E7E7E"
 };
 
-const filterColorMap = {
-  인스타그램: {
-    main: channelColorMap["인스타그램"],
-    bg: "rgba(214, 41, 118, 0.12)",
-  },
-  "네이버 밴드": {
-    main: channelColorMap["네이버 밴드"],
-    bg: "rgba(3, 199, 90, 0.12)",
-  },
-  카카오톡: {
-    main: channelColorMap["카카오톡"],
-    bg: "rgba(239, 216, 0, 0.12)",
-  },
-  "MMS(문지)": {
-    main: channelColorMap["MMS(문자)"],
-    bg: "rgba(239, 216, 0, 0.12)",
-  },
-  "X(트위터)": {
-    main: channelColorMap["X(트위터)"],
-    bg: "rgba(239, 216, 0, 0.12)",
-  },
-};
+const filterColorMap = Object.fromEntries(
+  Object.entries(channelColorMap).map(([k, hex]) => [
+    k,
+    { main: hex, bg: withAlphaHex(hex, "1F"), dot: dotColorOverrideMap[k] ?? hex, },
+  ])
+);
 
 const titleMap = {
   1: "매장 홍보",
@@ -538,7 +534,7 @@ const MyCalendar = () => {
   const dayRecords = getRecordsForSelectedDay();
 
   const getChannelCountsForList = (list) => {
-    const counts = { kakao: 0, instagram: 0, band: 0, x:0 };
+    const counts = { kakao: 0, instagram: 0, band: 0, x:0, mms: 0 };
 
     list.forEach((rec) => {
       switch (rec.channel) {
@@ -842,7 +838,7 @@ const MyCalendar = () => {
                 const colors = filterColorMap[opt.key] || {};
                 const mainColor = colors.main;
                 const activeBg = colors.bg || "rgba(209, 213, 219, 0.16)";
-                const dotColor = mainColor;
+                const dotColor = colors.dot ?? mainColor;
 
                 const baseClass =
                   "flex items-center justify-between rounded-full px-[12px] py-[8px] border text-c1 whitespace-nowrap shrink-0";
