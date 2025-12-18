@@ -61,6 +61,60 @@ const ageOptions = {
 
 const themeLabelMap = { 1: "매장 홍보", 2: "상품 소개", 3: "이벤트" };
 
+const AGE_LABEL_TO_CODE = Object.fromEntries(
+  Object.entries(ageOptions).map(([k, v]) => [v, String(k)])
+);
+const TITLE_LABEL_TO_CODE = Object.fromEntries(
+  Object.entries(titleOptions).map(([k, v]) => [v, String(k)])
+);
+const CHANNEL_LABEL_TO_CODE = Object.fromEntries(
+  Object.entries(channelOptions).map(([k, v]) => [v, String(k)])
+);
+
+const normalizeAgeCode = (v) => {
+  const s = String(v ?? "").trim();
+  if (!s) return "3";
+  if (AGE_LABEL_TO_CODE[s]) return AGE_LABEL_TO_CODE[s];
+  if (/^[1-6]$/.test(s)) return s;
+  if (/^(10|20|30|40|50|60)$/.test(s)) return String(Number(s) / 10);
+  return "3";
+};
+
+const normalizeTitleCode = (v) => {
+  const s = String(v ?? "").trim();
+  if (!s) return "1";
+  if (TITLE_LABEL_TO_CODE[s]) return TITLE_LABEL_TO_CODE[s];
+  if (/^[1-4]$/.test(s)) return s;
+  return "1";
+};
+
+const normalizeChannelCode = (channel, subChannel) => {
+  const c = String(channel ?? "").trim();
+  const sub = String(subChannel ?? "").trim();
+
+  if (/^[1-7]$/.test(c)) return c;
+  if (CHANNEL_LABEL_TO_CODE[c]) return CHANNEL_LABEL_TO_CODE[c];
+
+  // Step2 라벨 형태로 올 때 (인스타그램 + subChannel)
+  if (c === "인스타그램") {
+    if (sub === "스토리") return "2";
+    if (sub === "게시물") return "3";
+  }
+
+  // "인스타 스토리" 같은 형태로 올 때
+  if (c.includes("인스타") && c.includes("스토리")) return "2";
+  if (c.includes("인스타") && c.includes("게시물")) return "3";
+
+  return "1";
+};
+
+const channelCodeToStep2Parts = (code) => {
+  const c = String(code ?? "").trim();
+  if (c === "2") return { channel: "인스타그램", subChannel: "스토리" };
+  if (c === "3") return { channel: "인스타그램", subChannel: "게시물" };
+  return { channel: channelOptions[c] || "", subChannel: "" };
+};
+
 const ManualMarketingAIResult = () => {
     const location = useLocation();
     const navigate = useNavigate();
@@ -70,9 +124,10 @@ const ManualMarketingAIResult = () => {
     // 글로벌 기록 스토어 저장용
     const addRecord = useRecordsStore((s) => s.addRecord);
 
-    const rawState = location.state;
+    const navState = location.state;
 
-    const base = Array.isArray(rawState) ? rawState[0] ?? {} : rawState ?? {};
+    const base = Array.isArray(navState) ? (navState[0] ?? {}) : (navState?.data ?? navState ?? {});
+    const isRegen = Boolean((!Array.isArray(navState) && navState?.isRegen) ?? base?.isRegen); // 재생성 모드 여부
     const tokenAll = base.tokenAll
 
     // 초기 값 (카메라 결과는 state[0] 구조)
@@ -101,7 +156,16 @@ const ManualMarketingAIResult = () => {
         ad_text_override,
     } = base;
 
-    // console.log("ai result의 base", aiThumbnail)
+    // 사람이 고른 값(age/channel/style/theme)을 우선 사용, ai*는 없을 때만 fallback
+    const normAgeCode = normalizeAgeCode(core_f ?? base?.aiAge ?? base?.age);
+    const normChannelCode = normalizeChannelCode(initChannel ?? base?.aiChannel ?? base?.channel, base?.subChannel);
+    const normTitleCode = normalizeTitleCode(initTitle ?? base?.aiTitle ?? base?.theme);
+    const normStyleCode = String(initStyle ?? base?.aiStyle ?? base?.style ?? "1");
+
+    core_f = normAgeCode;
+    initTitle = normTitleCode;
+    initChannel = normChannelCode;
+    initStyle = normStyleCode;
 
     if (initTitle === "3" && event_title?.trim()) {
         if (!(copyright || "").includes("제목")) {
@@ -189,41 +253,35 @@ const ManualMarketingAIResult = () => {
 
     // 바텀 시트 초기 값 설정
     // 나이
-    const defaultAge = core_f || "3";
-    const [selectedAge] = useState(defaultAge);
+    const selectedAge = normAgeCode;
 
     // 주제
-    const [selectedTitle] = useState(initTitle || "1");
+    const selectedTitle = normTitleCode;
 
     // 입력값 (주제별 인스타 텍스트)
     const initialAdText = ad_text_override ?? ad_text ?? customText ?? "";
-    const [adTextMap] = useState(() => ({
-        1: initTitle === "1" ? initialAdText : "",
-        2: initTitle === "2" ? initialAdText : "",
-        3: initTitle === "3" ? initialAdText : "",
-    }));
-    const currentAdText = adTextMap[selectedTitle] ?? "";
-    const [adTextTheme] = useState(() => ad_text_theme || themeLabelMap[initTitle] || null);
+    const currentAdText = initialAdText;
+    const adTextTheme = ad_text_theme || themeLabelMap[String(selectedTitle)] || null;
 
     const safeCopyright = (copyright || "").replace(/["']/g, "").trim();
 
     // 채널
-    const [selectedChannel] = useState(initChannel || "1");
+    const selectedChannel = normChannelCode;
 
     // 스타일
-    const defaultStyle = initStyle || "1";
-    const [selectedStyle] = useState(defaultStyle);
+    const selectedStyle = normStyleCode;
 
-    const [selections] = useState({
-        style: String(initStyle),
-        title: initTitle,
-        channel: initChannel,
-        age: core_f,
-    });
+    const selections = {        
+        style: String(selectedStyle),
+        title: String(selectedTitle),
+        channel: String(selectedChannel),
+        age: String(selectedAge),
+    };
 
     // 팝업창
     // const [, setShowRegenPopup] = useState(false);
     const [skipRegenPopup, setSkipRegenPopup] = useState(() => {
+        if (!isRegen) return false;
         try {
             const v = localStorage.getItem("re_popup");
             // 서버에서 bool → localStorage 저장 시 "true" / "false" 문자열이라고 가정
@@ -291,13 +349,23 @@ const ManualMarketingAIResult = () => {
             return;
         }
 
-        navigate(`/auto/marketing/regen`, {
+        const { channel: step2Channel, subChannel: step2Sub } =
+        channelCodeToStep2Parts(selections.channel);
+        
+        navigate(`/manual/marketing/ai/regen`, {
             state: {
-                data: {
-                    style: String(selectedStyle),
-                    title: String(selectedTitle),
-                    channel: String(selectedChannel),
-                    age: String(selectedAge),
+                isRegen: true,
+                data: {                    
+                    style: String(selections.style),
+                    aiStyle: String(selections.style),
+                    title: String(selections.title),
+                    aiTitle: String(selections.title),
+                    theme: titleOptions[String(selections.title)] || "",
+                    channel: step2Channel,
+                    subChannel: step2Sub,
+                    aiChannel: String(selections.channel),
+                    age: ageOptions[String(selections.age)] || "",
+                    aiAge: String(selections.age),
                     aiThumbnail : aiThumbnail,
                     prompt: rePrompt,
                     main,
@@ -316,19 +384,37 @@ const ManualMarketingAIResult = () => {
                         themeLabelMap[String(selectedTitle)] ??
                         null,
                     copyright: copyright ?? "",
+                    customText: (currentAdText ?? "").trim() || (ad_text ?? "").trim() || (copyright ?? "").trim() || "",
                 },
             },
         });
     };
 
     // 🔹 다시 생성하기 (기존 reGenerate 유지 – flat state)
-    const reGenerate = () => {
-        navigate(`/auto/marketing/regen/loading`, {
+    const reGenerate = () => {        
+        const ageCode = String(selections.age);                  // "1"
+        const ageLabel = ageOptions[ageCode] || "";              // "10대"
+        const titleCode = String(selections.title);              // "1"
+        const titleLabel = titleOptions[titleCode] || "";        // "매장 홍보"
+        const channelCode = String(selections.channel);          // "6"
+        const channelLabel = channelOptions[channelCode] || "";  // "네이버 밴드"
+
+        // 인스타만 subChannel 필요 (백엔드가 sub_channel 보고 2/3 결정)
+        const { channel: step2Channel, subChannel: step2Sub } =
+            channelCodeToStep2Parts(channelCode);
+            
+        navigate(`/manual/marketing/ai/loading`, {
             state: {
-                style: selectedStyle,
-                title: selectedTitle,
-                channel: selectedChannel,
-                age: selectedAge,
+                theme: titleLabel,
+                channel: step2Channel || channelLabel,
+                subChannel: step2Sub || "",
+                age: ageLabel,
+                aiAge: ageCode,
+                aiTitle: titleCode,
+                aiChannel: channelCode,
+                aiStyle: String(selections.style),
+                style: String(selections.style),
+                title: titleCode,
                 prompt: rePrompt,
                 main,
                 temp,
@@ -352,6 +438,12 @@ const ManualMarketingAIResult = () => {
             setShowTokenModal(true);
             return;
         }
+        
+        if (!isRegen) {
+            reGenerate();
+            return;
+        }
+        
         // 옵션 변경 모드면 바로 옵션 설정 화면으로 이동
         if (!regenWithSameOption) {
             handleEdit();
@@ -512,11 +604,13 @@ const ManualMarketingAIResult = () => {
 
             const manualDateRange = [onlyDate, onlyDate];
             const userId = localStorage.getItem("user_id");
+            const ageForSave = /^[1-6]$/.test(String(selections.age)) ? `${selections.age}0` : String(selections.age);
+            
             const data = {
-                title: initTitle + "",
-                age: core_f + "0",
-                style: initStyle + "",
-                channel: initChannel + "",
+                title: String(selections.title),
+                age: ageForSave,
+                style: String(selections.style),
+                channel: String(selections.channel),
                 repeat: "없음",
                 date_range: manualDateRange,
                 upload_time: onlyTime,
@@ -543,10 +637,10 @@ const ManualMarketingAIResult = () => {
 
             const newRecord = {
                 image_path: imageUrl,
-                title: String(initTitle),
-                age: typeof core_f === "string" ? Number(core_f) : core_f,
-                style: initStyle,
-                channel: Number(initChannel),
+                title: String(selections.title),
+                age: Number(selections.age),
+                style: String(selections.style),
+                channel: Number(selections.channel),
                 repeat_time: "없음",
                 start_date: Array.isArray(manualDateRange)
                     ? manualDateRange[0]
@@ -562,7 +656,7 @@ const ManualMarketingAIResult = () => {
             addRecord(newRecord);
 
             const requestId = Math.random().toString(36).slice(2);
-            const platform = platformFromChannel(initChannel);
+            const platform = platformFromChannel(String(selections.channel));
             let link = "";
 
             if (platform === "KAKAO") {
@@ -607,10 +701,10 @@ const ManualMarketingAIResult = () => {
                     state: {
                         image: watermarkedImageData,
                         selections: {
-                            title: initTitle,
-                            age: core_f + "0",
-                            channel: initChannel,
-                            style: initStyle,
+                            title: String(selections.title),
+                            age: /^[1-6]$/.test(String(selections.age)) ? `${selections.age}0` : String(selections.age),
+                            channel: String(selections.channel),
+                            Style: String(selections.style),
                         },
                         instaText: instaText || "",
                         storeBusinessNumber,
@@ -638,10 +732,10 @@ const ManualMarketingAIResult = () => {
                         state: {
                             image: imageData,
                             selections: {
-                                title: initTitle,
-                                age: core_f + "0",
-                                channel: initChannel,
-                                style: initStyle,
+                                title: String(selections.title),
+                                age: /^[1-6]$/.test(String(selections.age)) ? `${selections.age}0` : String(selections.age),
+                                channel: String(selections.channel),
+                                Style: String(selections.style),
                             },
                             instaText: instaText || "",
                             storeBusinessNumber,
@@ -762,8 +856,8 @@ const ManualMarketingAIResult = () => {
                 <AdsSwiper
                     imageTemplateList={[imageSrc]}
                     content={safeCopyright}
-                    title={initTitle}
-                    useOption={initChannel}
+                    title={String(selections.title)}
+                    useOption={String(selections.channel)}
                     checkImages={checkImages}
                     handleImageClick={handleImageClick}
                     storeName={store_name}

@@ -134,6 +134,11 @@ export default function TitleSelectSheet({
 
   const handleSave = () => {
     if (!isValid) return;
+    updateData?.({
+      theme: selectedTheme,
+      customText: customText,
+      ad_text_override: customText,
+    });
     onConfirm?.({ theme: selectedTheme, customText });
     onClose?.();
   };
@@ -149,12 +154,12 @@ export default function TitleSelectSheet({
     setIsLoading(true);
     try {
       const response = await axios.post(
-        `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/event/gen/copy`,
+        `${process.env.REACT_APP_FASTAPI_ADS_URL}/ads/camera/gen/copy`,
         {
           store_name: localStorage.getItem("storeName") || "",
           main: exData?.main,
           road_name: localStorage.getItem("roadName") || "",
-          category: data?.category || data?.customMenu,
+          category: String(data?.category || data?.customMenu || "").trim(),
           temp: exData?.temp,
           theme: themeToUse,
         },
@@ -162,6 +167,7 @@ export default function TitleSelectSheet({
       );
       const text = response?.data?.copyright ?? "";
       setCustomText(text);
+      updateData?.({ customText: text });
     } catch (error) {
       console.error("자동화 광고 생성 중 오류:", error);
       alert("광고 생성에 실패했습니다. 다시 시도해주세요.");

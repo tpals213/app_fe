@@ -29,11 +29,11 @@ import AutoMarketing from "./AutoMarketing/AutoMarketing";
 import AutoMarketingResult from "./AutoMarketing/components/AutoMarketingResult";
 import AutoMarketingRegenLoading from "./AutoMarketing/components/detailComponents/AutoMarketingRegenLoading";
 import AutoMarketingUpdate from "./AutoMarketing/components/AutoMarketingUpdate";
-import MarketignRegen from "./AutoMarketing/components/MarketingRegen";
 
 import ManualMarketingAI from "./ManualMarketing/components/ManualMarketingAI/ManualMarketingAI";
 import ManualMarketingAILoading from "./ManualMarketing/components/ManualMarketingAI/ManualMarketingAILoading";
 import ManualMarketingAIResult from "./ManualMarketing/components/ManualMarketingAI/ManualMarketingAIResult";
+import ManualMarketingAIRegen from "./ManualMarketing/components/ManualMarketingAI/ManualMarketingAIRegen";
 import ManualMarketingFinal from "./ManualMarketing/ManualMarketingFinal";
 
 import GalleryLoading from "./ManualMarketing/components/ManualMarketingGallery/GalleryLoading";
@@ -149,12 +149,12 @@ const AdsModalPage = ({ type }) => {
     auto: <AutoMarketing />,
     autoResult: <AutoMarketingResult />,
     autoRegenLoading: <AutoMarketingRegenLoading />,
-    autoUpdate: <AutoMarketingUpdate />,
-    marketingRegen: <MarketignRegen />,
+    autoUpdate: <AutoMarketingUpdate />,    
 
     manualAI: <ManualMarketingAI />,
     manualAILoading: <ManualMarketingAILoading />,
     manualAIResult: <ManualMarketingAIResult />,
+    manualAIRegen: <ManualMarketingAIRegen />,
     manualFinal: <ManualMarketingFinal />,
 
     cameraLoading: <GalleryLoading />,

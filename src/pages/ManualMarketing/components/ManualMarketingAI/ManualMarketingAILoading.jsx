@@ -21,19 +21,39 @@ const ManualMarketingAILoading = () => {
         deductToken,
     } = useTokenInfo();
 
+    const AGE_LABEL_MAP = {
+        "1": "10대",
+        "2": "20대",
+        "3": "30대",
+        "4": "40대",
+        "5": "50대",
+        "6": "60대 이상",
+    };
+
+    const isAgeLabel = (v) => Object.values(AGE_LABEL_MAP).includes(String(v ?? "").trim());
+
+    const resolveAgeLabel = (manualData) => {
+        const a = manualData?.age;
+        const ai = manualData?.aiAge;
+
+        // 1) age가 이미 라벨이면 그대로 사용 (재생성/캘린더에서 자주 이 케이스)
+        if (isAgeLabel(a)) return String(a).trim();
+
+        // 2) age가 코드면 매핑
+        const ageCode = String(a ?? "").trim();
+        if (AGE_LABEL_MAP[ageCode]) return AGE_LABEL_MAP[ageCode];
+
+        // 3) aiAge가 코드면 매핑 (age가 비어있거나 애매할 때)
+        const aiCode = String(ai ?? "").trim();
+        if (AGE_LABEL_MAP[aiCode]) return AGE_LABEL_MAP[aiCode];
+
+        // 4) 최후 기본값
+        return "30대";
+    };
 
     useEffect(() => {
         localStorage.setItem("customMenu", manualData.customMenu ?? manualData.custom_menu ?? "")
         let timers = [];
-
-        const AGE_LABEL_MAP = {
-            "1": "10대",
-            "2": "20대",
-            "3": "30대",
-            "4": "40대",
-            "5": "50대",
-            "6": "60대 이상",
-        };
 
         const sendGenerateRequest = async (timers, token) => {
             setStepStates(["loading", "idle", "idle"]);
@@ -43,8 +63,7 @@ const ManualMarketingAILoading = () => {
 
             const start = Date.now();
             try {
-                const ageCode = String(manualData.age);
-                const ageLabel = AGE_LABEL_MAP[ageCode] || "30대";  // 안전 기본값 하나
+                const ageLabel = resolveAgeLabel(manualData);
 
                 const payload = {
                     store_business_number: manualData.store_business_number,
@@ -108,7 +127,7 @@ const ManualMarketingAILoading = () => {
                     {
                         ...response.data,
                         prompt: manualData.prompt ?? "",
-                        aiThumbnail : manualData.aiThumbnail ?? "",
+                        aiThumbnail : manualData.aiThumbnail ?? null,
                         ad_text: response.data.copyright ??  manualData.customText ?? manualData.ad_text ?? manualData.ad_text_override ?? "",
                         ad_text_theme: manualData.ad_text_theme ?? manualData.theme ?? "",
                         ad_text_override:
