@@ -251,6 +251,7 @@ export default function ChannelSelectSheet({
                 </div>
               );
             })}
+            <div className="shrink-0 w-[1px]" />
           </div>
         </div>
 
