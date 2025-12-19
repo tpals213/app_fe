@@ -1,5 +1,5 @@
 // src/pages/ManualMarketing/ManualMarketingAI/ManualMarketingAIRegen.jsx
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useEffect,useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import Step2 from "./Step2";
 
@@ -28,6 +28,13 @@ export default function ManualMarketingAIRegen() {
     const initialData = useMemo(() => {
         return rawState?.data ?? rawState ?? {};
     }, [rawState]);
+
+    useEffect(() => {
+    console.log("rawState =", rawState);
+    console.log("initialData =", initialData);
+    }, [rawState, initialData]);
+
+    const original = useMemo(() => rawState?.data ?? rawState ?? {}, [rawState]);
 
     // ✅ 기존에 쓰던 옵션 맵(코드 -> 라벨)
     const titleOptions = useMemo(
@@ -203,25 +210,19 @@ export default function ManualMarketingAIRegen() {
                 data: { ...merged, isRegen: true },
             };
 
-            if (DEBUG) {
-                console.groupCollapsed("[AIRegen] -> loading");
-                console.log("rawState =", rawState);
-                console.log("patchFromStep2 =", patchFromStep2);
-                console.log("merged =", merged);
-                console.log("nextState =", nextState);
-                console.groupEnd();
-            }
-
             navigate("/manual/marketing/ai/loading", { state: nextState });
         },
-        [form, navigate, DEBUG, rawState]
+        [form, navigate]
     );
 
     // ✅ 뒤로가기: 편집값 들고 result로 복귀
     const handleBack = useCallback(() => {
+        const merged = { ...original, ...form, isRegen: true };
+
         const backState = {
+            ...merged,
             isRegen: true,
-            data: { ...form, isRegen: true },
+            data: merged,
         };
 
         if (DEBUG) {
@@ -234,15 +235,7 @@ export default function ManualMarketingAIRegen() {
             state: backState,
             replace: true,
         });
-    }, [navigate, form, DEBUG]);
-
-    if (DEBUG) {
-        console.groupCollapsed("[AIRegen] entry");
-        console.log("rawState =", rawState);
-        console.log("normalizedInitial =", normalizedInitial);
-        console.log("form =", form);
-        console.groupEnd();
-    }
+    }, [navigate, form, DEBUG, original]);
 
     return (
         <Step2

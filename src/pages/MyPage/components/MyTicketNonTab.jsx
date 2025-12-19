@@ -318,6 +318,11 @@ const MyTicketNonTab = () => {
       return;
     }
 
+    if (origin === "aiResult") {
+      navigate("/manual/ai/result", { state: { ...location.state } });
+      return;
+    }
+
     // 기본: 홈으로 이동
     navigate("/ads/main", {
       replace: true,

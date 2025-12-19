@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import axios from "axios";
 import { useLocation, useNavigate } from "react-router-dom";
 import AdsSwiper from "../../../Ads/components/detailComponents/AdsSwiper";
@@ -32,6 +32,7 @@ import TokenPopup from "../../../Ads/components/detailComponents/TokenPopup";
 import { TwinColumn } from "../../../../assets/components/ButtonGroup";
 import Popup from "../../../../assets/components/PopupGroup";
 import { useAddAIGeneratedWatermark } from "../../../../hooks/useAddAIGeneratedWatermark";
+import useTokenInfo from "../../../../hooks/useTokenInfo";
 
 const titleOptions = {
     1: "매장 홍보",
@@ -125,10 +126,16 @@ const ManualMarketingAIResult = () => {
     const addRecord = useRecordsStore((s) => s.addRecord);
 
     const navState = location.state;
+    const { tokenInfo, fetchTokenInfo } = useTokenInfo();
 
     const base = Array.isArray(navState) ? (navState[0] ?? {}) : (navState?.data ?? navState ?? {});
     const isRegen = Boolean((!Array.isArray(navState) && navState?.isRegen) ?? base?.isRegen); // 재생성 모드 여부
-    const tokenAll = base.tokenAll
+    const [tokenAll, setTokenAll] = useState(() => Number(base?.tokenAll ?? 0));
+
+    useEffect(() => {
+        const v = Number(tokenInfo?.total);
+        if (Number.isFinite(v)) setTokenAll(v);
+    }, [tokenInfo?.total]);
 
     // 초기 값 (카메라 결과는 state[0] 구조)
     let {
@@ -174,7 +181,7 @@ const ManualMarketingAIResult = () => {
     }
 
     const [rePrompt] = useState(prompt);
-    const imageSrc = `data:image/png;base64,${origin_image?.[0]}`;
+    const imageSrc = origin_image?.[0] ? `data:image/png;base64,${origin_image[0]}` : "";
     const [weekday, setWeekday] = useState("");
     const { fullDate, onlyDate, onlyTime } = useFormattedDateOnce();
     const [, setSharePending] = useState(false);
@@ -191,6 +198,51 @@ const ManualMarketingAIResult = () => {
         setNoPopup((prev) => !prev);
     };
 
+    // 토큰 구매 후 돌아올 state 저장
+    const tokenReturnStateRef = useRef(null);
+
+    const openTokenPopup = () => {
+        const payload = {
+            data: {
+            store_business_number: storeBusinessNumber,
+            origin_image,
+            style: String(selections.style),
+            title: String(selections.title),
+            channel: String(selections.channel),
+            core_f: String(selections.age),
+            insta_copyright,
+            copyright,
+            event_title,
+            store_name,
+            road_name,
+            district_name,
+            main,
+            temp,
+            menu,
+            detail_category_name,
+            prompt: rePrompt,
+            aiThumbnail,
+            ad_text,
+            ad_text_override: currentAdText ?? "",
+            use_override: true,
+            ad_text_theme:
+                adTextTheme ?? themeLabelMap[String(selectedTitle)] ?? null,
+            customText:
+                (currentAdText ?? "").trim() ||
+                (ad_text ?? "").trim() ||
+                (copyright ?? "").trim() ||
+                "",
+            },
+        };
+
+        tokenReturnStateRef.current = payload;
+        setShowTokenModal(true);
+    };
+
+    useEffect(() => {
+        if (!showTokenModal) fetchTokenInfo();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [showTokenModal]);
 
     // 1) 상하단 고정 훅
     const {
@@ -344,18 +396,14 @@ const ManualMarketingAIResult = () => {
 
     // 🔹 옵션 편집 페이지로 이동 (AutoMarketingResult의 handleEdit 패턴)
     const handleEdit = () => {
-        if (tokenAll <= 0) {
-            setShowTokenModal(true);
-            return;
-        }
-
         const { channel: step2Channel, subChannel: step2Sub } =
         channelCodeToStep2Parts(selections.channel);
         
         navigate(`/manual/marketing/ai/regen`, {
             state: {
                 isRegen: true,
-                data: {                    
+                data: {
+                    origin_image,
                     style: String(selections.style),
                     aiStyle: String(selections.style),
                     title: String(selections.title),
@@ -435,7 +483,7 @@ const ManualMarketingAIResult = () => {
     // 🔹 “다시 생성하기” 버튼 클릭 시 → 팝업만 열기
     const handleRegenClick = () => {
         if (tokenAll <= 0) {
-            setShowTokenModal(true);
+            openTokenPopup();
             return;
         }
         
@@ -838,7 +886,13 @@ const ManualMarketingAIResult = () => {
                             chip="d"
                             status="selected"
                             label="변경하기"
-                            onClick={handleEdit}
+                            onClick={() => {
+                                if (tokenAll <= 0) {
+                                    openTokenPopup();
+                                    return;
+                                }
+                                handleEdit();
+                            }}
                         />
                     </div>
                     <SelectOptionButton
@@ -854,7 +908,7 @@ const ManualMarketingAIResult = () => {
                 )}
 
                 <AdsSwiper
-                    imageTemplateList={[imageSrc]}
+                    imageTemplateList={imageSrc ? [imageSrc] : []}
                     content={safeCopyright}
                     title={String(selections.title)}
                     useOption={String(selections.channel)}
@@ -916,6 +970,9 @@ const ManualMarketingAIResult = () => {
             <TokenPopup
                 isOpen={showTokenModal}
                 onClose={() => setShowTokenModal(false)}
+                origin="aiResult"
+                returnTo="/manual/marketing/ai/result"
+                returnState={tokenReturnStateRef.current}
             />
 
             <Popup

@@ -21,7 +21,8 @@ const MyTicketPurchased = () => {
 
   const isFromCalendar = origin === "myCalendar";
   const isFromCalendarDetail = origin === "myCalendarDetail";
-  const buttonLabel = (isFromCalendar || isFromCalendarDetail) ? "확인" : "홈 화면으로";
+  const isFromAIResult = origin === "aiResult";
+  const buttonLabel = ( isFromCalendar || isFromCalendarDetail || isFromAIResult ) ? "확인" : "홈 화면으로";
 
   const handleButtonClick = () => {
     if (isFromCalendarDetail) {
@@ -31,6 +32,10 @@ const MyTicketPurchased = () => {
         storeBusinessNumber: location.state?.storeBusinessNumber,
         from: "calendarDetail",
       }});
+    }
+    if (isFromAIResult) {
+      navigate("/manual/marketing/ai/result", { state: location.state });
+      return;
     }
     if (isFromCalendar) {
       // 캘린더에서 진입한 경우
