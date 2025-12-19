@@ -99,7 +99,6 @@ function AppRoutes() {
         <Route path="/ads/start" element={<AdsModalPage type="start" />} />
         <Route path="/ads/login/:storeBusinessNumber" element={<AdsModalPage type="login" />} />
         <Route path="/ads/login" element={<AdsModalPage type="appLogin" />} />
-        <Route path="/ads/social/login" element={<AdsModalPage type="socialLogin" />} />
         <Route path="/ads/permission" element={<AdsModalPage type="permission" />} />
         <Route path="/ads/support" element={<AdsModalPage type="support" />} />
 
