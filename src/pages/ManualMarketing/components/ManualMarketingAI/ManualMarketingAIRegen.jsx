@@ -1,5 +1,5 @@
 // src/pages/ManualMarketing/ManualMarketingAI/ManualMarketingAIRegen.jsx
-import React, { useCallback, useEffect,useMemo, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import Step2 from "./Step2";
 
@@ -28,11 +28,6 @@ export default function ManualMarketingAIRegen() {
     const initialData = useMemo(() => {
         return rawState?.data ?? rawState ?? {};
     }, [rawState]);
-
-    useEffect(() => {
-    console.log("rawState =", rawState);
-    console.log("initialData =", initialData);
-    }, [rawState, initialData]);
 
     const original = useMemo(() => rawState?.data ?? rawState ?? {}, [rawState]);
 
