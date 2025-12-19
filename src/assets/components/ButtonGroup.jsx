@@ -37,6 +37,29 @@ function renderAdornment(ad, defaultSize = "w-4 h-4") {
 }
 
 
+function withIconSize(ad, sizeClass = "w-6 h-6") {
+  if (!ad) return null;
+
+  // <svg />, <span/> 등 React 엘리먼트면 className을 합쳐서 강제
+  if (isValidElement(ad)) {
+    const prev = ad.props?.className || "";
+    return React.cloneElement(ad, { className: cx(prev, sizeClass) });
+  }
+
+  // "경로 문자열"이면 object 형태로 바꿔서 className 주입
+  if (typeof ad === "string") {
+    return { src: ad, className: sizeClass };
+  }
+
+  // {src, className} 형태면 className만 합쳐서 강제
+  if (typeof ad === "object" && ad.src) {
+    return { ...ad, className: cx(ad.className, sizeClass) };
+  }
+
+  return ad;
+}
+
+
 /* 공통 베이스 */
 export const ButtonBase = forwardRef(function ButtonBase(
   { className, size = "md", left, right, children, disabled, loading, ...rest },
@@ -233,18 +256,10 @@ export function TwinColumn({
 
 /* ---------- 7) 좌:회색 고스트 / 우:프라이머리 (가로 2버튼 조합) ---------- */
 export function SplitRowHalf({
-  leftText,
-  rightText,
-  onLeft,
-  onRight,
-  leftType,
-  rightType,
-  leftLeftIcon,
-  leftRightIcon,
-  rightLeftIcon,
-  rightRightIcon,
-  leftDisabled,
-  rightDisabled,
+  leftText, rightText, onLeft, onRight,
+  leftType, rightType,
+  leftLeftIcon, leftRightIcon, rightLeftIcon, rightRightIcon,
+  leftDisabled, rightDisabled,
 }) {
   return (
     <ButtonFrame>
@@ -252,17 +267,18 @@ export function SplitRowHalf({
         <Button
           type={leftType || "gray"}
           onClick={onLeft}
-          left={leftLeftIcon}
-          right={leftRightIcon}
+          left={withIconSize(leftLeftIcon)}
+          right={withIconSize(leftRightIcon)}
           disabled={leftDisabled}
         >
           {leftText}
         </Button>
+
         <Button
           type={rightType || "fill"}
           onClick={onRight}
-          left={rightLeftIcon}
-          right={rightRightIcon}
+          left={withIconSize(rightLeftIcon)}
+          right={withIconSize(rightRightIcon)}
           disabled={rightDisabled}
         >
           {rightText}

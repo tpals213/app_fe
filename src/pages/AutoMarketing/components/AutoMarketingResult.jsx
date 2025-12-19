@@ -673,8 +673,7 @@ const AutoMarketingResult = () => {
                             alt={regenWithSameOption ? "옵션 그대로 다시 생성: 켜짐" : "옵션 그대로 다시 생성: 꺼짐"}
                         />
                         <span
-                            className={`pl-[4px] text-b1 ${regenWithSameOption ? "text-text-subtle" : "text-text-disabled"
-                                }`}
+                            className={`pl-[4px] text-b1 text-text-subtle`}
                         >
                             옵션 그대로 다시 생성
                         </span>
