@@ -181,7 +181,7 @@ export default function AdsMarketingMenu({ data, tokenAll }) {
 
                 if (t === "PICK_IMAGE_CANCEL" || t === "PICK_IMAGE_ERROR") {
                     off?.();
-                    alert(p?.message || "이미지 선택 중 오류가 발생했습니다.");
+                    // alert(p?.message || "이미지 선택 중 오류가 발생했습니다.");
                 }
             });
 
