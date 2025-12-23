@@ -29,16 +29,16 @@ import AutoMarketingResult from "./AutoMarketing/components/AutoMarketingResult"
 import AutoMarketingRegenLoading from "./AutoMarketing/components/detailComponents/AutoMarketingRegenLoading";
 import AutoMarketingUpdate from "./AutoMarketing/components/AutoMarketingUpdate";
 
-import ManualMarketingAI from "./ManualMarketing/components/ManualMarketingAI/ManualMarketingAI";
-import ManualMarketingAILoading from "./ManualMarketing/components/ManualMarketingAI/ManualMarketingAILoading";
-import ManualMarketingAIResult from "./ManualMarketing/components/ManualMarketingAI/ManualMarketingAIResult";
-import ManualMarketingAIRegen from "./ManualMarketing/components/ManualMarketingAI/ManualMarketingAIRegen";
+import ManualMarketingAI from "./ManualMarketing/ManualMarketingAI/ManualMarketingAI";
+import ManualMarketingAILoading from "./ManualMarketing/ManualMarketingAI/ManualMarketingAILoading";
+import ManualMarketingAIResult from "./ManualMarketing/ManualMarketingAI/ManualMarketingAIResult";
+import ManualMarketingAIRegen from "./ManualMarketing/ManualMarketingAI/ManualMarketingAIRegen";
 import ManualMarketingFinal from "./ManualMarketing/ManualMarketingFinal";
 
-import GalleryLoading from "./ManualMarketing/components/ManualMarketingGallery/GalleryLoading";
-import Gallery from "./ManualMarketing/components/ManualMarketingGallery/Gallery"
-import GalleryResult from "./ManualMarketing/components/ManualMarketingGallery/GalleryResult";
-import GalleryRegen from "./ManualMarketing/components/ManualMarketingGallery/GalleryRegen"
+import GalleryLoading from "./ManualMarketing/ManualMarketingGallery/GalleryLoading";
+import Gallery from "./ManualMarketing/ManualMarketingGallery/Gallery"
+import GalleryResult from "./ManualMarketing/ManualMarketingGallery/GalleryResult";
+import GalleryRegen from "./ManualMarketing/ManualMarketingGallery/GalleryRegen"
 
 import EventMarketing from "./EventMarketing/EventMarketing";
 import EventMarketingAI from "./EventMarketing/EventMarketingAI";

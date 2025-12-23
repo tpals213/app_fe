@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
-import useTokenInfo from "../../../../hooks/useTokenInfo";
+import useTokenInfo from "../../../hooks/useTokenInfo";
 // import FlipNumbers from "react-flip-numbers";
-// import { loadKakaoSdk } from "../../../../hooks/loadKakaoSdk";
-import useStrictBackBlock from "../../../../bridges/useStrictBackBlock";
-import checkOn from "../../../../assets/icons/Select/check_checked.svg"
-import checkOff from "../../../../assets/icons/Select/check_unchecked.svg"
-import WizLoadingCircle from "../../../../assets/components/WizLoadingCircle";
+// import { loadKakaoSdk } from "../../../hooks/loadKakaoSdk";
+import useStrictBackBlock from "../../../bridges/useStrictBackBlock";
+import checkOn from "../../../assets/icons/Select/check_checked.svg"
+import checkOff from "../../../assets/icons/Select/check_unchecked.svg"
+import WizLoadingCircle from "../../../assets/components/WizLoadingCircle";
 
 // const NEED_TOKEN_STYLES = ["배경 AI변경", "배경 AI 변경", "이미지 필터", "필터"];
 

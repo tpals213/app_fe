@@ -1,22 +1,22 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { useLocation } from "react-router-dom";
 import axios from "axios";
-import { SingleButton, TwinColumn } from "../../../../assets/components/ButtonGroup";
+import { SingleButton, TwinColumn } from "../../../assets/components/ButtonGroup";
 import {
   SelectCard,
   SelectCardWithSub,
-} from "../../../../assets/components/SelectGroup";
-import AgeSelectSheet from "../../../Ads/components/BottomSheet/AgeSelectSheet";
-import ChanneSelectSheet from "../../../Ads/components/BottomSheet/ChannelSelectSheet";
-import TitleSelectSheet from "../../../Ads/components/BottomSheet/TitleSelectSheet";
-import CameraStyleSelectSheet from "../../../Ads/components/BottomSheet/CameraStyleSelectSheet"
-import { HeaderIconLActionR } from "../../../../assets/components/HeaderGroup";
-import { Chip } from "../../../../assets/components/Chip";
-import arrowleft from "../../../../assets/icons/Arrow/left.svg";
-import { useToast } from "../../../../hooks/useToast";
-import Popup from "../../../../assets/components/PopupGroup";
-import checkOn from "../../../../assets/icons/Select/check_checked.svg"
-import checkOff from "../../../../assets/icons/Select/check_unchecked.svg"
+} from "../../../assets/components/SelectGroup";
+import AgeSelectSheet from "../../Ads/components/BottomSheet/AgeSelectSheet";
+import ChanneSelectSheet from "../../Ads/components/BottomSheet/ChannelSelectSheet";
+import TitleSelectSheet from "../../Ads/components/BottomSheet/TitleSelectSheet";
+import CameraStyleSelectSheet from "../../Ads/components/BottomSheet/CameraStyleSelectSheet"
+import { HeaderIconLActionR } from "../../../assets/components/HeaderGroup";
+import { Chip } from "../../../assets/components/Chip";
+import arrowleft from "../../../assets/icons/Arrow/left.svg";
+import { useToast } from "../../../hooks/useToast";
+import Popup from "../../../assets/components/PopupGroup";
+import checkOn from "../../../assets/icons/Select/check_checked.svg"
+import checkOff from "../../../assets/icons/Select/check_unchecked.svg"
 
 const ageMap = { "1": "10대", "2": "20대", "3": "30대", "4": "40대", "5": "50대", "6": "60대 이상" };
 const channelMap = { "1": "카카오톡", "2": "인스타 스토리", "3": "인스타 게시물", "6": "네이버 밴드" };

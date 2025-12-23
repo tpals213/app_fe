@@ -1,38 +1,33 @@
 import React, { useState, useEffect, useRef } from "react";
 import axios from "axios";
 import { useLocation, useNavigate } from "react-router-dom";
-import AdsSwiper from "../../../Ads/components/detailComponents/AdsSwiper";
-import SelectOptionButton from "../../../AutoMarketing/components/detailComponents/SelectOptionButton";
-import InstaTextArea from "../../../AutoMarketing/components/detailComponents/InstaTextArea";
-// import BottomSheet from "../../../AutoMarketing/components/detailComponents/BottomSheet/BottomSheet";
-// import AgeOptionSheet from "../../../AutoMarketing/components/detailComponents/BottomSheet/AgeOptinSheet";
-// import TitleOptionSheet from "../../../AutoMarketing/components/detailComponents/BottomSheet/TitleOptionSheet";
-// import ChannelOptionSheet from "../../../AutoMarketing/components/detailComponents/BottomSheet/ChannelOptionSheet";
-// import StyleOptionSheet from "../../../AutoMarketing/components/detailComponents/BottomSheet/StyleOptionSheet";
+import AdsSwiper from "../../Ads/components/detailComponents/AdsSwiper";
+import SelectOptionButton from "../../AutoMarketing/components/detailComponents/SelectOptionButton";
+import InstaTextArea from "../../AutoMarketing/components/detailComponents/InstaTextArea";
 import { toCanvas } from "html-to-image";
-import couponImg from "../../../../assets/image/icon/coupon.png";
+import couponImg from "../../../assets/image/icon/coupon.png";
 import {
     addAppMessageListener,
     postToApp,
-} from "../../../../bridges/appBridge";
-import useFormattedDateOnce from "../../../../hooks/useFormattedDate";
-import platformFromChannel from "../../../../hooks/getPlatform";
-import useStrictBackBlock from "../../../../bridges/useStrictBackBlock";
-import { useRecordsStore } from "../../../../stores/useReordsStore";
-import { HeaderIconL } from "../../../../assets/components/HeaderGroup";
-import home from "../../../../assets/icons/System/close.svg";
-import { SplitRowHalf } from "../../../../assets/components/ButtonGroup";
-import retry from "../../../../assets/icons/System/repeat_primary.svg";
-import { Chip } from "../../../../assets/components/Chip";
-import { useFixedLayout } from "../../../../hooks/useFixedLayout";
-import { useToastOffset } from "../../../../hooks/useToastOffset";
-import checkOn from "../../../../assets/icons/Select/check_checked.svg"
-import checkOff from "../../../../assets/icons/Select/check_unchecked.svg"
-import TokenPopup from "../../../Ads/components/detailComponents/TokenPopup";
-import { TwinColumn } from "../../../../assets/components/ButtonGroup";
-import Popup from "../../../../assets/components/PopupGroup";
-import { useAddAIGeneratedWatermark } from "../../../../hooks/useAddAIGeneratedWatermark";
-import useTokenInfo from "../../../../hooks/useTokenInfo";
+} from "../../../bridges/appBridge";
+import useFormattedDateOnce from "../../../hooks/useFormattedDate";
+import platformFromChannel from "../../../hooks/getPlatform";
+import useStrictBackBlock from "../../../bridges/useStrictBackBlock";
+import { useRecordsStore } from "../../../stores/useReordsStore";
+import { HeaderIconL } from "../../../assets/components/HeaderGroup";
+import home from "../../../assets/icons/System/close.svg";
+import { SplitRowHalf } from "../../../assets/components/ButtonGroup";
+import retry from "../../../assets/icons/System/repeat_primary.svg";
+import { Chip } from "../../../assets/components/Chip";
+import { useFixedLayout } from "../../../hooks/useFixedLayout";
+import { useToastOffset } from "../../../hooks/useToastOffset";
+import checkOn from "../../../assets/icons/Select/check_checked.svg"
+import checkOff from "../../../assets/icons/Select/check_unchecked.svg"
+import TokenPopup from "../../Ads/components/detailComponents/TokenPopup";
+import { TwinColumn } from "../../../assets/components/ButtonGroup";
+import Popup from "../../../assets/components/PopupGroup";
+import { useAddAIGeneratedWatermark } from "../../../hooks/useAddAIGeneratedWatermark";
+import useTokenInfo from "../../../hooks/useTokenInfo";
 
 const titleOptions = {
     1: "매장 홍보",

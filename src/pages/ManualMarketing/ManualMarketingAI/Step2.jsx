@@ -1,19 +1,19 @@
 // src/pages/ManualMarketing/ManualMarketingGallery/Step2.jsx
 
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
-import { SingleButton } from "../../../../assets/components/ButtonGroup";
-import { SelectCard, SelectCardWithSub } from "../../../../assets/components/SelectGroup";
-import { HeaderIconLActionR } from "../../../../assets/components/HeaderGroup";
-import { useUIState } from "../../../../bridges/uiStateContext";
-import arrowleft from "../../../../assets/icons/Arrow/left.svg";
-import { Chip } from "../../../../assets/components/Chip";
+import { SingleButton } from "../../../assets/components/ButtonGroup";
+import { SelectCard, SelectCardWithSub } from "../../../assets/components/SelectGroup";
+import { HeaderIconLActionR } from "../../../assets/components/HeaderGroup";
+import { useUIState } from "../../../bridges/uiStateContext";
+import arrowleft from "../../../assets/icons/Arrow/left.svg";
+import { Chip } from "../../../assets/components/Chip";
 
-import AgeSelectSheet from "../../../Ads/components/BottomSheet/AgeSelectSheet";
-import ChanneSelectSheet from "../../../Ads/components/BottomSheet/ChannelSelectSheet";
-import TitleSelectSheet from "../../../Ads/components/BottomSheet/TitleSelectSheet";
-import AIStyleOptionSheet from "../../../Ads/components/BottomSheet/AIStyleOptionSheet";
-import useImageListStore from "../../../../stores/imageList";
-import { useToast } from "../../../../hooks/useToast";
+import AgeSelectSheet from "../../Ads/components/BottomSheet/AgeSelectSheet";
+import ChanneSelectSheet from "../../Ads/components/BottomSheet/ChannelSelectSheet";
+import TitleSelectSheet from "../../Ads/components/BottomSheet/TitleSelectSheet";
+import AIStyleOptionSheet from "../../Ads/components/BottomSheet/AIStyleOptionSheet";
+import useImageListStore from "../../../stores/imageList";
+import { useToast } from "../../../hooks/useToast";
 
 // ─────────────────────────────────────────────────────────────
 // helpers

@@ -1,8 +1,8 @@
 import React, { useRef, useState, useEffect, useMemo } from "react";
-import { SplitRowHalf } from "../../../../assets/components/ButtonGroup";
-import { HeaderIconL } from "../../../../assets/components/HeaderGroup";
-import { addAppMessageListener, postToApp } from "../../../../bridges/appBridge";
-import arrowleft from "../../../../assets/icons/Arrow/left.svg";
+import { SplitRowHalf } from "../../../assets/components/ButtonGroup";
+import { HeaderIconL } from "../../../assets/components/HeaderGroup";
+import { addAppMessageListener, postToApp } from "../../../bridges/appBridge";
+import arrowleft from "../../../assets/icons/Arrow/left.svg";
 
 export default function Step1({
   data = {},

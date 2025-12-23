@@ -8,7 +8,7 @@ import Cafe from "../../../../assets/image/bgExImage/cafe.png";
 import Clothes from "../../../../assets/image/bgExImage/clothes.png";
 import Hair from "../../../../assets/image/bgExImage/hair.png";
 import Meat from "../../../../assets/image/bgExImage/meat.png";
-import BgPrompts from "../../../ManualMarketing/components/ManualMarketingGallery/detailComponents/bgPrompts";
+import BgPrompts from "../../../ManualMarketing/ManualMarketingGallery/detailComponents/bgPrompts";
 import vintage from "../../../../assets/image/filter/0.jpg";
 import two_d from "../../../../assets/image/filter/2.jpg";
 import refresh from "../../../../assets/image/filter/3.jpg";

@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from "react";
 // import { X } from "lucide-react";
 // import ClearInput from "../../../CommonComponents/ClearInput";
-import { HeaderIconL } from "../../../../assets/components/HeaderGroup";
+import { HeaderIconL } from "../../../assets/components/HeaderGroup";
 import {
     FillButton,
     GrayButton,
-} from "../../../../assets/components/ButtonGroup";
-import PlaceholderB from "../../../../assets/components/PlaceholderB";
-import arrowleft from "../../../../assets/icons/Arrow/left.svg";
+} from "../../../assets/components/ButtonGroup";
+import PlaceholderB from "../../../assets/components/PlaceholderB";
+import arrowleft from "../../../assets/icons/Arrow/left.svg";
 
 const Step1 = ({ data, userMenu, updateData, onNext, onHome }) => {
     const [, setAttempted] = useState(false);

@@ -1,13 +1,13 @@
 // src/pages/ManualMarketing/ManualMarketingGallery/Step2.jsx
 
 import React, { useState, useEffect } from "react";
-import { HeaderIconL } from "../../../../assets/components/HeaderGroup";
+import { HeaderIconL } from "../../../assets/components/HeaderGroup";
 import {
   FillButton,
   GrayButton,
-} from "../../../../assets/components/ButtonGroup";
-import PlaceholderB from "../../../../assets/components/PlaceholderB";
-import arrowleft from "../../../../assets/icons/Arrow/left.svg";
+} from "../../../assets/components/ButtonGroup";
+import PlaceholderB from "../../../assets/components/PlaceholderB";
+import arrowleft from "../../../assets/icons/Arrow/left.svg";
 
 const Step2 = ({
   data = {},

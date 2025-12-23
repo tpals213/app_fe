@@ -1,27 +1,27 @@
 import React, { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import AdsSwiper from "../../../Ads/components/detailComponents/AdsSwiper";
+import AdsSwiper from "../../Ads/components/detailComponents/AdsSwiper";
 import { toCanvas } from "html-to-image";
-// import couponImg from "../../../../assets/image/icon/coupon.png";
-import { addAppMessageListener, postToApp } from "../../../../bridges/appBridge";
+// import couponImg from "../../../assets/image/icon/coupon.png";
+import { addAppMessageListener, postToApp } from "../../../bridges/appBridge";
 import axios from "axios";
-import useStrictBackBlock from "../../../../bridges/useStrictBackBlock";
-import { useRecordsStore } from "../../../../stores/useReordsStore";
-import { HeaderIconL } from "../../../../assets/components/HeaderGroup";
-import close from "../../../../assets/icons/System/close.svg"
-import { Chip } from "../../../../assets/components/Chip";
-import SelectOptionButton from "../../../AutoMarketing/components/detailComponents/SelectOptionButton"
-import InstaTextArea from "../../../AutoMarketing/components/detailComponents/InstaTextArea";
-import { useFixedLayout } from "../../../../hooks/useFixedLayout"
-import { useToastOffset } from "../../../../hooks/useToastOffset"
-import TokenPopup from "../../../Ads/components/detailComponents/TokenPopup";
-import Popup from "../../../../assets/components/PopupGroup";
-import { TwinColumn } from "../../../../assets/components/ButtonGroup";
-import checkOn from "../../../../assets/icons/Select/check_checked.svg";
-import checkOff from "../../../../assets/icons/Select/check_unchecked.svg";
-import { SplitRowHalf } from "../../../../assets/components/ButtonGroup";
-import retry from "../../../../assets/icons/System/repeat_primary.svg";
-import platformFromChannel from "../../../../hooks/getPlatform";
+import useStrictBackBlock from "../../../bridges/useStrictBackBlock";
+import { useRecordsStore } from "../../../stores/useReordsStore";
+import { HeaderIconL } from "../../../assets/components/HeaderGroup";
+import close from "../../../assets/icons/System/close.svg"
+import { Chip } from "../../../assets/components/Chip";
+import SelectOptionButton from "../../AutoMarketing/components/detailComponents/SelectOptionButton"
+import InstaTextArea from "../../AutoMarketing/components/detailComponents/InstaTextArea";
+import { useFixedLayout } from "../../../hooks/useFixedLayout"
+import { useToastOffset } from "../../../hooks/useToastOffset"
+import TokenPopup from "../../Ads/components/detailComponents/TokenPopup";
+import Popup from "../../../assets/components/PopupGroup";
+import { TwinColumn } from "../../../assets/components/ButtonGroup";
+import checkOn from "../../../assets/icons/Select/check_checked.svg";
+import checkOff from "../../../assets/icons/Select/check_unchecked.svg";
+import { SplitRowHalf } from "../../../assets/components/ButtonGroup";
+import retry from "../../../assets/icons/System/repeat_primary.svg";
+import platformFromChannel from "../../../hooks/getPlatform";
 // import useAuth from "../../../../hooks/Regist/useAuth";
 // import AuthDebugPanelInline from "../../../AdsLogin/components/detailComponents/AuthDebugPanelInline";
 
