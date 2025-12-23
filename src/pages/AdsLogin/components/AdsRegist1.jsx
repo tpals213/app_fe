@@ -81,14 +81,20 @@ const AdsRegistStep1 = ({
 
     // SNS 로그인 성공 시 다음 스텝으로 이동 (기존 로직 유지)
     useEffect(() => {
-        // 이미 한 번 Step1 → Step2를 거쳤다면 자동 이동 막기
-        if (!allowAutoNext) return;
+        // 자동이동 자격:
+        // 1) Step1을 처음 통과하는 흐름이면 allowAutoNext로 허용
+        // 2) 재방문(allowAutoNext가 false)이라도, 이번 방문에서 로그인 버튼을 눌렀다면(hasSignInStarted) 허용
+        const eligible = allowAutoNext || hasSignInStarted;
 
+        if (!eligible) return;
+
+        // isOK가 true가 되었을 때 딱 한 번만 이동
         if (!jumpedRef.current && isOK) {
             jumpedRef.current = true;
             onNext?.();
         }
-    }, [isOK, onNext, allowAutoNext]);
+    }, [isOK, allowAutoNext, hasSignInStarted, onNext]);
+
 
     // 로그인 모드일 때만 최근 로그인 provider 조회
     useEffect(() => {
@@ -151,15 +157,6 @@ const AdsRegistStep1 = ({
     const handleAppleLogin = () => startSignin("apple");
 
 
-    useEffect(() => {
-        // 이번 방문에서 로그인 시도 자체가 없었다면, isOK가 true여도 무시
-        if (!hasSignInStarted) return;
-
-        if (!jumpedRef.current && isOK) {
-            jumpedRef.current = true;
-            onNext?.();
-        }
-    }, [isOK, hasSignInStarted, onNext]);
 
     return (
         <div className="h-full relative overflow-hidden">
